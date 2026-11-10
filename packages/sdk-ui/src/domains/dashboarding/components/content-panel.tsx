@@ -12,6 +12,7 @@ import {
 } from '@/domains/dashboarding/utils';
 import { Widget } from '@/domains/widgets/components/widget';
 import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import { useWidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 
 const SMALL_WIDTH = '600px';
@@ -71,6 +72,8 @@ const Subcell = styled.div<{
   dividerWidth: number;
   dividerColor: string;
 }>`
+  /* The containing block of the highlight a narrative link draws over the widget. */
+  position: relative;
   border-bottom: ${({ dividerWidth, dividerColor }) => getDividerStyle(dividerColor, dividerWidth)};
   &:not(:first-of-type) {
     border-left: ${({ dividerWidth, dividerColor }) => getDividerStyle(dividerColor, dividerWidth)};
@@ -96,8 +99,6 @@ const Subcell = styled.div<{
 
 /**
  * Props for the {@link ContentPanel} component.
- *
- * @internal
  */
 export interface ContentPanelProps {
   /**
@@ -109,8 +110,6 @@ export interface ContentPanelProps {
    * If true adjust layout based on available width of content panel.
    *
    * If not specified, the default value is `false`.
-   *
-   * @internal
    */
   responsive?: boolean;
 
@@ -124,10 +123,10 @@ export interface ContentPanelProps {
  * A React component used for rendering a layout of widgets.
  *
  * @param props - {@link ContentPanelProps}
- * @internal
  */
 export const ContentPanel = ({ layout, responsive, widgets }: ContentPanelProps) => {
   const { themeSettings } = useThemeContext();
+  const widgetRegistry = useWidgetDefinitionRegistry();
 
   const colWidths = layout.columns.map((c) => c.widthPercentage);
 
@@ -168,7 +167,7 @@ export const ContentPanel = ({ layout, responsive, widgets }: ContentPanelProps)
           {column.rows?.map((row, cellIndex) => {
             const rowWidths = row.cells.map((sb) => sb.widthPercentage);
             const rowWidgets = widgets.filter((w) => row.cells.some((c) => c.widgetId === w.id));
-            const rowWithAutoHeight = checkForAutoHeight(rowWidgets);
+            const rowWithAutoHeight = checkForAutoHeight(rowWidgets, widgetRegistry);
 
             return (
               <Row key={`${columnIndex},${cellIndex}`} widths={rowWidths}>
@@ -177,6 +176,7 @@ export const ContentPanel = ({ layout, responsive, widgets }: ContentPanelProps)
                   return (
                     <Subcell
                       key={`${subcell.widgetId},${subcell.widthPercentage}`}
+                      data-widget-id={subcell.widgetId}
                       responsive={responsive}
                       rowWidths={rowWidths}
                       height={rowWithAutoHeight ? 'auto' : subcell.height}
@@ -185,7 +185,11 @@ export const ContentPanel = ({ layout, responsive, widgets }: ContentPanelProps)
                     >
                       {widgetProps && (
                         <Widget
-                          {...withOptionallyDisabledAutoHeight(widgetProps, !rowWithAutoHeight)}
+                          {...withOptionallyDisabledAutoHeight(
+                            widgetProps,
+                            !rowWithAutoHeight,
+                            widgetRegistry,
+                          )}
                         />
                       )}
                     </Subcell>

@@ -68,6 +68,7 @@ import { DecoratorsModule } from './decorators/decorators.module';
  * })
  * ```
  * @group Contexts
+ * @public
  */
 @NgModule({
   declarations: [

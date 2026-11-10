@@ -21,16 +21,16 @@ type ExtraWidgetCodeProps = {
   widgetTypeString?: 'chart' | 'pivot' | 'text' | 'custom';
 };
 
-/** @internal */
+/** @sisenseInternal */
 export type KeysOfUnion<T> = T extends T ? keyof T : never;
-/** @internal */
+/** @sisenseInternal */
 export type AllPossibleChartOptionKeys = KeysOfUnion<ChartDataOptions>;
-/** @internal */
+/** @sisenseInternal */
 export type AxesMappingKey = Exclude<AllPossibleChartOptionKeys, 'seriesToColorMap'>;
-/** @internal */
+/** @sisenseInternal */
 export type AxesMapping = Partial<Record<AxesMappingKey, Array<AnyColumn>>>;
 
-/** @internal */
+/** @sisenseInternal */
 export interface ChartRecommendations {
   chartFamily: string;
   chartType: string;
@@ -42,7 +42,7 @@ export interface ChartRecommendations {
  * Expanded Query Model that is based on NlqResponseData.
  * It contains expanded JAQL and chart recommendations returned from the chat response.
  *
- * @internal
+ * @sisenseInternal
  */
 export interface ExpandedQueryModel {
   /** @internal */
@@ -65,7 +65,7 @@ export interface ExpandedQueryModel {
  *
  * Used as a default value for ExpandedQueryModel
  *
- * @internal
+ * @sisenseInternal
  */
 export const EMPTY_EXPANDED_QUERY_MODEL: ExpandedQueryModel = {
   jaql: { datasource: { title: '', type: 'elasticube' }, metadata: [] },
@@ -76,7 +76,7 @@ export const EMPTY_EXPANDED_QUERY_MODEL: ExpandedQueryModel = {
 /**
  * Simple Chart Recommendations
  *
- * @internal
+ * @sisenseInternal
  */
 export interface SimpleChartRecommendations {
   chartType: string;
@@ -94,7 +94,7 @@ export interface SimpleChartRecommendations {
  *
  * QueryTranslator is responsible for translating this query model to ExpandedWidgetModel.
  *
- * @internal
+ * @sisenseInternal
  */
 export interface SimpleQueryModel {
   /**
@@ -114,7 +114,7 @@ export interface SimpleQueryModel {
  *
  * Used as a default value for SimpleQueryModel
  *
- * @internal
+ * @sisenseInternal
  */
 export const EMPTY_SIMPLE_QUERY_MODEL: SimpleQueryModel = {
   model: '',
@@ -126,14 +126,14 @@ export const EMPTY_SIMPLE_QUERY_MODEL: SimpleQueryModel = {
 /**
  * UI Framework
  *
- * @internal
+ * @sisenseInternal
  */
 export type UiFramework = 'react' | 'vue' | 'angular';
 
 /**
  * Code Template Key
  *
- * @internal
+ * @sisenseInternal
  */
 export type CodeTemplateKey =
   | 'baseChartTmpl'
@@ -153,7 +153,7 @@ export type CodeTemplateKey =
 /**
  * Code Templates
  *
- * @internal
+ * @sisenseInternal
  */
 export type CodeTemplates = {
   [key in UiFramework]: { [key in CodeTemplateKey]: string };
@@ -162,14 +162,14 @@ export type CodeTemplates = {
 /**
  * Code Placeholder Map
  *
- * @internal
+ * @sisenseInternal
  */
 export type CodePlaceholderMap = Record<string, string>;
 
 /**
  * Base Code Config
  *
- * @internal
+ * @sisenseInternal
  */
 export type BaseCodeConfig = { uiFramework?: UiFramework };
 
@@ -178,14 +178,14 @@ export type BaseCodeConfig = { uiFramework?: UiFramework };
 /**
  * Widget Code Config
  *
- * @internal
+ * @sisenseInternal
  */
 export type WidgetCodeConfig = BaseCodeConfig & { includeChart?: boolean };
 
 /**
  * Client-side Widget Code Params
  *
- * @internal
+ * @sisenseInternal
  */
 export type ClientSideWidgetCodeParams = BaseCodeConfig & {
   widgetProps: WidgetProps;
@@ -195,7 +195,7 @@ export type ClientSideWidgetCodeParams = BaseCodeConfig & {
 /**
  * By ID Widget Code Params
  *
- * @internal
+ * @sisenseInternal
  */
 export type ByIdWidgetCodeParams = WidgetCodeConfig & {
   dashboardOid: string;
@@ -206,14 +206,14 @@ export type ByIdWidgetCodeParams = WidgetCodeConfig & {
 /**
  * Widget Code Params
  *
- * @internal
+ * @sisenseInternal
  */
 export type WidgetCodeParams = ClientSideWidgetCodeParams | ByIdWidgetCodeParams;
 
 /**
  * Check if widget code params is for client-side code
  *
- * @internal
+ * @sisenseInternal
  */
 export const isClientSideWidgetCodeParams = (
   params: WidgetCodeParams,
@@ -224,7 +224,7 @@ export const isClientSideWidgetCodeParams = (
 /**
  * Check if widget code params is for by ID code
  *
- * @internal
+ * @sisenseInternal
  */
 export const isByIdWidgetCodeParams = (
   params: WidgetCodeParams,
@@ -235,14 +235,14 @@ export const isByIdWidgetCodeParams = (
 /**
  * Widget Props Config
  *
- * @internal
+ * @sisenseInternal
  */
 export type WidgetPropsConfig = { useCustomizedStyleOptions?: boolean };
 
 /**
  * Execute Query Code Params
  *
- * @internal
+ * @sisenseInternal
  */
 export type ExecuteQueryCodeParams = BaseCodeConfig & {
   queryParams: ExecuteQueryParams;
@@ -251,7 +251,7 @@ export type ExecuteQueryCodeParams = BaseCodeConfig & {
 /**
  * Execute Pivot Query Code Params
  *
- * @internal
+ * @sisenseInternal
  */
 export type ExecutePivotQueryCodeParams = BaseCodeConfig & {
   pivotQueryParams: ExecutePivotQueryParams;
@@ -260,12 +260,12 @@ export type ExecutePivotQueryCodeParams = BaseCodeConfig & {
 /**
  * Execute Query Code Props
  *
- * @internal
+ * @sisenseInternal
  */
 export type ExecuteQueryCodeProps = Stringify<ExecuteQueryParams> & { extraImportsString: string };
 
 /**
- * @internal
+ * @sisenseInternal
  */
 export type ExecutePivotQueryCodeProps = Stringify<ExecutePivotQueryParams> & {
   extraImportsString: string;
@@ -274,21 +274,21 @@ export type ExecutePivotQueryCodeProps = Stringify<ExecutePivotQueryParams> & {
 /**
  * Chart Widget Code Props
  *
- * @internal
+ * @sisenseInternal
  */
 export type ChartWidgetCodeProps = Stringify<ChartWidgetProps> & ExtraWidgetCodeProps;
 
 /**
  * Pivot Table Widget Code Props
  *
- * @internal
+ * @sisenseInternal
  */
 export type PivotTableWidgetCodeProps = Stringify<PivotTableWidgetProps> & ExtraWidgetCodeProps;
 
 /**
  * Custom Widget Code Props
  *
- * @internal
+ * @sisenseInternal
  */
 export type CustomWidgetCodeProps = {
   customWidgetTypeString: string;
@@ -304,7 +304,7 @@ export type CustomWidgetCodeProps = {
 /**
  * Template Key by Widget Type
  *
- * @internal
+ * @sisenseInternal
  */
 export type TemplateKeyMapByWidgetType = {
   chart: CodeTemplateKey;
@@ -318,14 +318,14 @@ export type TemplateKeyMapByWidgetType = {
 /**
  * Dashboard Code Config
  *
- * @internal
+ * @sisenseInternal
  */
 export type DashboardCodeConfig = BaseCodeConfig;
 
 /**
  * Client-side Dashboard Code Params
  *
- * @internal
+ * @sisenseInternal
  */
 export type ClientSideDashboardCodeParams = BaseCodeConfig & {
   dashboardProps: DashboardProps;
@@ -334,7 +334,7 @@ export type ClientSideDashboardCodeParams = BaseCodeConfig & {
 /**
  * By ID Dashboard Code Params
  *
- * @internal
+ * @sisenseInternal
  */
 export type ByIdDashboardCodeParams = DashboardCodeConfig & {
   dashboardOid: string;
@@ -344,14 +344,14 @@ export type ByIdDashboardCodeParams = DashboardCodeConfig & {
 /**
  * Dashboard Code Params
  *
- * @internal
+ * @sisenseInternal
  */
 export type DashboardCodeParams = ClientSideDashboardCodeParams | ByIdDashboardCodeParams;
 
 /**
  * Check if dashboard code params is for client-side code
  *
- * @internal
+ * @sisenseInternal
  */
 export const isClientSideDashboardCodeParams = (
   params: DashboardCodeParams,
@@ -362,7 +362,7 @@ export const isClientSideDashboardCodeParams = (
 /**
  * Check if dashboard code params is for by ID code
  *
- * @internal
+ * @sisenseInternal
  */
 export const isByIdDashboardCodeParams = (
   params: DashboardCodeParams,
@@ -373,12 +373,12 @@ export const isByIdDashboardCodeParams = (
 /**
  * Dashboard Code Props
  *
- * @internal
+ * @sisenseInternal
  */
 export type DashboardCodeProps = Stringify<DashboardProps> & ExtraWidgetCodeProps;
 
 /**
- * @internal
+ * @sisenseInternal
  */
 export type NormalizedColumn = {
   name: string;
@@ -388,7 +388,7 @@ export type NormalizedColumn = {
 };
 
 /**
- * @internal
+ * @sisenseInternal
  */
 export type NormalizedTable = {
   name: string;
@@ -398,7 +398,7 @@ export type NormalizedTable = {
 /**
  * NLQ generic input with context for translation
  *
- * @internal
+ * @sisenseInternal
  */
 export type NlqTranslationInput<DataType, ContextType> = {
   data: DataType;
@@ -408,7 +408,7 @@ export type NlqTranslationInput<DataType, ContextType> = {
 /**
  * Data schema context for translation
  *
- * @internal
+ * @sisenseInternal
  */
 export interface DataSchemaContext {
   /** The data source being used for the query */
@@ -421,14 +421,14 @@ export interface DataSchemaContext {
  * One {@link DataSchemaContext} per data source, for translating inputs (e.g. dashboards) that
  * can span more than one data source.
  *
- * @internal
+ * @sisenseInternal
  */
 export type MultiDataSchemaContext = readonly DataSchemaContext[];
 
 /**
  * Context used when building translation errors (before message is attached).
  *
- * @internal
+ * @sisenseInternal
  */
 export type NlqTranslationErrorContext = {
   /**
@@ -443,7 +443,7 @@ export type NlqTranslationErrorContext = {
 /**
  * Structured error information for translation failures.
  *
- * @internal
+ * @sisenseInternal
  */
 export type NlqTranslationError = NlqTranslationErrorContext & {
   /** Human-readable error message describing what went wrong */
@@ -453,7 +453,7 @@ export type NlqTranslationError = NlqTranslationErrorContext & {
 /**
  * Structured error response format for translation failures.
  *
- * @internal
+ * @sisenseInternal
  */
 export type NlqTranslationErrorResult = {
   success: false;
@@ -463,7 +463,7 @@ export type NlqTranslationErrorResult = {
 /**
  * Success response format for translation operations.
  *
- * @internal
+ * @sisenseInternal
  */
 export type NlqTranslationSuccessResult<T> = {
   success: true;
@@ -472,6 +472,6 @@ export type NlqTranslationSuccessResult<T> = {
 /**
  * Represents the result of a translation operation that can either succeed with data or fail with errors.
  *
- * @internal
+ * @sisenseInternal
  */
 export type NlqTranslationResult<T> = NlqTranslationSuccessResult<T> | NlqTranslationErrorResult;

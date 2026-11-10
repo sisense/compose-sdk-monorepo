@@ -37,6 +37,13 @@ export class DataLoadService extends AbstractDataLoadService implements DataLoad
    */
   onMessageCancel?: Function = undefined;
 
+  /**
+   * @private
+   *
+   * Incremented by destroy, so that a load queued before it does not send its query afterwards
+   */
+  protected loadGeneration = 0;
+
   constructor(socket?: SocketI, events?: EventEmitter) {
     super(events);
 
@@ -59,6 +66,7 @@ export class DataLoadService extends AbstractDataLoadService implements DataLoad
 
   destroy() {
     super.destroy();
+    this.loadGeneration += 1;
     if (this.onMessageCancel) {
       this.onMessageCancel();
       this.onMessageCancel = undefined;
@@ -98,8 +106,13 @@ export class DataLoadService extends AbstractDataLoadService implements DataLoad
    * @private
    */
   loadFromServer() {
+    const generation = this.loadGeneration;
     // eslint-disable-next-line promise/catch-or-return
     this.waitForSocketReady().then(() => {
+      // The service was destroyed while waiting for the socket
+      if (generation !== this.loadGeneration) {
+        return;
+      }
       if (this.onMessageCancel) {
         this.onMessageCancel();
       }
@@ -118,14 +131,15 @@ export class DataLoadService extends AbstractDataLoadService implements DataLoad
    * @returns {Promise<void>} - waiting promise
    */
   cancelQuery(): Promise<void> {
-    if (!this.isCancelQueryNeeded()) {
+    const queryGuid = this.jaql?.queryGuid;
+    // Nothing to cancel without a guid or once the server finished the query. A query destroyed
+    // before the socket was ready still gets a cancel here, although its `pivot` was never sent.
+    if (!queryGuid || !this.isCancelQueryNeeded()) {
       return Promise.resolve();
     }
+    // eslint-disable-next-line promise/always-return
     return this.waitForSocketReady().then(() => {
-      this.socket.send('pivot/cancel-query', {
-        // eslint-disable-next-line promise/always-return
-        queryGuid: this.jaql && this.jaql.queryGuid,
-      });
+      this.socket.send('pivot/cancel-query', { queryGuid });
     });
   }
 

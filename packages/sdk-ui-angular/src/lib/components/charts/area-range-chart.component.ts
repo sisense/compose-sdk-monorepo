@@ -10,6 +10,8 @@ import { DataPointEvent, DataPointsEvent } from '../../types/data-point';
 
 /**
  * Props of the {@link AreaRangeChartComponent}.
+ *
+ * @public
  */
 export interface AreaRangeChartProps
   extends WithoutPreactChartEventProps<AreaRangeChartPropsPreact>,
@@ -68,6 +70,7 @@ export interface AreaRangeChartProps
  *
  * <img src="media://area-range-chart-example-2.png" width="700px" />
  * @group Charts
+ * @public
  */
 @Component({
   standalone: false,

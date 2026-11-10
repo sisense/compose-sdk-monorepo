@@ -10,6 +10,8 @@ import { DataPointEvent, DataPointsEvent } from '../../types/data-point';
 
 /**
  * Props of the {@link SunburstChartComponent}.
+ *
+ * @public
  */
 export interface SunburstChartProps
   extends WithoutPreactChartEventProps<SunburstChartPropsPreact>,
@@ -41,6 +43,7 @@ export interface SunburstChartProps
  * ```
  * <img src="media://sunburst-chart-example-1.png" width="700px" />
  * @group Charts
+ * @public
  */
 @Component({
   standalone: false,

@@ -651,4 +651,56 @@ describe('FilterEditorNumerical', () => {
       ]);
     });
   });
+
+  describe('parent filters', () => {
+    const parentFilter = filterFactory.members(DM.Commerce.Gender, ['Female']);
+
+    it('should narrow the range defaults query by the parent filters', async () => {
+      const jaqlRequests: unknown[] = [];
+      server.use(
+        http.post('*/api/datasources/:dataSource/jaql', async ({ request }) => {
+          jaqlRequests.push(await request.json());
+          return HttpResponse.json(jaqlCategoryId);
+        }),
+      );
+
+      setup(
+        <SisenseContextProvider {...contextProviderProps}>
+          <FilterEditorContextProvider
+            value={{
+              defaultDataSource: null,
+              dataSources: [],
+              parentFilters: [parentFilter],
+              membersOnlyMode: false,
+              rankingVisible: true,
+            }}
+          >
+            <FilterEditorNumerical filter={includeAllFilter} onChange={filterChangeHandlerMock} />
+          </FilterEditorContextProvider>
+        </SisenseContextProvider>,
+      );
+
+      await waitFor(() =>
+        expect(jaqlRequests).toContainEqual(
+          expect.objectContaining({
+            metadata: expect.arrayContaining([
+              expect.objectContaining({
+                jaql: expect.objectContaining({
+                  dim: DM.Commerce.CategoryID.expression,
+                  agg: 'min',
+                }),
+              }),
+              expect.objectContaining({
+                jaql: expect.objectContaining({
+                  dim: DM.Commerce.Gender.expression,
+                  filter: { members: ['Female'] },
+                }),
+                panel: 'scope',
+              }),
+            ]),
+          }),
+        ),
+      );
+    });
+  });
 });

@@ -21,16 +21,12 @@ import { VueComponentAdapter, type VueComponentAdapterContexts } from './vue-com
  * A preact component. Its render output matches the preact-facing component interfaces, so a
  * component produced by {@link ComponentTranslator.toPreactComponent} can be handed to any of them
  * (custom widget map, dashboard header item, ...).
- *
- * @internal
  */
 export type PreactComponent<Props> = (props: Props) => PreactNode;
 
 /**
  * A Vue component: a component options object, a `defineComponent` result, or any valid Vue
  * component.
- *
- * @internal
  */
 export type VueComponent<Props> = Component<Props> | DefineComponent<Props>;
 type AnyObject = Record<string, any>;
@@ -110,8 +106,6 @@ function wrapInVueComponent<Props extends AnyObject>(
  * The translator owns no live component instances: it produces components and adapter *factories*,
  * and each adapter is created and destroyed by the wrapper that mounts it. Both registries are
  * keyed weakly, so nothing has to be released explicitly when the host component unmounts.
- *
- * @internal
  */
 export type ComponentTranslator = ReturnType<typeof createComponentTranslator>;
 
@@ -120,7 +114,6 @@ export type ComponentTranslator = ReturnType<typeof createComponentTranslator>;
  *
  * @param contexts - Parent contexts provided to each Vue component adapted for preact, captured in
  * the host component's `setup`.
- * @internal
  */
 export function createComponentTranslator(contexts: VueComponentAdapterContexts) {
   /**

@@ -8,6 +8,10 @@ export const clearRowCountQueryCache = vi.fn();
 export const createRowCountQueryCacheKey = vi.fn();
 export const executeCsvQuery = vi.fn();
 export const executePivotQuery = vi.fn();
+export const startPivotQuery = vi.fn((...args: unknown[]) => ({
+  resultPromise: executePivotQuery(...args),
+  cancel: vi.fn(() => Promise.resolve()),
+}));
 
 export const executeQueryMock = executeQuery;
 export const executeQueryWithCacheMock = executeQueryWithCache;
@@ -19,3 +23,4 @@ export const clearRowCountQueryCacheMock = clearRowCountQueryCache;
 export const createRowCountQueryCacheKeyMock = createRowCountQueryCacheKey;
 export const executeCsvQueryMock = executeCsvQuery;
 export const executePivotQueryMock = executePivotQuery;
+export const startPivotQueryMock = startPivotQuery;

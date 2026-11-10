@@ -3,11 +3,14 @@ import { createContext, useContext } from 'react';
 import { TrackingEventDetails } from '@sisense/sdk-tracking';
 
 import { SisenseContextProviderProps } from '../../..';
+import type { LoadingIndicatorConfig } from '../../../types';
 import { type ClientApplication } from '../../app/types';
 
 export type SisenseContextPayload = {
   isInitialized: boolean;
   app?: ClientApplication;
+  /** From `appConfig`, so loaders follow it while `app` is still being created. */
+  loadingIndicatorConfig?: LoadingIndicatorConfig;
   tracking: {
     enabled: boolean;
     packageName: string;

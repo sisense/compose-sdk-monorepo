@@ -12,9 +12,7 @@ import { TranslatableError } from '@/infra/translation/translatable-error';
 
 dayjs.extend(quarterOfYear);
 
-/**
- * @internal
- */
+/** Creates the anchor date of a relative date filter. */
 export function createAnchorDateFromRelativeDateFilter(
   filter: RelativeDateFilterType,
 ): dayjs.Dayjs {

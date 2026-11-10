@@ -55,13 +55,22 @@ export class SisenseDataLoadService extends DataLoadService implements DataLoadS
    * @private
    */
   loadFromServer() {
+    const generation = this.loadGeneration;
     // eslint-disable-next-line promise/catch-or-return
     this.waitForSocketReady().then(() => {
+      // The service was destroyed while waiting for the socket: send nothing and register no listeners
+      if (generation !== this.loadGeneration) {
+        return;
+      }
       const queryJaql = {
         queryGuid: uuid(),
         ...this.jaql,
       };
       const { queryGuid } = queryJaql;
+      // Keep the guid that is sent, so that the query can be cancelled when the caller gave none
+      if (this.jaql) {
+        this.jaql = { ...this.jaql, queryGuid };
+      }
 
       if (this.onMessageCancels.length) {
         this.onMessageCancels.forEach((onMessageCancel) => {

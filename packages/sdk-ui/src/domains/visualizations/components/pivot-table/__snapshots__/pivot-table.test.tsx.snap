@@ -12,8 +12,7 @@ exports[`PivotTable > should render empty pivot table 1`] = `
         style="position: absolute; top: 0px; right: 0px; bottom: 0px; left: 0px;"
       >
         <div
-          class="csdk-relative csdk-h-full"
-          id="overlay"
+          class="csdk-widget-loading-overlay _widget-loading-overlay_dd8e40"
         >
           <div
             aria-label="Pivot table"

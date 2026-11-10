@@ -82,7 +82,6 @@ function isStyledMeasureColumn(item: unknown): item is StyledMeasureColumn {
  *
  * @param measures - Array of CSDK Measure or StyledMeasureColumn objects
  * @returns NlqTranslationResult with measure items in NLQ JSON format
- * @internal
  */
 export function translateMeasuresToJSON(
   measures: (Measure | StyledMeasureColumn)[],

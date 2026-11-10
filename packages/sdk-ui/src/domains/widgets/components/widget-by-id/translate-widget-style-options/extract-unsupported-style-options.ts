@@ -29,8 +29,6 @@ import type {
  * `SpecificWidgetOptions.partialDtoOptions.style` and re-attached when
  * serializing back to a DTO via `applyPartialDtoStyle` so values survive
  * Fusion → CSDK → Fusion round-trips.
- *
- * @internal
  */
 export type UnsupportedStyleOptions = Record<string, unknown>;
 
@@ -326,7 +324,6 @@ const EXTRACTORS: Partial<
  * @param widgetType - Fusion widget type from `WidgetDto.type`.
  * @param style - Raw `WidgetDto.style` from the server.
  * @returns A partial style containing only known-unsupported fields.
- * @internal
  */
 export function extractUnsupportedStyleOptions(
   widgetType: WidgetDto['type'],

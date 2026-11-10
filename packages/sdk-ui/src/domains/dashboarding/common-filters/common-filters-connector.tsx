@@ -7,7 +7,11 @@ import { merge } from 'ts-deepmerge';
 import type { PivotTableDataOptions } from '@/domains/visualizations/core/chart-data-options/types';
 import type { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
 import { mergeFilters } from '@/domains/widgets/components/widget-by-id/utils';
-import type { WidgetTypeInternal } from '@/domains/widgets/widget-model/types';
+import type {
+  WidgetAbilities,
+  WidgetInteraction,
+  WidgetKey,
+} from '@/domains/widgets/widget-identity';
 import { MenuIds } from '@/infra/contexts/menu-provider/menu-ids';
 import type { OpenMenuFn } from '@/infra/contexts/menu-provider/types';
 import { clearMembersFilter, isIncludeAllFilter, isSameAttribute } from '@/shared/utils/filters';
@@ -44,8 +48,35 @@ const defaultCommonFiltersOptions: CompleteCommonFiltersOptions = {
   forceApplyBackgroundFilters: true,
 };
 
+/**
+ * The widget a connection is prepared for: its widget key, which chooses the selection strategy,
+ * and its resolved abilities.
+ */
+export type CrossFilterWidget = {
+  /** The registry key of the widget type. */
+  readonly key: WidgetKey;
+  /** The resolved abilities of the widget type. */
+  readonly abilities: Pick<WidgetAbilities, 'highlights' | 'interactions'>;
+};
+
+/** Data-point events that let a widget select: a widget declaring any of them is a source. */
+const SELECTION_INTERACTIONS: readonly WidgetInteraction[] = [
+  'dataPointClick',
+  'dataPointsSelect',
+  'dataPointContextMenu',
+];
+
+/**
+ * Merges the caller's options over the defaults and applies the widget's abilities: a widget
+ * without highlights is always filtered (dashboard selections slice its data), whatever the
+ * caller's apply mode.
+ *
+ * @param abilities - The widget's resolved abilities.
+ * @param options - The caller's options.
+ * @returns The complete options.
+ */
 function normalizeCommonFiltersOptions(
-  widgetType: WidgetTypeInternal,
+  abilities: CrossFilterWidget['abilities'],
   options: CommonFiltersOptions,
 ): CompleteCommonFiltersOptions {
   // `ts-deepmerge` builds a new object and never mutates its arguments, so the defaults stay intact.
@@ -53,36 +84,41 @@ function normalizeCommonFiltersOptions(
     defaultCommonFiltersOptions,
     options,
   ) as CompleteCommonFiltersOptions;
-  if (widgetType === 'table') {
-    // Tables render neither highlights nor data-point selection (no selectable attributes), so
-    // dashboard filters always slice the table and the table never acts as a cross-filter source —
-    // matching Fusion, where highlight applies only to slicer columns.
-    return {
-      ...normalizedOptions,
-      applyMode: CommonFiltersApplyMode.FILTER,
-      shouldAffectFilters: false,
-    };
-  }
-  return normalizedOptions;
+  return abilities.highlights
+    ? normalizedOptions
+    : { ...normalizedOptions, applyMode: CommonFiltersApplyMode.FILTER };
 }
 
 /**
  * Prepares common filters for connection to widget props.
  *
- * @param filters - Pure filters (non-cascading).
- * @param setFilters - Function to set updated pure filters (non-cascading).
+ * The widget's abilities decide its part: without `highlights` the selections filter it; it is a
+ * selection source only when it declares a data-point event and has selectable attributes; and
+ * each handler is created only for the event the widget declares.
+ *
+ * @param commonFilters - Pure filters (non-cascading).
+ * @param updateCommonFilters - Function to set updated pure filters (non-cascading).
+ * @param widget - The widget key and the widget's resolved abilities.
+ * @param dataOptions - The widget's data options, with drilldown applied.
+ * @param options - The widget's common-filters options.
+ * @param translate - The translation function for the selection menu.
+ * @param openMenu - Opens the selection menu.
+ * @returns The props connecting the widget to the common filters.
  */
 export function prepareCommonFiltersConnectionProps(
   commonFilters: Filter[],
   updateCommonFilters: (filters: Filter[]) => void,
-  widgetType: WidgetTypeInternal,
+  widget: CrossFilterWidget,
   dataOptions: ChartDataOptions | PivotTableDataOptions,
   options: CommonFiltersOptions,
   translate: TFunction,
   openMenu?: OpenMenuFn,
 ): CommonFiltersConnectionProps {
   const props = {} as CommonFiltersConnectionProps;
-  const normalizedOptions = normalizeCommonFiltersOptions(widgetType, options);
+  const { key: widgetKey, abilities } = widget;
+  const emits = (interaction: WidgetInteraction) => abilities.interactions.includes(interaction);
+  const isSelectionSource = SELECTION_INTERACTIONS.some(emits);
+  const normalizedOptions = normalizeCommonFiltersOptions(abilities, options);
 
   // convert cascading filters to pure filters and vice versa
   const { pureFilters, updateFilters, pureFiltersIgnoringRules } = withCascadingFiltersConversion(
@@ -98,9 +134,9 @@ export function prepareCommonFiltersConnectionProps(
 
   // Include calculated dimensions: they can back a members filter, so a widget using a calculated
   // dimension participates in cross-filtering (selection, highlight, clear) like a regular field.
-  const selectableAttributes = getSelectableWidgetAttributes(widgetType, dataOptions, true);
+  const selectableAttributes = getSelectableWidgetAttributes(widgetKey, dataOptions, true);
   const shouldWidgetAffectFilters =
-    normalizedOptions.shouldAffectFilters && selectableAttributes.length;
+    normalizedOptions.shouldAffectFilters && isSelectionSource && selectableAttributes.length;
 
   const [sliceFilters, highlightFilters] = splitToSliceAndHighlightFilters(
     allowedFilters,
@@ -117,12 +153,15 @@ export function prepareCommonFiltersConnectionProps(
   props.highlights = highlightFilters;
 
   // registers "onDataPointsSelected" handler
-  props.onDataPointsSelected = (points: DataPoint[], nativeEvent: MouseEvent) => {
+  const onDataPointsSelected: CommonFiltersConnectionProps['onDataPointsSelected'] = (
+    points: DataPoint[],
+    nativeEvent: MouseEvent,
+  ) => {
     const itemSections = [];
 
     if (shouldWidgetAffectFilters) {
       const widgetSelectionsTitleMenuItem = getWidgetSelectionsTitleMenuItem(
-        widgetType,
+        widgetKey,
         dataOptions,
         points,
       );
@@ -131,7 +170,7 @@ export function prepareCommonFiltersConnectionProps(
         itemSections.push(widgetSelectionsTitleMenuItem);
       }
 
-      const selections = getWidgetSelections(widgetType, dataOptions, points);
+      const selections = getWidgetSelections(widgetKey, dataOptions, points);
       const { filters: selectedFilters, isSelection } = createCommonFiltersOverSelections(
         selections,
         pureFilters,
@@ -158,13 +197,20 @@ export function prepareCommonFiltersConnectionProps(
     }
   };
 
+  if (emits('dataPointsSelect')) {
+    props.onDataPointsSelected = onDataPointsSelected;
+  }
+
   // registers "onDataPointContextMenu" handler
-  props.onDataPointContextMenu = (point: DataPoint, nativeEvent: PointerEvent) => {
+  const onDataPointContextMenu: CommonFiltersConnectionProps['onDataPointContextMenu'] = (
+    point: DataPoint,
+    nativeEvent: PointerEvent,
+  ) => {
     const itemSections = [];
 
     if (shouldWidgetAffectFilters) {
       const widgetSelectionsTitleMenuItem = getWidgetSelectionsTitleMenuItem(
-        widgetType,
+        widgetKey,
         dataOptions,
         [point],
       );
@@ -173,7 +219,7 @@ export function prepareCommonFiltersConnectionProps(
         itemSections.push(widgetSelectionsTitleMenuItem);
       }
 
-      const selections = getWidgetSelections(widgetType, dataOptions, [point]);
+      const selections = getWidgetSelections(widgetKey, dataOptions, [point]);
       if (!selections.length) {
         return;
       }
@@ -204,16 +250,24 @@ export function prepareCommonFiltersConnectionProps(
     }
   };
 
+  // The handler is registered even when the widget is not a source: its presence alone changes
+  // some renderers (the KPI card shows a pointer cursor and suppresses the browser menu).
+  if (emits('dataPointContextMenu')) {
+    props.onDataPointContextMenu = onDataPointContextMenu;
+  }
+
   if (shouldWidgetAffectFilters) {
     // registers "onDataPointClick" handler
-    props.onDataPointClick = (point: DataPoint) => {
-      const selections = getWidgetSelections(widgetType, dataOptions, [point]);
-      const { filters: selectedFilters } = createCommonFiltersOverSelections(
-        selections,
-        pureFilters,
-      );
-      updateFilters(mergeFilters(pureFilters, selectedFilters));
-    };
+    if (emits('dataPointClick')) {
+      props.onDataPointClick = (point: DataPoint) => {
+        const selections = getWidgetSelections(widgetKey, dataOptions, [point]);
+        const { filters: selectedFilters } = createCommonFiltersOverSelections(
+          selections,
+          pureFilters,
+        );
+        updateFilters(mergeFilters(pureFilters, selectedFilters));
+      };
+    }
 
     // switches on the built-in "clear selection" header item
     const selectedFilters = enabledFilters.filter((f) =>

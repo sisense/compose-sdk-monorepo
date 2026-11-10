@@ -23,7 +23,6 @@ export type ChartTableToggleLabels = {
   showAsChart: string;
 };
 
-/** @internal */
 export const DEFAULT_CHART_TABLE_TOGGLE_LABELS: ChartTableToggleLabels = {
   showAsTable: 'Switch to Table',
   showAsChart: 'Switch to Chart',
@@ -38,7 +37,7 @@ type ChartTableToggleButtonProps = {
   labels?: ChartTableToggleLabels;
 };
 
-/** Header icon that switches a chart between its original type and Table. @internal */
+/** Header icon that switches a chart between its original type and Table. */
 export function ChartTableToggleButton({
   pressed,
   onPressedChange,

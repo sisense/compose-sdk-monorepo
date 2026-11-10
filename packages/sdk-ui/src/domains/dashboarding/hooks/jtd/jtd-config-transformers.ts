@@ -28,7 +28,6 @@ import type {
  *
  * @param jtdConfig - The legacy JTD configuration
  * @returns Transformed Jump To Dashboard configuration
- * @internal
  */
 export const transformJtdConfigToJumpToDashboardConfig = (
   jtdConfig: JtdConfig,
@@ -75,7 +74,6 @@ export const isPivotJumpToDashboardConfig = (
  *
  * @param jumpConfig - The new Jump To Dashboard configuration
  * @returns Transformed legacy JTD configuration
- * @internal
  */
 export const transformJumpToDashboardConfigToJtdConfigCommon = (
   jumpConfig: JumpToDashboardConfig | JumpToDashboardConfigForPivot,
@@ -107,7 +105,6 @@ export const transformJumpToDashboardConfigToJtdConfigCommon = (
  *
  * @param jumpConfig - The public Jump To Dashboard configuration
  * @returns Transformed legacy JTD configuration
- * @internal
  */
 const transformJumpToDashboardConfigToJtdConfig = (
   jumpConfig: JumpToDashboardConfig,
@@ -157,7 +154,6 @@ export const transformJumpToDashboardConfigToJtdConfigForPivot = (
  *
  * @param config - The configuration to check
  * @returns True if the config is a JumpToDashboardConfig
- * @internal
  */
 export const isJumpToDashboardConfig = (
   config: JtdConfig | JumpToDashboardConfig | JumpToDashboardConfigForPivot,
@@ -169,7 +165,6 @@ export const isJumpToDashboardConfig = (
  * Normalize configuration to JumpToDashboardConfig format
  * Accepts both legacy JtdConfig and new JumpToDashboardConfig
  *
- * @internal
  * @param config - Either JtdConfig or JumpToDashboardConfig
  * @returns Normalized JumpToDashboardConfig
  */
@@ -186,7 +181,6 @@ export const normalizeToJumpToDashboardConfig = (
  * Normalize configuration to legacy JtdConfig format
  * Accepts both legacy JtdConfig and new JumpToDashboardConfig
  *
- * @internal
  * @param config - Either JtdConfig or JumpToDashboardConfig
  * @returns Normalized JtdConfig
  */
@@ -226,11 +220,13 @@ export const normalizeToJtdConfig = (
 // ============================================================================
 
 /**
- * Enhanced matching strategy that considers location, expression, level, and other properties
+ * Enhanced matching strategy that considers location, expression, level, and other properties.
+ * An enabled panel item wins over a disabled one; a disabled item matches only when no enabled
+ * item does (in the given location's panel, or in any panel when no location is given). The index
+ * in the returned id counts all items.
  * @param dimension - The dimension or measure object
  * @param panels - Constructed panels with PanelItems
  * @returns PivotDimId like "columns.0", "rows.1", "values.0"
- * @internal
  */
 export const dimensionToPivotDimId = (
   dimension: Attribute | Measure | { dimension: Attribute; location: 'row' | 'column' | 'value' },
@@ -263,33 +259,45 @@ const findDimensionInPanel = (
 };
 
 /**
- * Search for dimension across all panels
+ * Search for dimension across all panels. An enabled item in any panel wins over a disabled one
+ * in an earlier panel; a disabled item matches only when no panel has an enabled match
  */
 const findDimensionInAllPanels = (
   dimension: Attribute | Measure,
   panels: Panel[],
 ): PivotDimId | null => {
-  for (const panel of panels) {
-    const itemIndex = findDimensionInItems(dimension, panel.items);
-    if (itemIndex !== -1) {
-      return `${panel.name}.${itemIndex}` as PivotDimId;
+  const findInPanels = (enabledOnly: boolean): PivotDimId | null => {
+    for (const panel of panels) {
+      const itemIndex = findDimensionInItems(dimension, panel.items, enabledOnly);
+      if (itemIndex !== -1) {
+        return `${panel.name}.${itemIndex}` as PivotDimId;
+      }
     }
-  }
-  return null;
+    return null;
+  };
+  return findInPanels(true) ?? findInPanels(false);
 };
 
 /**
- * Find the panel item that corresponds to a dimension
- * Returns the index of the first matching item or -1 if not found
+ * Find the panel item that corresponds to a dimension, preferring an enabled item: a disabled
+ * item kept at its saved place never wins over the enabled item the pivot shows. When no enabled
+ * item matches, falls back to a disabled one, since loading reads JTD targets on disabled items
+ * too and a copy made by Fusion keeps them.
+ * Returns the item's index among all items (disabled ones included), or -1 if not found
+ *
+ * @param dimension - The dimension or measure to find
+ * @param items - The panel items to search
+ * @param enabledOnly - Skip the fallback to disabled items
+ * @returns The item's index among all items, or -1 if not found
  */
-const findDimensionInItems = (dimension: Attribute | Measure, items: PanelItem[]): number => {
-  for (let i = 0; i < items.length; i++) {
-    if (isDimensionForPanelItem(dimension, items[i])) {
-      return i;
-    }
-  }
-
-  return -1;
+const findDimensionInItems = (
+  dimension: Attribute | Measure,
+  items: PanelItem[],
+  enabledOnly = false,
+): number => {
+  const matches = (item: PanelItem) => isDimensionForPanelItem(dimension, item);
+  const enabledIndex = items.findIndex((item) => !item.disabled && matches(item));
+  return enabledIndex !== -1 || enabledOnly ? enabledIndex : items.findIndex(matches);
 };
 
 /**
@@ -361,7 +369,6 @@ const isDimensionForPanelItem = (dimension: Attribute | Measure, panelItem: Pane
  * @param pivotDimId - PivotDimId like "columns.0", "rows.1", "values.0"
  * @param widgetStructure - Widget structure with rows/columns/values arrays
  * @returns The dimension or measure object, or null if not found
- * @internal
  */
 export const pivotDimIdToDimension = (
   pivotDimId: PivotDimId,
@@ -387,7 +394,6 @@ export const pivotDimIdToDimension = (
  * @param targetsMap - Map of dimensions/measures to targets
  * @param panels - Widget metadata panels (source of truth for dimension positions)
  * @returns Array of targets with pivotDimensions
- * @internal
  */
 export const mapTargetsToArrayTargets = (
   targetsMap: Map<

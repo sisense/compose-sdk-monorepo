@@ -1,10 +1,12 @@
 import { TableComponent } from '@/domains/visualizations/components/table/table-component';
 import { isCartesian } from '@/domains/visualizations/core/chart-options-processor/translations/types';
+import { widgetMetadataOfAnyKey } from '@/domains/widgets/widget-identity';
+import { loadingSkeletonOf } from '@/domains/widgets/widget-metadata/loading-skeleton';
 import { TranslatableError } from '@/infra/translation/translatable-error';
 
-import { CartesianChartDataOptions, StyledMeasureColumn } from '../../../..';
+import type { CartesianChartDataOptions, StyledMeasureColumn } from '../../../..';
 import { asSisenseComponent } from '../../../../infra/decorators/component-decorators/as-sisense-component';
-import { ChartProps, RegularChartProps, TabularChartProps } from '../../../../props';
+import type { ChartProps, RegularChartProps, TabularChartProps } from '../../../../props';
 import './chart.css';
 import { AdvancedChart } from './components/advanced-chart';
 import { RegularChart } from './components/regular-chart';
@@ -38,13 +40,16 @@ import { shouldSkipSisenseContextWaiting } from './helpers/should-skip-sisense-c
  *
  * <img src="media://chart-example-1.png" width="700px" />
  *
- * @param props - Chart properties
- * @returns Chart component representing a chart type as specified in `ChartProps.`{@link ChartProps.chartType | chartType}
+ * @param props - Chart properties.
+ * @returns Chart component representing a chart type as specified in `ChartProps.`{@link ChartProps.chartType | chartType}.
  * @shortDescription Common component for rendering charts of different types including table
  * @group Charts
+ * @public
  */
 export const Chart = asSisenseComponent({
   componentName: 'Chart',
+  loadingSkeleton: ({ chartType }: ChartProps) =>
+    loadingSkeletonOf(widgetMetadataOfAnyKey(chartType)),
   shouldSkipSisenseContextWaiting,
   customContextErrorMessageKey: 'errors.chartNoSisenseContext',
 })((props: ChartProps) => {

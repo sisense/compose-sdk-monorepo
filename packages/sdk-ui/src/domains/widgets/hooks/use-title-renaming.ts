@@ -29,7 +29,6 @@ export type UseTitleRenamingResult = {
  *
  * @param params - Hook parameters
  * @returns renameMenuItem and titleEditorConfig
- * @internal
  */
 export function useTitleRenaming(params: UseTitleRenamingParams): UseTitleRenamingResult {
   const { enabled, onChange } = params;

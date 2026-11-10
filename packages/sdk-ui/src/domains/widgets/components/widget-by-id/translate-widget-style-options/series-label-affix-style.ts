@@ -32,8 +32,6 @@ type PublicSeriesLabelAffix = Pick<
 /**
  * Clearable affix fields used during Fusion → StyleOptions translation.
  * `null` means an explicit reset; normalized away before public StyleOptions.
- *
- * @internal
  */
 export type InternalSeriesLabelAffix = {
   [K in keyof PublicSeriesLabelAffix]?: PublicSeriesLabelAffix[K] | null;
@@ -57,7 +55,6 @@ const assignPublicField = <T extends keyof PublicSeriesLabelAffix>(
  *
  * @param affix - Internal affix fragment, possibly containing explicit clears
  * @returns Public series label affix fields safe for StyleOptions
- * @internal
  */
 export function toPublicSeriesLabelAffixFields(
   affix: Partial<InternalSeriesLabelAffix>,
@@ -80,8 +77,6 @@ export function toPublicSeriesLabelAffixFields(
 /**
  * Clearable text style used during Fusion → StyleOptions translation.
  * `null` means an explicit reset; normalized away before public StyleOptions.
- *
- * @internal
  */
 export type InternalSeriesLabelTextStyle = SeriesLabelsTextStyle | null;
 
@@ -90,7 +85,6 @@ export type InternalSeriesLabelTextStyle = SeriesLabelsTextStyle | null;
  *
  * @param labels - Fusion series label fragment containing optional `color`
  * @returns Internal text style; `null` means explicit clear, `undefined` means unset
- * @internal
  */
 export function extractSeriesLabelTextStyleFromFusion(
   labels: Pick<FusionSeriesLabelAffix, 'color' | 'fontSize' | 'fontStyle'>,
@@ -130,7 +124,6 @@ export function extractSeriesLabelTextStyleFromFusion(
  *
  * @param color - CSDK series label color value
  * @returns Fusion-compatible color string, or `undefined` when not representable
- * @internal
  */
 export const toFusionSeriesLabelColor = (
   color: SeriesLabelColor | string | null | undefined,
@@ -153,7 +146,6 @@ const parseFusionSeriesLabelFontSize = (
  *
  * @param seriesLabels - CSDK series label options
  * @returns Fusion text style fragment
- * @internal
  */
 export function toFusionSeriesLabelTextStyleFromSdk(
   seriesLabels: Pick<SeriesLabelsBase, 'textStyle'> | undefined,
@@ -190,7 +182,6 @@ export function toFusionSeriesLabelTextStyleFromSdk(
  *
  * @param labels - Fusion series label affix fragment
  * @returns Partial internal affix props; may include explicit `null` clears
- * @internal
  */
 export function extractSeriesLabelAffixFromFusion(
   labels: FusionSeriesLabelAffix,
@@ -246,7 +237,6 @@ export function extractSeriesLabelAffixFromFusion(
  *
  * @param seriesLabels - CSDK series label affix fields
  * @returns Fusion series label affix fragment
- * @internal
  */
 export function toFusionSeriesLabelAffixFromSdk(
   seriesLabels: Partial<PublicSeriesLabelAffix> | undefined,

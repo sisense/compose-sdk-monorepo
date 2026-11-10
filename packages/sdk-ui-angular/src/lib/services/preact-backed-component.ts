@@ -5,8 +5,6 @@ import { type PreactNode } from '@sisense/sdk-ui-preact/internal';
  * A Preact component. Its render output matches the Preact-facing component interfaces, so a
  * component produced by `ComponentTranslator.toPreactComponent` can be handed to any of them
  * (custom widget map, dashboard header item, ...).
- *
- * @internal
  */
 export type PreactComponent<Props> = (props: Props) => PreactNode;
 
@@ -39,8 +37,6 @@ type PreactBackedComponentType<Props> = Type<Props> & {
  * {@link DynamicRenderer}, which recognizes it through {@link getPreactComponent} and renders the
  * Preact component behind it. Translating one back with `ComponentTranslator.toPreactComponent`
  * unwraps it to that Preact component instead of wrapping it a second time.
- *
- * @internal
  */
 export function wrapInAngularComponent<Props>(
   preactComponent: PreactComponent<Props>,
@@ -63,8 +59,6 @@ export function wrapInAngularComponent<Props>(
  * Preact-backed wrapper produced by {@link wrapInAngularComponent}.
  *
  * Checks for an own property, so a class extending a wrapper is not mistaken for one.
- *
- * @internal
  */
 export function getPreactComponent<Props>(
   component: Type<Props>,

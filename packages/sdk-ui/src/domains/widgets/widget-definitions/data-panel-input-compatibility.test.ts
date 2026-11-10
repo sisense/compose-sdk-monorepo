@@ -2,7 +2,7 @@ import { expectTypeOf } from 'vitest';
 
 import { toWidgetDefinition } from '@/infra/plugins/widget-plugins/to-widget-definition';
 
-import type { DataPanelInput } from './widget-metadata';
+import type { DataPanelInput } from '../widget-metadata/types';
 
 /*
  * Editor hosts that predate the widened fields read only `type` from an input and ignore every

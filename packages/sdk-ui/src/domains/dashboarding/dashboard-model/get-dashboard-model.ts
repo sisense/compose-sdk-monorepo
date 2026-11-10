@@ -13,6 +13,7 @@ import { CompleteThemeSettingsInternal } from '@/types';
 
 import { withSharedFormulas } from './translate-dashboard-utils';
 
+/** @public */
 export interface GetDashboardModelOptions {
   /**
    * Boolean flag whether to include widgets in the dashboard model
@@ -31,8 +32,8 @@ export interface GetDashboardModelOptions {
   /**
    * Whether to load the dashboard in shared mode (co-authoring feature).
    *
-   * @default false
    * @internal
+   * @default false
    */
   sharedMode?: boolean;
 
@@ -46,16 +47,16 @@ export interface GetDashboardModelOptions {
    * @deprecated No longer needed to retrieve `userAuth`. Use `includeWidgets` /
    * `includeFilters` on the default (V1) path instead. This option will be removed
    * once no consumer relies on it.
-   * @default false
    * @internal
+   * @default false
    */
   useLegacyApiVersion?: boolean;
 
   /**
    * Whether to fetch the dashboard with admin-level access.
    *
-   * @default false
    * @sisenseInternal
+   * @default false
    */
   adminAccess?: boolean;
 }
@@ -69,7 +70,6 @@ export interface GetDashboardModelOptions {
  * @param adminAccess - Whether to fetch with admin-level access
  * @returns The resolved {@link DashboardUserAuth}, or `undefined` when it is unavailable
  * or the legacy request fails (so the already-successful dashboard load is not aborted)
- * @internal
  */
 async function getLegacyUserAuth(
   api: RestApi,

@@ -743,4 +743,140 @@ describe('useWidgetUpdatesPersistence', () => {
       expect(persistence.updateWidget).not.toHaveBeenCalled();
     });
   });
+
+  describe('families without persistence', () => {
+    it.each([
+      { id: 'p-a', widgetType: 'pivot' as const, dataOptions: {} },
+      { id: 't-a', widgetType: 'text' as const, styleOptions: { html: '<p/>' } },
+      { id: 'f-a', widgetType: 'filter' as const },
+      { id: 'n-a', widgetType: 'narrative' as const },
+    ])('returns the $widgetType widget as the same object', (widget) => {
+      const widgets = [widget as never];
+
+      const { result } = renderHook(() =>
+        useWidgetUpdatesPersistence(widgets, vi.fn(), makePersistence()),
+      );
+
+      expect(result.current.widgets[0]).toBe(widgets[0]);
+    });
+  });
+
+  describe('tabber widget', () => {
+    const makeTabberWidget = (onChange: (event: CustomWidgetChangeEvent) => void) => {
+      const onTabSelected = vi.fn();
+      const customOptions = { tabNames: ['A', 'B'], activeTab: 1, onTabSelected };
+      return {
+        widget: {
+          id: 'tabber-a',
+          widgetType: 'custom' as const,
+          customWidgetType: 'tabber-buttons',
+          dataOptions: {},
+          customOptions,
+          onChange,
+        },
+        customOptions,
+        onTabSelected,
+      };
+    };
+
+    it('keeps the tab options and forwards change events upstream', () => {
+      const persistence = makePersistence();
+      const upstreamOnChange = vi.fn();
+      const { widget, customOptions, onTabSelected } = makeTabberWidget(upstreamOnChange);
+
+      const { result } = renderHook(() =>
+        useWidgetUpdatesPersistence([widget as never], vi.fn(), persistence),
+      );
+      const wired = result.current.widgets[0] as unknown as {
+        customOptions: typeof customOptions;
+        onChange: (event: CustomWidgetChangeEvent) => void;
+      };
+      const event: CustomWidgetChangeEvent = { type: 'title/changed', payload: { title: 'T' } };
+
+      expect(wired.customOptions).toBe(customOptions);
+      expect(wired.customOptions.onTabSelected).toBe(onTabSelected);
+      expect(wired.onChange).not.toBe(upstreamOnChange);
+
+      act(() => {
+        wired.onChange(event);
+        vi.advanceTimersByTime(500);
+      });
+
+      expect(upstreamOnChange).toHaveBeenCalledWith(event);
+      expect(persistence.updateWidget).not.toHaveBeenCalled();
+    });
+
+    it('persists a visualizationState/changed event like any custom widget', () => {
+      const persistence = makePersistence();
+      const { widget } = makeTabberWidget(vi.fn());
+
+      const { result } = renderHook(() =>
+        useWidgetUpdatesPersistence([widget as never], vi.fn(), persistence),
+      );
+      const wired = result.current.widgets[0] as unknown as {
+        onChange: (event: CustomWidgetChangeEvent) => void;
+      };
+
+      act(() => {
+        wired.onChange({
+          type: 'visualizationState/changed',
+          payload: { customOptions: { activeTab: 0 } },
+        });
+        vi.advanceTimersByTime(500);
+      });
+
+      expect(persistence.updateWidget).toHaveBeenCalledWith('tabber-a', {
+        customOptions: { activeTab: 0 },
+      });
+    });
+  });
+
+  describe('table chart with a navigator', () => {
+    it('persists the column widths a resize emits, chaining the original callback', () => {
+      const persistence = makePersistence();
+      const originalResize = vi.fn();
+      const widgets = [
+        {
+          id: 'table-nav',
+          widgetType: 'chart' as const,
+          chartType: 'table' as const,
+          styleOptions: {
+            navigator: { enabled: true },
+            columns: { resizable: true, onColumnsResize: originalResize },
+          },
+        } as never,
+      ];
+      let stored: never[] = widgets;
+      const setWidgets = (updater: (prev: never[]) => never[]) => {
+        stored = updater(stored);
+      };
+
+      const { result } = renderHook(() =>
+        useWidgetUpdatesPersistence(widgets, setWidgets as never, persistence),
+      );
+      const { columns } = (
+        result.current.widgets[0] as never as {
+          styleOptions: { columns: { onColumnsResize: (widths: number[]) => void } };
+        }
+      ).styleOptions;
+
+      act(() => {
+        columns.onColumnsResize([100, 150]);
+        vi.advanceTimersByTime(500);
+      });
+
+      expect(originalResize).toHaveBeenCalledWith([100, 150]);
+      expect(persistence.updateWidget).toHaveBeenCalledTimes(1);
+      expect(persistence.updateWidget).toHaveBeenCalledWith('table-nav', {
+        styleOptions: { columns: { widths: [100, 150] } },
+      });
+      // The optimistic apply keeps the navigator and the other column options.
+      expect(stored[0]).toMatchObject({
+        styleOptions: {
+          navigator: { enabled: true },
+          columns: { resizable: true, widths: [100, 150] },
+        },
+      });
+    });
+  });
 });

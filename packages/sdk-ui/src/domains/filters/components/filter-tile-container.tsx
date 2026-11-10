@@ -110,7 +110,6 @@ const LinkedTooltip = styled(({ className, ...props }: TooltipProps & Themable) 
 
 /**
  * Design options for the filter tile component.
- * @internal
  */
 export interface FilterTileDesignOptions {
   header?: {
@@ -144,19 +143,25 @@ interface FilterTileContainerProps {
   /**
    * Determines whether the enable/disable switch is rendered. Rendered by default; hiding it leaves
    * the filter in whichever state it already has.
-   * @internal
    */
   toggleVisible?: boolean;
   /**
    * Determines whether the expand/collapse control is rendered. Rendered by default; hiding it
    * leaves the tile in the state it would otherwise have started in.
-   * @internal
    */
   expandVisible?: boolean;
   /**
+   * Whether the tile is collapsed. When not provided, the tile keeps the state itself and starts
+   * collapsed.
+   */
+  collapsed?: boolean;
+  /**
+   * Callback invoked when the user expands or collapses the tile.
+   */
+  onCollapsedChange?: (collapsed: boolean) => void;
+  /**
    * Renders the tile read-only: controls stay visible but inert (unlike `locked`),
    * plus a "Linked to filter widget" indicator with an info tooltip.
-   * @internal
    */
   linked?: boolean;
   /**
@@ -166,7 +171,6 @@ interface FilterTileContainerProps {
   menuItems?: MenuItem[];
   /**
    * Render header title.
-   * @internal
    */
   renderHeaderTitle?: (title: React.ReactNode) => React.ReactNode;
 }
@@ -199,7 +203,6 @@ const LINKED_TILE_FOOTER_DIM = 0.25;
  * until hover and the on/off switch rests at a lower opacity. When `linked` is true the
  * tile is inert (read-only), so the switch's resting opacity is reset to full and the
  * footer's own dim governs it instead — preventing the two from compounding.
- * @internal
  */
 const GroupHoverWrapper = styled.div<{ disableHeaderGroupHover: boolean; linked: boolean }>`
   .MuiSwitch-root {
@@ -257,6 +260,7 @@ export const FilterTileContainer: FunctionComponent<FilterTileContainerProps> = 
     linked = false,
     toggleVisible = true,
     expandVisible = true,
+    onCollapsedChange,
     menuItems,
     renderHeaderTitle = (title) => title,
   } = props;
@@ -268,7 +272,8 @@ export const FilterTileContainer: FunctionComponent<FilterTileContainerProps> = 
     defaultDesign,
     props.design ?? {},
   ) as CompleteFilterTileDesignOptions;
-  const [collapsed, setCollapsed] = useState(true);
+  const [localCollapsed, setLocalCollapsed] = useState(true);
+  const collapsed = props.collapsed ?? localCollapsed;
   // The footer holds the delete button and the enable/disable switch, and carries a top border and a
   // minimum height of its own. Withholding the switch makes it possible for both to be absent at
   // once, which would leave an empty bordered strip, so the footer goes with them. A locked tile is
@@ -308,7 +313,10 @@ export const FilterTileContainer: FunctionComponent<FilterTileContainerProps> = 
               {!locked && design.header.isCollapsible && expandVisible && (
                 <IconButton
                   sx={{ p: '4px', ...(linked ? { opacity: LINKED_TILE_DIM } : {}) }}
-                  onClick={() => setCollapsed((value) => !value)}
+                  onClick={() => {
+                    setLocalCollapsed(!collapsed);
+                    onCollapsedChange?.(!collapsed);
+                  }}
                   disabled={linked}
                   disableRipple
                   disableTouchRipple

@@ -1,5 +1,6 @@
 import { type Filter } from '@sisense/sdk-data';
 
+import { withoutSavedPanelsInAll } from '@/domains/dashboarding/dashboard-model/without-saved-panels.js';
 import {
   isChartWidgetProps,
   isPivotTableWidgetProps,
@@ -73,8 +74,9 @@ export const toDashboardCodeClientSide = ({
       CODE_TEMPLATES_INDENT,
     ),
     layoutOptionsString: stringifyProps(dashboardProps.layoutOptions || {}, CODE_TEMPLATES_INDENT),
+    // The saved panels snapshot is a persistence detail, not something a host writes.
     widgetsOptionsString: stringifyProps(
-      dashboardProps.widgetsOptions || {},
+      withoutSavedPanelsInAll(dashboardProps.widgetsOptions || {}),
       CODE_TEMPLATES_INDENT,
       true,
     ),

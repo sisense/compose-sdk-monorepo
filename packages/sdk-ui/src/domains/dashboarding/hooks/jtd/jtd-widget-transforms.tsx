@@ -16,6 +16,7 @@ import type { BeforeRenderHandler, PivotTableDataPointEventHandler } from '@/pro
 import { combineHandlers } from '@/shared/utils/combine-handlers';
 import type { DataPoint, PivotTableDataPoint } from '@/types';
 
+import { canJumpToDashboard } from './can-jump-to-dashboard.js';
 import {
   createJtdHyperlinkDataCellFormatter,
   createJtdHyperlinkHeaderCellFormatter,
@@ -34,8 +35,7 @@ import {
   getJumpToDashboardMenuItem,
   getJumpToDashboardMenuItemForMultiplePoints,
 } from './jtd-menu.js';
-import { isJtdApplicableWidget } from './jtd-supported-widget-keys.js';
-import type { JtdActions, JtdWidgetTransformConfig } from './jtd-types.js';
+import type { JtdActions, JtdWidgetTransformConfig, TriggerMethod } from './jtd-types.js';
 
 const jumpToDashboardMenuId = 'jump-to-dashboard-menu';
 
@@ -54,20 +54,23 @@ const withPointerCursor: BeforeRenderHandler = (highchartsOptions) => ({
 });
 
 /**
- * Adds the pointer cursor to chart widgets that Jump To Dashboard (JTD) applies to at run time.
+ * Adds the pointer cursor to chart widgets that Jump To Dashboard (JTD) applies to in click mode
+ * (see `canJumpToDashboard`); the cursor is a click affordance, so it is only set in that mode.
  *
  * The cursor is set through the widget's `onBeforeRender` chain, so it applies to charts rendered
  * with Highcharts; the widget's own `onBeforeRender` runs after it and keeps the last word. Charts
- * that do not render through Highcharts options (scatter map, area map, indicator, KPI, table) get
- * no JTD cursor.
+ * that do not render through Highcharts options (scatter map, area map, indicator, KPI) get no JTD
+ * cursor.
+ *
+ * It does not check the JTD config: the caller applies it only when the widget's config is enabled
+ * and has jump targets (see `applyJtdToWidget`).
  *
  * @param widgetProps - The widget props.
  * @returns Updated widget props with the pointer cursor, or the same props for widgets that are
  * not charts JTD applies to.
- * @internal
  */
 export const addPointerCursorToChart = (widgetProps: WidgetProps): WidgetProps => {
-  if (!isChartWidgetProps(widgetProps) || !isJtdApplicableWidget(widgetProps)) {
+  if (!isChartWidgetProps(widgetProps) || !canJumpToDashboard(widgetProps, 'click')) {
     return widgetProps;
   }
   return {
@@ -83,7 +86,6 @@ export const addPointerCursorToChart = (widgetProps: WidgetProps): WidgetProps =
  * @param config - The JTD configuration and context
  * @param actions - The action functions
  * @returns Updated widget props with click navigation
- * @internal
  */
 export const applyClickNavigationForChart = (
   widgetProps: WidgetProps,
@@ -133,7 +135,6 @@ export const applyClickNavigationForChart = (
  * @param config - The JTD configuration and context
  * @param actions - The action functions
  * @returns Updated widget props with click navigation
- * @internal
  */
 export const applyClickNavigationForPivot = (
   widgetProps: WidgetProps,
@@ -183,7 +184,6 @@ export const applyClickNavigationForPivot = (
  * @param config - The JTD configuration and context
  * @param actions - The action functions for modal operations
  * @returns Updated widget props with click navigation
- * @internal
  */
 export const applyClickNavigationForText = (
   widgetProps: WidgetProps,
@@ -220,7 +220,6 @@ export const applyClickNavigationForText = (
  * @param config - The JTD configuration and context
  * @param actions - The action functions
  * @returns Updated widget props with right-click navigation
- * @internal
  */
 export const applyRightClickNavigation = (
   widgetProps: WidgetProps,
@@ -308,7 +307,6 @@ export const applyRightClickNavigation = (
  * @param config - The JTD configuration and context
  * @param actions - The action functions
  * @returns Updated widget props with right-click navigation
- * @internal
  */
 export const applyRightClickNavigationForPivot = (
   widgetProps: WidgetProps,
@@ -423,7 +421,6 @@ export const applyRightClickNavigationForPivot = (
  * @param config - JTD configuration
  * @param hyperlinkColor
  * @returns Updated widget props with hyperlink styling
- * @internal
  */
 export const applyPivotLinkStyling = (
   widgetProps: WidgetProps,
@@ -501,15 +498,23 @@ export const applyPivotLinkStyling = (
 };
 
 /**
- * Add JTD icon to the header of widgets that Jump To Dashboard (JTD) applies to at run time.
+ * Add JTD icon to the header of widgets that Jump To Dashboard (JTD) applies to at run time in the
+ * given trigger mode (see `canJumpToDashboard`), so no widget shows the icon without a working
+ * handler.
+ *
+ * It does not check the JTD config: the caller applies it only when the widget's config is enabled,
+ * has jump targets and asks for the icon (see `applyJtdToWidget`).
  *
  * @param widgetProps - The widget props.
+ * @param navigateType - The trigger method of the widget's JTD config.
  * @returns Updated widget props with JTD icon in header, or the same props for widgets JTD does not
- * apply to.
- * @internal
+ * apply to in that mode.
  */
-export const addJtdIconToHeader = (widgetProps: WidgetProps): WidgetProps => {
-  if (!isJtdApplicableWidget(widgetProps)) {
+export const addJtdIconToHeader = (
+  widgetProps: WidgetProps,
+  navigateType: TriggerMethod,
+): WidgetProps => {
+  if (!canJumpToDashboard(widgetProps, navigateType)) {
     return widgetProps;
   }
 

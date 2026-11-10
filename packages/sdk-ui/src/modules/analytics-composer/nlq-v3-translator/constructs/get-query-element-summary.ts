@@ -17,7 +17,7 @@ const ATTRIBUTE_FUNCTION_PREFIX = 'attributeFactory.';
 /**
  * Options for {@link getQueryElementSummary}.
  *
- * @internal
+ * @sisenseInternal
  */
 export type GetQueryElementSummaryOptions = {
   /**
@@ -38,7 +38,6 @@ const isFilterFunctionCall = (call: FunctionCall): boolean =>
  *
  * @param call - The parsed function call to test
  * @returns True when the call targets `attributeFactory`
- * @internal
  */
 const isAttributeFunctionCall = (call: FunctionCall): boolean =>
   call.function.startsWith(ATTRIBUTE_FUNCTION_PREFIX);
@@ -50,7 +49,7 @@ const isAttributeFunctionCall = (call: FunctionCall): boolean =>
  * @param options - When `item` is a filter/highlight `FunctionCall`, `role` selects the returned kind
  * @returns Summary with display name and type, or `null` when `item` is not a recognized shape
  *
- * @internal
+ * @sisenseInternal
  */
 export function getQueryElementSummary(
   item: QueryElementItemJSON,

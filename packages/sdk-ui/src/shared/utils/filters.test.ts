@@ -1,8 +1,8 @@
-import { createAttribute, DimensionalLevelAttribute } from '@sisense/sdk-data';
-import type { Attribute } from '@sisense/sdk-data';
+import { createAttribute, DimensionalLevelAttribute, filterFactory } from '@sisense/sdk-data';
+import type { Attribute, MembersFilter } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
-import { isSameAttribute } from './filters.js';
+import { clearMembersFilter, isSameAttribute } from './filters.js';
 
 /**
  * FilterWidget↔filter identity-key contract vectors.
@@ -88,5 +88,22 @@ describe('isSameAttribute — identity-key contract vectors (mirrored in PWC)', 
     it(`${name} → ${same ? 'same' : 'different'} key`, () => {
       expect(isSameAttribute(attributeFromJaql(a), attributeFromJaql(b))).toBe(same);
     });
+  });
+});
+
+describe('clearMembersFilter', () => {
+  it('keeps the guid and the filter tile expand state', () => {
+    const attribute = createAttribute({
+      name: 'Gender',
+      type: 'text-attribute',
+      expression: '[Commerce.Gender]',
+    });
+    const filter = filterFactory.members(attribute, ['Male'], { guid: 'gender', collapsed: false });
+
+    const cleared = clearMembersFilter(filter) as MembersFilter;
+
+    expect(cleared.members).toEqual([]);
+    expect(cleared.config.guid).toBe('gender');
+    expect(cleared.config.collapsed).toBe(false);
   });
 });

@@ -1,5 +1,4 @@
-import { trackProductEvent } from '@sisense/sdk-tracking';
-import { TrackingEventType } from '@sisense/sdk-tracking/src/registry';
+import { TrackingEventType, trackProductEvent } from '@sisense/sdk-tracking';
 
 import packageVersion from '../../version';
 import { DecoratorsModule } from './decorators.module';

@@ -63,7 +63,6 @@ const InfoButtonContent = ({
  * @param headerConfig - The widget's header config so far.
  * @param params - Dataset name, description, header style options and the refresh callback.
  * @returns The header config carrying the info button.
- * @internal
  */
 export const useWidgetHeaderInfoButton = (
   headerConfig: WidgetHeaderConfig | undefined,

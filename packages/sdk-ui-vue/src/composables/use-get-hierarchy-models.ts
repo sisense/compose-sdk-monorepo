@@ -38,6 +38,7 @@ import { useTracking } from './use-tracking';
  * developers with a reactive and efficient way to integrate Sisense data visualizations and analytics.
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 export const useGetHierarchyModels = (params: MaybeRefOrWithRefs<GetHierarchyModelsParams>) => {
   const { hasTrackedRef } = useTracking('useGetHierarchyModels');
@@ -64,7 +65,7 @@ export const useGetHierarchyModels = (params: MaybeRefOrWithRefs<GetHierarchyMod
   };
 
   watch(
-    [...collectRefs(params), context],
+    [...collectRefs(params), () => context.value.app],
     () => {
       const { app } = context.value;
       const { enabled } = toPlainObject(params);

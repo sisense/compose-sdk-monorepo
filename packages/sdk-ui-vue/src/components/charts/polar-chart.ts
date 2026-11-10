@@ -8,6 +8,8 @@ import { setupHelper } from '../../helpers/setup-helper';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!PolarChart | `PolarChart`} component.
+ *
+ * @public
  */
 export interface PolarChartProps extends PolarChartPropsPreact {}
 
@@ -39,6 +41,7 @@ export interface PolarChartProps extends PolarChartPropsPreact {}
  * @param props - Polar chart properties
  * @returns Polar Chart component
  * @group Charts
+ * @public
  */
 export const PolarChart = defineComponent({
   props: {

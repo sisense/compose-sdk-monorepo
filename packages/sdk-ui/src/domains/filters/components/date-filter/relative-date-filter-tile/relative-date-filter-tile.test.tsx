@@ -1,23 +1,12 @@
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-import {
-  DateLevels,
-  DimensionalLevelAttribute,
-  filterFactory,
-  RelativeDateFilter,
-} from '@sisense/sdk-data';
+import type { RelativeDateFilter } from '@sisense/sdk-data';
+import { DateLevels, DimensionalLevelAttribute, filterFactory } from '@sisense/sdk-data';
 import { render, screen } from '@testing-library/react';
 import dayjs from 'dayjs';
 
+import { cloneFilterAndSetCollapsed } from '@/domains/filters/shared/filter-tile-collapsed';
+
 import { MockedSisenseContextProvider, setup } from '../../../../../__test-helpers__/index.js';
-import { FilterVariant } from '../../common/index.js';
+import type { FilterVariant } from '../../common/index.js';
 import { DEFAULT_FORMAT } from '../consts.js';
 import { RelativeDateFilterTile } from './relative-date-filter-tile.js';
 
@@ -68,6 +57,28 @@ describe('RelativeDateFilterTile tests', () => {
     expect(displayTextElt).not.toBeInTheDocument();
     expect(screen.getByDisplayValue('2')).toBeInTheDocument();
     expect(screen.getByText(dayjs().format(DEFAULT_FORMAT))).toBeInTheDocument();
+  });
+
+  it('starts from the saved expand state and reports toggles through onUpdate', async () => {
+    const onUpdate = vi.fn();
+    const filter = filterFactory.dateRelativeTo(mockAttributeDays, 0, 2) as RelativeDateFilter;
+    const { user } = setup(
+      <MockedSisenseContextProvider>
+        <RelativeDateFilterTile
+          title="Test Title"
+          filter={cloneFilterAndSetCollapsed(filter, false)}
+          arrangement="vertical"
+          onUpdate={onUpdate}
+        />
+      </MockedSisenseContextProvider>,
+    );
+    expect(screen.getByDisplayValue('2')).toBeInTheDocument();
+
+    await user.click(screen.getByLabelText('arrow-down'));
+
+    expect(onUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ config: expect.objectContaining({ collapsed: true }) }),
+    );
   });
   it('should render input fields when horizontal', async () => {
     const props = {

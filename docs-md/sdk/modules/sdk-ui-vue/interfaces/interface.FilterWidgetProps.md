@@ -118,6 +118,26 @@ Ignored for every filter type other than `'rank'`.
 
 ***
 
+#### showAsChips <Badge type="beta" text="Beta" />
+
+> **showAsChips**?: `boolean`
+
+Shows a `'period'` (Time Frame) filter's frames as a row of chips instead of a dropdown.
+
+The frames, the selection and the published filter are the same in both presentations;
+only the control changes. A click on a chip applies its frame, and a click on the selected
+chip clears the filter. Frames that do not fit the width go behind a `+N` chip.
+
+Ignored for every filter type other than `'period'`.
+
+##### Default Value
+
+```ts
+false
+```
+
+***
+
 #### styleOptions
 
 > **styleOptions**?: [`FilterWidgetStyleOptions`](../../sdk-ui/type-aliases/type-alias.FilterWidgetStyleOptions.md)

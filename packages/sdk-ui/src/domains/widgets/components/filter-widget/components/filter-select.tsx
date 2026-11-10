@@ -20,7 +20,7 @@ import { Selector } from './selector';
 import { useFieldId } from './use-field-id';
 import { useTriggerLabel } from './use-trigger-label';
 
-/** @internal */
+/** Props of the member-list select control of the filter widget. */
 export type FilterSelectProps = FieldOwnProps & {
   members: Member[];
   selectedMembers: SelectedMember[];
@@ -68,7 +68,6 @@ const Root = styled.div`
  * abandon, so it needs no footer.
  * @param props - The member page, the current selection, and the callbacks that mutate it
  * @returns The trigger and its option list
- * @internal
  */
 export function FilterSelect({
   members,

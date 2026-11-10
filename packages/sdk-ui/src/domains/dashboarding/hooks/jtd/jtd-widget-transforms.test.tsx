@@ -1,15 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { BUILT_IN_WIDGETS } from '@/domains/widgets/built-in-widgets';
 import * as widgetUtils from '@/domains/widgets/components/widget-by-id/utils';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { WidgetHeaderTargets } from '@/domains/widgets/shared/widget-header/widget-header-targets';
+import type { BuiltInWidget } from '@/domains/widgets/widget-metadata/built-in-widget';
 import type { BeforeRenderHandler, HighchartsOptions } from '@/props';
-import type { PivotTableDataPoint } from '@/types';
+import type { ChartType, PivotTableDataPoint } from '@/types';
 
 import * as jtdFormatters from './jtd-formatters.js';
 import * as jtdHandlers from './jtd-handlers.js';
 import * as jtdMenu from './jtd-menu.js';
-import { JTD_APPLICABLE_WIDGET_KEYS } from './jtd-supported-widget-keys.js';
 import type { JtdWidgetTransformConfig } from './jtd-types.js';
 import {
   addJtdIconToHeader,
@@ -73,6 +74,14 @@ describe('jtd-widget-transforms', () => {
       value: [{ name: 'Revenue', aggregation: 'sum' } as any],
     },
   } as any;
+
+  /** Minimal chart widget props of a chart type: the transforms read only the widget and chart type. */
+  const chartWidgetOf = (chartType: ChartType): WidgetProps => ({
+    id: `widget-${chartType}`,
+    widgetType: 'chart',
+    chartType,
+    dataOptions: {},
+  });
 
   const mockPivotWidgetProps: WidgetProps = {
     id: 'pivot-widget-1',
@@ -199,15 +208,23 @@ describe('jtd-widget-transforms', () => {
       expect(options?.title).toEqual({ text: 'from widget' });
     });
 
-    it.each(JTD_APPLICABLE_WIDGET_KEYS.filter((key) => !['pivot', 'text'].includes(key)))(
-      'should add cursor pointer for the chart type %s',
-      (chartType) => {
-        vi.mocked(widgetUtils.isChartWidgetProps).mockReturnValue(true);
-        const chartProps = { ...mockChartWidgetProps, chartType } as WidgetProps;
+    it.each(
+      Object.values<BuiltInWidget>(BUILT_IN_WIDGETS).flatMap(({ chartType }) =>
+        chartType !== undefined && chartType !== 'table' ? [chartType] : [],
+      ),
+    )('should add cursor pointer for the chart type %s', (chartType) => {
+      vi.mocked(widgetUtils.isChartWidgetProps).mockReturnValue(true);
+      const chartProps = chartWidgetOf(chartType);
 
-        expect(cursorOf(addPointerCursorToChart(chartProps))).toBe('pointer');
-      },
-    );
+      expect(cursorOf(addPointerCursorToChart(chartProps))).toBe('pointer');
+    });
+
+    it('should not add cursor pointer to table charts, which emit no data-point events', () => {
+      vi.mocked(widgetUtils.isChartWidgetProps).mockReturnValue(true);
+      const tableProps = chartWidgetOf('table');
+
+      expect(addPointerCursorToChart(tableProps)).toBe(tableProps);
+    });
   });
 
   describe('applyClickNavigationForChart', () => {
@@ -455,7 +472,7 @@ describe('jtd-widget-transforms', () => {
       vi.mocked(widgetUtils.isPivotTableWidgetProps).mockReturnValue(false);
       const widgetWithTitle = { ...mockChartWidgetProps, title: 'My Chart' };
 
-      const result = addJtdIconToHeader(widgetWithTitle);
+      const result = addJtdIconToHeader(widgetWithTitle, 'click');
 
       expect(result).not.toBe(widgetWithTitle);
       // Title should be preserved
@@ -464,25 +481,47 @@ describe('jtd-widget-transforms', () => {
     });
 
     it('should switch on the built-in JTD icon header item for text widgets', () => {
-      expect(jtdIconItemOf(addJtdIconToHeader(mockTextWidgetProps))).toBeDefined();
+      expect(jtdIconItemOf(addJtdIconToHeader(mockTextWidgetProps, 'click'))).toBeDefined();
     });
 
-    it.each(['funnel', 'treemap', 'table', 'kpi'])(
+    it.each<ChartType>(['funnel', 'treemap', 'kpi'])(
       'should switch on the built-in JTD icon header item for %s chart widgets',
       (chartType) => {
-        const widget = { ...mockChartWidgetProps, chartType } as WidgetProps;
-        expect(jtdIconItemOf(addJtdIconToHeader(widget))).toBeDefined();
+        const widget = chartWidgetOf(chartType);
+        expect(jtdIconItemOf(addJtdIconToHeader(widget, 'click'))).toBeDefined();
       },
     );
 
     it.each<WidgetProps>([
       { id: 'filter-1', widgetType: 'filter' } as WidgetProps,
       { id: 'narrative-1', widgetType: 'narrative' } as WidgetProps,
+      chartWidgetOf('table'),
       { id: 'custom-1', widgetType: 'custom', customWidgetType: 'my-widget' } as WidgetProps,
     ])(
-      'should return unchanged props for widgets JTD does not apply to ($widgetType)',
+      'should return unchanged props for widgets JTD does not apply to ($widgetType $chartType)',
       (widget) => {
-        expect(addJtdIconToHeader(widget)).toBe(widget);
+        expect(addJtdIconToHeader(widget, 'click')).toBe(widget);
+        expect(addJtdIconToHeader(widget, 'rightclick')).toBe(widget);
+      },
+    );
+
+    it.each<WidgetProps>([
+      { ...mockTextWidgetProps },
+      chartWidgetOf('indicator'),
+      chartWidgetOf('scattermap'),
+      chartWidgetOf('areamap'),
+    ])(
+      'should not add the JTD icon in right-click mode to widgets without a context menu ($widgetType $chartType)',
+      (widget) => {
+        expect(addJtdIconToHeader(widget, 'rightclick')).toBe(widget);
+      },
+    );
+
+    it.each<ChartType>(['column', 'kpi'])(
+      'should switch on the JTD icon in right-click mode for %s chart widgets',
+      (chartType) => {
+        const widget = chartWidgetOf(chartType);
+        expect(jtdIconItemOf(addJtdIconToHeader(widget, 'rightclick'))).toBeDefined();
       },
     );
 
@@ -490,10 +529,13 @@ describe('jtd-widget-transforms', () => {
       vi.mocked(widgetUtils.isChartWidgetProps).mockReturnValue(false);
       vi.mocked(widgetUtils.isPivotTableWidgetProps).mockReturnValue(true);
 
-      const result = addJtdIconToHeader({
-        ...mockPivotWidgetProps,
-        title: 'Pivot Table',
-      } as WidgetProps);
+      const result = addJtdIconToHeader(
+        {
+          ...mockPivotWidgetProps,
+          title: 'Pivot Table',
+        } as WidgetProps,
+        'click',
+      );
 
       expect(jtdIconItemOf(result)).toBeDefined();
     });
@@ -509,7 +551,7 @@ describe('jtd-widget-transforms', () => {
         config: { header: { menu: { items: [] }, onBeforeRender } },
       } as WidgetProps;
 
-      const result = addJtdIconToHeader(widgetWithHeaderConfig);
+      const result = addJtdIconToHeader(widgetWithHeaderConfig, 'click');
 
       expect((result as any).styleOptions?.header?.backgroundColor).toBe('red');
       expect((result as any).styleOptions?.header?.titleAlignment).toBe('Center');

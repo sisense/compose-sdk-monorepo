@@ -2768,6 +2768,19 @@ describe('WidgetModelTranslator', () => {
       expect(dto.style).toMatchObject({ filterType: 'members', multiSelection: true });
     });
 
+    it.each([true, false])(
+      'toWidgetDto writes allowMultiselect next to multiSelection when multi-select is %s',
+      (isMultiselect) => {
+        const model = fromFilterWidgetProps({ attribute: Commerce.AgeRange, isMultiselect });
+        const dto = toWidgetDto(model, datasourceForDto);
+
+        expect(dto.style).toMatchObject({
+          multiSelection: isMultiselect,
+          allowMultiselect: isMultiselect,
+        });
+      },
+    );
+
     it('round-trips a members filter widget: props → model → DTO → model → props', () => {
       const props = makeFilterWidgetProps();
 
@@ -2806,6 +2819,89 @@ describe('WidgetModelTranslator', () => {
         parentFilters: [],
       });
       expect(roundTripped.attribute.granularity).toBe('Months');
+    });
+
+    describe('filter-widget-time-frame-chips.int:persistence', () => {
+      const timeFrameProps = (overrides: Partial<FilterWidgetProps> = {}) =>
+        makeFilterWidgetProps({
+          attribute: Commerce.Date.Months,
+          filterType: 'period',
+          styleOptions: undefined,
+          parentFilters: undefined,
+          dimensionFilters: undefined,
+          ...overrides,
+        });
+
+      it('round-trips showAsChips: true for a Time Frame widget', () => {
+        const dto = toWidgetDto(
+          fromWidgetProps(timeFrameProps({ showAsChips: true })),
+          datasourceForDto,
+        );
+        expect(dto.style).toMatchObject({ filterType: 'period', showAsChips: true });
+        expect((toWidgetProps(fromWidgetDto(dto)) as FilterWidgetProps).showAsChips).toBe(true);
+      });
+
+      it('turns auto height on for Time Frame chips only, so wrapped chips grow the widget', () => {
+        const chipsDto = toWidgetDto(
+          fromWidgetProps(timeFrameProps({ showAsChips: true })),
+          datasourceForDto,
+        );
+        const dropdownDto = toWidgetDto(fromWidgetProps(timeFrameProps()), datasourceForDto);
+        const styleOf = (dto: typeof chipsDto) =>
+          (toWidgetProps(fromWidgetDto(dto)) as FilterWidgetProps).styleOptions;
+        expect(styleOf(chipsDto)?.isAutoHeight).toBe(true);
+        expect(styleOf(dropdownDto)?.isAutoHeight).toBeUndefined();
+      });
+
+      it('drops an isAutoHeight already on the model unless the widget is Time Frame chips', () => {
+        const dropdown = fromWidgetProps(timeFrameProps({ styleOptions: { isAutoHeight: true } }));
+        expect(
+          (toWidgetProps(dropdown) as FilterWidgetProps).styleOptions?.isAutoHeight,
+        ).toBeUndefined();
+        const chips = fromWidgetProps(
+          timeFrameProps({ showAsChips: true, styleOptions: { isAutoHeight: true } }),
+        );
+        expect((toWidgetProps(chips) as FilterWidgetProps).styleOptions?.isAutoHeight).toBe(true);
+      });
+
+      it('leaves auto height off when chips are stored on a non-date dimension', () => {
+        const dto = toWidgetDto(
+          fromWidgetProps(timeFrameProps({ showAsChips: true })),
+          datasourceForDto,
+        );
+        const panel = dto.metadata.panels.find((p) => p.items?.length);
+        const jaql = panel?.items[0].jaql as Record<string, unknown>;
+        delete jaql.level;
+        jaql.datatype = 'text';
+        const props = toWidgetProps(fromWidgetDto(dto)) as FilterWidgetProps;
+        expect(props.styleOptions?.isAutoHeight).toBeUndefined();
+      });
+
+      it('writes an explicit showAsChips: false for a Time Frame widget with chips off', () => {
+        const dto = toWidgetDto(fromWidgetProps(timeFrameProps()), datasourceForDto);
+        expect(dto.style).toHaveProperty('showAsChips', false);
+      });
+
+      it('reads a Time Frame DTO without the field as the dropdown — no migration', () => {
+        const dto = toWidgetDto(fromWidgetProps(timeFrameProps()), datasourceForDto);
+        delete (dto.style as { showAsChips?: boolean }).showAsChips;
+        expect(
+          (toWidgetProps(fromWidgetDto(dto)) as FilterWidgetProps).showAsChips,
+        ).toBeUndefined();
+      });
+
+      it('neither reads nor writes showAsChips for any other filter type', () => {
+        const dto = toWidgetDto(
+          fromWidgetProps(makeFilterWidgetProps({ showAsChips: true })),
+          datasourceForDto,
+        );
+        expect(dto.style).not.toHaveProperty('showAsChips');
+
+        const stale = { ...dto, style: { ...dto.style, showAsChips: true } };
+        expect(
+          (toWidgetProps(fromWidgetDto(stale)) as FilterWidgetProps).showAsChips,
+        ).toBeUndefined();
+      });
     });
 
     describe('filter-widget-rank.unit:translator — write side', () => {

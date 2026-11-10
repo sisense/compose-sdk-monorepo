@@ -4,7 +4,6 @@
  *
  * Domain draft / validation / value fields stay in each control; only the chrome
  * is shared so shell bugs are fixed once.
- * @internal
  */
 import { useEffect, useRef } from 'react';
 import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react';
@@ -30,7 +29,7 @@ import { Icon } from './icons';
 import { Selector } from './selector';
 import { useFieldId } from './use-field-id';
 
-/** Drill-in navigation inside the Condition panel. @internal */
+/** Drill-in navigation inside the Condition panel. */
 export type ConditionFilterScreen =
   | { kind: 'value' }
   | { kind: 'operator' }
@@ -38,12 +37,12 @@ export type ConditionFilterScreen =
   | { kind: 'chainOp'; rowId: string }
   | { kind: 'grain' };
 
-/** Operator / connector rows inside the panel use a compact field size. @internal */
+/** Operator / connector rows inside the panel use a compact field size. */
 export const CONDITION_PANEL_SIZE: FieldSize = 's';
 
 const SEARCH_THRESHOLD = 8;
 
-/** ✕ that removes a primary or chained condition row. @internal */
+/** ✕ that removes a primary or chained condition row. */
 export function ConditionRemoveControl({ onClick }: { onClick: () => void }) {
   const { t } = useTranslation();
   return (
@@ -70,7 +69,7 @@ type ConditionDrillList = {
   onSelect: (id: string) => void;
 };
 
-/** @internal */
+/** Props of the shared condition filter shell. */
 export type ConditionFilterShellProps = FieldOwnProps & {
   id?: string;
   placeholder?: string;
@@ -115,7 +114,6 @@ export type ConditionFilterShellProps = FieldOwnProps & {
  * Renders the Condition trigger and transactional panel chrome.
  * @param props - Field chrome, open state, value body, and optional drill list.
  * @returns Selector with popover panel.
- * @internal
  */
 export function ConditionFilterShell(props: ConditionFilterShellProps) {
   const {

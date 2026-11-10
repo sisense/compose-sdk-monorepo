@@ -5,6 +5,7 @@ import styled from '@emotion/styled';
 import { WidgetsPanelRow } from '@/domains/dashboarding/dashboard-model';
 import { checkForAutoHeight } from '@/domains/dashboarding/utils';
 import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import { useWidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
 
 import { WIDGET_HEADER_HEIGHT } from '../const';
 import { getRowHeight, getRowMaxHeight, getRowMinHeight } from '../helpers';
@@ -29,14 +30,15 @@ export const EditableLayoutRow = ({
   widgets,
   onHeightChange,
 }: EditableLayoutRowProps) => {
+  const widgetRegistry = useWidgetDefinitionRegistry();
   const rowWidgets = widgets.filter((w) => row.cells.some((c) => c.widgetId === w.id));
 
-  return checkForAutoHeight(rowWidgets) ? (
+  return checkForAutoHeight(rowWidgets, widgetRegistry) ? (
     <SimpleRow>{children(true)}</SimpleRow>
   ) : (
     <ResizableRow
       id={id}
-      height={getRowHeight(row, widgets) + WIDGET_HEADER_HEIGHT}
+      height={getRowHeight(row, widgets, widgetRegistry) + WIDGET_HEADER_HEIGHT}
       minHeight={getRowMinHeight(row)}
       maxHeight={getRowMaxHeight(row)}
       onHeightChange={onHeightChange}

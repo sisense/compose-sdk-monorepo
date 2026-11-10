@@ -12,13 +12,13 @@ A React component used for easily switching chart types or rendering multiple se
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`ChartProps`](../interfaces/interface.ChartProps.md) | Chart properties |
+| `props` | [`ChartProps`](../interfaces/interface.ChartProps.md) | Chart properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Chart component representing a chart type as specified in `ChartProps.`[chartType](../interfaces/interface.ChartProps.md#charttype)
+Chart component representing a chart type as specified in `ChartProps.`[chartType](../interfaces/interface.ChartProps.md#charttype).
 
 ## Example
 

@@ -5,6 +5,7 @@ import {
   findDeletedWidgetsFromLayout,
 } from '@/domains/dashboarding/components/editable-layout/helpers';
 import { DashboardModel } from '@/domains/dashboarding/dashboard-model';
+import { useWidgetDefinitionRegistryRoot } from '@/domains/widgets/widget-definitions';
 import { RestApiNotReadyError, useRestApi } from '@/infra/api/rest-api';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
@@ -35,7 +36,6 @@ export interface UseDashboardPersistenceParams {
    * Whether to load the dashboard in shared mode (co-authoring feature).
    *
    * @default false
-   * @internal
    */
   sharedMode?: boolean;
 }
@@ -149,6 +149,11 @@ export function useDashboardPersistence({
   const { restApi: api, isReady: apiIsReady } = useRestApi();
   const { app } = useSisenseContext();
   const { themeSettings } = useThemeContext();
+  // The stable root, which changes only when new definitions or plugins re-create the registry: the
+  // middleware reads it when an action runs, against the live contents. The view would change
+  // `persistentDispatch` on every registry change, re-create the persistence manager and cancel its
+  // pending widget saves.
+  const widgetRegistry = useWidgetDefinitionRegistryRoot();
   const previousDashboard = usePrevious(dashboard);
 
   const isPersistenceSupported = useMemo(
@@ -177,6 +182,7 @@ export function useDashboardPersistence({
           appSettings: app.settings,
           themeSettings,
           dashboardDataSource: localDashboard?.dataSource,
+          widgetRegistry,
           model: localDashboard ?? undefined,
         });
         dispatch(processedAction);
@@ -194,6 +200,7 @@ export function useDashboardPersistence({
       sharedMode,
       app,
       themeSettings,
+      widgetRegistry,
     ],
   );
 

@@ -54,8 +54,6 @@ export function toDeepRaw<T>(data: T): T {
  *
  * A props object is unwrapped with {@link toDeepRaw} before rendering; a getter owns that step, so
  * it can convert the already-unwrapped props.
- *
- * @internal
  */
 export const setupHelper = <C extends AnyComponentFunction>(
   component: C,
@@ -88,8 +86,6 @@ export const setupHelper = <C extends AnyComponentFunction>(
 
 /**
  * Renders a component with children.
- *
- * @internal
  */
 export const setupHelperWithChildren = <C extends AnyComponentFunction>(
   component: C,

@@ -25,6 +25,7 @@ import type { NumberFormatConfig } from '@/types';
  * @param config - Formatting configuration.
  * @returns Formatted string representation of the value.
  * @group Formatting
+ * @public
  */
 export function formatNumber(value: number, config?: NumberFormatConfig): string {
   return applyFormatPlainText(getCompleteNumberFormatConfig(config), value);

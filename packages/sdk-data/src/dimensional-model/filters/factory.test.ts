@@ -388,6 +388,15 @@ describe('filterFactory', () => {
     expect(f.filterJaql()).toBeDefined();
   });
 
+  test('filterFactory.members() keeps the tile expand state out of the compose code', () => {
+    const f = filterFactory.members(textAttr, ['mem1'], { ...config, collapsed: false });
+    expect(f.config.collapsed).toBe(false);
+    testConfig(
+      f,
+      `filterFactory.members(DM.Table.Text, ['mem1'], { disabled: true, locked: true })`,
+    );
+  });
+
   test('filterFactory.dateFrom()', () => {
     const f = filterFactory.dateFrom(dateDim.Years, '2020-02-02T00:00:00Z');
     expect(f).toBeInstanceOf(DateRangeFilter);

@@ -5,8 +5,6 @@ import type { Plugin } from './types.js';
 
 /**
  * Hook that provides read-only access to registered plugins.
- *
- * @sisenseInternal
  */
 export const usePlugins = () => {
   const context = useContext(PluginContext);

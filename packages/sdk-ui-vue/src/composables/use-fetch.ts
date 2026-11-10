@@ -12,6 +12,8 @@ import { useTracking } from './use-tracking';
 
 /**
  * The options for the `useFetch` composable function.
+ *
+ * @public
  */
 export type UseFetchOptions = {
   /** The request configuration object. */
@@ -55,6 +57,7 @@ export type UseFetchOptions = {
  *
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 export const useFetch = <TData = unknown>(
   path: MaybeRef<string>,
@@ -96,7 +99,7 @@ export const useFetch = <TData = unknown>(
   };
 
   watch(
-    [...collectRefs(path, init, options), context],
+    [...collectRefs(path, init, options), () => context.value.app],
     () => {
       const { app } = context.value;
       const enabled = toPlainObject(options || {}).enabled;

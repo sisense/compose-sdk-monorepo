@@ -15,7 +15,6 @@ import type { SupportedChartType } from './types.js';
  * @param dataOptions - Chart data options to inspect.
  * @param chartType - Chart type the data options belong to.
  * @returns `true` if any value column has forecast or trend enabled.
- * @internal
  */
 export function hasForecastOrTrend(dataOptions: ChartDataOptions, chartType: ChartType): boolean {
   if (!isCartesian(chartType)) return false;
@@ -33,7 +32,6 @@ export function hasForecastOrTrend(dataOptions: ChartDataOptions, chartType: Cha
  *
  * @param chartType - Chart type to check.
  * @returns `true` if the chart type has a restructured chart builder.
- * @internal
  */
 export function isRestructuredChartType(chartType: ChartType): chartType is SupportedChartType {
   return RESTRUCTURED_CHART_TYPES.some(

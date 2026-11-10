@@ -1,14 +1,16 @@
+import { calendarHeatmap as calendarHeatmapManifest } from '@/domains/widgets/built-in-widgets/calendar-heatmap/manifest';
+
 import { asSisenseComponent } from '../../../infra/decorators/component-decorators/as-sisense-component';
-import { CalendarHeatmapChartProps } from '../../../props';
+import type { CalendarHeatmapChartProps } from '../../../props';
 import { Chart } from './chart';
 import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sisense-context-waiting';
 
 /**
  * A React component that visualizes values over days in a calendar-like view,
- * making it easy to identify daily patterns or anomalies
+ * making it easy to identify daily patterns or anomalies.
  *
- * @param props - Calendar Heatmap chart properties
- * @returns Calendar Heatmap Chart component
+ * @param props - Calendar Heatmap chart properties.
+ * @returns Calendar Heatmap Chart component.
  * @group Charts
  * @example
  * ```tsx
@@ -31,9 +33,12 @@ import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sis
  * ```
  *
  * <img src="media://calendar-heatmap-chart-example-1.png" width="700px" />
+ *
+ * @public
  */
 export const CalendarHeatmapChart = asSisenseComponent({
   componentName: 'CalendarHeatmapChart',
+  loadingSkeleton: calendarHeatmapManifest.loadingSkeleton,
   shouldSkipSisenseContextWaiting,
 })((props: CalendarHeatmapChartProps) => {
   return <Chart {...props} chartType="calendar-heatmap" />;

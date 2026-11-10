@@ -12,13 +12,13 @@ A React component representing data progressively decreasing in size or quantity
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`FunnelChartProps`](../interfaces/interface.FunnelChartProps.md) | Funnel chart properties |
+| `props` | [`FunnelChartProps`](../interfaces/interface.FunnelChartProps.md) | Funnel chart properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Funnel Chart component
+Funnel Chart component.
 
 ## Example
 

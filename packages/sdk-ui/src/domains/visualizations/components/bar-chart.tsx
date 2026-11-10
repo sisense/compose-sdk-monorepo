@@ -1,5 +1,7 @@
+import { bar as barManifest } from '@/domains/widgets/built-in-widgets/bar/manifest';
+
 import { asSisenseComponent } from '../../../infra/decorators/component-decorators/as-sisense-component';
-import { BarChartProps } from '../../../props';
+import type { BarChartProps } from '../../../props';
 import { Chart } from './chart';
 import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sisense-context-waiting';
 
@@ -63,12 +65,14 @@ import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sis
  *
  * <img src="media://bar-chart-example-3.png" width="700px" />
  *
- * @param props - Bar chart properties
- * @returns Bar Chart component
+ * @param props - Bar chart properties.
+ * @returns Bar Chart component.
  * @group Charts
+ * @public
  */
 export const BarChart = asSisenseComponent({
   componentName: 'BarChart',
+  loadingSkeleton: barManifest.loadingSkeleton,
   shouldSkipSisenseContextWaiting,
 })((props: BarChartProps) => {
   return <Chart {...props} chartType="bar" />;

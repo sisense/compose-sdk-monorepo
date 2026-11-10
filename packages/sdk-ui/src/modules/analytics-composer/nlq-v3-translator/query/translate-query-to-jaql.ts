@@ -44,7 +44,7 @@ function executeQueryParamsToQueryDescription(queryParams: ExecuteQueryParams): 
  * @param defaultDataSource - Default data source if not specified in queryParams
  * @param shouldSkipHighlightsWithoutAttributes - Whether to skip highlights without corresponding attributes
  * @returns The JAQL query payload
- * @internal
+ * @sisenseInternal
  */
 export function translateQueryToJaql(
   queryParams: ExecuteQueryParams,

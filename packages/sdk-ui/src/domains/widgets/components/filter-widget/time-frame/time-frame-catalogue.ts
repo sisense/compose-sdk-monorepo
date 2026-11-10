@@ -24,7 +24,6 @@ export type RangeGrain = (typeof RANGE_GRAINS)[number];
 
 /**
  * Whether a frame reaches back, sits on the current period, or reaches forward.
- * @sisenseInternal
  */
 export const TENSES = ['last', 'this', 'next'] as const;
 /** @sisenseInternal */
@@ -140,7 +139,6 @@ export const CATALOGUE_ORDER: readonly RelativeSpec[] = RANGE_GRAINS.flatMap(
  * `Last month` · `Last 6 months` · `This quarter` · `Last quarter` · `This year` ·
  * `Last year`. `Last 6 months` sits at position 7 so it groups with the other
  * Month-level frames rather than between Quarters and Years.
- * @sisenseInternal
  */
 const DEFAULT_FRAMES: readonly RelativeSpec[] = [
   spec('this', 1, 'Day'), // Today

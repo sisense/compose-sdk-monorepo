@@ -12,13 +12,13 @@ A React component comparing multiple categories/variables with a spatial perspec
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`PolarChartProps`](../interfaces/interface.PolarChartProps.md) | Polar chart properties |
+| `props` | [`PolarChartProps`](../interfaces/interface.PolarChartProps.md) | Polar chart properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Polar Chart component
+Polar Chart component.
 
 ## Example
 

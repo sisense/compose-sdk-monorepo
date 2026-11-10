@@ -1,6 +1,7 @@
 import './styles';
 
 export { PivotClient } from './pivot-client.js';
+export type { InputStyles } from './utils/types.js';
 
 // export { PivotBuilder as default, PivotPrintBuilder } from './builders';
 export * from './builders/index.js';

@@ -44,7 +44,6 @@ const fetchDataSourceDisplayNames = async (
  * unavailable, the resolver returns the data source `title`.
  *
  * @returns Function resolving a data source to its label.
- * @internal
  */
 export const useDataSourceLabelResolver = (): ((dataSource: LabelableDataSource) => string) => {
   const { app, isInitialized } = useSisenseContext();

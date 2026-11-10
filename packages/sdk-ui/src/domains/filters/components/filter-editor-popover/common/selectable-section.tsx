@@ -20,7 +20,7 @@ const Section = styled.div`
   margin-bottom: 24px;
 `;
 
-/** @internal */
+/** Filter editor section that can be selected to become the active one. */
 export const SelectableSection = ({
   selected,
   children,

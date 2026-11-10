@@ -2,30 +2,42 @@ import type { AnyCustomVisualization } from '@/infra/plugins/widget-plugins/type
 
 import { PLUGIN_ABILITY_DEFAULTS } from '../widget-identity/ability-defaults';
 import { customWidgetKey, type WidgetKey } from '../widget-identity/widget-key';
-import { BUILT_IN_WIDGET_DEFINITIONS } from './built-in-definitions';
 import type { ErasedWidgetDefinition } from './types';
 
 /**
  * Registry tier a widget definition belongs to: the SDK's static built-ins (`'internal'`), a widget
  * plugin or a legacy custom widget registration. The tier is registry bookkeeping; it is not part of
  * the definition.
- *
- * @internal
  */
 export type WidgetDefinitionSource = 'internal' | 'plugin' | 'legacy';
 
 /**
- * Tier a definition can be registered into at runtime. The `'internal'` tier is static
- * (`BUILT_IN_WIDGET_DEFINITIONS`) and cannot be registered into.
- *
- * @internal
+ * Tier a definition can be registered into at runtime. The `'internal'` tier is static (the
+ * {@link InternalWidgetDefinitions} a registry is created with) and cannot be registered into.
  */
 export type RuntimeWidgetDefinitionSource = Exclude<WidgetDefinitionSource, 'internal'>;
+
+/**
+ * The static `'internal'` tier: the SDK-shipped widget definitions, keyed by registry key. The mount
+ * points pass the module-level built-in map; the registry reads it and never copies or changes it.
+ */
+export type InternalWidgetDefinitions = ReadonlyMap<WidgetKey, ErasedWidgetDefinition>;
 
 /** A runtime registry entry: the definition and the tier it was registered into. */
 type RuntimeEntry = {
   readonly definition: ErasedWidgetDefinition;
   readonly source: RuntimeWidgetDefinitionSource;
+};
+
+/**
+ * State the views of one registry share: the runtime entries, the change listeners, a version
+ * that counts the changes to the entries, and the first registry (the stable handle writers keep).
+ */
+type SharedRegistryState = {
+  readonly entries: Map<WidgetKey, RuntimeEntry>;
+  readonly listeners: Set<() => void>;
+  readonly root: WidgetDefinitionRegistry;
+  version: number;
 };
 
 const includesInternal = (source: WidgetDefinitionSource | undefined): boolean =>
@@ -37,17 +49,83 @@ const matchesRuntimeSource = (
 ): boolean => source === undefined || entry.source === source;
 
 /**
- * Registry of widget definitions, one per `PluginProvider`.
+ * Registry of widget definitions, one per `WidgetDefinitionRegistryProvider`.
  *
- * Lookups read the static built-in definitions (`'internal'`) first, then the runtime entries this
+ * Its contents change at runtime (plugin, legacy or late registration, unregistration). Each change
+ * that alters an entry bumps {@link WidgetDefinitionRegistry.getVersion} and notifies the
+ * subscribers; a registration that changes nothing does neither. Its `view` method returns a new
+ * object over the same contents, which the provider hands out on each change so that memos keyed on
+ * the registry re-run.
+ *
+ * Lookups read the internal definitions it was created with (`'internal'`) first, then the runtime entries this
  * instance holds (`'plugin'` and `'legacy'`). Built-in definitions take precedence over plugins, and
  * plugins over legacy custom widgets; within a tier, the first registration wins.
- *
- * @internal
  */
 export class WidgetDefinitionRegistry {
-  /** Runtime entries: the plugin and legacy tiers only. */
-  private readonly entries = new Map<WidgetKey, RuntimeEntry>();
+  /** State shared with every view of this registry; its entries are the plugin and legacy tiers. */
+  private readonly shared: SharedRegistryState;
+
+  /**
+   * @param internalDefinitions - The static `'internal'` tier, read before the runtime entries. Held
+   *   by reference: pass a module-level map, not a copy.
+   * @param shared - Internal: the state of the registry this one is a view of.
+   */
+  constructor(
+    private readonly internalDefinitions: InternalWidgetDefinitions,
+    shared?: SharedRegistryState,
+  ) {
+    this.shared = shared ?? { entries: new Map(), listeners: new Set(), root: this, version: 0 };
+  }
+
+  private get entries(): Map<WidgetKey, RuntimeEntry> {
+    return this.shared.entries;
+  }
+
+  /** Bumps the version and notifies the subscribers: called on every change to the entries. */
+  private notifyChange(): void {
+    this.shared.version += 1;
+    this.shared.listeners.forEach((listener) => listener());
+  }
+
+  /**
+   * Subscribes to changes of the registry's contents.
+   *
+   * @param listener - Called after each change.
+   * @returns A function that removes the listener.
+   */
+  readonly subscribe = (listener: () => void): (() => void) => {
+    this.shared.listeners.add(listener);
+    return () => {
+      this.shared.listeners.delete(listener);
+    };
+  };
+
+  /**
+   * Returns the number of changes to the registry's contents so far.
+   *
+   * @returns The version.
+   */
+  readonly getVersion = (): number => this.shared.version;
+
+  /**
+   * The registry every view shares its contents with. It never changes, so writers keep it, while
+   * readers key their memos on the view they got.
+   *
+   * @returns The first registry over these contents.
+   */
+  get root(): WidgetDefinitionRegistry {
+    return this.shared.root;
+  }
+
+  /**
+   * Returns a new registry object over the same contents: reads and writes through either are the
+   * same.
+   *
+   * @returns The new view.
+   */
+  view(): WidgetDefinitionRegistry {
+    return new WidgetDefinitionRegistry(this.internalDefinitions, this.shared);
+  }
 
   /**
    * Registers a widget definition into a runtime tier.
@@ -63,7 +141,7 @@ export class WidgetDefinitionRegistry {
   register(definition: ErasedWidgetDefinition, source: RuntimeWidgetDefinitionSource): void {
     const { key } = definition;
 
-    if (BUILT_IN_WIDGET_DEFINITIONS.has(key)) {
+    if (this.internalDefinitions.has(key)) {
       if (source === 'plugin') {
         console.warn(
           `[Plugin] Widget key "${key}" is reserved by a built-in widget; the plugin widget is ignored.`,
@@ -78,6 +156,7 @@ export class WidgetDefinitionRegistry {
     }
 
     this.entries.set(key, { definition, source });
+    this.notifyChange();
   }
 
   /**
@@ -90,6 +169,7 @@ export class WidgetDefinitionRegistry {
   unregister(key: WidgetKey, source: RuntimeWidgetDefinitionSource): void {
     if (this.entries.get(key)?.source === source) {
       this.entries.delete(key);
+      this.notifyChange();
     }
   }
 
@@ -101,7 +181,7 @@ export class WidgetDefinitionRegistry {
    * @returns The definition, or `undefined` when none matches.
    */
   get(key: WidgetKey, source?: WidgetDefinitionSource): ErasedWidgetDefinition | undefined {
-    const builtIn = BUILT_IN_WIDGET_DEFINITIONS.get(key);
+    const builtIn = this.internalDefinitions.get(key);
     if (builtIn) {
       return includesInternal(source) ? builtIn : undefined;
     }
@@ -128,7 +208,7 @@ export class WidgetDefinitionRegistry {
    * @returns The matching definitions.
    */
   getAll(source?: WidgetDefinitionSource): readonly ErasedWidgetDefinition[] {
-    const builtIns = includesInternal(source) ? [...BUILT_IN_WIDGET_DEFINITIONS.values()] : [];
+    const builtIns = includesInternal(source) ? [...this.internalDefinitions.values()] : [];
     const runtime = [...this.entries.values()]
       .filter((entry) => matchesRuntimeSource(entry, source))
       .map((entry) => entry.definition);

@@ -5,8 +5,6 @@ import { StatisticalModels } from './types.js';
 
 /**
  * Temporary internal flag to enable/disable statistical models in the data options.
- *
- * @internal
  */
 const ENABLE_STATISTICAL_MODELS = true;
 
@@ -102,7 +100,7 @@ const translateTrendModelTypeToDto = (
   }
 };
 
-/** @internal */
+/** Applies forecast and trend statistical models to a measure column data option. */
 export function applyStatisticalModels(
   dataOption: StyledMeasureColumn,
   statisticalModels?: StatisticalModels,
@@ -154,8 +152,6 @@ export function applyStatisticalModels(
 
 /**
  * Create statistical models from styled measure column
- *
- * @internal
  */
 export function createStatisticalModels(
   column: StyledMeasureColumn,

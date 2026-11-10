@@ -29,6 +29,7 @@ import type { ArgumentsAsObject } from '../types/utility-types';
  * Context Menu Component
  *
  * @group Drilldown
+ * @public
  */
 @Component({
   standalone: false,

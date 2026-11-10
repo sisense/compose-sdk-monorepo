@@ -27,8 +27,6 @@ type NarrativeCollapsibleProps = {
  *
  * Thin wrapper around {@link Collapsible} that maps legacy prop names and sets
  * narrative-appropriate defaults.
- *
- * @internal
  */
 export function NarrativeCollapsible({
   constrainedHeightPx,

@@ -4,8 +4,6 @@ import { NumberFormatConfig } from '@/types';
 /**
  * Computed comparison data for a KPI chart, as resolved by the data layer.
  * Mirrors the public {@link KpiComparison} union, with all math and coloring resolved.
- *
- * @internal
  */
 export type KpiComparisonData =
   | {
@@ -41,8 +39,6 @@ export type KpiComparisonData =
 
 /**
  * Processed chart data ready for the KPI renderer.
- *
- * @internal
  */
 export type KpiChartData = {
   type: 'kpi';
@@ -79,7 +75,6 @@ export type KpiChartData = {
 
 /**
  * Checks whether the given generic chart data is shaped as {@link KpiChartData}.
- * @internal
  */
 export const isKpiChartData = (chartData: ChartData): chartData is KpiChartData =>
   chartData.type === 'kpi';

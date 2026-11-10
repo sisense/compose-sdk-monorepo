@@ -1,6 +1,5 @@
 import { type JaqlPanel, UserType } from '@sisense/sdk-pivot-query-client';
-import { PivotDataNode, PivotTreeNode } from '@sisense/sdk-pivot-ui';
-import { InputStyles } from '@sisense/sdk-pivot-ui/dist/utils/types';
+import { InputStyles, PivotDataNode, PivotTreeNode } from '@sisense/sdk-pivot-ui';
 
 import { getColoringServiceByColorOptions } from '@/domains/visualizations/core/chart-data-options/coloring';
 import { getInterpolatorFn } from '@/domains/visualizations/core/chart-data-options/coloring/range-coloring';

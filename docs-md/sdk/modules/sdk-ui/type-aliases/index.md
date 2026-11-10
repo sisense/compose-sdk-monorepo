@@ -168,6 +168,7 @@ TypeScript type aliases for components and hooks listed above
 - [LineSubtype](type-alias.LineSubtype.md)
 - [LineWidth](type-alias.LineWidth.md)
 - [LoadingIndicatorConfig](type-alias.LoadingIndicatorConfig.md)
+- [LoadingIndicatorPhaseConfig](type-alias.LoadingIndicatorPhaseConfig.md)
 - [LoadingOverlayProps](type-alias.LoadingOverlayProps.md)
 - [Markers](type-alias.Markers.md)
 - [MenuItemSection](type-alias.MenuItemSection.md)

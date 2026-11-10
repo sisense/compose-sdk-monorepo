@@ -1,5 +1,7 @@
+import { sankey as sankeyManifest } from '@/domains/widgets/built-in-widgets/sankey/manifest';
+
 import { asSisenseComponent } from '../../../infra/decorators/component-decorators/as-sisense-component';
-import { SankeyChartProps } from '../../../props';
+import type { SankeyChartProps } from '../../../props';
 import { Chart } from './chart';
 import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sisense-context-waiting';
 
@@ -34,12 +36,14 @@ import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sis
  * ```
  *
  * <img src="media://sankey-chart-example-1.png" width="700px" />
- * @param props - Sankey chart properties
- * @returns Sankey Chart component
+ * @param props - Sankey chart properties.
+ * @returns Sankey Chart component.
  * @group Charts
+ * @public
  */
 export const SankeyChart = asSisenseComponent({
   componentName: 'SankeyChart',
+  loadingSkeleton: sankeyManifest.loadingSkeleton,
   shouldSkipSisenseContextWaiting,
 })((props: SankeyChartProps) => {
   return <Chart {...props} chartType="sankey" />;

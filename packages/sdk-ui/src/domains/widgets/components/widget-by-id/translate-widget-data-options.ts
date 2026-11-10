@@ -41,6 +41,7 @@ import {
   StyledColumn,
   StyledMeasureColumn,
 } from '../../../../types.js';
+import { kpiComparisonTypeOfSubtype } from './kpi-subtypes.js';
 import {
   createHandPickedValueToColorMap,
   createPanelColorFormat,
@@ -181,6 +182,13 @@ const extractDatetimeFormat = (item: PanelItem) => {
   );
 };
 
+/**
+ * Creates a styled data column from a Fusion panel item.
+ *
+ * @param item - The Fusion panel item.
+ * @param customPaletteColors - Optional custom palette colors for column coloring.
+ * @returns The styled data column.
+ */
 export function createDataColumn(item: PanelItem, customPaletteColors?: Color[]) {
   const element = createDimensionalElementFromJaql(
     item.jaql,
@@ -246,7 +254,12 @@ export function createDataColumn(item: PanelItem, customPaletteColors?: Color[])
   } as StyledColumn;
 }
 
-/** @internal */
+/**
+ * Creates a Fusion panel item from a styled data column.
+ *
+ * @param column - The styled data column.
+ * @returns The Fusion panel item.
+ */
 export function createPanelItem(column: StyledColumn | StyledMeasureColumn): PanelItem {
   const element = column.column;
   const isMeasure = MetadataTypes.isMeasure(element);
@@ -339,6 +352,12 @@ export const createDataOptionsFromPanels = (panels: Panel[], variantColors: Colo
   return dataOptions;
 };
 
+/**
+ * Creates Fusion panels from widget data options.
+ *
+ * @param dataOptions - Widget data options keyed by panel name.
+ * @returns The Fusion panels.
+ */
 export const createPanelsFromDataOptions = (dataOptions: { [key: string]: any[] }) => {
   return Object.entries(dataOptions).map(([panelName, items]) => {
     return {
@@ -362,6 +381,14 @@ function processPanelItems<ProcessResult>(
   return getEnabledPanelItems(panels, panelName).map(getRootPanelItem).map(callback);
 }
 
+/**
+ * Creates styled data columns from the items of a named Fusion panel.
+ *
+ * @param panels - The Fusion widget panels.
+ * @param panelName - The name of the panel to read items from.
+ * @param customPaletteColors - Optional custom palette colors for column coloring.
+ * @returns The styled data columns.
+ */
 export function createColumnsFromPanelItems<ColumnType = StyledColumn | StyledMeasureColumn>(
   panels: Panel[],
   panelName: string,
@@ -450,7 +477,6 @@ function extractCategoricalChartDataOptions(
  *
  * @param panels - Fusion widget panels
  * @returns Flat or multi-column hand-picked color map, or `undefined` when none
- * @internal
  */
 function extractSankeySeriesToColorMap(panels: Panel[]) {
   const categoryItems = getEnabledPanelItems(panels, 'category');
@@ -489,7 +515,6 @@ function extractSankeySeriesToColorMap(panels: Panel[]) {
  * @param panels - Fusion widget panels
  * @param paletteColors - Optional palette colors for column styling
  * @returns Sankey chart data options including optional hand-picked series colors
- * @internal
  */
 function extractSankeyChartDataOptions(
   panels: Panel[],
@@ -507,7 +532,8 @@ function extractSankeyChartDataOptions(
 }
 
 /**
- * Extracts the `comparison` data option for a kpi widget, based on its subtype:
+ * Extracts the `comparison` data option for a kpi widget, based on its subtype (read through the
+ * subtype ↔ comparison type table, {@link kpiComparisonTypeOfSubtype}):
  * - `kpi/goal` reads a `target` panel (measure) → `{ type: 'target', target }`
  * - `kpi/trend` reads a `comparisonValue` panel (measure) → `{ type: 'delta', value }`
  * - `kpi/value` reads the same `comparisonValue` panel → `{ type: 'value', value }`, shown
@@ -526,22 +552,22 @@ function extractSankeyChartDataOptions(
  * `kpi/previous-period`)
  * @param paletteColors - Optional custom palette colors for column coloring
  * @returns The comparison data option, or `undefined` when the subtype has none
- * @internal
  */
 function extractKpiComparison(
   panels: Panel[],
   widgetSubtype: string | undefined,
   paletteColors?: Color[],
 ): KpiChartDataOptions['comparison'] {
-  if (widgetSubtype === 'kpi/goal') {
+  const type = kpiComparisonTypeOfSubtype(widgetSubtype);
+  if (type === 'target') {
     const [target] = createColumnsFromPanelItems<StyledMeasureColumn>(
       panels,
       'target',
       paletteColors,
     );
-    return target && { type: 'target', target };
+    return target && { type, target };
   }
-  if (widgetSubtype === 'kpi/trend' || widgetSubtype === 'kpi/value') {
+  if (type === 'delta' || type === 'value') {
     const [comparisonValue] = createColumnsFromPanelItems<StyledMeasureColumn>(
       panels,
       'comparisonValue',
@@ -550,11 +576,10 @@ function extractKpiComparison(
     // Same panel, different reading: `kpi/trend` runs delta maths against the measure,
     // `kpi/value` shows it as-is beside the headline. Sharing the panel means switching
     // between the two in the Design tab keeps the measure the user already picked.
-    const type = widgetSubtype === 'kpi/trend' ? 'delta' : 'value';
     return comparisonValue && { type, value: comparisonValue };
   }
-  if (widgetSubtype === 'kpi/previous-period') {
-    return { type: 'previous-period' };
+  if (type === 'previous-period') {
+    return { type };
   }
   return undefined;
 }
@@ -574,7 +599,6 @@ function extractKpiComparison(
  * @param widgetStyle - Fusion DTO style for the widget, read for `valueMode`
  * @param paletteColors - Optional custom palette colors for column coloring
  * @returns KPI chart data options
- * @internal
  */
 function extractKpiChartDataOptions(
   panels: Panel[],
@@ -772,6 +796,12 @@ function extractPivotTableChartDataOptions(
   } as PivotTableDataOptions;
 }
 
+/**
+ * Extracts the box type of a boxplot widget from its style.
+ *
+ * @param style - The boxplot widget style.
+ * @returns The box type of the boxplot.
+ */
 export function extractBoxplotBoxType(style: BoxplotWidgetStyle) {
   const widgetBoxTypesMapping = {
     'whisker/iqr': 'iqr',
@@ -908,6 +938,16 @@ export function attachDataSourceToPanels(panels: Panel[], dataSource: JaqlDataSo
   });
 }
 
+/**
+ * Extracts widget data options from Fusion widget panels and style.
+ *
+ * @param fusionWidgetType - The Fusion widget type.
+ * @param panels - The Fusion widget panels.
+ * @param style - The Fusion widget style.
+ * @param customPaletteColors - Optional custom palette colors for column coloring.
+ * @param widgetSubtype - Optional widget subtype.
+ * @returns The widget data options.
+ */
 export function extractDataOptions(
   fusionWidgetType: FusionWidgetType,
   panels: Panel[],

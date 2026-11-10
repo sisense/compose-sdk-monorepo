@@ -4,9 +4,7 @@ import { DashboardStyleOptions } from '@/domains/dashboarding/dashboard-model';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 import { withTracking } from '@/infra/decorators/hook-decorators';
 
-/**
- * @internal
- */
+/** Parameters of the dashboard theme hook. */
 export interface DashboardThemeParams {
   styleOptions?: DashboardStyleOptions;
 }
@@ -15,7 +13,6 @@ export interface DashboardThemeParams {
  * {@link useDashboardTheme} without tracking to be used inside other hooks or components in Compose SDK.
  *
  * @param params - Parameters of the dashboard to be retrieved
- * @internal
  */
 export const useDashboardThemeInternal = ({ styleOptions }: DashboardThemeParams) => {
   const { themeSettings: appThemeSettings } = useThemeContext();

@@ -45,8 +45,6 @@ export interface BasePluginInfo {
 
 /**
  * Result of plugin validation
- *
- * @sisenseInternal
  */
 export interface PluginValidationResult {
   /**

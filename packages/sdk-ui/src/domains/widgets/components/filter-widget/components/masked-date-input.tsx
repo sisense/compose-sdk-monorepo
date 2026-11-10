@@ -9,7 +9,6 @@
  *
  * Every cell position comes off the {@link DateMask}, so a `de-DE` reader walks
  * `DD.MM.YYYY` and a `ja` one `YYYY/MM/DD` with the same machinery.
- * @internal
  */
 import { forwardRef, useLayoutEffect, useRef, useState } from 'react';
 
@@ -29,7 +28,7 @@ import type { DateMask } from './date-text';
 import { typography } from './design-tokens';
 import { fwFallback, fwVar } from './field-palette';
 
-/** @internal */
+/** Props of the masked date text input. */
 export type MaskedDateInputProps = {
   /** The reader's date format — segment order, separator and widths. */
   mask: DateMask;
@@ -155,7 +154,6 @@ const SEPARATOR_KEYS = ['/', '.', '-', ' '];
  * Renders the masked date entry.
  * @param props - The masked text and the callbacks for editing and confirming it
  * @returns The ghost template with a transparent input over it
- * @internal
  */
 export const MaskedDateInput = forwardRef<HTMLInputElement, MaskedDateInputProps>(
   function MaskedDateInput(

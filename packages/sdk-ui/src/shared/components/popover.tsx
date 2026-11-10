@@ -16,7 +16,7 @@ const StyledMuiPopover = styled(MuiPopover)`
 `;
 /* eslint-enable rulesdir/opacity-zero-needs-focus-visible */
 
-/** @internal */
+/** Anchor element and position of a popover. */
 export type PopoverAnchorPosition = {
   anchorEl: HTMLElement;
   anchorOrigin: {
@@ -50,7 +50,7 @@ type PopoverProps = {
   };
 };
 
-/** @internal */
+/** Themed popover component. */
 export const Popover = (props: PopoverProps) => {
   const { children, open, id, position, onClose, BackdropProps, style, slotProps, ...restProps } =
     props;

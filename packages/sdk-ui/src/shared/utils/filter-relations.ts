@@ -33,23 +33,20 @@ export {
   type FilterRelationsRules,
 } from '@sisense/sdk-data';
 
-/**
- * @internal
- */
+/** Strategies for merging widget filters with code-provided filters. */
 export enum FiltersMergeStrategyEnum {
   WIDGET_FIRST = 'widgetFirst',
   CODE_FIRST = 'codeFirst',
   CODE_ONLY = 'codeOnly',
 }
 
+/** Union of the filter merge strategy values. */
 export type FiltersMergeStrategy = `${FiltersMergeStrategyEnum}`;
 
 /**
  * Returns true if any node in the filter-relations tree uses an OR operator.
  * Used to decide whether to show the AND/OR Formula tile — AND-only trees are the default
  * behavior and don't warrant a visible indicator.
- *
- * @internal
  */
 export function hasOrOperator(relations: FilterRelationsRules): boolean {
   if (!relations || !isRelationsRule(relations)) {
@@ -65,8 +62,6 @@ export function hasOrOperator(relations: FilterRelationsRules): boolean {
 /**
  * Textual representation of filter relations for debugging purposes.
  * Returns string like "(([Gender] AND [Country]) OR [Condition])".
- *
- * @internal
  */
 export function getRelationsAsText(relations: FilterRelationsRules, filters: Filter[]): string {
   if (!relations) return '';
@@ -89,8 +84,6 @@ export function getRelationsAsText(relations: FilterRelationsRules, filters: Fil
 
 /**
  * Builds tooltip lines: adds `(` / `)` around each logical subtree from `splitFiltersAndRelations`.
- *
- * @internal
  */
 export function getFilterRelationsDescription(
   relations: FilterRelationsRules,
@@ -131,7 +124,6 @@ export function getFilterRelationsDescription(
  * @param codeFilters - The filters from the code.
  * @param mergeStrategy - The strategy to use for merging filters.
  * @returns The merged filters based on the selected strategy.
- * @internal
  */
 export function mergeFiltersByStrategy(
   widgetFilters: Filter[] | FilterRelations = [],
@@ -159,7 +151,6 @@ export function mergeFiltersByStrategy(
  * @param dashboardFilters -  The filters from the dashboard.
  * @param relations - The filter relations before replacement.
  * @returns The filter relations after replacement.
- * @internal
  */
 export function applyWidgetFiltersToRelations(
   widgetFilters: Filter[],

@@ -58,6 +58,8 @@ describe('getSettings function', () => {
 
     expect(settings.dateConfig.isFiscalOn).toBe(true);
     expect(settings.loadingIndicatorConfig.enabled).toBe(false);
+    // No shared delay by default, so each load falls back to the delay of its own phase.
+    expect(settings.loadingIndicatorConfig.delay).toBeUndefined();
     expect(settings.serverThemeSettings.palette?.variantColors).toStrictEqual([
       'mockColor1',
       'mockColor2',

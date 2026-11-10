@@ -16,11 +16,15 @@ import { FiltersMergeStrategy } from '../widgets/components/widget-by-id/types';
 
 /**
  * State of a query execution.
+ *
+ * @public
  */
 export type CsvQueryState = CsvQueryLoadingState | CsvQueryErrorState | CsvQuerySuccessState;
 
 /**
  * State of a query execution that is loading.
+ *
+ * @public
  */
 export type CsvQueryLoadingState = {
   /** Whether the query is loading */
@@ -39,6 +43,8 @@ export type CsvQueryLoadingState = {
 
 /**
  * State of a query execution that has failed.
+ *
+ * @public
  */
 export type CsvQueryErrorState = {
   /** Whether the query is loading */
@@ -57,6 +63,8 @@ export type CsvQueryErrorState = {
 
 /**
  * State of a query execution that has succeeded.
+ *
+ * @public
  */
 export type CsvQuerySuccessState = {
   /** Whether the query is loading */
@@ -141,11 +149,15 @@ export type ExcelQueryAction = DataLoadAction<Blob>;
 
 /**
  * State of a query execution.
+ *
+ * @public
  */
 export type QueryState = QueryLoadingState | QueryErrorState | QuerySuccessState;
 
 /**
  * State of a query execution that is loading.
+ *
+ * @public
  */
 export type QueryLoadingState = {
   /** Whether the query is loading */
@@ -164,6 +176,8 @@ export type QueryLoadingState = {
 
 /**
  * State of a query execution that has failed.
+ *
+ * @public
  */
 export type QueryErrorState = {
   /** Whether the query is loading */
@@ -182,6 +196,8 @@ export type QueryErrorState = {
 
 /**
  * State of a query execution that has succeeded.
+ *
+ * @public
  */
 export type QuerySuccessState = {
   /** Whether the query is loading */
@@ -207,6 +223,8 @@ export type QueryAction =
 
 /**
  * Parameters for {@link useExecuteQueryByWidgetId} hook.
+ *
+ * @public
  */
 export interface ExecuteQueryByWidgetIdParams {
   /** Identifier of the widget */
@@ -301,6 +319,8 @@ export interface ExecuteQueryByWidgetIdParams {
  *
  * export default CodeExample;
  * ```
+ *
+ * @public
  */
 export type QueryByWidgetIdQueryParams = {
   /** Query parameters constructed over the chart widget */
@@ -312,6 +332,8 @@ export type QueryByWidgetIdQueryParams = {
 
 /**
  * State of a query execution retrieving data of Fusion widget.
+ *
+ * @public
  */
 export type QueryByWidgetIdState = QueryState &
   QueryByWidgetIdQueryParams & {
@@ -359,6 +381,8 @@ export interface BaseQueryParams {
 
 /**
  * Parameters for {@link useExecuteQuery} hook.
+ *
+ * @public
  */
 export interface ExecuteQueryParams extends BaseQueryParams {
   /**
@@ -427,6 +451,8 @@ export interface ExecuteQueryParams extends BaseQueryParams {
  *
  * This is the return type of {@link useExecuteQuery} — see that hook's documentation for a
  * usage example.
+ *
+ * @public
  */
 export type ExecuteQueryResult = QueryState & {
   /** Function to refetch the query */
@@ -454,7 +480,11 @@ export type ExecuteQueryResult = QueryState & {
   rowCount?: number;
 };
 
-/** Configuration for {@link useExecuteCsvQuery} hook. */
+/**
+ * Configuration for {@link useExecuteCsvQuery} hook.
+ *
+ * @public
+ */
 export type ExecuteCSVQueryConfig = {
   /**
    * If set to true, the data will be returned as a Blob.
@@ -464,6 +494,8 @@ export type ExecuteCSVQueryConfig = {
 
 /**
  * Parameters for {@link useExecuteCsvQuery} hook.
+ *
+ * @public
  */
 export interface ExecuteCsvQueryParams extends Omit<ExecuteQueryParams, 'includeRowCount'> {
   config?: ExecuteCSVQueryConfig;
@@ -471,8 +503,6 @@ export interface ExecuteCsvQueryParams extends Omit<ExecuteQueryParams, 'include
 
 /**
  * Parameters for {@link useExecuteExcelQueryInternal} (JAQL XLSX export).
- *
- * @internal
  */
 export interface ExecuteExcelQueryParams extends Omit<ExecuteQueryParams, 'includeRowCount'> {
   /** `false` = repeat rows (Angular default); `true` = merge rows. */
@@ -495,14 +525,14 @@ export interface ExecuteExcelQueryParams extends Omit<ExecuteQueryParams, 'inclu
   /**
    * Monotonic id assigned by {@link useExcelQueryFileLoader} on each `execute` so each click starts
    * a distinct export even when query fields and `mergeRows` match the previous run.
-   *
-   * @internal
    */
   exportRunId?: number;
 }
 
 /**
  * State of a pivot query execution.
+ *
+ * @public
  */
 export type PivotQueryState =
   | PivotQueryLoadingState
@@ -511,6 +541,8 @@ export type PivotQueryState =
 
 /**
  * State of a query execution that is loading.
+ *
+ * @public
  */
 export type PivotQueryLoadingState = {
   /** Whether the query is loading */
@@ -529,6 +561,8 @@ export type PivotQueryLoadingState = {
 
 /**
  * State of a query execution that has failed.
+ *
+ * @public
  */
 export type PivotQueryErrorState = {
   /** Whether the query is loading */
@@ -547,6 +581,8 @@ export type PivotQueryErrorState = {
 
 /**
  * State of a query execution that has succeeded.
+ *
+ * @public
  */
 export type PivotQuerySuccessState = {
   /** Whether the query is loading */
@@ -567,6 +603,8 @@ export type PivotQueryAction = DataLoadAction<PivotQueryResultData>;
 
 /**
  * Parameters for {@link useExecutePivotQuery} hook.
+ *
+ * @public
  */
 export interface ExecutePivotQueryParams {
   /**

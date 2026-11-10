@@ -46,8 +46,6 @@ type FilterWidgetSetupProps = {
 
 /**
  * "Set up filter" button shown on the dashboard when the widget has no dimension yet.
- *
- * @internal
  */
 export const FilterWidgetSetup: FunctionComponent<FilterWidgetSetupProps> = ({
   onSetup,

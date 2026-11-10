@@ -23,8 +23,6 @@ import type {
 /**
  * Dimension + optional category style for {@link adaptDimensionsForQuery}.
  * Structurally matches NLQ `DimensionTranslationItem`.
- *
- * @internal
  */
 export type DimensionQueryAdaptItem = {
   attribute: Attribute;
@@ -34,8 +32,6 @@ export type DimensionQueryAdaptItem = {
 /**
  * Measure + optional value style for {@link adaptMeasuresForQuery}.
  * Structurally matches NLQ `MeasureTranslationItem`.
- *
- * @internal
  */
 export type MeasureQueryAdaptItem = {
   measure: Measure;
@@ -44,8 +40,6 @@ export type MeasureQueryAdaptItem = {
 
 /**
  * Builds a dimension adapt item using `StyledColumn`’s own shape (no `splitColumn` merge).
- *
- * @internal
  */
 export function toDimensionQueryAdaptItem(sc: StyledColumn): DimensionQueryAdaptItem {
   const { column, ...style } = sc;
@@ -59,8 +53,6 @@ export function toDimensionQueryAdaptItem(sc: StyledColumn): DimensionQueryAdapt
 
 /**
  * Builds a measure adapt item using `StyledMeasureColumn`’s own shape (no `splitColumn` merge).
- *
- * @internal
  */
 export function toMeasureQueryAdaptItem(smc: StyledMeasureColumn): MeasureQueryAdaptItem {
   const { column, ...style } = smc;
@@ -74,8 +66,6 @@ export function toMeasureQueryAdaptItem(smc: StyledMeasureColumn): MeasureQueryA
 
 /**
  * Applies sort from styled dimensions to attributes (NLQ JSON → query semantics).
- *
- * @internal
  */
 export function adaptDimensionsForQuery(items: DimensionQueryAdaptItem[]): Attribute[] {
   return items.map(({ attribute, style }) => {
@@ -92,7 +82,6 @@ export function adaptDimensionsForQuery(items: DimensionQueryAdaptItem[]): Attri
  *
  * @param measures - The measures to check.
  * @returns `true` if at least one measure is a trend or forecast measure.
- * @internal
  */
 export function hasAdvancedAnalyticsMeasure(measures: readonly Measure[]): boolean {
   return measures.some((m) => isTrendMeasure(m) || isForecastMeasure(m));
@@ -100,8 +89,6 @@ export function hasAdvancedAnalyticsMeasure(measures: readonly Measure[]): boole
 
 /**
  * Options for {@link adaptMeasuresForQuery}.
- *
- * @internal
  */
 export type AdaptMeasuresForQueryOptions = {
   /**
@@ -115,8 +102,6 @@ export type AdaptMeasuresForQueryOptions = {
 
 /**
  * Applies sort, trend, and forecast companion measures (NLQ JSON → query semantics).
- *
- * @internal
  */
 export function adaptMeasuresForQuery(
   items: MeasureQueryAdaptItem[],

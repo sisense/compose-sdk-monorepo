@@ -1,23 +1,21 @@
+import { BUILT_IN_WIDGETS } from '../built-in-widgets';
 import type { WidgetProps, WidgetType } from '../components/widget/types';
-import { BUILT_IN_WIDGET_DESCRIPTORS } from './descriptors';
 import type { BuiltInWidgetKey } from './types';
 
 /**
- * Key of a custom widget type in the widget definition registry: `custom:<customWidgetType>`.
+ * Key of a custom widget type: `custom:` followed by its `customWidgetType`.
  *
- * @internal
+ * @sisenseInternal
  */
 export type CustomWidgetKey = `custom:${string}`;
 
 /**
- * Registry key of a widget type: a {@link BuiltInWidgetKey}, or `custom:<customWidgetType>` for
- * every custom widget (plugin, legacy custom widget or the SDK-shipped tabber).
+ * Key of a widget type: a {@link BuiltInWidgetKey}, or a {@link CustomWidgetKey}
+ * (`custom:<customWidgetType>`) for a custom widget. The `custom:` prefix keeps custom types apart
+ * from built-in ones, so a plugin named `line` does not collide with the built-in `line`. Widget
+ * DTOs do not store this key.
  *
- * The `custom:` prefix keeps the two namespaces apart, so a plugin named `line` does not collide
- * with the built-in `line`. It is internal to the registry and never reaches DTOs, tracking or
- * public types.
- *
- * @internal
+ * @sisenseInternal
  */
 export type WidgetKey = BuiltInWidgetKey | CustomWidgetKey;
 
@@ -26,31 +24,37 @@ export type WidgetKey = BuiltInWidgetKey | CustomWidgetKey;
  *
  * @param customWidgetType - The custom widget type name (`customWidgetType`), without prefix.
  * @returns The `custom:`-prefixed registry key.
- * @internal
  */
 export const customWidgetKey = (customWidgetType: string): CustomWidgetKey =>
   `custom:${customWidgetType}`;
 
 /**
- * Checks whether a registry key belongs to a custom widget type.
+ * Checks whether a value is a built-in widget key: one of the keys of
+ * `BUILT_IN_WIDGETS`. Use it to validate a widget or chart type from untyped callers.
  *
- * @param key - The registry key to check.
- * @returns `true` when the key is `custom:`-prefixed.
- * @internal
+ * @param value - The value to check.
+ * @returns `true` when the value is a built-in widget key.
  */
-export const isCustomWidgetKey = (key: WidgetKey): key is CustomWidgetKey =>
-  key.startsWith('custom:');
+export const isBuiltInWidgetKey = (value: unknown): value is BuiltInWidgetKey =>
+  typeof value === 'string' && Object.prototype.hasOwnProperty.call(BUILT_IN_WIDGETS, value);
 
 /**
- * Resolves the widget type family of a registry key: the descriptor's `widgetType` for built-in
+ * Checks whether a registry key, or any type string, belongs to a custom widget type.
+ *
+ * @param key - The registry key or type string to check.
+ * @returns `true` when the key is `custom:`-prefixed.
+ */
+export const isCustomWidgetKey = (key: string): key is CustomWidgetKey => key.startsWith('custom:');
+
+/**
+ * Resolves the widget type family of a registry key: the manifest's `widgetType` for built-in
  * keys and `'custom'` for custom keys.
  *
  * @param key - The registry key.
  * @returns The widget type family.
- * @internal
  */
 export const familyOfKey = (key: WidgetKey): WidgetType =>
-  isCustomWidgetKey(key) ? 'custom' : BUILT_IN_WIDGET_DESCRIPTORS[key].widgetType;
+  isCustomWidgetKey(key) ? 'custom' : BUILT_IN_WIDGETS[key].widgetType;
 
 /**
  * Resolves the registry key of a widget from its props: the chart type for chart widgets,
@@ -58,7 +62,6 @@ export const familyOfKey = (key: WidgetKey): WidgetType =>
  *
  * @param widgetProps - The widget props.
  * @returns The registry key of the widget's type.
- * @internal
  */
 export const widgetKeyOf = (widgetProps: WidgetProps): WidgetKey => {
   switch (widgetProps.widgetType) {

@@ -11,7 +11,6 @@
  * The entry validates when focus leaves the field, and Enter confirms it — Enter always
  * settles the field, but only a usable entry is submitted, so a refused one is left for
  * the host to show, flagged, under the closed field.
- * @internal
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode, Ref } from 'react';
@@ -31,7 +30,7 @@ import { useDismiss } from './use-dismiss';
 import { useFieldId } from './use-field-id';
 import { useHover } from './use-hover';
 
-/** @internal */
+/** Props of the date entry field. */
 export type DateEntryProps = FieldOwnProps & {
   /** The reader's date format, threaded to the masked entry. */
   mask: DateMask;
@@ -74,7 +73,6 @@ const TrailingEnd = styled(Trailing)`
  * Renders the typed date entry.
  * @param props - The masked text, the open state and the calendar to anchor
  * @returns The entry, with its calendar anchored beneath it
- * @internal
  */
 export function DateEntry({
   mask,

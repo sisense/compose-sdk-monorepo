@@ -22,7 +22,7 @@ import { useHover } from './use-hover';
 // What the ✕ takes out of the box when it appears — one icon slot, flush against the chevron.
 const CLEAR_SLOT_WIDTH = parseInt(spacing.iconM, 10);
 
-/** @internal */
+/** Props of the single-value selector control. */
 export type SelectorProps = FieldOwnProps & {
   value?: string;
   placeholder?: string;
@@ -104,7 +104,6 @@ export type SelectorProps = FieldOwnProps & {
  * transition. Swapping a `button` for an `input` on open would drop focus instead.
  * @param props - Value, open state, the search query and the panel to anchor.
  * @returns The trigger, with its panel anchored beneath it.
- * @internal
  */
 export function Selector(props: SelectorProps) {
   const {

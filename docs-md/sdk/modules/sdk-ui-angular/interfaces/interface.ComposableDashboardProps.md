@@ -10,7 +10,7 @@ title: ComposableDashboardProps
 
 > **config**?: [`DashboardConfig`](interface.DashboardConfig.md)
 
-The configuration for the dashboard
+The configuration for the dashboard.
 
 ***
 
@@ -26,7 +26,7 @@ The dashboard filters to be applied to each of the widgets based on the widget f
 
 > **layoutOptions**?: [`DashboardLayoutOptions`](interface.DashboardLayoutOptions.md)
 
-Dashboard layout options
+Dashboard layout options.
 
 ***
 

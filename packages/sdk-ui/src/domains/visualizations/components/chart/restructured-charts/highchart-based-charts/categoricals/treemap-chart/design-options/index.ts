@@ -1,6 +1,8 @@
+import cloneDeep from 'lodash-es/cloneDeep';
 import { DeepPartial } from 'ts-essentials';
 
 import { getTreemapChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/style-to-design-options-translator/translate-to-highcharts-options.js';
+import { TREEMAP_STYLE_DEFAULTS } from '@/domains/widgets/built-in-widgets/treemap/style-defaults';
 import { type ChartStyleOptions } from '@/types';
 
 import type { TreemapChartDesignOptions, TreemapChartStyleOptions } from '../types.js';
@@ -12,16 +14,7 @@ export const designOptionsTranslators = {
     return getTreemapChartDesignOptions(styleOptions);
   },
 
-  getDefaultStyleOptions: (): TreemapChartStyleOptions => {
-    return {
-      seriesLabels: {
-        enabled: true,
-      },
-      tooltip: {
-        mode: 'value',
-      },
-    };
-  },
+  getDefaultStyleOptions: (): TreemapChartStyleOptions => cloneDeep(TREEMAP_STYLE_DEFAULTS),
 
   translateLegacyStyleOptionsToModern: (
     styleOptions?: DeepPartial<TreemapChartStyleOptions>,

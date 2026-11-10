@@ -50,6 +50,10 @@ export function createCommonFilter(
     {
       guid: existingFilter?.config.guid,
       backgroundFilter: (existingFilter as MembersFilter | undefined)?.config.backgroundFilter,
+      // keep the filter tile expanded or collapsed as it was
+      ...(existingFilter?.config.collapsed !== undefined && {
+        collapsed: existingFilter.config.collapsed,
+      }),
     },
   );
 }

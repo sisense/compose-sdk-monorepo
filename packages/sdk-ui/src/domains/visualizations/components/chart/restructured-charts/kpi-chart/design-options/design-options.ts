@@ -1,41 +1,32 @@
+import cloneDeep from 'lodash-es/cloneDeep';
+
 import { KpiChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
 import { BaseDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/base-design-options.js';
 import {
   KpiChartDesignOptions,
   KpiTextStyleInternal,
 } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
+import { KPI_STYLE_DEFAULTS } from '@/domains/widgets/built-in-widgets/kpi/style-defaults';
 import { ChartStyleOptions, KpiStyleOptions, KpiTextStyle } from '@/types';
 
 /**
  * Default typography of the headline value: bold, upright, no case transform.
- * @internal
  */
-export const KPI_VALUE_TEXT_STYLE_DEFAULTS: KpiTextStyleInternal = {
-  fontWeight: '700',
-  fontStyle: 'normal',
-  textTransform: 'none',
-};
+export const KPI_VALUE_TEXT_STYLE_DEFAULTS: KpiTextStyleInternal =
+  KPI_STYLE_DEFAULTS.value.textStyle;
 
 /**
  * Default typography of the title text: semibold, upright, uppercased (the CSS adds a matching
  * letter-spacing only under `uppercase`).
- * @internal
  */
-export const KPI_TITLE_TEXT_STYLE_DEFAULTS: KpiTextStyleInternal = {
-  fontWeight: '600',
-  fontStyle: 'normal',
-  textTransform: 'uppercase',
-};
+export const KPI_TITLE_TEXT_STYLE_DEFAULTS: KpiTextStyleInternal =
+  KPI_STYLE_DEFAULTS.title.textStyle;
 
 /**
  * Default typography of the comparison's primary readout line: semibold, upright, no transform.
- * @internal
  */
-export const KPI_COMPARISON_TEXT_STYLE_DEFAULTS: KpiTextStyleInternal = {
-  fontWeight: '600',
-  fontStyle: 'normal',
-  textTransform: 'none',
-};
+export const KPI_COMPARISON_TEXT_STYLE_DEFAULTS: KpiTextStyleInternal =
+  KPI_STYLE_DEFAULTS.comparison.textStyle;
 
 /**
  * Resolves a user-facing {@link KpiTextStyle} against a section's defaults, field by field.
@@ -45,7 +36,6 @@ export const KPI_COMPARISON_TEXT_STYLE_DEFAULTS: KpiTextStyleInternal = {
  * @param textStyle - User-provided text style, if any
  * @param defaults - The section's default typography
  * @returns Fully resolved typography for the renderer
- * @internal
  */
 export function resolveKpiTextStyle(
   textStyle: KpiTextStyle | undefined,
@@ -66,7 +56,6 @@ export function resolveKpiTextStyle(
  * @param styleOptions - User-provided KPI style options
  * @param dataOptionsInternal - Translated data options, used to resolve data-dependent defaults
  * @returns Translated design options for internal use
- * @internal
  */
 export function translateKpiStyleOptionsToDesignOptions(
   styleOptions: KpiStyleOptions,
@@ -126,7 +115,6 @@ export function translateKpiStyleOptionsToDesignOptions(
  *
  * @param styleOptions - Style options to validate
  * @returns True if the style options are valid for KPI charts
- * @internal
  */
 export function isKpiStyleOptions(
   styleOptions: ChartStyleOptions,
@@ -142,36 +130,8 @@ export function isKpiStyleOptions(
  * actual {@link KpiChartDataOptionsInternal} resolves them the same way as an empty object would.
  *
  * @returns Default KPI style options
- * @internal
  */
 export function getDefaultKpiStyleOptions(): KpiStyleOptions {
-  return {
-    layout: 'standard',
-    title: {
-      enabled: true,
-      showValueTitle: true,
-      showCategoryTitle: true,
-      align: 'space-between',
-      // Spread a copy -- callers get their own object to mutate, so a consumer mutation can
-      // never poison the shared module constant for every other caller.
-      textStyle: { ...KPI_TITLE_TEXT_STYLE_DEFAULTS },
-    },
-    value: {
-      textSize: 'auto',
-      textStyle: { ...KPI_VALUE_TEXT_STYLE_DEFAULTS },
-    },
-    comparison: {
-      display: 'percent',
-      showIcon: true,
-      textStyle: { ...KPI_COMPARISON_TEXT_STYLE_DEFAULTS },
-    },
-    sparkline: {
-      chartType: 'area',
-    },
-    card: {
-      textAlign: 'left',
-      showBorder: false,
-      cornerRadius: 8,
-    },
-  };
+  // A deep copy: callers get their own object to mutate.
+  return cloneDeep(KPI_STYLE_DEFAULTS);
 }

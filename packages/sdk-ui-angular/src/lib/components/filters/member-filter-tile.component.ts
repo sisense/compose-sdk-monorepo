@@ -29,6 +29,8 @@ import type { Arguments, ArgumentsAsObject } from '../../types/utility-types';
 
 /**
  * Props of the {@link MemberFilterTileComponent}.
+ *
+ * @public
  */
 export interface MemberFilterTileProps extends Omit<MemberFilterTilePropsPreact, 'onChange'> {
   filterChange?: (filter: Arguments<MemberFilterTilePropsPreact['onChange']>[0]) => void;
@@ -70,6 +72,7 @@ export interface MemberFilterTileProps extends Omit<MemberFilterTilePropsPreact,
  * ```
  * <img src="media://angular-member-filter-tile-example.png" width="225px" />
  * @group Filter Tiles
+ * @public
  */
 @Component({
   standalone: false,

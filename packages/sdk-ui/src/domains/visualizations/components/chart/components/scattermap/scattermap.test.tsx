@@ -1,4 +1,4 @@
-import { HttpClient } from '@sisense/sdk-rest-client/src/http-client';
+import { HttpClient } from '@sisense/sdk-rest-client';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 
 import { Scattermap } from '@/domains/visualizations/components/chart/components/scattermap/scattermap';

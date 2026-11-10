@@ -5,7 +5,6 @@
  * land in the field and surface `filterEditor.validationErrors.invalidNumber` on
  * Apply — a native `type="number"` would silently drop non-numeric keystrokes.
  * No stepper: filter values are figures from the column, not counts to nudge.
- * @internal
  */
 import { useState } from 'react';
 
@@ -17,7 +16,7 @@ import { useHover } from './use-hover';
 
 const PANEL_SIZE: FieldSize = 's';
 
-/** @internal */
+/** Props of the number input shown in the filter panel. */
 export type PanelNumberInputProps = {
   value: string;
   onChange: (next: string) => void;
@@ -31,7 +30,7 @@ export type PanelNumberInputProps = {
   id?: string;
 };
 
-/** @internal */
+/** Renders the number input shown in the filter panel. */
 export function PanelNumberInput({
   value,
   onChange,

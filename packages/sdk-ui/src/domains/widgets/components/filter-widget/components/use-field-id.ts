@@ -9,7 +9,6 @@ import uniqueId from 'lodash-es/uniqueId';
  * still supports, so the id comes from `uniqueId` seeded once per mount instead.
  * @param provided - An id supplied by the caller, which wins when present
  * @returns The id to put on the control and in the label's `htmlFor`
- * @internal
  */
 export function useFieldId(provided?: string): string {
   const [generated] = useState(() => uniqueId('csdk-fw-field-'));

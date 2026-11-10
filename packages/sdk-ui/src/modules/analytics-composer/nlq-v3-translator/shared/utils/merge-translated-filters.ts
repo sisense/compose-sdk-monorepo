@@ -16,7 +16,6 @@ import {
  * `filterFactory.logic.and`; when only one side does, that side must be `sourceFilters` so its
  * tree is the one recalculated (and preserved).
  *
- * @internal
  * @param accumulated - Filters/relations merged so far
  * @param incoming - The next translated filter/relation entry to fold in
  * @returns The combined filters or filter relations

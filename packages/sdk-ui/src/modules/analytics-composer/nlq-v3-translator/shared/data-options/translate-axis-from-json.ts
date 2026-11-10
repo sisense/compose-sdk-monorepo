@@ -1,8 +1,6 @@
 /**
  * Translates a single data options axis from JSON to CSDK format.
  * Shared by chart and pivot-table translators.
- *
- * @internal
  */
 import type { Attribute, Measure } from '@sisense/sdk-data';
 

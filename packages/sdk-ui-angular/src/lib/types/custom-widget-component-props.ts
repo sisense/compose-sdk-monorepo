@@ -62,6 +62,8 @@ import type {
  *   this.customWidgets.registerCustomWidget('my-widget', MyWidgetComponent);
  * }
  * ```
+ *
+ * @public
  */
 export interface CustomWidgetComponentProps<
   DataOptions = GenericDataOptions,

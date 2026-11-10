@@ -104,7 +104,6 @@ export function translateFiltersToJSON(
  *
  * @param highlights - Array of CSDK Filter objects.
  * @returns NlqTranslationResult<FunctionCall[]> with array of FunctionCall objects or structured errors.
- * @internal
  */
 export function translateHighlightsToJSON(
   highlights: Filter[] | undefined,

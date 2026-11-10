@@ -1,0 +1,715 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`built-in widget slot lists > matches the reviewed slot lists 1`] = `
+{
+  "area": [
+    {
+      "canSort": true,
+      "itemCapabilities": [
+        "continuous",
+      ],
+      "maxItems": 2,
+      "minItems": 1,
+      "name": "category",
+      "type": "dimension",
+    },
+    {
+      "canColor": true,
+      "canFormat": true,
+      "canSort": true,
+      "coloringModes": [
+        "single",
+        "range",
+        "condition",
+      ],
+      "itemCapabilities": [
+        "y2Axis",
+        "seriesType",
+        "nullAsZero",
+      ],
+      "maxItems": 50,
+      "maxSortedItems": 1,
+      "minItems": 1,
+      "name": "value",
+      "type": "measure",
+    },
+    {
+      "canColorMembers": true,
+      "maxItems": 1,
+      "name": "breakBy",
+      "type": "dimension",
+    },
+  ],
+  "areamap": [
+    {
+      "maxItems": 1,
+      "minItems": 1,
+      "name": "geo",
+      "type": "dimension",
+    },
+    {
+      "canColor": true,
+      "canFormat": true,
+      "coloringModes": [
+        "single",
+        "range",
+        "condition",
+      ],
+      "maxItems": 1,
+      "name": "color",
+      "type": "measure",
+    },
+  ],
+  "arearange": [
+    {
+      "canSort": true,
+      "maxItems": 2,
+      "minItems": 1,
+      "name": "category",
+      "type": "dimension",
+    },
+    {
+      "allowRange": true,
+      "canColor": true,
+      "canFormat": true,
+      "minItems": 1,
+      "name": "value",
+      "type": "measure",
+    },
+    {
+      "canColorMembers": true,
+      "maxItems": 1,
+      "name": "breakBy",
+      "type": "dimension",
+    },
+  ],
+  "bar": [
+    {
+      "canSort": true,
+      "itemCapabilities": [
+        "continuous",
+      ],
+      "maxItems": 2,
+      "minItems": 1,
+      "name": "category",
+      "type": "dimension",
+    },
+    {
+      "canColor": true,
+      "canFormat": true,
+      "canSort": true,
+      "coloringModes": [
+        "single",
+        "range",
+        "condition",
+      ],
+      "itemCapabilities": [
+        "y2Axis",
+        "seriesType",
+        "nullAsZero",
+      ],
+      "maxItems": 50,
+      "maxSortedItems": 1,
+      "minItems": 1,
+      "name": "value",
+      "type": "measure",
+    },
+    {
+      "canColorMembers": true,
+      "maxItems": 1,
+      "name": "breakBy",
+      "type": "dimension",
+    },
+  ],
+  "boxplot": [
+    {
+      "canSort": true,
+      "maxItems": 1,
+      "name": "category",
+      "type": "dimension",
+    },
+    {
+      "canFormat": true,
+      "dataTypes": [
+        "numeric",
+      ],
+      "maxItems": 1,
+      "minItems": 1,
+      "name": "value",
+      "type": "dimension",
+    },
+  ],
+  "calendar-heatmap": [
+    {
+      "cardinality": "single",
+      "dataTypes": [
+        "datetime",
+      ],
+      "maxItems": 1,
+      "minItems": 1,
+      "name": "date",
+      "type": "dimension",
+    },
+    {
+      "canColor": true,
+      "canFormat": true,
+      "cardinality": "single",
+      "coloringModes": [
+        "range",
+        "condition",
+      ],
+      "maxItems": 1,
+      "minItems": 1,
+      "name": "value",
+      "type": "measure",
+    },
+  ],
+  "column": [
+    {
+      "canSort": true,
+      "itemCapabilities": [
+        "continuous",
+      ],
+      "maxItems": 2,
+      "minItems": 1,
+      "name": "category",
+      "type": "dimension",
+    },
+    {
+      "canColor": true,
+      "canFormat": true,
+      "canSort": true,
+      "coloringModes": [
+        "single",
+        "range",
+        "condition",
+      ],
+      "itemCapabilities": [
+        "y2Axis",
+        "seriesType",
+        "nullAsZero",
+      ],
+      "maxItems": 50,
+      "maxSortedItems": 1,
+      "minItems": 1,
+      "name": "value",
+      "type": "measure",
+    },
+    {
+      "canColorMembers": true,
+      "maxItems": 1,
+      "name": "breakBy",
+      "type": "dimension",
+    },
+  ],
+  "filter": [],
+  "funnel": [
+    {
+      "canColorMembers": true,
+      "canSort": true,
+      "maxItems": 1,
+      "minItems": 1,
+      "name": "category",
+      "type": "dimension",
+      "visibleWhen": {
+        "not": {
+          "minItems": 2,
+          "slot": "value",
+        },
+      },
+    },
+    {
+      "canColor": true,
+      "canFormat": true,
+      "coloringModes": [
+        "single",
+      ],
+      "minItems": 1,
+      "name": "value",
+      "type": "measure",
+    },
+  ],
+  "indicator": [
+    {
+      "canColor": true,
+      "canFormat": true,
+      "coloringModes": [
+        "single",
+        "condition",
+      ],
+      "maxItems": 1,
+      "name": "value",
+      "type": "measure",
+    },
+    {
+      "canFormat": true,
+      "maxItems": 1,
+      "name": "secondary",
+      "type": "measure",
+    },
+    {
+      "autoPopulated": true,
+      "canFormat": true,
+      "maxItems": 1,
+      "name": "min",
+      "type": "measure",
+      "visibleWhen": {
+        "equals": "indicator/gauge",
+        "path": "styleOptions.subtype",
+      },
+    },
+    {
+      "autoPopulated": true,
+      "canFormat": true,
+      "maxItems": 1,
+      "name": "max",
+      "type": "measure",
+      "visibleWhen": {
+        "equals": "indicator/gauge",
+        "path": "styleOptions.subtype",
+      },
+    },
+  ],
+  "kpi": [
+    {
+      "canColor": true,
+      "canFormat": true,
+      "cardinality": "single",
+      "coloringModes": [
+        "single",
+        "condition",
+      ],
+      "displayName": "Value",
+      "maxItems": 1,
+      "minItems": 1,
+      "name": "value",
+      "type": "measure",
+    },
+    {
+      "allowDimensionColor": true,
+      "canColor": true,
+      "cardinality": "single",
+      "coloringModes": [
+        "single",
+      ],
+      "displayName": "Category (Sparkline)",
+      "maxItems": 1,
+      "name": "category",
+      "type": "dimension",
+    },
+    {
+      "cardinality": "single",
+      "maxItems": 1,
+      "name": "target",
+      "type": "measure",
+      "visibleWhen": {
+        "any": [],
+      },
+    },
+    {
+      "acceptsConstant": true,
+      "canFormat": true,
+      "cardinality": "single",
+      "maxItems": 1,
+      "name": "comparisonValue",
+      "type": "measure",
+      "visibleWhen": {
+        "in": [
+          "delta",
+          "value",
+          "target",
+        ],
+        "path": "settings.comparison.type",
+      },
+    },
+  ],
+  "line": [
+    {
+      "canSort": true,
+      "itemCapabilities": [
+        "continuous",
+      ],
+      "maxItems": 2,
+      "minItems": 1,
+      "name": "category",
+      "type": "dimension",
+    },
+    {
+      "canColor": true,
+      "canFormat": true,
+      "canSort": true,
+      "coloringModes": [
+        "single",
+        "range",
+        "condition",
+      ],
+      "itemCapabilities": [
+        "y2Axis",
+        "seriesType",
+        "nullAsZero",
+      ],
+      "maxItems": 50,
+      "maxSortedItems": 1,
+      "minItems": 1,
+      "name": "value",
+      "type": "measure",
+    },
+    {
+      "canColorMembers": true,
+      "maxItems": 1,
+      "name": "breakBy",
+      "type": "dimension",
+    },
+  ],
+  "narrative": [],
+  "pie": [
+    {
+      "canColorMembers": true,
+      "canSort": true,
+      "maxItems": 1,
+      "minItems": 1,
+      "name": "category",
+      "type": "dimension",
+      "visibleWhen": {
+        "any": [
+          {
+            "minItems": 1,
+            "slot": "category",
+          },
+          {
+            "not": {
+              "minItems": 2,
+              "slot": "value",
+            },
+          },
+        ],
+      },
+    },
+    {
+      "canColor": true,
+      "canFormat": true,
+      "canSort": true,
+      "coloringModes": [
+        "single",
+      ],
+      "minItems": 1,
+      "name": "value",
+      "type": "measure",
+    },
+  ],
+  "pivot": [
+    {
+      "canSort": true,
+      "maxItems": 20,
+      "name": "rows",
+      "type": "dimension",
+    },
+    {
+      "canColor": true,
+      "canFormat": true,
+      "coloringModes": [
+        "single",
+        "condition",
+      ],
+      "itemCapabilities": [
+        "dataBars",
+      ],
+      "maxItems": 20,
+      "name": "values",
+      "type": "measure",
+    },
+    {
+      "canSort": true,
+      "maxItems": 3,
+      "name": "columns",
+      "type": "dimension",
+    },
+  ],
+  "polar": [
+    {
+      "canSort": true,
+      "itemCapabilities": [
+        "continuous",
+      ],
+      "maxItems": 1,
+      "minItems": 1,
+      "name": "category",
+      "type": "dimension",
+    },
+    {
+      "canColor": true,
+      "canFormat": true,
+      "canSort": true,
+      "coloringModes": [
+        "single",
+      ],
+      "itemCapabilities": [
+        "nullAsZero",
+      ],
+      "maxSortedItems": 1,
+      "minItems": 1,
+      "name": "value",
+      "type": "measure",
+    },
+    {
+      "canColorMembers": true,
+      "maxItems": 1,
+      "name": "breakBy",
+      "type": "dimension",
+      "visibleWhen": {
+        "not": {
+          "minItems": 2,
+          "slot": "value",
+        },
+      },
+    },
+  ],
+  "sankey": [
+    {
+      "canColor": true,
+      "canColorMembers": true,
+      "canSort": true,
+      "coloringModes": [
+        "single",
+      ],
+      "displayName": "Nodes",
+      "minItems": 2,
+      "name": "category",
+      "type": "dimension",
+    },
+    {
+      "canFormat": true,
+      "cardinality": "single",
+      "displayName": "Value",
+      "maxItems": 1,
+      "minItems": 1,
+      "name": "value",
+      "type": "measure",
+    },
+  ],
+  "scatter": [
+    {
+      "acceptsBoth": {
+        "mixed": false,
+      },
+      "canFormat": true,
+      "cardinality": "single",
+      "maxItems": 1,
+      "name": "x",
+      "type": "dimension",
+    },
+    {
+      "acceptsBoth": {
+        "mixed": false,
+      },
+      "canFormat": true,
+      "cardinality": "single",
+      "maxItems": 1,
+      "name": "y",
+      "type": "measure",
+    },
+    {
+      "cardinality": "single",
+      "maxItems": 1,
+      "name": "breakByPoint",
+      "type": "dimension",
+      "visibleWhen": {
+        "any": [
+          {
+            "minItems": 1,
+            "slot": "breakByPoint",
+          },
+          {
+            "all": [
+              {
+                "minItems": 1,
+                "slot": "x",
+              },
+              {
+                "minItems": 1,
+                "slot": "y",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      "acceptsBoth": {
+        "mixed": false,
+      },
+      "canColor": true,
+      "canColorMembers": true,
+      "cardinality": "single",
+      "coloringModes": [
+        "single",
+        "range",
+        "condition",
+      ],
+      "maxItems": 1,
+      "name": "breakByColor",
+      "type": "dimension",
+      "visibleWhen": {
+        "any": [
+          {
+            "minItems": 1,
+            "slot": "breakByColor",
+          },
+          {
+            "minItems": 1,
+            "slot": "x",
+          },
+          {
+            "minItems": 1,
+            "slot": "y",
+          },
+        ],
+      },
+    },
+    {
+      "canFormat": true,
+      "cardinality": "single",
+      "maxItems": 1,
+      "name": "size",
+      "type": "measure",
+      "visibleWhen": {
+        "any": [
+          {
+            "minItems": 1,
+            "slot": "size",
+          },
+          {
+            "minItems": 1,
+            "slot": "x",
+          },
+          {
+            "minItems": 1,
+            "slot": "y",
+          },
+        ],
+      },
+    },
+  ],
+  "scattermap": [
+    {
+      "maxItems": 10,
+      "minItems": 1,
+      "name": "geo",
+      "type": "dimension",
+    },
+    {
+      "canColor": true,
+      "canFormat": true,
+      "cardinality": "single",
+      "coloringModes": [
+        "single",
+        "range",
+        "condition",
+      ],
+      "maxItems": 1,
+      "name": "colorBy",
+      "type": "measure",
+    },
+    {
+      "canFormat": true,
+      "cardinality": "single",
+      "maxItems": 1,
+      "name": "size",
+      "type": "measure",
+    },
+    {
+      "acceptsBoth": {
+        "mixed": false,
+      },
+      "cardinality": "single",
+      "maxItems": 1,
+      "name": "details",
+      "type": "dimension",
+    },
+  ],
+  "streamgraph": [
+    {
+      "canSort": true,
+      "itemCapabilities": [
+        "continuous",
+      ],
+      "maxItems": 2,
+      "minItems": 1,
+      "name": "category",
+      "type": "dimension",
+    },
+    {
+      "canColor": true,
+      "canFormat": true,
+      "canSort": true,
+      "coloringModes": [
+        "single",
+        "range",
+        "condition",
+      ],
+      "itemCapabilities": [
+        "nullAsZero",
+      ],
+      "maxItems": 50,
+      "minItems": 1,
+      "name": "value",
+      "type": "measure",
+    },
+    {
+      "canColorMembers": true,
+      "maxItems": 1,
+      "name": "breakBy",
+      "type": "dimension",
+    },
+  ],
+  "sunburst": [
+    {
+      "canColorMembers": true,
+      "canSort": true,
+      "maxItems": 6,
+      "minItems": 1,
+      "name": "category",
+      "type": "dimension",
+    },
+    {
+      "canFormat": true,
+      "maxItems": 1,
+      "minItems": 1,
+      "name": "value",
+      "type": "measure",
+    },
+  ],
+  "table": [
+    {
+      "acceptsBoth": {
+        "mixed": true,
+      },
+      "canFormat": true,
+      "canSort": true,
+      "maxItems": 100,
+      "maxSortedItems": 1,
+      "minItems": 1,
+      "name": "columns",
+      "type": "dimension",
+    },
+  ],
+  "text": [],
+  "treemap": [
+    {
+      "canColorMembers": true,
+      "canSort": true,
+      "maxItems": 3,
+      "minItems": 1,
+      "name": "category",
+      "type": "dimension",
+    },
+    {
+      "canFormat": true,
+      "maxItems": 1,
+      "minItems": 1,
+      "name": "value",
+      "type": "measure",
+    },
+  ],
+}
+`;

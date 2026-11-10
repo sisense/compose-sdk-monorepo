@@ -15,7 +15,6 @@ import { isScattermapData } from '../scattermap/scattermap';
  * @param chartType - Chart type used to interpret `chartData`.
  * @param chartData - Prepared chart data for that type.
  * @returns `true` when the chart should show an empty / no-results state.
- * @internal
  */
 export function hasNoResults(chartType: ChartType, chartData: ChartData): boolean {
   if (chartType === 'scatter' && 'scatterDataTable' in chartData) {

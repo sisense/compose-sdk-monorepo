@@ -1,5 +1,9 @@
 /** @vitest-environment jsdom */
-import { describe, expect, it } from 'vitest';
+/// <reference types="vitest/jsdom" />
+import { http, HttpResponse } from 'msw';
+import { describe, expect, it, vi } from 'vitest';
+
+import { server } from '@/__mocks__/msw';
 
 import { calcColumnWidths } from './calc-column-widths.js';
 
@@ -48,5 +52,62 @@ describe('calcColumnWidths', () => {
       maxWidth: 80,
     });
     expect(widths[0]).toBe(80);
+  });
+
+  const singleCellTable = (displayValue: string) => ({
+    columns: [{ name: 'C', type: 'string', index: 0, direction: 0 }],
+    rows: [[{ displayValue }]],
+  });
+  const unclamped = { minWidth: 0, maxWidth: 100_000 };
+
+  it('measures isHtml cells by their text content', () => {
+    const [htmlWidth] = calcColumnWidths(
+      singleCellTable('<b>Hello</b> <span>wor<i>ld</i></span> &amp; more'),
+      false,
+      [{ isHtml: true }],
+      unclamped,
+    );
+    const [textWidth] = calcColumnWidths(
+      singleCellTable('Hello world & more'),
+      false,
+      [{ isHtml: false }],
+      unclamped,
+    );
+    expect(htmlWidth).toBe(textWidth);
+  });
+
+  it('does not load resources referenced by isHtml cell markup', async () => {
+    let imageRequested = false;
+    server.use(
+      http.get('*/xss-probe.png', () => {
+        imageRequested = true;
+        return new HttpResponse(null, { status: 404 });
+      }),
+    );
+
+    calcColumnWidths(singleCellTable('<img src="xss-probe.png" onerror="alert(1)">'), false, [
+      { isHtml: true },
+    ]);
+    // A live <img> requests its src asynchronously; give it time to do so.
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
+    expect(imageRequested).toBe(false);
+  });
+
+  it('does not run inline handlers from isHtml cell markup', async () => {
+    // Inline handlers run in jsdom's own window, not in the test's global.
+    const alertSpy = vi.spyOn(jsdom.window, 'alert').mockImplementation(() => {});
+
+    calcColumnWidths(
+      singleCellTable(
+        '<details open ontoggle="alert(1)">x</details><img src="data:image/png;base64,AAAA" onerror="alert(2)">',
+      ),
+      false,
+      [{ isHtml: true }],
+    );
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
+    expect(alertSpy).not.toHaveBeenCalled();
+    alertSpy.mockRestore();
   });
 });

@@ -1,9 +1,12 @@
 import type { Ref } from 'vue';
 
+/** @public */
 export type MaybeRef<T> = Ref<T> | T;
+/** @public */
 export type MaybeWithRefs<T extends object> = {
   [Property in keyof T]: MaybeRef<T[Property]>;
 };
+/** @public */
 export type MaybeRefOrWithRefs<T extends Object> = MaybeRef<T> | MaybeWithRefs<T>;
 
 /**

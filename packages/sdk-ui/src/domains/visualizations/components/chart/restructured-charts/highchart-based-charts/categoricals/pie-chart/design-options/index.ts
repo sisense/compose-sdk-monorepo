@@ -1,6 +1,9 @@
+import cloneDeep from 'lodash-es/cloneDeep';
+
 import { chartSubtypeToDesignOptions } from '@/domains/visualizations/core/chart-options-processor/subtype-to-design-options.js';
 import { BaseDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/base-design-options.js';
 import { PieType } from '@/domains/visualizations/core/chart-options-processor/translations/pie-plot-options.js';
+import { PIE_STYLE_DEFAULTS } from '@/domains/widgets/built-in-widgets/pie/style-defaults';
 import { ChartStyleOptions, PieSeriesLabels } from '@/types';
 
 import { PieChartDesignOptions, PieChartStyleOptions } from '../types.js';
@@ -82,19 +85,7 @@ export function isCorrectStyleOptions(
 }
 
 export function getDefaultStyleOptions(): PieChartStyleOptions {
-  return {
-    legend: {
-      enabled: true,
-      position: 'bottom',
-    },
-    labels: {
-      enabled: true,
-      categories: true,
-      percent: true,
-      decimals: false,
-      value: false,
-    },
-  };
+  return cloneDeep(PIE_STYLE_DEFAULTS);
 }
 
 /**

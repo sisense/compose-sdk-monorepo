@@ -54,6 +54,7 @@ import { useThemeSettings } from './use-theme-settings';
  * @param props - Theme provider props
  * @returns A Theme Provider component
  * @group Contexts
+ * @public
  */
 export const ThemeProvider = asSisenseComponent({
   componentName: 'ThemeProvider',

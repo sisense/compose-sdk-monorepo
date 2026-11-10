@@ -2,19 +2,14 @@ import { useCallback, useMemo, useRef } from 'react';
 
 import { arrayMove } from '@dnd-kit/sortable';
 import styled from '@emotion/styled';
-import {
-  DataSource,
-  Filter,
-  FilterRelations,
-  isCascadingFilter,
-  mergeFilters,
-} from '@sisense/sdk-data';
+import type { DataSource, Filter, FilterRelations } from '@sisense/sdk-data';
+import { isCascadingFilter, mergeFilters } from '@sisense/sdk-data';
 
 import { DASHBOARD_HEADER_HEIGHT } from '@/domains/dashboarding/components/dashboard-header/constants';
 import { getDividerStyle } from '@/domains/dashboarding/utils';
-import { FilterTile } from '@/domains/filters/components/filter-tile';
+import { FilterTile, type FilterTileConfig } from '@/domains/filters/components/filter-tile';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
 import { useDefaults } from '@/shared/hooks/use-defaults';
 import {
@@ -33,7 +28,7 @@ import {
   useExistingFilterEditing,
 } from './hooks/use-existing-filter-editing';
 import { useNewFilterCreation } from './hooks/use-new-filter-adding';
-import { FiltersPanelConfig } from './types';
+import type { FiltersPanelConfig } from './types';
 
 const PanelWrapper = styled.div<Themable>`
   background-color: ${({ theme }) => theme.filter.panel.backgroundColor};
@@ -78,8 +73,9 @@ const FilterDraggingElement = styled.div<Themable>`
 `;
 
 /**
- * Props of the {@link FiltersPanel} component
+ * Props of the {@link FiltersPanel} component.
  *
+ * @public
  */
 export interface FiltersPanelProps {
   /** Array of filters to display */
@@ -89,7 +85,7 @@ export interface FiltersPanelProps {
   /** Default data source used for filter tiles */
   defaultDataSource?: DataSource;
   /**
-   * All data sources available for filter tiles
+   * All data sources available for filter tiles.
    *
    * @internal
    */
@@ -111,10 +107,19 @@ export interface FiltersPanelProps {
    * @alpha
    */
   filterWidgetLinkedIds?: readonly string[];
+  /**
+   * Extra props for individual filter tiles, keyed by filter guid (`filter.config.guid`).
+   *
+   * Only the tile header config is taken — e.g. `config.header.menu.items` adds custom menu items
+   * to that tile. The tile actions keep following the panel `config.actions`.
+   *
+   * @internal
+   */
+  filterTilePropsMap?: Record<string, { config?: Pick<FilterTileConfig, 'header'> }>;
 }
 
 /**
- * Filters panel component that renders a list of filter tiles
+ * Filters panel component that renders a list of filter tiles.
  *
  * @example
  * Here's how to render a filters panel with a set of filters.
@@ -144,6 +149,7 @@ export interface FiltersPanelProps {
  * }
  * ```
  * @group Filter Tiles
+ * @public
  */
 export const FiltersPanel = asSisenseComponent({
   componentName: 'FiltersPanel',
@@ -156,6 +162,7 @@ export const FiltersPanel = asSisenseComponent({
     config: propConfig,
     hiddenFilterIds,
     filterWidgetLinkedIds,
+    filterTilePropsMap,
   }: FiltersPanelProps) => {
     const filtersPanelRef = useRef<HTMLDivElement>(null);
     const filterTilesRef = useRef<HTMLElement[]>([]);
@@ -185,6 +192,18 @@ export const FiltersPanel = asSisenseComponent({
         config?.actions?.toggleFilter?.visible,
         config?.actions?.expandFilter?.visible,
       ],
+    );
+
+    // Memoized per guid so each tile keeps a stable config reference across panel renders.
+    const filterTileConfigsByGuid = useMemo<Record<string, FilterTileConfig>>(
+      () =>
+        Object.fromEntries(
+          Object.entries(filterTilePropsMap ?? {}).map(([guid, tileProps]) => [
+            guid,
+            { ...filterTileConfig, header: tileProps.config?.header },
+          ]),
+        ),
+      [filterTileConfig, filterTilePropsMap],
     );
 
     // Write-back operates on `allFilters` (not the visible-only `filters`) so hidden
@@ -319,7 +338,7 @@ export const FiltersPanel = asSisenseComponent({
                               startEditingFilter(filterTilesRef.current[index], filter, levelIndex)
                           : undefined
                       }
-                      config={filterTileConfig}
+                      config={filterTileConfigsByGuid[filter.config.guid] ?? filterTileConfig}
                       linked={isLinked}
                     />
                   </div>

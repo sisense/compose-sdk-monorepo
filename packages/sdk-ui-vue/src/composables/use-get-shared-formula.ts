@@ -58,6 +58,7 @@ import { useTracking } from './use-tracking';
  * This composable provides a streamlined, reactive approach to fetching shared formulas from Sisense, facilitating their integration into Vue applications for enhanced data analytics capabilities.
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 export const useGetSharedFormula = (params: MaybeRefOrWithRefs<UseGetSharedFormulaParams>) => {
   useTracking('useGetSharedFormula');

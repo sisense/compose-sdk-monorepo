@@ -10,7 +10,6 @@
  * primary-only), published as `filterFactory.intersection` / `union` → JAQL
  * `{ and|or: [] }`. Mapping reuses {@link CRITERIA_FILTER_MAP} / {@link FilterOption}
  * like {@link condition-text.ts}.
- * @internal
  */
 import {
   Attribute,
@@ -34,25 +33,21 @@ import { isNumericString } from '@/shared/utils/is-numeric-string.js';
 
 /**
  * Identifies a numeric comparison operator shown in the Condition filter control.
- * @internal
  */
 export type NumericConditionOp = 'equals' | 'not-equals' | 'lt' | 'lte' | 'gt' | 'gte' | 'between';
 
 /**
  * Describes whether a {@link NumericConditionOp} requires one or two value fields.
- * @internal
  */
 export type NumericConditionShape = 'number' | 'between';
 
 /**
  * Logical connector shared by every row in a chained numeric condition.
- * @internal
  */
 export type NumericConditionConnector = 'AND' | 'OR';
 
 /**
  * Catalogue entry for one selectable numeric condition operator.
- * @internal
  */
 export type NumericConditionOperator = {
   id: NumericConditionOp;
@@ -97,7 +92,6 @@ export const NUMERIC_CHAIN_OPERATORS: readonly NumericConditionOperator[] =
 
 /**
  * One chained condition row after the primary {@link NumericConditionDraft} row.
- * @internal
  */
 export type NumericConditionRow = {
   id: string;
@@ -108,7 +102,6 @@ export type NumericConditionRow = {
 
 /**
  * In-memory edit state for a numeric Condition filter before Apply publishes it.
- * @internal
  */
 export type NumericConditionDraft = {
   op: NumericConditionOp;
@@ -130,7 +123,6 @@ export function newNumericConditionRowId(): string {
 /**
  * Creates the empty numeric condition draft used when no filter is linked yet.
  * @returns Draft with the first operator and empty operands
- * @internal
  */
 export function defaultNumericConditionDraft(): NumericConditionDraft {
   return {
@@ -147,7 +139,6 @@ export function defaultNumericConditionDraft(): NumericConditionDraft {
  * Resolves the catalogue entry for an operator id.
  * @param op - Operator id to resolve
  * @returns Matching entry, or the first catalogue entry when the id is unknown
- * @internal
  */
 export function numericOperatorOf(op: NumericConditionOp): NumericConditionOperator {
   return (
@@ -231,7 +222,6 @@ function chainRowLine(
  * @param draft - Numeric condition draft
  * @param labelOf - Resolves the localized operator label
  * @returns One non-abbreviated line per condition, or an empty array for an incomplete draft.
- * @internal
  */
 export function describeNumericCondition(
   draft: NumericConditionDraft,

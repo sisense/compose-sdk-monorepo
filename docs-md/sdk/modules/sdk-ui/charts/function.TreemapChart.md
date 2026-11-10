@@ -14,13 +14,13 @@ This type of chart can be used instead of a column chart for comparing a large n
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`TreemapChartProps`](../interfaces/interface.TreemapChartProps.md) | Treemap chart properties |
+| `props` | [`TreemapChartProps`](../interfaces/interface.TreemapChartProps.md) | Treemap chart properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Treemap Chart component
+Treemap Chart component.
 
 ## Example
 

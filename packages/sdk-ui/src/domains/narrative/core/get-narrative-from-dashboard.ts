@@ -6,11 +6,11 @@ import { connectWidgetFilters } from '@/domains/dashboarding/common-filters/use-
 import { getWidgetDataOptionsWithDrilldown } from '@/domains/dashboarding/common-filters/utils.js';
 import type { DashboardProps } from '@/domains/dashboarding/types.js';
 import {
-  getInternalWidgetType,
   isChartWidgetProps,
   isPivotTableWidgetProps,
 } from '@/domains/widgets/components/widget-by-id/utils.js';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
+import { abilitiesOf, widgetKeyOf } from '@/domains/widgets/widget-identity';
 import {
   DASHBOARD_NARRATIVE_MAX_QUERIES,
   type DashboardNarrativeByIdOptions,
@@ -29,7 +29,11 @@ import {
 
 import type { NarrativeData } from '../components/narrative/types.js';
 import { buildDashboardNarrativeQueries } from './build-dashboard-narrative-queries.js';
-import { isDashboardNarrativeResponse, toNarrativeData } from './to-narrative-data.js';
+import {
+  isDashboardNarrativeResponse,
+  toNarrativeData,
+  withoutNarrativeWidgetLinks,
+} from './to-narrative-data.js';
 import { getNarrativeSiblings } from './with-narrative-siblings.js';
 
 type DashboardForNarrative = Pick<
@@ -55,7 +59,6 @@ export type GetNarrativeFromDashboardOptions = {
  * Why {@link getNarrativeFromDashboard} produced no narrative, besides a failed request:
  * - `no-data`: no widget yields a query, or the widgets returned no data.
  * - `invalid-response`: the service answered with something that is not a narrative.
- * @internal
  */
 export type NarrativeFromDashboardErrorCode = 'no-data' | 'invalid-response';
 
@@ -67,7 +70,6 @@ function narrativeError(code: NarrativeFromDashboardErrorCode, message: string) 
  * Tells whether a failure of {@link requestDashboardNarrative} means there was no data to narrate.
  * @param error - The rejection.
  * @returns `true` for a `'no-data'` error.
- * @internal
  */
 export function isNoDataNarrativeError(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === 'no-data';
@@ -97,7 +99,8 @@ function withDashboardFilters(
   const { filters: sliceFilters } = prepareCommonFiltersConnectionProps(
     filters,
     noop,
-    getInternalWidgetType(widget),
+    // Only built-in chart and pivot widgets get here; built-in abilities need no registry.
+    { key: widgetKeyOf(widget), abilities: abilitiesOf(widget) },
     getWidgetDataOptionsWithDrilldown(widget),
     dashboard.widgetsOptions?.[widget.id]?.filtersOptions ?? {},
     i18nextInstance.t,
@@ -148,7 +151,8 @@ function buildQueries(
  *   only — not to the app's default data source, as a narrative widget would — and is left out
  *   when the dashboard has none.
  * @param options - Filters and usage tracking.
- * @returns The narrative, and how many widgets it leaves out.
+ * @returns The narrative, and how many widgets it leaves out. Figures the service links to their
+ *   source widgets come as plain spans: there are no widgets beside the text to link to.
  * @throws The request error, with its HTTP `status`. Otherwise an `Error` with a `code`:
  *   `'no-data'` when no widget yields a query or the widgets returned no data,
  *   `'invalid-response'` when the response is not a narrative.
@@ -174,7 +178,11 @@ export async function getNarrativeFromDashboard(
     'dashboardId' in source
       ? { dashboardId: source.dashboardId, includeFilters }
       : buildQueries(source.dashboard, includeFilters);
-  return requestDashboardNarrative(httpClient, target, { subActionType: 'generate', triggerType });
+  const result = await requestDashboardNarrative(httpClient, target, {
+    subActionType: 'generate',
+    triggerType,
+  });
+  return { ...result, narrative: withoutNarrativeWidgetLinks(result.narrative) };
 }
 
 /**
@@ -185,7 +193,6 @@ export type DashboardNarrativeResult = { narrative: NarrativeData; excludedWidge
 
 /**
  * What {@link requestDashboardNarrative} narrates: a saved dashboard by its id, or widget queries.
- * @internal
  */
 export type DashboardNarrativeTarget =
   | (Pick<DashboardNarrativeByIdOptions, 'sharedMode' | 'adminAccess' | 'includeFilters'> & {
@@ -209,7 +216,6 @@ export type DashboardNarrativeTarget =
  *   `'no-data'` when there is no query, the widgets returned no data or — for a `cacheOnly`
  *   request — the cache holds no narrative; `'invalid-response'` when the response is not a
  *   narrative.
- * @internal
  */
 export async function requestDashboardNarrative(
   httpClient: HttpClient,

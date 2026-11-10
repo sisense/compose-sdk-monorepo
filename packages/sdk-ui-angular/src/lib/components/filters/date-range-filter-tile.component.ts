@@ -29,6 +29,8 @@ import type { Arguments, ArgumentsAsObject } from '../../types/utility-types';
 
 /**
  * Props of the {@link DateRangeFilterTileComponent}.
+ *
+ * @public
  */
 export interface DateRangeFilterTileProps extends Omit<DateRangeFilterTilePropsPreact, 'onChange'> {
   filterChange?: (filter: Arguments<DateRangeFilterTilePropsPreact['onChange']>[0]) => void;
@@ -74,6 +76,7 @@ export interface DateRangeFilterTileProps extends Omit<DateRangeFilterTilePropsP
  * ```
  * <img src="media://angular-date-range-filter-tile-example.png" width="450px" />
  * @group Filter Tiles
+ * @public
  */
 @Component({
   standalone: false,

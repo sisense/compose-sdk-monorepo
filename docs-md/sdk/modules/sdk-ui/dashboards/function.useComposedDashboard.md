@@ -13,13 +13,13 @@ composes them into a coordinated dashboard with change detection, cross filterin
 
 | Parameter | Description |
 | :------ | :------ |
-| `D` *extends* [`ComposableDashboardProps`](../type-aliases/type-alias.ComposableDashboardProps.md) \| [`DashboardProps`](../interfaces/interface.DashboardProps.md) | The type parameter for a dashboard properties, restricted to ComposableDashboardProps or DashboardProps |
+| `D` *extends* [`ComposableDashboardProps`](../type-aliases/type-alias.ComposableDashboardProps.md) \| [`DashboardProps`](../interfaces/interface.DashboardProps.md) | The type parameter for a dashboard properties, restricted to ComposableDashboardProps or DashboardProps. |
 
 ## Parameters
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `initialDashboard` | `D` | set of properties for the Dashboard component |
+| `initialDashboard` | `D` | Set of properties for the Dashboard component. |
 | `options`? | [`UseComposedDashboardOptions`](../type-aliases/type-alias.UseComposedDashboardOptions.md) | Options for the composable. |
 
 ## Returns
@@ -31,10 +31,7 @@ An object containing the composed dashboard and APIs to interact with it.
 ## Example
 
 ```ts
-import { useComposedDashboard } from '@sisense/sdk-ui/dashboard/use-composed-dashboard.js';
-import { Widget } from '@sisense/sdk-ui';
-import { DashboardProps } from '@/dashboard/types.js';
-import { FilterTile } from '@/filters';
+import { type DashboardProps, FilterTile, useComposedDashboard, Widget } from '@sisense/sdk-ui';
 
 const CodeExample = () => {
   const dashboardProps: DashboardProps = { ... };

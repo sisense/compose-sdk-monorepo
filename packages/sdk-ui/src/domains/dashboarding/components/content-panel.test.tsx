@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 
 import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import { BuiltInWidgetRegistryProvider } from '@/infra/plugins/__test-helpers__/widget-abilities-registry';
 
 import { ContentPanel } from './content-panel.js';
 
@@ -44,6 +45,7 @@ describe('ContentPanel', () => {
     };
     const { container, getAllByTestId } = render(
       <ContentPanel widgets={widgets} layout={layout} />,
+      { wrapper: BuiltInWidgetRegistryProvider },
     );
 
     const [wrapperWidths, ...columnsWidths] = Array.from(

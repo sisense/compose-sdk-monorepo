@@ -8,6 +8,8 @@ import type { PivotTableWidgetConfig } from './widget-config';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!PivotTableWidget | `PivotTableWidget`} component.
+ *
+ * @public
  */
 export interface PivotTableWidgetProps extends Omit<PivotTableWidgetPropsPreact, 'config'> {
   /**
@@ -71,6 +73,7 @@ export interface PivotTableWidgetProps extends Omit<PivotTableWidgetPropsPreact,
  * @param props - Pivot Table Widget properties
  * @returns Widget component representing a pivot table
  * @group Dashboards
+ * @public
  */
 export const PivotTableWidget = defineComponent({
   props: {

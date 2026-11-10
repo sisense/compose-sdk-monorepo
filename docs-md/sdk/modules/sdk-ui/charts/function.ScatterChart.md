@@ -18,13 +18,13 @@ If omitted, all scatter points are equal in size. If used, the circle sizes are 
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`ScatterChartProps`](../interfaces/interface.ScatterChartProps.md) | Scatter chart properties |
+| `props` | [`ScatterChartProps`](../interfaces/interface.ScatterChartProps.md) | Scatter chart properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Scatter Chart component
+Scatter Chart component.
 
 ## Example
 

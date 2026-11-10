@@ -6,7 +6,7 @@ title: DateConfig
 
 > **DateConfig**: `object`
 
-Date configurations
+Date configurations.
 
 ## Type declaration
 
@@ -30,7 +30,7 @@ Boolean flag whether fiscal year is enabled
 
 **selectedDateLevel**: [`DateLevel`](type-alias.DateLevel.md)
 
-The selected date level for this particular column of data
+The selected date level for this particular column of data.
 
 ***
 
@@ -38,7 +38,7 @@ The selected date level for this particular column of data
 
 **timeZone**: `string`
 
-The IANA time zone
+The IANA time zone.
 
 ***
 
@@ -46,4 +46,4 @@ The IANA time zone
 
 **weekFirstDay**: [`DayOfWeek`](type-alias.DayOfWeek.md)
 
-First day of the week
+First day of the week.

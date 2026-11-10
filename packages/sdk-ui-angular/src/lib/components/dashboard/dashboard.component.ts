@@ -56,6 +56,8 @@ export type {
 
 /**
  * Configuration for the {@link DashboardComponent}.
+ *
+ * @public
  */
 export interface DashboardConfig extends Omit<DashboardConfigPreact, 'header'> {
   /**
@@ -66,6 +68,8 @@ export interface DashboardConfig extends Omit<DashboardConfigPreact, 'header'> {
 
 /**
  * Props of the {@link DashboardComponent}.
+ *
+ * @public
  */
 export interface DashboardProps extends Omit<DashboardPropsPreact, 'widgets' | 'config'> {
   /**
@@ -126,6 +130,7 @@ export interface DashboardProps extends Omit<DashboardPropsPreact, 'widgets' | '
  * To learn more about this and related dashboard components,
  * see [Embedded Dashboards](/guides/sdk/guides/dashboards/index.html).
  * @group Dashboards
+ * @public
  */
 @Component({
   standalone: false,

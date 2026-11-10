@@ -1,8 +1,6 @@
 /**
  * Translates the non-column KPI chart dataOptions keys (`valueMode`, `comparison`)
  * in both directions. Column axes (`value`, `category`) go through the regular axis translators.
- *
- * @internal
  */
 import type { Measure } from '@sisense/sdk-data';
 

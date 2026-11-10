@@ -5,6 +5,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import { TranslatableError } from '../../translation/translatable-error.js';
 import { DimensionalAttribute, DimensionalLevelAttribute } from '../attributes/attributes.js';
+import * as attributeFactory from '../attributes/factory.js';
 import { createDateDimension, createDimension } from '../dimensions/dimensions.js';
 import { AggregationType, AggregationTypes, DateLevels, Sort } from '../types.js';
 import * as measureFactory from './factory.js';
@@ -1956,5 +1957,50 @@ describe('getDateMeasureAggregation', () => {
         measureFactory.customFormula('Lifetime', 'SUM([R])', { R: revenue }),
       ),
     ).toBeUndefined();
+  });
+});
+
+describe('aggregating a calculated dimension', () => {
+  const cost = new DimensionalAttribute('Cost', '[Commerce.Cost]', 'numeric-attribute');
+  const cd = attributeFactory.customFormula('Doubled', '[C]', { C: cost }, 'numeric');
+
+  it('emits a formula over the calculated dimension instead of an agg on it', () => {
+    const jaql = measureFactory.sum(cd).jaql(true);
+
+    expect(jaql).toMatchObject({ type: 'measure', formula: 'SUM([CD])' });
+    expect(jaql.agg).toBeUndefined();
+    expect(jaql.context['[CD]']).toEqual(cd.jaql(true));
+  });
+
+  it.each([
+    [measureFactory.count, 'DUPCOUNT'],
+    [measureFactory.countDistinct, 'COUNT'],
+    [measureFactory.average, 'AVG'],
+    [measureFactory.median, 'MEDIAN'],
+  ])('maps the aggregation to its formula function (%#)', (aggregate, fn) => {
+    expect(aggregate(cd).jaql(true).formula).toBe(`${fn}([CD])`);
+  });
+
+  it('keeps the datatype for min and max only', () => {
+    const date = new DimensionalAttribute('Date', '[Commerce.Date]', 'datetime');
+    const dateCd = attributeFactory.customFormula('Day', '[D]', { D: date }, 'datetime');
+
+    expect(measureFactory.max(dateCd).jaql(true).datatype).toBe('datetime');
+    expect(measureFactory.min(dateCd).jaql(true).datatype).toBe('datetime');
+    expect(measureFactory.count(dateCd).jaql(true).datatype).toBeUndefined();
+  });
+
+  it('keeps sort and format', () => {
+    const r = measureFactory.sum(cd).sort(Sort.Descending).format('0.00').jaql();
+
+    expect(r.jaql.sort).toBe('desc');
+    expect(r.format).toEqual({ number: '0.00' });
+  });
+
+  it('leaves an aggregation over a plain attribute unchanged', () => {
+    expect(measureFactory.sum(cost).jaql(true)).toMatchObject({
+      dim: '[Commerce.Cost]',
+      agg: 'sum',
+    });
   });
 });

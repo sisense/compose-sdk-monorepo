@@ -1,5 +1,7 @@
+import { boxplot as boxplotManifest } from '@/domains/widgets/built-in-widgets/boxplot/manifest';
+
 import { asSisenseComponent } from '../../../../infra/decorators/component-decorators/as-sisense-component';
-import { BoxplotChartProps } from '../../../../props';
+import type { BoxplotChartProps } from '../../../../props';
 import { Chart } from '../chart';
 import { shouldSkipSisenseContextWaiting } from '../chart/helpers/should-skip-sisense-context-waiting';
 
@@ -32,12 +34,14 @@ import { shouldSkipSisenseContextWaiting } from '../chart/helpers/should-skip-si
  *
  * <img src="media://boxplot-chart-example-1.png" width="700px" />
  *
- * @param props - Boxplot chart properties
- * @returns Boxplot Chart component
+ * @param props - Boxplot chart properties.
+ * @returns Boxplot Chart component.
  * @group Charts
+ * @public
  */
 export const BoxplotChart = asSisenseComponent({
   componentName: 'BoxplotChart',
+  loadingSkeleton: boxplotManifest.loadingSkeleton,
   shouldSkipSisenseContextWaiting,
 })((props: BoxplotChartProps) => {
   return <Chart {...props} chartType="boxplot" />;

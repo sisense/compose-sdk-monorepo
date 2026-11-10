@@ -1,8 +1,9 @@
 import { type PropsWithChildren } from 'react';
 
-import { CustomContextProviderProps } from '../../types';
-import { EMPTY_PLUGINS, PluginProvider } from './plugin-provider.js';
+import type { CustomContextProviderProps } from '../../types';
+import { PluginRegistryMount } from './plugin-registry-mount.js';
 import type { Plugin } from './types.js';
+import { EMPTY_PLUGINS } from './use-validated-plugins.js';
 
 /** @internal */
 export type CustomPluginContextProviderContext = {
@@ -27,5 +28,9 @@ export const CustomPluginContextProvider: React.FC<
   if (error) {
     throw error;
   }
-  return <PluginProvider plugins={context?.plugins ?? EMPTY_PLUGINS}>{children}</PluginProvider>;
+  return (
+    <PluginRegistryMount plugins={context?.plugins ?? EMPTY_PLUGINS}>
+      {children}
+    </PluginRegistryMount>
+  );
 };

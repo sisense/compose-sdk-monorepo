@@ -13,12 +13,16 @@ import {
 import { onBeforeUnmount, type Ref, watch } from 'vue';
 
 import type { DashboardConfig, DashboardProps } from '../components/dashboard';
-import { createSisenseContextConnector } from '../helpers/context-connectors';
+import {
+  createPluginContextConnector,
+  createSisenseContextConnector,
+} from '../helpers/context-connectors';
 import { useRefState } from '../helpers/use-ref-state';
 import type { MaybeRef } from '../types';
 import { collectRefs, toPlainObject } from '../utils';
 import { useTracking } from './use-tracking';
 
+/** @public */
 export interface ComposableDashboardProps extends Omit<ComposableDashboardPropsPreact, 'config'> {
   /**
    * {@inheritDoc @sisense/sdk-ui!DashboardProps.config}
@@ -53,6 +57,7 @@ const { dashboard } = useComposedDashboard(initialDashboardProps);
  * - `setWidgetsLayout`: API to set the layout of the widgets on the dashboard.
  *
  * @group Dashboards
+ * @public
  */
 export const useComposedDashboard = <D extends ComposableDashboardProps | DashboardProps>(
   initialDashboard: MaybeRef<D>,
@@ -72,7 +77,7 @@ export const useComposedDashboard = <D extends ComposableDashboardProps | Dashbo
 
   const hookAdapter = new HookAdapter(
     useComposedDashboardInternal<ComposableDashboardPropsPreact | DashboardPropsPreact>,
-    [createSisenseContextConnector()],
+    [createPluginContextConnector(), createSisenseContextConnector()],
   );
 
   const [dashboard, setDashboard] = useRefState<D>(toPlainObject(initialDashboard));

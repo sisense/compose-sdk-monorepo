@@ -31,7 +31,7 @@ import { QUERY_TEMPLATE } from './query-templates.js';
  * and parse YAML strings to query models.
  *
  * @deprecated QueryTranslator was designed for Forge, which is now discontinued. To simplify the JQL query from NLQ, use simplifyMetadataItem() instead.
- * @internal
+ * @sisenseInternal
  */
 export class QueryTranslator {
   private readonly contextTitle: string;

@@ -175,6 +175,18 @@ export class DimensionalAttribute extends DimensionalElement implements Attribut
       result.sort = this.getSort();
     }
 
+    if (this.panel) {
+      result.panel = this.panel;
+    }
+
+    if (this.indexed !== undefined) {
+      result.indexed = this.indexed;
+    }
+
+    if (this.merged !== undefined) {
+      result.merged = this.merged;
+    }
+
     return result;
   }
 }
@@ -736,6 +748,18 @@ export class DimensionalCalculatedAttribute extends DimensionalElement implement
 
     if (this.dataType) {
       result.datatype = this.dataType;
+    }
+
+    if (this.panel) {
+      result.panel = this.panel;
+    }
+
+    if (this.indexed !== undefined) {
+      result.indexed = this.indexed;
+    }
+
+    if (this.merged !== undefined) {
+      result.merged = this.merged;
     }
 
     return result;

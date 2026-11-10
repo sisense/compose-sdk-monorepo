@@ -18,7 +18,6 @@ import { ChartType } from '@/types';
  *
  * @param chartType - chart type
  * @returns chart family
- * @internal
  */
 export const deriveChartFamily = (chartType: string): string => {
   if (isCartesian(chartType as ChartType)) {

@@ -46,7 +46,6 @@ import type { SchemaIndex } from './shared/utils/schema-index.js';
 
 /**
  * Internal context type that uses schemaIndex for efficient lookups
- * @internal
  */
 export interface InternalDataSchemaContext {
   /** The data source being used for the query */
@@ -111,7 +110,6 @@ export type FactoryFunction = (...args: unknown[]) => QueryElement;
 /**
  * Context object passed to all custom processors containing runtime information
  * needed for processing.
- * @internal
  */
 export interface FunctionContext extends InternalDataSchemaContext {
   /** Path prefix for error messages (e.g., 'args[0].function') */
@@ -154,7 +152,6 @@ export type CustomFunctionProcessor = (
 
 /**
  * Type guard: value is a non-null object (Record<string, unknown>).
- * @internal
  */
 export function isRecordStringUnknown(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -183,7 +180,6 @@ export function isFilterRelationsElement(arg: QueryElement): arg is FilterRelati
  *
  * @param arg - The query element to test
  * @returns True when the element is a calculated attribute
- * @internal
  */
 export function isAttributeElement(arg: QueryElement): arg is Attribute {
   return MetadataTypes.isCalculatedAttribute(arg);
@@ -201,8 +197,6 @@ export function isStringArray(value: JSONArray): value is string[] {
 
 /**
  * Enriched dimension translation result. Style uses CategoryStyle (same as StyledColumn).
- *
- * @internal
  */
 export type DimensionTranslationItem = {
   attribute: Attribute;
@@ -211,8 +205,6 @@ export type DimensionTranslationItem = {
 
 /**
  * Enriched measure translation result. Style uses ValueStyle & SeriesStyle (same as StyledMeasureColumn).
- *
- * @internal
  */
 export type MeasureTranslationItem = {
   measure: Measure;
@@ -222,8 +214,6 @@ export type MeasureTranslationItem = {
 /**
  * JSON-facing type for a styled dimension/attribute.
  * Reusable for query JSON and future chart JSON (translateChartFromJSON).
- *
- * @internal
  */
 export interface StyledColumnJSON extends CategoryStyle {
   /**
@@ -236,8 +226,6 @@ export interface StyledColumnJSON extends CategoryStyle {
 /**
  * JSON-facing type for a styled measure.
  * Reusable for query JSON and future chart JSON (translateChartFromJSON).
- *
- * @internal
  */
 export interface StyledMeasureColumnJSON extends Omit<ValueStyle, 'color'>, SeriesStyle {
   /** Measure definition (function/args), e.g. { function: "measureFactory.sum", args: [...] } */
@@ -249,8 +237,6 @@ export interface StyledMeasureColumnJSON extends Omit<ValueStyle, 'color'>, Seri
 /**
  * JSON form of {@link DataColorCondition}, where the threshold measure of a formula-driven
  * condition is a function call such as `measureFactory.average` over `DM.Commerce.Cost`.
- *
- * @internal
  */
 export type DataColorConditionJSON = Omit<DataColorCondition, 'valueMeasure'> & {
   valueMeasure?: FunctionCall;
@@ -258,8 +244,6 @@ export type DataColorConditionJSON = Omit<DataColorCondition, 'valueMeasure'> & 
 
 /**
  * JSON form of {@link DataColorOptions}, with conditional rules as {@link DataColorConditionJSON}.
- *
- * @internal
  */
 export type DataColorOptionsJSON =
   | Exclude<DataColorOptions, ConditionalDataColorOptions>
@@ -269,21 +253,19 @@ export type DataColorOptionsJSON =
  * Dimension item in query JSON: plain composeCode string, styled column, or a function call for a
  * calculated dimension (which has no table/column to reference by name).
  *
- * @internal
+ * @sisenseInternal
  */
 export type DimensionItemJSON = string | StyledColumnJSON | FunctionCall;
 
 /**
  * Measure item in query JSON: plain function call or styled measure.
  *
- * @internal
+ * @sisenseInternal
  */
 export type MeasureItemJSON = FunctionCall | StyledMeasureColumnJSON;
 
 /**
  * Translation input types for query constructs (precise JSON arrays).
- *
- * @internal
  */
 export type DimensionsInput = NlqTranslationInput<DimensionItemJSON[], InternalDataSchemaContext>;
 export type MeasuresInput = NlqTranslationInput<MeasureItemJSON[], InternalDataSchemaContext>;
@@ -294,7 +276,7 @@ export type HighlightsInput = NlqTranslationInput<FunctionCall[], InternalDataSc
  * JSON representation of a query from the NLQ API.
  * Precise serializable schema for dimensions, measures, filters, and highlights.
  *
- * @internal
+ * @sisenseInternal
  */
 export interface QueryJSON {
   dimensions: DimensionItemJSON[];
@@ -306,21 +288,21 @@ export interface QueryJSON {
 /**
  * Input type for query translation (JSON → CSDK).
  *
- * @internal
+ * @sisenseInternal
  */
 export type QueryInput = NlqTranslationInput<QueryJSON, DataSchemaContext>;
 
 /**
  * Element kind for a single {@link QueryJSON} array entry.
  *
- * @internal
+ * @sisenseInternal
  */
 export type QueryElementKind = 'dimension' | 'measure' | 'filter' | 'highlight';
 
 /**
  * Display name and kind for a query JSON element.
  *
- * @internal
+ * @sisenseInternal
  */
 export interface ElementSummary {
   readonly name: string;
@@ -330,14 +312,12 @@ export interface ElementSummary {
 /**
  * A single item from {@link QueryJSON} dimensions, measures, filters, or highlights arrays.
  *
- * @internal
+ * @sisenseInternal
  */
 export type QueryElementItemJSON = DimensionItemJSON | MeasureItemJSON | FunctionCall;
 
 /**
  * Type guard: value is StyledColumnJSON (object with column, not a FunctionCall).
- *
- * @internal
  */
 /**
  * Checks whether the value is a function call producing a calculated dimension.
@@ -347,7 +327,6 @@ export type QueryElementItemJSON = DimensionItemJSON | MeasureItemJSON | Functio
  *
  * @param value - The value to test
  * @returns True when the value is an `attributeFactory` function call
- * @internal
  */
 export function isCalculatedDimensionFunctionCall(value: unknown): value is FunctionCall {
   return isFunctionCall(value) && value.function.startsWith('attributeFactory.');
@@ -364,8 +343,6 @@ export function isStyledColumnJSON(value: unknown): value is StyledColumnJSON {
 
 /**
  * Type guard: value is StyledMeasureColumnJSON (object with column containing a measure definition).
- *
- * @internal
  */
 export function isStyledMeasureColumnJSON(value: unknown): value is StyledMeasureColumnJSON {
   if (!isRecordStringUnknown(value) || !('column' in value)) {
@@ -380,7 +357,7 @@ export function isStyledMeasureColumnJSON(value: unknown): value is StyledMeasur
  * Maps axis names to arrays of dimension or measure items.
  * Supports all chart types (cartesian, categorical, scatter, etc.).
  *
- * @internal
+ * @sisenseInternal
  */
 export interface DataOptionsJSON {
   // Cartesian charts (column, line, bar, area, polar)
@@ -432,8 +409,6 @@ export interface DataOptionsJSON {
 /**
  * JSON representation of a KPI chart comparison (`KpiComparison`).
  * Mirrors the CSDK variants; measure baselines are serialized as measure JSON.
- *
- * @internal
  */
 export type KpiComparisonJSON =
   | { type: 'previous-period' }
@@ -446,7 +421,7 @@ export type KpiComparisonJSON =
  * Matches the structure returned by NLQ v3 for chart recommendations.
  * Reusable for chart JSON translation (translateChartFromJSON/translateChartToJSON).
  *
- * @internal
+ * @sisenseInternal
  */
 export interface ChartJSON {
   /** Chart type (e.g., 'column', 'line', 'bar', 'pie', 'scatter') */
@@ -469,14 +444,14 @@ export interface ChartJSON {
  * Input type for chart translation (JSON → CSDK).
  * Combines chartJSON with data schema context.
  *
- * @internal
+ * @sisenseInternal
  */
 export type ChartInput = NlqTranslationInput<ChartJSON, DataSchemaContext>;
 
 /**
  * JSON representation of pivot table data options.
  *
- * @internal
+ * @sisenseInternal
  */
 export interface PivotTableDataOptionsJSON {
   rows?: DimensionItemJSON[];
@@ -488,7 +463,7 @@ export interface PivotTableDataOptionsJSON {
 /**
  * JSON representation of pivot table config from NLQ API.
  *
- * @internal
+ * @sisenseInternal
  */
 export interface PivotTableJSON {
   dataOptions: PivotTableDataOptionsJSON;
@@ -500,7 +475,7 @@ export interface PivotTableJSON {
 /**
  * Input type for pivot table translation (JSON → CSDK).
  *
- * @internal
+ * @sisenseInternal
  */
 export type PivotTableInput = NlqTranslationInput<PivotTableJSON, DataSchemaContext>;
 
@@ -521,7 +496,7 @@ type WithCommonWidgetJSON<Base, Type extends WidgetType> = Base & {
  * Structurally assignable to every widget config because `items` is optional on the runtime type
  * and the widget-specific configs only ever drop keys from {@link ChartWidgetConfig}.
  *
- * @internal
+ * @sisenseInternal
  */
 export type WidgetConfigJSON = Pick<ChartWidgetConfig, 'actions'> & {
   header?: {
@@ -533,14 +508,14 @@ export type WidgetConfigJSON = Pick<ChartWidgetConfig, 'actions'> & {
 /**
  * Data source in NLQ JSON — title only. Full JAQL details live in {@link DataSchemaContext}.
  *
- * @internal
+ * @sisenseInternal
  */
 export type DataSourceJSON = string;
 
 /**
  * JSON representation of a chart widget
  *
- * @internal
+ * @sisenseInternal
  */
 export type ChartWidgetJSON = ChartJSON & {
   title?: string;
@@ -553,7 +528,7 @@ export type ChartWidgetJSON = ChartJSON & {
 /**
  * JSON representation of a pivot table widget.
  *
- * @internal
+ * @sisenseInternal
  */
 export type PivotTableWidgetJSON = PivotTableJSON & {
   title?: string;
@@ -565,7 +540,7 @@ export type PivotTableWidgetJSON = PivotTableJSON & {
 /**
  * JSON representation of a text widget
  *
- * @internal
+ * @sisenseInternal
  */
 export type TextWidgetJSON = {
   styleOptions: TextWidgetStyleOptions;
@@ -583,8 +558,6 @@ export type TextWidgetJSON = {
  * `dashboardModelTranslator.toDashboardProps`) never set them. A caller that renders this JSON
  * for a dashboard opened in shared mode or through Admin Access must pass them again.
  * `widgetType` and `id` are added on `WidgetJSON` via `WithCommonWidgetJSON`.
- *
- * @internal
  */
 export type NarrativeWidgetJSON = {
   title?: string;
@@ -600,7 +573,7 @@ export type NarrativeWidgetJSON = {
  * Only `filters` and `highlights` are translated; all other fields are pass-through.
  * `widgetType` and `id` are added on `WidgetJSON` via `WithCommonWidgetJSON`.
  *
- * @internal
+ * @sisenseInternal
  */
 export type CustomWidgetJSON = {
   customWidgetType: string;
@@ -620,7 +593,7 @@ export type CustomWidgetJSON = {
  * Dashboard-level options for a specific widget in NLQ JSON.
  * Excludes non-JSON-safe fields such as `jtdConfig` (Map / Filter objects).
  *
- * @internal
+ * @sisenseInternal
  */
 export type SpecificWidgetOptionsJSON = {
   filtersOptions?: CommonFiltersOptions;
@@ -633,7 +606,7 @@ export type SpecificWidgetOptionsJSON = {
 /**
  * Widget options map for NLQ dashboard JSON.
  *
- * @internal
+ * @sisenseInternal
  */
 export type WidgetsOptionsJSON = Record<string, SpecificWidgetOptionsJSON>;
 
@@ -641,7 +614,7 @@ export type WidgetsOptionsJSON = Record<string, SpecificWidgetOptionsJSON>;
  * Discriminated union of all NLQ widget JSON representations.
  * Mirrors the `WidgetProps` discriminated union in serializable JSON form.
  *
- * @internal
+ * @sisenseInternal
  */
 export type WidgetJSON =
   | WithCommonWidgetJSON<ChartWidgetJSON, 'chart'>
@@ -657,7 +630,7 @@ export type WidgetJSON =
  * A filter tile always belongs to exactly one data source (never mixed within one tile) — mirrors
  * the real Sisense dashboard model, where every filter tile's `jaql` carries its own `datasource`.
  *
- * @internal
+ * @sisenseInternal
  */
 export interface DashboardFilterWithDataSourceJSON {
   /** Data source this filter tile targets. */
@@ -670,15 +643,13 @@ export interface DashboardFilterWithDataSourceJSON {
  * with the specific data source it targets, for dashboards whose filter panel spans more than one
  * data source.
  *
- * @internal
+ * @sisenseInternal
  */
 export type DashboardFilterJSON = FunctionCall | DashboardFilterWithDataSourceJSON;
 
 /**
  * Determines whether a value is the tagged {@link DashboardFilterWithDataSourceJSON} shape, not
  * a bare {@link FunctionCall}.
- *
- * @internal
  */
 export function isDashboardFilterWithDataSource(
   value: unknown,
@@ -694,7 +665,7 @@ export function isDashboardFilterWithDataSource(
 /**
  * JSON representation of a dashboard.
  *
- * @internal
+ * @sisenseInternal
  */
 export interface DashboardJSON {
   id?: string;
@@ -714,7 +685,7 @@ export interface DashboardJSON {
 /**
  * Input type for widget translation (JSON → CSDK).
  *
- * @internal
+ * @sisenseInternal
  */
 export type WidgetInput = NlqTranslationInput<WidgetJSON, DataSchemaContext>;
 
@@ -722,6 +693,6 @@ export type WidgetInput = NlqTranslationInput<WidgetJSON, DataSchemaContext>;
  * Input type for dashboard translation (JSON → CSDK).
  * Uses {@link MultiDataSchemaContext} since a dashboard's widgets can span multiple data sources.
  *
- * @internal
+ * @sisenseInternal
  */
 export type DashboardInput = NlqTranslationInput<DashboardJSON, MultiDataSchemaContext>;

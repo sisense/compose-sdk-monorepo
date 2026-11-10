@@ -11,7 +11,6 @@ import { FilterTileMenuTargets } from '../../filter-tile/filter-tile-menu-target
  * @param locked - Current lock state
  * @param onLockToggle - Handler for lock toggle
  * @returns Filter tile lock menu item
- * @internal
  */
 export function useCascadingFilterTileLockMenuItem({
   locked,

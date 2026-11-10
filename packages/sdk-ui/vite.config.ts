@@ -95,7 +95,9 @@ export default defineConfig(({ mode }) => ({
         'sisense-internal': resolve(__dirname, 'src/modules/sisense-internal/index.ts'),
         ...getTranslationEntries(),
       },
-      formats: ['es', 'cjs'],
+      // Under `--watch` Vite puts the stylesheet into one output only, so with two formats the ESM
+      // `styles.js` that hosts bundle comes out empty. A host takes the ESM files; build just those.
+      formats: BUILD_WATCH ? ['es'] : ['es', 'cjs'],
     },
     rollupOptions: {
       treeshake: {
@@ -108,6 +110,8 @@ export default defineConfig(({ mode }) => ({
         /^react(?:\/[\w-]+)*$/,
         // React DOM + all submodules
         /^react-dom(?:\/[\w-]+)*$/,
+        // one shared copy with the app, so sdk-ui's `instanceof` checks accept app-built objects
+        '@sisense/sdk-data',
       ],
       plugins: [
         replaceReact18Hooks(),

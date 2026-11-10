@@ -18,7 +18,7 @@ import type { FunctionCall } from './parse-compose-code.js';
 /**
  * @internal
  */
-export type { JaqlDataSource, JaqlDataSourceForDto };
+export type { ConditionFilterJaql, JaqlDataSource, JaqlDataSourceForDto };
 
 /**
  * Different aggregation types
@@ -621,6 +621,8 @@ export type TurnOffMembersFilterJaql = ExcludeMembersFilterJaql & {
 
 /** @internal */
 export type FilterJaql = BaseJaql & {
+  /** Whether the dashboard filter tile is collapsed, as saved by Fusion. */
+  collapsed?: boolean;
   filter: BaseFilterJaql & {
     filter?: BackgroundFilterJaql | TurnOffMembersFilterJaql;
   };

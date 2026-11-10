@@ -6,7 +6,6 @@ import { getThemeContext } from '../../providers';
 
 /**
  * Creates theme context connector
- * @internal
  */
 export const createThemeContextConnector = (): ContextConnector<CustomThemeProviderProps> => {
   const defaultThemeContext = {

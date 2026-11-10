@@ -1,7 +1,13 @@
+import { BUILT_IN_WIDGETS } from '../built-in-widgets';
 import type { WidgetProps } from '../components/widget/types';
-import { BUILT_IN_WIDGET_DESCRIPTORS } from './descriptors';
 import type { BuiltInWidgetKey } from './types';
-import { customWidgetKey, familyOfKey, isCustomWidgetKey, widgetKeyOf } from './widget-key';
+import {
+  customWidgetKey,
+  familyOfKey,
+  isBuiltInWidgetKey,
+  isCustomWidgetKey,
+  widgetKeyOf,
+} from './widget-key';
 
 describe('widget keys', () => {
   it('prefixes custom widget types with custom:', () => {
@@ -20,10 +26,10 @@ describe('widget keys', () => {
     expect(familyOfKey(customWidgetKey('line'))).toBe('custom');
   });
 
-  it.each(Object.keys(BUILT_IN_WIDGET_DESCRIPTORS) as BuiltInWidgetKey[])(
+  it.each(Object.keys(BUILT_IN_WIDGETS) as BuiltInWidgetKey[])(
     'resolves the family of the built-in key %s from its descriptor',
     (key) => {
-      expect(familyOfKey(key)).toBe(BUILT_IN_WIDGET_DESCRIPTORS[key].widgetType);
+      expect(familyOfKey(key)).toBe(BUILT_IN_WIDGETS[key].widgetType);
     },
   );
 });
@@ -39,5 +45,19 @@ describe('widgetKeyOf', () => {
     [{ widgetType: 'custom', customWidgetType: 'line' }, 'custom:line'],
   ])('resolves the key of %o to %s', (props, key) => {
     expect(widgetKeyOf({ id: 'widget', ...props } as WidgetProps)).toBe(key);
+  });
+});
+
+describe('isBuiltInWidgetKey', () => {
+  it('accepts every built-in key', () => {
+    (Object.keys(BUILT_IN_WIDGETS) as BuiltInWidgetKey[]).forEach((key) =>
+      expect(isBuiltInWidgetKey(key)).toBe(true),
+    );
+  });
+
+  it('rejects custom keys, unknown types and non-strings', () => {
+    [customWidgetKey('line'), 'unknown', 'toString', undefined, null, 42].forEach((value) =>
+      expect(isBuiltInWidgetKey(value)).toBe(false),
+    );
   });
 });

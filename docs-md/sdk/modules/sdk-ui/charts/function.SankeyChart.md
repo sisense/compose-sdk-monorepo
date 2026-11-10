@@ -14,13 +14,13 @@ between two connected nodes.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`SankeyChartProps`](../interfaces/interface.SankeyChartProps.md) | Sankey chart properties |
+| `props` | [`SankeyChartProps`](../interfaces/interface.SankeyChartProps.md) | Sankey chart properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Sankey Chart component
+Sankey Chart component.
 
 ## Example
 

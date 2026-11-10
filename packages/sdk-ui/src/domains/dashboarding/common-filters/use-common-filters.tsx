@@ -1,29 +1,28 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { type Filter, FilterRelations } from '@sisense/sdk-data';
+import type { Filter, FilterRelations } from '@sisense/sdk-data';
 import cloneDeep from 'lodash-es/cloneDeep';
 
 import type { FilterWidgetChangeEvent } from '@/domains/widgets/change-events.js';
 import {
-  getInternalWidgetType,
   isFilterWidgetProps,
-  isNarrativeWidgetProps,
-  isTextWidgetProps,
   mergeFilters,
   registerDataPointClickHandler,
   registerDataPointContextMenuHandler,
   registerDataPointsSelectedHandler,
 } from '@/domains/widgets/components/widget-by-id/utils.js';
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { withHeaderItems } from '@/domains/widgets/helpers/header-items-utils.js';
-import { BeforeMenuOpenHandler, OpenMenuFn } from '@/infra/contexts/menu-provider/types.js';
+import { useWidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
+import { abilitiesOf, widgetKeyOf } from '@/domains/widgets/widget-identity';
+import type { BeforeMenuOpenHandler, OpenMenuFn } from '@/infra/contexts/menu-provider/types.js';
 import { isSameAttribute } from '@/shared/utils/filters.js';
 
 import { createClearSelectionButtonItem } from './clear-selection-button.js';
 import { prepareCommonFiltersConnectionProps } from './common-filters-connector.js';
 import { connectFilterWidgetToProps } from './filter-widget-connector.js';
-import { CommonFiltersOptions } from './types.js';
+import type { CommonFiltersOptions } from './types.js';
 import { useConvertFilterRelations } from './use-convert-filter-relations.js';
 import { getWidgetDataOptionsWithDrilldown } from './utils.js';
 
@@ -32,7 +31,7 @@ type ConnectToWidgetPropsOptions = CommonFiltersOptions & {
   setFilterWidgetOptions?: (opts: { filterId: string }) => void;
 };
 
-/** @internal */
+/** Manages the common filters and filter relations state of a dashboard. */
 export const useCommonFilters = ({
   initialFilters: initialCommonFiltersOrFilterRelations = [],
   openMenu,
@@ -45,6 +44,7 @@ export const useCommonFilters = ({
   onFiltersChange?: (filters: Filter[] | FilterRelations) => void;
 } = {}) => {
   const { t: translate } = useTranslation();
+  const widgetRegistry = useWidgetDefinitionRegistry();
 
   const {
     filtersOrFilterRelations: commonFiltersOrFilterRelations,
@@ -57,8 +57,10 @@ export const useCommonFilters = ({
 
   const connectToWidgetProps = useCallback(
     (widgetProps: WidgetProps, options: ConnectToWidgetPropsOptions = {}): WidgetProps => {
-      // Text and narrative widgets do not support filters, highlights, and data options
-      if (isTextWidgetProps(widgetProps) || isNarrativeWidgetProps(widgetProps)) {
+      const abilities = abilitiesOf(widgetProps, widgetRegistry);
+      // Widgets without data (text, narrative, the tabber, static plugins) take no filters,
+      // highlights or selection handlers.
+      if (abilities.data === 'none') {
         return widgetProps;
       }
 
@@ -70,7 +72,8 @@ export const useCommonFilters = ({
       // Dashboard filters join `parentFilters` only when the widget opted in
       // (ignoreFilters.all === false); the widget's own attribute is excluded —
       // self-filtering would collapse the dropdown to the current selection.
-      if (isFilterWidgetProps(widgetProps)) {
+      // A plugin declaring `data: 'members'` has no filter-widget protocol: it takes the query path.
+      if (abilities.data === 'members' && isFilterWidgetProps(widgetProps)) {
         const { filter, onChange: updateCommonFilter } = connectFilterWidgetToProps({
           filters: regularCommonFilters,
           setFilters: setCommonFilters,
@@ -115,7 +118,14 @@ export const useCommonFilters = ({
         };
       }
 
-      const widgetType = getInternalWidgetType(widgetProps);
+      // Props, not a type check: only props with data options (chart, pivot, custom) can be
+      // connected. Every widget type with query data has them; the check narrows the union and
+      // leaves untyped props without data options untouched.
+      if (!('dataOptions' in widgetProps)) {
+        return widgetProps;
+      }
+
+      const widgetKey = widgetKeyOf(widgetProps);
 
       const initialWidgetProps = widgetProps;
       const connectedWidgetProps = cloneDeep(widgetProps);
@@ -124,7 +134,7 @@ export const useCommonFilters = ({
       const commonFiltersConnectionProps = prepareCommonFiltersConnectionProps(
         regularCommonFilters,
         setCommonFilters,
-        widgetType,
+        { key: widgetKey, abilities },
         dataOptions,
         options,
         translate,
@@ -167,6 +177,7 @@ export const useCommonFilters = ({
         : connectedWidgetProps;
     },
     [
+      widgetRegistry,
       regularCommonFilters,
       setCommonFilters,
       translate,

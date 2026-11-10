@@ -10,7 +10,6 @@ export interface UseDashboardModelParams extends GetDashboardModelParams {
    * Boolean flag indicating whether changes to the dashboard state should be saved to the dashboard in Fusion.
    *
    * @default true
-   * @internal
    */
   persist?: boolean;
 }
@@ -45,8 +44,6 @@ export const useDashboardModel = withTracking('useDashboardModel')(useDashboardM
 
 /**
  * {@link useDashboardModel} without tracking to be used inside other hooks or components in Compose SDK.
- *
- * @internal
  */
 export function useDashboardModelInternal({
   dashboardOid,

@@ -1,5 +1,7 @@
+import { area as areaManifest } from '@/domains/widgets/built-in-widgets/area/manifest';
+
 import { asSisenseComponent } from '../../../infra/decorators/component-decorators/as-sisense-component';
-import { AreaChartProps } from '../../../props';
+import type { AreaChartProps } from '../../../props';
 import { Chart } from './chart';
 import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sisense-context-waiting';
 
@@ -63,12 +65,14 @@ import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sis
  *
  * <img src="media://area-chart-example-3.png" width="700px" />
  *
- * @param props - Area chart properties
- * @returns Area Chart component
+ * @param props - Area chart properties.
+ * @returns Area Chart component.
  * @group Charts
+ * @public
  */
 export const AreaChart = asSisenseComponent({
   componentName: 'AreaChart',
+  loadingSkeleton: areaManifest.loadingSkeleton,
   shouldSkipSisenseContextWaiting,
 })((props: AreaChartProps) => {
   return <Chart {...props} chartType="area" />;

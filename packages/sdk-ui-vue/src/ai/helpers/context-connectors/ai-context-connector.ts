@@ -8,7 +8,6 @@ import { getAiContext } from '../../providers';
 
 /**
  * Creates AI context connector
- * @internal
  */
 export const createAiContextConnector = (): ContextConnector<CustomAiContextProviderProps> => {
   const aiContext = getAiContext();

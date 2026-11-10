@@ -1,4 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
+import type { MockInstance } from 'vitest';
 
 import {
   LS_KEY_FILTERS_PANEL_COLLAPSED,
@@ -73,5 +74,74 @@ describe('useFiltersPanelCollapsedState', () => {
 
     expect(result.current[0]).toBe(false);
     expect(localStorage.getItem(LS_KEY_FILTERS_PANEL_COLLAPSED)).toBe('false');
+  });
+
+  describe('when localStorage is blocked', () => {
+    let localStorageGetter: MockInstance<() => Storage>;
+    let consoleWarn: MockInstance<typeof console.warn>;
+
+    beforeEach(() => {
+      // Mirrors an iframe sandboxed without `allow-same-origin`: any access to `window.localStorage` throws.
+      localStorageGetter = vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+        throw new DOMException('The document is sandboxed', 'SecurityError');
+      });
+      consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      localStorageGetter.mockRestore();
+      consoleWarn.mockRestore();
+    });
+
+    it('does not touch storage when persistence is off', () => {
+      const { result } = renderHook(() => useFiltersPanelCollapsedState(true, false));
+
+      act(() => {
+        result.current[1](false);
+      });
+
+      expect(result.current[0]).toBe(false);
+      expect(localStorageGetter).not.toHaveBeenCalled();
+    });
+
+    it.each([false, true])(
+      'falls back to initialState %s and keeps updating when persistence is on',
+      (initialState) => {
+        const { result } = renderHook(() => useFiltersPanelCollapsedState(initialState, true));
+
+        expect(result.current[0]).toBe(initialState);
+
+        act(() => {
+          result.current[1](!initialState);
+        });
+
+        expect(result.current[0]).toBe(!initialState);
+      },
+    );
+  });
+
+  it('reads the stored state and keeps updating when localStorage is full', () => {
+    localStorage.setItem(LS_KEY_FILTERS_PANEL_COLLAPSED, 'true');
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('The quota has been exceeded', 'QuotaExceededError');
+    });
+    const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    try {
+      const { result } = renderHook(() => useFiltersPanelCollapsedState(false, true));
+
+      expect(result.current[0]).toBe(true);
+
+      act(() => {
+        result.current[1](false);
+      });
+
+      expect(result.current[0]).toBe(false);
+      expect(setItem).toHaveBeenCalledWith(LS_KEY_FILTERS_PANEL_COLLAPSED, 'false');
+      expect(localStorage.getItem(LS_KEY_FILTERS_PANEL_COLLAPSED)).toBe('true');
+    } finally {
+      setItem.mockRestore();
+      consoleWarn.mockRestore();
+    }
   });
 });

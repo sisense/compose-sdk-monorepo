@@ -73,7 +73,6 @@ const isDashboardId = (dashboard: DashboardId | DashboardProps): dashboard is Da
 
 /**
  * Hook to prepare dashboard props from either ID or props
- * @internal
  */
 const useJtdTargetDashboardProps = (dashboard: DashboardId | DashboardProps) => {
   const shouldLoadDashboard = isDashboardId(dashboard);
@@ -115,7 +114,6 @@ const useJtdTargetDashboardProps = (dashboard: DashboardId | DashboardProps) => 
 /**
  * JTD-specific Dashboard component that handles runtime filters
  * This component can render either by dashboard ID or with provided dashboard props
- * @internal
  */
 export const JtdDashboard = withTracking({ componentName: 'JtdDashboard', config: {} })(
   withErrorBoundary({

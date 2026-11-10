@@ -10,8 +10,6 @@ import { useEffect, useRef } from 'react';
  * The latest `callback` identity is captured via a ref, so re-creating the
  * callback between renders never itself refires — only a rising edge of
  * `isReady` does.
- *
- * @internal
  */
 export function useFireOnReady(isReady: boolean, callback: (() => void) | undefined): void {
   const callbackRef = useRef(callback);

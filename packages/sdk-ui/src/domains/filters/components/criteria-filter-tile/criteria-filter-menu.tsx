@@ -22,8 +22,6 @@ import {
 
 /**
  * Props for {@link CriteriaFilterMenu}
- *
- * @internal
  */
 export interface CriteriaFilterMenuProps {
   /* Type of numeric filter desired as enum, e.g. BETWEEN, LESS_THAN, etc. */
@@ -44,9 +42,6 @@ export interface CriteriaFilterMenuProps {
 
 const isValidNumericValue = (val: string) => !(isNaN(Number(val)) || val === '');
 
-/**
- * @internal
- */
 const CriteriaFilterMenuSingle: FunctionComponent<CriteriaFilterMenuProps> = (props) => {
   const { filterType, defaultValues = [], onUpdate, disabled } = props;
   const filterInfo = CRITERIA_FILTER_MAP[filterType];
@@ -91,9 +86,6 @@ const CriteriaFilterMenuSingle: FunctionComponent<CriteriaFilterMenuProps> = (pr
   );
 };
 
-/**
- * @internal
- */
 const CriteriaFilterMenuDouble: FunctionComponent<CriteriaFilterMenuProps> = (props) => {
   const { filterType, defaultValues = [], onUpdate, disabled } = props;
   const filterInfo = CRITERIA_FILTER_MAP[filterType];
@@ -200,9 +192,6 @@ const RankByLabel = styled.span`
   font-size: 13px;
 `;
 
-/**
- * @internal
- */
 const CriteriaFilterMenuRanked: FunctionComponent<CriteriaFilterMenuProps> = (props) => {
   const {
     filterType,
@@ -320,8 +309,6 @@ const CriteriaFilterMenuRanked: FunctionComponent<CriteriaFilterMenuProps> = (pr
 
 /**
  * UI component that provides field(s) for the user to enter values for a numeric filter.
- *
- * @internal
  */
 export const CriteriaFilterMenu: FunctionComponent<CriteriaFilterMenuProps> = ({
   filterType,

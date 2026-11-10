@@ -42,8 +42,6 @@ export interface SisenseChartProps {
    * Called when Highcharts finishes painting the chart (`chart.events.load` /
    * `render`). Used by RegularChart as the paint signal for the shared chart
    * `onReady` readiness contract (see `BaseChartEventProps.onReady` in props).
-   *
-   * @internal
    */
   onReady?: () => void;
   size?: {

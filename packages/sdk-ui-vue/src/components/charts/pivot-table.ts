@@ -287,6 +287,7 @@ export { PivotTableProps };
  * Follow the link to {@link AppConfig} for more details on the available settings.
  *
  * @group Data Grids
+ * @public
  */
 export const PivotTable = defineComponent({
   props: {

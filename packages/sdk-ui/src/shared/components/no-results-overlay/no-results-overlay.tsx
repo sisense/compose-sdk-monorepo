@@ -13,7 +13,6 @@ import styles from './no-results-overlay.module.scss';
  * @param props - component properties
  * @param props.iconType - icon type related to chart or table
  * @returns A NoResultsOverlay component with specific icon
- * @internal
  */
 export const NoResultsOverlay = ({ iconType }: { iconType: ChartType | TableType }) => {
   const { themeSettings } = useThemeContext();

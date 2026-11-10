@@ -32,6 +32,5 @@ export const ModalContext = createContext<ModalSettings | null>(null);
  * Hook to get the modal context (modal API)
  *
  * @returns The modal context
- * @internal
  */
 export const useModalContext = () => useContext(ModalContext);

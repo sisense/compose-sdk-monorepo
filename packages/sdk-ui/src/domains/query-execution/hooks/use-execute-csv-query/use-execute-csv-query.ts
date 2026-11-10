@@ -83,6 +83,7 @@ import { downloadCsvQueryStateReducer } from './csv-query-state-reducer.js';
  ```
  * @returns Query state that contains the status of the query execution, the result data, or the error if any occurred
  * @group Queries
+ * @public
  */
 export const useExecuteCsvQuery = withTracking('useExecuteCsvQuery')(useExecuteCsvQueryInternal);
 

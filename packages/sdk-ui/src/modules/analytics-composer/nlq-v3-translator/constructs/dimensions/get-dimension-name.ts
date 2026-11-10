@@ -5,8 +5,6 @@ import { DIMENSIONAL_NAME_PREFIX } from '../../types.js';
  *
  * @param dimensionString - NLQ dimension reference (e.g. `DM.Commerce.Date.Years`)
  * @returns Path without `DM.` (e.g. `Commerce.Date.Years`)
- *
- * @internal
  */
 export function getDimensionName(dimensionString: string): string {
   const trimmed = dimensionString.trim();

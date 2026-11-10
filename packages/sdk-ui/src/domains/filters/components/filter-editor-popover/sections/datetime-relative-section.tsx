@@ -115,7 +115,7 @@ type DatetimeRelativeSectionProps = {
   onChange: (filter: Filter | null) => void;
 };
 
-/** @internal */
+/** Filter editor section for a relative datetime range. */
 export const DatetimeRelativeSection = (props: DatetimeRelativeSectionProps) => {
   const { themeSettings } = useThemeContext();
   const { filter, selected, onChange } = props;

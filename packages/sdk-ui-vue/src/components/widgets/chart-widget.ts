@@ -9,6 +9,8 @@ import type { ChartWidgetConfig } from './widget-config';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!ChartWidget | `ChartWidget`} component.
+ *
+ * @public
  */
 export interface ChartWidgetProps extends Omit<ChartWidgetPropsPreact, 'config'> {
   /**
@@ -61,6 +63,7 @@ export interface ChartWidgetProps extends Omit<ChartWidgetPropsPreact, 'config'>
  * @param props - ChartWidget properties
  * @returns ChartWidget component representing a chart type as specified in `ChartWidgetProps.`{@link ChartWidgetProps.chartType | chartType}
  * @group Dashboards
+ * @public
  */
 export const ChartWidget = defineComponent({
   props: {

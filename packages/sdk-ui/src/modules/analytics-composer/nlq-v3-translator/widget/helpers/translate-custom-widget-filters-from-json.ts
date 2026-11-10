@@ -19,8 +19,6 @@ export type CustomWidgetFiltersTranslation = {
 
 /**
  * Translates custom-widget filters and highlights from NLQ JSON to CSDK filters.
- *
- * @internal
  */
 export const translateCustomWidgetFiltersFromJSON = (
   filters: FunctionCall[] | undefined,

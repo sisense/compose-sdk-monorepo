@@ -18,7 +18,6 @@ const isBuiltInMenuItem = (item: MenuItem): boolean => BUILT_IN_MENU_ITEM_IDS.ha
  * @param items - The current menu items.
  * @param builtInItem - The built-in menu item to insert.
  * @returns A new list with the built-in item placed at the end of the built-in block.
- * @internal
  */
 export function withBuiltInMenuItem(items: readonly MenuItem[], builtInItem: MenuItem): MenuItem[] {
   return [
@@ -33,7 +32,6 @@ export function withBuiltInMenuItem(items: readonly MenuItem[], builtInItem: Men
  *
  * @param menuItem - The built-in menu item to add to menu.items.
  * @returns A transformer that maps WidgetHeaderConfig to WidgetHeaderConfig with the menu item added.
- * @internal
  */
 export function withMenuItemInHeaderConfig(
   menuItem: MenuItem,
@@ -52,7 +50,6 @@ export function withMenuItemInHeaderConfig(
  *
  * @param menuItem - The built-in menu item to add.
  * @returns A transformer that maps WidgetProps to WidgetProps with the item in config.header.menu.items.
- * @internal
  */
 export function withHeaderMenuItem(menuItem: MenuItem): (widget: WidgetProps) => WidgetProps {
   return (props) => ({

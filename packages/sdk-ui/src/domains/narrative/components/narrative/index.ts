@@ -7,4 +7,5 @@ export type {
   NarrativeState,
   NarrativeInsight,
   NarrativeInsightStatus,
+  NarrativeWidgetLinks,
 } from './types.js';

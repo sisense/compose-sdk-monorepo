@@ -7,7 +7,6 @@ import type { TFunction } from 'i18next';
  * @param text - Notification text, or `undefined` for optional fields
  * @param t - i18next translate function bound to the sdk-ui namespace
  * @returns The display string, empty when `text` is `undefined`.
- * @internal
  */
 export function resolveNotificationText(text: NotificationText | undefined, t: TFunction): string {
   if (text === undefined) return '';

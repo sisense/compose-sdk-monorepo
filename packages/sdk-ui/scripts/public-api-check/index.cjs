@@ -4,15 +4,14 @@
 const { validatePublicApiEntries } = require('./validate-public-api-entries.cjs');
 
 /**
- * Configurable list of public api entry barrel files and required tags.
- * Add new entries to support additional export groups (alpha/beta/etc.).
+ * Tier barrel files: named exports only, each tagged with the barrel's tag.
  * Paths are relative to packages/sdk-ui root.
- * @type {readonly { entry: string; requiredTag?: string, forbiddenTags?: string[]; }[]}
+ * @type {readonly { entry: string; requiredTag: string; }[]}
  */
 const PUBLIC_API_ENTRIES = [
   {
     entry: 'src/public-api/public.ts',
-    forbiddenTags: ['@internal', '@beta', '@alpha', '@sisenseInternal'],
+    requiredTag: '@public',
   },
   {
     entry: 'src/public-api/beta.ts',
@@ -35,7 +34,7 @@ const PUBLIC_API_ENTRIES = [
   // `query` module gateway (src/modules/query/public-api) — validated the same way as root.
   {
     entry: 'src/modules/query/public-api/public.ts',
-    forbiddenTags: ['@internal', '@beta', '@alpha', '@sisenseInternal'],
+    requiredTag: '@public',
   },
   {
     entry: 'src/modules/query/public-api/beta.ts',
@@ -52,21 +51,34 @@ const PUBLIC_API_ENTRIES = [
 ];
 
 /**
- * Package entries validated as a whole: every symbol the entry exports, `export *` chains
- * included, must satisfy the entry's tag policy.
- * @type {readonly { entry: string; requiredTag?: string; forbiddenTags?: string[]; }[]}
+ * Every `exports` key of package.json with the release tier its declarations carry:
+ * `maturity` entries need exactly one of `@public`, `@beta`, `@alpha`; the other tiers need
+ * their audience tag. `source: null` marks entries without TypeScript declarations.
+ * @type {Record<string, import('./validate-entry-tags.cjs').PackageEntry>}
  */
-const ENTRY_SURFACES = [
-  // `@sisense/sdk-ui/internal` — Compose SDK cross-package use only.
-  {
-    entry: 'src/modules/internal/index.ts',
-    requiredTag: '@internal',
+const PACKAGE_ENTRIES = {
+  '.': { source: 'src/index.ts', tier: 'maturity' },
+  './query': { source: 'src/modules/query/index.ts', tier: 'maturity' },
+  // shortcut: `./ai` still serves `@internal` APIs, until they move to an `./ai/internal` entry
+  './ai': { source: 'src/modules/ai/index.ts', tier: 'maturity', allowInternal: true },
+  './analytics-composer': {
+    source: 'src/modules/analytics-composer/index.ts',
+    tier: '@sisenseInternal',
   },
-  // `@sisense/sdk-ui/sisense-internal` — in-company hosts; changes affect other repositories.
-  {
-    entry: 'src/modules/sisense-internal/index.ts',
-    requiredTag: '@sisenseInternal',
+  './analytics-composer/node': {
+    source: 'src/modules/analytics-composer/index-node.ts',
+    tier: '@sisenseInternal',
   },
-];
+  './internal': { source: 'src/modules/internal/index.ts', tier: '@internal' },
+  './sisense-internal': {
+    source: 'src/modules/sisense-internal/index.ts',
+    tier: '@sisenseInternal',
+  },
+  './translations/*': { source: null },
+};
 
-validatePublicApiEntries(PUBLIC_API_ENTRIES, ENTRY_SURFACES);
+if (require.main === module) {
+  validatePublicApiEntries(PUBLIC_API_ENTRIES, PACKAGE_ENTRIES);
+}
+
+module.exports = { PACKAGE_ENTRIES };

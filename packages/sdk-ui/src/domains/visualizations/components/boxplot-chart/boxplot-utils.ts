@@ -138,6 +138,7 @@ export const boxWhiskerProcessResultInternal = (
  * @returns The combined data with outliers included in the box whisker plot.
  * @shortDescription Utility function that combines box whisker data and outliers data
  * @group Charts
+ * @public
  */
 export function boxWhiskerProcessResult(
   boxWhiskerData: QueryResultData,

@@ -18,6 +18,7 @@ import { RestApiHookState } from '@/shared/utils/utility-types';
  * @param params.cacheTime - The cache time in milliseconds
  * @returns The data source fields state
  * @internal
+ * @sisenseInternal
  */
 export const useGetDataSourceFields = (params: {
   dataSource: DataSource | undefined;

@@ -1,5 +1,5 @@
 /**
- * @internal API Exports of the `query` module.
+ * Internal API exports of the `query` module.
  *
  * Such APIs are for CSDK cross-packages usage only.
  * These APIs may change without notice and are not part of the public contract.

@@ -16,6 +16,7 @@ type Styleable = {
   styleOptions?: WidgetContainerStyleOptions;
 };
 
+/** Props of the widget container. */
 export interface WidgetContainerProps {
   styleOptions?: WidgetContainerStyleOptions;
   /**
@@ -32,12 +33,11 @@ export interface WidgetContainerProps {
   /**
    * Ref attached to the content area below the header (topSlot + chart + bottomSlot).
    * Use to measure the available height for narrative-to-chart ratio calculations.
-   * @internal
    */
   contentAreaRef?: RefObject<HTMLDivElement | null>;
 }
 
-/** @internal */
+/** Widget container that provides the errors-and-warnings context to the raw container. */
 export const WidgetContainer: React.FC<WidgetContainerProps> = (props) => {
   return (
     <WidgetErrorsAndWarningsProvider>
@@ -46,7 +46,7 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = (props) => {
   );
 };
 
-/** @internal */
+/** Widget container with header, slots and style options, themed from the theme context. */
 export const RawWidgetContainer: React.FC<WidgetContainerProps> = ({
   styleOptions,
   headerConfig,

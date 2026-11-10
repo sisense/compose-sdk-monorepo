@@ -6,13 +6,13 @@ type ZipTuplesAsObject<Keys extends readonly PropertyKey[], Values extends reado
   [T in ZipTuples<Keys, Values>[number] as T[0]]: T[1];
 };
 
-/** @internal */
+/** Maps a function's parameters to an object keyed by the given parameter names. */
 export type ArgumentsAsObject<
   Fn extends ((...params: readonly any[]) => any) | undefined,
   Keys extends readonly PropertyKey[],
 > = ZipTuplesAsObject<Keys, Parameters<NonNullable<Fn>>>;
 
-/** @internal */
+/** Parameters of a function type that may be `undefined`. */
 export type Arguments<T extends ((...args: any[]) => void) | undefined> = Parameters<
   NonNullable<T>
 >;

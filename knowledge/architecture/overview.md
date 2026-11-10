@@ -49,7 +49,8 @@ Internal dependencies use the `workspace:*` protocol in each `package.json`.
    [packages/sdk-data/package.json](../../packages/sdk-data/package.json)), not Vite —
    keep it free of bundler-only syntax and assets.
 7. Changes to the `sdk-ui` public API surface must pass `yarn public-api-check`; stability
-   is declared with TSDoc tags (`@beta`, `@alpha`, `@internal`, `@sisenseInternal`) and listed in
+   is declared with TSDoc release tags (`@public`, `@beta`, `@alpha`, `@internal`,
+   `@sisenseInternal`) — only on what a package entry exports, never on other code — and listed in
    per-level barrels: public/beta/alpha under
    [packages/sdk-ui/src/public-api](../../packages/sdk-ui/src/public-api), the two non-public
    levels in their own entry points under
@@ -57,9 +58,11 @@ Internal dependencies use the `workspace:*` protocol in each `package.json`.
    [packages/sdk-ui/src/modules/sisense-internal](../../packages/sdk-ui/src/modules/sisense-internal).
 8. No `any` type without an inline single-line rationale at the usage site
    ([CLAUDE.md](../../CLAUDE.md); enforced by review intent).
-9. `@sisense/sdk-ui/internal` exports only `@internal` names and
-   `@sisense/sdk-ui/sisense-internal` only `@sisenseInternal` names; `yarn public-api-check`
-   fails when an entry exports a name outside its level. The internal entry also re-exports the
+9. Every `sdk-ui` entry export carries the tags of the entries exporting it: one of `@public`,
+   `@beta`, `@alpha` from `.`, `./query`, `./ai`; `@internal` from `@sisense/sdk-ui/internal`;
+   `@sisenseInternal` from `@sisense/sdk-ui/sisense-internal` and `./analytics-composer(/node)`
+   (tiers in `PACKAGE_ENTRIES`, `packages/sdk-ui/scripts/public-api-check/index.cjs`);
+   `yarn public-api-check` fails on any mismatch. The internal entry also re-exports the
    `query` module's internal tier; that is interim, and long term a module serves its internals from
    a sub-entry of its own (e.g. `@sisense/sdk-ui/query/internal`). The package root exports neither
    level. `sdk-ui` ships no UMD bundle: a host that loads Compose SDK as a script builds its own
@@ -67,6 +70,11 @@ Internal dependencies use the `workspace:*` protocol in each `package.json`.
    within this repository's packages. Rules for these entries:
    [structure guideline](../../packages/sdk-ui/__dev-docs__/PACKAGE_CODEBASE_STRUCTURE_GUIDELINE.md),
    §9.
+10. `sdk-ui` and `sdk-ui-preact` keep `@sisense/sdk-data` external in their Vite builds
+    (`rollupOptions.external` in [sdk-ui](../../packages/sdk-ui/vite.config.ts) and
+    [sdk-ui-preact](../../packages/sdk-ui-preact/vite.config.ts)) and declare it as an exact-version
+    dependency, so an app's attributes, measures and filters are the same classes sdk-ui checks.
+    Import sdk-data from its root only: it has no subpath exports.
 
 # Related
 

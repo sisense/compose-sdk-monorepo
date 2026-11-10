@@ -74,8 +74,6 @@ const StyledText = styled.span<{ isPlaceholder?: boolean }>`
  * Inline text editor for editable titles.
  * Renders as plain text when not editing; switches to an input when in edit mode.
  * Supports double-click to enter edit mode, Enter/blur to commit, Escape to cancel.
- *
- * @internal
  */
 export function InlineTextEditor({
   value,

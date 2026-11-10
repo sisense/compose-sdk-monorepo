@@ -1,3 +1,4 @@
+import cloneDeep from 'lodash-es/cloneDeep';
 import flow from 'lodash-es/flow';
 import { merge } from 'ts-deepmerge';
 
@@ -6,6 +7,7 @@ import { getDefaultStyleOptions } from '@/domains/visualizations/core/chart-opti
 import { getDesignOptionsPerSeries } from '@/domains/visualizations/core/chart-options-processor/style-to-design-options-translator/prepare-design-options.js';
 import { getCartesianChartStyle } from '@/domains/visualizations/core/chart-options-processor/style-to-design-options-translator/translate-to-highcharts-options.js';
 import { Marker } from '@/domains/visualizations/core/chart-options-processor/translations/marker-section.js';
+import { STREAMGRAPH_STYLE_DEFAULTS } from '@/domains/widgets/built-in-widgets/streamgraph/style-defaults';
 import { ChartStyleOptions, LineWidth, Markers, StreamgraphStyleOptions } from '@/types';
 
 import { shouldHaveY2Axis } from '../../../helpers/data-options.js';
@@ -133,23 +135,5 @@ export function getDefaultStreamgraphStyleOptions(): StreamgraphStyleOptions {
   const commonDefaults: StreamgraphStyleOptions =
     getDefaultStyleOptions() as StreamgraphStyleOptions;
 
-  return merge(commonDefaults, {
-    yAxis: {
-      enabled: true,
-      gridLines: true,
-      labels: {
-        enabled: false,
-      },
-      title: {
-        enabled: false,
-        text: '',
-      },
-    },
-    xAxis: {
-      gridLines: false,
-    },
-    legend: {
-      enabled: false,
-    },
-  });
+  return merge(commonDefaults, cloneDeep(STREAMGRAPH_STYLE_DEFAULTS));
 }

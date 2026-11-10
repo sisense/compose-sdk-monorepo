@@ -1,36 +1,37 @@
-import {
+import type {
   BackgroundFilterJaql,
   BaseFilterJaql,
   CascadingFilter,
-  DimensionalBaseMeasure,
+  ConditionFilterJaql,
   ExcludeMembersFilterJaql,
   Filter,
   FilterJaql,
-  getColumnNameFromAttribute,
-  getTableNameFromAttribute,
   IncludeMembersFilterJaql,
-  isCascadingFilter,
-  isMembersFilter,
-  isRankingFilter,
   MembersFilter,
   RankingFilter,
   TurnOffMembersFilterJaql,
 } from '@sisense/sdk-data';
-import { ConditionFilterJaql } from '@sisense/sdk-data/dist/dimensional-model/filters/utils/types';
+import {
+  DimensionalBaseMeasure,
+  getColumnNameFromAttribute,
+  getTableNameFromAttribute,
+  isCascadingFilter,
+  isMembersFilter,
+  isRankingFilter,
+} from '@sisense/sdk-data';
 
 import {
   MAX_ROW_HEIGHT,
   MIN_COLUMN_WIDTH,
   MIN_ROW_HEIGHT,
 } from '@/domains/dashboarding/components/editable-layout/const';
-import { WidgetsPanelLayout } from '@/domains/dashboarding/types';
-import { CascadingFilterDto, FilterDto, LayoutDto } from '@/infra/api/types/dashboard-dto';
+import type { WidgetsPanelLayout } from '@/domains/dashboarding/types';
+import type { CascadingFilterDto, FilterDto, LayoutDto } from '@/infra/api/types/dashboard-dto';
 
 /**
  * Translates a {@link Filter} to a {@link FilterDto}.
  * @param filter - The filter to translate.
- * @returns FilterDto
- * @internal
+ * @returns FilterDto.
  */
 export function filterToFilterDto(filter: Filter): FilterDto | CascadingFilterDto {
   return isCascadingFilter(filter)
@@ -65,7 +66,7 @@ function cascadingFilterToFilterDto(filter: CascadingFilter): CascadingFilterDto
 
 function getFilterBaseDto(filter: Filter): FilterDto {
   const {
-    config: { disabled },
+    config: { disabled, collapsed },
   } = filter;
   const filterJaql: FilterJaql = Object.assign(Object.create(filter), {
     config: { ...filter.config, disabled: false },
@@ -76,6 +77,8 @@ function getFilterBaseDto(filter: Filter): FilterDto {
       ...filterJaql,
       table: getTableNameFromAttribute(filter.attribute),
       column: getColumnNameFromAttribute(filter.attribute),
+      // Fusion keeps the filter tile expand state in the JAQL
+      ...(collapsed !== undefined && { collapsed }),
     },
     disabled,
     locked: filter.config.locked,
@@ -169,7 +172,6 @@ function rankingFilterToDto(filter: RankingFilter): FilterDto {
  * Recursively sets the inner filter of a parent filter.
  * @param parentFilter - The parent filter.
  * @param innerFilter - The inner filter.
- * @internal
  */
 function setInnerFilter(
   parentFilter: FilterJaql,

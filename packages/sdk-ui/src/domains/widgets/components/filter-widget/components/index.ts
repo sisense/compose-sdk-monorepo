@@ -3,7 +3,6 @@
  *
  * Self-contained by design: nothing here imports from the filter-widget folder above
  * it, so the primitives stay extractable if other filter UI migrates to them.
- * @internal
  */
 
 export {

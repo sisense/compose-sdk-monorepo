@@ -1,12 +1,12 @@
 import { filterFactory } from '@sisense/sdk-data';
-import { render, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { render, screen, waitFor } from '@testing-library/react';
+import { delay, http, HttpResponse } from 'msw';
 
 import * as dashboardJSON from '@/__mocks__/data/mock-dashboard.json';
 import * as jaqlDrilldown from '@/__mocks__/data/mock-jaql-drilldown.json';
 import { mockToken, mockUrl, server } from '@/__mocks__/msw.js';
 import * as DM from '@/__test-helpers__/sample-ecommerce';
-import { DashboardDto } from '@/infra/api/types/dashboard-dto.js';
+import type { DashboardDto } from '@/infra/api/types/dashboard-dto.js';
 import { SisenseContextProvider } from '@/infra/contexts/sisense-context/sisense-context-provider.js';
 
 import type { WidgetProps } from '../widget/types';
@@ -68,6 +68,20 @@ const normalizePropsForSnapshot = (props: any) => {
 
   return replaceGuids(normalized);
 };
+
+/** Renders `WidgetById` with the skeleton as the reload loader. */
+const renderWithRefreshSkeleton = (dashboardOid: string) => (
+  <SisenseContextProvider
+    url={mockUrl}
+    token={mockToken}
+    appConfig={{
+      trackingConfig: { enabled: false },
+      loadingIndicatorConfig: { refresh: { type: 'skeleton' } },
+    }}
+  >
+    <WidgetById widgetOid={widgetId} dashboardOid={dashboardOid} />
+  </SisenseContextProvider>
+);
 
 describe('WidgetById', () => {
   beforeEach(() => {
@@ -542,5 +556,98 @@ describe('WidgetById', () => {
         expect.anything(),
       );
     });
+  });
+
+  it('shows the reload loader over the widget while another dashboard loads', async () => {
+    const renderWidget = (dashboardOid: string) => (
+      <SisenseContextProvider
+        url={mockUrl}
+        token={mockToken}
+        appConfig={{ trackingConfig: { enabled: false } }}
+      >
+        <WidgetById widgetOid={widgetId} dashboardOid={dashboardOid} />
+      </SisenseContextProvider>
+    );
+    const { rerender } = render(renderWidget(dashboardId));
+    await waitFor(() => expect(widgetSpy).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByTestId('csdk-loading-overlay')).toBeNull());
+    const widgetTitle = screen.getByText(dashboard.widgets?.[0]?.title ?? '');
+
+    // The next dashboard never arrives, so the widget stays reloading.
+    server.use(http.get('*/api/v1/dashboards/:dashboardId', () => delay('infinite')));
+    rerender(renderWidget('other-dashboard'));
+
+    // The default reload loader is the dots, which carry no skeleton variant.
+    expect(await screen.findByTestId('csdk-loading-overlay')).not.toHaveAttribute('data-variant');
+    // The widget it already showed stays mounted under the loader.
+    expect(widgetTitle).toBeInTheDocument();
+  });
+
+  it('shapes the reload skeleton after the loaded widget type', async () => {
+    const { rerender } = render(renderWithRefreshSkeleton(dashboardId));
+    await waitFor(() => expect(widgetSpy).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByTestId('csdk-loading-overlay')).toBeNull());
+
+    server.use(http.get('*/api/v1/dashboards/:dashboardId', () => delay('infinite')));
+    rerender(renderWithRefreshSkeleton('other-dashboard'));
+
+    // The fixture's widget is an indicator, which sketches the KPI shape.
+    expect(await screen.findByTestId('csdk-loading-overlay')).toHaveAttribute(
+      'data-variant',
+      'kpi',
+    );
+  });
+
+  it('sketches the generic shape on a reload of a widget type without a definition', async () => {
+    const pluginWidget = { ...dashboard.widgets?.[0], type: 'some-plugin-widget' };
+    server.use(
+      http.get(`*/api/v1/dashboards/${dashboardId}`, () =>
+        HttpResponse.json({ ...dashboard, widgets: [pluginWidget] }),
+      ),
+      http.get(`*/api/v1/dashboards/${dashboardId}/widgets`, () =>
+        HttpResponse.json([pluginWidget]),
+      ),
+    );
+    const { rerender } = render(renderWithRefreshSkeleton(dashboardId));
+    await waitFor(() => expect(widgetSpy).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByTestId('csdk-loading-overlay')).toBeNull());
+
+    server.use(http.get('*/api/v1/dashboards/:dashboardId', () => delay('infinite')));
+    rerender(renderWithRefreshSkeleton('other-dashboard'));
+
+    expect(await screen.findByTestId('csdk-loading-overlay')).toHaveAttribute(
+      'data-variant',
+      'generic',
+    );
+    // A reload: the widget was rendered, with a key that has no definition.
+    expect(widgetSpy).toHaveBeenLastCalledWith(
+      expect.objectContaining({ customWidgetType: 'some-plugin-widget' }),
+    );
+  });
+
+  it('sketches its manifest shape on a reload of a built-in type without a definition', async () => {
+    const narrativeWidget = { ...dashboard.widgets?.[0], type: 'dashboardnarrative' };
+    server.use(
+      http.get(`*/api/v1/dashboards/${dashboardId}`, () =>
+        HttpResponse.json({ ...dashboard, widgets: [narrativeWidget] }),
+      ),
+      http.get(`*/api/v1/dashboards/${dashboardId}/widgets`, () =>
+        HttpResponse.json([narrativeWidget]),
+      ),
+    );
+    const { rerender } = render(renderWithRefreshSkeleton(dashboardId));
+    await waitFor(() => expect(widgetSpy).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByTestId('csdk-loading-overlay')).toBeNull());
+
+    server.use(http.get('*/api/v1/dashboards/:dashboardId', () => delay('infinite')));
+    rerender(renderWithRefreshSkeleton('other-dashboard'));
+
+    expect(await screen.findByTestId('csdk-loading-overlay')).toHaveAttribute(
+      'data-variant',
+      'narrative',
+    );
+    expect(widgetSpy).toHaveBeenLastCalledWith(
+      expect.objectContaining({ widgetType: 'narrative' }),
+    );
   });
 });

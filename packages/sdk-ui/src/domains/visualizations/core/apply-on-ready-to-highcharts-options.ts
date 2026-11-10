@@ -7,7 +7,6 @@ import { HighchartsOptionsInternal } from './chart-options-processor/chart-optio
  * @param options - Highcharts options to augment.
  * @param onReady - Callback invoked after each preserved load/render handler.
  * @returns Options with load/render handlers that also call `onReady`.
- * @internal
  */
 export function applyOnReadyToHighchartsOptions(
   options: HighchartsOptionsInternal,

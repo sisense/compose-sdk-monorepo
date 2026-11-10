@@ -3,6 +3,7 @@ import { merge } from 'ts-deepmerge';
 import { DeepPartial } from 'ts-essentials';
 
 import { prepareDataLabelsOptions } from '@/domains/visualizations/core/chart-options-processor/series-labels';
+import { FUNNEL_STYLE_DEFAULTS } from '@/domains/widgets/built-in-widgets/funnel/style-defaults';
 
 import { FunnelSeriesLabels, NumberFormatConfig } from '../../../../../types';
 import {
@@ -21,25 +22,19 @@ import { DataLabelsSettings } from './value-label-section';
  * Default configuration for funnel chart series labels.
  * Enables all label components (category, value, percentage) by default.
  */
-export const DefaultFunnelSeriesLabels: FunnelSeriesLabels = {
-  enabled: true,
-  showCategory: true,
-  showValue: true,
-  showPercentage: true,
-  showPercentDecimals: false,
-} as const;
+export const DefaultFunnelSeriesLabels: FunnelSeriesLabels = FUNNEL_STYLE_DEFAULTS.seriesLabels;
 
-export const DefaultFunnelSize: FunnelSize = 'regular';
+export const DefaultFunnelSize: FunnelSize = FUNNEL_STYLE_DEFAULTS.funnelSize;
 export const funnelSizes = ['wide', 'regular', 'narrow'] as const;
 /** Visual size of the lowest slice (degree of funnel narrowing from highest to lowest slices)*/
 export type FunnelSize = (typeof funnelSizes)[number];
 
-export const DefaultFunnelType: FunnelType = 'regular';
+export const DefaultFunnelType: FunnelType = FUNNEL_STYLE_DEFAULTS.funnelType;
 export const funnelTypes = ['regular', 'pinched'] as const;
 /** Visual type of the lowest slice of Funnel chart */
 export type FunnelType = (typeof funnelTypes)[number];
 
-export const DefaultFunnelDirection: FunnelDirection = 'regular';
+export const DefaultFunnelDirection: FunnelDirection = FUNNEL_STYLE_DEFAULTS.funnelDirection;
 export const funnelDirections = ['regular', 'inverted'] as const;
 /** Direction of Funnel chart narrowing */
 export type FunnelDirection = (typeof funnelDirections)[number];

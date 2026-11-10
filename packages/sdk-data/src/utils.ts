@@ -339,8 +339,16 @@ export const createFilterFromJaql = (
   const guid = instanceid || guidFast();
 
   const filter = createFilterFromJaqlInternal(jaql as FilterJaqlInternal, guid);
+  // Fusion saves the filter tile expand state in the JAQL
+  const collapsedConfig = jaql.collapsed === undefined ? {} : { collapsed: jaql.collapsed };
 
-  filter.config = { ...filter.config, originalFilterJaql: jaql, disabled, locked };
+  filter.config = {
+    ...filter.config,
+    ...collapsedConfig,
+    originalFilterJaql: jaql,
+    disabled,
+    locked,
+  };
 
   if (hasBackgroundFilter) {
     const backgroundFilter = createFilterFromJaqlInternal(

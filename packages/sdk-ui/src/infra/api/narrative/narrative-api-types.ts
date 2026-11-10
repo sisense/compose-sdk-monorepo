@@ -1,5 +1,6 @@
 import type { JaqlQueryPayload } from '@sisense/sdk-query-client';
 
+/** @public */
 export interface GetNlgInsightsRequest {
   /**
    * @privateRemarks
@@ -17,7 +18,6 @@ export interface GetNlgInsightsRequest {
   aiContext?: string;
 }
 
-/** @internal */
 export type NarrativeRequest = GetNlgInsightsRequest;
 
 export interface NarrativeResponse {
@@ -29,8 +29,6 @@ export interface NarrativeResponse {
 
 /**
  * Payload for `api/v2/ai/feedback`.
- *
- * @internal
  */
 export interface SendAiFeedbackRequest {
   type: string;

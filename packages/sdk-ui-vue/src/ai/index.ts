@@ -1,4 +1,4 @@
-export * from './components';
-export * from './composables';
-export { AiContextProvider, type AiContextProviderProps } from './providers';
-export * from './sdk-ui-core-exports';
+/**
+ * Public API Surface of @sisense/sdk-ui-vue/ai, organized by stability level in `./public-api`.
+ */
+export * from './public-api/index';

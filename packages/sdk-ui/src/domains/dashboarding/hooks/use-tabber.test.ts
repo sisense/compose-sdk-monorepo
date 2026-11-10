@@ -25,6 +25,16 @@ describe('isTabberButtonsWidget', () => {
     };
     expect(isTabberButtonsWidget(widget)).toBe(false);
   });
+
+  it('should return false for a widget that is not a custom widget', () => {
+    const widget: WidgetProps = {
+      id: 'w3',
+      widgetType: 'chart',
+      chartType: 'column',
+      dataOptions: { category: [], value: [], breakBy: [] },
+    };
+    expect(isTabberButtonsWidget(widget)).toBe(false);
+  });
 });
 
 describe('modifyLayout', () => {

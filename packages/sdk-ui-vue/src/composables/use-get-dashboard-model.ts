@@ -69,6 +69,7 @@ import { useTracking } from './use-tracking';
  * managing data fetching and state with minimal boilerplate code.
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 
 export const useGetDashboardModel = (params: MaybeRefOrWithRefs<GetDashboardModelParams>) => {
@@ -105,7 +106,7 @@ export const useGetDashboardModel = (params: MaybeRefOrWithRefs<GetDashboardMode
   };
 
   watch(
-    [...collectRefs(params), context, themeContext],
+    [...collectRefs(params), () => context.value.app, themeContext],
     () => {
       const { app } = context.value;
       const { enabled } = toPlainObject(params);

@@ -5,6 +5,7 @@
  * - `below`: displayed below the widget
  * - `alone`: displayed alone, without any other widget content
  *
+ * @public
  * @default 'above'
  */
 export type WidgetNarrativeDisplayLocation = 'above' | 'below' | 'alone';
@@ -13,6 +14,8 @@ export type WidgetNarrativeDisplayLocation = 'above' | 'below' | 'alone';
  * Narrative configuration options for widgets.
  *
  * Set on a chart or pivot widget via {@link WidgetConfig}.
+ *
+ * @public
  */
 export type WidgetNarrativeConfig = {
   /**

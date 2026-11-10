@@ -48,7 +48,6 @@ import {
  * @param defaultDataSource - Optional default data source to use if props.dataSource is undefined
  * @returns Params ready for {@link prepareNarrativeRequest}
  * @throws If neither `props.dataSource` nor `defaultDataSource` is set
- * @internal
  */
 export function convertChartWidgetPropsToNarrativeParams(
   props: ChartWidgetProps,
@@ -92,7 +91,6 @@ export function convertChartWidgetPropsToNarrativeParams(
  * @param defaultDataSource - Used when `props.dataSource` is undefined
  * @returns Request ready for `getNarrative`
  * @throws If data source cannot be resolved, or pivot query description is invalid
- * @internal
  */
 export function convertPivotWidgetPropsToNarrativeRequest(
   props: WithCommonWidgetProps<PivotTableWidgetProps, 'pivot'>,
@@ -165,7 +163,6 @@ export const convertChartWidgetPropsToUseGetNlgInsightsParams =
  * @param defaultDataSource - Used when `props.dataSource` is undefined
  * @returns Request ready for {@link getNarrative}
  * @throws If widget type is not chart or pivot, data source cannot be resolved, or conversion fails
- * @internal
  */
 export function convertWidgetPropsToNarrativeParams(
   props:
@@ -189,7 +186,6 @@ export function convertWidgetPropsToNarrativeParams(
  *
  * @param props - Widget props (chart, pivot, or other)
  * @returns Complete narrative defaults for non-chart/pivot types
- * @internal
  */
 export function getCompleteWidgetNarrativeConfigFromWidgetProps(
   props: WidgetProps,
@@ -203,8 +199,6 @@ export function getCompleteWidgetNarrativeConfigFromWidgetProps(
 /**
  * Error message for imperative callers (e.g. {@link getNlgInsightsFromWidget}) when chart or pivot widget
  * props omit `dataSource`, no defaultDataSource can be resolved from app context, and no defaultDataSource is provided.
- *
- * @internal
  */
 export const MISSING_DATASOURCE_NLG_ERROR =
   'dataSource is required. Provide it on the widget props, defaultDataSource parameter or via SisenseContextProvider.';
@@ -267,7 +261,6 @@ function withNarrativeIncludeTrendForecastDisabled<P extends WidgetProps>(props:
  *   when the primary conversion fails.
  * @remarks {@link WidgetNarrativeConfig} are derived from `props.config?.narrative`
  *   via {@link getWidgetNarrativeConfigFromWidgetProps} and {@link getCompleteWidgetNarrativeConfig}.
- * @internal
  */
 export function buildWidgetNarrativeRequests(
   props: WidgetProps,

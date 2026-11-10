@@ -40,8 +40,6 @@ const RightZone = styled.div`
 
 /**
  * Props for the CellDropOverlay component
- *
- * @internal
  */
 type CellDropOverlayProps = {
   /**
@@ -68,8 +66,6 @@ type CellDropOverlayProps = {
 
 /**
  * Renders a cell drop overlay component that displays a replace zone and side zones for drag and drop operations.
- *
- * @internal
  */
 export const CellDropOverlay = ({
   id,

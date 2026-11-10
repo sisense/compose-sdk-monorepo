@@ -53,8 +53,6 @@ function tooltipTitleFromModel(
 
 /**
  * Props for {@link QueryPill}.
- *
- * @sisenseInternal
  */
 export interface QueryPillProps {
   item: QueryPillItem;
@@ -69,8 +67,6 @@ export interface QueryPillProps {
 
 /**
  * Read-only query-definition pill; JSON tooltip is a portal bubble with a real triangle.
- *
- * @sisenseInternal
  */
 export const QueryPill: FunctionComponent<QueryPillProps> = ({
   item,

@@ -1,7 +1,6 @@
 /**
  * Coarse size classification for a KPI card, used to switch layout/typography rules
  * as the card is resized rather than continuously scaling every property.
- * @internal
  */
 export type KpiSizeTier = 'xs' | 'sm' | 'md' | 'lg';
 
@@ -29,7 +28,6 @@ function tierForAxis(value: number, thresholds: readonly [number, number, number
  * @param width - Card width in CSS pixels.
  * @param height - Card height in CSS pixels.
  * @returns The size tier: `'xs'`, `'sm'`, `'md'`, or `'lg'`.
- * @internal
  */
 export function getSizeTier(width: number, height: number): KpiSizeTier {
   const widthTier = tierForAxis(width, WIDTH_THRESHOLDS_PX);
@@ -43,7 +41,6 @@ export function getSizeTier(width: number, height: number): KpiSizeTier {
  * one line only when the card is genuinely short (a decision that must ignore width, so a
  * narrow-but-tall card keeps its readout stacked rather than single-lining and clipping).
  * @param height - Card height in CSS pixels.
- * @internal
  */
 export function getHeightTier(height: number): KpiSizeTier {
   return tierForAxis(height, HEIGHT_THRESHOLDS_PX);

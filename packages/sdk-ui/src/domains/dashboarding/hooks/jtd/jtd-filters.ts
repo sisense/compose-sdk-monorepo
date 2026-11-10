@@ -77,7 +77,6 @@ import { JtdConfig } from './jtd-types.js';
  * @param clickedWidget - The clicked widget
  * @param jtdConfig - The JTD configuration
  * @returns Array of formula context filters
- * @internal
  */
 export const getFormulaContextFilters = (
   clickedWidget: WidgetProps,
@@ -129,7 +128,6 @@ export const getFormulaContextFilters = (
  * @param filters - The filters to handle
  * @param sendFormulaFiltersDuplicate - The send formula filters duplicate parameter
  * @returns The filtered filters
- * @internal
  */
 export const handleFormulaDuplicateFilters = (
   filters: Filter[],
@@ -189,7 +187,6 @@ export const handleFormulaDuplicateFilters = (
  * Maps granularity strings from DateLevels to DatePeriod enum values
  * @param granularity - The date granularity string (e.g., "Months", "Years")
  * @returns Corresponding DatePeriod enum value or null if unsupported
- * @internal
  */
 const mapGranularityToDatePeriod = (granularity: string): DatePeriod | null => {
   switch (granularity) {
@@ -216,7 +213,6 @@ const mapGranularityToDatePeriod = (granularity: string): DatePeriod | null => {
  * @param value - The raw date value (e.g., "2009-11-15T12:30:00.000")
  * @param granularity - The date granularity (e.g., "Months")
  * @returns Normalized date string that matches backend member query format
- * @internal
  */
 export const normalizeDateForGranularity = (value: string, granularity: string): string => {
   try {
@@ -249,7 +245,6 @@ export const normalizeDateForGranularity = (value: string, granularity: string):
  * Creates a filter from a data point entry, handling both date-level and regular attributes
  * @param entry - The data point entry containing attribute and value
  * @returns Filter instance or null if entry is invalid
- * @internal
  */
 const createFilterFromEntry = (entry: DataPointEntry): Filter | null => {
   if (!('attribute' in entry) || entry.value === undefined || entry.value === null) {
@@ -274,7 +269,6 @@ const createFilterFromEntry = (entry: DataPointEntry): Filter | null => {
  *
  * @param point - The data point to check
  * @returns True if the point is a ScatterDataPoint, false otherwise
- * @internal
  */
 export const isScatterDataPoint = (
   point: DataPoint | ScatterDataPoint,
@@ -295,7 +289,6 @@ export const isScatterDataPoint = (
  *
  * @param point - The scatter data point
  * @returns Array of filters generated from scatter chart breakBy properties
- * @internal
  */
 export const getFiltersFromScatterDataPoint = (point: ScatterDataPoint): Filter[] => {
   const filters: Filter[] = [];
@@ -320,7 +313,6 @@ export const getFiltersFromScatterDataPoint = (point: ScatterDataPoint): Filter[
 
 /**
  * Type representing entries that may contain both regular and scatter properties
- * @internal
  */
 type MixedDataPointEntries = {
   category: DataPointEntry[]; // Keep required to match DataPoint
@@ -332,7 +324,6 @@ type MixedDataPointEntries = {
 
 /**
  * Helper function to safely access mixed entries with proper typing
- * @internal
  */
 const getMixedEntries = (point: DataPoint): MixedDataPointEntries | undefined => {
   // Ensure we preserve the required arrays from DataPoint while allowing additional properties
@@ -361,7 +352,6 @@ const getMixedEntries = (point: DataPoint): MixedDataPointEntries | undefined =>
  *
  * @param point - The regular data point (may have mixed properties)
  * @returns Array of filters generated from all available entries
- * @internal
  */
 export const getFiltersFromRegularDataPoint = (point: DataPoint): Filter[] => {
   const filters: Filter[] = [];
@@ -417,7 +407,6 @@ export const getFiltersFromRegularDataPoint = (point: DataPoint): Filter[] => {
  *
  * @param point - The data point to check
  * @returns True if the point carries the KPI card's single-entry shape, false otherwise
- * @internal
  */
 export const isKpiDataPoint = (
   point: DataPoint | ScatterDataPoint | KpiDataPoint,
@@ -443,7 +432,6 @@ export const isKpiDataPoint = (
  *
  * @param point - The KPI data point
  * @returns The equivalent regular data point
- * @internal
  */
 export const convertKpiToDataPoint = (point: KpiDataPoint): DataPoint => {
   const entries = point.entries ?? {};
@@ -469,7 +457,6 @@ export const convertKpiToDataPoint = (point: KpiDataPoint): DataPoint => {
  *
  * @param point - The data point from chart interaction
  * @returns Array of filters generated from the data point
- * @internal
  */
 export const getFiltersFromDataPoint = (
   point: DataPoint | ScatterDataPoint | KpiDataPoint,
@@ -489,7 +476,6 @@ export const getFiltersFromDataPoint = (
  * @param filters - The filters to filter
  * @param allowedDims - The allowed dimensions
  * @returns The filtered filters
- * @internal
  */
 export const filterByAllowedDimensions = (filters: Filter[], allowedDims?: string[]): Filter[] => {
   if (!allowedDims) {
@@ -542,7 +528,6 @@ export const filterByAllowedDimensions = (filters: Filter[], allowedDims?: strin
  * @param widgetFilters - Widget-specific filters
  * @param formulaContextFilters - Formula context filters
  * @returns Merged filters array
- * @internal
  */
 export const mergeJtdFilters = (
   generatedFilters: Filter[],

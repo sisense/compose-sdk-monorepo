@@ -1,21 +1,35 @@
 import { expectTypeOf } from 'vitest';
 
+import { BUILT_IN_WIDGET_DEFINITIONS } from '@/domains/widgets/widget-definitions/built-in-definitions';
+
+import { BUILT_IN_WIDGETS } from '../built-in-widgets';
 import type { WidgetProps } from '../components/widget/types';
 import { WidgetDefinitionRegistry } from '../widget-definitions/widget-definition-registry';
-import { abilitiesOf, abilitiesOfKey, type WidgetAbilitiesLookup } from './abilities';
+import type { BuiltInWidget } from '../widget-metadata/built-in-widget';
+import { abilitiesOf, abilitiesOfAnyKey, abilitiesOfKey } from './abilities';
 import {
   PLUGIN_ABILITY_DEFAULTS,
+  UNKNOWN_WIDGET_ABILITIES,
   WIDGET_DATA_KINDS,
   WIDGET_INTERACTIONS,
   withAbilityOverrides,
 } from './ability-defaults';
-import { BUILT_IN_WIDGET_DESCRIPTORS } from './descriptors';
 import type { BuiltInWidgetKey, WidgetAbilities, WidgetInteraction } from './types';
 import type { WidgetKey } from './widget-key';
+import type { WidgetMetadataLookup } from './widget-metadata-lookup';
 
-const BUILT_IN_KEYS = Object.keys(BUILT_IN_WIDGET_DESCRIPTORS) as BuiltInWidgetKey[];
+const BUILT_IN_KEYS = Object.keys(BUILT_IN_WIDGETS) as BuiltInWidgetKey[];
 
-const ABILITY_FIELDS = ['data', 'interactions', 'highlights', 'drilldown', 'layout'] as const;
+const ABILITY_FIELDS = [
+  'data',
+  'interactions',
+  'highlights',
+  'drilldown',
+  'duplicable',
+  'editableTitle',
+  'tableView',
+  'layout',
+] as const;
 
 const MATRIX_HEADER = [
   'key',
@@ -23,6 +37,9 @@ const MATRIX_HEADER = [
   'interactions',
   'highlights',
   'drilldown',
+  'duplicable',
+  'editableTitle',
+  'tableView',
   'autoHeight',
   'defaultSize',
 ] as const;
@@ -36,6 +53,9 @@ const toMatrixCells = (name: string, abilities: WidgetAbilities): readonly strin
   abilities.interactions.join(', ') || '-',
   flag(abilities.highlights),
   flag(abilities.drilldown),
+  flag(abilities.duplicable),
+  flag(abilities.editableTitle),
+  flag(abilities.tableView),
   flag(abilities.layout.autoHeight),
   `${abilities.layout.defaultSize.width}x${abilities.layout.defaultSize.height}`,
 ];
@@ -55,18 +75,17 @@ const toTable = (rows: readonly (readonly string[])[]): string => {
     .join('\n');
 };
 
-const lookupOf = (entries: Readonly<Record<string, WidgetAbilities>>): WidgetAbilitiesLookup => ({
-  get: (key: WidgetKey) => (key in entries ? { abilities: entries[key] } : undefined),
+const lookupOf = (entries: Readonly<Record<string, WidgetAbilities>>): WidgetMetadataLookup => ({
+  get: (key: WidgetKey) =>
+    key in entries ? { key, displayName: key, abilities: entries[key] } : undefined,
 });
 
 describe('widget abilities', () => {
-  it('declares complete abilities on every descriptor', () => {
-    expectTypeOf<
-      (typeof BUILT_IN_WIDGET_DESCRIPTORS)[BuiltInWidgetKey]['abilities']
-    >().toEqualTypeOf<WidgetAbilities>();
+  it('declares complete abilities on every manifest', () => {
+    expectTypeOf<BuiltInWidget['abilities']>().toEqualTypeOf<WidgetAbilities>();
 
     BUILT_IN_KEYS.forEach((key) => {
-      const { abilities } = BUILT_IN_WIDGET_DESCRIPTORS[key];
+      const { abilities }: BuiltInWidget = BUILT_IN_WIDGETS[key];
       expect(Object.keys(abilities).sort()).toEqual([...ABILITY_FIELDS].sort());
       expect(Object.keys(abilities.layout).sort()).toEqual(['autoHeight', 'defaultSize']);
       expect(WIDGET_DATA_KINDS).toContain(abilities.data);
@@ -84,57 +103,68 @@ describe('widget abilities', () => {
   });
 
   it('freezes declared abilities deeply', () => {
-    [...BUILT_IN_KEYS.map((key) => BUILT_IN_WIDGET_DESCRIPTORS[key].abilities)].forEach(
-      (abilities) => {
-        expect(Object.isFrozen(abilities)).toBe(true);
-        expect(Object.isFrozen(abilities.interactions)).toBe(true);
-        expect(Object.isFrozen(abilities.layout)).toBe(true);
-        expect(Object.isFrozen(abilities.layout.defaultSize)).toBe(true);
-      },
-    );
+    [...BUILT_IN_KEYS.map((key) => BUILT_IN_WIDGETS[key].abilities)].forEach((abilities) => {
+      expect(Object.isFrozen(abilities)).toBe(true);
+      expect(Object.isFrozen(abilities.interactions)).toBe(true);
+      expect(Object.isFrozen(abilities.layout)).toBe(true);
+      expect(Object.isFrozen(abilities.layout.defaultSize)).toBe(true);
+    });
     expect(Object.isFrozen(PLUGIN_ABILITY_DEFAULTS)).toBe(true);
   });
 
-  it('matches the abilities matrix of every built-in key and a default plugin', () => {
+  it('matches the abilities matrix of every built-in key, a plugin, an unregistered one and an unknown type', () => {
     const matrix = toTable([
       MATRIX_HEADER,
       ...BUILT_IN_KEYS.map((key) => toMatrixCells(key, abilitiesOfKey(key))),
       toMatrixCells(
         'custom:tabber-buttons',
-        abilitiesOfKey('custom:tabber-buttons', new WidgetDefinitionRegistry()),
+        abilitiesOfKey(
+          'custom:tabber-buttons',
+          new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS),
+        ),
       ),
-      toMatrixCells('custom:<plugin>', abilitiesOfKey('custom:any-plugin')),
+      toMatrixCells(
+        'custom:<plugin>',
+        abilitiesOfKey(
+          'custom:any-plugin',
+          lookupOf({ 'custom:any-plugin': PLUGIN_ABILITY_DEFAULTS }),
+        ),
+      ),
+      toMatrixCells('custom:<unregistered>', abilitiesOfKey('custom:any-plugin')),
+      toMatrixCells('<unknown>', abilitiesOfAnyKey('image')),
     ]);
 
     expect(`\n${matrix}\n`).toMatchInlineSnapshot(`
       "
-      key                   | data    | interactions                                           | highlights | drilldown | autoHeight | defaultSize
-      line                  | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | -          | 400x400
-      area                  | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | -          | 400x400
-      bar                   | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | -          | 400x400
-      column                | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | -          | 400x400
-      polar                 | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | -          | 400x400
-      streamgraph           | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | -          | 400x400
-      pie                   | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | -          | 400x400
-      funnel                | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | -          | 400x400
-      treemap               | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | -          | 400x400
-      sunburst              | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | -          | 400x400
-      sankey                | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | -          | 400x400
-      scatter               | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | -          | 400x400
-      indicator             | query   | dataPointClick                                         | -          | -         | -          | 200x200
-      kpi                   | query   | dataPointClick, dataPointContextMenu                   | -          | -         | -          | 400x400
-      boxplot               | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | -          | 400x400
-      scattermap            | query   | dataPointClick                                         | yes        | -         | -          | 400x400
-      areamap               | query   | dataPointClick                                         | yes        | -         | -          | 400x400
-      calendar-heatmap      | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | -         | -          | 400x400
-      arearange             | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | -          | 400x400
-      table                 | query   | -                                                      | -          | -         | yes        | 400x500
-      pivot                 | query   | dataPointClick, dataPointContextMenu                   | yes        | yes       | yes        | 400x500
-      text                  | none    | widgetClick                                            | -          | -         | -          | 400x400
-      narrative             | none    | -                                                      | -          | -         | yes        | 400x400
-      filter                | members | -                                                      | -          | -         | -          | 400x400
-      custom:tabber-buttons | none    | -                                                      | -          | -         | -          | 512x32
-      custom:<plugin>       | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | -         | -          | 400x400
+      key                   | data    | interactions                                           | highlights | drilldown | duplicable | editableTitle | tableView | autoHeight | defaultSize
+      line                  | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
+      area                  | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
+      bar                   | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
+      column                | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
+      polar                 | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
+      streamgraph           | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
+      pie                   | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
+      funnel                | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
+      treemap               | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
+      sunburst              | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
+      sankey                | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
+      scatter               | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
+      indicator             | query   | dataPointClick                                         | -          | -         | yes        | yes           | -         | -          | 200x200
+      kpi                   | query   | dataPointClick, dataPointContextMenu                   | -          | -         | yes        | yes           | -         | -          | 400x400
+      boxplot               | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
+      scattermap            | query   | dataPointClick                                         | yes        | -         | yes        | yes           | yes       | -          | 400x400
+      areamap               | query   | dataPointClick                                         | yes        | -         | yes        | yes           | yes       | -          | 400x400
+      calendar-heatmap      | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | -         | yes        | yes           | yes       | -          | 400x400
+      arearange             | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
+      table                 | query   | -                                                      | -          | -         | yes        | yes           | -         | yes        | 400x500
+      pivot                 | query   | dataPointClick, dataPointContextMenu                   | yes        | yes       | yes        | yes           | -         | yes        | 400x500
+      text                  | none    | widgetClick                                            | -          | -         | yes        | -             | -         | -          | 400x400
+      narrative             | none    | -                                                      | -          | -         | -          | yes           | -         | yes        | 400x400
+      filter                | members | -                                                      | -          | -         | -          | yes           | -         | yes        | 400x400
+      custom:tabber-buttons | none    | -                                                      | -          | -         | yes        | yes           | -         | -          | 512x32
+      custom:<plugin>       | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | -         | yes        | yes           | -         | -          | 400x400
+      custom:<unregistered> | query   | -                                                      | -          | -         | -          | -             | -         | -          | 400x400
+      <unknown>             | query   | -                                                      | -          | -         | -          | -             | -         | -          | 400x400
       "
     `);
   });
@@ -144,8 +174,8 @@ describe('abilitiesOfKey', () => {
   it('returns the descriptor abilities for a built-in key, ignoring the registry', () => {
     const registry = lookupOf({ line: PLUGIN_ABILITY_DEFAULTS });
 
-    expect(abilitiesOfKey('line', registry)).toBe(BUILT_IN_WIDGET_DESCRIPTORS.line.abilities);
-    expect(abilitiesOfKey('pivot')).toBe(BUILT_IN_WIDGET_DESCRIPTORS.pivot.abilities);
+    expect(abilitiesOfKey('line', registry)).toBe(BUILT_IN_WIDGETS.line.abilities);
+    expect(abilitiesOfKey('pivot')).toBe(BUILT_IN_WIDGETS.pivot.abilities);
   });
 
   it('returns the registered abilities for a custom key', () => {
@@ -156,13 +186,59 @@ describe('abilitiesOfKey', () => {
     );
   });
 
-  it('returns the plugin defaults for an unknown plugin or without a registry', () => {
-    expect(abilitiesOfKey('custom:unknown', lookupOf({}))).toBe(PLUGIN_ABILITY_DEFAULTS);
-    expect(abilitiesOfKey('custom:unknown')).toBe(PLUGIN_ABILITY_DEFAULTS);
+  it('gives an unregistered plugin, or one with no registry, the unknown abilities', () => {
+    expect(abilitiesOfKey('custom:unknown', lookupOf({}))).toBe(UNKNOWN_WIDGET_ABILITIES);
+    expect(abilitiesOfKey('custom:unknown')).toBe(UNKNOWN_WIDGET_ABILITIES);
+  });
+
+  it('gives an untyped key with no manifest the unknown abilities', () => {
+    expect(abilitiesOfKey('unknown-chart' as BuiltInWidgetKey)).toBe(UNKNOWN_WIDGET_ABILITIES);
+  });
+});
+
+describe('abilitiesOfAnyKey', () => {
+  it('resolves built-in and custom keys like abilitiesOfKey', () => {
+    const registered = withAbilityOverrides(PLUGIN_ABILITY_DEFAULTS, { data: 'none' });
+    const registry = lookupOf({ 'custom:static': registered });
+
+    BUILT_IN_KEYS.forEach((key) =>
+      expect(abilitiesOfAnyKey(key, registry)).toBe(abilitiesOfKey(key, registry)),
+    );
+    expect(abilitiesOfAnyKey('custom:static', registry)).toBe(registered);
+    expect(abilitiesOfAnyKey('custom:unknown')).toBe(UNKNOWN_WIDGET_ABILITIES);
+  });
+
+  it('gives a type without a widget key the unknown-widget abilities', () => {
+    ['image', 'custom-xyz', '', undefined].forEach((type) =>
+      expect(abilitiesOfAnyKey(type)).toBe(UNKNOWN_WIDGET_ABILITIES),
+    );
+  });
+
+  it('offers nothing to an unknown widget but keeps its own query', () => {
+    expect(UNKNOWN_WIDGET_ABILITIES).toMatchObject({
+      data: 'query',
+      interactions: [],
+      highlights: false,
+      drilldown: false,
+      duplicable: false,
+      editableTitle: false,
+      tableView: false,
+      layout: { autoHeight: false },
+    });
   });
 });
 
 describe('abilitiesOf', () => {
+  it('gives untyped props without a known widget or chart type the unknown-widget abilities', () => {
+    const untyped = [
+      { id: 'no-type' },
+      { id: 'unknown-chart', widgetType: 'chart', chartType: 'unknown' },
+      { id: 'unknown-type', widgetType: 'unknown' },
+    ] as unknown as WidgetProps[];
+
+    untyped.forEach((widget) => expect(abilitiesOf(widget)).toBe(UNKNOWN_WIDGET_ABILITIES));
+  });
+
   it('resolves the key from the widget props', () => {
     const registered = withAbilityOverrides(PLUGIN_ABILITY_DEFAULTS, { highlights: false });
     const registry = lookupOf({ 'custom:my-widget': registered });
@@ -170,8 +246,8 @@ describe('abilitiesOf', () => {
     const pivot = { id: 'b', widgetType: 'pivot' } as WidgetProps;
     const custom = { id: 'c', widgetType: 'custom', customWidgetType: 'my-widget' } as WidgetProps;
 
-    expect(abilitiesOf(chart, registry)).toBe(BUILT_IN_WIDGET_DESCRIPTORS.table.abilities);
-    expect(abilitiesOf(pivot, registry)).toBe(BUILT_IN_WIDGET_DESCRIPTORS.pivot.abilities);
+    expect(abilitiesOf(chart, registry)).toBe(BUILT_IN_WIDGETS.table.abilities);
+    expect(abilitiesOf(pivot, registry)).toBe(BUILT_IN_WIDGETS.pivot.abilities);
     expect(abilitiesOf(custom, registry)).toBe(registered);
   });
 });

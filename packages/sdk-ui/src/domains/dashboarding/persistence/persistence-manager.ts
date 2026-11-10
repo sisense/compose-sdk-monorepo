@@ -5,6 +5,7 @@ import type {
 } from '@/domains/dashboarding/dashboard-model';
 import { UseDashboardModelActionType } from '@/domains/dashboarding/dashboard-model/use-dashboard-model/dashboard-model-reducer/types.js';
 import type { TabberConfig } from '@/domains/dashboarding/hooks/use-tabber';
+import type { WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
 import type { WidgetModel } from '@/domains/widgets/widget-model';
 import { widgetModelTranslator } from '@/domains/widgets/widget-model';
 
@@ -38,6 +39,7 @@ export function createDashboardPersistenceManager(
         widgetsPanelLayout: WidgetsPanelLayout;
         widgetOptions?: SpecificWidgetOptions;
         tabberConfig?: TabberConfig;
+        widgetDto?: WidgetDto;
       };
       const widget = widgetModelTranslator.toWidgetProps(payload.widget);
       return {
@@ -45,6 +47,7 @@ export function createDashboardPersistenceManager(
         widgetsPanelLayout: payload.widgetsPanelLayout,
         widgetOptions: payload.widgetOptions,
         tabberConfig: payload.tabberConfig,
+        ...(payload.widgetDto && { widgetDto: payload.widgetDto }),
       };
     },
     updateWidget: async (widgetOid, update) => {

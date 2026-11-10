@@ -4,6 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { WidgetsPanelLayout } from '@/domains/dashboarding/dashboard-model';
 import { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { WidgetHeaderMenuTargets } from '@/domains/widgets/shared/widget-header/widget-header-menu-targets';
+import { BuiltInWidgetRegistryProvider } from '@/infra/plugins/__test-helpers__/widget-abilities-registry';
 import type { MenuItem } from '@/shared/types/menu-item';
 
 import * as DM from '../../../../__test-helpers__/sample-ecommerce.js';
@@ -112,7 +113,8 @@ vi.mock('@/infra/contexts/menu-provider/hooks/use-menu', () => ({
   }),
 }));
 
-vi.mock('react-i18next', () => ({
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react-i18next')>()),
   useTranslation: () => ({
     t: (key: string) => key,
   }),
@@ -220,7 +222,7 @@ describe('EditableLayout', () => {
 
   describe('Rendering', () => {
     it('should render the layout structure correctly', () => {
-      render(<EditableLayout {...defaultProps} />);
+      render(<EditableLayout {...defaultProps} />, { wrapper: BuiltInWidgetRegistryProvider });
 
       // Check that the main layout structure is rendered
       const columns = screen.getAllByTestId('resizable-columns');
@@ -230,21 +232,21 @@ describe('EditableLayout', () => {
     });
 
     it('should render draggable widget wrappers', () => {
-      render(<EditableLayout {...defaultProps} />);
+      render(<EditableLayout {...defaultProps} />, { wrapper: BuiltInWidgetRegistryProvider });
 
       expect(screen.getByTestId('draggable-widget-widget1')).toBeInTheDocument();
       expect(screen.getByTestId('draggable-widget-widget2')).toBeInTheDocument();
     });
 
     it('should render with correct column widths', () => {
-      render(<EditableLayout {...defaultProps} />);
+      render(<EditableLayout {...defaultProps} />, { wrapper: BuiltInWidgetRegistryProvider });
 
       const resizableColumns = screen.getAllByTestId('resizable-columns')[0];
       expect(resizableColumns).toHaveAttribute('data-widths', '50,50');
     });
 
     it('should render with correct row heights', () => {
-      render(<EditableLayout {...defaultProps} />);
+      render(<EditableLayout {...defaultProps} />, { wrapper: BuiltInWidgetRegistryProvider });
 
       const row1 = screen.getByTestId('resizable-row-0,0');
       const row2 = screen.getByTestId('resizable-row-1,0');
@@ -254,7 +256,7 @@ describe('EditableLayout', () => {
     });
 
     it('should render drag handles for widgets', () => {
-      render(<EditableLayout {...defaultProps} />);
+      render(<EditableLayout {...defaultProps} />, { wrapper: BuiltInWidgetRegistryProvider });
 
       const chartWidgetWrapper = screen.getByTestId('draggable-widget-widget1');
       const textWidgetWrapper = screen.getByTestId('draggable-widget-widget2');
@@ -266,35 +268,41 @@ describe('EditableLayout', () => {
 
   describe('Configuration', () => {
     it('should hide drag handle icon when config.showDragHandleIcon is false', () => {
-      render(<EditableLayout {...defaultProps} config={{ showDragHandleIcon: false }} />);
+      render(<EditableLayout {...defaultProps} config={{ showDragHandleIcon: false }} />, {
+        wrapper: BuiltInWidgetRegistryProvider,
+      });
 
       const chartWidgetWrapper = screen.getByTestId('draggable-widget-widget1');
       expect(chartWidgetWrapper).toHaveAttribute('data-drag-handle-visible', 'false');
     });
 
     it('should show drag handle icon by default', () => {
-      render(<EditableLayout {...defaultProps} />);
+      render(<EditableLayout {...defaultProps} />, { wrapper: BuiltInWidgetRegistryProvider });
 
       const chartWidgetWrapper = screen.getByTestId('draggable-widget-widget1');
       expect(chartWidgetWrapper).toHaveAttribute('data-drag-handle-visible', 'true');
     });
 
     it('should handle undefined config gracefully', () => {
-      render(<EditableLayout {...defaultProps} config={undefined} />);
+      render(<EditableLayout {...defaultProps} config={undefined} />, {
+        wrapper: BuiltInWidgetRegistryProvider,
+      });
 
       const chartWidgetWrapper = screen.getByTestId('draggable-widget-widget1');
       expect(chartWidgetWrapper).toHaveAttribute('data-drag-handle-visible', 'true');
     });
 
     it('should offer the delete widget menu item by default', () => {
-      render(<EditableLayout {...defaultProps} />);
+      render(<EditableLayout {...defaultProps} />, { wrapper: BuiltInWidgetRegistryProvider });
 
       expect(headerMenuItemIds('widget1')).toContain(WidgetHeaderMenuTargets.DeleteWidget);
       expect(headerMenuItemIds('widget2')).toContain(WidgetHeaderMenuTargets.DeleteWidget);
     });
 
     it('should omit the delete widget menu item when config.deleteWidgetEnabled is false', () => {
-      render(<EditableLayout {...defaultProps} config={{ deleteWidgetEnabled: false }} />);
+      render(<EditableLayout {...defaultProps} config={{ deleteWidgetEnabled: false }} />, {
+        wrapper: BuiltInWidgetRegistryProvider,
+      });
 
       expect(headerMenuItemIds('widget1')).not.toContain(WidgetHeaderMenuTargets.DeleteWidget);
       // The rest of the layout's menu items are untouched.
@@ -305,7 +313,9 @@ describe('EditableLayout', () => {
   describe('Layout Changes', () => {
     it('should call onLayoutChange when column widths change', () => {
       const onLayoutChange = vi.fn();
-      render(<EditableLayout {...defaultProps} onLayoutChange={onLayoutChange} />);
+      render(<EditableLayout {...defaultProps} onLayoutChange={onLayoutChange} />, {
+        wrapper: BuiltInWidgetRegistryProvider,
+      });
 
       // Use getAllByTestId to get the first resize-columns button
       const resizeButtons = screen.getAllByTestId('resize-columns');
@@ -316,7 +326,9 @@ describe('EditableLayout', () => {
 
     it('should call onLayoutChange when row height changes', () => {
       const onLayoutChange = vi.fn();
-      render(<EditableLayout {...defaultProps} onLayoutChange={onLayoutChange} />);
+      render(<EditableLayout {...defaultProps} onLayoutChange={onLayoutChange} />, {
+        wrapper: BuiltInWidgetRegistryProvider,
+      });
 
       fireEvent.click(screen.getByTestId('resize-row-0,0'));
 
@@ -324,7 +336,7 @@ describe('EditableLayout', () => {
     });
 
     it('should not call onLayoutChange when callback is not provided', () => {
-      render(<EditableLayout {...defaultProps} />);
+      render(<EditableLayout {...defaultProps} />, { wrapper: BuiltInWidgetRegistryProvider });
 
       const resizeButtons = screen.getAllByTestId('resize-columns');
       fireEvent.click(resizeButtons[0]);
@@ -341,7 +353,9 @@ describe('EditableLayout', () => {
         columns: [],
       };
 
-      render(<EditableLayout layout={emptyLayout} widgets={[]} />);
+      render(<EditableLayout layout={emptyLayout} widgets={[]} />, {
+        wrapper: BuiltInWidgetRegistryProvider,
+      });
 
       // Should render without errors
       expect(screen.getByTestId('resizable-columns')).toBeInTheDocument();
@@ -357,7 +371,9 @@ describe('EditableLayout', () => {
         ],
       };
 
-      render(<EditableLayout layout={emptyColumnsLayout} widgets={[]} />);
+      render(<EditableLayout layout={emptyColumnsLayout} widgets={[]} />, {
+        wrapper: BuiltInWidgetRegistryProvider,
+      });
 
       // Should render without errors
       expect(screen.getByTestId('resizable-columns')).toBeInTheDocument();
@@ -385,7 +401,9 @@ describe('EditableLayout', () => {
         ],
       };
 
-      render(<EditableLayout layout={layoutWithMissingWidget} widgets={mockWidgets} />);
+      render(<EditableLayout layout={layoutWithMissingWidget} widgets={mockWidgets} />, {
+        wrapper: BuiltInWidgetRegistryProvider,
+      });
 
       // Should render without errors, but the missing widget should not be rendered
       expect(screen.queryByTestId('draggable-widget-missing-widget')).not.toBeInTheDocument();
@@ -461,7 +479,9 @@ describe('EditableLayout', () => {
         },
       ];
 
-      render(<EditableLayout layout={complexLayout} widgets={complexWidgets} />);
+      render(<EditableLayout layout={complexLayout} widgets={complexWidgets} />, {
+        wrapper: BuiltInWidgetRegistryProvider,
+      });
 
       // Should render all draggable widget wrappers
       expect(screen.getByTestId('draggable-widget-widget1')).toBeInTheDocument();

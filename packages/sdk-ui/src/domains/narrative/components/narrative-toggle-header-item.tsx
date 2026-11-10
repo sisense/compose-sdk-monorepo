@@ -11,7 +11,6 @@ import { NarrativeTriggerButton } from './narrative-trigger-button';
  * @param options.isVisible - Whether the narrative is currently shown; selects icon and tooltip.
  * @param options.onToggle - Called when the button is clicked.
  * @returns The header item, marked as a built-in so it may claim its reserved id.
- * @internal
  */
 export const createNarrativeToggleItem = ({
   isVisible,

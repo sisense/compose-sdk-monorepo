@@ -29,7 +29,6 @@ function normalizeNarrativeSize(value: unknown): number | undefined {
  *
  * @param dto - Fusion narration payload, if any
  * @returns Partial narrative options, or `undefined` when absent or empty
- * @internal
  */
 export function extractWidgetNarrativeConfigFromDto(
   dto: WidgetDtoNarration | undefined,
@@ -86,7 +85,6 @@ export function extractWidgetNarrativeConfigFromDto(
  *
  * @param narrative - SDK narrative slice from {@link WidgetConfig.narrative}
  * @returns Narration DTO, or `undefined` when nothing should be written
- * @internal
  */
 export function narrativeConfigToWidgetDtoNarration(
   narrative: WidgetNarrativeConfig | undefined,
@@ -130,7 +128,6 @@ export function narrativeConfigToWidgetDtoNarration(
  * @param baseStyle - Chart or pivot style object without narration
  * @param narrative - SDK narrative from {@link WidgetModel.config}
  * @returns `WidgetStyle` with narration merged, or base style unchanged when narrative is absent
- * @internal
  */
 export function mergeWidgetStyleWithNarrativeForDto(
   baseStyle: WidgetStyle,

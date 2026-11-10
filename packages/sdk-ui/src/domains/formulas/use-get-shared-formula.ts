@@ -15,6 +15,8 @@ import { fetchFormula, fetchFormulaByOid } from './fetch-formula';
  * Params of the {@link useGetSharedFormula} hook
  *
  * Can consist either of an oid or a name/dataSource pair
+ *
+ * @public
  */
 export interface UseGetSharedFormulaParams extends HookEnableParam {
   /**
@@ -33,6 +35,8 @@ export interface UseGetSharedFormulaParams extends HookEnableParam {
 
 /**
  * Parameters for {@link useGetSharedFormula} hook.
+ *
+ * @public
  */
 export interface GetSharedFormulaParams extends UseGetSharedFormulaParams, HookEnableParam {
   /**
@@ -43,6 +47,8 @@ export interface GetSharedFormulaParams extends UseGetSharedFormulaParams, HookE
 
 /**
  * States of a shared formula load.
+ *
+ * @public
  */
 export type SharedFormulaState =
   | SharedFormulaLoadingState
@@ -51,6 +57,8 @@ export type SharedFormulaState =
 
 /**
  * State of a shared formula loading.
+ *
+ * @public
  */
 export type SharedFormulaLoadingState = {
   /** Whether the shared formula is loading */
@@ -69,6 +77,8 @@ export type SharedFormulaLoadingState = {
 
 /**
  * State of a shared formula load that has failed.
+ *
+ * @public
  */
 export type SharedFormulaErrorState = {
   /** Whether the shared formula is loading */
@@ -87,6 +97,8 @@ export type SharedFormulaErrorState = {
 
 /**
  * State of a shared formula load that has succeeded.
+ *
+ * @public
  */
 export type SharedFormulaSuccessState = {
   /** Whether the shared formula is loading */
@@ -123,6 +135,7 @@ export type SharedFormulaSuccessState = {
  * @returns Formula load state that contains the status of the execution, the result formula, or the error if any
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 export const useGetSharedFormula = withTracking('useGetSharedFormula')(useGetSharedFormulaInternal);
 

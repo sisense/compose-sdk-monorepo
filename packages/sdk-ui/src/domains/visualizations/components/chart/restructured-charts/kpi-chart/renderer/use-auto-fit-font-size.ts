@@ -27,7 +27,6 @@ const FONT_POLL_MAX_ATTEMPTS = 20;
 /**
  * Font the auto-fit probe measures with. `style` is the CSS `font-style` (`'italic'`,
  * `'oblique'`); omitted or `'normal'` leaves the shorthand weight-first.
- * @internal
  */
 export type AutoFitFont = { family: string; weight: string | number; style?: string };
 
@@ -183,7 +182,6 @@ function measureWithCanvas(text: string, cssFont: string): number {
  * Two shapes: a text affix (glyph widths vary, so it is canvas-measured at its em scale), or a
  * fixed-width affix (e.g. a square SVG icon whose width is exactly `widthEm` of the fitted
  * font -- no measurement needed). Margins/flex gaps are fixed px in both.
- * @internal
  */
 export type AutoFitAffix =
   | {
@@ -243,7 +241,6 @@ function measureAffixesWidth(
  * shorthand string. Defaults to canvas `measureText`; injectable for tests.
  * @param opts.affixes - Inline decorations sharing the text's box, budgeted into the fit.
  * @returns The fitted font size, in CSS pixels, clamped to `[minPx, maxPx]`.
- * @internal
  */
 export function computeAutoFitFontSize(opts: {
   text: string;
@@ -387,7 +384,6 @@ function areSameFitInputs(a: FitInputs, b: FitInputs): boolean {
  * (icons, arrows) sharing the text's box, budgeted into the fit. Compared by value across
  * renders -- fresh array literals are fine.
  * @returns The fitted font size, in CSS pixels. `minPx` until the container is measured.
- * @internal
  */
 export function useAutoFitFontSize(params: {
   containerRef: RefObject<HTMLElement | null>;

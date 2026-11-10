@@ -7,6 +7,8 @@ import { setupHelper } from '../../helpers/setup-helper';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!ScatterChart | `ScatterChart`} component.
+ *
+ * @public
  */
 export interface ScatterChartProps extends ScatterChartPropsPreact {}
 
@@ -51,6 +53,7 @@ export interface ScatterChartProps extends ScatterChartPropsPreact {}
  * @param props - Scatter chart properties
  * @returns Scatter Chart component
  * @group Charts
+ * @public
  */
 export const ScatterChart = defineComponent({
   props: {

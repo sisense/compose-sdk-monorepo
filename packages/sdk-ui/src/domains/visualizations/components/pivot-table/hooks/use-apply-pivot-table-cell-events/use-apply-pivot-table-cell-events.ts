@@ -19,8 +19,6 @@ type UseApplyPivotTableCellEventsResult = {
 
 /**
  * A hook that applies pivot table cell events.
- *
- * @internal
  */
 export const useApplyPivotTableCellEvents = ({
   dataOptions,

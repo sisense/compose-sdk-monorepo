@@ -24,6 +24,8 @@ import { BaseChartEventProps, WithoutPreactChartEventProps } from '../../types';
 
 /**
  * Props of the {@link TableComponent}.
+ *
+ * @public
  */
 export interface TableProps
   extends WithoutPreactChartEventProps<TablePropsPreact>,
@@ -66,6 +68,7 @@ export interface TableProps
  * ```
  * <img src="media://table-example-1.png" width="700px" />
  * @group Data Grids
+ * @public
  */
 @Component({
   standalone: false,

@@ -1,17 +1,15 @@
-/* eslint-disable @typescript-eslint/no-unsafe-call */
+import { useState } from 'react';
 
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-import { filterFactory } from '@sisense/sdk-data';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { type Filter, filterFactory, type LevelAttribute } from '@sisense/sdk-data';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
+import { setTimeout } from 'timers/promises';
 
 import * as jaqlDates from '@/__mocks__/data/mock-jaql-dates.json';
 import { mockToken, mockUrl, server } from '@/__mocks__/msw';
+import { setup } from '@/__test-helpers__';
 import * as DM from '@/__test-helpers__/sample-ecommerce';
+import { cloneFilterAndSetCollapsed } from '@/domains/filters/shared/filter-tile-collapsed';
 import { SisenseContextProvider } from '@/infra/contexts/sisense-context/sisense-context-provider';
 
 import { DateRangeFilterTile } from './date-range-filter-tile.js';
@@ -115,7 +113,161 @@ describe('DateRangeFilterTile', () => {
     expect(await screen.findByLabelText('date range filter')).toBeInTheDocument();
   });
 
-  it('should not have delete button in tiled mode by default', async () => {
+  it('starts from the saved expand state and reports toggles through onChange', async () => {
+    server.use(http.post('*/api/datasources/:dataSource/jaql', () => HttpResponse.json(jaqlDates)));
+    const onChange = vi.fn();
+    const dateRangeFilter = cloneFilterAndSetCollapsed(
+      filterFactory.dateRange(DM.Commerce.Date.Years, '2009-01-01'),
+      false,
+    );
+
+    const { user } = setup(
+      <SisenseContextProvider
+        url={mockUrl}
+        token={mockToken}
+        appConfig={{ trackingConfig: { enabled: false } }}
+      >
+        <DateRangeFilterTile
+          title="Date Range"
+          dataSource={DM.DataSource}
+          attribute={DM.Commerce.Date.Years}
+          filter={dateRangeFilter}
+          onChange={onChange}
+          tiled
+        />
+      </SisenseContextProvider>,
+    );
+    expect(await screen.findByLabelText('date range filter')).toBeInTheDocument();
+
+    await user.click(screen.getByLabelText('arrow-down'));
+
+    expect(onChange).toHaveBeenCalledWith(
+      expect.objectContaining({ config: expect.objectContaining({ collapsed: true }) }),
+    );
+  });
+
+  it('queries the date limits on the first expand only, also when fed back a cloned filter', async () => {
+    let jaqlRequestCount = 0;
+    server.use(
+      http.post('*/api/datasources/:dataSource/jaql', () => {
+        jaqlRequestCount += 1;
+        return HttpResponse.json(jaqlDates);
+      }),
+    );
+    // Feeds every change back like a dashboard does: each toggle hands the tile a deep clone
+    const ControlledTile = () => {
+      const [filter, setFilter] = useState<Filter>(
+        filterFactory.dateRange(DM.Commerce.Date.Years, '2009-01-01'),
+      );
+      return (
+        <DateRangeFilterTile
+          title="Date Range"
+          dataSource={DM.DataSource}
+          attribute={filter.attribute as LevelAttribute}
+          filter={filter}
+          onChange={setFilter}
+          tiled
+        />
+      );
+    };
+
+    render(
+      <SisenseContextProvider
+        url={mockUrl}
+        token={mockToken}
+        appConfig={{ trackingConfig: { enabled: false } }}
+      >
+        <ControlledTile />
+      </SisenseContextProvider>,
+    );
+
+    expect(await screen.findByText('From 2009-01-01')).toBeInTheDocument();
+    await setTimeout(100);
+    expect(jaqlRequestCount).toBe(0);
+
+    const expandButton = screen.getByTestId('expand-collapse-button');
+    fireEvent.click(expandButton);
+    expect(await screen.findByLabelText('date range filter')).toBeInTheDocument();
+
+    fireEvent.click(expandButton);
+    fireEvent.click(expandButton);
+    expect(await screen.findByLabelText('date range filter')).toBeInTheDocument();
+    await setTimeout(100);
+    expect(jaqlRequestCount).toBe(1);
+  });
+
+  it('shows a loader, not the collapsed text, while the first expand loads the date limits', async () => {
+    let releaseResponse: () => void = () => undefined;
+    const responseReleased = new Promise<void>((resolve) => {
+      releaseResponse = resolve;
+    });
+    server.use(
+      http.post('*/api/datasources/:dataSource/jaql', async () => {
+        await responseReleased;
+        return HttpResponse.json(jaqlDates);
+      }),
+    );
+
+    render(
+      <SisenseContextProvider
+        url={mockUrl}
+        token={mockToken}
+        appConfig={{ trackingConfig: { enabled: false } }}
+      >
+        <DateRangeFilterTile
+          title="Date Range"
+          dataSource={DM.DataSource}
+          attribute={DM.Commerce.Date.Years}
+          filter={filterFactory.dateRange(DM.Commerce.Date.Years, '2009-01-01')}
+          onChange={() => {}}
+          tiled
+        />
+      </SisenseContextProvider>,
+    );
+    expect(await screen.findByText('From 2009-01-01')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('expand-collapse-button'));
+    await waitFor(() => expect(screen.queryByText('From 2009-01-01')).not.toBeInTheDocument());
+    expect(screen.queryByLabelText('date range filter')).not.toBeInTheDocument();
+
+    releaseResponse();
+    expect(await screen.findByLabelText('date range filter')).toBeInTheDocument();
+  });
+
+  it('queries the date limits again when the attribute changes', async () => {
+    const requestedLevels: string[] = [];
+    server.use(
+      http.post('*/api/datasources/:dataSource/jaql', async ({ request }) => {
+        const body = (await request.json()) as { metadata: { jaql: { level: string } }[] };
+        requestedLevels.push(body.metadata[0].jaql.level);
+        return HttpResponse.json(jaqlDates);
+      }),
+    );
+    const appConfig = { trackingConfig: { enabled: false } };
+    const renderTile = (attribute: LevelAttribute) => (
+      <SisenseContextProvider url={mockUrl} token={mockToken} appConfig={appConfig}>
+        <DateRangeFilterTile
+          title="Date Range"
+          dataSource={DM.DataSource}
+          attribute={attribute}
+          filter={cloneFilterAndSetCollapsed(
+            filterFactory.dateRange(attribute, '2009-01-01'),
+            false,
+          )}
+          onChange={() => {}}
+          tiled
+        />
+      </SisenseContextProvider>
+    );
+
+    const { rerender } = render(renderTile(DM.Commerce.Date.Years));
+    await waitFor(() => expect(requestedLevels).toEqual(['years']));
+
+    rerender(renderTile(DM.Commerce.Date.Months));
+    await waitFor(() => expect(requestedLevels).toEqual(['years', 'months']));
+  });
+
+  it('should not have delete button in tiled mode by default', () => {
     server.use(http.post('*/api/datasources/:dataSource/jaql', () => HttpResponse.json(jaqlDates)));
 
     const dateRangeFilter = filterFactory.dateRange(DM.Commerce.Date.Years, '2009-01-01');

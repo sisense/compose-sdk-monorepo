@@ -6,24 +6,25 @@ import { isDataSource } from '@sisense/sdk-data';
 import { getFilterListAndRelationsJaql } from '@sisense/sdk-data';
 
 import { isData } from '@/domains/visualizations/components/chart/components/regular-chart';
+import { table as tableManifest } from '@/domains/widgets/built-in-widgets/table/manifest';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 import { TranslatableError } from '@/infra/translation/translatable-error';
 import {
   DynamicSizeContainer,
   getChartDefaultSize,
 } from '@/shared/components/dynamic-size-container';
-import { LoadingOverlay } from '@/shared/components/loading-overlay';
 import { NoResultsOverlay } from '@/shared/components/no-results-overlay/no-results-overlay';
+import { VisualizationLoadingIndicator } from '@/shared/components/visualization-loading-indicator/visualization-loading-indicator';
 
-import { TableProps } from '../../../../props';
+import type { TableProps } from '../../../../props';
 import { withForecastRangeColumns } from '../../core/chart-data-options/advanced-analytics-table-columns';
 import {
   translateTableDataOptions,
   withUniqueMeasureNames,
 } from '../../core/chart-data-options/translate-data-options';
-import { TableDataOptionsInternal } from '../../core/chart-data-options/types';
+import type { TableDataOptionsInternal } from '../../core/chart-data-options/types';
 import { isDataTableEmpty } from '../../core/chart-data-processor/table-creators';
-import { Column as DataTableColumn } from '../../core/chart-data-processor/table-processor';
+import type { Column as DataTableColumn } from '../../core/chart-data-processor/table-processor';
 import { orderBy } from '../../core/chart-data-processor/table-processor';
 import { updateInnerDataOptionsSort } from '../../core/chart-data/table-data';
 import { calcTableContentHeight, TABLE_NO_RESULTS_HEIGHT } from './calc-table-height';
@@ -292,7 +293,13 @@ export const TableComponent = ({
     >
       {(size) => {
         if (!dataTable || !paginatedTable) {
-          return <LoadingOverlay />;
+          // Once a query has finished, a later one reloads data the table already showed.
+          return (
+            <VisualizationLoadingIndicator
+              variant={tableManifest.loadingSkeleton}
+              phase={loadedRowRange ? 'refresh' : 'initial'}
+            />
+          );
         }
 
         if (isDataTableEmpty(dataTable)) {

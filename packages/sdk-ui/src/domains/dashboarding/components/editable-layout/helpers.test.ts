@@ -1,5 +1,17 @@
 import { WidgetsPanelLayout, WidgetsPanelRow } from '@/domains/dashboarding/dashboard-model';
 import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import { WidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
+import { BUILT_IN_WIDGET_DEFINITIONS } from '@/domains/widgets/widget-definitions/built-in-definitions';
+import {
+  BUILT_IN_KEYS,
+  builtInWidgetProps,
+  createTestWidgetRegistry,
+  customWidgetProps,
+  DEFAULT_PLUGIN,
+  SIZED_PLUGIN,
+  SIZED_PLUGIN_SIZE,
+  TABBER,
+} from '@/infra/plugins/__test-helpers__/widget-abilities-registry';
 
 import { MAX_COLUMN_WIDTH } from './const.js';
 import {
@@ -17,6 +29,9 @@ import {
   updateRowHeight,
 } from './helpers.js';
 import { DropType, EditableLayoutDropData } from './types.js';
+
+/** A registry with no plugin or legacy widgets: built-in widget types only. */
+const builtInsOnly = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
 
 describe('updateLayoutAfterDragAndDrop', () => {
   const mockLayout: WidgetsPanelLayout = {
@@ -990,7 +1005,7 @@ describe('getRowHeight', () => {
       cells: [],
     };
 
-    const result = getRowHeight(emptyRow, mockWidgets);
+    const result = getRowHeight(emptyRow, mockWidgets, builtInsOnly);
 
     expect(result).toBe(0);
   });
@@ -1016,7 +1031,7 @@ describe('getRowHeight', () => {
       ],
     };
 
-    const result = getRowHeight(row, mockWidgets);
+    const result = getRowHeight(row, mockWidgets, builtInsOnly);
 
     expect(result).toBe(300);
   });
@@ -1037,7 +1052,7 @@ describe('getRowHeight', () => {
       ],
     };
 
-    const result = getRowHeight(row, mockWidgets);
+    const result = getRowHeight(row, mockWidgets, builtInsOnly);
 
     expect(result).toBe(250);
   });
@@ -1058,7 +1073,7 @@ describe('getRowHeight', () => {
       ],
     };
 
-    const result = getRowHeight(row, mockWidgets);
+    const result = getRowHeight(row, mockWidgets, builtInsOnly);
 
     expect(result).toBe(350);
   });
@@ -1077,7 +1092,7 @@ describe('getRowHeight', () => {
       ],
     };
 
-    const result = getRowHeight(row, mockWidgets);
+    const result = getRowHeight(row, mockWidgets, builtInsOnly);
 
     // Both chart widgets should use their default height (400 for bar and line charts)
     expect(result).toBe(400);
@@ -1093,7 +1108,7 @@ describe('getRowHeight', () => {
       ],
     };
 
-    const result = getRowHeight(row, mockWidgets);
+    const result = getRowHeight(row, mockWidgets, builtInsOnly);
 
     // Pivot widget default height is 500
     expect(result).toBe(500);
@@ -1113,7 +1128,7 @@ describe('getRowHeight', () => {
       ],
     };
 
-    const result = getRowHeight(row, mockWidgets);
+    const result = getRowHeight(row, mockWidgets, builtInsOnly);
 
     // Text and custom widgets use default chart height (400)
     expect(result).toBe(400);
@@ -1129,7 +1144,7 @@ describe('getRowHeight', () => {
       ],
     };
 
-    const result = getRowHeight(row, mockWidgets);
+    const result = getRowHeight(row, mockWidgets, builtInsOnly);
 
     expect(result).toBe(0);
   });
@@ -1150,7 +1165,7 @@ describe('getRowHeight', () => {
       ],
     };
 
-    const result = getRowHeight(row, mockWidgets);
+    const result = getRowHeight(row, mockWidgets, builtInsOnly);
 
     expect(result).toBe(600);
   });
@@ -1171,7 +1186,7 @@ describe('getRowHeight', () => {
       ],
     };
 
-    const result = getRowHeight(row, mockWidgets);
+    const result = getRowHeight(row, mockWidgets, builtInsOnly);
 
     expect(result).toBe(400); // chart-widget-1 uses default height (400), chart-widget-2 has explicit 300
   });
@@ -1191,7 +1206,7 @@ describe('getRowHeight', () => {
       ],
     };
 
-    const result = getRowHeight(row, mockWidgets);
+    const result = getRowHeight(row, mockWidgets, builtInsOnly);
 
     expect(result).toBe(500); // chart-widget-1 uses default height (400), pivot-widget-1 uses default (500)
   });
@@ -1212,7 +1227,7 @@ describe('getRowHeight', () => {
       ],
     };
 
-    const result = getRowHeight(row, mockWidgets);
+    const result = getRowHeight(row, mockWidgets, builtInsOnly);
 
     // parseInt('invalid-number') returns NaN, and Math.max(acc, NaN) returns NaN
     expect(result).toBeNaN();
@@ -1244,7 +1259,7 @@ describe('getRowHeight', () => {
       ],
     };
 
-    const result = getRowHeight(row, mockWidgets);
+    const result = getRowHeight(row, mockWidgets, builtInsOnly);
 
     expect(result).toBe(600); // Maximum of [450, 500, 0, 600]
   });
@@ -1269,7 +1284,7 @@ describe('getRowHeight', () => {
       ],
     };
 
-    const result = getRowHeight(row, widgetsWithoutChartType);
+    const result = getRowHeight(row, widgetsWithoutChartType, builtInsOnly);
 
     // Should return 0 since widget is not found in the widgets array
     expect(result).toBe(0);
@@ -1291,7 +1306,7 @@ describe('getRowHeight', () => {
       ],
     };
 
-    const result = getRowHeight(row, mockWidgets);
+    const result = getRowHeight(row, mockWidgets, builtInsOnly);
 
     expect(result).toBe(Number.MAX_SAFE_INTEGER);
   });
@@ -1312,7 +1327,7 @@ describe('getRowHeight', () => {
       ],
     };
 
-    const result = getRowHeight(row, mockWidgets);
+    const result = getRowHeight(row, mockWidgets, builtInsOnly);
 
     expect(result).toBe(1);
   });
@@ -1333,7 +1348,7 @@ describe('getRowHeight', () => {
       ],
     };
 
-    const result = getRowHeight(row, mockWidgets);
+    const result = getRowHeight(row, mockWidgets, builtInsOnly);
 
     expect(result).toBe(200); // Math.max(-100, 200) = 200
   });
@@ -2622,5 +2637,55 @@ describe('updateColumnsCountInLayout', () => {
     expect(result.columns[1].rows[1].cells[0].widgetId).toBe('widget4');
     expect(result.columns[1].rows[2].cells[0].widgetId).toBe('widget5');
     expect(result.columns[1].rows[3].cells[0].widgetId).toBe('widget6');
+  });
+});
+
+describe('getRowHeight with widget abilities', () => {
+  const registry = createTestWidgetRegistry();
+  const rowOf = (widget: WidgetProps): WidgetsPanelRow => ({
+    cells: [{ widthPercentage: 100, widgetId: widget.id }],
+  });
+  const heightOf = (widget: WidgetProps) => getRowHeight(rowOf(widget), [widget], registry);
+
+  it('uses the same default height for every built-in widget type as before', () => {
+    const heights = Object.fromEntries(
+      BUILT_IN_KEYS.map((key) => [key, heightOf(builtInWidgetProps(key))]),
+    );
+    const before = Object.fromEntries(
+      BUILT_IN_KEYS.map((key) => {
+        if (key === 'table' || key === 'pivot') return [key, 500];
+        if (key === 'indicator') return [key, 200];
+        return [key, 400];
+      }),
+    );
+
+    expect(heights).toEqual(before);
+  });
+
+  it('uses the default height a plugin declares', () => {
+    expect(heightOf(customWidgetProps(SIZED_PLUGIN))).toBe(SIZED_PLUGIN_SIZE.height);
+  });
+
+  it('uses the chart height for a plugin without a declaration, as before', () => {
+    expect(heightOf(customWidgetProps(DEFAULT_PLUGIN))).toBe(400);
+  });
+
+  it('uses the 32 px button bar for the tabber (before, 400 px)', () => {
+    expect(heightOf(customWidgetProps(TABBER))).toBe(32);
+  });
+
+  it('uses the chart height for a custom widget no plugin registered (plugin defaults)', () => {
+    const widget = customWidgetProps(SIZED_PLUGIN);
+
+    expect(getRowHeight(rowOf(widget), [widget], builtInsOnly)).toBe(400);
+  });
+
+  it('keeps a stored cell height over the declared default', () => {
+    const tabber = customWidgetProps(TABBER);
+    const row: WidgetsPanelRow = {
+      cells: [{ widthPercentage: 100, widgetId: tabber.id, height: 64 }],
+    };
+
+    expect(getRowHeight(row, [tabber], registry)).toBe(64);
   });
 });

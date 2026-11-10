@@ -10,7 +10,6 @@ export const jumpToDashboardMenuId = 'jump-to-dashboard-menu';
  * @param context - Context data (filters)
  * @param actions - Action functions
  * @returns The JTD menu item
- * @internal
  */
 export const getJumpToDashboardMenuItem = (
   coreData: JtdCoreData,
@@ -73,7 +72,6 @@ export const getJumpToDashboardMenuItem = (
  * @param context - Context data (filters)
  * @param actions - Action functions
  * @returns The JTD menu item
- * @internal
  */
 export const getJumpToDashboardMenuItemForMultiplePoints = (
   coreData: JtdCoreData,

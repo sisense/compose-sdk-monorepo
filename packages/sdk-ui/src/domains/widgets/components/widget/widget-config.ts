@@ -4,6 +4,8 @@ import type { WidgetHeaderConfig } from '../../shared/widget-header/types';
 
 /**
  * Configuration of a chart widget.
+ *
+ * @public
  */
 export interface ChartWidgetConfig {
   /**
@@ -74,16 +76,22 @@ export interface ChartWidgetConfig {
 
 /**
  * Configuration of a pivot table widget.
+ *
+ * @public
  */
 export interface PivotTableWidgetConfig extends ChartWidgetConfig {}
 
 /**
  * Configuration of a custom widget.
+ *
+ * @public
  */
 export interface CustomWidgetConfig extends Omit<ChartWidgetConfig, 'narrative'> {}
 
 /**
  * Configuration of a text widget.
+ *
+ * @public
  */
 export interface TextWidgetConfig extends Pick<ChartWidgetConfig, 'header'> {}
 
@@ -107,6 +115,8 @@ export interface NarrativeWidgetConfig extends Pick<ChartWidgetConfig, 'header'>
  * Used where the widget type is not known statically, for example {@link WidgetModel.config}. When
  * the widget type is known, prefer that widget's own configuration type, which lists only the
  * options the widget supports.
+ *
+ * @public
  */
 export type WidgetConfig =
   | ChartWidgetConfig

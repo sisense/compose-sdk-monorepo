@@ -11,7 +11,6 @@ import { DashboardChangeEvent } from '@/domains/dashboarding/types';
  *
  * @param event - The dashboard change event to convert
  * @returns The useDashboardModel action or null if the event is not supported
- * @internal
  */
 export function dashboardChangeEventToUseDashboardModelAction(
   event: DashboardChangeEvent,
@@ -37,7 +36,6 @@ export function dashboardChangeEventToUseDashboardModelAction(
  * @param authType - The authentication type
  * @param shouldWarn - Whether to log a warning
  * @returns True if the persistence is supported, false otherwise
- * @internal
  */
 export function checkPersistenceSupport(authType: Authenticator['type'], shouldWarn: boolean) {
   if (authType === 'wat') {

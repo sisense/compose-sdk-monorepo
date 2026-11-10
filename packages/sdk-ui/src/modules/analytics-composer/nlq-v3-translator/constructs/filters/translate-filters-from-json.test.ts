@@ -963,12 +963,12 @@ describe('translateFilters', () => {
       );
     });
 
-    it('should reject dateRange with end-of-day exclusive to anti-pattern', () => {
+    it('should reject dateRange with end-of-day exclusive to anti-pattern on clock levels', () => {
       const result = translateFiltersFromJSONFunctionCall({
         data: [
           {
             function: 'filterFactory.dateRange',
-            args: ['DM.Commerce.Date.Days', '2026-05-05T00:00:00', '2026-05-05T23:59:59'],
+            args: ['DM.Commerce.Date.Hours', '2026-05-05T00:00:00', '2026-05-05T23:59:59'],
           },
         ],
         context: {
@@ -1120,6 +1120,26 @@ describe('translateFilters', () => {
       expect(result.success).toBe(false);
       expect(getErrors(result)[0]).toContain("at least one of 'from' or 'to'");
     });
+
+    it.each([
+      ['DM.Commerce.Date.Days', '2012-09-30T00:00:00', '2012-09-30'],
+      ['DM.Commerce.Date.Months', '2012-09-01T00:00:00', '2012-09-01'],
+    ])(
+      'should translate dateRange on %s with identical from/to into one inclusive bucket',
+      (level, bound, expected) => {
+        const result = translateFiltersFromJSONFunctionCall({
+          data: [{ function: 'filterFactory.dateRange', args: [level, bound, bound] }],
+          context: {
+            dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
+            schemaIndex: MOCK_SCHEMA_INDEX_SAMPLE_ECOMMERCE,
+          },
+        });
+
+        expect(result.success).toBe(true);
+        const data = getSuccessData(result) as Filter[];
+        expect(data[0].jaql(true).filter).toEqual({ from: expected, to: expected });
+      },
+    );
 
     it('should reject dateRelative with non-positive count', () => {
       const result = translateFiltersFromJSONFunctionCall({

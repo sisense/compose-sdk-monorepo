@@ -5,7 +5,7 @@ import type { SelectedMember } from '@/domains/filters/components/member-filter-
 
 import { getMembersFilterSelectTriggerLabel } from './trigger-label';
 
-/** @internal */
+/** Text parts shown on the closed filter select trigger. */
 export type TriggerLabel = {
   /** What the closed box reads when it is not naming a list — a placeholder, a count, `Include all`. */
   label: string;
@@ -30,7 +30,6 @@ export type TriggerLabel = {
  * @param totalMembersCount - Members-query total, or undefined while searching
  * @param placeholder - Overrides the default `Set filter` placeholder
  * @returns The label, the values to name when there are any, and whether the placeholder shows
- * @internal
  */
 export function useTriggerLabel(
   selectedMembers: readonly SelectedMember[],

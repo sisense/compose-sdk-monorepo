@@ -153,7 +153,28 @@ describe('datetime range validation', () => {
     ).toThrow(/'from' must be less than or equal to 'to'/);
   });
 
-  it('should reject identical from/to datetimes with time components', () => {
+  it('should order period bounds by the dates left after the clock is stripped', () => {
+    // Same instant, but the dates sent to the backend are reversed (05-06 -> 05-05).
+    expect(() =>
+      validateDatetimeRange(
+        DateLevels.Days,
+        '2026-05-06T00:00:00+02:00',
+        '2026-05-05T22:00:00Z',
+        'filters[0]',
+      ),
+    ).toThrow(/'from' must be less than or equal to 'to'/);
+    // Later clock in 'from' on the same day still selects that one day.
+    expect(() =>
+      validateDatetimeRange(
+        DateLevels.Days,
+        '2026-05-05T10:00:00',
+        '2026-05-05T08:00:00',
+        'filters[0]',
+      ),
+    ).not.toThrow();
+  });
+
+  it('should allow identical from/to datetimes on Days level as one inclusive day', () => {
     expect(() =>
       validateDatetimeRange(
         DateLevels.Days,
@@ -161,13 +182,24 @@ describe('datetime range validation', () => {
         '2026-05-05T00:00:00',
         'filters[0]',
       ),
-    ).toThrow(/empty half-open range/);
+    ).not.toThrow();
   });
 
-  it('should reject T23:59:59 exclusive upper bound anti-pattern', () => {
+  it('should allow identical from/to datetimes on Months level as one inclusive month', () => {
     expect(() =>
       validateDatetimeRange(
-        DateLevels.Days,
+        DateLevels.Months,
+        '2026-05-01T00:00:00',
+        '2026-05-01T00:00:00',
+        'filters[0]',
+      ),
+    ).not.toThrow();
+  });
+
+  it('should reject T23:59:59 exclusive upper bound anti-pattern on clock levels', () => {
+    expect(() =>
+      validateDatetimeRange(
+        DateLevels.Hours,
         '2026-05-05T00:00:00',
         '2026-05-05T23:59:59',
         'filters[0]',
@@ -175,10 +207,21 @@ describe('datetime range validation', () => {
     ).toThrow(/T23:59:59/);
   });
 
-  it('should reject T23:59:59 anti-pattern on to-only bounds', () => {
+  it('should reject T23:59:59 anti-pattern on to-only bounds on clock levels', () => {
     expect(() =>
-      validateDatetimeRange(DateLevels.Days, undefined, '2026-05-05T23:59:59', 'filters[0]'),
+      validateDatetimeRange(DateLevels.Hours, undefined, '2026-05-05T23:59:59', 'filters[0]'),
     ).toThrow(/T23:59:59/);
+  });
+
+  it('should allow T23:59:59 on Days level, where the clock is stripped', () => {
+    expect(() =>
+      validateDatetimeRange(
+        DateLevels.Days,
+        '2026-05-05T00:00:00',
+        '2026-05-05T23:59:59',
+        'filters[0]',
+      ),
+    ).not.toThrow();
   });
 
   it('should reject invalid ISO bounds', () => {

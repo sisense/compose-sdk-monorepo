@@ -22,6 +22,8 @@ import { formatNumber } from './format-number';
 
 /**
  * Options for {@link formatDataSet}.
+ *
+ * @public
  */
 export type FormatDataSetOptions = FormatDateOptions;
 
@@ -120,6 +122,7 @@ function applyFormatterToCell(
  * @param options - Formatting options.
  * @returns A new data set with formatted `text` values on affected cells.
  * @group Formatting
+ * @public
  */
 export function formatDataSet<DataSet extends QueryResultData | Data>(
   data: DataSet,

@@ -7,6 +7,8 @@ import { setupHelper } from '../../helpers/setup-helper';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!CriteriaFilterTile | `CriteriaFilterTile`} component.
+ *
+ * @public
  */
 export interface CriteriaFilterTileProps extends CriteriaFilterTilePropsPreact {}
 
@@ -46,6 +48,7 @@ export interface CriteriaFilterTileProps extends CriteriaFilterTilePropsPreact {
  * @param props - Criteria filter tile props
  * @returns Criteria filter tile component
  * @group Filter Tiles
+ * @public
  */
 export const CriteriaFilterTile = defineComponent({
   props: {

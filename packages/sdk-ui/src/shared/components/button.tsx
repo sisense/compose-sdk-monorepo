@@ -15,7 +15,7 @@ type ButtonProps = {
   title?: string;
 };
 
-/** @internal */
+/** Themed button component. */
 export const Button = (props: ButtonProps) => {
   const { themeSettings } = useThemeContext();
   const buttons = themeSettings.general.buttons;

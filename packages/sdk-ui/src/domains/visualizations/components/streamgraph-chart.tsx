@@ -1,5 +1,6 @@
+import { streamgraph as streamgraphManifest } from '@/domains/widgets/built-in-widgets/streamgraph/manifest';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
-import { StreamgraphChartProps } from '@/props';
+import type { StreamgraphChartProps } from '@/props';
 
 import { Chart } from './chart';
 import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sisense-context-waiting';
@@ -73,12 +74,14 @@ import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sis
  * ```
  *
  * <img src="media://streamgraph-chart-example-2.png" width="700px" />
- * @param props - Streamgraph chart properties
- * @returns Streamgraph Chart component
+ * @param props - Streamgraph chart properties.
+ * @returns Streamgraph Chart component.
  * @group Charts
+ * @public
  */
 export const StreamgraphChart = asSisenseComponent({
   componentName: 'StreamgraphChart',
+  loadingSkeleton: streamgraphManifest.loadingSkeleton,
   shouldSkipSisenseContextWaiting,
 })((props: StreamgraphChartProps) => {
   return <Chart {...props} chartType="streamgraph" />;

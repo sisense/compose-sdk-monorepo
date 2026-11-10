@@ -117,8 +117,6 @@ export const getPivotQueryOptions = (
 
 /**
  * A hook that returns the JAQL request object from pivot table props.
- *
- * @internal
  */
 export const usePivotTableQuery = ({
   dataSet,

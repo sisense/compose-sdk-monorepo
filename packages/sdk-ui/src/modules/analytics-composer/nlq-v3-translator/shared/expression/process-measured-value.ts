@@ -17,8 +17,6 @@ const MEASURED_VALUE_FILTER_RELATIONS_ERROR =
  * @param context - Processing context with error prefix
  * @returns Same `processedArgs` when validation succeeds
  * @throws Error when any filter entry is a FilterRelations object
- *
- * @internal
  */
 export function processMeasuredValue(
   processedArgs: ProcessedArg[],

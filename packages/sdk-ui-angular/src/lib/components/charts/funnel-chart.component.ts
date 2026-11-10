@@ -10,6 +10,8 @@ import { DataPointEvent, DataPointsEvent } from '../../types/data-point';
 
 /**
  * Props of the {@link FunnelChartComponent}.
+ *
+ * @public
  */
 export interface FunnelChartProps
   extends WithoutPreactChartEventProps<FunnelChartPropsPreact>,
@@ -45,6 +47,7 @@ export interface FunnelChartProps
  * ```
  * <img src="media://funnel-chart-example-1.png" width="700px" />
  * @group Charts
+ * @public
  */
 @Component({
   standalone: false,

@@ -7,8 +7,6 @@ import { ChartTableToggleButton, type ChartTableToggleLabels } from './chart-tab
  *
  * An ordinary item id, not a {@link WidgetHeaderTargets} one: the toggle is an opt-in feature a
  * consumer wires on, not something a widget header has by default.
- *
- * @internal
  */
 export const CHART_TABLE_TOGGLE_ITEM_ID = 'chart-table-toggle';
 
@@ -25,7 +23,6 @@ export const CHART_TABLE_TOGGLE_ITEM_ID = 'chart-table-toggle';
  * @param options.disabledTitle - Native `title` while disabled, explaining why.
  * @param options.labels - Accessible labels for the control.
  * @returns The header item to contribute through `config.header.items`.
- * @internal
  */
 export const createChartTableToggleItem = ({
   pressed,

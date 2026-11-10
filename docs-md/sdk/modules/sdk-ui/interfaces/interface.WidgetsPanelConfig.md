@@ -4,7 +4,7 @@ title: WidgetsPanelConfig
 
 # Interface WidgetsPanelConfig
 
-Widgets panel configuration
+Widgets panel configuration.
 
 ## Properties
 

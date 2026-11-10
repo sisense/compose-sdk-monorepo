@@ -176,8 +176,6 @@ export type SeriesType = HighchartsSeriesValues & {
   /**
    * Name of the series that this series is related to.
    * Used for statistical model data (forecast, trend).
-   *
-   * @internal
    */
   statisticalSeriesRelatesToSeries?: string;
   index?: number;

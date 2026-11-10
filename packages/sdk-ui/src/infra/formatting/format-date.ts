@@ -10,6 +10,8 @@ import { getBaseDateFnsLocale } from '@/domains/visualizations/core/chart-data-p
 
 /**
  * Options for {@link formatDate}.
+ *
+ * @public
  */
 export type FormatDateOptions = {
   /**
@@ -58,6 +60,7 @@ export type FormatDateOptions = {
  * @param options - Optional locale and date configuration.
  * @returns Formatted date string.
  * @group Formatting
+ * @public
  */
 export function formatDate(
   value: Date | string,
@@ -84,6 +87,7 @@ export function formatDate(
  * @param granularity - Optional granularity string.
  * @returns A date-format mask string.
  * @group Formatting
+ * @public
  */
 export function getDefaultDateFormat(granularity?: string): string {
   return getDefaultDateMask(granularity);

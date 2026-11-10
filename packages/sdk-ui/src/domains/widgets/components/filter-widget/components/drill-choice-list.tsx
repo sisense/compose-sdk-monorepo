@@ -4,7 +4,6 @@
  * The rows of a `Dropdown` are not tab stops — the owning combobox normally drives them from its
  * own input. A drill-in replaces that input with the list, so this owns the keyboard: focus moves
  * into the list when it opens, the arrow keys move the highlighted row, and Enter picks it.
- * @internal
  */
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
@@ -14,7 +13,7 @@ import { Dropdown } from './dropdown';
 import type { DropdownItem } from './dropdown';
 import { useFieldId } from './use-field-id';
 
-/** @internal */
+/** Props of the drill choice list. */
 export type DrillChoiceListProps = {
   items: DropdownItem[];
   /** Selected ids; the first one is where the highlight starts. */
@@ -46,7 +45,6 @@ function nextEnabledId(items: DropdownItem[], from: number, step: 1 | -1): strin
  * Renders the list with its own keyboard handling.
  * @param props - The rows, the selection, and the pick callback.
  * @returns The focusable list.
- * @internal
  */
 export function DrillChoiceList(props: DrillChoiceListProps) {
   const { items, selected = [], radius, label, emptyMessage, onSelect } = props;

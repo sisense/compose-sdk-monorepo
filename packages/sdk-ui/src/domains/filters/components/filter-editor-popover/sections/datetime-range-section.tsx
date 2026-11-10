@@ -25,7 +25,7 @@ type DatetimeRangeSectionProps = {
   onChange: (filter: Filter | null) => void;
 };
 
-/** @internal */
+/** Filter editor section for a datetime range. */
 export const DatetimeRangeSection = (props: DatetimeRangeSectionProps) => {
   const { filter, selected, limits, onChange } = props;
   const { t } = useTranslation();

@@ -10,7 +10,6 @@ import { CODE_TEMPLATES } from './code-templates.js';
  *
  * @param code - The code string containing [[delimited]] names
  * @returns The code with normalized names (valid TypeScript identifiers)
- * @internal
  */
 function normalizeComposeCodeForEmbed(code: string): string {
   return code.replace(/\[\[([^\]]+)\]\]/g, (_, name) => normalizeName(name));

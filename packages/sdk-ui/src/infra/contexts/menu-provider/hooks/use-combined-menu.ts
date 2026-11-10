@@ -13,8 +13,6 @@ export interface CombinedMenuParams {
 /**
  * Custom hook to manage a combined menu flow,
  * allowing to combine multiple menus options opened one after the other.
- *
- * @internal
  */
 export const useCombinedMenu = ({ combineMenus }: CombinedMenuParams) => {
   const capturedMenusOptions = useRef<MenuOptions[]>([]);

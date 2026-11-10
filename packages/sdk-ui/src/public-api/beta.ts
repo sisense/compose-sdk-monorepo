@@ -1,5 +1,5 @@
 /**
- * @beta API Exports
+ * Beta API exports.
  *
  * Beta APIs are under evaluation and may change in future releases.
  * Not recommended for production use.

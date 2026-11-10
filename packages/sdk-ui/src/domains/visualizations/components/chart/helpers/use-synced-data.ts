@@ -10,9 +10,14 @@ import {
   Measure,
 } from '@sisense/sdk-data';
 import { getFilterListAndRelationsJaql } from '@sisense/sdk-data';
+import isEqual from 'lodash-es/isEqual';
 
 import { useSisenseContext } from '../../../../../infra/contexts/sisense-context/sisense-context';
 import { useSetError } from '../../../../../infra/error-boundary/use-set-error';
+import {
+  isFiltersChanged,
+  isRelationsChanged,
+} from '../../../../../shared/utils/filters-comparator';
 import { ChartType } from '../../../../../types';
 import { applyDateFormats } from '../../../../query-execution/core/query-result-date-formatting';
 import { ChartDataOptionsInternal } from '../../../core/chart-data-options/types';
@@ -25,6 +30,42 @@ import { deriveChartFamily } from './derive-chart-family';
 import { LoadDataFunction } from './get-load-data-function';
 
 type DataSet = DataSource | Data | undefined;
+
+const isFilterQueryChanged = (
+  previous: Filter[] | FilterRelations | undefined,
+  next: Filter[] | FilterRelations | undefined,
+): boolean => {
+  const prev = getFilterListAndRelationsJaql(previous);
+  const curr = getFilterListAndRelationsJaql(next);
+  return (
+    isFiltersChanged(prev.filters, curr.filters) ||
+    isRelationsChanged(prev.filters, curr.filters, prev.relations, curr.relations)
+  );
+};
+
+// Raw data is compared by reference only, so its rows are never compared deeply on each render
+const isDataSetChanged = (previous: DataSet, next: DataSet): boolean =>
+  !(isDataSource(previous) && isDataSource(next) && isEqual(previous, next));
+
+const isDeepChanged = <T>(previous: T, next: T): boolean => !isEqual(previous, next);
+
+/**
+ * Keeps the previous value until the next one makes a different query. A host that rebuilds its
+ * props on every dashboard change, for example when a filter tile is expanded, then doesn't reload
+ * the chart data.
+ *
+ * @param value - Value of the current render.
+ * @param isChanged - Whether two values make different queries.
+ * @returns The value to query with.
+ */
+function useQueryStable<T>(value: T, isChanged: (previous: T, next: T) => boolean): T {
+  const [stableValue, setStableValue] = useState(value);
+  if (stableValue !== value && isChanged(stableValue, value)) {
+    // adjusting state while rendering, as React suggests: it re-renders before committing
+    setStableValue(value);
+  }
+  return stableValue;
+}
 
 const chartDataOptionsFamily = (chartType: ChartType): string => {
   // funnel sorting makes it a special case of categorical
@@ -67,6 +108,10 @@ export const useSyncedData = ({
     [key: string]: [Data, ChartDataOptionsInternal];
   }>({});
   const { app } = useSisenseContext();
+  const queryDataSet = useQueryStable(dataSet, isDataSetChanged);
+  const queryDataOptions = useQueryStable(chartDataOptions, isDeepChanged);
+  const queryFilters = useQueryStable(filters, isFilterQueryChanged);
+  const queryHighlights = useQueryStable(highlights, isFiltersChanged);
 
   useEffect(() => {
     if (!enabled) {
@@ -75,8 +120,8 @@ export const useSyncedData = ({
     let ignore = false;
 
     const { filters: filterList, relations: filterRelations } =
-      getFilterListAndRelationsJaql(filters);
-    if (isDataSource(dataSet)) {
+      getFilterListAndRelationsJaql(queryFilters);
+    if (isDataSource(queryDataSet)) {
       if (!app) {
         return;
       }
@@ -84,30 +129,29 @@ export const useSyncedData = ({
 
       const executeQueryPromise = loadData({
         app,
-        chartDataOptionsInternal: chartDataOptions,
+        chartDataOptionsInternal: queryDataOptions,
         queryDescription: {
-          dataSource: dataSet,
+          dataSource: queryDataSet,
           dimensions: attributes,
           measures,
           filters: filterList,
           filterRelations,
-          highlights,
+          highlights: queryHighlights,
           count: app.settings.queryLimit,
         },
       });
 
-      // eslint-disable-next-line promise/catch-or-return
       executeQueryPromise
         .then((queryResultData) => {
           const dataWithDateFormatting = applyDateFormats(
             queryResultData,
-            chartDataOptions,
+            queryDataOptions,
             app?.settings.locale,
             app?.settings.dateConfig,
           );
 
           if (!ignore) {
-            setSynchedData({ [chartFamily]: [dataWithDateFormatting, chartDataOptions] });
+            setSynchedData({ [chartFamily]: [dataWithDateFormatting, queryDataOptions] });
           }
         })
         .catch((asyncError: Error) => {
@@ -122,22 +166,22 @@ export const useSyncedData = ({
       // mismatched or ill-formed attributes/measures should already be caught by JAQL API.
       // The following validates data options against user-provided data.
       validateDataOptionsAgainstData(
-        dataSet,
+        queryDataSet,
         attributes,
         measures,
         dataColumnNamesMapping,
         filterList,
-        highlights,
+        queryHighlights,
       );
 
       const dataWithDateFormatting = applyDateFormats(
-        dataSet,
-        chartDataOptions,
+        queryDataSet,
+        queryDataOptions,
         app?.settings.locale,
         app?.settings.dateConfig,
       );
 
-      setSynchedData({ [chartFamily]: [dataWithDateFormatting, chartDataOptions] });
+      setSynchedData({ [chartFamily]: [dataWithDateFormatting, queryDataOptions] });
     }
 
     // Set up cleanup function to ignore async fetch results of previous render
@@ -147,7 +191,16 @@ export const useSyncedData = ({
       ignore = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chartType, chartDataOptions, dataSet, filters, highlights, app, refreshCounter, enabled]);
+  }, [
+    chartType,
+    queryDataOptions,
+    queryDataSet,
+    queryFilters,
+    queryHighlights,
+    app,
+    refreshCounter,
+    enabled,
+  ]);
 
   const [data, dataOptions] = synchedData[chartFamily] || undefinedSynchedData;
 

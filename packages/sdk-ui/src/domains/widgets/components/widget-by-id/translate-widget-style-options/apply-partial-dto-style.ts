@@ -20,7 +20,6 @@ import type { UnsupportedStyleOptions } from './extract-unsupported-style-option
  * @param rebuiltStyle - The style rebuilt from the widget model.
  * @param partialStyle - The unsupported style fields snapshot from the original DTO.
  * @returns The rebuilt style with the snapshot values restored.
- * @internal
  */
 export function applyPartialDtoStyle<T extends WidgetStyle>(
   rebuiltStyle: T,

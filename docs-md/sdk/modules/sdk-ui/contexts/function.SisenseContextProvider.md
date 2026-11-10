@@ -14,13 +14,13 @@ to all Compose SDK components in your application.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | `PropsWithChildren`\< [`SisenseContextProviderProps`](../interfaces/interface.SisenseContextProviderProps.md) \> | Sisense context provider props |
+| `props` | `PropsWithChildren`\< [`SisenseContextProviderProps`](../interfaces/interface.SisenseContextProviderProps.md) \> | Sisense context provider props. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-A Sisense Context Provider Component
+A Sisense Context Provider Component.
 
 ## Example
 

@@ -6,7 +6,6 @@
  * the shorter route, but the UMD builds emit assets they do not inline below the size
  * limit, and a glyph that resolves to a relative URL renders as nothing once the
  * bundle is loaded from elsewhere.
- * @internal
  */
 import { spacing } from './design-tokens';
 
@@ -101,10 +100,10 @@ const GLYPHS = {
   },
 } as const satisfies Record<string, Glyph>;
 
-/** @internal */
+/** Name of a glyph available in the filter widget icon set. */
 export type IconName = keyof typeof GLYPHS;
 
-/** @internal */
+/** Props of the filter widget icon component. */
 export type IconProps = {
   name: IconName;
   /** Size of the square the glyph is centred in. Defaults to Icon/M (24px). */
@@ -116,7 +115,6 @@ export type IconProps = {
  * Renders a glyph centred in a square box, in the current ink colour.
  * @param props - Which glyph, and the box to centre it in
  * @returns The glyph, hidden from assistive technology
- * @internal
  */
 export function Icon({ name, box, className }: IconProps) {
   const glyph: Glyph = GLYPHS[name];

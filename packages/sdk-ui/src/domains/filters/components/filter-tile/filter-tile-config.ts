@@ -16,6 +16,8 @@ interface FilterTileMenuItemBase {
 
 /**
  * A filter tile menu item that runs an action when clicked.
+ *
+ * @public
  */
 export interface FilterTileMenuActionItem extends FilterTileMenuItemBase {
   /**
@@ -30,6 +32,8 @@ export interface FilterTileMenuActionItem extends FilterTileMenuItemBase {
 
 /**
  * A filter tile menu item that opens a nested submenu when clicked.
+ *
+ * @public
  */
 export interface FilterTileMenuSubmenuItem extends FilterTileMenuItemBase {
   /**
@@ -49,11 +53,15 @@ export interface FilterTileMenuSubmenuItem extends FilterTileMenuItemBase {
  *
  * Items are contributed through {@link FilterTileMenuConfig.items} and are rendered after the
  * built-in items the tile adds itself (for example "Lock").
+ *
+ * @public
  */
 export type FilterTileMenuItem = FilterTileMenuActionItem | FilterTileMenuSubmenuItem;
 
 /**
  * Configuration for the filter tile menu — the menu opened from the "⋮" button in the tile header.
+ *
+ * @public
  */
 export interface FilterTileMenuConfig {
   /**
@@ -99,6 +107,8 @@ export interface FilterTileMenuConfig {
 
 /**
  * Configuration for the filter tile header.
+ *
+ * @public
  */
 export interface FilterTileHeaderConfig {
   /**
@@ -109,6 +119,8 @@ export interface FilterTileHeaderConfig {
 
 /**
  * Configuration for the actions available within a filter tile.
+ *
+ * @public
  */
 export interface FilterTileActionsConfig {
   /**
@@ -164,6 +176,8 @@ export interface FilterTileActionsConfig {
 
 /**
  * Configuration for the filter tile.
+ *
+ * @public
  */
 export interface FilterTileConfig {
   /**

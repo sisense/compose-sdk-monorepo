@@ -353,8 +353,12 @@ export class MembersFilter extends AbstractFilter {
   }
 
   get name(): string {
-    // to hexadecimal string
-    return hash([this.jaql(), omit(this.config, ['guid', 'originalFilterJaql'])]).toString(16);
+    // to hexadecimal string; config is hashed so that tiles see config-only edits, except for
+    // instance ids, raw source JAQL and the tile expand state, which don't make a different filter
+    return hash([
+      this.jaql(),
+      omit(this.config, ['guid', 'originalFilterJaql', 'collapsed']),
+    ]).toString(16);
   }
 
   /**
@@ -1713,6 +1717,17 @@ export function isTextFilter(filter: Filter & AnyObject): filter is TextFilter {
  */
 export function isDateRangeFilter(filter: Filter & AnyObject): filter is DateRangeFilter {
   return filter && filter.__serializable === 'DateRangeFilter';
+}
+
+/**
+ * Checks if a filter is an EmptyFilter.
+ *
+ * @param filter - The filter to check.
+ * @returns Whether the filter is an EmptyFilter.
+ * @internal
+ */
+export function isEmptyFilter(filter: Filter & AnyObject): filter is EmptyFilter {
+  return filter && filter.__serializable === 'EmptyFilter';
 }
 
 /* A saved config keeps its backgroundFilter as plain JSON, and `jaql()` calls `filterJaql()` on it,

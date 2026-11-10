@@ -1,5 +1,6 @@
+import { sunburst as sunburstManifest } from '@/domains/widgets/built-in-widgets/sunburst/manifest';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
-import { SunburstChartProps } from '@/props';
+import type { SunburstChartProps } from '@/props';
 
 import { Chart } from '../chart';
 import { shouldSkipSisenseContextWaiting } from '../chart/helpers/should-skip-sisense-context-waiting';
@@ -32,12 +33,14 @@ import { shouldSkipSisenseContextWaiting } from '../chart/helpers/should-skip-si
  *
  * <img src="media://sunburst-chart-example-1.png" width="700px" />
  *
- * @param props - Sunburst chart properties
- * @returns Sunburst Chart component
+ * @param props - Sunburst chart properties.
+ * @returns Sunburst Chart component.
  * @group Charts
+ * @public
  */
 export const SunburstChart = asSisenseComponent({
   componentName: 'SunburstChart',
+  loadingSkeleton: sunburstManifest.loadingSkeleton,
   shouldSkipSisenseContextWaiting,
 })((props: SunburstChartProps) => {
   return <Chart {...props} chartType="sunburst" />;

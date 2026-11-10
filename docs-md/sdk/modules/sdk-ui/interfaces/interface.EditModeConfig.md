@@ -4,7 +4,7 @@ title: EditModeConfig
 
 # Interface EditModeConfig
 
-Edit mode configuration
+Edit mode configuration.
 
 When using [DashboardById](../fusion-assets/function.DashboardById.md) or a dashboard model loaded with
 [useGetDashboardModel](../fusion-assets/function.useGetDashboardModel.md) and translated by `dashboardModelTranslator.toDashboardProps()`,
@@ -20,7 +20,7 @@ API will reject changes where the current user is not allowed to perform the upd
 
 > **applyChangesAsBatch**?: `object`
 
-Configuration for the edit mode user experience
+Configuration for the edit mode user experience.
 
 #### Type declaration
 

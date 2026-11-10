@@ -20,6 +20,8 @@ export type { PivotTableWidgetChangeEvent, PivotTableWidgetDrilldownSelectionsCh
 
 /**
  * Props for the {@link PivotTableWidget} component
+ *
+ * @public
  */
 export interface PivotTableWidgetProps {
   /**

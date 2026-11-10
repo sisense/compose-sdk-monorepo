@@ -78,18 +78,20 @@ function trimTrailingUndefined<T extends (...args: any[]) => any>(
  * @param func - factory function
  * @param factoryName - name of the factory (e.g. 'filterFactory', 'measureFactory')
  * @param funcName - name of the factory function. Needed if the function name is minified.
+ * @param excludeProps - object properties left out of the compose code
  * @returns factory function with composeCode property added
  */
 function withComposeCode(
   factoryName: string,
   funcName?: string,
+  excludeProps: string[] = ['guid'],
 ): <T extends (...args: any[]) => any>(func: T) => T {
   return function <T extends (...args: any[]) => any>(func: T): T {
     return function (...args: Parameters<T>): ReturnType<T> {
       const trimmedArgs = trimTrailingUndefined(args);
       const length = trimmedArgs.length;
       const argValues = trimmedArgs
-        .map((arg) => stringifyHelper(arg, ['guid']))
+        .map((arg) => stringifyHelper(arg, excludeProps))
         // Remove trivial arg values from the end of the array
         .filter(
           (str, index) =>
@@ -116,7 +118,8 @@ export function withComposeCodeForFilter<T extends (...args: any[]) => any>(
   func: T,
   funcName?: string,
 ): T {
-  return withComposeCode('filterFactory', funcName)(func);
+  // the filter tile expand state is UI state, not part of the filter definition
+  return withComposeCode('filterFactory', funcName, ['guid', 'collapsed'])(func);
 }
 /**
  * High order function to construct compose code for filter relations factory functions

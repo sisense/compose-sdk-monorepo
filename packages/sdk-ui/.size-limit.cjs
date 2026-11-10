@@ -23,7 +23,9 @@ module.exports = [
   },
   {
     // AI sub-bundle legitimately includes chart rendering (NlqChartWidget); the budget is a
-    // coarse growth guard only. Measured 765 KB on check introduction.
+    // coarse growth guard only. Measured 765 KB on check introduction. Measured 803 KB once the
+    // mount points passed the built-in widget definitions to the registry, so reading the registry
+    // context no longer pulls every widget body (926 KB while it did).
     name: 'ai',
     path: 'dist/ai.js',
     limit: '920 KB',
@@ -37,10 +39,11 @@ module.exports = [
     ignore: ['react', 'react-dom'],
   },
   {
-    // Measured 66 KB on check introduction.
+    // Measured 66 KB on check introduction. Measured 82.73 KB once the entry exported the
+    // built-in widget metadata, which brings the React-free widget manifests into the entry.
     name: 'analytics-composer/node',
     path: 'dist/analytics-composer/node.js',
-    limit: '80 KB',
+    limit: '85 KB',
     ignore: ['react', 'react-dom'],
   },
   {

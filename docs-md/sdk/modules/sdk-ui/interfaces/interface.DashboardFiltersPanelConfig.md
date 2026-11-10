@@ -4,7 +4,7 @@ title: DashboardFiltersPanelConfig
 
 # Interface DashboardFiltersPanelConfig
 
-Dashboard filters panel configuration
+Dashboard filters panel configuration.
 
 ## Properties
 

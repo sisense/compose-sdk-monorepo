@@ -37,7 +37,7 @@ type MembersSectionProps = {
   onChange: (filter: Filter | null) => void;
 };
 
-/** @internal */
+/** Filter editor section for selecting attribute members. */
 export const MembersSection = (props: MembersSectionProps) => {
   const { filter, selected, multiSelectEnabled, onChange } = props;
   const [selectedMembers, setSelectedMembers] = useState(

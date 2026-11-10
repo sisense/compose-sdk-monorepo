@@ -19,12 +19,16 @@ export type {
 
 /**
  * Type of the widget component.
+ *
+ * @public
  */
 export type WidgetType = 'chart' | 'pivot' | 'text' | 'custom' | 'filter' | 'narrative';
 
 /**
  * A utility type that combines widget-specific properties (`BaseWidget`)
  * with a common widget props including corresponding widget type (`Type`).
+ *
+ * @public
  */
 export type WithCommonWidgetProps<BaseWidget, Type extends WidgetType> = BaseWidget & {
   /**
@@ -46,6 +50,8 @@ export type WithCommonWidgetProps<BaseWidget, Type extends WidgetType> = BaseWid
 
 /**
  * Props for the widget component within a container component like dashboard.
+ *
+ * @public
  */
 export type WidgetProps =
   | WithCommonWidgetProps<ChartWidgetProps, 'chart'>

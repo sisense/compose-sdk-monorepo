@@ -32,6 +32,8 @@ import type { Arguments } from '../../types/utility-types';
 
 /**
  * Props shared across the {@link ChartComponent}.
+ *
+ * @public
  */
 export interface ChartProps
   extends WithoutPreactChartEventProps<ChartPropsPreact>,
@@ -65,6 +67,7 @@ export interface ChartProps
  * <img src="media://chart-example-1.png" width="700px" />
  * @shortDescription Common component for rendering charts of different types including table
  * @group Charts
+ * @public
  */
 @Component({
   standalone: false,

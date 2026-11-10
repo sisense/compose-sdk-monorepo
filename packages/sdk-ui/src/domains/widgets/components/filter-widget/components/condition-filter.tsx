@@ -1,6 +1,5 @@
 /**
  * Condition control for FilterWidget — routes to text, numeric, or date implementation.
- * @internal
  */
 import type { Attribute, DataSource, Filter } from '@sisense/sdk-data';
 
@@ -9,10 +8,10 @@ import { ConditionFilterNumeric } from './condition-filter-numeric.js';
 import { ConditionFilterText } from './condition-filter-text.js';
 import type { FieldOwnProps } from './field';
 
-/** @internal */
+/** Kind of condition filter. */
 export type ConditionKind = 'text' | 'numeric' | 'date';
 
-/** @internal */
+/** Props of the condition filter. */
 export type ConditionFilterProps = FieldOwnProps & {
   attribute: Attribute;
   /** Linked dashboard filter; unsupported shapes seed empty. */
@@ -49,7 +48,6 @@ export type ConditionFilterProps = FieldOwnProps & {
 /**
  * @param props - Attribute, linked filter, condition kind, and publish callback.
  * @returns The Condition trigger and its drill-in panel.
- * @internal
  */
 export function ConditionFilter(props: ConditionFilterProps) {
   const {

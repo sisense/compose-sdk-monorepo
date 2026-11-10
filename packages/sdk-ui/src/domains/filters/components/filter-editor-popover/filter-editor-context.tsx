@@ -18,12 +18,12 @@ const FilterEditorContext = createContext<FilterEditorContextValue>({
   rankingVisible: true,
 });
 
-/** @internal */
+/** Returns the filter editor context value. */
 export const useFilterEditorContext = () => {
   return useContext(FilterEditorContext);
 };
 
-/** @internal */
+/** Provides the filter editor context to its children. */
 export const FilterEditorContextProvider = ({
   value,
   children,

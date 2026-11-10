@@ -41,6 +41,7 @@ import { useExecuteQueryInternal } from '../hooks/use-execute-query';
  * @param props - ExecuteQuery properties
  * @returns ExecuteQuery component
  * @group Queries
+ * @public
  */
 export const ExecuteQuery: FunctionComponent<ExecuteQueryProps> = asSisenseComponent({
   componentName: 'ExecuteQuery',

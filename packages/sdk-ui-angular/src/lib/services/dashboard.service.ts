@@ -35,6 +35,7 @@ import {
 import { SisenseContextService } from './sisense-context.service';
 import { ThemeService } from './theme.service';
 
+/** @public */
 export interface ComposableDashboardProps
   extends Omit<ComposableDashboardPropsPreact, 'widgets' | 'config'> {
   widgets: WidgetProps[];
@@ -51,6 +52,7 @@ export interface ComposableDashboardProps
  *
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 @Injectable({
   providedIn: 'root',

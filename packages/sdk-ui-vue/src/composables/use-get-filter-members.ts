@@ -67,6 +67,7 @@ export {
  * to easily manage filter member states and dynamically adjust parameters based on application needs.
  *
  * @group Filter Tiles
+ * @public
  */
 export const useGetFilterMembers = (
   params: MaybeRefOrWithRefs<GetFilterMembersParams>,

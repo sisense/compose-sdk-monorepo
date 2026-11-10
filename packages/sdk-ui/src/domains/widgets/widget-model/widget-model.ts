@@ -25,6 +25,8 @@ import type { WidgetConfig, WidgetType } from '../components/widget/types';
 
 /**
  * Widget data options.
+ *
+ * @public
  */
 export type WidgetDataOptions = ChartDataOptions | PivotTableDataOptions | EmptyObject;
 
@@ -36,6 +38,7 @@ export type WidgetDataOptions = ChartDataOptions | PivotTableDataOptions | Empty
  *
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 export interface WidgetModel {
   /**
@@ -138,6 +141,11 @@ export interface WidgetModel {
      * frames are used.
      */
     timeFrames?: string[];
+    /**
+     * Whether a `'period'` (Time Frame) filter shows its frames as chips. Only set when it is
+     * `true`; `undefined` means the dropdown.
+     */
+    showAsChips?: boolean;
     /**
      * The measure a `'rank'` filter ranks by. Only set when `filterType` is `'rank'`; a rank
      * widget without one has nothing to rank by, so its control stays disabled.

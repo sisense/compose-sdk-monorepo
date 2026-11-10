@@ -13,6 +13,8 @@ export type DrilldownWidgetConfig = {
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!DrilldownWidget | `DrilldownWidget`} component.
+ *
+ * @public
  */
 export interface DrilldownWidgetProps
   extends Omit<DrilldownWidgetPropsPreact, 'children' | 'config'> {

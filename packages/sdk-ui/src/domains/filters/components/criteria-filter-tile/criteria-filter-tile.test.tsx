@@ -8,6 +8,8 @@ import {
 } from '@sisense/sdk-data';
 import { render, screen, waitFor } from '@testing-library/react';
 
+import { cloneFilterAndSetCollapsed } from '@/domains/filters/shared/filter-tile-collapsed';
+
 import { MockedSisenseContextProvider, setup } from '../../../../__test-helpers__/index.js';
 import { CriteriaFilterTile, CriteriaFilterTileProps } from './criteria-filter-tile.js';
 
@@ -87,6 +89,26 @@ describe('criteria tests', () => {
     expect(textElt).not.toBeInTheDocument();
     expect(screen.getByText('≥')).toBeInTheDocument();
     expect(screen.getByText('≤')).toBeInTheDocument();
+  });
+
+  it('starts from the saved expand state and reports toggles through onUpdate', async () => {
+    const onUpdate = vi.fn();
+    const { user } = setup(
+      <MockedSisenseContextProvider>
+        <CriteriaFilterTile
+          {...propsBetween}
+          filter={cloneFilterAndSetCollapsed(propsBetween.filter, false)}
+          onUpdate={onUpdate}
+        />
+      </MockedSisenseContextProvider>,
+    );
+    expect(screen.getByText('≥')).toBeInTheDocument();
+
+    await user.click(screen.getByLabelText('arrow-down'));
+
+    expect(onUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ config: expect.objectContaining({ collapsed: true }) }),
+    );
   });
 
   it('renders text input boxes when expanded', async () => {

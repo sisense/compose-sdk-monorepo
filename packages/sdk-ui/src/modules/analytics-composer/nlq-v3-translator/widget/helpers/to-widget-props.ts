@@ -16,8 +16,6 @@ export type WidgetMeta = {
 
 /**
  * Maps chart component props (with `dataSet`) to chart widget props (with `dataSource`).
- *
- * @internal
  */
 export const toChartWidgetProps = (
   chartProps: ChartProps,
@@ -42,8 +40,6 @@ export const toChartWidgetProps = (
 
 /**
  * Maps pivot table component props (with `dataSet`) to pivot widget props (with `dataSource`).
- *
- * @internal
  */
 export const toPivotTableWidgetProps = (
   pivotProps: PivotTableProps,

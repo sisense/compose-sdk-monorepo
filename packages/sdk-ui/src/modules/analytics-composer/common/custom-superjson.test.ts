@@ -6,11 +6,13 @@ import {
   DateRangeFilter,
   DimensionalAttribute,
   DimensionalBaseMeasure,
+  DimensionalCalculatedAttribute,
   DimensionalCalculatedMeasure,
   DimensionalDateDimension,
   DimensionalDimension,
   DimensionalLevelAttribute,
   DimensionalMeasureTemplate,
+  EmptyFilter,
   ExcludeFilter,
   JaqlDataSource,
   JaqlElement,
@@ -24,6 +26,8 @@ import {
   Sort,
   TextFilter,
 } from '@sisense/sdk-data';
+import { readdirSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 import { MOCK_QUERY_MODEL_1, MOCK_QUERY_MODEL_2 } from '../__mocks__/mock-queries.js';
 import * as widgetComposer from '../widget/widget-composer.js';
@@ -43,6 +47,16 @@ describe('CustomSuperJSON', () => {
       });
     });
   });
+  it('passes serialized element JSON through as plain JSON instead of calling serialize()', () => {
+    const attribute = new DimensionalAttribute('Country', '[Country.Country]', 'text-attribute');
+    const value = JSON.parse(JSON.stringify({ items: [{ column: attribute }] }));
+
+    const { json, meta } = CustomSuperJSON.serialize(value);
+
+    expect(json).toEqual(value);
+    expect(meta).toBeUndefined();
+  });
+
   describe('DimensionalElement', () => {
     const jaqlDataSource: JaqlDataSource = {
       title: 'some-title',
@@ -531,5 +545,177 @@ describe('CustomSuperJSON', () => {
       const serialized = CustomSuperJSON.serialize(complexObject);
       expect(CustomSuperJSON.deserialize(serialized)).toStrictEqual(complexObject);
     });
+
+    const calculatedAttribute = new DimensionalCalculatedAttribute(
+      'Category prefix',
+      'left([cat], 3)',
+      { '[cat]': attribute },
+      undefined,
+      undefined,
+      jaqlDataSource,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      'text',
+    );
+    const emptyFilter = new EmptyFilter(attribute, true);
+
+    /* What a client that stores props between calls does: persist the serialized props as JSON,
+       read them back, and serialize again. */
+    const jsonRoundTrip = <T>(value: T): T =>
+      CustomSuperJSON.deserialize<T>(JSON.parse(JSON.stringify(CustomSuperJSON.serialize(value))));
+
+    /* One fixture per concrete sdk-data class that sets its own __serializable. The first test
+       below fails when sdk-data gains such a class and this map does not. */
+    const fixtures: Record<string, () => object> = {
+      JaqlElement: () => jaqlElement,
+      DimensionalAttribute: () => attribute,
+      DimensionalLevelAttribute: () => levelAttribute,
+      DimensionalCalculatedAttribute: () => calculatedAttribute,
+      DimensionalDimension: () => dimension,
+      DimensionalDateDimension: () => dateDimension,
+      DimensionalBaseMeasure: () => baseMeasure,
+      DimensionalCalculatedMeasure: () => calculatedMeasure,
+      DimensionalMeasureTemplate: () => measureTemplate,
+      MembersFilter: () => membersFilter,
+      LogicalAttributeFilter: () => logicalAttributeFilter,
+      CascadingFilter: () => cascadingFilter,
+      ExcludeFilter: () => excludeFilter,
+      MeasureFilter: () => measureFilter1,
+      RankingFilter: () => rankingFilter,
+      MeasureRankingFilter: () => measureRankingFilter,
+      NumericFilter: () => numericFilter,
+      TextFilter: () => textFilter,
+      EmptyFilter: () => emptyFilter,
+      DateRangeFilter: () => dateRangeFilter,
+      RelativeDateFilter: () => relativeDateFilter,
+      DateMeasureMembersFilter: () => dateMeasureMembersFilter,
+      DateMeasureRelativeFilter: () => dateMeasureRelativeFilter,
+      CustomFilter: () => customFilter,
+    };
+
+    it('should have a fixture for every serializable class in sdk-data', () => {
+      expect(Object.keys(fixtures).sort()).toEqual(serializableClassNamesInSdkData());
+    });
+
+    it.each(Object.entries(fixtures))(
+      'should rebuild %s after a JSON round trip and serialize it again',
+      (_name, build) => {
+        const value = build();
+        const parsed = jsonRoundTrip(value);
+
+        expect(parsed).toStrictEqual(value);
+        expect(() => CustomSuperJSON.serialize(parsed)).not.toThrow();
+      },
+    );
+
+    /* A context entry is written as plain JSON inside its parent, so it is revived by a separate
+       path from a standalone instance. */
+    it.each(Object.entries(fixtures))(
+      'should rebuild %s inside a calculated measure context',
+      (_name, build) => {
+        const value = build();
+        const measure = new DimensionalCalculatedMeasure('Wrapper', '[X]', { '[X]': value });
+
+        const parsed = jsonRoundTrip(measure);
+
+        expect(parsed.context['[X]']).toBeInstanceOf(value.constructor);
+        expect(parsed.context['[X]']).toStrictEqual(value);
+      },
+    );
+
+    it('should keep the panel of a calculated attribute used as a pivot column', () => {
+      const column = new DimensionalCalculatedAttribute(
+        'Category prefix',
+        'left([cat], 3)',
+        { '[cat]': attribute },
+        undefined,
+        undefined,
+        jaqlDataSource,
+        undefined,
+        'columns',
+        true,
+        false,
+      );
+
+      const parsed = jsonRoundTrip(column);
+
+      expect(parsed.panel).toBe('columns');
+      expect(parsed.jaql()).toEqual(column.jaql());
+    });
+
+    it('should rebuild a calculated attribute with a live context', () => {
+      const parsed = jsonRoundTrip({
+        widgets: [{ dataOptions: { category: [calculatedAttribute] } }],
+      }).widgets[0].dataOptions.category[0];
+
+      expect(parsed).toBeInstanceOf(DimensionalCalculatedAttribute);
+      expect(parsed.context['[cat]']).toBeInstanceOf(DimensionalAttribute);
+      expect(parsed.jaql()).toEqual(calculatedAttribute.jaql());
+    });
+
+    it('should rebuild a filter on a calculated attribute', () => {
+      const filter = new MembersFilter(calculatedAttribute, ['abc']);
+      const parsed = jsonRoundTrip(filter);
+
+      expect(parsed.attribute).toBeInstanceOf(DimensionalCalculatedAttribute);
+      expect(parsed.jaql()).toEqual(filter.jaql());
+    });
+
+    it.each([
+      ['EmptyFilter', () => new EmptyFilter(dimension, true)],
+      ['MembersFilter', () => new MembersFilter(dimension, ['abc'])],
+    ])('should rebuild a dimension used as the attribute of %s', (_, createFilter) => {
+      const filter = createFilter();
+      const parsed = jsonRoundTrip(filter);
+
+      expect(parsed.attribute).toBeInstanceOf(DimensionalDimension);
+      expect(parsed.jaql()).toEqual(filter.jaql());
+      expect(() => CustomSuperJSON.serialize(parsed)).not.toThrow();
+    });
+
+    it('should rebuild a calculated attribute inside a calculated measure context', () => {
+      const measure = new DimensionalCalculatedMeasure(
+        'Count by prefix',
+        'count([P])',
+        { '[P]': calculatedAttribute },
+        undefined,
+        undefined,
+        undefined,
+        jaqlDataSource,
+      );
+      const parsed = roundTrip(measure);
+
+      expect(parsed.context['[P]']).toBeInstanceOf(DimensionalCalculatedAttribute);
+      expect(parsed.jaql()).toEqual(measure.jaql());
+    });
   });
 });
+
+/* Abstract or never instantiated on their own, so they need no registration. */
+const NOT_REGISTERED = [
+  'DimensionalElement',
+  'AbstractFilter',
+  'AbstractMeasure',
+  'DoubleOperatorFilter',
+];
+
+/** Every `__serializable` value assigned anywhere in sdk-data's source, read from the files. */
+function serializableClassNamesInSdkData(): string[] {
+  const root = resolve(__dirname, '../../../../../sdk-data/src');
+  const files = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter(
+    (file) => file.endsWith('.ts') && !file.endsWith('.test.ts'),
+  );
+  const names = files.flatMap((file) => {
+    // the path is this test's own directory plus a file name listed from it
+    // eslint-disable-next-line security/detect-non-literal-fs-filename
+    const source = readFileSync(resolve(root, file), 'utf8');
+    // any assignment, with or without a type annotation; comparisons (`===`) do not match
+    return [...source.matchAll(/__serializable[^=\n]*=\s*['"](\w+)['"]/g)].map((match) => match[1]);
+  });
+  // an empty scan (a moved folder, a changed declaration style) must not pass as "nothing to register"
+  expect(names.length).toBeGreaterThan(NOT_REGISTERED.length);
+  return [...new Set(names)].filter((name) => !NOT_REGISTERED.includes(name)).sort();
+}

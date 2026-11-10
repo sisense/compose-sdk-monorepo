@@ -1,10 +1,12 @@
 /** @vitest-environment jsdom */
-import { fireEvent, render } from '@testing-library/react';
-import { describe, expect, it, Mock, vi } from 'vitest';
+import { act, fireEvent, render } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { Mock } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { useMenu } from '@/infra/contexts/menu-provider/hooks/use-menu';
 import { useThemeContext } from '@/infra/contexts/theme-provider/theme-context';
-import { MenuItem } from '@/shared/types/menu-item';
+import type { MenuItem } from '@/shared/types/menu-item';
 
 import { FilterTileMenuButton } from './filter-tile-menu-button.js';
 
@@ -79,6 +81,7 @@ describe('FilterTileMenuButton', () => {
 
     expect(mockOpenMenu).toHaveBeenCalledTimes(1);
     expect(mockOpenMenu).toHaveBeenCalledWith({
+      onClose: expect.any(Function),
       position: { left: 100, top: 50 },
       alignment: { horizontal: 'right' },
       itemSections: [
@@ -90,5 +93,24 @@ describe('FilterTileMenuButton', () => {
         },
       ],
     });
+  });
+
+  it('returns focus to the button when the menu closes', async () => {
+    const user = userEvent.setup();
+    const { getByTestId } = render(
+      <FilterTileMenuButton
+        menuItems={[{ type: 'action', id: 'custom', caption: 'Custom', onClick: vi.fn() }]}
+      />,
+    );
+    const button = getByTestId('filter-tile-menu-button');
+
+    await user.click(button);
+    expect(button).toHaveFocus();
+    // Focus has moved away by the time the menu closes (the menu is a separate popover).
+    button.blur();
+    expect(button).not.toHaveFocus();
+    act(() => mockOpenMenu.mock.calls[0][0].onClose());
+
+    expect(button).toHaveFocus();
   });
 });

@@ -407,6 +407,65 @@ describe('useGetFilterMembers', () => {
     });
   });
 
+  describe('numeric attribute', () => {
+    // A numeric column can hold a non-numeric member, such as the missing-value sentinel `N\A`:
+    // the query returns it as a string next to the numbers.
+    const mockData: QueryResultData = {
+      columns: [{ name: 'Quantity', type: 'number' }],
+      rows: [[{ data: 'N\\A' }], [{ data: 10 }], [{ data: 20 }]],
+    };
+
+    it('keeps a non-numeric member selected instead of turning it into NaN', async () => {
+      executeQueryMock.mockResolvedValue(mockData);
+
+      const { result } = renderHook(() =>
+        useGetFilterMembers({
+          filter: filterFactory.members(DM.Commerce.Quantity, ['N\\A']),
+          allowMissingMembers: true,
+        }),
+      );
+
+      await waitFor(() => {
+        expect(result.current.isLoading).toBe(false);
+        expect(result.current.isSuccess).toBe(true);
+      });
+
+      expect(result.current.data?.selectedMembers).toStrictEqual([
+        { key: 'N\\A', title: 'N\\A', inactive: false },
+      ]);
+      expect(result.current.data?.allMembers).toStrictEqual([
+        { key: 'N\\A', title: 'N\\A' },
+        { key: '10', title: '10' },
+        { key: '20', title: '20' },
+      ]);
+    });
+
+    it('still matches numeric members given as strings', async () => {
+      executeQueryMock.mockResolvedValue(mockData);
+
+      const { result } = renderHook(() =>
+        useGetFilterMembers({
+          filter: filterFactory.members(DM.Commerce.Quantity, ['10']),
+          allowMissingMembers: true,
+        }),
+      );
+
+      await waitFor(() => {
+        expect(result.current.isLoading).toBe(false);
+        expect(result.current.isSuccess).toBe(true);
+      });
+
+      expect(result.current.data?.selectedMembers).toStrictEqual([
+        { key: '10', title: '10', inactive: false },
+      ]);
+      expect(result.current.data?.allMembers).toStrictEqual([
+        { key: 'N\\A', title: 'N\\A' },
+        { key: '10', title: '10' },
+        { key: '20', title: '20' },
+      ]);
+    });
+  });
+
   // Switching a filter's dimension from a non-date field to a date field leaves the
   // query-state reducer holding the previous dimension's (text) rows for a transient
   // render while `filterAttribute` is already a datelevel. Formatting those text values as

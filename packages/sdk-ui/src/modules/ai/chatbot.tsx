@@ -9,6 +9,8 @@ import ChatRouter from './chat-router';
 
 /**
  * Props for {@link Chatbot} component.
+ *
+ * @public
  */
 export interface ChatbotProps {
   /**
@@ -66,6 +68,7 @@ export interface ChatbotProps {
  * ```
  * @param props - {@link ChatbotProps}
  * @group Generative AI
+ * @public
  */
 export const Chatbot = asSisenseComponent({
   componentName: 'Chatbot',

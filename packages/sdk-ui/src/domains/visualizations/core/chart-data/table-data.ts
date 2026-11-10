@@ -83,7 +83,6 @@ export const syncDataTableWithDataOptionsSort = (
  *
  * @param styledColumn - The styled column to update
  * @returns The updated styled column
- * @internal
  */
 export const updateStyledColumnSortForTable = (
   styledColumn: StyledColumn | StyledMeasureColumn,

@@ -9,8 +9,6 @@
  * [unified-widget-updates-persistence.md §6.4](./__dev-docs__/unified-widget-updates-persistence.md).
  * Transient/interactive events (drilldown selections, in-progress title edits)
  * stay on the {@link WidgetChangeEvent} channel.
- *
- * @sisenseInternal
  */
 export type WidgetPropsUpdate = {
   /**
@@ -51,7 +49,5 @@ export type WidgetPropsUpdate = {
  * `WidgetProps` surface — composition layer injects handlers into the
  * visualization's existing callback APIs (e.g.
  * `styleOptions.navigator.onScrollerChange`, `styleOptions.columns.onColumnsResize`).
- *
- * @internal
  */
 export type OnWidgetUpdate = (update: WidgetPropsUpdate) => void;

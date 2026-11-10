@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 
 import type { WidgetChangeEvent } from '@/domains/widgets/change-events.js';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types.js';
+import { useWidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
+import { abilitiesOf } from '@/domains/widgets/widget-identity';
 
 import type { DashboardPersistenceManager } from '../../persistence/types.js';
 
@@ -15,7 +17,9 @@ type ChangeEventCapableWidgetProps = Extract<
 >;
 
 /**
- * Identifies widgets that emit {@link WidgetChangeEvent} through `onChange`.
+ * Narrows to the widget variants whose `onChange` is typed to accept a {@link WidgetChangeEvent}.
+ * A type guard for the props shape only: whether a widget can be renamed is its
+ * `editableTitle` ability.
  *
  * @param widget - The widget to check.
  * @returns True for chart, pivot, filter, narrative and custom widgets.
@@ -49,7 +53,8 @@ export type WidgetRenamingOutput = {
 
 /**
  * Middleware hook that enables widget-level rename UI and optionally persists renames.
- * Sets config.header.title.editing.enabled on each widget so the widget header shows rename UI.
+ * Sets config.header.title.editing.enabled on each widget whose abilities declare `editableTitle`
+ * (plugins resolve theirs through the widget definition registry), so its header shows rename UI.
  * When persistence is set, wraps widget onChange to call updateWidget on title/changed
  * before forwarding to the change-detection layer (which applies the new title locally).
  *
@@ -67,10 +72,14 @@ export type WidgetRenamingOutput = {
  */
 export function useWidgetRenaming(params: UseWidgetRenamingParams): WidgetRenamingOutput {
   const { widgets, enabled = false, persistence } = params;
+  const widgetRegistry = useWidgetDefinitionRegistry();
 
   const widgetsWithRenamePersistence = useMemo(() => {
     if (!enabled) return [...widgets];
     return widgets.map((widget) => {
+      if (!abilitiesOf(widget, widgetRegistry).editableTitle) {
+        return widget;
+      }
       const editingEnabledConfig = {
         ...widget.config,
         header: {
@@ -102,7 +111,7 @@ export function useWidgetRenaming(params: UseWidgetRenamingParams): WidgetRenami
       }
       return { ...widget, config: editingEnabledConfig };
     });
-  }, [widgets, enabled, persistence]);
+  }, [widgets, enabled, persistence, widgetRegistry]);
 
   return { widgets: widgetsWithRenamePersistence };
 }

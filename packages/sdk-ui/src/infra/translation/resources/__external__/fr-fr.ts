@@ -324,6 +324,14 @@ const translation: TranslationDictionary = {
     timeFrame: {
       /** Accessible name for the row-list popover — read to a screen reader on open. */
       listboxLabel: 'Options de période',
+      /** Accessible name of the chips' `+N` chip — how many frames are behind it. */
+      moreFrames_one: '{{count}} période de plus',
+      moreFrames_few: '{{count}} périodes de plus',
+      moreFrames_many: '{{count}} périodes de plus',
+      moreFrames_other: '{{count}} périodes de plus',
+      /** Shown instead of the chips when every frame sits on a level another filter uses. */
+      noFramesAvailable:
+        'Aucune période disponible. D’autres filtres utilisent déjà ces niveaux de date.',
       /**
        * Row labels. Two shapes carry a `{{count}}`, which i18next resolves to the
        * `_one` (singular) or `_other` (plural) key by CLDR plural rules. Locales
@@ -485,6 +493,7 @@ const translation: TranslationDictionary = {
     failedTitle: 'Impossible de générer la narration',
     failedDescription:
       'Veuillez réessayer plus tard. Si le problème persiste, contactez votre administrateur.',
+    widgetUnavailable: "Le widget n'est plus disponible.",
   },
   ai: {
     analyticsChatbot: "Chatbot d'analyse",
@@ -718,6 +727,28 @@ const translation: TranslationDictionary = {
       tooltip:
         'Ce filtre ne peut pas être modifié depuis le panneau de filtres. Modifiez ses valeurs directement sur le tableau de bord.',
       infoAriaLabel: 'Infos sur le lien avec le widget de filtre',
+    },
+    convertToWidget: {
+      menuItem: 'Ajouter au tableau de bord',
+      dialog: {
+        title: 'Ajouter au tableau de bord',
+        confirm: 'Ajouter',
+        question: "Voulez-vous quand même l'ajouter ?",
+        stem: "Un widget de filtre avec les mêmes paramètres ne peut pas être configuré. L'ajout de ce filtre au tableau de bord :",
+        single: {
+          unlock:
+            "Un widget de filtre avec les mêmes paramètres ne peut pas être configuré. L'ajout de ce filtre au tableau de bord le déverrouillera.",
+          makeRegular:
+            "Un widget de filtre avec les mêmes paramètres ne peut pas être configuré. L'ajout de ce filtre au tableau de bord le convertira en filtre standard.",
+          includeAll:
+            "Un widget de filtre avec les mêmes paramètres ne peut pas être configuré. L'ajout de ce filtre au tableau de bord le convertira en filtre « Inclure tout ».",
+        },
+        changes: {
+          unlock: 'le déverrouillera',
+          makeRegular: 'le convertira en filtre standard',
+          includeAll: 'le convertira en filtre « Inclure tout »',
+        },
+      },
     },
   },
   chart: {

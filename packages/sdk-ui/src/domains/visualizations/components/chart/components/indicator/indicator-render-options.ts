@@ -10,6 +10,8 @@ import { LegacyIndicatorChartOptions } from './types.js';
 
 /**
  * Indicator render options.
+ *
+ * @public
  */
 export type IndicatorRenderOptions = {
   /** The primary value options. */

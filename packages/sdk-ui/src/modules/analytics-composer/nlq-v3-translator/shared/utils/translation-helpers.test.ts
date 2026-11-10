@@ -42,6 +42,29 @@ describe('translateDataSourceToJSON', () => {
 });
 
 describe('translateWidgetsOptionsToJSON', () => {
+  it('leaves out a widget whose only options are the saved panels snapshot', () => {
+    expect(
+      translateWidgetsOptionsToJSON({
+        'w-1': { partialDtoOptions: { panels: [], type: 'chart/bar' } },
+      }),
+    ).toBeUndefined();
+  });
+
+  it('leaves out the saved panels snapshot and its widget type', () => {
+    const result = translateWidgetsOptionsToJSON({
+      'w-1': {
+        partialDtoOptions: {
+          options: { selector: true, dashboardFiltersMode: 'filter' },
+          panels: [{ name: 'values', items: [] }],
+          type: 'chart/bar',
+        },
+      },
+    });
+    expect(result).toEqual({
+      'w-1': { partialDtoOptions: { options: { selector: true, dashboardFiltersMode: 'filter' } } },
+    });
+  });
+
   it('keeps filtersOptions and partialDtoOptions only', () => {
     const result = translateWidgetsOptionsToJSON({
       'w-1': {

@@ -10,6 +10,8 @@ import { DataPointEvent, DataPointsEvent } from '../../types/data-point';
 
 /**
  * Props of the {@link SankeyChartComponent}.
+ *
+ * @public
  */
 export interface SankeyChartProps
   extends WithoutPreactChartEventProps<SankeyChartPropsPreact>,
@@ -51,6 +53,7 @@ export interface SankeyChartProps
  * ```
  * <img src="media://sankey-chart-example-1.png" width="700px" />
  * @group Charts
+ * @public
  */
 @Component({
   standalone: false,

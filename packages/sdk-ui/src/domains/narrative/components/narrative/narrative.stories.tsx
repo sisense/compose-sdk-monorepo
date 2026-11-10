@@ -14,6 +14,8 @@ import {
   mockNarrativeSixInsights,
   mockNarrativeStandard,
   mockNarrativeTwoInsights,
+  mockNarrativeWidgetLinks,
+  mockWidgetLinkTitles,
 } from './__mocks__/narrative-mocks.js';
 import { Narrative } from './narrative.js';
 
@@ -102,6 +104,21 @@ export const IdleWithAiContextHintNarrow: Story = {
 
 export const Loading: Story = {
   args: { state: { status: 'loading' } },
+  decorators: [inRow],
+};
+
+/**
+ * Figures linked to their source widgets: hover names the widget, a click is reported to the host.
+ * `$587K` points at a widget that is no longer on the dashboard.
+ */
+export const ReadyWithWidgetLinks: Story = {
+  args: {
+    state: { status: 'ready', data: mockNarrativeWidgetLinks },
+    widgetLinks: {
+      getWidgetTitle: (target) => mockWidgetLinkTitles[target],
+      onWidgetLinkClick: (target) => console.log('widget link clicked', target),
+    },
+  },
   decorators: [inRow],
 };
 

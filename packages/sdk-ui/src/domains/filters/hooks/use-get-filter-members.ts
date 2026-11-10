@@ -27,11 +27,21 @@ import { Member, SelectedMember } from '../components/member-filter-tile/index.j
  * Returns new `members` array with members transformed to required type.
  */
 function castMembersToType(members: any[], type: string) {
-  return members.map((member) => (isNumber(type) ? Number(member) : member.toString()));
+  return members.map((member) => {
+    if (!isNumber(type)) {
+      return member.toString();
+    }
+    // A numeric column can still hold a non-numeric member, such as the missing-value sentinel
+    // `N\A`, which the query returns as a string. Keep it as is: NaN would match nothing.
+    const numericMember = Number(member);
+    return Number.isNaN(numericMember) ? member : numericMember;
+  });
 }
 
 /**
  * Params for {@link useGetFilterMembers}
+ *
+ * @public
  */
 export interface GetFilterMembersParams extends HookEnableParam {
   /** Provided members filter */
@@ -74,6 +84,8 @@ export interface GetFilterMembersParams extends HookEnableParam {
 
 /**
  * Result data of retrieving filter members.
+ *
+ * @public
  */
 export interface GetFilterMembersData {
   /** Array of members that are currently selected */
@@ -90,6 +102,8 @@ export interface GetFilterMembersData {
 
 /**
  * State of a filter members load that has succeeded.
+ *
+ * @public
  */
 export interface FilterMembersSuccessState {
   /** Whether the data fetching is loading */
@@ -108,6 +122,8 @@ export interface FilterMembersSuccessState {
 
 /**
  * State of a filter members load that is loading.
+ *
+ * @public
  */
 export interface FilterMembersLoadingState {
   /** Whether the data fetching is loading */
@@ -126,6 +142,8 @@ export interface FilterMembersLoadingState {
 
 /**
  * State of a filter members load that has failed.
+ *
+ * @public
  */
 export interface FilterMembersErrorState {
   /** Whether the data fetching is loading */
@@ -144,6 +162,8 @@ export interface FilterMembersErrorState {
 
 /**
  * States of the {@link useGetFilterMembers} hook.
+ *
+ * @public
  */
 export type FilterMembersState =
   | FilterMembersLoadingState
@@ -152,6 +172,8 @@ export type FilterMembersState =
 
 /**
  * Result of the {@link useGetFilterMembers} hook.
+ *
+ * @public
  */
 export type GetFilterMembersResult = FilterMembersState & {
   /**
@@ -181,7 +203,6 @@ export type GetFilterMembersResult = FilterMembersState & {
  * {@link useGetFilterMembers} without tracking to be used inside other hooks or components in Compose SDK.
  *
  * @param params - Parameters of the query
- * @internal
  */
 export const useGetFilterMembersInternal = ({
   filter,
@@ -361,5 +382,6 @@ export const useGetFilterMembersInternal = ({
  * @returns Results that contains the status of the filter query execution, the result data, or the error if any occurred
  * @shortDescription Hook to fetch members of a filter
  * @group Filter Tiles
+ * @public
  */
 export const useGetFilterMembers = withTracking('useGetFilterMembers')(useGetFilterMembersInternal);

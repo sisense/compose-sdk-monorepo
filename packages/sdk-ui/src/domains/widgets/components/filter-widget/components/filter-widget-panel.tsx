@@ -1,7 +1,6 @@
 /**
  * Shared shell for drill-in filter panels — PeriodFilter, ConditionFilter, and any
  * future panel that follows the same Clear · Cancel · Apply frame.
- * @internal
  */
 import styled from '@emotion/styled';
 
@@ -21,7 +20,6 @@ const PANEL_MIN_WIDTH = '260px';
 /**
  * Styles the drill-in panel, which keeps its own tighter rhythm than a bare list — 12px
  * padding, an 8px stack gap, at least {@link PANEL_MIN_WIDTH} wide (expands for long locales).
- * @internal
  */
 export const Panel = styled.div<{ $radius: FieldRadius; $minWidth?: string }>`
   display: flex;
@@ -40,7 +38,7 @@ export const Panel = styled.div<{ $radius: FieldRadius; $minWidth?: string }>`
   box-shadow: ${fwFieldShadow};
 `;
 
-/** Styles a drill-in head: where you are, and the way back. @internal */
+/** Styles a drill-in head: where you are, and the way back. */
 export const Head = styled.button`
   display: flex;
   gap: ${spacing.m};
@@ -69,7 +67,7 @@ export const Head = styled.button`
   }
 `;
 
-/** Styles the footer, whose rule stops where the content does. @internal */
+/** Styles the footer, whose rule stops where the content does. */
 export const Foot = styled.div`
   display: flex;
   gap: ${spacing.m};
@@ -83,7 +81,7 @@ export const Foot = styled.div`
   border-top: ${spacing.borderWidth} solid ${RULE};
 `;
 
-/** Groups the footer's confirming actions, so Clear can sit apart from them. @internal */
+/** Groups the footer's confirming actions, so Clear can sit apart from them. */
 export const Actions = styled.div`
   display: flex;
   gap: ${spacing.m};
@@ -91,7 +89,7 @@ export const Actions = styled.div`
   flex-shrink: 0;
 `;
 
-/** Defines the metrics the footer's three buttons share; each variant adds only its colours. @internal */
+/** Defines the metrics the footer's three buttons share; each variant adds only its colours. */
 export const PanelButton = styled.button<{ $radius: FieldRadius }>`
   display: inline-flex;
   flex-shrink: 0;
@@ -117,7 +115,6 @@ export const PanelButton = styled.button<{ $radius: FieldRadius }>`
  * decorative token the Filter Style panel exposes, so taking the fill from it meant styling
  * one filter widget restyled its Apply while every other Apply in the product stayed on the
  * theme. A submit button is not decoration.
- * @internal
  */
 export const PrimaryButton = styled(PanelButton)`
   /* Doubled class, deliberately. An embedding host may colour bare \`button\` elements, and such
@@ -134,7 +131,7 @@ export const PrimaryButton = styled(PanelButton)`
   }
 `;
 
-/** Styles Cancel as a filled grey button, no border. @internal */
+/** Styles Cancel as a filled grey button, no border. */
 export const SecondaryButton = styled(PanelButton)`
   && {
     color: ${fwVar('buttonCancelText', fwFallback.buttonCancelText)};
@@ -146,7 +143,7 @@ export const SecondaryButton = styled(PanelButton)`
   }
 `;
 
-/** Styles Clear as a text button beside the filled Apply and grey Cancel. @internal */
+/** Styles Clear as a text button beside the filled Apply and grey Cancel. */
 export const ClearButton = styled(PanelButton)`
   flex: 0 0 auto;
   padding: 0 12px;
@@ -160,7 +157,7 @@ export const ClearButton = styled(PanelButton)`
   }
 `;
 
-/** Styles the search box inside a drill-in list screen. @internal */
+/** Styles the search box inside a drill-in list screen. */
 export const SearchRow = styled.div`
   display: flex;
   align-items: center;

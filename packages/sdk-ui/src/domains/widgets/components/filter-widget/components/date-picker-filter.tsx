@@ -19,7 +19,6 @@
  * owner stores and summarises them the way it does every other filter. The format is
  * resolved here, once, and drives both the typed entry and the month grid — so the pattern
  * a reader types always matches the month names beside it.
- * @internal
  */
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -48,10 +47,10 @@ import {
 import { Selector } from './selector';
 import { useDateMask } from './use-date-mask';
 
-/** The chosen days as masked text — one entry in single mode, many in multi. @internal */
+/** The chosen days as masked text — one entry in single mode, many in multi. */
 export type DatePickerValue = string[];
 
-/** @internal */
+/** Props of the date picker filter. */
 export type DatePickerFilterProps = FieldOwnProps & {
   value?: DatePickerValue | null;
   onChange?: (value: DatePickerValue) => void;
@@ -72,7 +71,6 @@ export type DatePickerFilterProps = FieldOwnProps & {
  * Renders the date picker filter control.
  * @param props - The chosen dates, the selection mode and the data bounds
  * @returns The field and, while open, its calendar panel
- * @internal
  */
 export function DatePickerFilter({
   value,

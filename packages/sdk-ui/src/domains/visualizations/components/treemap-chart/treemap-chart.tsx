@@ -1,5 +1,7 @@
+import { treemap as treemapManifest } from '@/domains/widgets/built-in-widgets/treemap/manifest';
+
 import { asSisenseComponent } from '../../../../infra/decorators/component-decorators/as-sisense-component';
-import { TreemapChartProps } from '../../../../props';
+import type { TreemapChartProps } from '../../../../props';
 import { Chart } from '../chart';
 import { shouldSkipSisenseContextWaiting } from '../chart/helpers/should-skip-sisense-context-waiting';
 
@@ -31,12 +33,14 @@ import { shouldSkipSisenseContextWaiting } from '../chart/helpers/should-skip-si
  *
  * <img src="media://treemap-chart-example-1.png" width="700px" />
  *
- * @param props - Treemap chart properties
- * @returns Treemap Chart component
+ * @param props - Treemap chart properties.
+ * @returns Treemap Chart component.
  * @group Charts
+ * @public
  */
 export const TreemapChart = asSisenseComponent({
   componentName: 'TreemapChart',
+  loadingSkeleton: treemapManifest.loadingSkeleton,
   shouldSkipSisenseContextWaiting,
 })((props: TreemapChartProps) => {
   return <Chart {...props} chartType="treemap" />;

@@ -17,6 +17,8 @@ export { prepareGetNlgInsightsPayload, type UseGetNlgInsightsParams };
 
 /**
  * State for {@link useGetNlgInsights} hook.
+ *
+ * @public
  */
 export interface UseGetNlgInsightsState {
   /** Whether the data fetching is loading */
@@ -34,10 +36,8 @@ export interface UseGetNlgInsightsState {
 }
 
 /**
- *
  * @param params - {@link UseGetNlgInsightsParams}
  * @param enabled - boolean flag to enable/disable this hook
- * @internal
  */
 export const useGetNlgInsightsInternal = (
   params: GetNlgInsightsProps | GetNlgInsightsRequest,
@@ -81,9 +81,6 @@ export const useGetNlgInsightsInternal = (
   };
 };
 
-/**
- * @internal
- */
 const useGetNlgInsightsWithoutTracking = (params: UseGetNlgInsightsParams) => {
   const { enabled, ...restParams } = params;
   return useGetNlgInsightsInternal(restParams, enabled);
@@ -109,6 +106,7 @@ const useGetNlgInsightsWithoutTracking = (params: UseGetNlgInsightsParams) => {
  * ```
  * @returns Response object containing a text summary
  * @group Generative AI
+ * @public
  */
 export const useGetNlgInsights = withTracking('useGetNlgInsights')(
   useGetNlgInsightsWithoutTracking,

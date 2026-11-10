@@ -1,0 +1,139 @@
+/**
+ * Kinds of token the formula language colours. Everything else — whitespace, bare words such as
+ * `CASE` or `DESC`, anything unrecognised — reads in the text colour.
+ */
+export type FormulaTokenKind = 'fn' | 'field' | 'number' | 'string' | 'operator' | 'paren';
+
+/**
+ * One run of a formula and how it is coloured.
+ */
+export interface FormulaSegment {
+  /** The token kind, or `null` for text. */
+  kind: FormulaTokenKind | null;
+  text: string;
+  /** Offset of the run's first character. */
+  from: number;
+}
+
+const SPACE = /^\s+/;
+const INTEGER = /^-?\d+/;
+const FRACTION = /^\.\d+/;
+const FUNCTION_NAME = /^[A-Za-z_][A-Za-z0-9_]*(?=\s*\()/;
+const WORD = /^[A-Za-z_][A-Za-z0-9_]*/;
+const OPERATOR = /^[-+*/%<>=!^&|]+/;
+
+/**
+ * Offset just past a run that ends at `close` or at the line's end.
+ *
+ * @param text - The text being read.
+ * @param from - Where the run's body starts.
+ * @param close - The character that ends the run, consumed with it.
+ * @returns The offset after `close`, or of the line's end when it never comes.
+ */
+function endOfRun(text: string, from: number, close: string): number {
+  for (let i = from; i < text.length; i += 1) {
+    if (text[i] === close) return i + 1;
+    if (text[i] === '\n') return i;
+  }
+  return text.length;
+}
+
+/**
+ * Offset just past a string literal: a backslash escapes the next character, and the literal ends
+ * at its closing quote or the line's end.
+ *
+ * @param text - The text being read.
+ * @param from - Offset of the opening quote.
+ * @returns The offset after the literal.
+ */
+function endOfString(text: string, from: number): number {
+  const quote = text[from];
+  let i = from + 1;
+  while (i < text.length && text[i] !== '\n') {
+    const c = text[i];
+    i += 1;
+    if (c === '\\' && i < text.length && text[i] !== '\n') i += 1;
+    else if (c === quote) break;
+  }
+  return i;
+}
+
+/**
+ * Reads the token that starts at `pos` by the rules the editor colours a formula with: `[…]` a
+ * field, a quoted string, a number, an identifier directly followed by `(` a function, other
+ * identifiers plain, operators, and parentheses and commas.
+ *
+ * @param text - The formula, or one line of it.
+ * @param pos - Offset of the token's first character.
+ * @param notation - Reads the catalogue's notation instead of a formula: `<…>` placeholders and
+ *   `[…]` optional parts are text, not operators and fields.
+ * @returns The token's kind (`null` for text) and the offset just past it, always beyond `pos`.
+ */
+export function readFormulaToken(
+  text: string,
+  pos: number,
+  notation = false,
+): { kind: FormulaTokenKind | null; end: number } {
+  const rest = text.slice(pos);
+  const ch = rest[0];
+  const run = (match: RegExpExecArray | null) => (match ? pos + match[0].length : -1);
+
+  const space = run(SPACE.exec(rest));
+  if (space > 0) return { kind: null, end: space };
+  if (notation && ch === '<') return { kind: null, end: endOfRun(text, pos + 1, '>') };
+  if (notation && (ch === '[' || ch === ']')) return { kind: null, end: pos + 1 };
+  if (ch === '[') return { kind: 'field', end: endOfRun(text, pos + 1, ']') };
+  if (ch === '"' || ch === "'") return { kind: 'string', end: endOfString(text, pos) };
+
+  const integer = run(INTEGER.exec(rest));
+  if (integer > 0) {
+    const fraction = FRACTION.exec(text.slice(integer));
+    return { kind: 'number', end: integer + (fraction ? fraction[0].length : 0) };
+  }
+  const fn = run(FUNCTION_NAME.exec(rest));
+  if (fn > 0) return { kind: 'fn', end: fn };
+  const word = run(WORD.exec(rest));
+  if (word > 0) return { kind: null, end: word };
+  const operator = run(OPERATOR.exec(rest));
+  if (operator > 0) return { kind: 'operator', end: operator };
+  if (ch === '(' || ch === ')' || ch === ',') return { kind: 'paren', end: pos + 1 };
+  return { kind: null, end: pos + 1 };
+}
+
+/**
+ * Splits a formula into the runs the editor would colour, so a formula shown outside the editor —
+ * in a hover card, a tooltip, a preview — reads exactly as it does inside it.
+ *
+ * @param text - The formula.
+ * @param notation - Reads the catalogue's notation instead (see {@link readFormulaToken}).
+ * @returns The runs in order; neighbouring text runs are merged.
+ */
+export function tokenizeFormula(text: string, notation = false): FormulaSegment[] {
+  const segments: FormulaSegment[] = [];
+  let pos = 0;
+  while (pos < text.length) {
+    const { kind, end } = readFormulaToken(text, pos, notation);
+    const last = segments[segments.length - 1];
+    if (kind === null && last?.kind === null) {
+      segments[segments.length - 1] = { ...last, text: last.text + text.slice(pos, end) };
+    } else {
+      segments.push({ kind, text: text.slice(pos, end), from: pos });
+    }
+    pos = end;
+  }
+  return segments;
+}
+
+/**
+ * A field run's brackets and the name between them, so a formula shown outside the editor can draw
+ * the brackets a shade lighter than the name, as the editor's chip does. A bracket the run lacks —
+ * a token still being typed — stays empty.
+ *
+ * @param run - The text of a `field` run.
+ * @returns The opening bracket, the name and the closing bracket.
+ */
+export function fieldParts(run: string): { open: string; name: string; close: string } {
+  const open = run.startsWith('[') ? '[' : '';
+  const close = run.length > open.length && run.endsWith(']') ? ']' : '';
+  return { open, name: run.slice(open.length, run.length - close.length), close };
+}

@@ -84,7 +84,6 @@ export const getDateFormatConfig = (dataOption: Column | StyledColumn) => {
  * @param dataOption - The values data option for this cell, or undefined when there is none.
  * @param jaqlPanelItem - The panel item, used when the option carries no format of its own.
  * @returns The mask to format the cell with.
- * @internal
  */
 export const resolvePivotDateMeasureFormat = (
   dataOption: AnyColumn | undefined,

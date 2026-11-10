@@ -111,7 +111,7 @@ type DatetimeConditionSectionProps = {
   onChange: (filter: Filter | null) => void;
 };
 
-/** @internal */
+/** Form for the datetime is-within condition. */
 export const DatetimeIsWithinConditionForm = ({
   filter,
   limits,

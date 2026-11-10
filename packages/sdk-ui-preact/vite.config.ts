@@ -42,6 +42,10 @@ export default defineConfig(({ mode }) => ({
       name: '@sisense/sdk-ui-preact',
       formats: ['es', 'cjs'],
     },
+    rollupOptions: {
+      // one shared copy with the app, so sdk-ui's `instanceof` checks accept app-built objects
+      external: ['@sisense/sdk-data'],
+    },
   },
   resolve: {
     alias: {

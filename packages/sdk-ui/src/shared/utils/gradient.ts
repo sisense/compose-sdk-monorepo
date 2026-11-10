@@ -1,10 +1,14 @@
 /**
  * A position value for gradient stops, ranging from 0 (start) to 1 (end).
+ *
+ * @public
  */
 export type GradientPosition = number;
 
 /**
  * A color value that can be a CSS color string, hex value, or rgba/hsla string.
+ *
+ * @public
  */
 export type ColorValue = string;
 
@@ -18,6 +22,8 @@ export type ColorValue = string;
  *   color: '#ffffff'
  * };
  * ```
+ *
+ * @public
  */
 export interface GradientStop {
   /**
@@ -42,6 +48,8 @@ export interface GradientStop {
  *   x2: 0, y2: 1   // End point (bottom-left)
  * };
  * ```
+ *
+ * @public
  */
 export interface LinearGradientDirection {
   /**
@@ -76,6 +84,8 @@ export interface LinearGradientDirection {
  *   radius: 0.8
  * };
  * ```
+ *
+ * @public
  */
 export interface RadialGradientConfig {
   /**
@@ -109,6 +119,8 @@ export interface RadialGradientConfig {
  *   ]
  * };
  * ```
+ *
+ * @public
  */
 export interface LinearGradientColor {
   /**
@@ -141,6 +153,8 @@ export interface LinearGradientColor {
  *   ]
  * };
  * ```
+ *
+ * @public
  */
 export interface RadialGradientColor {
   /**
@@ -188,6 +202,8 @@ export interface RadialGradientColor {
  *   ]
  * };
  * ```
+ *
+ * @public
  */
 export type GradientColor = LinearGradientColor | RadialGradientColor;
 
@@ -197,6 +213,7 @@ export type GradientColor = LinearGradientColor | RadialGradientColor;
  * @param value - The value to check
  * @returns True if the value is a linear gradient
  * @group Styling
+ * @public
  */
 export const isLinearGradient = (value: any): value is LinearGradientColor => {
   return typeof value === 'object' && value !== null && 'type' in value && value.type === 'linear';
@@ -208,6 +225,7 @@ export const isLinearGradient = (value: any): value is LinearGradientColor => {
  * @param value - The value to check
  * @returns True if the value is a radial gradient
  * @group Styling
+ * @public
  */
 export const isRadialGradient = (value: any): value is RadialGradientColor => {
   return typeof value === 'object' && value !== null && 'type' in value && value.type === 'radial';
@@ -219,6 +237,7 @@ export const isRadialGradient = (value: any): value is RadialGradientColor => {
  * @param value - The value to check
  * @returns True if the value is a gradient
  * @group Styling
+ * @public
  */
 export const isGradient = (value: any): value is GradientColor => {
   return isLinearGradient(value) || isRadialGradient(value);
@@ -226,6 +245,8 @@ export const isGradient = (value: any): value is GradientColor => {
 
 /**
  * Common gradient direction presets for convenience.
+ *
+ * @public
  */
 export const GradientDirections = {
   /**
@@ -261,6 +282,8 @@ export const GradientDirections = {
 
 /**
  * Common radial gradient presets for convenience.
+ *
+ * @public
  */
 export const RadialGradientPresets = {
   /**
@@ -307,6 +330,7 @@ export const RadialGradientPresets = {
  * );
  * ```
  * @group Styling
+ * @public
  */
 export const createLinearGradient = (
   direction: LinearGradientDirection,
@@ -335,6 +359,7 @@ export const createLinearGradient = (
  * );
  * ```
  * @group Styling
+ * @public
  */
 export const createRadialGradient = (
   center: RadialGradientConfig,
@@ -350,8 +375,6 @@ export const createRadialGradient = (
  *
  * This interface is provided for backward compatibility with existing Highcharts integrations.
  * For new code, prefer using the enhanced {@link GradientColor} types.
- *
- * @internal
  */
 export interface HighchartsGradientColorObject {
   /**
@@ -384,8 +407,6 @@ export interface HighchartsGradientColorObject {
  *
  * @param gradient - The modern gradient color
  * @returns The inner format gradient color object
- *
- * @internal
  */
 export const toGradientHighchartsFormat = (
   gradient: GradientColor,
@@ -417,8 +438,6 @@ export const toGradientHighchartsFormat = (
  *
  * @param highchartGradient - The inner gradient color object
  * @returns The modern gradient color format
- *
- * @internal
  */
 export const fromHighchartsGradientFormat = (
   highchartGradient: HighchartsGradientColorObject,
@@ -457,8 +476,6 @@ export const fromHighchartsGradientFormat = (
  *
  * @param color - The color to convert
  * @returns The inner format gradient color object, the color as is, or `undefined` when absent/cleared
- *
- * @internal
  */
 export function withGradientConversion(
   color: string | GradientColor | HighchartsGradientColorObject | null | undefined,
@@ -503,8 +520,6 @@ export function withGradientConversion(
  * const css = toCSSGradientFormat(radialGradient);
  * // Returns: "radial-gradient(circle 80% at 50% 50%, #ff0000 0%, #0000ff 100%)"
  * ```
- *
- * @internal
  */
 export const toCSSGradientFormat = (gradient: GradientColor): string => {
   // Sort stops by position to ensure correct order

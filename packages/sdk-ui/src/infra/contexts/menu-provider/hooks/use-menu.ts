@@ -6,8 +6,6 @@ import { useMenuContext } from '../menu-context';
  * Hook to access menu API.
  *
  * Throws an error if used outside the menu context.
- *
- * @internal
  */
 export const useMenu = () => {
   const menuApi = useMenuContext();

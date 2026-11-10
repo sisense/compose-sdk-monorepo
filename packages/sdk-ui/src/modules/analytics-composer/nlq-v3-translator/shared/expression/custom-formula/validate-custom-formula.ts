@@ -286,7 +286,7 @@ function consumeParenCallsAfterIdent(
  * (nesting-aware, same rules as {@link splitAtDepthZero}). Recurses into argument lists so nested
  * calls (e.g. `SUM(MAX([a]))`) are included.
  *
- * @internal Exported for unit tests
+ * Exported for unit tests.
  */
 export function extractParenFunctionCalls(formula: string): FormulaParenCall[] {
   const calls: FormulaParenCall[] = [];
@@ -376,7 +376,6 @@ function validateMissingReferences(ctx: ValidatorCtx): void {
  *
  * @param formula - The formula string to scan.
  * @returns Names of references with an occurrence outside every aggregative call.
- * @internal
  */
 export function findUnaggregatedReferences(formula: string): Set<string> {
   const unaggregated = new Set<string>();
@@ -570,8 +569,6 @@ function validateTimeDiffCalls(ctx: ValidatorCtx): void {
  * @param formula - The formula string to scan for function calls
  * @param funcName - The function name to match (case-insensitive)
  * @returns An array of argument lists, one inner array per matched call, or an empty array when no calls are found
- *
- * @internal
  */
 export function extractFunctionArgs(formula: string, funcName: string): string[][] {
   const escaped = funcName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

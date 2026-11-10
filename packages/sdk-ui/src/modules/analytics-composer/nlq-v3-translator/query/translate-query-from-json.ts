@@ -238,7 +238,7 @@ import type { DimensionTranslationItem, MeasureTranslationItem } from '../types.
 }}
  * @param input - QueryInput object
  * @returns NlqTranslationResult<ExecuteQueryParams>
- * @internal
+ * @sisenseInternal
  */
 export const translateQueryFromJSON = (
   input: QueryInput,

@@ -29,6 +29,8 @@ import type { Arguments, ArgumentsAsObject } from '../types/utility-types';
 
 /**
  * Props of the {@link DrilldownBreadcrumbsComponent}.
+ *
+ * @public
  */
 export interface DrilldownBreadcrumbsProps
   extends Omit<DrilldownBreadcrumbsPropsPreact, 'clearDrilldownSelections'> {
@@ -42,6 +44,7 @@ export interface DrilldownBreadcrumbsProps
  * Drilldown Breadcrumbs Component
  *
  * @group Drilldown
+ * @public
  */
 @Component({
   standalone: false,

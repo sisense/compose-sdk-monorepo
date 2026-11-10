@@ -57,8 +57,6 @@ const collectColumnNames = (dataOptions: WidgetDataOptions): string[] => {
  * Typed with a generic + intersection so callers pass their concrete widget prop type while the
  * optional `id` / `dataOptions` / `dataSource` are read uniformly (e.g. `TextWidgetProps` declares
  * none of them).
- *
- * @internal
  */
 export const getWidgetEntityId = <P extends object>(
   props: P & {

@@ -33,7 +33,6 @@ import { useElementSize } from './use-element-size.js';
 
 /**
  * Defines the props of {@link KpiComparison}.
- * @internal
  */
 export type KpiComparisonProps = {
   comparison: KpiComparisonDisplay;
@@ -103,7 +102,6 @@ export type KpiComparisonProps = {
  *   {@link buildDeltaCaption}).
  * - `'target'`: `'82% of goal'` + `'$250K to go'` (percent sign baked into the interpolation).
  * - `'value'`: the label plus the comparison's own formatted number.
- * @internal
  */
 export function KpiComparison({
   comparison,

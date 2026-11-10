@@ -10,6 +10,8 @@ import { DataPointEvent, DataPointsEvent } from '../../types/data-point';
 
 /**
  * Props of the {@link StreamgraphChartComponent} component.
+ *
+ * @public
  */
 export interface StreamgraphChartProps
   extends WithoutPreactChartEventProps<StreamgraphChartPropsPreact>,
@@ -90,6 +92,7 @@ export interface StreamgraphChartProps
  * ```
  * <img src="media://streamgraph-chart-example-2.png" width="700px" />
  * @group Charts
+ * @public
  */
 @Component({
   standalone: false,

@@ -5,7 +5,6 @@
  * (`FilterWidgetProps.rankBy`), so the user only picks a direction, a count and — on a datetime
  * attribute — a date level. Everything here is pure: the count text rules, the draft, the
  * `RankingFilter` it builds, and the sentence the trigger shows.
- * @internal
  */
 import type { TFunction } from '@sisense/sdk-common';
 import {
@@ -32,16 +31,16 @@ import {
 } from '@/domains/filters/components/filter-editor-popover/sections/ranking-condition';
 import { createLevelAttribute } from '@/shared/utils/create-level-attribute';
 
+import { firstAvailableDateConditionGrain } from './condition-date.js';
+
 /**
  * Which end of the ranking the filter keeps.
- * @internal
  */
 export type RankDirection = (typeof RankingOperators)[keyof typeof RankingOperators];
 
 /**
  * What the Rank panel is editing. The count is text, so a half-typed value can stay in the field
  * until Apply decides what it means.
- * @internal
  */
 export type RankDraft = {
   direction: RankDirection;
@@ -56,16 +55,17 @@ const MAX_COUNT_DIGITS = 15;
 
 /**
  * Builds the draft a fresh panel opens on: `Top`, the default count, and — for a datetime
- * attribute — the default level. Shown, never published.
+ * attribute — the first date level no other filter on the dimension claims (Years when free),
+ * the same busy-level rule date Condition follows. Shown, never published.
  * @param isDate - Whether the attribute is a datetime attribute.
+ * @param excludedDateLevels - Levels already claimed by another filter on the same dimension.
  * @returns The default draft.
- * @internal
  */
-export function emptyRankDraft(isDate: boolean): RankDraft {
+export function emptyRankDraft(isDate: boolean, excludedDateLevels?: readonly string[]): RankDraft {
   return {
     direction: RankingOperators.Top,
     count: String(isDate ? DEFAULT_DATETIME_RANKING_COUNT : DEFAULT_RANKING_COUNT),
-    ...(isDate ? { level: DateLevels.Years } : {}),
+    ...(isDate ? { level: firstAvailableDateConditionGrain(excludedDateLevels) } : {}),
   };
 }
 
@@ -76,7 +76,6 @@ export function emptyRankDraft(isDate: boolean): RankDraft {
  * product limit.
  * @param text - The raw text in the field.
  * @returns The text the field keeps.
- * @internal
  */
 export function sanitiseRankCount(text: string): string {
   return text.replace(/\D/g, '').replace(/^0+/, '').slice(0, MAX_COUNT_DIGITS);
@@ -87,7 +86,6 @@ export function sanitiseRankCount(text: string): string {
  * @param count - The current count text.
  * @param delta - `1` to step up, `-1` to step down.
  * @returns The stepped count text; unchanged when stepping up would overflow the digit cap.
- * @internal
  */
 export function stepRankCount(count: string, delta: 1 | -1): string {
   const current = count === '' ? 0 : Number(count);
@@ -99,7 +97,6 @@ export function stepRankCount(count: string, delta: 1 | -1): string {
  * Whether the draft can be published as a ranking.
  * @param draft - The panel draft.
  * @returns `true` when the draft carries a count.
- * @internal
  */
 export function isRankDraftComplete(draft: RankDraft): boolean {
   return draft.count !== '';
@@ -138,7 +135,6 @@ function attributeAsLevel(attribute: Attribute): DimensionalLevelAttribute | und
  * @param t - Translation function (names the level attribute).
  * @param config - The config of the filter being replaced, so its identity carries over.
  * @returns The ranking filter, or `null` when there is no measure or no count.
- * @internal
  */
 export function rankDraftToFilter(
   draft: RankDraft,
@@ -168,7 +164,6 @@ export function rankDraftToFilter(
  * @param filter - The filter the host holds for this widget.
  * @param isDate - Whether the attribute is a datetime attribute.
  * @returns The draft, or `null` when the filter is not a ranking filter.
- * @internal
  */
 export function readRankDraft(
   filter: Filter | null | undefined,
@@ -192,7 +187,6 @@ export function readRankDraft(
  * @param filter - The applied ranking filter.
  * @param t - Translation function.
  * @returns The trigger and hover text.
- * @internal
  */
 export function summariseRank(filter: RankingFilter, t: TFunction): string {
   const info =
@@ -211,7 +205,6 @@ export function summariseRank(filter: RankingFilter, t: TFunction): string {
  * @param measure - The measure being ranked by.
  * @param t - Translation function.
  * @returns The trigger and hover text.
- * @internal
  */
 export function rankEmptyLabel(measure: Measure, t: TFunction): string {
   return t('filterWidget.rank.rankedBy', {
@@ -226,7 +219,6 @@ export function rankEmptyLabel(measure: Measure, t: TFunction): string {
  * @param filter - The applied ranking filter.
  * @param t - Translation function.
  * @returns The rule row and the measure row.
- * @internal
  */
 export function summariseRankRows(filter: RankingFilter, t: TFunction): readonly [string, string] {
   return [
@@ -248,7 +240,6 @@ export function summariseRankRows(filter: RankingFilter, t: TFunction): readonly
  * @param measure - The measure being ranked by.
  * @param t - Translation function.
  * @returns The label row and the measure row.
- * @internal
  */
 export function rankEmptyRows(measure: Measure, t: TFunction): readonly [string, string] {
   return [t('filterWidget.rank.rankedByLabel'), getRankingMeasureDisplayName(measure, t)];

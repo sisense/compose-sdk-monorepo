@@ -21,7 +21,6 @@ type GroupedFilterTooltipProps = {
  * @param lines - Filter rows to list (`column` bold, then value)
  * @param open - Whether the hosting pill tooltip is open; expansion resets when this becomes false
  * @returns Tooltip body, or `null` when `lines` is empty
- * @internal
  */
 export const GroupedFilterTooltip: FunctionComponent<GroupedFilterTooltipProps> = ({
   lines,

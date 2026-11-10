@@ -20,6 +20,8 @@ interface WidgetHeaderMenuItemBase {
 
 /**
  * A widget header menu item that runs an action when clicked.
+ *
+ * @public
  */
 export interface WidgetHeaderMenuActionItem extends WidgetHeaderMenuItemBase {
   /**
@@ -34,6 +36,8 @@ export interface WidgetHeaderMenuActionItem extends WidgetHeaderMenuItemBase {
 
 /**
  * A widget header menu item that opens a nested submenu when clicked.
+ *
+ * @public
  */
 export interface WidgetHeaderMenuSubmenuItem extends WidgetHeaderMenuItemBase {
   /**
@@ -53,12 +57,16 @@ export interface WidgetHeaderMenuSubmenuItem extends WidgetHeaderMenuItemBase {
  *
  * Items are contributed through {@link WidgetHeaderMenuConfig.items} and are rendered after the
  * built-in items the widget adds itself (for example "Download" or "Rename widget").
+ *
+ * @public
  */
 export type WidgetHeaderMenuItem = WidgetHeaderMenuActionItem | WidgetHeaderMenuSubmenuItem;
 
 /**
  * Configuration for the widget header menu — the menu opened from the "⋮" button in the widget
  * header.
+ *
+ * @public
  */
 export interface WidgetHeaderMenuConfig {
   /**
@@ -119,6 +127,8 @@ export interface WidgetHeaderTitleConfig {
 
 /**
  * Size of a custom widget header item, in pixels.
+ *
+ * @public
  */
 export interface WidgetHeaderItemSize {
   /**
@@ -142,6 +152,8 @@ export interface WidgetHeaderItemSize {
 
 /**
  * Props passed to a {@link WidgetHeaderItemComponent} when it is rendered.
+ *
+ * @public
  */
 export interface WidgetHeaderItemComponentProps {
   /** The size resolved for the item by the header layout, with defaults applied. */
@@ -162,6 +174,7 @@ export interface WidgetHeaderItemComponentProps {
  *
  * @param props - Props for the component, including the item's resolved size.
  * @returns The rendered content of the header item.
+ * @public
  */
 export type WidgetHeaderItemComponent = (props: WidgetHeaderItemComponentProps) => ReactNode;
 
@@ -173,6 +186,8 @@ export type WidgetHeaderItemComponent = (props: WidgetHeaderItemComponentProps) 
  *   Pass a {@link WidgetHeaderTargets} constant to anchor to a built-in item (works even when that
  *   built-in is currently hidden), or any custom item id to anchor to another injected item.
  * - `first` / `last` — placed at the very start/end of the header.
+ *
+ * @public
  */
 export type WidgetHeaderItemPosition =
   | { type: 'auto' }
@@ -183,6 +198,8 @@ export type WidgetHeaderItemPosition =
 
 /**
  * A custom item to inject into the widget header.
+ *
+ * @public
  */
 export interface WidgetHeaderItem {
   /**
@@ -211,6 +228,8 @@ export interface WidgetHeaderItem {
  * A widget header item after the built-in and custom items have been ordered (position applied).
  *
  * This is the shape passed to {@link WidgetHeaderConfig.onBeforeRender}.
+ *
+ * @public
  */
 export type WidgetResolvedHeaderItem = Omit<WidgetHeaderItem, 'position'>;
 
@@ -219,6 +238,7 @@ export type WidgetResolvedHeaderItem = Omit<WidgetHeaderItem, 'position'>;
  *
  * @param items - The fully ordered list of header items (built-in + custom), immediately before rendering.
  * @returns The list of header items to render.
+ * @public
  */
 export type WidgetHeaderItemsTransform = (
   items: ReadonlyArray<WidgetResolvedHeaderItem>,
@@ -226,6 +246,8 @@ export type WidgetHeaderItemsTransform = (
 
 /**
  * Configuration for the widget header.
+ *
+ * @public
  */
 export interface WidgetHeaderConfig {
   /**

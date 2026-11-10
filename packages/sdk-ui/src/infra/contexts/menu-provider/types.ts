@@ -1,12 +1,10 @@
 import { MenuAlignment, MenuItemSection, MenuPosition } from '@/types';
 
 export type MenuOptions = {
-  /** @internal */
   readonly id?: string;
   position: MenuPosition;
   itemSections: MenuItemSection[];
   onClose?: () => void;
-  /** @internal */
   alignment?: MenuAlignment;
 };
 

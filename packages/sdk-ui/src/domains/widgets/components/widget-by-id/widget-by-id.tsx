@@ -1,28 +1,31 @@
 import { type FunctionComponent, useMemo } from 'react';
 
-import { Filter, getFiltersArray } from '@sisense/sdk-data';
+import type { Filter } from '@sisense/sdk-data';
+import { getFiltersArray } from '@sisense/sdk-data';
 import flow from 'lodash-es/flow';
 import isUndefined from 'lodash-es/isUndefined';
 import omitBy from 'lodash-es/omitBy';
 
-import {
-  DashboardModel,
-  dashboardModelTranslator,
-} from '@/domains/dashboarding/dashboard-model/index.js';
+import type { DashboardModel } from '@/domains/dashboarding/dashboard-model/index.js';
+import { dashboardModelTranslator } from '@/domains/dashboarding/dashboard-model/index.js';
 import { useGetDashboardModelInternal } from '@/domains/dashboarding/dashboard-model/use-get-dashboard-model.js';
-import { DashboardProps } from '@/domains/dashboarding/types.js';
+import type { DashboardProps } from '@/domains/dashboarding/types.js';
 import { useComposedDashboardInternal } from '@/domains/dashboarding/use-composed-dashboard.js';
 import { useDashboardThemeInternal } from '@/domains/dashboarding/use-dashboard-theme.js';
 import { Widget } from '@/domains/widgets/components/widget';
+import { useWidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
+import { widgetKeyOf, widgetMetadataOfKey } from '@/domains/widgets/widget-identity';
+import { loadingSkeletonOf } from '@/domains/widgets/widget-metadata/loading-skeleton';
 import { ThemeProvider } from '@/infra/contexts/theme-provider/index.js';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component.js';
 import { TranslatableError } from '@/infra/translation/translatable-error.js';
-import { WidgetByIdProps } from '@/props.js';
-import { LoadingOverlay } from '@/shared/components/loading-overlay.js';
-import { FiltersMergeStrategy, mergeFiltersByStrategy } from '@/shared/utils/filter-relations.js';
-import { DrilldownOptions, PivotTableDrilldownOptions } from '@/types.js';
+import type { WidgetByIdProps } from '@/props.js';
+import { VisualizationLoadingOverlay } from '@/shared/components/visualization-loading-indicator/visualization-loading-indicator';
+import type { FiltersMergeStrategy } from '@/shared/utils/filter-relations.js';
+import { mergeFiltersByStrategy } from '@/shared/utils/filter-relations.js';
+import type { DrilldownOptions, PivotTableDrilldownOptions } from '@/types.js';
 
-import { WidgetProps } from '../widget/types';
+import type { WidgetProps } from '../widget/types';
 import { useScrollerLocationSave } from './use-scroller-location-save';
 
 function withNavigatorScrollSave(
@@ -89,9 +92,12 @@ function withNavigatorScrollSave(
  *
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 export const WidgetById: FunctionComponent<WidgetByIdProps> = asSisenseComponent({
   componentName: 'WidgetById',
+  // The widget type is not known before the dashboard model loads.
+  loadingSkeleton: loadingSkeletonOf(undefined),
   customContextErrorMessageKey: 'errors.widgetByIdNoSisenseContext',
 })((props) => {
   const {
@@ -115,6 +121,7 @@ export const WidgetById: FunctionComponent<WidgetByIdProps> = asSisenseComponent
     includeWidgets: true,
     includeFilters: includeDashboardFilters,
   });
+  const widgetRegistry = useWidgetDefinitionRegistry();
 
   if (error) throw new TranslatableError('errors.widgetLoadFailed', { error: error.message });
 
@@ -179,9 +186,20 @@ export const WidgetById: FunctionComponent<WidgetByIdProps> = asSisenseComponent
 
   return (
     <ThemeProvider theme={dashboardThemeSettings}>
-      <LoadingOverlay isVisible={isLoading}>
+      {/* The widget type is not known until its model loads, so a first load is generic. */}
+      <VisualizationLoadingOverlay
+        variant={
+          customizedWidgetProps
+            ? loadingSkeletonOf(
+                widgetMetadataOfKey(widgetKeyOf(customizedWidgetProps), widgetRegistry),
+              )
+            : loadingSkeletonOf(undefined)
+        }
+        isVisible={isLoading}
+        isRefresh={!!customizedWidgetProps}
+      >
         {customizedWidgetProps && <Widget {...customizedWidgetProps} />}
-      </LoadingOverlay>
+      </VisualizationLoadingOverlay>
     </ThemeProvider>
   );
 });

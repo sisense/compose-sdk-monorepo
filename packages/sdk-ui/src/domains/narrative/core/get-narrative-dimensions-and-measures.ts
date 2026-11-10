@@ -35,7 +35,6 @@ import { ChartDataOptions, ChartType } from '@/types';
  * @param styledMeasures - Measure columns in query order.
  * @param adaptMeasureOptions - Options for trend and forecast expansion of the measures.
  * @returns Dimensions and measures ready for the query.
- * @internal
  */
 function narrativeQueryFromStyledAxisColumns(
   styledDimensions: StyledColumn[],
@@ -140,7 +139,6 @@ function toStyledAxisColumns(
  * @param chartType - Chart type the data options belong to.
  * @param adaptMeasureOptions - Options for trend and forecast expansion of the measures.
  * @returns Dimensions and measures the chart queries.
- * @internal
  */
 export function getNarrativeDimensionsAndMeasures(
   chartDataOptions: ChartDataOptions,
@@ -176,7 +174,6 @@ export function getNarrativeDimensionsAndMeasures(
  * @param dataOptions - Data options of the table widget.
  * @param adaptMeasureOptions - Options for trend and forecast expansion of the measures.
  * @returns Dimensions and measures the table queries.
- * @internal
  */
 export function getNarrativeDimensionsAndMeasuresFromTable(
   dataOptions: TableDataOptions,

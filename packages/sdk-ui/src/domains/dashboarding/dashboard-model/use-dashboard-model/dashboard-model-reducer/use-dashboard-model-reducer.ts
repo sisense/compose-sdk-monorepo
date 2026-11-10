@@ -73,7 +73,6 @@ function applyWidgetPropsUpdate(widget: WidgetModel, update: WidgetPropsUpdate):
  *
  * @param state
  * @param action
- * @internal
  */
 export function dashboardReducer(
   state: UseDashboardModelState,

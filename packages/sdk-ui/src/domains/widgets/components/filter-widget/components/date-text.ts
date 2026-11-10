@@ -10,10 +10,9 @@
  *
  * What the mask governs is **presentation and parsing only**. A filter member stays one
  * canonical form whatever the reader typed — see `date-picker-members.ts`.
- * @internal
  */
 
-/** The three parts of a numeric date, whatever order a locale puts them in. @internal */
+/** The three parts of a numeric date, whatever order a locale puts them in. */
 export type DateUnit = 'month' | 'day' | 'year';
 
 /** One part of the mask: which unit it holds, how wide, and the letters it shows unfilled. */
@@ -27,7 +26,6 @@ interface DateMaskSegment {
  * A locale's date entry format, in the shape the mask machinery needs: the three segments in
  * the locale's own order, the separator between them, the rendered template, and the caret
  * index each segment starts at.
- * @internal
  */
 export interface DateMask {
   segments: readonly [DateMaskSegment, DateMaskSegment, DateMaskSegment];
@@ -105,7 +103,6 @@ export const DEFAULT_DATE_MASK: DateMask = maskFromUnits(['month', 'day', 'year'
  * cannot arise. A host passing such a locale explicitly reads `MM/DD/YYYY`.
  * @param pattern - A date-fns short date pattern
  * @returns The mask for that pattern, or the `en-US` mask when it is not a plain numeric one
- * @internal
  */
 export function dateMaskFromPattern(pattern: string): DateMask {
   const tokens = pattern.match(/[Mdy]+|[^Mdy]+/g);
@@ -166,7 +163,6 @@ function fullDateShape(mask: DateMask): RegExp {
  * @param mask - The active date mask
  * @param masked - The clean masked value
  * @returns The three digit groups, in the mask's order
- * @internal
  */
 export function dateSegments(mask: DateMask, masked: string): [string, string, string] {
   const parts = masked.split(mask.separator);
@@ -193,7 +189,6 @@ function segmentsToMasked(mask: DateMask, segments: readonly string[]): string {
  * One rendered cell of the template: a typed `digit`, an unfilled `placeholder` letter, or a
  * separator. `filled` is true for a real typed digit (drawn in ink) and false for the grey
  * placeholder letters and the separators that precede an unfilled part.
- * @internal
  */
 export interface DateCell {
   text: string;
@@ -208,7 +203,6 @@ export interface DateCell {
  * @param mask - The active date mask
  * @param masked - The clean masked value
  * @returns One cell per template position
- * @internal
  */
 export function dateTemplateCells(mask: DateMask, masked: string): DateCell[] {
   const segments = dateSegments(mask, masked);
@@ -240,7 +234,6 @@ export function dateTemplateCells(mask: DateMask, masked: string): DateCell[] {
  * @param mask - The active date mask
  * @param masked - The clean masked value
  * @returns The template string, always {@link DateMask.length} characters
- * @internal
  */
 export function dateTemplateString(mask: DateMask, masked: string): string {
   return dateTemplateCells(mask, masked)
@@ -301,7 +294,6 @@ function withoutDigitAt(segments: readonly string[], segment: number, offset: nu
  * @param mask - The active date mask
  * @param masked - The clean masked value
  * @returns The caret index for the first unfilled cell
- * @internal
  */
 export function firstEmptyCaret(mask: DateMask, masked: string): number {
   const segments = dateSegments(mask, masked);
@@ -326,7 +318,6 @@ export function firstEmptyCaret(mask: DateMask, masked: string): number {
  * @param caret - The current caret index
  * @returns The caret index at the start of the next part, the unchanged caret when it already
  *   starts one, or the very end
- * @internal
  */
 export function nextSegmentCaret(mask: DateMask, caret: number): number {
   if (caret === mask.starts[1] || caret === mask.starts[2]) return caret;
@@ -345,7 +336,6 @@ export function nextSegmentCaret(mask: DateMask, caret: number): number {
  * @param caret - The current caret index
  * @param digit - The digit typed
  * @returns The new value and where the caret should sit
- * @internal
  */
 export function typeDigitAt(
   mask: DateMask,
@@ -390,7 +380,6 @@ export function typeDigitAt(
  * @param masked - The clean masked value
  * @param caret - The current caret index
  * @returns The new value and where the caret should sit
- * @internal
  */
 export function backspaceAt(
   mask: DateMask,
@@ -414,7 +403,6 @@ export function backspaceAt(
  * @param masked - The clean masked value
  * @param caret - The current caret index
  * @returns The new value and where the caret should sit
- * @internal
  */
 export function deleteAt(
   mask: DateMask,
@@ -437,7 +425,6 @@ export function deleteAt(
  * @param mask - The active date mask
  * @param date - The day to format
  * @returns The masked text for that day
- * @internal
  */
 export function formatDateInput(mask: DateMask, date: Date): string {
   const parts: Record<DateUnit, string> = {
@@ -460,7 +447,6 @@ export function formatDateInput(mask: DateMask, date: Date): string {
  * @param month - Calendar month, 1–12
  * @param day - Day of the month
  * @returns The day, or null when the parts name none
- * @internal
  */
 export function asCalendarDay(year: number, month: number, day: number): Date | null {
   if (month < 1 || month > 12 || day < 1 || day > 31) return null;
@@ -481,7 +467,6 @@ export function asCalendarDay(year: number, month: number, day: number): Date | 
  * @param mask - The active date mask
  * @param text - The text to parse
  * @returns The day it names, or null
- * @internal
  */
 export function parseDateInput(mask: DateMask, text: string): Date | null {
   const match = fullDateShape(mask).exec(text.trim());
@@ -495,7 +480,7 @@ export function parseDateInput(mask: DateMask, text: string): Date | null {
   );
 }
 
-/** Builds a comparable stamp for a calendar day, with any time-of-day discarded. @internal */
+/** Builds a comparable stamp for a calendar day, with any time-of-day discarded. */
 export function dayKey(date: Date): number {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 }
@@ -514,14 +499,12 @@ export function dayKey(date: Date): number {
  *
  * A day outside the dimension's covered span is deliberately not a fault: the data can be
  * queried past its current edges, so any real calendar day is accepted.
- * @internal
  */
 export type DateEntryProblem = 'malformed' | 'nonexistent';
 
 /**
  * The line shown under a field for a rejection: the translation key, and the values that
  * key interpolates.
- * @internal
  */
 export interface DateProblemMessage {
   key: string;
@@ -540,7 +523,6 @@ export interface DateProblemMessage {
  * @param mask - The active date mask, whose template the format message names
  * @param problem - Why the entry was rejected
  * @returns The translation key and the values it interpolates
- * @internal
  */
 export function dateProblemMessage(mask: DateMask, problem: DateEntryProblem): DateProblemMessage {
   return problem === 'malformed'
@@ -557,7 +539,6 @@ export function dateProblemMessage(mask: DateMask, problem: DateEntryProblem): D
  * @param mask - The active date mask
  * @param text - The text to classify
  * @returns The day it names, and why it was refused when it names none
- * @internal
  */
 export function validateDateInput(
   mask: DateMask,

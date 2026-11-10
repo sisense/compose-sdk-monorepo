@@ -128,6 +128,18 @@ export abstract class AbstractMeasure extends DimensionalElement {
   abstract format(format: string): Measure;
 }
 
+/** Context key of the calculated dimension inside a base measure's formula. */
+const CALCULATED_DIMENSION_CONTEXT_KEY = '[CD]';
+
+/**
+ * Maps a JAQL aggregation to the formula function that computes it, e.g. `countduplicates` to `DUPCOUNT`.
+ *
+ * @param agg - JAQL aggregation.
+ * @returns Formula function name.
+ */
+const aggregationToFormulaFunction = (agg: string): string =>
+  agg === 'countduplicates' ? 'DUPCOUNT' : agg.toUpperCase();
+
 /**
  * Stands for a Base measure - Aggregation over an Attribute
  *
@@ -312,14 +324,23 @@ export class DimensionalBaseMeasure extends AbstractMeasure implements BaseMeasu
 
   jaql(nested?: boolean): any {
     const attributeJaql = this.attribute.jaql(true);
+    const agg = DimensionalBaseMeasure.aggregationToJAQL(this.aggregation);
     const r = <any>{
-      jaql: {
-        ...attributeJaql,
-        // uses `name` (not `title`) so query-time identity aliasing (e.g. sdk-ui's
-        // per-measure `$measureN_` uniqueness prefix) round-trips through the JAQL response
-        title: this.name,
-        agg: DimensionalBaseMeasure.aggregationToJAQL(this.aggregation),
-      },
+      // uses `name` (not `title`) so query-time identity aliasing (e.g. sdk-ui's
+      // per-measure `$measureN_` uniqueness prefix) round-trips through the JAQL response
+      jaql: MetadataTypes.isCalculatedAttribute(this.attribute)
+        ? // the query engine ignores `agg` on a calculated dimension, so aggregate it in a formula
+          {
+            type: MetadataTypes.Measure,
+            title: this.name,
+            formula: `${aggregationToFormulaFunction(agg)}(${CALCULATED_DIMENSION_CONTEXT_KEY})`,
+            context: { [CALCULATED_DIMENSION_CONTEXT_KEY]: attributeJaql },
+            // min and max return a value of the dimension's own type, e.g. a date
+            ...((agg === 'min' || agg === 'max') && attributeJaql.datatype
+              ? { datatype: attributeJaql.datatype }
+              : {}),
+          }
+        : { ...attributeJaql, title: this.name, agg },
     };
 
     const levelName = r.jaql.dateTimeLevel || r.jaql.level;

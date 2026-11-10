@@ -1,7 +1,7 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 
 import styled from '@emotion/styled';
-import { DataSource } from '@sisense/sdk-data';
+import type { DataSource } from '@sisense/sdk-data';
 
 import { ContentPanel } from '@/domains/dashboarding/components/content-panel';
 import { DashboardHeader } from '@/domains/dashboarding/components/dashboard-header/dashboard-header';
@@ -9,17 +9,19 @@ import { DashboardHeaderTargets } from '@/domains/dashboarding/components/dashbo
 import { createDashboardTitleItem } from '@/domains/dashboarding/components/dashboard-header/dashboard-header-title';
 import { EditableLayout } from '@/domains/dashboarding/components/editable-layout/editable-layout';
 import { HorizontalCollapse } from '@/domains/dashboarding/components/horizontal-collapse';
-import { DashboardContainerProps } from '@/domains/dashboarding/types';
+import { useDashboardWidgetLinks } from '@/domains/dashboarding/hooks/use-dashboard-widget-links.js';
+import type { DashboardContainerProps } from '@/domains/dashboarding/types';
 import {
   getDefaultWidgetsPanelLayout,
   getDividerStyle,
   isDashboardHeaderVisible,
 } from '@/domains/dashboarding/utils';
 import { FiltersPanel } from '@/domains/filters';
+import { withNarrativeWidgetLinks } from '@/domains/narrative/core/with-narrative-widget-links.js';
 import { createHeaderSpacerItem } from '@/domains/shared/header';
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { ThemeProvider, useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 import { getDataSourceTitle } from '@/shared/utils/data-sources-utils';
 
 const DashboardWrapper = styled.div<Themable>`
@@ -73,6 +75,7 @@ export const DashboardContainer = ({
   filterPanelCollapsed,
   onFilterPanelCollapsedChange,
   filterWidgetLinkedIds,
+  filterTilePropsMap,
 }: DashboardContainerProps) => {
   const { themeSettings } = useThemeContext();
 
@@ -87,6 +90,13 @@ export const DashboardContainer = ({
   const layout = useMemo(() => {
     return layoutOptions?.widgetsPanel ?? getDefaultWidgetsPanelLayout(widgets);
   }, [layoutOptions, widgets]);
+
+  const panelRef = useRef<HTMLDivElement>(null);
+  const widgetLinks = useDashboardWidgetLinks(widgets, layout, panelRef);
+  const linkedWidgets = useMemo(
+    () => withNarrativeWidgetLinks(widgetLinks)(widgets),
+    [widgetLinks, widgets],
+  );
 
   // Build the unified header items list: the title leads, followed by the flexible center spacer,
   // then the action items. The title and spacer are built-in items like any other, so custom items
@@ -105,11 +115,15 @@ export const DashboardContainer = ({
     <DashboardWrapper theme={themeSettings}>
       <ContentColumn theme={themeSettings} showRightBorder={!isFiltersPanelVisible}>
         {isHeaderVisible && <DashboardHeader items={items} config={headerConfig} />}
-        <ContentPanelWrapper responsive={isLayoutResponsive} data-testid="csdk-widgets-panel">
+        <ContentPanelWrapper
+          ref={panelRef}
+          responsive={isLayoutResponsive}
+          data-testid="csdk-widgets-panel"
+        >
           {editMode ? (
             <EditableLayout
               layout={layout}
-              widgets={widgets}
+              widgets={linkedWidgets}
               onLayoutChange={onLayoutChange}
               config={{
                 showDragHandleIcon: config?.widgetsPanel?.editMode?.showDragHandleIcon,
@@ -117,7 +131,7 @@ export const DashboardContainer = ({
               }}
             />
           ) : (
-            <ContentPanel layout={layout} responsive={isLayoutResponsive} widgets={widgets} />
+            <ContentPanel layout={layout} responsive={isLayoutResponsive} widgets={linkedWidgets} />
           )}
         </ContentPanelWrapper>
       </ContentColumn>
@@ -147,6 +161,7 @@ export const DashboardContainer = ({
                 config={config?.filtersPanel}
                 dataSources={getUniqueDataSources(widgets, defaultDataSource)}
                 filterWidgetLinkedIds={filterWidgetLinkedIds}
+                filterTilePropsMap={filterTilePropsMap}
               />
             </ThemeProvider>
           </div>

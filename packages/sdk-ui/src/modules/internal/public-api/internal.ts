@@ -91,7 +91,6 @@ export {
   isTextWidgetProps,
   isCustomWidgetProps,
 } from '@/domains/widgets/components/widget-by-id/utils';
-export { getChartType } from '@/domains/widgets/components/widget-by-id/utils';
 export type { SoftUnion } from '@/shared/utils/utility-types';
 export type { BeforeMenuOpenHandler } from '@/infra/contexts/menu-provider/types';
 export {

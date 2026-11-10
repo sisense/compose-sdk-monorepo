@@ -19,6 +19,9 @@ const ABILITY_FIELDS: readonly string[] = [
   'interactions',
   'highlights',
   'drilldown',
+  'duplicable',
+  'editableTitle',
+  'tableView',
   'layout',
 ] satisfies readonly (keyof WidgetAbilities)[];
 
@@ -139,12 +142,18 @@ const validateDeclaredAbilities = (
   const interactions = checkField(declared, 'interactions', isInteractionList);
   const highlights = checkField(declared, 'highlights', isBoolean);
   const drilldown = checkField(declared, 'drilldown', isBoolean);
+  const duplicable = checkField(declared, 'duplicable', isBoolean);
+  const editableTitle = checkField(declared, 'editableTitle', isBoolean);
+  const tableView = checkField(declared, 'tableView', isBoolean);
   const layout = validateLayout(declared.layout);
   const overrides: WidgetAbilityOverrides = {
     ...(data.value !== undefined && { data: data.value }),
     ...(interactions.value !== undefined && { interactions: interactions.value }),
     ...(highlights.value !== undefined && { highlights: highlights.value }),
     ...(drilldown.value !== undefined && { drilldown: drilldown.value }),
+    ...(duplicable.value !== undefined && { duplicable: duplicable.value }),
+    ...(editableTitle.value !== undefined && { editableTitle: editableTitle.value }),
+    ...(tableView.value !== undefined && { tableView: tableView.value }),
     ...(layout.layout !== undefined && { layout: layout.layout }),
   };
   return {
@@ -154,6 +163,9 @@ const validateDeclaredAbilities = (
       ...interactions.invalid,
       ...highlights.invalid,
       ...drilldown.invalid,
+      ...duplicable.invalid,
+      ...editableTitle.invalid,
+      ...tableView.invalid,
       ...unknownFields(declared, ABILITY_FIELDS),
       ...layout.invalid,
     ],
@@ -170,7 +182,6 @@ const validateDeclaredAbilities = (
  * @param declared - The manifest's `customWidget.abilities`.
  * @param pluginName - The plugin name, for the warning.
  * @returns The complete, frozen abilities.
- * @internal
  */
 export const resolvePluginAbilities = (declared: unknown, pluginName: string): WidgetAbilities => {
   const { overrides, invalid } = validateDeclaredAbilities(declared);

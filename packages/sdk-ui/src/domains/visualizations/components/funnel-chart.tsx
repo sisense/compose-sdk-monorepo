@@ -1,5 +1,7 @@
+import { funnel as funnelManifest } from '@/domains/widgets/built-in-widgets/funnel/manifest';
+
 import { asSisenseComponent } from '../../../infra/decorators/component-decorators/as-sisense-component';
-import { FunnelChartProps } from '../../../props';
+import type { FunnelChartProps } from '../../../props';
 import { Chart } from './chart';
 import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sisense-context-waiting';
 
@@ -34,12 +36,14 @@ import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sis
  *
  * <img src="media://funnel-chart-example-1.png" width="700px" />
  *
- * @param props - Funnel chart properties
- * @returns Funnel Chart component
+ * @param props - Funnel chart properties.
+ * @returns Funnel Chart component.
  * @group Charts
+ * @public
  */
 export const FunnelChart = asSisenseComponent({
   componentName: 'FunnelChart',
+  loadingSkeleton: funnelManifest.loadingSkeleton,
   shouldSkipSisenseContextWaiting,
 })((props: FunnelChartProps) => {
   return <Chart {...props} chartType="funnel" />;

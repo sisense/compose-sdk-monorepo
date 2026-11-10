@@ -2,8 +2,6 @@ import type { SVGProps } from 'react';
 
 /**
  * Props shared by the chart↔table toggle glyphs.
- *
- * @internal
  */
 export type ChartTableToggleIconProps = Pick<
   SVGProps<SVGSVGElement>,
@@ -14,8 +12,6 @@ const ICON_SIZE = 24;
 
 /**
  * Table glyph shown while the visualization is a chart ("Switch to Table").
- *
- * @internal
  */
 export function SwitchToTableIcon({
   width = ICON_SIZE,
@@ -42,8 +38,6 @@ export function SwitchToTableIcon({
 
 /**
  * Chart glyph shown while the visualization is a table ("Switch to Chart").
- *
- * @internal
  */
 export function SwitchToChartIcon({
   width = ICON_SIZE,

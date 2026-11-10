@@ -2,8 +2,6 @@
  * Schema metadata for chart JSON translation.
  * Single source of truth for valid chart types, dataOptions axes, and per-chart-type metadata.
  * Designed to be auto-generatable when charts are extended or new charts are added.
- *
- * @internal
  */
 import { ALL_CHART_TYPES } from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
 import { ChartType } from '@/types.js';

@@ -1,12 +1,19 @@
-import { DataSource, Filter, isDateRangeFilter, LevelAttribute } from '@sisense/sdk-data';
+import type { DataSource, Filter, LevelAttribute } from '@sisense/sdk-data';
+import { isDateRangeFilter } from '@sisense/sdk-data';
 
+import { SmallLoader } from '@/domains/filters/components/filter-editor-popover/common/small-loader';
 import { useSynchronizedFilter } from '@/domains/filters/hooks/use-synchronized-filter';
+import {
+  getFilterTileCollapseProps,
+  useFilterTileExpandedOnce,
+} from '@/domains/filters/shared/filter-tile-collapsed';
 import { useFilterTileMenuItems } from '@/domains/filters/shared/use-filter-tile-menu-items/use-filter-tile-menu-items';
 import { TranslatableError } from '@/infra/translation/translatable-error';
 import { cloneFilterAndToggleDisabled } from '@/shared/utils/filters';
 
 import { asSisenseComponent } from '../../../../../infra/decorators/component-decorators/as-sisense-component';
-import { FilterTileContainer, FilterTileDesignOptions } from '../../filter-tile-container';
+import type { FilterTileDesignOptions } from '../../filter-tile-container';
+import { FilterTileContainer } from '../../filter-tile-container';
 import type { FilterTileConfig } from '../../filter-tile/types';
 import { DateRangeFilterDisplay } from './date-range-filter-display';
 import { EditableDateRangeFilter } from './editable-date-range-filter';
@@ -14,6 +21,8 @@ import { useDateLimits } from './use-date-limits';
 
 /**
  * Props of the {@link DateRangeFilterTile} component.
+ *
+ * @public
  */
 export interface DateRangeFilterTileProps {
   /**
@@ -64,8 +73,8 @@ export interface DateRangeFilterTileProps {
   /**
    * Whether to display the filter as a tiled version.
    *
-   * @default false
    * @internal
+   * @default false
    */
   tiled?: boolean;
 
@@ -120,6 +129,7 @@ export interface DateRangeFilterTileProps {
  * @param props - Date Range Filter Tile Props
  * @returns Date Range Filter Tile component
  * @group Filter Tiles
+ * @public
  */
 export const DateRangeFilterTile = asSisenseComponent({ componentName: 'DateRangeFilterTile' })(
   ({
@@ -142,20 +152,21 @@ export const DateRangeFilterTile = asSisenseComponent({ componentName: 'DateRang
     const { filter, updateFilter } = useSynchronizedFilter(filterFromProps, updateFilterFromProps);
 
     const menuItems = useFilterTileMenuItems(filter, config, updateFilter);
+    const expandedOnce = useFilterTileExpandedOnce(filter);
 
     if (!isDateRangeFilter(filter)) {
       throw new TranslatableError('errors.invalidFilterType', { filterType: 'DateRangeFilter' });
     }
 
-    const dateLimits = useDateLimits(
-      {
-        minDate: earliestDate,
-        maxDate: lastDate,
-      },
+    const { dateLimits, isInitialLoading: isDateLimitsLoading } = useDateLimits({
+      userLimits: { minDate: earliestDate, maxDate: lastDate },
       attribute,
       dataSource,
       parentFilters,
-    );
+      // The collapsed tile shows the range from the filter alone; the untiled editor has no
+      // collapsed view
+      enabled: !tiled || expandedOnce,
+    });
 
     if (!tiled) {
       if (!dateLimits) {
@@ -179,6 +190,9 @@ export const DateRangeFilterTile = asSisenseComponent({ componentName: 'DateRang
         title={title}
         renderHeaderTitle={renderHeaderTitle}
         renderContent={(collapsed, tileDisabled) => {
+          if (!collapsed && isDateLimitsLoading) {
+            return <SmallLoader />;
+          }
           return collapsed || !dateLimits ? (
             <DateRangeFilterDisplay filter={filter} />
           ) : (
@@ -203,6 +217,7 @@ export const DateRangeFilterTile = asSisenseComponent({ componentName: 'DateRang
         locked={filter.config.locked}
         toggleVisible={config?.actions?.toggleFilter?.visible}
         expandVisible={config?.actions?.expandFilter?.visible}
+        {...getFilterTileCollapseProps(filter, updateFilter)}
         menuItems={menuItems}
         onDelete={onDelete}
         onEdit={onEdit}

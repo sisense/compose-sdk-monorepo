@@ -33,7 +33,6 @@ const HeaderItemsRow = styled('div', {
 
 /**
  * Props for {@link HeaderItemsRenderer}.
- * @internal
  */
 export interface HeaderItemsRendererProps {
   /** The resolved, ordered header items to render. */

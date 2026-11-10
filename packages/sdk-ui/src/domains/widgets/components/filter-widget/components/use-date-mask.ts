@@ -7,7 +7,6 @@
  * `Locale`), which the SDK derives from the configured translation language and which a host
  * may also override outright. Where there is no app — Storybook, a bare unit test — the
  * active translation language stands in.
- * @internal
  */
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,7 +17,7 @@ import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-cont
 import { dateMaskFromPattern } from './date-text';
 import type { DateMask } from './date-text';
 
-/** @internal */
+/** Date entry format and mask resolved for a locale. */
 export interface ResolvedDateLocale {
   /** The entry format: segment order, separator and widths for this locale. */
   mask: DateMask;
@@ -29,7 +28,6 @@ export interface ResolvedDateLocale {
 /**
  * Resolves the active date mask and locale tag.
  * @returns The mask for the reader's locale, and that locale's tag
- * @internal
  */
 export function useDateMask(): ResolvedDateLocale {
   const { i18n } = useTranslation();

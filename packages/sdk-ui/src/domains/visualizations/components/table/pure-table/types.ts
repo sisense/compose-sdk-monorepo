@@ -8,8 +8,6 @@ import {
 
 /**
  * Properties needed to setup Table
- *
- * @internal
  */
 export type TableProps = {
   /**

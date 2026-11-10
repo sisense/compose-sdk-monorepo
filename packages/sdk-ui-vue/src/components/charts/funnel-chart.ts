@@ -7,6 +7,8 @@ import { setupHelper } from '../../helpers/setup-helper';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!FunnelChart | `FunnelChart`} component.
+ *
+ * @public
  */
 export interface FunnelChartProps extends FunnelChartPropsPreact {}
 
@@ -47,6 +49,7 @@ export interface FunnelChartProps extends FunnelChartPropsPreact {}
  * @param props - Funnel chart properties
  * @returns Funnel Chart component
  * @group Charts
+ * @public
  */
 export const FunnelChart = defineComponent({
   props: {

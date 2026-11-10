@@ -13,13 +13,13 @@ variability, and center of a data set along an axis.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`BoxplotChartProps`](../interfaces/interface.BoxplotChartProps.md) | Boxplot chart properties |
+| `props` | [`BoxplotChartProps`](../interfaces/interface.BoxplotChartProps.md) | Boxplot chart properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Boxplot Chart component
+Boxplot Chart component.
 
 ## Example
 

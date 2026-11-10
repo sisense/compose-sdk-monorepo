@@ -9,7 +9,6 @@ import { Themable } from '@/infra/contexts/theme-provider/types';
  * Presentational shell shared by `SearchableMultiSelect` and FilterWidget
  * `MembersFilterSelect` — dropdown panel, Select All / Clear All toolbar, and
  * list container.
- * @internal
  */
 export const SearchableSelectContent = styled.div<Themable>`
   display: flex;
@@ -21,7 +20,6 @@ export const SearchableSelectContent = styled.div<Themable>`
   box-shadow: ${({ theme }) => theme.general.popover.input.dropdownList.shadow};
 `;
 
-/** @internal */
 export const SearchableSelectContentToolbar = styled.div`
   display: flex;
   flex-direction: row;
@@ -34,7 +32,6 @@ export const SearchableSelectContentToolbar = styled.div`
   flex-shrink: 0;
 `;
 
-/** @internal */
 export const SearchableSelectContentToolbarButton = styled.button<Themable>`
   font-family: ${({ theme }) => theme.typography.fontFamily};
   border: none;
@@ -106,7 +103,6 @@ type SearchableSelectContentToolbarButtonWithTooltipProps = ComponentPropsWithou
 /**
  * Toolbar button that explains itself while disabled. A disabled `<button>` fires no mouse
  * events, so the wrapping `span` takes the hover — same shape as `SecondaryButtonWithTooltip`.
- * @internal
  */
 export const SearchableSelectContentToolbarButtonWithTooltip = ({
   tooltipTitle,
@@ -135,7 +131,6 @@ export const SearchableSelectContentToolbarButtonWithTooltip = ({
   </SearchableSelectContentToolbarTooltip>
 );
 
-/** @internal */
 export const SearchableSelectContentList = styled.div<Themable>`
   font-family: ${({ theme }) => theme.typography.fontFamily};
   color: ${({ theme }) => theme.general.popover.content.clickableList.item.textColor};

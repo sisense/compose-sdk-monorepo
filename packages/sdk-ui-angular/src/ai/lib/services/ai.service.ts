@@ -16,11 +16,15 @@ import {
   widgetComposer,
 } from '@sisense/sdk-ui-preact/ai';
 
+/** @public */
 export interface AiContextConfig extends Omit<AiContextProviderProps, 'children'> {}
+/** @public */
 export interface GetNlgInsightsParams extends Omit<UseGetNlgInsightsParams, 'enabled'> {}
 
 /**
  * {@inheritDoc @sisense/sdk-ui!QueryRecommendation}
+ *
+ * @public
  */
 export interface QueryRecommendation extends Omit<QueryRecommendationPreact, 'widgetProps'> {
   /**
@@ -64,6 +68,7 @@ export interface QueryRecommendation extends Omit<QueryRecommendationPreact, 'wi
  * })
  * ```
  * @group Generative AI
+ * @public
  */
 export const AI_CONTEXT_CONFIG_TOKEN = new InjectionToken<AiContextConfig>('AI Context Config');
 
@@ -71,6 +76,7 @@ export const AI_CONTEXT_CONFIG_TOKEN = new InjectionToken<AiContextConfig>('AI C
  * Service for working with Sisense Fusion Generative AI.
  *
  * @group Generative AI
+ * @public
  */
 @Injectable({
   providedIn: 'root',

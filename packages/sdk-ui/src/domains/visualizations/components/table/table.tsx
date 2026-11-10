@@ -1,8 +1,9 @@
-/* eslint-disable max-lines-per-function */
-import { Data } from '@sisense/sdk-data';
+import type { Data } from '@sisense/sdk-data';
+
+import { table as tableManifest } from '@/domains/widgets/built-in-widgets/table/manifest';
 
 import { asSisenseComponent } from '../../../../infra/decorators/component-decorators/as-sisense-component';
-import { TableProps } from '../../../../props';
+import type { TableProps } from '../../../../props';
 import { TableComponent } from './table-component';
 
 /** Function to check if we should wait for sisense context for rendering the table */
@@ -49,13 +50,15 @@ function isCompleteDataSet(dataSet: TableProps['dataSet']): dataSet is Data {
  *
  * <img src="media://table-example-1.png" width="700px" />
  *
- * @param props - Table properties
- * @returns Table component
+ * @param props - Table properties.
+ * @returns Table component.
  * @group Data Grids
+ * @public
  */
 
 export const Table = asSisenseComponent({
   componentName: 'Table',
+  loadingSkeleton: tableManifest.loadingSkeleton,
   shouldSkipSisenseContextWaiting,
 })((props: TableProps) => {
   return <TableComponent {...props} />;

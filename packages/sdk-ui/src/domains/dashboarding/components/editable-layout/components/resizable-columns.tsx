@@ -46,8 +46,6 @@ const Overlay = styled.div`
 
 /**
  * Props for the ResizableColumns component
- *
- * @internal
  */
 interface ResizableColumnsProps {
   /**
@@ -78,8 +76,6 @@ interface ResizableColumnsProps {
 
 /**
  * Renders a resizable columns component that allows for column resizing.
- *
- * @internal
  */
 export const ResizableColumns = ({
   children,

@@ -31,6 +31,8 @@ interface ExecuteQueryHandlers {
 
 /**
  * Parameters for data query execution.
+ *
+ * @public
  */
 export interface ExecuteQueryParams
   extends Omit<ExecuteQueryParamsPreact, 'enabled' | 'onBeforeQuery'>,
@@ -38,6 +40,8 @@ export interface ExecuteQueryParams
 
 /**
  * Parameters for data query by widget id execution.
+ *
+ * @public
  */
 export interface ExecuteQueryByWidgetIdParams
   extends Omit<ExecuteQueryByWidgetIdParamsPreact, 'enabled' | 'onBeforeQuery'>,
@@ -45,6 +49,8 @@ export interface ExecuteQueryByWidgetIdParams
 
 /**
  * Parameters for pivot data query execution.
+ *
+ * @public
  */
 export interface ExecutePivotQueryParams
   extends Omit<ExecutePivotQueryParamsPreact, 'enabled' | 'onBeforeQuery'>,
@@ -52,6 +58,8 @@ export interface ExecutePivotQueryParams
 
 /**
  * Parameters for CSV data query execution.
+ *
+ * @public
  */
 export interface ExecuteCsvQueryParams
   extends Omit<ExecuteCsvQueryParamsPreact, 'enabled' | 'onBeforeQuery'>,
@@ -59,6 +67,8 @@ export interface ExecuteCsvQueryParams
 
 /**
  * Parameters for custom widget query execution.
+ *
+ * @public
  */
 export interface ExecuteCustomWidgetQueryParams
   extends Omit<ExecuteCustomWidgetQueryParamsPreact, 'enabled' | 'onBeforeQuery'>,
@@ -68,6 +78,7 @@ export interface ExecuteCustomWidgetQueryParams
  * Service for executing data queries.
  *
  * @group Queries
+ * @public
  */
 @Injectable({
   providedIn: 'root',

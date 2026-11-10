@@ -174,7 +174,7 @@ function collapseMeasuresForJSON(measures: Measure[]): (Measure | StyledMeasureC
  *
  * @param query - ExecuteQueryParams object with CSDK objects
  * @returns NlqTranslationResult<QueryJSON> with FunctionCall format or structured errors
- * @internal
+ * @sisenseInternal
  */
 export function translateQueryToJSON(query: ExecuteQueryParams): NlqTranslationResult<QueryJSON> {
   const translationErrors: NlqTranslationError[] = [];

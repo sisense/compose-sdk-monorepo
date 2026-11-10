@@ -10,7 +10,9 @@ import { CHAT_HISTORY_QUERY_KEY } from './chat-history.js';
 import type { ChatContextDetails, ChatMessage, ChatResponse } from './types.js';
 
 /**
- * @internal
+ * Returns the available AI chat data topics.
+ *
+ * @returns The query result with the data topics.
  */
 export const useGetDataTopics = () => {
   const api = useChatApi();
@@ -31,7 +33,9 @@ export const useGetDataTopics = () => {
 };
 
 /**
- * @internal
+ * Returns all existing AI chats.
+ *
+ * @returns The query result with the chats.
  */
 export const useGetAllChats = () => {
   const api = useChatApi();
@@ -49,7 +53,12 @@ export const useGetAllChats = () => {
 };
 
 /**
- * @internal
+ * Creates an AI chat for a context when requested and none exists.
+ *
+ * @param contextId - The ID of the chat context.
+ * @param shouldCreate - Whether a chat should be created.
+ * @param contextDetails - Optional details of the chat context.
+ * @returns The mutation state of the chat creation.
  */
 export const useMaybeCreateChat = (
   contextId: string | undefined,
@@ -101,6 +110,13 @@ const mapToChatMessage = (response: ChatResponse, errorMessage: string): ChatMes
   }
 };
 
+/**
+ * Returns a function that sends a message to an AI chat.
+ *
+ * @param chatId - The ID of the chat to send messages to.
+ * @param enableFollowupQuestions - Whether to request follow-up questions.
+ * @returns The mutation for sending a chat message.
+ */
 // eslint-disable-next-line max-lines-per-function
 export const useSendChatMessage = (
   chatId: string | undefined,

@@ -25,7 +25,6 @@ import { KpiChartData, KpiComparisonData } from '../types.js';
 
 /**
  * Caps the displayed percent difference so a near-zero baseline doesn't blow up the readout.
- * @internal
  */
 export const MAX_DISPLAY_PERCENT_DIFF = 999.99;
 
@@ -35,7 +34,6 @@ const PREVIOUS_PERIOD = 'previous-period';
 /**
  * Minimal translate signature the KPI formatters need -- structurally compatible with
  * react-i18next's `t`, but narrow enough for tests to stub with a plain function.
- * @internal
  */
 export type KpiTranslateFn = (key: string, options?: Record<string, unknown>) => string;
 
@@ -44,7 +42,6 @@ export type KpiTranslateFn = (key: string, options?: Record<string, unknown>) =>
  * `KpiComparisonStyleOptions.ofGoalText`). Uses i18next's `{{...}}` placeholder syntax so
  * override templates read the same as the built-in locale strings, but interpolates directly --
  * an override is a literal string, not a translation key. Unknown placeholders are left as-is.
- * @internal
  */
 export function interpolateTemplate(template: string, vars: Record<string, string>): string {
   return template.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, name: string) => vars[name] ?? match);
@@ -59,7 +56,6 @@ export function interpolateTemplate(template: string, vars: Record<string, strin
  * (its first unit is a digit, not a letter), matching what CSS paints. CSS's Unicode word
  * boundaries differ in rare edge cases; that gap only affects measurement, never rendering, since
  * the painted `capitalize` always comes from CSS, not from this function's output.
- * @internal
  */
 export function applyTextTransform(text: string, transform: KpiTextTransform): string {
   switch (transform) {
@@ -79,7 +75,6 @@ export function applyTextTransform(text: string, transform: KpiTextTransform): s
 
 /**
  * Formats a KPI number through the shared number-format pipeline (plain text, no markup).
- * @internal
  */
 export function formatKpiValue(value: number, config?: NumberFormatConfig): string {
   return applyFormat(getCompleteNumberFormatConfig(config), value);
@@ -104,7 +99,6 @@ const PERCENT_OF_TARGET_FORMAT: NumberFormatConfig = {
  * Renders an already-formatted percent magnitude through the locale's `kpi.percentFormat`
  * template, which owns the percent sign's placement (suffix in English `82%`, prefix in Turkish
  * `%82`, spaced in French `82 %`) instead of a `%` hardcoded in TS.
- * @internal
  */
 export function formatPercentText(
   t: KpiTranslateFn,
@@ -119,7 +113,6 @@ export function formatPercentText(
  * the shared number-format pipeline — the same formatting path the indicator chart uses — instead
  * of hardcoded integer rounding. The percent sign's placement is locale-driven (see
  * {@link formatPercentText}).
- * @internal
  */
 export function formatPercentOfTarget(percentOfTarget: number, t: KpiTranslateFn): string {
   return formatPercentText(t, formatKpiValue(percentOfTarget, PERCENT_OF_TARGET_FORMAT));
@@ -131,7 +124,6 @@ export function formatPercentOfTarget(percentOfTarget: number, t: KpiTranslateFn
  * `'previous-period'`, or no comparison at all). `'value'`-type comparisons intentionally return
  * `undefined` here — their config is resolved in the data layer
  * (`KpiComparisonData.numberFormatConfig`) alongside their measure-driven color.
- * @internal
  */
 export function comparisonMeasureNumberFormatConfig(
   comparison: KpiComparisonInternal | undefined,
@@ -159,7 +151,6 @@ export function comparisonMeasureNumberFormatConfig(
  * available height -- see `use-auto-fit-font-size.ts`'s `maxHeightPxOverride` TSDoc for why this
  * indirection is needed at all. Clamped to 0 so a not-yet-measured (0-height) `BodyArea` -- or a
  * compact sibling briefly taller than `BodyArea` mid-resize -- never yields a negative budget.
- * @internal
  */
 export function computeHeadlineMaxHeightPx(
   bodyHeightPx: number,
@@ -173,7 +164,6 @@ export function computeHeadlineMaxHeightPx(
  * Formats a percent difference with an explicit sign, capped at {@link MAX_DISPLAY_PERCENT_DIFF}.
  * The sign rides through the locale's `kpi.percentFormat` template as its own placeholder, so a
  * percent-sign-prefix locale renders `+%20` rather than `%+20`.
- * @internal
  */
 export function formatPercentDiff(percentDiff: number, t: KpiTranslateFn): string {
   const capped = Math.max(
@@ -185,7 +175,6 @@ export function formatPercentDiff(percentDiff: number, t: KpiTranslateFn): strin
 
 /**
  * A percent diff is only worth displaying when it's a finite, non-extreme number.
- * @internal
  */
 export function isMeaningfulPercentDiff(percentDiff: number | undefined): percentDiff is number {
   return (
@@ -197,7 +186,6 @@ export function isMeaningfulPercentDiff(percentDiff: number | undefined): percen
 
 /**
  * Formats a delta value with an explicit sign, e.g. `+$1.2K` / `-$3.4K`.
- * @internal
  */
 export function formatDeltaValue(deltaValue: number, config?: NumberFormatConfig): string {
   const sign = deltaValue >= 0 ? '+' : '';
@@ -207,7 +195,6 @@ export function formatDeltaValue(deltaValue: number, config?: NumberFormatConfig
 /**
  * Resolves the first icon condition matching `value` (first-match-wins), or `undefined` when
  * nothing matches or an input is missing.
- * @internal
  */
 export function resolveConditionalIcon(
   conditions: KpiIconCondition[] | undefined,
@@ -258,7 +245,6 @@ function matchesCondition(
  * Builds the readout text for a delta-shaped comparison (`'previous-period'`/`'delta'`),
  * honoring `display`. `deltaValue` is guaranteed on this shape, so every branch always resolves
  * to a string (falling back to the formatted absolute delta when the percent isn't meaningful).
- * @internal
  */
 export function formatDelta(
   comparison: { deltaValue: number; deltaPercent?: number },
@@ -298,7 +284,6 @@ export function formatDelta(
  *
  * Shared by the visible readout (`kpi-comparison.tsx`) and the aria summary
  * ({@link summarizeComparisonForAria}) so assistive tech hears exactly the displayed caption.
- * @internal
  */
 export function buildDeltaCaption(
   comparison: { type: 'previous-period' | 'delta'; baseline: number; label: string },
@@ -331,7 +316,6 @@ export function buildDeltaCaption(
  * condition (e.g. `> 5` meaning 5%), and sign-based default coloring would misapply too.
  * `undefined` means "no metric to evaluate against", which `resolveComparisonColor` /
  * `resolveConditionalIcon` both already treat as no color / no icon.
- * @internal
  */
 export function metricFor(comparison: {
   type: string;
@@ -355,7 +339,6 @@ export function metricFor(comparison: {
  * shape exposed to `onBeforeRender`/`onDataPointClick` consumers, resolving `'previous-period'`'s
  * `labelKey` to display text via `t()`. Internal-only rendering metadata (`color`,
  * `numberFormatConfig`) is intentionally dropped -- it's not part of the public contract.
- * @internal
  */
 export function toKpiComparisonInfo(
   comparison: KpiComparisonData,
@@ -399,7 +382,6 @@ export function toKpiComparisonInfo(
  * Builds the public {@link KpiRenderOptions} passed to `onBeforeRender`, translating the
  * comparison's `labelKey` (when present) to display text up front -- this always runs, whether
  * or not a consumer supplied `onBeforeRender`, so the label is resolved exactly once per render.
- * @internal
  */
 export function toKpiRenderOptions(
   chartData: KpiChartData,
@@ -422,7 +404,6 @@ export function toKpiRenderOptions(
  *
  * @param comparison - Internal comparison config to read the measure from
  * @returns The comparison's measure column, or `undefined` when it has none
- * @internal
  */
 export function comparisonMeasureColumn(
   comparison: KpiComparisonInternal | undefined,
@@ -491,7 +472,6 @@ function toMeasureEntry(measure: StyledMeasureColumn, value: number): DataPointE
  * @param dataOptions - Internal KPI data options supplying each entry's column metadata
  * @param categoryValue - Raw category value of the bucket the headline was read from
  * @returns The public data point passed to click/context-menu handlers
- * @internal
  */
 export function toKpiDataPoint(
   renderOptions: KpiRenderOptions,
@@ -534,7 +514,6 @@ export function toKpiDataPoint(
  * Comparison data shaped for display: same as {@link KpiComparisonData}, but with
  * `'previous-period'`'s `labelKey` already resolved to `label` (matching `'delta'`'s shape), so
  * `kpi-comparison.tsx` only ever needs to read `label`.
- * @internal
  */
 export type KpiComparisonDisplay =
   | {
@@ -567,7 +546,6 @@ export type KpiComparisonDisplay =
  * card can display a consumer's numeric/label override without losing its coloring/formatting.
  * The metadata is only carried over when the type is unchanged -- if a consumer's callback swaps
  * the comparison type entirely, there's no matching original metadata to reuse.
- * @internal
  */
 export function toComparisonDisplay(
   original: KpiComparisonData | undefined,
@@ -613,7 +591,6 @@ export function toComparisonDisplay(
  * Consumer overrides for the `'target'` comparison's built-in strings
  * (`KpiComparisonStyleOptions.ofGoalText` / `.toGoText`), already threaded through design
  * options. When set, each replaces its localized `kpi.target.*` template.
- * @internal
  */
 export type KpiTargetTextOverrides = {
   ofGoalText?: string;
@@ -628,7 +605,6 @@ export type KpiTargetTextOverrides = {
  * label), `{{goalValue}}` (the target formatted with `numberFormatConfig`) and `{{value}}` (the
  * amount to go). Shared by the visible readout (`kpi-comparison.tsx`) and the aria summary
  * ({@link summarizeComparisonForAria}) so assistive tech always hears exactly the displayed wording.
- * @internal
  */
 export function buildTargetReadout(
   comparison: { target: number; percentOfTarget?: number; toGo: number; label: string },
@@ -675,7 +651,6 @@ export function buildTargetReadout(
  * line, `'both'` reads both; an unavailable percent falls back to the amount-to-go line.
  * `labelOverride` (`KpiComparisonStyleOptions.label`) applies exactly as in the readout: it is the
  * whole delta caption, the `{{goal}}` name of a target, or the label of a `'value'` comparison.
- * @internal
  */
 export function summarizeComparisonForAria(
   comparison: KpiComparisonDisplay,

@@ -13,13 +13,13 @@ It is particularly useful for visualizing the minimum and maximum values in a da
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`AreaRangeChartProps`](../interfaces/interface.AreaRangeChartProps.md) | Area Range chart properties |
+| `props` | [`AreaRangeChartProps`](../interfaces/interface.AreaRangeChartProps.md) | Area Range chart properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Area Range Chart component
+Area Range Chart component.
 
 ## Example
 

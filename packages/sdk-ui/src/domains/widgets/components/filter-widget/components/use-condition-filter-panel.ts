@@ -2,7 +2,6 @@
  * Shared panel state machine for ConditionFilterText / ConditionFilterNumeric —
  * open/close/abandon, drill navigation, connector + operator list filtering,
  * and generic chain-row updates. Domain draft shaping stays in each control.
- * @internal
  */
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,17 +11,16 @@ import type { Filter } from '@sisense/sdk-data';
 import type { ConditionFilterScreen } from './condition-filter-shell.js';
 import type { DropdownItem } from './dropdown';
 
-/** AND/OR connector shared by text and numeric condition drafts. @internal */
+/** AND/OR connector shared by text and numeric condition drafts. */
 export type ConditionConnector = 'AND' | 'OR';
 
-/** Minimum shape of a chained condition row. @internal */
+/** Minimum shape of a chained condition row. */
 export type ConditionChainRowBase = {
   id: string;
 };
 
 /**
  * Minimum draft shape the panel state machine can drive.
- * @internal
  */
 export type ConditionDraftBase<Op extends string, Row extends ConditionChainRowBase> = {
   op: Op;
@@ -50,7 +48,6 @@ type UseConditionFilterPanelArgs<Draft> = {
  * @typeParam Draft - Full draft including domain value fields
  * @param args - Filter → draft adapters and operator catalogues
  * @returns Panel navigation, draft setters, and drill-list builder
- * @internal
  */
 export function useConditionFilterPanel<
   Op extends string,

@@ -9,8 +9,10 @@
  * locale the Calendar filter reads. English hard-codes `MMM D, YYYY` order; every
  * other locale gets whatever `Intl` produces natively.
  */
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import type { TFunction } from '@sisense/sdk-common';
 
 import type { ExactRange } from './time-frame-arithmetic';
 import type { RelativeSpec } from './time-frame-catalogue';
@@ -29,10 +31,20 @@ const GRAIN_KEY = {
  * `This & last month`.
  * @param spec - The frame to label.
  * @returns The translated label, or `undefined` while translations are still loading.
- * @internal
  */
 export function useTimeFrameLabel(spec: RelativeSpec): string {
   const { t } = useTranslation();
+  return timeFrameLabel(t, spec);
+}
+
+/**
+ * {@link useTimeFrameLabel} outside a hook — for a control that labels a whole set of frames
+ * in one pass, such as the chips row.
+ * @param t - The i18n translate function.
+ * @param spec - The frame to label.
+ * @returns The translated label.
+ */
+export function timeFrameLabel(t: TFunction, spec: RelativeSpec): string {
   const count = spec.tense === 'this' ? 1 : Math.max(1, Math.floor(spec.count) || 1);
   const grain = GRAIN_KEY[spec.grain];
 
@@ -64,9 +76,17 @@ export function useTimeFrameLabel(spec: RelativeSpec): string {
  * shows the single date once (Today / Yesterday / Tomorrow).
  * @param range - The `resolveRelative` output for a spec + today.
  * @returns The formatted range in the reader's locale.
- * @internal
  */
 export function useTimeFrameRangeLabel(range: ExactRange | undefined): string {
+  return useTimeFrameRangeFormatter()(range);
+}
+
+/**
+ * The formatter behind {@link useTimeFrameRangeLabel}, for a control that words the ranges of a
+ * whole set of frames in one pass, such as the chips row.
+ * @returns A function from a resolved range to its wording; `''` for no range.
+ */
+export function useTimeFrameRangeFormatter(): (range: ExactRange | undefined) => string {
   const { i18n } = useTranslation();
   const format = useMemo(
     // Formatted through `i18n.language` rather than `app.settings.locale` so the dates
@@ -80,10 +100,15 @@ export function useTimeFrameRangeLabel(range: ExactRange | undefined): string {
     () => new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }),
     [i18n.language],
   );
-  if (!range) return '';
-  const start = format.format(range.start);
-  const end = format.format(range.end);
-  return start === end ? start : `${start} – ${end}`;
+  return useCallback(
+    (range: ExactRange | undefined) => {
+      if (!range) return '';
+      const start = format.format(range.start);
+      const end = format.format(range.end);
+      return start === end ? start : `${start} – ${end}`;
+    },
+    [format],
+  );
 }
 
 /**
@@ -91,7 +116,6 @@ export function useTimeFrameRangeLabel(range: ExactRange | undefined): string {
  * @param min - The dimension's earliest data date.
  * @param max - The dimension's latest data date.
  * @returns The formatted span, or an empty string when either bound is missing.
- * @internal
  */
 export function useDataSpanLabel(min: Date | undefined, max: Date | undefined): string {
   const { i18n } = useTranslation();

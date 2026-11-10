@@ -3,6 +3,7 @@ import { CustomWidgetProps } from '@/domains/widgets/components/custom-widget/ty
 /**
  * Configuration options that define style of the various elements of the tabbers buttons widget.
  *
+ * @public
  */
 export type TabberButtonsWidgetStyleOptions = {
   /**
@@ -89,6 +90,8 @@ export type TabberButtonsWidgetStyleOptions = {
 
 /**
  * Custom options for the tabber buttons widget
+ *
+ * @public
  */
 export type TabberButtonsWidgetCustomOptions = {
   /**
@@ -114,6 +117,8 @@ export type TabberButtonsWidgetCustomOptions = {
 
 /**
  * Props for tabbers buttons widget in a dashboard.
+ *
+ * @public
  */
 export interface TabberButtonsWidgetProps extends CustomWidgetProps {
   /**

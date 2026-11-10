@@ -1906,6 +1906,36 @@ describe('translate-dashboard-utils', () => {
       expect(targetLists[0][0].caption).toBe('tabber-test__drill');
     });
 
+    it('stamps the positional id of the enabled row when a disabled one is saved before it', () => {
+      const jtdConfig = jumpToDashboardConfigFromWidgetDto(
+        sourcePivotDto(),
+      ) as JumpToDashboardConfigForPivot;
+      const gender = { jaql: { dim: '[Commerce.Gender]', datatype: 'text', title: 'Gender' } };
+      const copy = copyPivotDto();
+      const partialDtoOptions = {
+        type: 'pivot2',
+        panels: [
+          { name: 'rows', items: [{ ...gender, disabled: true }, gender] },
+          { name: 'columns', items: [] },
+          { name: 'values', items: copy.metadata.panels[2].items },
+        ],
+      } as SpecificWidgetOptions['partialDtoOptions'];
+
+      const result = withSpecificWidgetOptions({ jtdConfig, partialDtoOptions })(copy);
+
+      const rows = result.metadata.panels.find((p) => p.name === 'rows')?.items ?? [];
+      expect(rows.map((item) => [item.instanceid, item.disabled])).toEqual([
+        [undefined, true],
+        ['rows.1', undefined],
+      ]);
+      expect(
+        (result.drillToDashboardConfig?.dashboardIds[0] as { pivotDimensions?: string[] })
+          .pivotDimensions,
+      ).toEqual(['rows.1']);
+      const reread = jumpToDashboardConfigFromWidgetDto(result) as JumpToDashboardConfigForPivot;
+      expect([...reread.targets.values()][0][0].caption).toBe('tabber-test__drill');
+    });
+
     it('does not stamp instanceids or attach JTD when there is no jtd config', () => {
       const result = withSpecificWidgetOptions({})(copyPivotDto());
       expect(result.drillToDashboardConfig).toBeUndefined();
@@ -2313,6 +2343,26 @@ describe('translate-dashboard-utils', () => {
       expect(filters[0].members).toEqual([]);
       expect(filters[0].config.excludeMembers).toBe(true);
       expect(filters[0].config.guid).toBe('all-true-guid');
+    });
+
+    it('keeps the filter tile expand state of a Fusion all:true filter', () => {
+      const result = extractDashboardFilters([
+        {
+          jaql: {
+            dim: '[Commerce.Country]',
+            table: 'Commerce',
+            column: 'Country',
+            title: 'Country',
+            datatype: 'text' as const,
+            filter: { all: true, multiSelection: true },
+            collapsed: false,
+          },
+          instanceid: 'all-true-guid',
+        },
+      ]);
+      expect(Array.isArray(result)).toBe(true);
+      if (!Array.isArray(result)) return;
+      expect(result[0].config.collapsed).toBe(false);
     });
 
     it('keeps cleared include (members:[], no all) as excludeMembers: false', () => {

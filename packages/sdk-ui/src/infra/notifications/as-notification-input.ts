@@ -97,7 +97,6 @@ const isCategoryEnabled = (category: NotificationCategory, config: Notifications
  * @param event - Classified HTTP failure emitted by `HttpClient`
  * @param config - Notifications configuration (categories and actions)
  * @returns Notification input for the center, or `undefined` to stay silent.
- * @internal
  */
 export function asNotificationInput(
   event: HttpErrorEvent,

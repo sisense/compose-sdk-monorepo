@@ -65,6 +65,7 @@ import { queryStateReducer } from '../shared/query-state-reducer';
  *
  * @returns Query state that contains the status of the query execution, the result data, or the error if any occurred
  * @group Queries
+ * @public
  */
 export const useExecuteQuery = withTracking('useExecuteQuery')(useExecuteQueryInternal);
 
@@ -72,7 +73,6 @@ export const useExecuteQuery = withTracking('useExecuteQuery')(useExecuteQueryIn
  * {@link useExecuteQuery} without tracking to be used inside other hooks or components in Compose SDK.
  *
  * @param params - Parameters of the query
- * @internal
  */
 // eslint-disable-next-line sonarjs/cognitive-complexity
 export function useExecuteQueryInternal(params: ExecuteQueryParams): ExecuteQueryResult {

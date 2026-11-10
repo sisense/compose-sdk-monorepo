@@ -10,7 +10,7 @@ import { AnyObject } from '@/shared/utils/utility-types';
 
 import { WidgetDto } from '../../../domains/widgets/components/widget-by-id/types';
 
-/** @internal */
+/** Dashboard layout as returned by the REST API. */
 export type LayoutDto = {
   columns?: {
     width: number;
@@ -31,6 +31,7 @@ export type LayoutDto = {
   }[];
 };
 
+/** Dashboard filter as returned by the REST API. */
 export type FilterDto = {
   isCascading?: false;
   jaql: FilterJaql & AnyObject;
@@ -41,6 +42,7 @@ export type FilterDto = {
 
 type CascadeLevel = FilterJaql & { instanceid?: string };
 
+/** Cascading dashboard filter as returned by the REST API. */
 export type CascadingFilterDto = {
   isCascading: true;
   levels: CascadeLevel[];
@@ -49,6 +51,7 @@ export type CascadingFilterDto = {
   locked?: boolean;
 };
 
+/** Dashboard style settings as returned by the REST API. */
 export type DashboardStyleDto = {
   palette?: {
     name: string;
@@ -57,12 +60,19 @@ export type DashboardStyleDto = {
   paletteId?: string;
 };
 
+/**
+ * Checks whether a dashboard filter DTO is a cascading filter.
+ *
+ * @param filter - The dashboard filter DTO.
+ * @returns True if the filter is a cascading filter.
+ */
 export const isCascadingFilterDto = (
   filter: FilterDto | CascadingFilterDto,
 ): filter is CascadingFilterDto => {
   return 'levels' in filter && filter.isCascading === true;
 };
 
+/** Dashboard settings as returned by the REST API. */
 export type DashboardSettings = {
   autoUpdateOnFiltersChange?: boolean;
   useAcceleration?: boolean;

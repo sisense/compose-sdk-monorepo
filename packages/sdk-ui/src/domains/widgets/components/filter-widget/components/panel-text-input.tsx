@@ -1,7 +1,6 @@
 /**
  * Free-text value entry inside a Condition filter panel (no search glyph —
  * this is "Enter value...", not member search).
- * @internal
  */
 import { useState } from 'react';
 import type { KeyboardEvent } from 'react';
@@ -14,7 +13,7 @@ import { useHover } from './use-hover';
 
 const PANEL_SIZE: FieldSize = 's';
 
-/** @internal */
+/** Props of the text input shown in the filter panel. */
 export type PanelTextInputProps = {
   value: string;
   onChange: (next: string) => void;
@@ -34,7 +33,7 @@ export type PanelTextInputProps = {
   activeOptionId?: string;
 };
 
-/** @internal */
+/** Renders the text input shown in the filter panel. */
 export function PanelTextInput({
   value,
   onChange,

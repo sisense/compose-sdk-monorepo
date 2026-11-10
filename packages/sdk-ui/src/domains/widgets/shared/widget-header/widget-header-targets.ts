@@ -6,6 +6,8 @@
  * widget has no menu items, or a spacer that currently takes no width): the position resolves as if
  * the built-in were there, so a custom item lands in a stable spot regardless of which built-ins
  * happen to be visible.
+ *
+ * @public
  */
 export const WidgetHeaderTargets = {
   /**
@@ -46,5 +48,7 @@ export const WidgetHeaderTargets = {
 
 /**
  * Union of the built-in widget header item ids, usable as `target` for `before`/`after` positions.
+ *
+ * @public
  */
 export type WidgetHeaderTarget = (typeof WidgetHeaderTargets)[keyof typeof WidgetHeaderTargets];

@@ -97,7 +97,6 @@ function executeFilterFactoryFunction(
  * @param args - Processed arguments to apply to the factory function
  * @returns The attribute the factory produced
  * @throws When the function is unknown or does not return an attribute
- * @internal
  */
 function executeAttributeFactoryFunction(functionPath: string, args: ProcessedArg[]): Attribute {
   const functionName = functionPath.replace('attributeFactory.', '');

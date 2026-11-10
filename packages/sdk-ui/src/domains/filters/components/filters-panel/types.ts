@@ -1,7 +1,9 @@
 import type { FilterEditorConfig } from '../filter-editor-popover/types.js';
 
 /**
- * Configuration for the filters panel
+ * Configuration for the filters panel.
+ *
+ * @public
  */
 export interface FiltersPanelConfig {
   /**
@@ -27,8 +29,8 @@ export interface FiltersPanelConfig {
       /**
        * Determines whether the single/multi-selection toggle is shown in the filter editor.
        *
-       * @default `true`, or the user's permission to change filter types on a Fusion dashboard
        * @internal
+       * @default `true`, or the user's permission to change filter types on a Fusion dashboard
        */
       multiSelect?: {
         visible?: boolean;
@@ -37,8 +39,8 @@ export interface FiltersPanelConfig {
        * Controls whether the ranking conditions — "Top" and "Bottom" — are offered when creating a
        * filter.
        *
-       * @default `true`, or the user's permission to change filter types on a Fusion dashboard
        * @internal
+       * @default `true`, or the user's permission to change filter types on a Fusion dashboard
        */
       ranking?: {
         visible?: boolean;
@@ -63,8 +65,8 @@ export interface FiltersPanelConfig {
       /**
        * Determines whether the single/multi-selection toggle is shown in the filter editor.
        *
-       * @default `true`, or the user's permission to change filter types on a Fusion dashboard
        * @internal
+       * @default `true`, or the user's permission to change filter types on a Fusion dashboard
        */
       multiSelect?: {
         visible?: boolean;
@@ -74,8 +76,8 @@ export interface FiltersPanelConfig {
        * ranking condition already used by the edited filter stays available either way, so an
        * existing ranking filter remains editable.
        *
-       * @default `true`, or the user's permission to change filter types on a Fusion dashboard
        * @internal
+       * @default `true`, or the user's permission to change filter types on a Fusion dashboard
        */
       ranking?: {
         visible?: boolean;
@@ -133,6 +135,25 @@ export interface FiltersPanelConfig {
     };
 
     /**
+     * Configuration for converting a filter into a filter widget.
+     *
+     * @internal
+     */
+    convertToWidget?: {
+      /**
+       * Determines whether a filter tile's menu offers converting the filter into a widget.
+       *
+       * Adding a filter writes a new widget and rewrites the filter, so it stays off unless the host
+       * turns it on. It is not derived from the user's permissions, so the host sets it from them.
+       * A dashboard also has to be in edit mode, being edited and not applying changes as a batch,
+       * as for duplicating a widget.
+       *
+       * @default `false`
+       */
+      enabled?: boolean;
+    };
+
+    /**
      * Configuration for turning a filter on and off from its tile.
      *
      * @internal
@@ -163,12 +184,12 @@ export interface FiltersPanelConfig {
   };
 }
 
-/** @internal */
+/** Configuration for editing existing filters in the filters panel. */
 export type UseExistingFilterEditingConfig = FilterEditorConfig & {
   enabled?: boolean;
 };
 
-/** @internal */
+/** Configuration for creating new filters in the filters panel. */
 export type UseNewFilterCreationConfig = FilterEditorConfig & {
   enabled?: boolean;
 };

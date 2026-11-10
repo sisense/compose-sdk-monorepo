@@ -18,11 +18,10 @@ import { Icon } from './icons';
  * - `multi` — checkbox per row, 30px rows, with the bulk-action header
  * - `single` — check glyph on the chosen row, 30px rows, no header
  * - `hint` — bare 18px suggestion rows (no check, no header) under a text entry
- * @internal
  */
 export type DropdownMode = 'multi' | 'single' | 'hint';
 
-/** @internal */
+/** A selectable item of the dropdown. */
 export type DropdownItem = {
   id: string;
   label: ReactNode;
@@ -39,7 +38,6 @@ export type DropdownItem = {
  *
  * `top` is a fraction of the scrollable distance, not a pixel offset, so a threshold
  * against it means the same thing however long the list has grown.
- * @internal
  */
 export type DropdownScrollEvent = {
   top: number;
@@ -48,7 +46,7 @@ export type DropdownScrollEvent = {
 
 const SCROLL_THROTTLE_MS = 300;
 
-/** @internal */
+/** Props of the dropdown. */
 export type DropdownProps = {
   mode?: DropdownMode;
   /**
@@ -262,7 +260,6 @@ const LoadingRow = styled.li`
  * The option list under a trigger.
  * @param props - The items, the selection, and the bulk actions the mode allows
  * @returns The panel, its header and its rows
- * @internal
  */
 export function Dropdown({
   mode = 'multi',

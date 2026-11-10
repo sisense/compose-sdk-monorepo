@@ -69,7 +69,6 @@ export const ClearSelectionButton = ({ onClick }: { onClick: () => void }) => {
  *
  * @param onClick - Clears the widget's common-filter selection.
  * @returns The header item, marked as a built-in so it may claim its reserved id.
- * @internal
  */
 export const createClearSelectionButtonItem = (onClick: () => void): HeaderItem =>
   asBuiltInHeaderItem({

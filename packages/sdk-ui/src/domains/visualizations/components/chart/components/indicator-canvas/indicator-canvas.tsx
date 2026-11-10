@@ -35,9 +35,11 @@ import {
   IndicatorRenderOptions,
 } from '../indicator/indicator-render-options';
 
+/** Legacy chart options produced for the indicator chart. */
 export type IndicatorLegacyChartOptions = ReturnType<typeof createIndicatorLegacyChartOptions>;
 
 type IndicatorOnBeforeRender = (options: IndicatorRenderOptions) => IndicatorRenderOptions;
+/** Props of the indicator canvas. */
 export interface IndicatorCanvasProps {
   chartData: IndicatorChartData;
   dataOptions: IndicatorChartDataOptionsInternal;
@@ -114,7 +116,10 @@ const createIndicatorDataPoint = (
 };
 
 /**
- * @internal
+ * Canvas that renders the indicator chart.
+ *
+ * @param root0 - The component props.
+ * @returns The indicator canvas element.
  */
 export const IndicatorCanvas: FunctionComponent<IndicatorCanvasProps> = ({
   chartData,
@@ -218,6 +223,12 @@ const isIndicatorDesignOptions = (
   return 'indicatorComponents' in designOptions;
 };
 
+/**
+ * Type guard that checks whether chart renderer props are indicator canvas props.
+ *
+ * @param props - The chart renderer props.
+ * @returns True if the props are indicator canvas props.
+ */
 export const isIndicatorCanvasProps = (props: ChartRendererProps): props is IndicatorCanvasProps =>
   !!props.chartData &&
   isIndicatorChartData(props.chartData) &&

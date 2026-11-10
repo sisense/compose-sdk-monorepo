@@ -19,7 +19,6 @@ const BUILT_IN_HEADER_ITEM = Symbol('builtInHeaderItem');
  *
  * @param item - The item to mark.
  * @returns The same item, marked as built-in.
- * @internal
  */
 export const asBuiltInHeaderItem = <T extends HeaderItem>(item: T): T => ({
   ...item,
@@ -31,7 +30,6 @@ export const asBuiltInHeaderItem = <T extends HeaderItem>(item: T): T => ({
  *
  * @param item - The item to test.
  * @returns `true` when the item is a component-contributed built-in.
- * @internal
  */
 export const isBuiltInHeaderItem = (item: HeaderItem): boolean => BUILT_IN_HEADER_ITEM in item;
 
@@ -40,7 +38,6 @@ export const isBuiltInHeaderItem = (item: HeaderItem): boolean => BUILT_IN_HEADE
  *
  * @param items - The items from `config.header.items`.
  * @returns The marked built-in items and the unmarked user items, each in declaration order.
- * @internal
  */
 export const partitionBuiltInHeaderItems = (
   items: readonly HeaderItem[] = [],

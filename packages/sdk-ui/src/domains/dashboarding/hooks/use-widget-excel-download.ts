@@ -1,6 +1,9 @@
 import { useMemo } from 'react';
 
 import type { WidgetProps } from '@/domains/widgets/components/widget/types.js';
+import { useWidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
+
+import { isDownloadableWidget } from './download-actions-config.js';
 
 export type UseWidgetExcelDownloadParams = {
   widgets: WidgetProps[];
@@ -15,7 +18,8 @@ export type UseWidgetExcelDownloadParams = {
  * Applies dashboard-level Excel download settings to each widget's `config`.
  *
  * Reads `config.widgetsPanel.actions.downloadExcel.enabled` and merges it into
- * `widget.config.actions.downloadExcel` for every widget that supports data export.
+ * `widget.config.actions.downloadExcel` for every widget whose abilities declare `data: 'query'`
+ * (plugins resolve theirs through the widget definition registry).
  * Widget-level `config.actions.downloadExcel.enabled` takes precedence when defined, so the dashboard-level config acts as a
  * default rather than replacing explicit widget configuration.
  *
@@ -25,13 +29,10 @@ export type UseWidgetExcelDownloadParams = {
 export function useWidgetExcelDownload({ widgets, enabled }: UseWidgetExcelDownloadParams): {
   widgets: WidgetProps[];
 } {
+  const registry = useWidgetDefinitionRegistry();
   return useMemo(() => {
     const widgetsWithDownloadExcel = widgets.map((widget): WidgetProps => {
-      if (
-        widget.widgetType !== 'chart' &&
-        widget.widgetType !== 'pivot' &&
-        widget.widgetType !== 'custom'
-      ) {
+      if (!isDownloadableWidget(widget, registry)) {
         return widget;
       }
 
@@ -55,5 +56,5 @@ export function useWidgetExcelDownload({ widgets, enabled }: UseWidgetExcelDownl
     });
 
     return { widgets: widgetsWithDownloadExcel };
-  }, [widgets, enabled]);
+  }, [widgets, enabled, registry]);
 }

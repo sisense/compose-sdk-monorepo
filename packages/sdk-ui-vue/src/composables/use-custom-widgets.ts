@@ -16,6 +16,8 @@ export type { CustomWidgetComponentProps, GenericDataOptions };
 /**
  * Type representing a Vue component that can be used as a user-defined custom widget.
  * This can be a Vue component options object, a defineComponent result, or any valid Vue component.
+ *
+ * @public
  */
 export type CustomWidgetComponent<
   Props extends CustomWidgetComponentProps = CustomWidgetComponentProps,
@@ -44,6 +46,7 @@ onUnmounted(() => unregisterCustomWidget('histogramwidget'));
  * ```
  *
  * @group Dashboards
+ * @public
  */
 export const useCustomWidgets = () => {
   const context = getCustomWidgetsContext();

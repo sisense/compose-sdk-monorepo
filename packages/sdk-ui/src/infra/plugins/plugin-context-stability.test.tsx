@@ -4,6 +4,7 @@ import { render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { WidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
+import { useWidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
 
 import { SisenseContextProvider } from '../contexts/sisense-context/sisense-context-provider.js';
 import {
@@ -11,7 +12,6 @@ import {
   type CustomPluginContextProviderProps,
 } from './custom-plugin-context-provider.js';
 import { PluginContext, type PluginContextValue } from './plugin-context.js';
-import { useWidgetDefinitionRegistry } from './use-widget-definition-registry.js';
 
 vi.mock('../app/client-application', () => ({
   // Never resolves: the provider renders its children without a client application.

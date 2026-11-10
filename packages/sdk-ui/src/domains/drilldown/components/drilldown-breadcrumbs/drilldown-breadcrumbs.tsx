@@ -203,6 +203,7 @@ const DrillButton: React.FC<DrillButtonProps> = ({
  * ```
  *
  * @group Drilldown
+ * @public
  */
 export const DrilldownBreadcrumbs: React.FC<DrilldownBreadcrumbsProps> = asSisenseComponent({
   componentName: 'DrilldownBreadcrumbs',

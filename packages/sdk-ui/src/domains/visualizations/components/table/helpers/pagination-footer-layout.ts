@@ -109,7 +109,6 @@ type PaginationFooterLayoutOptions = {
  *
  * @param options - Table width, page count and whether the total row count is known.
  * @returns The pagination props and label visibility the footer should render with.
- * @internal
  */
 export const getPaginationFooterLayout = ({
   width,

@@ -1,6 +1,7 @@
 import React, { act, useMemo } from 'react';
 
-import { Attribute, Filter, filterFactory, Measure, measureFactory } from '@sisense/sdk-data';
+import type { Attribute, Filter, Measure } from '@sisense/sdk-data';
+import { filterFactory, measureFactory } from '@sisense/sdk-data';
 import { render, renderHook, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 
@@ -14,27 +15,35 @@ import type { ChartWidgetProps } from '@/domains/widgets/components/chart-widget
 import { isTextWidgetProps } from '@/domains/widgets/components/text-widget/text-widget.js';
 import {
   isCustomWidgetProps,
+  isFilterWidgetProps,
   isNarrativeWidgetProps,
 } from '@/domains/widgets/components/widget-by-id/utils.js';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { Widget } from '@/domains/widgets/components/widget/widget';
 import { WidgetHeaderMenuTargets } from '@/domains/widgets/shared/widget-header/widget-header-menu-targets';
+import { WidgetDefinitionRegistryProvider } from '@/domains/widgets/widget-definitions';
+import { BUILT_IN_WIDGET_DEFINITIONS } from '@/domains/widgets/widget-definitions/built-in-definitions';
+import type { ErasedWidgetDefinition } from '@/domains/widgets/widget-definitions/types';
 import { MenuProvider } from '@/infra/contexts/menu-provider/menu-provider';
 import { ModalProvider } from '@/infra/contexts/modal-provider/modal-provider.js';
 import { SisenseContextProvider } from '@/infra/contexts/sisense-context/sisense-context-provider.js';
 import { ThemeProvider } from '@/infra/contexts/theme-provider';
 import { getDefaultThemeSettings } from '@/infra/contexts/theme-provider/default-theme-settings';
 import { ModuleProvider } from '@/infra/modules';
+import { customWidgetOf } from '@/infra/plugins/__test-helpers__/widget-abilities-registry';
+import { toWidgetDefinition } from '@/infra/plugins/widget-plugins/to-widget-definition';
 import type { SisenseContextProviderProps } from '@/props';
-import { CartesianChartDataOptions, DataPoint } from '@/types.js';
+import { getFiltersArray } from '@/shared/utils/filter-relations';
+import type { CartesianChartDataOptions, DataPoint } from '@/types.js';
 
 import { totalCostByAgeRangeJaqlResult } from './__mocks__/jaql-responce-mock.js';
 import type { WidgetsPanelLayout } from './dashboard-model';
-import {
+import type { DashboardProps } from './types.js';
+import type {
   ComposableDashboardProps,
   ComposedDashboardResult,
-  useComposedDashboard,
 } from './use-composed-dashboard.js';
+import { useComposedDashboard } from './use-composed-dashboard.js';
 
 /**
  * Helper function to get property from widget props
@@ -49,13 +58,34 @@ const getProperty = (widget: WidgetProps, key: keyof WidgetProps | keyof ChartWi
       (widget as any)[key];
 };
 
-const CombinedProvider = ({ children }: { children: React.ReactNode }) => (
-  <ModuleProvider modules={[DashboardModule]}>
-    <MenuProvider>
-      <ModalProvider>{children}</ModalProvider>
-    </MenuProvider>
-  </ModuleProvider>
-);
+/** The plugin definition of `my-plugin`, declaring no abilities (the plugin defaults). */
+const MY_PLUGIN_DEFINITIONS: readonly ErasedWidgetDefinition[] = [
+  toWidgetDefinition(customWidgetOf('my-plugin'), 'my-plugin-manifest'),
+];
+
+/**
+ * Builds the test providers, registering the given plugin definitions.
+ *
+ * @param definitions - The plugin definitions to register.
+ * @returns The wrapper component.
+ */
+const providersWith = (definitions?: readonly ErasedWidgetDefinition[]) =>
+  function Providers({ children }: { children: React.ReactNode }) {
+    return (
+      <ModuleProvider modules={[DashboardModule]}>
+        <WidgetDefinitionRegistryProvider
+          internalDefinitions={BUILT_IN_WIDGET_DEFINITIONS}
+          definitions={definitions}
+        >
+          <MenuProvider>
+            <ModalProvider>{children}</ModalProvider>
+          </MenuProvider>
+        </WidgetDefinitionRegistryProvider>
+      </ModuleProvider>
+    );
+  };
+
+const CombinedProvider = providersWith(MY_PLUGIN_DEFINITIONS);
 
 const contextProviderProps: SisenseContextProviderProps = {
   url: mockUrl,
@@ -124,6 +154,27 @@ describe('useComposedDashboard', () => {
     expect(getProperty(connectedWidget, 'filters')).toEqual(
       getProperty(widgetPropsMock, 'filters'),
     );
+  });
+
+  it('leaves the tabber out of cross-filtering while its sibling chart is connected', () => {
+    const tabber: WidgetProps = {
+      id: 'tabber-1',
+      widgetType: 'custom',
+      customWidgetType: 'tabber-buttons',
+      dataOptions: {},
+      customOptions: { tabs: ['A', 'B'], activeTab: 0 },
+    };
+    const filters = [filterFactory.members(DM.Commerce.AgeRange, ['35-44'])];
+    const { result } = renderHook(
+      () => useComposedDashboard({ widgets: [tabber, widgetPropsMock], filters }),
+      { wrapper: CombinedProvider },
+    );
+
+    const [connectedTabber, connectedChart] = result.current.dashboard.widgets;
+    expect(getProperty(connectedTabber, 'filters')).toBeUndefined();
+    expect(getProperty(connectedTabber, 'highlights')).toBeUndefined();
+    expect(getProperty(connectedTabber, 'onDataPointsSelected')).toBeUndefined();
+    expect(getProperty(connectedChart, 'highlights')).toEqual(filters);
   });
 
   it('hands a narrative widget the connected sibling widgets, in layout order', () => {
@@ -204,6 +255,36 @@ describe('useComposedDashboard', () => {
 
       expect(menuItemIds(widget)).not.toContain(WidgetHeaderMenuTargets.DuplicateWidget);
       expect(isTitleEditable(widget)).toBeUndefined();
+    });
+
+    describe('an unregistered plugin', () => {
+      const pluginWidget = {
+        id: 'plugin-1',
+        widgetType: 'custom',
+        customWidgetType: 'my-plugin',
+        dataOptions: {},
+        title: 'Plugin',
+      } as WidgetProps;
+
+      const composePlugin = (definitions?: readonly ErasedWidgetDefinition[]) =>
+        renderHook(
+          () => useComposedDashboard({ widgets: [pluginWidget], config: editModeConfig(true) }),
+          { wrapper: providersWith(definitions) },
+        ).result.current.dashboard.widgets[0];
+
+      it('gets no duplicate or rename affordance (cross-filtering: use-common-filters tests)', () => {
+        const widget = composePlugin();
+
+        expect(menuItemIds(widget)).not.toContain(WidgetHeaderMenuTargets.DuplicateWidget);
+        expect(isTitleEditable(widget)).not.toBe(true);
+      });
+
+      it('gets them back once registered through the plugin definitions', () => {
+        const widget = composePlugin(MY_PLUGIN_DEFINITIONS);
+
+        expect(menuItemIds(widget)).toContain(WidgetHeaderMenuTargets.DuplicateWidget);
+        expect(isTitleEditable(widget)).toBe(true);
+      });
     });
 
     describe('custom widget onChange', () => {
@@ -324,6 +405,7 @@ describe('useComposedDashboard', () => {
 
     // imitate opening context menu on some data point on the chart
     act(() => {
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- tsc needs this cast; lint's type info disagrees
       chartMocksManager.renderedCharts[0].emitDataPointContextMenuOpen(dataPoint, {
         preventDefault: vi.fn(),
         stopPropagation: vi.fn(),
@@ -785,6 +867,148 @@ describe('useComposedDashboard', () => {
     });
   });
 
+  describe('convert filter to widget (filter tile action)', () => {
+    type EditMode = NonNullable<
+      NonNullable<ComposableDashboardProps['config']>['widgetsPanel']
+    >['editMode'];
+
+    // The action also needs the dashboard to be edited right now, like duplicate and rename.
+    const configWithAction = (
+      enabled: boolean,
+      editMode: EditMode = { enabled: true, isEditing: true },
+    ): ComposableDashboardProps['config'] => ({
+      filtersPanel: { actions: { convertToWidget: { enabled } } },
+      widgetsPanel: { editMode },
+    });
+
+    const lockedFilter = () =>
+      filterFactory.members(DM.Commerce.Gender, ['Female'], { guid: 'gender', locked: true });
+
+    const render = (
+      config: ComposableDashboardProps['config'],
+      filters: Filter[] = [lockedFilter()],
+    ) =>
+      renderHook(
+        () =>
+          useComposedDashboard<DashboardProps>({
+            widgets: [{ ...widgetPropsMock, id: 'chart-1' }],
+            filters,
+            config,
+            // The filter names no data source of its own, so the dashboard's default is used.
+            defaultDataSource: DM.DataSource,
+          }),
+        { wrapper: CombinedProvider },
+      );
+
+    const clickConvertToWidget = (result: ReturnType<typeof render>['result'], guid = 'gender') => {
+      const item =
+        result.current.convertFilterToWidget.filterTilePropsMap?.[guid]?.config?.header?.menu
+          ?.items?.[0];
+      if (!item || item.type !== 'action') throw new Error('The tile has no action');
+      act(() => item.onClick?.());
+    };
+
+    it('offers the action on the filter tiles only while it is on', () => {
+      expect(
+        Object.keys(
+          render(configWithAction(true)).result.current.convertFilterToWidget.filterTilePropsMap ??
+            {},
+        ),
+      ).toEqual(['gender']);
+      expect(
+        render(configWithAction(false)).result.current.convertFilterToWidget.filterTilePropsMap,
+      ).toBeUndefined();
+      expect(
+        render(undefined).result.current.convertFilterToWidget.filterTilePropsMap,
+      ).toBeUndefined();
+    });
+
+    it.each([
+      ['the dashboard is only being viewed', { enabled: true, isEditing: false }],
+      ['edit mode is off', { enabled: false, isEditing: true }],
+      [
+        'changes are applied as a batch',
+        { enabled: true, isEditing: true, applyChangesAsBatch: { enabled: true } },
+      ],
+    ] satisfies Array<[string, EditMode]>)(
+      'is not offered although the host turned it on, when %s',
+      (_case, editMode) => {
+        const { result } = render(configWithAction(true, editMode));
+
+        expect(result.current.convertFilterToWidget.filterTilePropsMap).toBeUndefined();
+      },
+    );
+
+    it('is not offered without any edit mode settings, as for a dashboard that is only shown', () => {
+      const { result } = render({
+        filtersPanel: { actions: { convertToWidget: { enabled: true } } },
+      });
+
+      expect(result.current.convertFilterToWidget.filterTilePropsMap).toBeUndefined();
+    });
+
+    it('converts the filter in place into a filter widget at the top, once confirmed', async () => {
+      const { result } = render(configWithAction(true));
+
+      clickConvertToWidget(result);
+      expect(result.current.convertFilterToWidget.dialogProps).toMatchObject({
+        open: true,
+        reasons: ['locked'],
+      });
+      // Nothing changes before the answer.
+      expect(result.current.dashboard.widgets).toHaveLength(1);
+
+      act(() => result.current.convertFilterToWidget.dialogProps.onConfirm());
+
+      await waitFor(() => expect(result.current.dashboard.widgets).toHaveLength(2));
+      const filters = getFiltersArray(result.current.dashboard.filters);
+      expect(filters).toHaveLength(1);
+      expect(filters[0].config).toMatchObject({ guid: 'gender', locked: false });
+
+      const layoutWidgetIds = (result.current.dashboard.layoutOptions?.widgetsPanel?.columns ?? [])
+        .flatMap((column) => column.rows)
+        .flatMap((row) => row.cells.map((cell) => cell.widgetId));
+      const widget = result.current.dashboard.widgets.find(
+        (candidate) => candidate.id !== 'chart-1',
+      );
+      expect(widget).toMatchObject({ widgetType: 'filter', filterType: 'members' });
+      expect(layoutWidgetIds).toEqual([widget?.id, 'chart-1']);
+      // The widget owns the filter now: its tile turns read-only and no second filter appears.
+      expect(result.current.filterWidgetLinkedIds).toEqual(['gender']);
+      expect(result.current.convertFilterToWidget.filterTilePropsMap).toEqual({});
+    });
+
+    it('changes nothing when the designer cancels', () => {
+      const { result } = render(configWithAction(true));
+
+      clickConvertToWidget(result);
+      act(() => result.current.convertFilterToWidget.dialogProps.onCancel());
+
+      expect(result.current.convertFilterToWidget.dialogProps.open).toBe(false);
+      expect(result.current.dashboard.widgets).toHaveLength(1);
+      expect(getFiltersArray(result.current.dashboard.filters)[0].config.locked).toBe(true);
+    });
+
+    it('keeps a converted date filter at its own level, which stays available to the new widget', async () => {
+      const dateFilter = filterFactory.members(DM.Commerce.Date.Years, ['2009-01-01T00:00:00'], {
+        guid: 'date',
+      });
+      const { result } = render(configWithAction(true), [dateFilter]);
+
+      clickConvertToWidget(result, 'date');
+
+      await waitFor(() => expect(result.current.dashboard.widgets).toHaveLength(2));
+      const widget = result.current.dashboard.widgets.find(
+        (candidate) => candidate.id !== 'chart-1',
+      );
+      if (!widget || !isFilterWidgetProps(widget)) throw new Error('A filter widget was added');
+      // The widget owns the filter, so the level the filter holds is not "taken by another".
+      expect(result.current.filterWidgetLinkedIds).toEqual(['date']);
+      expect(widget.excludedDateLevels ?? []).not.toContain('Years');
+      expect(getFiltersArray(result.current.dashboard.filters)).toHaveLength(1);
+    });
+  });
+
   describe('FilterWidget deletion removes the linked filter', () => {
     const layoutWith = (widgetIds: string[]): WidgetsPanelLayout => ({
       columns: [
@@ -797,13 +1021,12 @@ describe('useComposedDashboard', () => {
       ],
     });
 
-    const makeFilterWidget = (id: string): WidgetProps =>
-      ({
-        id,
-        widgetType: 'filter',
-        attribute: DM.Commerce.Gender,
-        filterType: 'members',
-      } as unknown as WidgetProps);
+    const makeFilterWidget = (id: string): WidgetProps => ({
+      id,
+      widgetType: 'filter',
+      attribute: DM.Commerce.Gender,
+      filterType: 'members',
+    });
 
     const getFilters = (r: { current: ComposedDashboardResult<ComposableDashboardProps> }) =>
       r.current.dashboard.filters as Filter[];
@@ -855,13 +1078,12 @@ describe('useComposedDashboard', () => {
       const quartersFilter = filterFactory.members(DM.Commerce.Date.Quarters, [
         '2013-10-01T00:00:00',
       ]);
-      const dateWidget = (attribute: Attribute): WidgetProps =>
-        ({
-          id: 'fw-date',
-          widgetType: 'filter',
-          attribute,
-          filterType: 'members',
-        } as unknown as WidgetProps);
+      const dateWidget = (attribute: Attribute): WidgetProps => ({
+        id: 'fw-date',
+        widgetType: 'filter',
+        attribute,
+        filterType: 'members',
+      });
 
       const props = (filters: Filter[]): ComposableDashboardProps => ({
         // The host's copy of the widget never leaves Quarters — its level event was dropped.

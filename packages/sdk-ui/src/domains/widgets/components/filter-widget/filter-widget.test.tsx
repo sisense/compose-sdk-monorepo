@@ -74,7 +74,13 @@ vi.mock('@/infra/contexts/theme-provider', async (importOriginal) => {
 
 vi.mock('./filter-widget-dropdown', () => ({
   // any: stub only forwards the wiring callbacks under test; full prop typing adds no value here.
-  FilterWidgetDropdown: ({ onFilterUpdate, onDateLevelChange, isMultiselect, rankBy }: any) => (
+  FilterWidgetDropdown: ({
+    onFilterUpdate,
+    onDateLevelChange,
+    onContentHeightChange,
+    isMultiselect,
+    rankBy,
+  }: any) => (
     <div
       data-testid="dropdown"
       data-multiselect={String(isMultiselect)}
@@ -86,11 +92,18 @@ vi.mock('./filter-widget-dropdown', () => ({
       />
       <button data-testid="fire-filter-null" onClick={() => onFilterUpdate(null)} />
       <button data-testid="fire-datelevel" onClick={() => onDateLevelChange({ name: 'Years' })} />
+      <button data-testid="fire-height-200" onClick={() => onContentHeightChange?.(200)} />
+      <button data-testid="fire-height-20" onClick={() => onContentHeightChange?.(20)} />
     </div>
   ),
 }));
 
 const attr = createAttribute({ name: 'Country', expression: '[Country.Country]', type: 'text' });
+const dateAttr = createAttribute({
+  name: 'Years in Date',
+  expression: '[Commerce.Date (Calendar)]',
+  type: 'datelevel',
+});
 
 describe('FilterWidget', () => {
   afterEach(() => vi.clearAllMocks());
@@ -134,6 +147,95 @@ describe('FilterWidget', () => {
     expect(getByTestId('widget-container').getAttribute('data-header-item-ids')).toBe(
       'widget-header-title',
     );
+  });
+
+  it('grows to its control with auto height on, never below the one-line body', () => {
+    const onContentHeightChange = vi.fn();
+    const { getByTestId } = render(
+      <FilterWidget
+        attribute={dateAttr}
+        filterType="period"
+        showAsChips
+        styleOptions={{ isAutoHeight: true }}
+        onContentHeightChange={onContentHeightChange}
+      />,
+    );
+    const outer = getByTestId('widget-container').parentElement as HTMLElement;
+    fireEvent.click(getByTestId('fire-height-200'));
+    const tall = parseFloat(outer.style.height);
+    fireEvent.click(getByTestId('fire-height-20'));
+    const short = parseFloat(outer.style.height);
+    expect(tall - short).toBe(200 - 64);
+    expect(onContentHeightChange).toHaveBeenLastCalledWith(20);
+  });
+
+  it('ignores auto height for every filter widget but a Time Frame shown as chips', () => {
+    const { getByTestId, rerender } = render(
+      <FilterWidget attribute={attr} styleOptions={{ isAutoHeight: true }} />,
+    );
+    fireEvent.click(getByTestId('fire-height-200'));
+    const outer = () => getByTestId('widget-container').parentElement as HTMLElement;
+    expect(outer().style.height).toBe('100%');
+    rerender(
+      <FilterWidget
+        attribute={dateAttr}
+        filterType="period"
+        styleOptions={{ isAutoHeight: true }}
+      />,
+    );
+    fireEvent.click(getByTestId('fire-height-200'));
+    expect(outer().style.height).toBe('100%');
+    // chips left on after the dimension changed to a text one: the control is a members list
+    rerender(
+      <FilterWidget
+        attribute={attr}
+        filterType="period"
+        showAsChips
+        styleOptions={{ isAutoHeight: true }}
+      />,
+    );
+    fireEvent.click(getByTestId('fire-height-200'));
+    expect(outer().style.height).toBe('100%');
+  });
+
+  it.each([
+    ['false, as a row beside a chart sets it', { isAutoHeight: false }],
+    ['absent', {}],
+  ])('keeps Time Frame chips at their cell height when isAutoHeight is %s', (_, styleOptions) => {
+    const { getByTestId } = render(
+      <FilterWidget
+        attribute={dateAttr}
+        filterType="period"
+        showAsChips
+        styleOptions={styleOptions}
+      />,
+    );
+    fireEvent.click(getByTestId('fire-height-200'));
+    expect((getByTestId('widget-container').parentElement as HTMLElement).style.height).toBe(
+      '100%',
+    );
+  });
+
+  it('keeps the height its container gives it with auto height off', () => {
+    const { getByTestId } = render(<FilterWidget attribute={attr} />);
+    fireEvent.click(getByTestId('fire-height-200'));
+    expect((getByTestId('widget-container').parentElement as HTMLElement).style.height).toBe(
+      '100%',
+    );
+  });
+
+  it('keeps the control mounted when auto height switches on, so it does not refetch', () => {
+    const { getByTestId, rerender } = render(<FilterWidget attribute={dateAttr} />);
+    const control = getByTestId('dropdown');
+    rerender(
+      <FilterWidget
+        attribute={dateAttr}
+        filterType="period"
+        showAsChips
+        styleOptions={{ isAutoHeight: true }}
+      />,
+    );
+    expect(getByTestId('dropdown')).toBe(control);
   });
 
   it('renders without a container when containerless', () => {

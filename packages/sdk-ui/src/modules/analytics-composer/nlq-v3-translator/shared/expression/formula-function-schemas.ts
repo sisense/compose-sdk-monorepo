@@ -1,8 +1,6 @@
 /**
  * Schema metadata for formula functions used inside customFormula formula strings
  * (e.g. DDIFF([Leave Time], [Enter Time])). Used by validation and translation.
- *
- * @internal
  */
 import { DateLevels } from '@sisense/sdk-data';
 

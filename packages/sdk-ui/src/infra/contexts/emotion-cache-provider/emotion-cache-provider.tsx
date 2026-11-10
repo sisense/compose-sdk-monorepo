@@ -1,6 +1,6 @@
 import React, { createContext, ReactNode, useContext, useMemo } from 'react';
 
-import createCache from '@emotion/cache';
+import createCache, { type EmotionCache } from '@emotion/cache';
 import { CacheProvider } from '@emotion/react';
 import { prefixer } from 'stylis';
 
@@ -14,6 +14,34 @@ import { getNonceFromMetaTag } from './utils';
 const EmotionCacheContext = createContext<{ cssSelectorPrefix: string | undefined } | undefined>(
   undefined,
 );
+
+/** Caches by prefix and nonce, shared by every provider that needs the same one. */
+const caches = new Map<string, EmotionCache>();
+
+/**
+ * The cache for a prefix and nonce. Providers that ask for the same one share it, so a style is
+ * inserted once per page rather than once per mount — a component mounted on every open (a dialog)
+ * otherwise adds a copy of its rules each time.
+ *
+ * @param cssSelectorPrefix - Selector prepended to every rule, if any.
+ * @param nonce - CSP nonce for the cache's `<style>` tags, if any.
+ * @returns The shared cache.
+ */
+function sharedCache(cssSelectorPrefix: string | undefined, nonce: string | undefined) {
+  const key = JSON.stringify([cssSelectorPrefix ?? null, nonce ?? null]);
+  let cache = caches.get(key);
+  if (!cache) {
+    cache = createCache({
+      key: 'css',
+      ...(nonce && { nonce }),
+      ...(cssSelectorPrefix && {
+        stylisPlugins: [prefixer, createCssSelectorPrefixPlugin(cssSelectorPrefix)],
+      }),
+    });
+    caches.set(key, cache);
+  }
+  return cache;
+}
 
 export interface EmotionCacheProviderProps {
   children: ReactNode;
@@ -51,6 +79,9 @@ export interface EmotionCacheProviderProps {
  * When a nested provider creates a cache (nonce is always included when present),
  * it also updates `EmotionCacheContext` so that further nested providers can
  * detect the new prefix value and avoid creating duplicate caches.
+ *
+ * Caches are shared: every provider that needs the same prefix and nonce gets the
+ * same cache, so remounting a subtree does not insert its styles again.
  */
 export const EmotionCacheProvider: React.FC<EmotionCacheProviderProps> = ({
   children,
@@ -65,13 +96,7 @@ export const EmotionCacheProvider: React.FC<EmotionCacheProviderProps> = ({
     const cssSelectorPrefixChanged = cssSelectorPrefix !== parentCssSelectorPrefix;
 
     if ((isTopLevelProvider && nonce) || cssSelectorPrefixChanged) {
-      return createCache({
-        key: 'css',
-        ...(nonce && { nonce }),
-        ...(cssSelectorPrefix && {
-          stylisPlugins: [prefixer, createCssSelectorPrefixPlugin(cssSelectorPrefix)],
-        }),
-      });
+      return sharedCache(cssSelectorPrefix, nonce);
     }
 
     return null;

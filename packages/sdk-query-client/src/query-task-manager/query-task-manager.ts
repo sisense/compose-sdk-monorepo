@@ -223,26 +223,37 @@ export class QueryTaskManager extends AbstractTaskManager {
     task: PivotQueryTask,
     jaqlPayload: JaqlQueryPayload,
   ): Promise<PivotQueryResultData> {
-    const { pivotQueryDescription } = task.passport;
-    return this.pivotQueryClient.queryData(
-      jaqlPayload as unknown as JaqlRequest,
-      true,
-      pivotQueryDescription.count ?? QUERY_DEFAULT_LIMIT,
-      false,
-    );
+    const { pivotQueryDescription, taskId } = task.passport;
+    const abortController = new AbortController();
+    this.sentRequestsAbortersMap.set(taskId, () => abortController.abort());
+    return this.pivotQueryClient
+      .queryData(
+        jaqlPayload as unknown as JaqlRequest,
+        true,
+        pivotQueryDescription.count ?? QUERY_DEFAULT_LIMIT,
+        false,
+        abortController.signal,
+      )
+      .finally(() => {
+        this.sentRequestsAbortersMap.delete(taskId);
+      });
   }
 
-  private cancelPivotJaqlQuery(task: PivotQueryTask) {
+  /**
+   * Cancels a pivot query. Pivot queries run over the pivot socket, so aborting the request
+   * cancels the query on the server by its own query guid.
+   *
+   * @param task - The pivot query task to cancel.
+   * @returns A promise that resolves once the query is aborted.
+   */
+  private cancelPivotJaqlQuery(task: PivotQueryTask): Promise<void> {
     const taskId = task.passport.taskId;
-    const abortInitialRequest = this.sentRequestsAbortersMap.get(taskId);
-    if (abortInitialRequest) {
-      abortInitialRequest();
+    const abortRequest = this.sentRequestsAbortersMap.get(taskId);
+    if (abortRequest) {
+      abortRequest();
       this.sentRequestsAbortersMap.delete(taskId);
     }
-    return this.queryApi.sendCancelJaqlQueryRequest(
-      taskId,
-      task.passport.pivotQueryDescription.dataSource,
-    );
+    return Promise.resolve();
   }
 
   public executeQuerySending = super.createFlow<QueryTaskPassport, EmptyObject, QueryResultData>([

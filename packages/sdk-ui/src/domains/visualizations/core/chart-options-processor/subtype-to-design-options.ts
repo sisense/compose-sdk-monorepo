@@ -14,6 +14,7 @@ import { LineType, StackType } from './translations/translations-to-highcharts';
  * - `line/basic` - straight line from point to point.
  * - `line/step` - step line where segments create a step-like pattern.
  *
+ * @public
  */
 export type LineSubtype = 'line/spline' | 'line/basic' | 'line/step';
 
@@ -31,6 +32,7 @@ export type LineSubtype = 'line/spline' | 'line/basic' | 'line/step';
  * - `area/stackedspline` - curved lines showing areas that are stacked on top of each other and do not overlap.
  * - `area/stackedspline100` - curved lines showing areas that are stacked on top of each other but do not overlap so that the combined area is stretched to the top representing 100%.
  *
+ * @public
  */
 export type AreaSubtype =
   | 'area/basic'
@@ -50,6 +52,7 @@ export type AreaSubtype =
  * - `arearange/spline` - curved line from point to point.
  * - `arearange/basic` - straight line from point to point.
  *
+ * @public
  */
 export type AreaRangeSubtype = 'arearange/spline' | 'arearange/basic';
 
@@ -66,6 +69,7 @@ export type AreaRangeSubtype = 'arearange/spline' | 'arearange/basic';
  * - `column/stackedcolumn` - columns are stacked on top of each other and do not overlap.
  * - `column/stackedcolumn100` - columns are stacked on top of each other but do not overlap and combined and stretched to represent 100%.
  *
+ * @public
  */
 export type StackableSubtype =
   | 'bar/classic'
@@ -86,6 +90,7 @@ export type StackableSubtype =
  * - `pie/donut` - a circle divided into a series of segments where each segment represents a particular category with its center cut out to look like a donut.
  * - `pie/ring` - a circle divided into a series of segments where each segment represents a particular category with its center cut out to look like a ring.
  *
+ * @public
  */
 export type PieSubtype = 'pie/classic' | 'pie/donut' | 'pie/ring';
 
@@ -99,6 +104,8 @@ export type PieSubtype = 'pie/classic' | 'pie/donut' | 'pie/ring';
  * - `polar/column` - a chart where data points are displayed using the angle and distance from the center point.
  * - `polar/area` - a chart in which the data points are connected by a line with the area below the line filled.
  * - `polar/line` -  a chart in which the data points are connected by a line.
+ *
+ * @public
  */
 export type PolarSubtype = 'polar/column' | 'polar/area' | 'polar/line';
 
@@ -125,6 +132,7 @@ export type TreemapSubtype = 'treemap';
 
 export type SunburstSubtype = 'sunburst';
 
+/** @public */
 export type BoxplotSubtype = 'boxplot/full' | 'boxplot/hollow';
 
 export type ScattermapSubtype = 'scattermap';

@@ -8,8 +8,6 @@ import { DataPoint } from '@/types';
 
 /**
  * Menu item structure for JTD navigation
- *
- * @internal
  */
 export type JtdMenuItem = {
   caption: string;
@@ -24,8 +22,6 @@ export type JtdMenuItem = {
 
 /**
  * Base interface for core JTD data used across all JTD functions
- *
- * @internal
  */
 export interface JtdCoreData {
   /** The JTD config */
@@ -40,8 +36,6 @@ export interface JtdCoreData {
 
 /**
  * Base interface for JTD context data (filters) used across all JTD functions
- *
- * @internal
  */
 export interface JtdContext {
   /** The dashboard filters */
@@ -54,8 +48,6 @@ export interface JtdContext {
 
 /**
  * Base interface for JTD action functions
- *
- * @internal
  */
 export interface JtdActions {
   /** The open modal function */
@@ -68,8 +60,6 @@ export interface JtdActions {
 
 /**
  * Extended core data for JTD click handlers that includes jump target
- *
- * @internal
  */
 export interface JtdClickHandlerData extends JtdCoreData {
   /** The jump target */
@@ -78,8 +68,6 @@ export interface JtdClickHandlerData extends JtdCoreData {
 
 /**
  * Configuration for widget transforms, combining config and context
- *
- * @internal
  */
 export interface JtdWidgetTransformConfig {
   /** The JTD config */
@@ -94,8 +82,6 @@ export interface JtdWidgetTransformConfig {
 
 /**
  * Event-related data for handling data point clicks
- *
- * @internal
  */
 export interface JtdDataPointClickEvent {
   /** The native event */
@@ -111,6 +97,8 @@ export interface JtdDataPointClickEvent {
 /**
  * Configuration for Jump To Dashboard functionality.
  * Allows users to navigate from a widget to another dashboard with contextual filtering.
+ *
+ * @public
  */
 export interface JumpToDashboardConfig {
   /**
@@ -213,6 +201,7 @@ export interface JumpToDashboardConfig {
  * Configuration for Jump To Dashboard functionality for pivot widgets.
  * Used for pivot widgets, allowing to configure jumping to different dashboard from different dimensions
  * @see {@link JumpToDashboardConfig}
+ * @public
  */
 export interface JumpToDashboardConfigForPivot extends Omit<JumpToDashboardConfig, 'targets'> {
   /**
@@ -253,6 +242,7 @@ export interface JumpToDashboardConfigForPivot extends Omit<JumpToDashboardConfi
  *
  * @see JumpToDashboardConfig
  * @see DashboardProps
+ * @public
  */
 export type JtdTarget =
   | {
@@ -266,7 +256,6 @@ export type JtdTarget =
 
 /**
  * Type guard to check if a jump target contains dashboard props
- * @internal
  */
 export const isJumpTargetWithDashboardProps = (
   target: JtdTarget,
@@ -276,7 +265,6 @@ export const isJumpTargetWithDashboardProps = (
 
 /**
  * Type guard to check if a jump target contains dashboard ID
- * @internal
  */
 export const isJumpTargetWithId = (
   target: JtdTarget,
@@ -284,36 +272,32 @@ export const isJumpTargetWithId = (
   return 'id' in target;
 };
 
-/**
- * @internal
- */
+/** Pivot table dimension kind that a jump-to-dashboard target can refer to. */
 export type PivotDimType = 'columns' | 'rows' | 'values';
 
-/**
- * @internal
- */
+/** String representation of a non-negative integer. */
 export type NonNegativeIntString = Exclude<`${bigint}`, `-${string}`>; // "0", "1", "2", ...
 
 /**
  * Pivot dimension ID
  * example: "columns.0", "rows.0", "values.0", "columns.1", "rows.1", "values.1", etc.
- * @internal
  */
 export type PivotDimId = `${PivotDimType}.${NonNegativeIntString}`;
 
+/** Jump-to-dashboard target as stored in the widget DTO. */
 export type JtdTargetDto = {
   caption: string;
   id?: string;
   oid?: string;
 };
 
+/** Jump-to-dashboard target DTO for a pivot table with its pivot dimensions. */
 export type JtdPivotTargetDto = JtdTargetDto & {
   pivotDimensions: string[];
 };
 
 /**
  * Legacy representation of JTD config from Fusion
- * @internal
  */
 export type JtdConfigDto = {
   drilledDashboardPrefix: string;
@@ -358,12 +342,11 @@ export type JtdConfigDto = {
  * click - when user clicks on the widget
  * rightclick - when user right clicks on the widget, opening the context menu
  * @see {@link JumpToDashboardConfig}
+ * @public
  */
 export type TriggerMethod = 'click' | 'rightclick';
 
-/**
- * @internal
- */
+/** Jump-to-dashboard target with optional pivot dimension ids. */
 export type JtdTargetInner = JtdTarget & {
   pivotDimensions?: PivotDimId[];
 };
@@ -372,7 +355,6 @@ export type JtdTargetInner = JtdTarget & {
  * Internal representation of Jump To Dashboard configuration object.
  * This is the legacy format that includes fields like drilledDashboardPrefix
  * and modalWindowResize that don't have direct equivalents in JumpToDashboardConfig.
- * @internal
  */
 export type JtdConfig = {
   jumpedDashboardPrefix?: string;

@@ -11,8 +11,6 @@ import { type WidgetsOptions } from './types';
 
 /**
  * Configuration data for a dashboard model.
- *
- * @internal
  */
 export interface DashboardModelConfig {
   /**
@@ -29,6 +27,7 @@ export interface DashboardModelConfig {
  *
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 export interface DashboardModel {
   /**

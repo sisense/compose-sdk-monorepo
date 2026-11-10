@@ -112,6 +112,8 @@ export type { MenuItemSection, HighchartsOptions };
  * - {@link ssoEnabled}
  * - {@link token}
  * - {@link wat}
+ *
+ * @public
  */
 export interface SisenseContextProviderProps {
   /**
@@ -295,6 +297,8 @@ export interface SisenseContextProviderProps {
  * ExecuteQueryProps should inherit docs from ExecuteQueryParams,
  * instead of the other way around because sdk-ui-angular and sdk-ui-vue
  * can inherit docs from ExecuteQueryParams but not from ExecuteQueryProps.
+ *
+ * @public
  */
 export interface ExecuteQueryProps {
   /** {@inheritDoc ExecuteQueryParams.dataSource} */
@@ -349,6 +353,8 @@ export interface ExecuteQueryProps {
  *
  * (2) `ThemeOid` -- Theme identifier as defined in a Fusion instance (**Admin > App Configuration > Look and Feel**).
  * See [Customizing the Sisense User Interface](https://docs.sisense.com/main/SisenseLinux/customizing-the-sisense-user-interface.htm) for more details.
+ *
+ * @public
  */
 export type ThemeProviderProps = PropsWithChildren<{
   /**
@@ -381,6 +387,7 @@ export type ThemeProviderProps = PropsWithChildren<{
  * [Compose SDK Charts Guide](/guides/sdk/guides/charts/guide-compose-sdk-charts.html#callbacks).
  *
  * @see {@link https://api.highcharts.com/highcharts/}
+ * @public
  */
 export type BeforeRenderHandler = (
   /** Highcharts options */
@@ -418,6 +425,8 @@ export const isIndicatorRenderOptions = (
  * The returned options are then used when rendering the chart.
  *
  * This callback is supported only for Indicator Chart.
+ *
+ * @public
  */
 export type IndicatorBeforeRenderHandler = (
   /** Indicator render options */
@@ -426,6 +435,8 @@ export type IndicatorBeforeRenderHandler = (
 
 /**
  * Click handler for when an abstract data point (data point of any chart) is clicked
+ *
+ * @public
  */
 export type ChartDataPointsEventHandler = (
   /** Abstract data points that were selected */
@@ -434,7 +445,11 @@ export type ChartDataPointsEventHandler = (
   nativeEvent: MouseEvent | PointerEvent,
 ) => void;
 
-/** Click handler for when multiple data points are selected. */
+/**
+ * Click handler for when multiple data points are selected.
+ *
+ * @public
+ */
 export type DataPointsEventHandler = (
   /** Data points that were selected */
   points: DataPoint[],
@@ -448,6 +463,8 @@ export type DataPointsEventHandler = (
  *
  * For an example of how the `DataPointEventHandler` function can be used, see the
  * [Compose SDK Charts Guide](/guides/sdk/guides/charts/guide-compose-sdk-charts.html#callbacks).
+ *
+ * @public
  */
 export type DataPointEventHandler = (
   /** Data point that was clicked */
@@ -456,7 +473,11 @@ export type DataPointEventHandler = (
   nativeEvent: PointerEvent,
 ) => void;
 
-/** Click handler for when a scatter data point is clicked */
+/**
+ * Click handler for when a scatter data point is clicked
+ *
+ * @public
+ */
 export type ScatterDataPointEventHandler = (
   /** Data point that was clicked */
   point: ScatterDataPoint,
@@ -464,7 +485,11 @@ export type ScatterDataPointEventHandler = (
   nativeEvent: PointerEvent,
 ) => void;
 
-/** Click handler for when multiple scatter data points are selected. */
+/**
+ * Click handler for when multiple scatter data points are selected.
+ *
+ * @public
+ */
 export type ScatterDataPointsEventHandler = (
   /** Data points that were selected */
   points: ScatterDataPoint[],
@@ -474,6 +499,8 @@ export type ScatterDataPointsEventHandler = (
 
 /**
  * Click handler for when a data point on Areamap is clicked.
+ *
+ * @public
  */
 export type AreamapDataPointEventHandler = (
   /** Data point that was clicked */
@@ -484,6 +511,8 @@ export type AreamapDataPointEventHandler = (
 
 /**
  * Click handler for when a data point on Scattermap is clicked.
+ *
+ * @public
  */
 export type ScattermapDataPointEventHandler = (
   /** Data point that was clicked */
@@ -494,6 +523,8 @@ export type ScattermapDataPointEventHandler = (
 
 /**
  * Click handler for when a data point on Boxplot is clicked.
+ *
+ * @public
  */
 export type BoxplotDataPointEventHandler = (
   /** Data point that was clicked */
@@ -504,6 +535,8 @@ export type BoxplotDataPointEventHandler = (
 
 /**
  * Click handler for when an indicator chart is clicked.
+ *
+ * @public
  */
 export type IndicatorDataPointEventHandler = (
   /** Data point that was clicked */
@@ -514,6 +547,8 @@ export type IndicatorDataPointEventHandler = (
 
 /**
  * Click handler for when a calendar-heatmap data point is clicked
+ *
+ * @public
  */
 export type CalendarHeatmapDataPointEventHandler = (
   /** Data point that was clicked */
@@ -524,6 +559,8 @@ export type CalendarHeatmapDataPointEventHandler = (
 
 /**
  * Click handler for when multiple calendar-heatmap data points are selected.
+ *
+ * @public
  */
 export type CalendarHeatmapDataPointsEventHandler = (
   /** Data points that were selected */
@@ -546,6 +583,8 @@ export type TextWidgetDataPointEventHandler = (
 
 /**
  * Click handler for when a pivot table cell is clicked.
+ *
+ * @public
  */
 export type PivotTableDataPointEventHandler = (
   /** Data point that was clicked */
@@ -753,8 +792,6 @@ export interface CalendarHeatmapChartEventProps
 
 /**
  * Base Chart Props to be extended by {@link ChartProps}
- *
- * @internal
  */
 export interface BaseChartProps extends BaseChartEventProps {
   /**
@@ -857,6 +894,8 @@ export interface BaseChartProps extends BaseChartEventProps {
 
 /**
  * Chart props to be able to react on chart events.
+ *
+ * @public
  */
 export interface ChartEventProps extends BaseChartEventProps {
   /**
@@ -911,6 +950,8 @@ export interface ChartEventProps extends BaseChartEventProps {
 
 /**
  * Props shared across {@link Chart} components.
+ *
+ * @public
  */
 export interface ChartProps extends BaseChartProps, ChartEventProps {
   /**
@@ -951,8 +992,6 @@ export interface ChartProps extends BaseChartProps, ChartEventProps {
 
 /**
  * Props of the {@link RegularChart} component.
- *
- * @internal
  */
 export interface RegularChartProps extends ChartProps {
   chartType: RegularChartType;
@@ -962,8 +1001,6 @@ export interface RegularChartProps extends ChartProps {
 
 /**
  * Props of the tabular charts ({@link TableComponent}).
- *
- * @internal
  */
 export interface TabularChartProps extends ChartProps {
   chartType: 'table';
@@ -973,6 +1010,8 @@ export interface TabularChartProps extends ChartProps {
 
 /**
  * Props of the {@link AreaChart} component.
+ *
+ * @public
  */
 export interface AreaChartProps
   extends BaseChartProps,
@@ -1002,6 +1041,8 @@ export interface AreaChartProps
  * a central axis. It is often used for displaying compound volume across different
  * categories or over time with a relative scale that emphasizes overall patterns
  * and trends.
+ *
+ * @public
  */
 export interface StreamgraphChartProps
   extends BaseChartProps,
@@ -1031,6 +1072,8 @@ export interface StreamgraphChartProps
 
 /**
  * Props of the {@link BarChart} component.
+ *
+ * @public
  */
 export interface BarChartProps
   extends BaseChartProps,
@@ -1055,6 +1098,8 @@ export interface BarChartProps
 
 /**
  * Props of the {@link ColumnChart} component.
+ *
+ * @public
  */
 export interface ColumnChartProps
   extends BaseChartProps,
@@ -1079,6 +1124,8 @@ export interface ColumnChartProps
 
 /**
  * Props of the {@link FunnelChart} component.
+ *
+ * @public
  */
 export interface FunnelChartProps
   extends BaseChartProps,
@@ -1112,6 +1159,8 @@ export interface FunnelChartProps
  *   styleOptions={{ orientation: 'horizontal' }}
  * />
  * ```
+ *
+ * @public
  */
 export interface SankeyChartProps
   extends BaseChartProps,
@@ -1133,6 +1182,8 @@ export interface SankeyChartProps
 
 /**
  * Props of the {@link LineChart} component.
+ *
+ * @public
  */
 export interface LineChartProps
   extends BaseChartProps,
@@ -1157,6 +1208,8 @@ export interface LineChartProps
 
 /**
  * Props of the {@link PieChart} component.
+ *
+ * @public
  */
 export interface PieChartProps
   extends BaseChartProps,
@@ -1178,6 +1231,8 @@ export interface PieChartProps
 
 /**
  * Props of the {@link PolarChart} component.
+ *
+ * @public
  */
 export interface PolarChartProps
   extends BaseChartProps,
@@ -1202,6 +1257,8 @@ export interface PolarChartProps
 
 /**
  * Props of the {@link IndicatorChart} component.
+ *
+ * @public
  */
 export interface IndicatorChartProps extends BaseChartProps, IndicatorChartEventProps {
   /**
@@ -1220,6 +1277,8 @@ export interface IndicatorChartProps extends BaseChartProps, IndicatorChartEvent
 
 /**
  * Props of the {@link Table} component.
+ *
+ * @public
  */
 export interface TableProps extends BaseChartEventProps {
   /**
@@ -1290,6 +1349,8 @@ export interface TableProps extends BaseChartEventProps {
 
 /**
  * Props of the {@link PivotTable} component.
+ *
+ * @public
  */
 export interface PivotTableProps {
   /**
@@ -1410,6 +1471,8 @@ export interface PivotTableProps {
 
 /**
  * Props of the {@link ScatterChart} component.
+ *
+ * @public
  */
 export interface ScatterChartProps
   extends BaseChartProps,
@@ -1431,6 +1494,8 @@ export interface ScatterChartProps
 
 /**
  * Props for the {@link WidgetById} component
+ *
+ * @public
  */
 export interface WidgetByIdProps
   extends Omit<
@@ -1522,6 +1587,8 @@ export interface WidgetByIdProps
  * ExecuteQueryByWidgetIdProps should inherit docs from ExecuteQueryByWidgetIdParams,
  * instead of the other way around because sdk-ui-angular and sdk-ui-vue
  * can inherit docs from ExecuteQueryByWidgetIdParams but not from ExecuteQueryByWidgetIdProps.
+ *
+ * @public
  */
 export interface ExecuteQueryByWidgetIdProps {
   /** {@inheritDoc ExecuteQueryByWidgetIdParams.widgetOid} */
@@ -1567,6 +1634,8 @@ export interface ExecuteQueryByWidgetIdProps {
 
 /**
  * Props of the {@link TreemapChart} component.
+ *
+ * @public
  */
 export interface TreemapChartProps
   extends BaseChartProps,
@@ -1588,6 +1657,8 @@ export interface TreemapChartProps
 
 /**
  * Props of the {@link SunburstChart} component.
+ *
+ * @public
  */
 export interface SunburstChartProps
   extends BaseChartProps,
@@ -1609,6 +1680,8 @@ export interface SunburstChartProps
 
 /**
  * Props of the {@link BoxplotChart} component.
+ *
+ * @public
  */
 export interface BoxplotChartProps
   extends BaseChartProps,
@@ -1630,6 +1703,8 @@ export interface BoxplotChartProps
 
 /**
  * Props of the {@link ScattermapChart} component.
+ *
+ * @public
  */
 export interface ScattermapChartProps extends BaseChartProps, ScattermapChartEventProps {
   /**
@@ -1648,6 +1723,8 @@ export interface ScattermapChartProps extends BaseChartProps, ScattermapChartEve
 
 /**
  * Props of the {@link AreamapChart} component.
+ *
+ * @public
  */
 export interface AreamapChartProps extends BaseChartProps, AreamapChartEventProps {
   /**
@@ -1666,6 +1743,8 @@ export interface AreamapChartProps extends BaseChartProps, AreamapChartEventProp
 
 /**
  * Props of the {@link AreaRangeChart} component.
+ *
+ * @public
  */
 export interface AreaRangeChartProps
   extends BaseChartProps,
@@ -1687,6 +1766,8 @@ export interface AreaRangeChartProps
 
 /**
  * Props of the {@link ContextMenu} component.
+ *
+ * @public
  */
 export interface ContextMenuProps {
   /**
@@ -1725,6 +1806,8 @@ export interface ContextMenuProps {
 
 /**
  * Props of the {@link DrilldownBreadcrumbs} component.
+ *
+ * @public
  */
 export interface DrilldownBreadcrumbsProps {
   /**
@@ -1755,6 +1838,8 @@ export interface DrilldownBreadcrumbsProps {
 
 /**
  * An object that allows users to pass advanced configuration options as a prop for the {@link DrilldownWidget} component
+ *
+ * @public
  */
 export type DrilldownWidgetConfig = {
   /**
@@ -1783,6 +1868,8 @@ export type DrilldownWidgetConfig = {
 
 /**
  * Props for the {@link DrilldownWidget} component
+ *
+ * @public
  */
 export interface DrilldownWidgetProps {
   /**
@@ -1823,6 +1910,8 @@ export interface DrilldownWidgetProps {
 
 /**
  * Props of the {@link CalendarHeatmapChart} component.
+ *
+ * @public
  */
 export interface CalendarHeatmapChartProps extends BaseChartProps, CalendarHeatmapChartEventProps {
   /**
@@ -1841,6 +1930,8 @@ export interface CalendarHeatmapChartProps extends BaseChartProps, CalendarHeatm
 
 /**
  * Event props for the {@link KpiChart} component.
+ *
+ * @public
  */
 export interface KpiChartEventProps extends BaseChartEventProps {
   /**
@@ -1919,6 +2010,8 @@ export interface KpiChartEventProps extends BaseChartEventProps {
  *   styleOptions={{ title: { text: 'Total Revenue' } }}
  * />
  * ```
+ *
+ * @public
  */
 export interface KpiChartProps extends BaseChartProps, KpiChartEventProps {
   /**

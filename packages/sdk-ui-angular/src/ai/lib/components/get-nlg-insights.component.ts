@@ -26,6 +26,8 @@ import { AiService } from '../services/ai.service';
 
 /**
  * Props of the {@link GetNlgInsightsComponent}.
+ *
+ * @public
  */
 export interface GetNlgInsightsProps extends GetNlgInsightsPropsPreact {}
 
@@ -67,6 +69,7 @@ export class ExampleComponent {
  *
  * <img src="media://angular-get-nlg-insights-example.png" width="700px" />
  * @group Generative AI
+ * @public
  */
 @Component({
   standalone: false,

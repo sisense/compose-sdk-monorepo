@@ -14,7 +14,6 @@ import {
  *
  * @param colorOptions - Color options of the column being colored.
  * @returns The measures whose resolved values are the conditions' thresholds.
- * @internal
  */
 export const getColorConditionMeasures = (
   colorOptions: DataColorOptions | undefined,
@@ -37,7 +36,6 @@ export const getColorConditionMeasures = (
  *
  * @param resolvedValues - Resolved numeric values keyed by measure name.
  * @returns A transformer producing a copy of `colorOptions` with resolved condition values.
- * @internal
  */
 export const withResolvedConditionValues =
   (resolvedValues: Readonly<Record<string, number>> | undefined) =>

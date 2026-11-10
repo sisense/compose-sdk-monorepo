@@ -16,7 +16,6 @@ import { isSameAttribute } from '@/shared/utils/filters';
  * @param dimensionFilters - The widget's own dimension filters
  * @param attribute - The attribute the widget filters on
  * @returns The same-dimension restriction, or undefined when the widget has none
- * @internal
  */
 export function asBackgroundFilter(
   dimensionFilters: readonly Filter[],
@@ -41,7 +40,6 @@ export function asBackgroundFilter(
  * publish, and leaving that echo in place kept a deleted dimension filter applying forever.
  * @param backgroundFilter - Same-dimension restriction, or undefined for none
  * @returns A transformer over the filter about to be published
- * @internal
  */
 export const withBackgroundFilter =
   (backgroundFilter: Filter | undefined) =>
@@ -70,7 +68,6 @@ export const withBackgroundFilter =
  * it, comes back in on the next seed, and the list never widens again.
  * @param filter - The filter to query members with
  * @returns A new filter without a background filter; `filter` unchanged when it has none
- * @internal
  */
 export function withoutBackgroundFilter(filter: MembersFilter): MembersFilter {
   if (!filter.config.backgroundFilter) {

@@ -13,6 +13,8 @@ export type { FiltersPanelConfig };
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!FiltersPanel | `FiltersPanel`} component.
+ *
+ * @public
  */
 export interface FiltersPanelProps extends FiltersPanelPropsPreact {}
 
@@ -51,6 +53,7 @@ const handleFiltersChange = (updatedFilters: Filter[] | FilterRelations) => {
  * @returns FiltersPanel component
  *
  * @group Filter Tiles
+ * @public
  */
 export const FiltersPanel = defineComponent({
   props: {

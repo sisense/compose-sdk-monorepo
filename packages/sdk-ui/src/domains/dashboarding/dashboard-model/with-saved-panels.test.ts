@@ -1,0 +1,536 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import type { Panel, PanelItem } from '@/domains/widgets/components/widget-by-id/types';
+
+import { panelItemIdentity, withSavedPanels } from './with-saved-panels.js';
+
+const item = (jaql: Record<string, unknown>, rest: Partial<PanelItem> = {}): PanelItem =>
+  ({ jaql, ...rest } as PanelItem);
+
+const revenue = { dim: '[Commerce.Revenue]', agg: 'sum', title: 'Revenue' };
+const cost = { dim: '[Commerce.Cost]', agg: 'sum', title: 'Cost' };
+const country = { dim: '[Country.Country]', title: 'Country' };
+const ageRange = { dim: '[Commerce.Age Range]', title: 'Age Range' };
+const gender = { dim: '[Commerce.Gender]', title: 'Gender' };
+const filtersPanel: Panel = { name: 'filters', items: [] };
+
+describe('panelItemIdentity', () => {
+  it('compares dim, aggregation and level, not the title', () => {
+    expect(panelItemIdentity(item({ ...revenue, title: 'A' }))).toBe(
+      panelItemIdentity(item({ ...revenue, title: 'B' })),
+    );
+    expect(panelItemIdentity(item(revenue))).not.toBe(
+      panelItemIdentity(item({ ...revenue, agg: 'avg' })),
+    );
+    expect(panelItemIdentity(item({ dim: '[D.Date]', level: 'years' }))).not.toBe(
+      panelItemIdentity(item({ dim: '[D.Date]', level: 'months' })),
+    );
+  });
+
+  it('compares formulas by their text', () => {
+    expect(panelItemIdentity(item({ formula: 'SUM([a])', context: {} }))).toBe(
+      panelItemIdentity(item({ formula: 'SUM([a])', title: 'x' })),
+    );
+    expect(panelItemIdentity(item({ formula: 'SUM([a])' }))).not.toBe(
+      panelItemIdentity(item({ formula: 'AVG([a])' })),
+    );
+  });
+
+  it('reads a drilled item through its root', () => {
+    const drilled = item(ageRange, { parent: item(country) });
+    expect(panelItemIdentity(drilled)).toBe(panelItemIdentity(item(country)));
+  });
+});
+
+describe('withSavedPanels', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  describe('items', () => {
+    it('carries Fusion item keys from the matched saved item; keys the writer set win', () => {
+      const saved: Panel[] = [
+        {
+          name: 'values',
+          items: [
+            item(revenue, {
+              instanceid: 'R-1',
+              field: { id: '[Commerce.Revenue]', index: 0 },
+              handlers: [{ type: 'h' }],
+            }),
+          ],
+        },
+      ];
+      const written: Panel[] = [
+        { name: 'values', items: [item(revenue, { field: { id: '0', index: 0 } })] },
+        filtersPanel,
+      ];
+
+      expect(withSavedPanels(saved)(written)).toEqual([
+        {
+          name: 'values',
+          items: [
+            item(revenue, {
+              instanceid: 'R-1',
+              field: { id: '0', index: 0 },
+              handlers: [{ type: 'h' }],
+            }),
+          ],
+        },
+        filtersPanel,
+      ]);
+    });
+
+    it('takes the order of enabled items from the writer', () => {
+      const saved: Panel[] = [
+        {
+          name: 'values',
+          items: [
+            item(revenue, { instanceid: 'R-1' }),
+            item({ dim: '[Commerce.Quantity]', agg: 'sum' }, { disabled: true, instanceid: 'Q' }),
+            item(cost, { instanceid: 'C-1' }),
+          ],
+        },
+      ];
+      const written: Panel[] = [{ name: 'values', items: [item(cost), item(revenue)] }];
+
+      expect(withSavedPanels(saved)(written)[0].items).toEqual([
+        item(cost, { instanceid: 'C-1' }),
+        item(revenue, { instanceid: 'R-1' }),
+        item({ dim: '[Commerce.Quantity]', agg: 'sum' }, { disabled: true, instanceid: 'Q' }),
+      ]);
+    });
+
+    it('matches equal items once each, first unused match first', () => {
+      const saved: Panel[] = [
+        {
+          name: 'values',
+          items: [item(revenue, { instanceid: 'A' }), item(revenue, { instanceid: 'B' })],
+        },
+      ];
+      const written: Panel[] = [{ name: 'values', items: [item(revenue), item(revenue)] }];
+
+      expect(
+        withSavedPanels(saved)(written)[0].items.map((panelItem) => panelItem.instanceid),
+      ).toEqual(['A', 'B']);
+    });
+
+    it('matches by instanceid before identity', () => {
+      const saved: Panel[] = [
+        {
+          name: 'values',
+          items: [item(revenue, { instanceid: 'A' }), item(revenue, { instanceid: 'B' })],
+        },
+      ];
+      const written: Panel[] = [{ name: 'values', items: [item(revenue, { instanceid: 'B' })] }];
+
+      expect(withSavedPanels(saved)(written)[0].items).toEqual([
+        item(revenue, { instanceid: 'B' }),
+      ]);
+    });
+
+    it('keeps an unmatched written item as written', () => {
+      const saved: Panel[] = [{ name: 'values', items: [item(revenue, { instanceid: 'A' })] }];
+      const written: Panel[] = [{ name: 'values', items: [item(cost)] }];
+
+      expect(withSavedPanels(saved)(written)[0].items).toEqual([item(cost)]);
+    });
+
+    it('keeps the drill chain and replaces its root with the written item', () => {
+      const through = item({ ...country, filter: { members: ['USA'] } });
+      const savedRoot = item(country, {
+        instanceid: 'ROOT',
+        format: { mask: { years: 'yyyy' } as never },
+      });
+      const saved: Panel[] = [
+        {
+          name: 'categories',
+          items: [item(ageRange, { instanceid: 'TOP', through, parent: savedRoot })],
+        },
+      ];
+      const writtenRoot = item({ ...country, title: 'Country (model)' }, { panel: 'categories' });
+      const written: Panel[] = [{ name: 'categories', items: [writtenRoot] }];
+
+      expect(withSavedPanels(saved)(written)[0].items).toEqual([
+        item(ageRange, {
+          instanceid: 'TOP',
+          through,
+          parent: { ...writtenRoot, instanceid: 'ROOT' },
+        }),
+      ]);
+    });
+    it('carries no key the writer writes on any item of the widget', () => {
+      const saved: Panel[] = [
+        { name: 'rows', items: [item(country, { field: { id: 'r', index: 0 }, instanceid: 'R' })] },
+        { name: 'values', items: [item(revenue, { field: { id: 'v', index: 1 } })] },
+      ];
+      const written: Panel[] = [
+        { name: 'rows', items: [item(country)] },
+        { name: 'values', items: [item(revenue, { field: { id: '0', index: 0 } })] },
+      ];
+
+      expect(withSavedPanels(saved)(written)).toEqual([
+        { name: 'rows', items: [item(country, { instanceid: 'R' })] },
+        { name: 'values', items: [item(revenue, { field: { id: '0', index: 0 } })] },
+      ]);
+    });
+
+    it('drops writer-owned keys from the saved items it writes as saved', () => {
+      const saved: Panel[] = [
+        {
+          name: 'values',
+          items: [
+            item(revenue),
+            item(cost, { field: { id: 'c', index: 0 }, instanceid: 'OFF', disabled: true }),
+          ],
+        },
+        { name: 'legacy', items: [item(ageRange, { field: { id: 'a', index: 0 } })] },
+      ];
+      const written: Panel[] = [
+        { name: 'values', items: [item(revenue, { field: { id: '0', index: 0 } })] },
+      ];
+
+      expect(withSavedPanels(saved)(written)).toEqual([
+        {
+          name: 'values',
+          items: [
+            item(revenue, { field: { id: '0', index: 0 } }),
+            item(cost, { instanceid: 'OFF', disabled: true }),
+          ],
+        },
+        { name: 'legacy', items: [item(ageRange)] },
+      ]);
+    });
+
+    it('drops writer-owned keys from every drill level of a disabled item', () => {
+      const drilledRow = item(ageRange, {
+        disabled: true,
+        field: { id: 'top', index: 2 },
+        parent: item(gender, { field: { id: 'root', index: 1 }, instanceid: 'ROOT' }),
+      });
+      const saved: Panel[] = [
+        { name: 'rows', items: [item(country), drilledRow] },
+        { name: 'values', items: [item(revenue)] },
+      ];
+      const written: Panel[] = [
+        { name: 'rows', items: [item(country)] },
+        { name: 'values', items: [item(revenue, { field: { id: '0', index: 0 } })] },
+      ];
+
+      expect(withSavedPanels(saved)(written)[0].items[1]).toEqual(
+        item(ageRange, { disabled: true, parent: item(gender, { instanceid: 'ROOT' }) }),
+      );
+    });
+
+    it('keeps the saved colours of a drilled root and merges the written ones on the top item', () => {
+      const topMembers = { '25-34': { color: '#ff0000', isHandPickedColor: false } };
+      const rootMembers = { USA: { color: '#00ff00', isHandPickedColor: false } };
+      const saved: Panel[] = [
+        {
+          name: 'break by',
+          items: [
+            item(ageRange, {
+              format: { members: topMembers },
+              parent: item(country, { format: { members: rootMembers } }),
+            }),
+          ],
+        },
+      ];
+      const written: Panel[] = [
+        {
+          name: 'break by',
+          items: [
+            item(country, {
+              format: {
+                members: { '25-34': { color: '#ff0000', colored: true, isHandPickedColor: true } },
+              },
+            }),
+          ],
+        },
+      ];
+
+      const [merged] = withSavedPanels(saved)(written)[0].items;
+      expect(merged.format?.members).toEqual(topMembers);
+      expect(merged.parent?.format?.members).toEqual(rootMembers);
+    });
+  });
+
+  describe('disabled items', () => {
+    const quantity = { dim: '[Commerce.Quantity]', agg: 'sum', title: 'Quantity' };
+    const off = (jaql: Record<string, unknown>, instanceid: string): PanelItem =>
+      item(jaql, { disabled: true, instanceid });
+    const overlay = (savedItems: PanelItem[], writtenItems: PanelItem[]): PanelItem[] =>
+      withSavedPanels([{ name: 'values', items: savedItems }])([
+        { name: 'values', items: writtenItems },
+      ])[0].items;
+
+    it('keeps a disabled item in the middle at its place', () => {
+      expect(
+        overlay(
+          [item(revenue, { instanceid: 'R' }), off(quantity, 'Q'), item(cost, { instanceid: 'C' })],
+          [item(revenue), item(cost)],
+        ),
+      ).toEqual([
+        item(revenue, { instanceid: 'R' }),
+        off(quantity, 'Q'),
+        item(cost, { instanceid: 'C' }),
+      ]);
+    });
+
+    it('keeps a disabled item first when it was saved first', () => {
+      expect(
+        overlay(
+          [off(quantity, 'Q'), item(revenue, { instanceid: 'R' }), item(cost, { instanceid: 'C' })],
+          [item(revenue), item(cost)],
+        ),
+      ).toEqual([
+        off(quantity, 'Q'),
+        item(revenue, { instanceid: 'R' }),
+        item(cost, { instanceid: 'C' }),
+      ]);
+    });
+
+    it('keeps a disabled item last when it was saved last', () => {
+      expect(
+        overlay(
+          [item(revenue, { instanceid: 'R' }), item(cost, { instanceid: 'C' }), off(quantity, 'Q')],
+          [item(revenue), item(cost)],
+        ),
+      ).toEqual([
+        item(revenue, { instanceid: 'R' }),
+        item(cost, { instanceid: 'C' }),
+        off(quantity, 'Q'),
+      ]);
+    });
+
+    it('places a disabled item after the nearest matched saved item, skipping unmatched ones', () => {
+      expect(
+        overlay(
+          [
+            item(revenue, { instanceid: 'R' }),
+            item(country, { instanceid: 'X' }),
+            off(quantity, 'Q'),
+          ],
+          [item(cost), item(revenue)],
+        ),
+      ).toEqual([item(cost), item(revenue, { instanceid: 'R' }), off(quantity, 'Q')]);
+    });
+
+    it('places a disabled item first when no saved item before it was matched', () => {
+      expect(
+        overlay(
+          [
+            item(country, { instanceid: 'X' }),
+            off(quantity, 'Q'),
+            item(revenue, { instanceid: 'R' }),
+          ],
+          [item(revenue)],
+        ),
+      ).toEqual([off(quantity, 'Q'), item(revenue, { instanceid: 'R' })]);
+    });
+
+    it('follows the written item it is placed after when the writer reorders', () => {
+      expect(
+        overlay(
+          [item(revenue, { instanceid: 'R' }), off(quantity, 'Q'), item(cost, { instanceid: 'C' })],
+          [item(cost), item(revenue)],
+        ),
+      ).toEqual([
+        item(cost, { instanceid: 'C' }),
+        item(revenue, { instanceid: 'R' }),
+        off(quantity, 'Q'),
+      ]);
+    });
+
+    it('keeps consecutive disabled items together in saved order', () => {
+      expect(
+        overlay(
+          [
+            item(revenue, { instanceid: 'R' }),
+            off(quantity, 'Q'),
+            off(country, 'X'),
+            off(gender, 'G'),
+            item(cost, { instanceid: 'C' }),
+          ],
+          [item(revenue), item(cost)],
+        ),
+      ).toEqual([
+        item(revenue, { instanceid: 'R' }),
+        off(quantity, 'Q'),
+        off(country, 'X'),
+        off(gender, 'G'),
+        item(cost, { instanceid: 'C' }),
+      ]);
+    });
+
+    it('writes a panel the writer did not emit as saved, disabled items in place', () => {
+      const saved: Panel[] = [
+        { name: 'values', items: [item(revenue)] },
+        { name: 'legacy', items: [item(country), off(quantity, 'Q'), item(ageRange)] },
+      ];
+      const written: Panel[] = [{ name: 'values', items: [item(revenue)] }];
+
+      expect(withSavedPanels(saved)(written)[1]).toEqual(saved[1]);
+    });
+  });
+
+  describe('member colours', () => {
+    const members = {
+      USA: { color: '#ff0000', colored: true, isHandPickedColor: true },
+      UK: { color: '#00CEE6', colored: true, isHandPickedColor: false },
+      'a%46b': { color: '#111111', colored: true, isHandPickedColor: false },
+      Legacy: { color: '#222222', colored: true },
+      Spain: { color: '#333333', colored: true, isHandPickedColor: false },
+    };
+    const saved: Panel[] = [{ name: 'break by', items: [item(country, { format: { members } })] }];
+    const writtenMembers = (
+      entries: Record<string, string>,
+    ): Record<string, { color: string; colored: boolean; isHandPickedColor: boolean }> =>
+      Object.fromEntries(
+        Object.entries(entries).map(([member, color]) => [
+          member,
+          { color, colored: true, isHandPickedColor: true },
+        ]),
+      );
+
+    it('keeps a member whose colour is unchanged as saved, flag included', () => {
+      const written: Panel[] = [
+        {
+          name: 'break by',
+          items: [
+            item(country, {
+              format: {
+                members: writtenMembers({
+                  USA: '#ff0000',
+                  UK: '#00cee6',
+                  'a.b': '#111111',
+                  Legacy: '#222222',
+                }),
+              },
+            }),
+          ],
+        },
+      ];
+
+      expect(withSavedPanels(saved)(written)[0].items[0].format?.members).toEqual(members);
+    });
+
+    it('writes a changed or added member with the model colour and an explicit flag', () => {
+      const written: Panel[] = [
+        {
+          name: 'break by',
+          items: [
+            item(country, {
+              format: { members: writtenMembers({ UK: '#123456', France: '#654321' }) },
+            }),
+          ],
+        },
+      ];
+
+      expect(withSavedPanels(saved)(written)[0].items[0].format?.members).toEqual({
+        ...members,
+        UK: { color: '#123456', colored: true, isHandPickedColor: true },
+        France: { color: '#654321', colored: true, isHandPickedColor: true },
+      });
+    });
+
+    it('keeps saved members on an item the writer gave none (a plugin item)', () => {
+      const written: Panel[] = [{ name: 'breakBy', items: [item(country)] }];
+
+      expect(withSavedPanels(saved)(written)).toEqual([
+        { name: 'break by', items: [item(country, { format: { members } })] },
+      ]);
+    });
+  });
+
+  describe('panel list', () => {
+    it('keeps the writer list and order under saved names; unmatched saved panels follow', () => {
+      const saved: Panel[] = [
+        { name: 'category', items: [item(country, { instanceid: 'C' })] },
+        { name: 'break by', items: [item(cost, { disabled: true }), item(ageRange)] },
+        { name: 'value', items: [item(revenue, { instanceid: 'V' })] },
+        { name: 'details', items: [] },
+      ];
+      const written: Panel[] = [
+        { name: 'value', items: [item(revenue)] },
+        { name: 'category', items: [item(country)] },
+        { name: 'extra', items: [item(cost)] },
+        filtersPanel,
+      ];
+
+      expect(withSavedPanels(saved)(written)).toEqual([
+        { name: 'value', items: [item(revenue, { instanceid: 'V' })] },
+        { name: 'category', items: [item(country, { instanceid: 'C' })] },
+        { name: 'extra', items: [item(cost)] },
+        { name: 'break by', items: [item(cost, { disabled: true }), item(ageRange)] },
+        { name: 'details', items: [] },
+        filtersPanel,
+      ]);
+    });
+
+    it('keeps only the disabled items of an unemitted panel whose items were read elsewhere', () => {
+      const saved: Panel[] = [
+        { name: 'values', items: [item(revenue)] },
+        {
+          name: 'size',
+          items: [item(cost, { instanceid: 'S' }), item(ageRange, { disabled: true })],
+        },
+      ];
+      const written: Panel[] = [{ name: 'values', items: [item(revenue), item(cost)] }];
+
+      expect(withSavedPanels(saved)(written)).toEqual([
+        { name: 'values', items: [item(revenue), item(cost)] },
+        { name: 'size', items: [item(ageRange, { disabled: true })] },
+      ]);
+    });
+
+    it('matches a written key to the saved non-camelCase name', () => {
+      const saved: Panel[] = [{ name: 'break by', items: [item(country, { instanceid: 'B' })] }];
+      const written: Panel[] = [{ name: 'breakBy', items: [item(country)] }, filtersPanel];
+
+      expect(withSavedPanels(saved)(written)).toEqual([
+        { name: 'break by', items: [item(country, { instanceid: 'B' })] },
+        filtersPanel,
+      ]);
+    });
+
+    it('matches the first saved panel with the same name, as a reader finds it', () => {
+      const saved: Panel[] = [
+        { name: 'values', items: [item(revenue, { instanceid: 'A' })] },
+        { name: 'values', items: [item(revenue, { instanceid: 'B' })] },
+      ];
+      const written: Panel[] = [{ name: 'values', items: [item(revenue)] }];
+
+      expect(withSavedPanels(saved)(written)[0].items[0].instanceid).toBe('A');
+    });
+
+    it('matches the last of two names that share a camelCase key', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const saved: Panel[] = [
+        { name: 'break by', items: [item(cost, { instanceid: 'A' })] },
+        { name: 'Break By', items: [item(revenue, { instanceid: 'B' })] },
+      ];
+      const written: Panel[] = [{ name: 'breakBy', items: [item(revenue)] }];
+
+      expect(withSavedPanels(saved)(written)[0]).toEqual({
+        name: 'Break By',
+        items: [item(revenue, { instanceid: 'B' })],
+      });
+      expect(warn).toHaveBeenCalledTimes(1);
+    });
+
+    it('matches the panel with the exact name in a camelCase collision, writes the other as saved and warns', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const panelA: Panel = { name: 'break by', items: [item(cost, { instanceid: 'A' })] };
+      const panelB: Panel = { name: 'breakBy', items: [item(revenue, { instanceid: 'B' })] };
+      const written: Panel[] = [{ name: 'breakBy', items: [item(revenue)] }, filtersPanel];
+
+      expect(withSavedPanels([panelA, panelB])(written)).toEqual([
+        { name: 'breakBy', items: [item(revenue, { instanceid: 'B' })] },
+        panelA,
+        filtersPanel,
+      ]);
+      expect(warn).toHaveBeenCalledTimes(1);
+    });
+  });
+});

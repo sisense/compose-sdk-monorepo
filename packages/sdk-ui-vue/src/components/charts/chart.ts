@@ -36,6 +36,7 @@ export { ChartProps };
  * @param props - Chart properties
  * @returns Chart component representing a chart type as specified in `ChartProps.`{@link ChartProps.chartType | chartType}
  * @group Charts
+ * @public
  */
 export const Chart = defineComponent({
   props: {

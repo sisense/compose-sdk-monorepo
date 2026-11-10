@@ -84,7 +84,6 @@ export const splitColumn = <C extends AnyColumn>(targetColumn: C) => {
  * Checks if the given argument is a measure column.
  *
  * @param arg
- * @internal
  */
 export function isMeasureColumn(
   arg: AnyColumn,
@@ -117,7 +116,6 @@ export function isMeasureColumn(
  *
  * @param column - The table column to check.
  * @returns `true` if the column is a {@link DerivedResultColumn}.
- * @internal
  */
 export function isDerivedResultColumn(
   column: StyledColumn | StyledMeasureColumn | DerivedResultColumn,
@@ -179,7 +177,6 @@ export const translateColumnToMeasure = (
  * Checks if column is a StyledColumns.
  *
  * @param category - The target column to check.
- * @internal
  */
 export function isStyledColumn(
   targetColumn: AnyColumn,
@@ -191,7 +188,6 @@ export function isStyledColumn(
  * Checks if an category is a StyledCategory.
  *
  * @param category - The category to check.
- * @internal
  */
 export function isCategoryStyle(category: Column | CategoryStyle): category is CategoryStyle {
   return !('column' in category);

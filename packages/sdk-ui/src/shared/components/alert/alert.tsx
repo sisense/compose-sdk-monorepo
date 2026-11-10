@@ -44,7 +44,6 @@ export interface AlertProps {
  *
  * @param props - Alert component props
  * @returns Alert component
- * @internal
  */
 export const Alert = ({
   variant = 'info',

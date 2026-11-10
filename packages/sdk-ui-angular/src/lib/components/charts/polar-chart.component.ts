@@ -10,6 +10,8 @@ import { DataPointEvent, DataPointsEvent } from '../../types/data-point';
 
 /**
  * Props of the {@link PolarChartComponent}.
+ *
+ * @public
  */
 export interface PolarChartProps
   extends WithoutPreactChartEventProps<PolarChartPropsPreact>,
@@ -41,6 +43,7 @@ export interface PolarChartProps
  * ```
  * <img src="media://polar-chart-example-1.png" width="700px" />
  * @group Charts
+ * @public
  */
 @Component({
   standalone: false,

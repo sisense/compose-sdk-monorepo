@@ -1,4 +1,4 @@
-import { TFunction } from '@sisense/sdk-common/src/i18n/i18next';
+import { TFunction } from '@sisense/sdk-common';
 import { PanelType, UserType } from '@sisense/sdk-pivot-query-client';
 import type { PivotTreeNode } from '@sisense/sdk-pivot-ui';
 

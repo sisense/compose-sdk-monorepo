@@ -25,7 +25,6 @@ const JtdJumpableIconWithTooltip = () => {
  * Builds the built-in JTD-icon header item, which advertises that the widget can jump to a dashboard.
  *
  * @returns The header item, marked as a built-in so it may claim its reserved id.
- * @internal
  */
 export const createJtdIconItem = (): HeaderItem =>
   asBuiltInHeaderItem({

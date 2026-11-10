@@ -441,15 +441,21 @@ describe('CustomWidgetsService', () => {
       expect(emissions.length).toBe(initialEmissions);
     });
 
-    it('should maintain reference to same map across operations', () => {
+    it('should emit a new map on each change, leaving the previous one untouched', () => {
       const widgetComponent = TestCustomWidget as Type<CustomWidgetComponentProps>;
 
       const mapBefore = service.customWidgetsMap$.value;
       service.registerCustomWidget('widget-1', widgetComponent);
-      const mapAfter = service.customWidgetsMap$.value;
+      const mapAfterRegister = service.customWidgetsMap$.value;
+      service.unregisterCustomWidget('widget-1');
+      const mapAfterUnregister = service.customWidgetsMap$.value;
 
-      // Map reference should be the same (mutation approach)
-      expect(mapAfter).toBe(mapBefore);
+      // A new map per change: the provider adapter reconciles the registry on a map change only.
+      expect(mapAfterRegister).not.toBe(mapBefore);
+      expect(mapBefore.has('widget-1')).toBe(false);
+      expect(mapAfterUnregister).not.toBe(mapAfterRegister);
+      expect(mapAfterRegister.has('widget-1')).toBe(true);
+      expect(mapAfterUnregister.has('widget-1')).toBe(false);
     });
   });
 

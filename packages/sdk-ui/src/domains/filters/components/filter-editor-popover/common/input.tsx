@@ -62,7 +62,7 @@ type InputProps = DetailedHTMLProps<InputHTMLAttributes<HTMLInputElement>, HTMLI
   inputRef?: (input: HTMLInputElement) => void;
 };
 
-/** @internal */
+/** Themed text input with error state support. */
 export function Input(props: InputProps) {
   const { themeSettings } = useThemeContext();
   const { error, wrapperStyle, inputRef, ...baseInputProps } = props;

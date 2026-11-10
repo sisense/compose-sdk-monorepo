@@ -14,10 +14,8 @@ import { useAutoFitFontSize } from './use-auto-fit-font-size.js';
  * Auto-fit corridor for whichever of value/comparison currently plays the "headline" role.
  * Exported so `kpi-comparison.tsx` uses the exact same range when it plays that role instead
  * (`layout: 'comparison-first'`), keeping the two visually interchangeable.
- * @internal
  */
 export const AUTO_FIT_MIN_PX = 16;
-/** @internal */
 export const AUTO_FIT_MAX_PX = 64;
 
 /** Fixed font size for the "compact" scale -- matches the comparison readout's own compact size. */
@@ -25,7 +23,6 @@ const COMPACT_FONT_SIZE = '0.9rem';
 
 /**
  * Defines the props of {@link KpiValue}.
- * @internal
  */
 export type KpiValueProps = {
   /** Already-formatted display text (the formatted value, or `designOptions.value.noDataText`). */
@@ -72,7 +69,6 @@ export type KpiValueProps = {
  * nowrap box, so it's budgeted into the fit as an {@link AutoFitAffix} (its glyph is em-scaled
  * with the fitted font; its margin is fixed px) -- otherwise the icon's width would push the
  * text into `text-overflow: ellipsis` at exactly the size the fit claimed was safe.
- * @internal
  */
 export function KpiValue({
   text,

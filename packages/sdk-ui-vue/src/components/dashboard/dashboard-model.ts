@@ -7,6 +7,7 @@ import { type WidgetModel } from '../widgets/widget-model';
  *
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 export interface DashboardModel extends Omit<DashboardModelPreact, 'widgets'> {
   /**

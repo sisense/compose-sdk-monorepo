@@ -52,6 +52,7 @@ import type { ChartWidgetProps } from '@/domains/widgets/components/chart-widget
 import type { CommonWidgetProps } from '@/domains/widgets/components/common-widget/types';
 import type { CustomWidgetProps } from '@/domains/widgets/components/custom-widget/types';
 import { extractFilterWidgetControlStyle } from '@/domains/widgets/components/filter-widget/filter-widget-design';
+import { isTimeFrameChipsControl } from '@/domains/widgets/components/filter-widget/time-frame-chips-control';
 import type {
   FilterWidgetFilterType,
   FilterWidgetProps,
@@ -62,6 +63,7 @@ import type {
 } from '@/domains/widgets/components/narrative-widget/types';
 import type { PivotTableWidgetProps } from '@/domains/widgets/components/pivot-table-widget/types';
 import type { TextWidgetProps } from '@/domains/widgets/components/text-widget/types';
+import { kpiSubtypeOfComparisonType } from '@/domains/widgets/components/widget-by-id/kpi-subtypes.js';
 import {
   attachDataSourceToPanels,
   createDataOptionsFromPanels,
@@ -647,6 +649,10 @@ function extractFilterWidgetData(
       ? [...style.timeFrames]
       : undefined;
 
+  // Time Frame presentation — chips only when the designer switched them on for a `'period'`
+  // widget. A value stored on any other type is stale and ignored.
+  const showAsChips = filterType === 'period' && style?.showAsChips === true;
+
   // Rank — the measure the filter ranks by. Read only for a `'rank'` widget; a stored value on
   // any other type is stale and ignored.
   const rankBy = filterType === 'rank' ? readRankByMeasure(style?.rankBy) : undefined;
@@ -659,6 +665,7 @@ function extractFilterWidgetData(
     // `style.filterDesign` is the host's persisted key for the control's styling.
     controlStyleOptions: extractFilterWidgetControlStyle(style?.filterDesign),
     ...(timeFrames ? { timeFrames } : {}),
+    ...(showAsChips ? { showAsChips } : {}),
     ...(rankBy ? { rankBy } : {}),
   };
 }
@@ -689,9 +696,14 @@ function getFilterWidgetData(
  * Translates filter widget data to the filter widget DTO style — the inverse of the style part
  * of {@link extractFilterWidgetData}.
  *
- * Writes the canonical `filterType`, the current `multiSelection` flag, the control styling under
- * `filterDesign`, the Time Frame set (with `customizeTimeFrames` on) only when one is curated, and
- * the Rank measure's JAQL under `rankBy` only for a `'rank'` widget.
+ * Writes the canonical `filterType`, the multi-select flag under both `multiSelection` and the
+ * legacy `allowMultiselect`, the control styling under
+ * `filterDesign`, the Time Frame set (with `customizeTimeFrames` on) only when one is curated, the
+ * Time Frame presentation as an explicit `showAsChips` boolean for a `'period'` widget, and the
+ * Rank measure's JAQL under `rankBy` only for a `'rank'` widget.
+ *
+ * The style is replaced as a whole, so a stored widget that had only one of the two multi-select
+ * keys gets both on its next write, with the same effective value.
  *
  * @param data - The filter widget data of the model.
  * @returns The filter widget DTO style.
@@ -702,8 +714,11 @@ function toFilterWidgetDtoStyle(
   return {
     filterType: data.filterType,
     multiSelection: data.isMultiselect,
+    // Also written because some hosts read only this legacy field.
+    allowMultiselect: data.isMultiselect,
     ...(data.controlStyleOptions ? { filterDesign: { ...data.controlStyleOptions } } : {}),
     ...(data.timeFrames ? { customizeTimeFrames: true, timeFrames: [...data.timeFrames] } : {}),
+    ...(data.filterType === 'period' ? { showAsChips: data.showAsChips === true } : {}),
     ...(data.filterType === 'rank' && data.rankBy ? { rankBy: data.rankBy.jaql(true) } : {}),
   };
 }
@@ -714,6 +729,12 @@ function toFilterWidgetDtoStyle(
  */
 function toFilterWidgetProps(widgetModel: WidgetModel): CommonWidgetProps {
   const data = getFilterWidgetData(widgetModel);
+  /* Auto height is decided here alone: an `isAutoHeight` already on the model (a host's props,
+     say) is dropped, so it cannot put a non-chips filter's dashboard row in auto-height mode. */
+  const modelStyle: WidgetModel['styleOptions'] & { isAutoHeight?: boolean } =
+    widgetModel.styleOptions ?? {};
+  const { isAutoHeight: modelAutoHeight, ...modelStyleOptions } = modelStyle;
+  const isTimeFrameChips = isTimeFrameChipsControl(data);
 
   // Cast rationale: this object is a FilterWidgetProps but the function's declared
   // return is the wider CommonWidgetProps union; TS cannot infer the discriminated
@@ -735,6 +756,8 @@ function toFilterWidgetProps(widgetModel: WidgetModel): CommonWidgetProps {
     // `style.customizeTimeFrames` on) — omitted otherwise so the widget falls back to
     // sdk-ui's default 11 frames via the readTimeFramesInput guard.
     ...(data.timeFrames ? { timeFrames: data.timeFrames } : {}),
+    // Time Frame's chips presentation — omitted (the dropdown) unless switched on.
+    ...(data.showAsChips ? { showAsChips: true } : {}),
     // Rank's measure — omitted unless the widget is a Rank filter that has one set.
     ...(data.rankBy ? { rankBy: data.rankBy } : {}),
     // Carry the widget-design container style (space around, corner radius, shadow,
@@ -742,7 +765,13 @@ function toFilterWidgetProps(widgetModel: WidgetModel): CommonWidgetProps {
     // applies the same Widget Style as every other widget type. (`styleOptions` is
     // already typed WidgetStyleOptions on WidgetModel, so no inner cast is needed.)
     // The control's own styling rides along under `control`, beside the chrome.
-    styleOptions: { ...widgetModel.styleOptions, control: data.controlStyleOptions },
+    // Chips grow the widget as they wrap, as Fusion's automatic height does there; every other
+    // filter widget keeps the height the layout gives it.
+    styleOptions: {
+      ...modelStyleOptions,
+      control: data.controlStyleOptions,
+      ...(isTimeFrameChips ? { isAutoHeight: true } : {}),
+    },
   } as CommonWidgetProps;
 }
 
@@ -1270,6 +1299,9 @@ export function fromFilterWidgetProps(filterWidgetProps: FilterWidgetProps): Wid
       isMultiselect: filterWidgetProps.isMultiselect ?? true,
       ...(control ? { controlStyleOptions: control } : {}),
       ...(filterWidgetProps.timeFrames ? { timeFrames: [...filterWidgetProps.timeFrames] } : {}),
+      ...(filterWidgetProps.filterType === 'period' && filterWidgetProps.showAsChips === true
+        ? { showAsChips: true }
+        : {}),
       ...(filterWidgetProps.filterType === 'rank' && filterWidgetProps.rankBy
         ? { rankBy: filterWidgetProps.rankBy }
         : {}),
@@ -1476,17 +1508,13 @@ export function toWidgetDto(
   } else if (chartType === 'kpi') {
     const kpiDataOptions = widgetModel.dataOptions as KpiChartDataOptions;
     panels.push(...toKpiPanels(kpiDataOptions));
-    subtype =
-      subtype ||
-      (isSerializableKpiTarget(kpiDataOptions.comparison)
-        ? 'kpi/goal'
-        : kpiDataOptions.comparison?.type === 'delta'
-        ? 'kpi/trend'
-        : kpiDataOptions.comparison?.type === 'previous-period'
-        ? 'kpi/previous-period'
-        : kpiDataOptions.comparison?.type === 'value'
-        ? 'kpi/value'
-        : 'kpi/standard');
+    // A `'target'` comparison whose goal cannot be saved is written as no comparison.
+    const comparisonType =
+      kpiDataOptions.comparison?.type === 'target' &&
+      !isSerializableKpiTarget(kpiDataOptions.comparison)
+        ? undefined
+        : kpiDataOptions.comparison?.type;
+    subtype = subtype || kpiSubtypeOfComparisonType(comparisonType);
     style = toKpiWidgetStyle(widgetModel.styleOptions as KpiStyleOptions, kpiDataOptions.valueMode);
   } else if (chartType === 'sunburst') {
     panels.push(...toSunburstPanels(widgetModel.dataOptions as CategoricalChartDataOptions));
@@ -1606,8 +1634,6 @@ class TextWidgetNotSupportedMethodError extends TranslatableError {
 
 /**
  * Thrown by the widget-model methods that have no meaning for a `narrative` widget, which runs no query.
- *
- * @internal
  */
 class NarrativeWidgetNotSupportedMethodError extends TranslatableError {
   constructor() {

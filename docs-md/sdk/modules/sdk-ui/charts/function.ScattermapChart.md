@@ -12,13 +12,13 @@ A React component that allows to visualize geographical data as data points on a
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`ScattermapChartProps`](../interfaces/interface.ScattermapChartProps.md) | Scattermap chart properties |
+| `props` | [`ScattermapChartProps`](../interfaces/interface.ScattermapChartProps.md) | Scattermap chart properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Scattermap Chart component
+Scattermap Chart component.
 
 ## Example
 

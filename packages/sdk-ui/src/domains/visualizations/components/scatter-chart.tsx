@@ -1,5 +1,7 @@
+import { scatter as scatterManifest } from '@/domains/widgets/built-in-widgets/scatter/manifest';
+
 import { asSisenseComponent } from '../../../infra/decorators/component-decorators/as-sisense-component';
-import { ScatterChartProps } from '../../../props';
+import type { ScatterChartProps } from '../../../props';
 import { Chart } from './chart';
 import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sisense-context-waiting';
 
@@ -60,12 +62,14 @@ import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sis
  *
  * <img src="media://scatter-chart-example-2.png" width="700px" />
  *
- * @param props - Scatter chart properties
- * @returns Scatter Chart component
+ * @param props - Scatter chart properties.
+ * @returns Scatter Chart component.
  * @group Charts
+ * @public
  */
 export const ScatterChart = asSisenseComponent({
   componentName: 'ScatterChart',
+  loadingSkeleton: scatterManifest.loadingSkeleton,
   shouldSkipSisenseContextWaiting,
 })((props: ScatterChartProps) => {
   return <Chart {...props} chartType="scatter" />;

@@ -7,6 +7,8 @@ import { setupHelper } from '../../helpers/setup-helper';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!ColumnChart | `ColumnChart`} component.
+ *
+ * @public
  */
 export interface ColumnChartProps extends ColumnChartPropsPreact {}
 
@@ -39,6 +41,7 @@ export interface ColumnChartProps extends ColumnChartPropsPreact {}
  * @param props - Column chart properties
  * @returns Column Chart component
  * @group Charts
+ * @public
  */
 export const ColumnChart = defineComponent({
   props: {

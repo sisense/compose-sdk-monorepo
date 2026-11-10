@@ -324,6 +324,14 @@ const translation: TranslationDictionary = {
     timeFrame: {
       /** Accessible name for the row-list popover — read to a screen reader on open. */
       listboxLabel: '기간 옵션',
+      /** Accessible name of the chips' `+N` chip — how many frames are behind it. */
+      moreFrames_one: '기간 {{count}}개 더 보기',
+      moreFrames_few: '기간 {{count}}개 더 보기',
+      moreFrames_many: '기간 {{count}}개 더 보기',
+      moreFrames_other: '기간 {{count}}개 더 보기',
+      /** Shown instead of the chips when every frame sits on a level another filter uses. */
+      noFramesAvailable:
+        '사용 가능한 기간이 없습니다. 다른 필터에서 이미 이 날짜 수준을 사용하고 있습니다.',
       /**
        * Row labels. Two shapes carry a `{{count}}`, which i18next resolves to the
        * `_one` (singular) or `_other` (plural) key by CLDR plural rules. Locales
@@ -483,6 +491,7 @@ const translation: TranslationDictionary = {
     noDataDescription: '대시보드 데이터가 사용 가능해지면 내러티브를 생성할 수 있습니다.',
     failedTitle: '내러티브를 생성할 수 없습니다',
     failedDescription: '나중에 다시 시도하세요. 문제가 지속되면 관리자에게 문의하세요.',
+    widgetUnavailable: '이 위젯은 더 이상 사용할 수 없습니다.',
   },
   ai: {
     analyticsChatbot: '분석 챗봇',
@@ -712,6 +721,28 @@ const translation: TranslationDictionary = {
       label: '필터 위젯에 연결됨',
       tooltip: '이 필터는 필터 패널에서 편집할 수 없습니다. 대시보드에서 직접 값을 변경하세요.',
       infoAriaLabel: '필터 위젯 연결 정보',
+    },
+    convertToWidget: {
+      menuItem: '대시보드에 추가',
+      dialog: {
+        title: '대시보드에 추가',
+        confirm: '추가',
+        question: '그래도 추가하시겠습니까?',
+        stem: '동일한 설정의 필터 위젯은 구성할 수 없습니다. 이 필터를 대시보드에 추가하면 다음과 같이 됩니다.',
+        single: {
+          unlock:
+            '동일한 설정의 필터 위젯은 구성할 수 없습니다. 이 필터를 대시보드에 추가하면 잠금이 해제됩니다.',
+          makeRegular:
+            '동일한 설정의 필터 위젯은 구성할 수 없습니다. 이 필터를 대시보드에 추가하면 일반 필터로 변환됩니다.',
+          includeAll:
+            "동일한 설정의 필터 위젯은 구성할 수 없습니다. 이 필터를 대시보드에 추가하면 '모두 포함' 필터로 변환됩니다.",
+        },
+        changes: {
+          unlock: '잠금이 해제됩니다',
+          makeRegular: '일반 필터로 변환됩니다',
+          includeAll: "'모두 포함' 필터로 변환됩니다",
+        },
+      },
     },
   },
   chart: {

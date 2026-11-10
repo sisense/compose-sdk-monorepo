@@ -7,6 +7,8 @@ import { setupHelperWithChildren } from '../helpers/setup-helper';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!DrilldownBreadcrumbs | `DrilldownBreadcrumbs`} component.
+ *
+ * @public
  */
 export interface DrilldownBreadcrumbsProps extends DrilldownBreadcrumbsPropsPreact {}
 
@@ -47,6 +49,7 @@ export interface DrilldownBreadcrumbsProps extends DrilldownBreadcrumbsPropsPrea
  * ```
  *
  * @group Drilldown
+ * @public
  */
 export const DrilldownBreadcrumbs = defineComponent({
   props: {

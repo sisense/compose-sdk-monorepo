@@ -1,7 +1,5 @@
 /**
  * Schema index for efficient table/column lookups and dimensional name parsing.
- *
- * @internal
  */
 import {
   createAttributeHelper,
@@ -34,7 +32,6 @@ function startsWithIgnoreCase(str: string, prefix: string): boolean {
 
 /**
  * Schema index for efficient table/column lookups and greedy matching
- * @internal
  */
 export interface SchemaIndex {
   /** Tables sorted by name length (descending) for greedy matching */
@@ -52,7 +49,6 @@ export interface SchemaIndex {
  *
  * @param tables - Array of normalized tables
  * @returns SchemaIndex with sorted arrays and Maps
- * @internal
  */
 export function createSchemaIndex(tables: NormalizedTable[]): SchemaIndex {
   // Sort tables by name length (descending) for greedy matching
@@ -96,7 +92,6 @@ export function createSchemaIndex(tables: NormalizedTable[]): SchemaIndex {
  * @param dimensionalName - The dimensional name (e.g., "DM.Brand.io.Brand" or "DM.Commerce.Date.Years")
  * @param schemaIndex - The schema index for efficient matching
  * @returns Parsed result with matched table, column, and optional level
- * @internal
  */
 export function parseDimensionalName(
   dimensionalName: string,

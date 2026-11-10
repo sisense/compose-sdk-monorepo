@@ -44,7 +44,6 @@ type SingleSelectProps<Value> = {
  * @param props - Single-select properties, including items, value, and Filter Style
  *   trigger / list / accent colors.
  * @returns Single-select dropdown element.
- * @internal
  */
 export function SingleSelect<Value = unknown>(props: SingleSelectProps<Value>) {
   const {

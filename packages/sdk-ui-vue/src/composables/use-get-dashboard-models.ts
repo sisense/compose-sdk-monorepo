@@ -52,6 +52,7 @@ import { useTracking } from './use-tracking';
  * way to fetch and manage the state of multiple dashboard models.
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 
 export const useGetDashboardModels = (params: MaybeRefOrWithRefs<GetDashboardModelsParams>) => {
@@ -86,7 +87,7 @@ export const useGetDashboardModels = (params: MaybeRefOrWithRefs<GetDashboardMod
   };
 
   watch(
-    [...collectRefs(params), context, themeContext],
+    [...collectRefs(params), () => context.value.app, themeContext],
     () => {
       const { app } = context.value;
       const { enabled } = toPlainObject(params);

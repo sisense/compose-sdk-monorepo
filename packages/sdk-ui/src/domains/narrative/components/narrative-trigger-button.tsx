@@ -23,7 +23,6 @@ type NarrativeTriggerButtonProps = {
  * @param props.onClick - Callback fired when the button is clicked.
  * @param props.isVisible - Whether the narrative is currently visible; controls which icon is shown.
  * @returns A tooltip-wrapped icon button.
- * @internal
  */
 export function NarrativeTriggerButton({ onClick, isVisible }: NarrativeTriggerButtonProps) {
   const { themeSettings } = useThemeContext();

@@ -1,10 +1,11 @@
 import type { SisenseContextProviderProps as SisenseContextProviderPropsPreact } from '@sisense/sdk-ui-preact';
 import {
+  type ClientApplication,
   createClientApplication,
   type CustomSisenseContext,
 } from '@sisense/sdk-ui-preact/internal';
-import { computed, defineComponent, provide, ref } from 'vue';
-import type { PropType, Ref } from 'vue';
+import { computed, defineComponent, provide, shallowRef, watch } from 'vue';
+import type { PropType } from 'vue';
 
 import { ThemeProvider } from '../theme-provider';
 import { defaultSisenseContext, pluginsContextKey, sisenseContextKey } from './sisense-context';
@@ -17,6 +18,8 @@ import { defaultSisenseContext, pluginsContextKey, sisenseContextKey } from './s
  * - {@link @sisense/sdk-ui-vue!SisenseContextProviderProps.ssoEnabled | `ssoEnabled`}
  * - {@link @sisense/sdk-ui-vue!SisenseContextProviderProps.token | `token`}
  * - {@link @sisense/sdk-ui-vue!SisenseContextProviderProps.wat | `wat`}
+ *
+ * @public
  */
 export interface SisenseContextProviderProps
   extends Omit<SisenseContextProviderPropsPreact, 'modules'> {}
@@ -66,6 +69,7 @@ export interface SisenseContextProviderProps
  * @param props - Sisense context provider props
  * @returns A Sisense Context Provider Component
  * @group Contexts
+ * @public
  */
 export const SisenseContextProvider = defineComponent({
   props: {
@@ -157,9 +161,45 @@ export const SisenseContextProvider = defineComponent({
   },
 
   setup(props, { slots }) {
-    const context = ref<CustomSisenseContext>({
+    const app = shallowRef<ClientApplication>();
+
+    // Recreates the app when the connection changes, as the React provider does; the old app stays until the new one is ready.
+    watch(
+      () => [
+        props.url,
+        props.token,
+        props.wat,
+        props.ssoEnabled,
+        props.defaultDataSource,
+        props.appConfig,
+        props.enableSilentPreAuth,
+        props.ssoMaxAuthRedirectAttempts,
+        props.ssoRedirectAttemptsTtlMs,
+      ],
+      (_, __, onCleanup) => {
+        let ignore = false;
+        onCleanup(() => {
+          ignore = true;
+        });
+        // A `null` token is still being fetched, so wait for it instead of failing.
+        if (props.token === null || props.wat === null) return;
+        createClientApplication({ ...props, packageName: 'sdk-ui-vue' })
+          .then((newApp) => {
+            if (!ignore) app.value = newApp;
+          })
+          .catch((error: unknown) => {
+            if (!ignore) console.error('Failed to create the Sisense app', error);
+            else console.debug('Ignoring a failed Sisense app creation that was superseded', error);
+          });
+      },
+      { immediate: true },
+    );
+
+    const context = computed<CustomSisenseContext>(() => ({
       ...defaultSisenseContext,
       isInitialized: true,
+      app: app.value,
+      loadingIndicatorConfig: props.appConfig?.loadingIndicatorConfig,
       errorBoundary: {
         showErrorBox: props.showRuntimeErrors ?? true,
       },
@@ -167,15 +207,9 @@ export const SisenseContextProvider = defineComponent({
         ...defaultSisenseContext.tracking,
         enabled: props.appConfig?.trackingConfig?.enabled ?? true,
       },
-    });
-    createClientApplication({ ...props, packageName: 'sdk-ui-vue' }).then((newApp) => {
-      context.value = {
-        ...context.value,
-        app: newApp,
-      };
-    });
+    }));
 
-    provide(sisenseContextKey, context as Ref<CustomSisenseContext>);
+    provide(sisenseContextKey, context);
     const pluginsRef = computed(() => props.plugins ?? []);
     provide(pluginsContextKey, pluginsRef);
 

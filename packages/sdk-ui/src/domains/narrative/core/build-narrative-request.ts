@@ -15,6 +15,8 @@ import { NARRATIVE_BY_CSDK } from '@/infra/api/narrative/narrative-constants.js'
 
 /**
  * Parameters for {@link useGetNlgInsights} hook.
+ *
+ * @public
  */
 export interface UseGetNlgInsightsParams {
   /** The data source that the query targets - e.g. `Sample ECommerce` */
@@ -54,7 +56,7 @@ export interface UseGetNlgInsightsParams {
  */
 export interface NarrativeQueryParams extends UseGetNlgInsightsParams {}
 
-/** @internal */
+/** Prepares the narrative request from query params or an existing request. */
 export function prepareNarrativeRequest(
   params: NarrativeQueryParams | NarrativeRequest,
 ): NarrativeRequest {
@@ -102,5 +104,6 @@ export function prepareNarrativeRequest(
 
 /**
  * @deprecated Use {@link prepareNarrativeRequest}. Same function; kept for legacy `modules/ai` and framework wrappers.
+ * @internal
  */
 export const prepareGetNlgInsightsPayload = prepareNarrativeRequest;

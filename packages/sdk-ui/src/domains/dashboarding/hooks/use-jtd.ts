@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { type Filter } from '@sisense/sdk-data';
 
 import type { WidgetsOptions } from '@/domains/dashboarding/dashboard-model/types';
+import { canJumpToDashboard } from '@/domains/dashboarding/hooks/jtd/can-jump-to-dashboard';
 import { normalizeToJtdConfig } from '@/domains/dashboarding/hooks/jtd/jtd-config-transformers';
-import { isJtdApplicableWidget } from '@/domains/dashboarding/hooks/jtd/jtd-supported-widget-keys';
 import {
   type JtdActions,
   type JtdWidgetTransformConfig,
@@ -37,13 +37,12 @@ import { getDefaultThemeSettings } from '@/infra/contexts/theme-provider/default
  * Shared function to apply JTD functionality to a widget.
  * Extracted to avoid code duplication between use-jtd.ts and use-jtd-widget.ts
  *
- * Widgets whose type is not in the JTD run-time list (see `isJtdApplicableWidget`) are returned
- * unchanged.
+ * Widgets that JTD does not apply to at run time in the config's trigger mode (see
+ * `canJumpToDashboard`), and configs without a trigger mode, are returned unchanged.
  *
  * @param widgetProps - The widget props to enhance
  * @param config - JTD application configuration
  * @returns Enhanced widget props with JTD functionality
- * @internal
  */
 export const applyJtdToWidget = (
   widgetProps: WidgetProps,
@@ -65,10 +64,12 @@ export const applyJtdToWidget = (
     hyperlinkColor = getDefaultThemeSettings().typography.hyperlinkColor,
   } = config;
 
+  const { navigateType } = normalizedJtdConfig;
   if (
     !normalizedJtdConfig.enabled ||
     !normalizedJtdConfig.jumpTargets?.length ||
-    !isJtdApplicableWidget(widgetProps)
+    !navigateType ||
+    !canJumpToDashboard(widgetProps, navigateType)
   ) {
     return widgetProps;
   }
@@ -107,7 +108,7 @@ export const applyJtdToWidget = (
 
   // Add JTD icon if configured
   if (normalizedJtdConfig.showJtdIcon) {
-    updatedProps = addJtdIconToHeader(updatedProps);
+    updatedProps = addJtdIconToHeader(updatedProps, navigateType);
   }
 
   return updatedProps;
@@ -125,7 +126,6 @@ export const applyJtdToWidget = (
  * @param config.extraFilters - Extra filters to apply with highest priority
  * @param config.openMenu - The open menu function to use
  * @returns The connect to widget props function
- * @internal
  */
 export const useJtdInternal = ({
   widgetOptions,

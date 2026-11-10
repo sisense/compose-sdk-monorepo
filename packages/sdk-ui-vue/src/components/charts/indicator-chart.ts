@@ -7,6 +7,8 @@ import { setupHelper } from '../../helpers/setup-helper';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!IndicatorChart | `IndicatorChart`} component.
+ *
+ * @public
  */
 export interface IndicatorChartProps extends IndicatorChartPropsPreact {}
 
@@ -115,6 +117,7 @@ export interface IndicatorChartProps extends IndicatorChartPropsPreact {}
  * @param props - Indicator chart properties
  * @returns Indicator Chart component
  * @group Charts
+ * @public
  */
 export const IndicatorChart = defineComponent({
   props: {

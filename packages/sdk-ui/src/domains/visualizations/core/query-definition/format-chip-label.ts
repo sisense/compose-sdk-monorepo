@@ -18,7 +18,6 @@ type NamedElement = {
  * Formats a chip label from a dimensional element or a raw technical/generated name.
  * @param source - Attribute/measure-like `{ name, title }`, or a string with no Friendly Name
  * @returns The chip label
- * @internal
  */
 export function formatChipLabel(source: string | NamedElement): string {
   if (typeof source === 'string') {

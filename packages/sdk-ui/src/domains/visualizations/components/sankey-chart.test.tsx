@@ -8,8 +8,11 @@ import { Chart } from './chart';
 
 // Mocks highcharts so JSDOM tests do not hit Highcharts init failures in this environment
 vi.mock('highcharts-react-official', async () => {
-  const { MockedHighchartsReact }: typeof import('../../../__test-helpers__') =
-    await vi.importActual('../../../__test-helpers__');
+  const {
+    MockedHighchartsReact,
+  }: typeof import('../../../__test-helpers__/mocked-highcharts-react') = await vi.importActual(
+    '../../../__test-helpers__/mocked-highcharts-react',
+  );
   return {
     default: MockedHighchartsReact,
   };

@@ -121,7 +121,6 @@ To register the custom widget, we need to use the `useCustomWidgets` composable 
 </template>
 
 <script setup>
-import { onMounted } from 'vue';
 import { DashboardById, useCustomWidgets } from '@sisense/sdk-ui-vue';
 import ResultsTable from './ResultsTable.vue';
 

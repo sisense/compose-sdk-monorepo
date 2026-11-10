@@ -25,8 +25,6 @@ import { type CustomDataCellFormatter, type CustomHeaderCellFormatter } from '..
 
 /**
  * A hook that applies formatting over pivot table cells.
- *
- * @internal
  */
 export const useApplyPivotTableFormatting = ({
   dataService,

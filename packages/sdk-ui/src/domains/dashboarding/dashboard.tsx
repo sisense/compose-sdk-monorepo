@@ -1,12 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Filter, FilterRelations } from '@sisense/sdk-data';
+import type { Filter, FilterRelations } from '@sisense/sdk-data';
 
 import { DashboardContainer } from '@/domains/dashboarding/components/dashboard-container';
 import { DashboardHeaderTargets } from '@/domains/dashboarding/components/dashboard-header/dashboard-header-targets';
-import { DashboardProps, WidgetsPanelLayout } from '@/domains/dashboarding/types';
-import { HeaderItem } from '@/domains/shared/header';
+import { ConvertToWidgetDialog } from '@/domains/dashboarding/convert-filter-to-widget/convert-to-widget-dialog';
+import type { DashboardProps, WidgetsPanelLayout } from '@/domains/dashboarding/types';
+import type { HeaderItem } from '@/domains/shared/header';
 import type { WidgetChangeEvent } from '@/domains/widgets/change-events';
 import { ThemeProvider } from '@/infra/contexts/theme-provider';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
@@ -14,7 +15,7 @@ import { CONTEXT_MENU_SELECTED_WITH_DOT_CLASS } from '@/shared/components/menu/c
 import { useDefaults } from '@/shared/hooks/use-defaults';
 import { useSyncedState } from '@/shared/hooks/use-synced-state';
 
-import { MenuItemSection } from '../..';
+import type { MenuItemSection } from '../..';
 import {
   findDeletedWidgetsFromLayout,
   updateColumnsCountInLayout,
@@ -67,6 +68,7 @@ export default CodeExample;
  * To learn more about this and related dashboard components,
  * see [Embedded Dashboards](/guides/sdk/guides/dashboards/index.html).
  * @group Dashboards
+ * @public
  */
 export const Dashboard = asSisenseComponent({
   componentName: 'Dashboard',
@@ -244,6 +246,7 @@ export const Dashboard = asSisenseComponent({
       },
       setFilters,
       filterWidgetLinkedIds,
+      convertFilterToWidget,
     } = useComposedDashboardInternal(
       {
         id,
@@ -364,7 +367,9 @@ export const Dashboard = asSisenseComponent({
           headerItems={headerItems}
           headerConfig={composedConfig?.header}
           filterWidgetLinkedIds={filterWidgetLinkedIds}
+          filterTilePropsMap={convertFilterToWidget.filterTilePropsMap}
         />
+        <ConvertToWidgetDialog {...convertFilterToWidget.dialogProps} />
       </ThemeProvider>
     );
   },

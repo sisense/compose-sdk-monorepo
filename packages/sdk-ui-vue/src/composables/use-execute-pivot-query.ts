@@ -47,6 +47,7 @@ import { useTracking } from './use-tracking';
  * This composable facilitates integrating Sisense data fetching into Vue applications, enabling developers
  * to easily manage query states and dynamically adjust query parameters based on application needs.
  * @group Queries
+ * @public
  */
 export const useExecutePivotQuery = (params: MaybeRefOrWithRefs<ExecutePivotQueryParams>) => {
   useTracking('useExecutePivotQuery');

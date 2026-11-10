@@ -15,6 +15,7 @@ import { useThemeContext } from './theme-context';
  *
  * @returns Resolved {@link CompleteThemeSettings}
  * @group Contexts
+ * @public
  */
 export const useTheme = (): CompleteThemeSettings => {
   const { themeSettings } = useThemeContext();

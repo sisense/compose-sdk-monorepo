@@ -2,14 +2,12 @@ import type { NarrativeData } from '../types.js';
 
 /**
  * Fixed timestamp so stories and snapshots stay deterministic.
- * @internal
  */
 const GENERATED_AT = '2026-06-02T14:53:00Z';
 
 /**
  * Standard-density narrative: an overview plus the default three insights, one per status. Wording
  * mirrors the reference design over the Sample Healthcare data.
- * @internal
  */
 export const mockNarrativeStandard: NarrativeData = {
   overview:
@@ -40,7 +38,6 @@ export const mockNarrativeStandard: NarrativeData = {
 
 /**
  * Standard-density narrative with two insights, covering the fewer-than-three case.
- * @internal
  */
 export const mockNarrativeTwoInsights: NarrativeData = {
   overview:
@@ -67,7 +64,6 @@ export const mockNarrativeTwoInsights: NarrativeData = {
 /**
  * Standard-density narrative with six insights, as when a dashboard's AI context asks for more than
  * the default three.
- * @internal
  */
 export const mockNarrativeSixInsights: NarrativeData = {
   overview: mockNarrativeStandard.overview,
@@ -88,7 +84,6 @@ export const mockNarrativeSixInsights: NarrativeData = {
 /**
  * Low-density narrative: a short summary, an empty insight list — a normal outcome, not a degraded
  * state. Wording comes from a real generated response over the Sample Healthcare data.
- * @internal
  */
 export const mockNarrativeLowDensity: NarrativeData = {
   overview:
@@ -105,7 +100,6 @@ export const mockNarrativeLowDensity: NarrativeData = {
 
 /**
  * Oversized narrative for exercising in-widget scrolling and text wrapping.
- * @internal
  */
 export const mockNarrativeOverflow: NarrativeData = {
   overview:
@@ -131,4 +125,37 @@ export const mockNarrativeOverflow: NarrativeData = {
   ],
   generatedAt: GENERATED_AT,
   copyText: 'Oversized narrative fixture — see overview and insights.',
+};
+
+/**
+ * Standard narrative whose figures link to their source widgets, as the narrative service sends them.
+ * `kpi-total-cost` and `chart-length-of-stay` are on the mocked dashboard; `deleted-widget` is not.
+ */
+export const mockNarrativeWidgetLinks: NarrativeData = {
+  overview:
+    'April 2013 drove the year — average length of stay spiked to **30 days** and total cost climbed ' +
+    '**301%** to [**$5.9M**](widget:kpi-total-cost), even as average admission cost fell **19.7%** to ' +
+    '[**$587K**](widget:deleted-widget).',
+  insights: [
+    {
+      status: 'positive',
+      text: 'Average length of stay rose to [**11.4 days**](widget:chart-length-of-stay), up **+128%** year over year.',
+    },
+    {
+      status: 'negative',
+      text: 'Total cost jumped to [**$5.9M**](widget:kpi-total-cost), concentrated in high-cost cases like Dizziness at **$1.22M**.',
+    },
+    {
+      status: 'neutral',
+      text: 'Top diagnosis by volume is Broken Bone at **1** patient.',
+    },
+  ],
+  generatedAt: GENERATED_AT,
+  copyText: mockNarrativeStandard.copyText,
+};
+
+/** Widget names of the mocked dashboard behind {@link mockNarrativeWidgetLinks}. */
+export const mockWidgetLinkTitles: Readonly<Record<string, string>> = {
+  'kpi-total-cost': 'Total Cost',
+  'chart-length-of-stay': 'Total Patient Admissions & Length of Stay (Days)',
 };

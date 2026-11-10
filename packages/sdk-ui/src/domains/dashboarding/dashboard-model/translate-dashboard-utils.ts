@@ -52,6 +52,7 @@ import {
   isPivotTableFusionWidget,
   isTextFusionWidget,
 } from '@/domains/widgets/components/widget-by-id/utils';
+import { widgetKeyOfFusionType } from '@/domains/widgets/widget-identity';
 import type { RestApi } from '@/infra/api/rest-api';
 import type { DashboardDto } from '@/infra/api/types/dashboard-dto';
 import {
@@ -67,6 +68,7 @@ import {
 } from '@/shared/utils/filter-relations';
 
 import type { SpecificWidgetOptions, WidgetsOptions, WidgetsPanelColumnLayout } from './types';
+import { panelsSnapshotOf, withSavedPanels } from './with-saved-panels';
 
 type WidgetJtdDtoSlice = Pick<WidgetDto, 'oid' | 'type' | 'metadata' | 'drillToDashboardConfig'>;
 
@@ -123,7 +125,6 @@ const createFilterFromFilterDto = (filterDto: FilterDto): Filter => {
  * (`excludeMembers: true`, empty list). No-op for non-members / non-empty filters.
  * @param filter - Filter produced by JAQL translation.
  * @returns Select-all MembersFilter when the input was a cleared include; otherwise `filter`.
- * @internal
  */
 function asFilterWidgetSelectAll(filter: Filter): Filter {
   if (!isMembersFilter(filter) || filter.members.length > 0 || filter.config.excludeMembers) {
@@ -133,6 +134,7 @@ function asFilterWidgetSelectAll(filter: Filter): Filter {
     guid: filter.config.guid,
     disabled: filter.config.disabled,
     locked: filter.config.locked,
+    ...(filter.config.collapsed !== undefined && { collapsed: filter.config.collapsed }),
     enableMultiSelection: filter.config.enableMultiSelection,
     excludeMembers: true,
     deactivatedMembers: filter.config.deactivatedMembers,
@@ -328,7 +330,6 @@ const translateToJtdConfig = (
  * Extract pivot targets configuration from widget DTO and build Map-based targets.
  * @param widget - Widget DTO with drillToDashboardConfig.
  * @returns Map of dimensions/measures to their targets or undefined if no targets found.
- * @internal
  */
 export function extractPivotTargetsConfigFromWidgetDto(widget: WidgetJtdDtoSlice):
   | Map<
@@ -421,7 +422,6 @@ function jumpToDashboardConfigFromJtdDtoSlice(
  * {@link JumpToDashboardConfig} {@link JumpToDashboardConfigForPivot} for use with {@link useJtdWidget}.
  * @param widget - Fusion widget DTO (or the subset of fields used for JTD translation).
  * @returns JTD config, or `undefined` when there is no versioned JTD DTO or the widget type does not support JTD.
- * @internal
  */
 export function jumpToDashboardConfigFromWidgetDto(
   widget: WidgetJtdDtoSlice,
@@ -452,6 +452,7 @@ export function translateWidgetsOptions(widgets: WidgetDto[] = []): WidgetsOptio
       partialDtoOptions: {
         options: widget.options,
         style: extractUnsupportedStyleOptions(widget.type, widget.style),
+        ...panelsSnapshotOf(widget),
       },
     };
   });
@@ -552,13 +553,13 @@ function jtdConfigToDto(config: JumpToDashboardConfig): JtdConfigDto {
  * {@link WidgetDto}, the inverse of {@link extractPivotTargetsConfigFromWidgetDto}.
  *
  * Each Map entry is a (dimension → targets) pair. The dimension is matched to a panel
- * item via {@link dimensionToPivotDimId} (by JAQL expression/aggregation/level), and a
- * `dashboardIds` entry is emitted per target with `pivotDimensions` referencing that
- * panel item's `instanceid`. Because `toWidgetDto` does not emit `instanceid`s, we stamp
- * a deterministic one (the positional pivot-dim id, e.g. `"rows.0"`) onto the matched
- * item so the targets resolve again on reload — `findDimensionByInstanceId` matches it
- * by string equality. Returns the (possibly newly-stamped) panels alongside the config.
- * @internal
+ * item via {@link dimensionToPivotDimId} (by JAQL expression/aggregation/level, an enabled
+ * item first, else a disabled one), and a `dashboardIds` entry is emitted per target with
+ * `pivotDimensions` referencing that panel item's `instanceid`. The item keeps the
+ * `instanceid` the saved panels snapshot gave it; an item with none (no snapshot, or no saved
+ * match) is stamped with a deterministic one (the positional pivot-dim id, e.g. `"rows.0"`)
+ * so the targets resolve again on reload — `findDimensionByInstanceId` matches it by string
+ * equality. Returns the (possibly newly-stamped) panels alongside the config.
  */
 function pivotJtdConfigToDto(
   config: JumpToDashboardConfigForPivot,
@@ -593,8 +594,8 @@ function pivotJtdConfigToDto(
     if (!item) {
       return;
     }
-    // Reuse an existing instanceid (none today, since toWidgetDto omits them) or stamp the
-    // positional id so the panel item and the target reference the same opaque key.
+    // Reuse the instanceid the saved panels gave the item, or stamp the positional id when it
+    // has none, so the panel item and the target reference the same opaque key.
     const instanceid = item.instanceid ?? pivotDimId;
     item.instanceid = instanceid;
     targets.forEach((target) => {
@@ -617,7 +618,6 @@ function pivotJtdConfigToDto(
 /**
  * Applies {@link SpecificWidgetOptions} to a {@link WidgetDto}.
  * Merges filtersOptions and jtdConfig into the DTO for persistence.
- * @internal
  */
 export function withSpecificWidgetOptions(
   widgetOptions?: SpecificWidgetOptions,
@@ -645,11 +645,18 @@ export function withSpecificWidgetOptions(
         }
       : baseOptions;
 
+    // Saved panels go under the rebuilt ones first, so pivot JTD below reuses saved instanceids.
     // JTD: array (non-pivot) targets serialize to `dashboardIds` directly; Map (pivot)
     // targets additionally stamp `instanceid`s on the referenced panel items so the
     // per-dimension targets resolve on reload (see `pivotJtdConfigToDto`).
     let drillToDashboardConfig = widgetDto.drillToDashboardConfig;
-    let panels = widgetDto.metadata.panels;
+    // The saved panels belong to the widget type they were saved with (aliases resolved).
+    let panels =
+      partialDtoOptions?.panels &&
+      partialDtoOptions.type !== undefined &&
+      widgetKeyOfFusionType(partialDtoOptions.type) === widgetKeyOfFusionType(widgetDto.type)
+        ? withSavedPanels(partialDtoOptions.panels)(widgetDto.metadata.panels)
+        : widgetDto.metadata.panels;
     if (jtdConfig) {
       if (jtdConfig.targets instanceof Map) {
         const pivot = pivotJtdConfigToDto(jtdConfig as JumpToDashboardConfigForPivot, panels);
@@ -697,7 +704,6 @@ export function withSpecificWidgetOptions(
  * Consumed by {@link withDashboardWidgetContext} to re-project this context onto a
  * freshly-translated {@link WidgetDto} on add/duplicate, so dashboard-level config
  * survives the model → DTO write path.
- * @internal
  */
 export type WidgetContext = {
   /** Per-widget options from `widgetsOptions[id]`. */
@@ -714,7 +720,6 @@ export type WidgetContext = {
  * does not know about other widgets' ids. This overlays the dashboard-level
  * show/hide mapping back onto those tabs by index. No-op for non-tabber DTOs or
  * when there is no tabber config.
- * @internal
  */
 export function withTabberWidgetConfig(
   tabberConfig?: TabberConfig,
@@ -742,7 +747,6 @@ export function withTabberWidgetConfig(
  *
  * This is the single seam that re-attaches dashboard-level widget config on
  * add/duplicate; a new per-widget side-channel adds its projection here.
- * @internal
  */
 export function withDashboardWidgetContext(
   context: WidgetContext,
@@ -773,7 +777,6 @@ export function translateTabbersOptions(widgets: WidgetDto[] = []): TabbersConfi
  * @param dashboard - The dashboard DTO to replace shared formulas in.
  * @param api - The REST API instance.
  * @returns The dashboard DTO with shared formulas, defined by id references, replaced.
- * @internal
  */
 export async function withSharedFormulas(
   dashboard: DashboardDto,
@@ -799,7 +802,6 @@ export async function withSharedFormulas(
  * Extracts unique shared formulas ids from widgets.
  * @param widgets - An array of widgets to extract shared formulas from.
  * @returns An array of unique shared formulas ids.
- * @internal
  */
 function getSharedFormulas(widgets: WidgetDto[]): string[] {
   const sharedFormulas = widgets.flatMap((widget) =>
@@ -822,7 +824,6 @@ function getSharedFormulas(widgets: WidgetDto[]): string[] {
  * @param widget - The widget to apply shared formulas to.
  * @param sharedFormulasDictionary - A dictionary of shared formulas.
  * @returns The widget with shared formulas applied.
- * @internal
  */
 function applySharedFormulas(
   widget: WidgetDto,
@@ -869,7 +870,6 @@ function applySharedFormulas(
  * @param panels - Widget metadata panels to search.
  * @param pivotDimension - Instance ID to find, this is not a PivotDimId, it is the instanceId of the dimension or measure.
  * @returns Dimension/Measure object with optional location info or undefined if not found.
- * @internal
  */
 export function findDimensionByInstanceId(
   panels: Panel[],

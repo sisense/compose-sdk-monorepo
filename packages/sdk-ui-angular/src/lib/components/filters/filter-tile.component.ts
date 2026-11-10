@@ -57,6 +57,8 @@ export {
 
 /**
  * Props of the {@link FilterTileComponent}.
+ *
+ * @public
  */
 export interface FilterTileProps
   extends Omit<FilterTilePropsPreact, 'onChange' | 'onEdit' | 'onDelete'>,
@@ -102,6 +104,7 @@ export class ExampleComponent {
  * <img src="media://angular-member-filter-tile-example.png" width="225px" />
  * @group Filter Tiles
  * @shortDescription Facade component rendering a filter tile based on filter type
+ * @public
  */
 @Component({
   standalone: false,

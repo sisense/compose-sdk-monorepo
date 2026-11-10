@@ -9,15 +9,21 @@ Describes one data slot (input) of a custom widget's data panel.
 Each input declares which kind of data item it accepts and how many items can be dropped into it.
 The custom visualization receives the selected items in `dataOptions`, keyed by the input name.
 
-A list of inputs is a persistence format: a saved widget stores only each input's name and items,
-and hosts may restore an input's other properties by its position in the list. So, once a widget
-type is in use:
+The list of inputs also determines how saved widgets are read back. A saved widget stores only
+the name and the items of each input. When a host loads the widget, it may restore the other
+properties of an input, such as `type`, from the input at the same position in the list. As a
+result, renaming, removing or reordering inputs breaks widgets that were already saved: their
+items are no longer found, or they are shown with the properties of another input. Changing the
+`type` of an input breaks them too: its saved items are still found, but they were chosen for
+the old type and may not fit the new one.
 
-- Never rename or remove an input; deprecate it instead.
-- Add new inputs only at the end of the list; never insert or reorder inputs.
-- Never change an input's `type`.
-- Only ever raise `maxItems`.
-- Only ever turn on `canColor`, `allowDimensionColor` and `canColorMembers`: they own saved data.
+These changes keep saved widgets working:
+
+- Adding an input at the end of the list, because the existing inputs keep their positions.
+- Raising `maxItems`, because the items of every saved widget stay within the limit.
+- Turning on `canColor`, because widgets saved without item colors stay valid. Item colors are
+  saved with the widget, so turning `canColor` off leaves saved colors that the data panel no
+  longer offers to edit.
 
 ## Example
 
@@ -60,8 +66,10 @@ Whether the items can be sorted.
 
 > **displayName**?: `string`
 
-The display name of the input, shown in the data panel. Must not equal the `name` of another
-input.
+The display name of the input, shown in the data panel.
+
+Do not give an input a display name equal to the `name` of another input: a host may apply
+that input's color settings to the wrong input. Registering a plugin logs a warning for it.
 
 #### Example
 
@@ -106,14 +114,21 @@ The minimum number of items that must be selected.
 
 The name of the input, used as the key of the input's items in `dataOptions`.
 
-The name is a persistence key: a saved widget stores the input's items under this name, and
-loading the widget reads them back into `dataOptions` under `camelCase(name)`. Use a camelCase
-name, so that `camelCase(name) === name` (for example `breakBy`, not `break-by`); any other name
-is renamed to its camelCase form after the first save and load.
+A saved widget stores the input's items under this name, and loading the widget reads them back
+into `dataOptions` under `camelCase(name)`. A camelCase name, for which
+`camelCase(name) === name` (for example `breakBy` rather than `break-by`), stays the same after
+a save and load; any other name is replaced by its camelCase form.
 
-The name must not be `filters` or `color`, which hosts reserve.
+Input names are unique within a widget plugin. Because the name is the key under which the
+items are passed in `dataOptions` and stored in a saved widget, two inputs with the same name
+share one key, and their items cannot be told apart.
 
-Registering a plugin logs a warning for each input name that breaks these rules.
+Hosts reserve the names `filters` and `color` for their own use, so an input whose name has
+either of them as its camelCase form (for example `Filters`) is not supported.
+
+Registering a plugin logs a warning for each input name that is not camelCase, is reserved, or
+has the same camelCase form as the name of an earlier input. The warnings do not stop the
+plugin from registering.
 
 #### Example
 

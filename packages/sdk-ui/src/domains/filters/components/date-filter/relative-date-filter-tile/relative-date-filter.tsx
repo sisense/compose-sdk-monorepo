@@ -31,9 +31,7 @@ import { createAnchorDateFromRelativeDateFilter } from './helpers.js';
 
 dayjs.extend(isToday);
 
-/**
- * @internal
- */
+/** Props for the relative date filter component. */
 export interface RelativeDateFilterProps {
   filter: RelativeDateFilterType;
   arrangement?: FilterVariant;
@@ -45,9 +43,7 @@ export interface RelativeDateFilterProps {
   };
 }
 
-/**
- * @internal
- */
+/** Editor for a relative date filter. */
 export const RelativeDateFilter: FunctionComponent<RelativeDateFilterProps> = (props) => {
   const { filter, arrangement = 'horizontal', onUpdate, disabled, limit } = props;
   const operator = filter.operator;

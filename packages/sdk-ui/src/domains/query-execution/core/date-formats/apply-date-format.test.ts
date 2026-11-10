@@ -405,6 +405,49 @@ describe('behavior that is the same regardless of fiscal year settings', () => {
   });
 });
 
+describe('time-of-day values on the placeholder date', () => {
+  const ORIGINAL_TZ = process.env.TZ;
+
+  afterAll(() => {
+    process.env.TZ = ORIGINAL_TZ;
+  });
+
+  // Browser zones whose historical offset in the placeholder year differs from today's offset
+  describe.each(['UTC', 'Asia/Jerusalem', 'Europe/Paris', 'America/New_York', 'Australia/Sydney'])(
+    'in a %s browser',
+    (tz) => {
+      beforeEach(() => {
+        process.env.TZ = tz;
+      });
+
+      test.each([
+        { value: '1111-11-11T00:00:00', expected: '00:00' },
+        { value: '1111-11-11T13:30:00', expected: '13:30' },
+        { value: '1111-11-11T23:45:00', expected: '23:45' },
+      ])('formats $value as $expected', ({ value, expected }) => {
+        expect(formatDateValue(value, 'HH:mm')).toBe(expected);
+      });
+
+      test('formats the placeholder date as a Date instance', () => {
+        expect(formatDateValue(new Date('1111-11-11T00:00:00Z'), 'HH:mm')).toBe('00:00');
+      });
+
+      test('formats the placeholder date in the configured time zone', () => {
+        expect(
+          formatDateValue('1111-11-11T00:00:00', 'HH:mm', enUS, {
+            ...defaultDateConfig,
+            timeZone: 'America/Phoenix',
+          }),
+        ).toBe('17:00');
+      });
+
+      test('renders years 00xx as 19xx without shifting the time', () => {
+        expect(formatDateValue('0013-08-22T00:00:00', 'yyyy-MM-dd HH:mm')).toBe('1913-08-22 00:00');
+      });
+    },
+  );
+});
+
 describe('getDefaultDateMask', () => {
   it('should correctly return default date mask for all cases', () => {
     const cases = [

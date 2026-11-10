@@ -40,6 +40,7 @@ import { ChatbotComponent, GetNlgInsightsComponent } from './components';
  * })
  * ```
  * @group Generative AI
+ * @public
  */
 @NgModule({
   declarations: [ChatbotComponent, GetNlgInsightsComponent],

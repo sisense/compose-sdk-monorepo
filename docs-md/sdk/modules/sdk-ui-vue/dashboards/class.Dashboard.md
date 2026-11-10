@@ -49,7 +49,7 @@ see [Embedded Dashboards](/guides/sdk/guides/dashboards/index.html).
 
 > **`readonly`** **config**?: [`DashboardConfig`](../interfaces/interface.DashboardConfig.md)
 
-The configuration for the dashboard
+The configuration for the dashboard.
 
 ***
 
@@ -73,7 +73,7 @@ The dashboard filters to be applied to each of the widgets based on the widget f
 
 > **`readonly`** **layoutOptions**?: [`DashboardLayoutOptions`](../interfaces/interface.DashboardLayoutOptions.md)
 
-Dashboard layout options
+Dashboard layout options.
 
 ***
 

@@ -27,8 +27,6 @@ import { MemberFilterTile } from '../member-filter-tile/index.js';
 
 /**
  * Props of the {@link CascadingLevelFilterTile} component
- *
- * @internal
  */
 export type CascadingLevelFilterTileProps = {
   /** Filter to display */
@@ -53,15 +51,11 @@ export type CascadingLevelFilterTileProps = {
 
   /**
    * Config of the containing cascading filter tile, whose control visibility applies to every level.
-   *
-   * @internal
    */
   config?: FilterTileConfig;
 
   /**
    * Render header title
-   *
-   * @internal
    */
   renderHeaderTitle?: (title: React.ReactNode) => React.ReactNode;
 };
@@ -84,8 +78,6 @@ const cascadingLevelTileDesign: CompleteFilterTileDesignOptions = {
 
 /**
  * Filter tile component that renders a level filter based on its type
- *
- * @internal
  */
 export const CascadingLevelFilterTile = ({
   filter,

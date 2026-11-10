@@ -1,15 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import {
-  DataSource,
-  Filter,
-  filterFactory,
-  isCascadingFilter,
-  isMembersFilter,
-} from '@sisense/sdk-data';
-import clone from 'lodash-es/clone';
+import type { DataSource, Filter } from '@sisense/sdk-data';
+import { filterFactory, isCascadingFilter, isMembersFilter } from '@sisense/sdk-data';
 
 import { FilterEditorPopover } from '@/domains/filters/components/filter-editor-popover/filter-editor-popover';
+import { withLevelsBelowCleared } from '@/domains/filters/shared/cascading-levels.js';
 import { getFilterAttributeValueType } from '@/domains/filters/shared/filter-attribute-value-type.js';
 
 import type { UseExistingFilterEditingConfig } from '../types';
@@ -52,18 +47,13 @@ export const useExistingFilterEditing = ({
   const handleChange = useCallback(
     (changedFilter: Filter) => {
       let newFilter = changedFilter;
-      if (filterToEdit && isCascadingFilter(filterToEdit)) {
+      if (filterToEdit && isCascadingFilter(filterToEdit) && levelIndexToEdit !== null) {
+        const levels = filterToEdit.filters.map((filter, index) =>
+          index === levelIndexToEdit ? changedFilter : filter,
+        );
         newFilter = filterFactory.cascading(
-          filterToEdit.filters.map((filter, index) => {
-            if (index === levelIndexToEdit) {
-              return changedFilter;
-            }
-            if (isMembersFilter(filter) && index > levelIndexToEdit!) {
-              return Object.assign(clone(filter), { members: [] });
-            }
-            return filter;
-          }),
-          filterToEdit?.config,
+          withLevelsBelowCleared(levelIndexToEdit)(levels),
+          filterToEdit.config,
         );
       }
       onFilterChanged(newFilter);
@@ -125,7 +115,6 @@ export function isFilterSupportEditing(filter: Filter): boolean {
  * Get parent filters for the given filter.
  * @param filter - The filter to get parent filters for.
  * @param levelIndex - The index of the filter in the cascading filter.
- * @internal
  */
 function getParentFilters(filter: Filter | null, levelIndex: number | null): Filter[] {
   const parentFilters: Filter[] = [];
@@ -146,7 +135,6 @@ function getParentFilters(filter: Filter | null, levelIndex: number | null): Fil
 
 /**
  * Check if the filter should be edited with members only mode.
- * @internal
  */
 function checkForMembersOnlyModeCase(filter: Filter): boolean {
   return isCascadingFilter(filter) || (isMembersFilter(filter) && !!filter.config.backgroundFilter);

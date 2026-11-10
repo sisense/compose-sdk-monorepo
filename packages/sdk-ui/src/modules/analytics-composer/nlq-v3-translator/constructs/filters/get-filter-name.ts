@@ -9,8 +9,6 @@ const LOGICAL_FILTER_PREFIX = 'filterFactory.logic.';
  *
  * @param call - Filter factory function call
  * @returns Attribute name, measure name, or function suffix for logical combinators
- *
- * @internal
  */
 export function getFilterName(call: FunctionCall): string {
   if (call.function.startsWith(LOGICAL_FILTER_PREFIX)) {

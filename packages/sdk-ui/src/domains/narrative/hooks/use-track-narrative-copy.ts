@@ -18,7 +18,6 @@ interface NarrativeCopyEventDetails extends TrackingEventDetails {
 
 /**
  * Options for {@link useTrackNarrativeCopy}.
- * @internal
  */
 export type UseTrackNarrativeCopyOptions = {
   /** Saved dashboard the narrative describes; the event's entity when set. */
@@ -33,7 +32,6 @@ export type UseTrackNarrativeCopyOptions = {
  * otherwise the narrative widget itself.
  * @param options - Dashboard id and widget id the event is attributed to.
  * @returns Callback to invoke once the narrative is on the clipboard.
- * @internal
  */
 export const useTrackNarrativeCopy = (options: UseTrackNarrativeCopyOptions): (() => void) => {
   const { dashboardId, widgetEntityId } = options;

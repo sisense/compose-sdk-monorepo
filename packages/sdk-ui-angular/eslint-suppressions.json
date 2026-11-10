@@ -59,9 +59,6 @@
     "jsdoc/require-description-complete-sentence": {
       "count": 5
     },
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
     "jsdoc/require-returns": {
       "count": 1
     },
@@ -70,9 +67,6 @@
     }
   },
   "src/ai/public-api.ts": {
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    },
     "tsdoc/syntax": {
       "count": 1
     }
@@ -524,9 +518,6 @@
     "jsdoc/require-description-complete-sentence": {
       "count": 8
     },
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    },
     "tsdoc/syntax": {
       "count": 3
     }
@@ -771,9 +762,6 @@
     "jsdoc/require-description-complete-sentence": {
       "count": 4
     },
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    },
     "tsdoc/syntax": {
       "count": 1
     }
@@ -1017,9 +1005,6 @@
   "src/lib/types/data-point.ts": {
     "jsdoc/require-description-complete-sentence": {
       "count": 30
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 18
     }
   },
   "src/lib/types/filter-event-props.ts": {
@@ -1030,7 +1015,7 @@
       "count": 6
     },
     "jsdoc/require-jsdoc": {
-      "count": 4
+      "count": 1
     }
   },
   "src/lib/types/utility-types.ts": {
@@ -1071,14 +1056,6 @@
       "count": 1
     }
   },
-  "src/lib/utilities/index.ts": {
-    "jsdoc/require-description-complete-sentence": {
-      "count": 3
-    },
-    "tsdoc/syntax": {
-      "count": 3
-    }
-  },
   "src/lib/utilities/widget-model-translator.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 2
@@ -1100,11 +1077,16 @@
     }
   },
   "src/public-api.ts": {
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    },
     "tsdoc/syntax": {
       "count": 1
+    }
+  },
+  "src/public-api/public.ts": {
+    "jsdoc/require-description-complete-sentence": {
+      "count": 3
+    },
+    "tsdoc/syntax": {
+      "count": 3
     }
   }
 }

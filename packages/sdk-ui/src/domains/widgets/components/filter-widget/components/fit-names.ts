@@ -6,13 +6,12 @@
  * on. What changed is how "fit" is decided. A character budget derived from the 188px control
  * cannot answer it, because the same control is full-width inside the filter widget, where the
  * box is 338px and the budget was truncating after two short values.
- * @internal
  */
 
-/** Measures a string as the trigger would render it. @internal */
+/** Measures a string as the trigger would render it. */
 export type MeasureText = (text: string) => number;
 
-/** @internal */
+/** Result of fitting a list of names into the available width. */
 export type FittedNames = {
   /** The names to show, already joined. */
   text: string;
@@ -29,7 +28,6 @@ export type FittedNames = {
  * @param availableWidth - Pixels the names and the pill share
  * @param measure - Measures a candidate string in those same pixels
  * @returns The names to render, and how many are hidden behind the count
- * @internal
  */
 export function fitNames(
   labels: readonly string[],
@@ -60,7 +58,6 @@ export function fitNames(
  * needs no layout pass, and one context serves every control on the page.
  * @param font - A CSS `font` shorthand, as `getComputedStyle` reports it
  * @returns A measurer, or null where canvas is unavailable (jsdom, SSR)
- * @internal
  */
 export function createTextMeasurer(font: string): MeasureText | null {
   const context = document.createElement('canvas').getContext('2d');

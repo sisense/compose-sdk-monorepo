@@ -2,6 +2,7 @@ import { convertJaqlDataSourceForDto, DataSource } from '@sisense/sdk-data';
 
 import { DashboardModel } from '@/domains/dashboarding/dashboard-model';
 import { withDashboardWidgetContext } from '@/domains/dashboarding/dashboard-model/translate-dashboard-utils';
+import { withPanelsSnapshotOf } from '@/domains/dashboarding/dashboard-model/with-saved-panels';
 import { withReplacedWidgetId } from '@/domains/dashboarding/hooks/duplicate-widget';
 import { deepMerge } from '@/domains/dashboarding/persistence/deep-merge.js';
 import type { WidgetPropsUpdate } from '@/domains/dashboarding/persistence/update-types.js';
@@ -17,11 +18,12 @@ import type {
   WidgetStyle,
 } from '@/domains/widgets/components/widget-by-id/types';
 import {
-  isFilterWidget,
-  isNarrativeWidget,
-  isTextWidget,
-} from '@/domains/widgets/components/widget-by-id/utils.js';
-import { widgetModelTranslator } from '@/domains/widgets/widget-model';
+  abilitiesOfAnyKey,
+  customWidgetKey,
+  type WidgetKey,
+  type WidgetMetadataLookup,
+} from '@/domains/widgets/widget-identity';
+import { type WidgetModel, widgetModelTranslator } from '@/domains/widgets/widget-model';
 import { RestApi } from '@/infra/api/rest-api';
 import { AppSettings } from '@/infra/app/settings/settings';
 import { CompleteThemeSettingsInternal, TableStyleOptions, WidgetStyleOptions } from '@/types';
@@ -54,7 +56,6 @@ type FusionPatchContext = {
  *
  * @param columnWidths - Column pixel widths in display order
  * @returns Total table width in pixels
- * @internal
  */
 export function toColResizeTableSize(columnWidths: readonly number[]): number {
   return columnWidths.reduce((sum, width) => sum + width, 0);
@@ -66,7 +67,8 @@ export function toColResizeTableSize(columnWidths: readonly number[]): number {
  * otherwise overwrite the fresh `colResize.columns` (and leave stale entries behind after
  * a resize to fewer columns). `rebuiltStyle` always carries a freshly computed `colResize`.
  *
- * @internal
+ * @param style - The current table style.
+ * @returns The style without `tableState.colResize`.
  */
 function withoutColResize(style: TableWidgetStyle | undefined): TableWidgetStyle | undefined {
   if (!style?.tableState) return style;
@@ -84,7 +86,9 @@ function withoutColResize(style: TableWidgetStyle | undefined): TableWidgetStyle
  * Adding a new field here MUST be paired with a roundtrip test (see
  * __dev-docs__/unified-widget-updates-persistence.md §6.2).
  *
- * @internal
+ * @param update - The widget props update.
+ * @param context - The current DTO-derived state of the widget.
+ * @returns The PATCH body, or `undefined` when the update has no DTO mapping.
  */
 function widgetPropsUpdateToFusionPatch(
   update: WidgetPropsUpdate,
@@ -182,7 +186,10 @@ function widgetPropsUpdateToFusionPatch(
  * Removes an orphaned widget from the dashboard (e.g. after add succeeded but patch failed).
  * Logs and swallows delete failures so the original error can be rethrown.
  *
- * @internal
+ * @param restApi - The REST API.
+ * @param dashboardOid - The dashboard OID.
+ * @param widgetOid - The OID of the widget to remove.
+ * @param sharedMode - Whether the dashboard is in shared mode.
  */
 async function removeOrphanedWidget(
   restApi: RestApi,
@@ -220,31 +227,66 @@ export type PersistDashboardModelMiddlewareParams = {
    */
   dashboardDataSource?: DataSource;
   /**
+   * Registry that resolves plugin abilities for the data-source fallback.
+   */
+  widgetRegistry: WidgetMetadataLookup;
+  /**
    * Pre-reducer dashboard model snapshot. Used by UPDATE_WIDGET to read
    * `widgetsOptions[oid].partialDtoOptions.options` so the Fusion PATCH carries
    * the full options object (Fusion replaces, not merges).
-   *
-   * @internal
    */
   model?: DashboardModel;
 };
 
 /**
+ * Resolves the registry key of a widget model: the chart type for charts,
+ * `custom:<customWidgetType>` for custom widgets, and the widget type otherwise.
+ *
+ * @param widget - The widget model.
+ * @returns The registry key, or `undefined` for a chart model without a chart type.
+ */
+const widgetKeyOfModel = (widget: WidgetModel): WidgetKey | undefined => {
+  switch (widget.widgetType) {
+    case 'chart':
+      return widget.chartType;
+    case 'custom':
+      return customWidgetKey(widget.customWidgetType);
+    default:
+      return widget.widgetType;
+  }
+};
+
+/**
+ * Resolves the declared abilities of a widget model. A model whose widget or chart type has no
+ * manifest, or is an unregistered plugin, gets `UNKNOWN_WIDGET_ABILITIES` (see `abilitiesOfAnyKey`).
+ *
+ * @param widget - The widget model.
+ * @param registry - Registry that resolves plugin abilities.
+ * @returns The resolved abilities.
+ */
+const abilitiesOfModel = (widget: WidgetModel, registry: WidgetMetadataLookup) =>
+  abilitiesOfAnyKey(widgetKeyOfModel(widget), registry);
+
+/**
  * Middleware that persists the dashboard model changes to the Sisense server.
  *
+ * @param params - See {@link PersistDashboardModelMiddlewareParams}.
  * @returns Promise resolving to the action (possibly transformed, e.g. for ADD_WIDGET)
- * @internal
  */
-export async function persistDashboardModelMiddleware({
-  dashboardOid,
-  action,
-  restApi,
-  sharedMode,
-  appSettings,
-  themeSettings,
-  dashboardDataSource,
-  model,
-}: PersistDashboardModelMiddlewareParams): Promise<UseDashboardModelInternalAction> {
+export async function persistDashboardModelMiddleware(
+  params: PersistDashboardModelMiddlewareParams,
+): Promise<UseDashboardModelInternalAction> {
+  const {
+    dashboardOid,
+    action,
+    restApi,
+    sharedMode,
+    appSettings,
+    themeSettings,
+    dashboardDataSource,
+    widgetRegistry,
+    model,
+  } = params;
   if (!dashboardOid) throw new Error('Dashboard model is not initialized');
 
   switch (action.type) {
@@ -263,14 +305,12 @@ export async function persistDashboardModelMiddleware({
         tabberConfig,
       } = parseAddWidgetPayload(action.payload);
 
-      // Text and narrative widgets don't carry a data source in their widget model, and a
-      // filter widget's is optional (it queries the dashboard's default one when unset).
-      // Fall back to the dashboard-level data source so the produced DTO
-      // still satisfies the server's datasource schema.
-      const hasNoOwnDataSource =
-        isTextWidget(inputWidget.widgetType) ||
-        isNarrativeWidget(inputWidget.widgetType) ||
-        (isFilterWidget(inputWidget.widgetType) && !inputWidget.dataSource);
+      // Widgets without data (text, narrative, the tabber, static plugins) don't carry a data
+      // source in their widget model, and a filter widget's is optional (it queries the
+      // dashboard's default one when unset). Fall back to the dashboard-level data source so the
+      // produced DTO still satisfies the server's datasource schema.
+      const { data } = abilitiesOfModel(inputWidget, widgetRegistry);
+      const hasNoOwnDataSource = data === 'none' || (data === 'members' && !inputWidget.dataSource);
       const dataSourceForDto =
         hasNoOwnDataSource && dashboardDataSource
           ? convertJaqlDataSourceForDto(dashboardDataSource)
@@ -299,6 +339,11 @@ export async function persistDashboardModelMiddleware({
 
       if (!createdWidgetDto) throw new Error('Failed to add widget to dashboard');
       const serverWidget = widgetModelTranslator.fromWidgetDto(createdWidgetDto);
+      // The DTO as written: what was sent, under whatever the server returned (its full DTO,
+      // or at least the new oid), so a host need not rebuild it without the saved panels.
+      const writtenWidgetDto: WidgetDto = { ...widgetDto, ...createdWidgetDto };
+      // The new widget's snapshot is the DTO as written, so rebuilding it overlays its own panels.
+      const writtenWidgetOptions = withPanelsSnapshotOf(writtenWidgetDto)(widgetOptions);
 
       if (customLayout) {
         const fixedLayout = withReplacedWidgetId(inputWidget.oid, serverWidget.oid)(customLayout);
@@ -317,15 +362,21 @@ export async function persistDashboardModelMiddleware({
           payload: {
             widget: serverWidget,
             widgetsPanelLayout: fixedLayout,
-            widgetOptions,
+            widgetOptions: writtenWidgetOptions,
             tabberConfig,
+            widgetDto: writtenWidgetDto,
           },
         };
       }
 
       return {
         type: UseDashboardModelActionType.ADD_WIDGET,
-        payload: { widget: serverWidget, widgetOptions, tabberConfig },
+        payload: {
+          widget: serverWidget,
+          widgetOptions: writtenWidgetOptions,
+          tabberConfig,
+          widgetDto: writtenWidgetDto,
+        },
       };
     }
     case UseDashboardModelActionType.UPDATE_WIDGET: {

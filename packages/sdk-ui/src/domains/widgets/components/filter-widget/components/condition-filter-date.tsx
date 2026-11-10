@@ -6,7 +6,6 @@
  * Panel chrome: {@link ConditionFilterShell}; navigation state:
  * {@link useConditionFilterPanel}. Calendar for anchors is inline and collapsed
  * until the field is clicked.
- * @internal
  */
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -116,7 +115,7 @@ const Preview = styled.p<{ $radius?: FieldRadius }>`
   cursor: default;
 `;
 
-/** @internal */
+/** Props of the date condition filter. */
 export type ConditionFilterDateProps = FieldOwnProps & {
   attribute: Attribute;
   filter?: Filter | null;
@@ -139,7 +138,6 @@ export type ConditionFilterDateProps = FieldOwnProps & {
 /**
  * @param props - Attribute, linked filter, clock, data bounds, and publish callback.
  * @returns The date Condition trigger and its drill-in panel.
- * @internal
  */
 export function ConditionFilterDate(props: ConditionFilterDateProps) {
   const {

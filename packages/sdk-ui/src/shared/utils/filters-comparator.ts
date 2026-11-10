@@ -1,4 +1,4 @@
-import {
+import type {
   Filter,
   FilterRelations,
   FilterRelationsJaql,
@@ -6,6 +6,7 @@ import {
   FilterRelationsJaqlNode,
   FilterRelationsNode,
 } from '@sisense/sdk-data';
+import { isCascadingFilter } from '@sisense/sdk-data';
 import flow from 'lodash-es/flow';
 import isEqual from 'lodash-es/isEqual';
 import isEqualWith from 'lodash-es/isEqualWith';
@@ -15,9 +16,9 @@ import { isSameAttribute } from './filters';
 /**
  * Checks if the filters have changed by deep comparison.
  *
- * @param prevFilters - Previous filters
- * @param newFilters - New filters
- * @returns Whether the filters have changed
+ * @param prevFilters - Previous filters.
+ * @param newFilters - New filters.
+ * @returns Whether the filters have changed.
  * @remarks
  * The function ignores randomly generated names of the filters.
  */
@@ -46,7 +47,7 @@ export function isFiltersChanged(
   // if filters at some index in the two arrays do not equal,
   // return true (filters have changed)
   return prevFilters!.some(
-    (prevFilter, i) => !isEqualWith(prevFilter, newFilters![i]!, areFiltersEqual),
+    (prevFilter, i) => !isEqualWith(prevFilter, newFilters![i], areFiltersEqual),
   );
 }
 
@@ -55,10 +56,10 @@ export function haveSameAttribute(filterA: Filter, filterB: Filter) {
 }
 
 /**
- * Compare filters with ignoring randomly generated things
+ * Compare filters with ignoring randomly generated things.
  */
 export function areFiltersEqual(filterA: Filter, filterB: Filter): boolean {
-  const withCleaning = flow(withoutName, withoutGuid);
+  const withCleaning = flow(withoutName, withoutGuid, withoutTileCollapsed);
   return isEqual(withCleaning(filterA), withCleaning(filterB));
 }
 
@@ -68,6 +69,31 @@ function withoutName(filter: Filter): Filter {
     ...filter,
     name: '',
   };
+}
+
+/**
+ * Removes the filter tile expand state, which does not affect the query, including from cascading
+ * levels.
+ *
+ * @param filter - Filter to clean.
+ * @returns The filter without `config.collapsed` and the Fusion copy in `config.originalFilterJaql`.
+ */
+function withoutTileCollapsed(filter: Filter): Filter {
+  const { originalFilterJaql } = filter.config;
+  // Set on both compared sides, so a missing flag equals an undefined one without a deep clone
+  const cleaned: Filter = {
+    ...filter,
+    config: {
+      ...filter.config,
+      collapsed: undefined,
+      ...(originalFilterJaql && {
+        originalFilterJaql: { ...originalFilterJaql, collapsed: undefined },
+      }),
+    },
+  };
+  return isCascadingFilter(filter)
+    ? Object.assign(cleaned, { _filters: filter._filters.map(withoutTileCollapsed) })
+    : cleaned;
 }
 
 /** Removes the randomly generated guid from the filter. */
@@ -84,11 +110,11 @@ function withoutGuid(filter: Filter): Filter {
 /**
  * Checks if filter relations have changed by deep comparison.
  *
- * @param prevFilters - Previous filters
- * @param newFilters - New filters
- * @param prevRelations - Previous relations
- * @param newRelations - New relations
- * @returns Whether filter relations have changed
+ * @param prevFilters - Previous filters.
+ * @param newFilters - New filters.
+ * @param prevRelations - Previous relations.
+ * @param newRelations - New relations.
+ * @returns Whether filter relations have changed.
  * @remarks
  * The function ignores node swaps since this does not affect logical result.
  */

@@ -208,7 +208,6 @@ const isValidForAdvancedAnalytics = (dataOptions: CartesianChartDataOptions): bo
  *
  * @param dataOptions - The Cartesian chart data options.
  * @returns An array of trend measures.
- * @internal
  */
 export const extractTrendMeasures = (
   dataOptions: CartesianChartDataOptions,
@@ -239,7 +238,6 @@ export const extractTrendMeasures = (
  *
  * @param dataOptions - The Cartesian chart data options.
  * @returns An array of forecast measures.
- * @internal
  */
 export const extractForecastMeasures = (
   dataOptions: CartesianChartDataOptions,

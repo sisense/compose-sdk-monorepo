@@ -23,14 +23,12 @@ import type { FilterWidgetControlStyleOptions } from './types';
  *
  * A tint of the ink rather than a fixed grey, so the border keeps its contrast against
  * a dark surface — where a frozen light-grey line would disappear.
- * @internal
  */
 export const FIELD_BORDER_TINT = 0.15;
 
 /**
  * Opacity of the primary ink used for the muted surfaces — a disabled field, a hovered
  * option row, a hovered clear button.
- * @internal
  */
 export const FIELD_SURFACE_TINT = 0.04;
 
@@ -38,7 +36,6 @@ export const FIELD_SURFACE_TINT = 0.04;
  * Opacity of the primary ink used for the rules inside a panel — under a header, above a
  * footer, between two months. Lighter than a field's border: they separate regions of one
  * surface rather than outline a control.
- * @internal
  */
 export const FIELD_DIVIDER_TINT = 0.08;
 
@@ -49,7 +46,6 @@ const NO_BORDER = 'transparent';
  * The invalid state's colour. Kept out of the theme on purpose: this is a semantic signal
  * that something is wrong, not a decorative choice, so it should not drift with a brand
  * palette — and no theme role expresses it.
- * @internal
  */
 export const FILTER_WIDGET_ERROR_COLOR = '#e74727';
 
@@ -66,7 +62,6 @@ const FONT_FALLBACKS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, A
  * Stated as plain colours rather than as a theme object so that a caller holding the
  * dashboard's design settings in some other shape can supply them too — see
  * {@link filterWidgetThemeColorsFromDesignSettings}.
- * @internal
  */
 export type FilterWidgetThemeColors = {
   /** Fills the field, and the panel that drops out of it. */
@@ -113,7 +108,6 @@ function statefulBackground(background: string | ElementStateColors): {
  * paints its own background from.
  * @param theme - The resolved theme settings
  * @returns The roles a control draws from
- * @internal
  */
 export function filterWidgetThemeColors(
   theme: CompleteThemeSettingsInternal,
@@ -219,10 +213,10 @@ export function getFilterWidgetControlDefaults(
   };
 }
 
-/** The colour a control's own style may override, all optional. @internal */
+/** The colour a control's own style may override, all optional. */
 export type FilterWidgetControlColorOverrides = Partial<FilterWidgetControlColorDefaults>;
 
-/** Every colour role a control's styles paint with. @internal */
+/** Every colour role a control's styles paint with. */
 export type FilterWidgetPalette = {
   bg: string;
   textPrimary: string;
@@ -262,7 +256,6 @@ export type FilterWidgetPalette = {
  * @param colors - The control's colour roles, read from the theme
  * @param overrides - The control's own style, if it has one
  * @returns Every colour role, filled in
- * @internal
  */
 export function resolveFilterWidgetPalette(
   colors: FilterWidgetThemeColors,

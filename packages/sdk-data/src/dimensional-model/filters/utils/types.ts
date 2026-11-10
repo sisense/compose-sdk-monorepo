@@ -133,6 +133,11 @@ export type ConditionFilterJaqlOptions = BaseFilterJaql & {
   Partial<RangeFilterJaql> &
   Partial<FilterMultipleConditionJaql>;
 
+/**
+ * JAQL of a condition filter, such as a ranking (`top` / `bottom`) or text condition.
+ *
+ * @internal
+ */
 export type ConditionFilterJaql = RequireOnlyOne<
   ConditionFilterJaqlOptions,
   | 'top'

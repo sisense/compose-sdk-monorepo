@@ -285,8 +285,6 @@ function NarrativeFeedbackShell({
 
 /**
  * Chart-area narrative text with optional thumbs feedback; mirrors legacy ChartInsights without `modules/ai`.
- *
- * @internal
  */
 export function WidgetNarrativeInteractive({
   text,

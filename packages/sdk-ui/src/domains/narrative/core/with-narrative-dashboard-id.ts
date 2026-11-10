@@ -9,7 +9,6 @@ import type { ContextfulTransformer } from '@/shared/utils/utility-types/transfo
  * @param dashboardId - Id of the saved dashboard.
  * @returns Transformer of the widget props: the same list, with `dashboardId` set on each
  *   narrative widget; the input when there is none.
- * @internal
  */
 export const withNarrativeDashboardId: ContextfulTransformer<WidgetProps[], string> =
   (dashboardId) => (widgets) => {

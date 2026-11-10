@@ -15,9 +15,9 @@ Implements the attribute side of the dimensional model: columns (`DimensionalAtt
 | What             | Where                                                                                                                                                                      |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Class            | `DimensionalAttribute` — packages/sdk-data/src/dimensional-model/attributes/attributes.ts:43                                                                               |
-| Class            | `DimensionalLevelAttribute` — packages/sdk-data/src/dimensional-model/attributes/attributes.ts:187                                                                         |
-| Class            | `DimensionalCalculatedAttribute` — packages/sdk-data/src/dimensional-model/attributes/attributes.ts:594                                                                    |
-| Factory (public) | `createAttribute` — attributes/attributes.ts:846; `createLevel` — attributes.ts:877; `createCalculatedAttribute` — attributes.ts:907                                       |
+| Class            | `DimensionalLevelAttribute` — packages/sdk-data/src/dimensional-model/attributes/attributes.ts:199                                                                         |
+| Class            | `DimensionalCalculatedAttribute` — packages/sdk-data/src/dimensional-model/attributes/attributes.ts:606                                                                    |
+| Factory (public) | `createAttribute` — attributes/attributes.ts:870; `createLevel` — attributes.ts:901; `createCalculatedAttribute` — attributes.ts:931                                       |
 | Factory (public) | `attributeFactory.customFormula` — packages/sdk-data/src/dimensional-model/attributes/factory.ts:50 (exported as `attributeFactory` in packages/sdk-data/src/index.ts:110) |
 | Class            | `DimensionalDimension` — packages/sdk-data/src/dimensional-model/dimensions/dimensions.ts:52                                                                               |
 | Class            | `DimensionalDateDimension` — dimensions/dimensions.ts:294                                                                                                                  |
@@ -37,7 +37,7 @@ Implements the attribute side of the dimensional model: columns (`DimensionalAtt
 
 `simpleColumnType` maps raw DB column types to `'number' | 'text' | 'datetime' | 'boolean'` (default `'text'`); `jaqlSimpleColumnType` renames `number` → `numeric` for JAQL.
 
-Date granularities (`DateLevels`, types.ts:390) verbatim: `Years, Quarters, Months, Weeks, Days, Hours, MinutesRoundTo30, MinutesRoundTo15, Minutes, Seconds, AggHours, AggMinutesRoundTo30, AggMinutesRoundTo15, AggMinutesRoundTo1, WeekOfYear`. `DimensionalLevelAttribute.translateGranularityToJaql()` (attributes.ts:403) maps them to three distinct JAQL encodings:
+Date granularities (`DateLevels`, types.ts:390) verbatim: `Years, Quarters, Months, Weeks, Days, Hours, MinutesRoundTo30, MinutesRoundTo15, Minutes, Seconds, AggHours, AggMinutesRoundTo30, AggMinutesRoundTo15, AggMinutesRoundTo1, WeekOfYear`. `DimensionalLevelAttribute.translateGranularityToJaql()` (attributes.ts:415) maps them to three distinct JAQL encodings:
 
 | Granularity                             | JAQL fields                                                                               |
 | --------------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -47,11 +47,11 @@ Date granularities (`DateLevels`, types.ts:390) verbatim: `Years, Quarters, Mont
 | AggHours / AggMinutesRoundTo30 / 15 / 1 | `{ level: 'minutes', bucket: '60' \| '30' \| '15' \| '1' }`                               |
 | WeekOfYear (@beta)                      | `{ dateTimePart: 'weeks' }` — date-_part_ extraction, needs engine `dateTimePart` support |
 
-Reverse mapping: `DimensionalLevelAttribute.translateJaqlToGranularity` (attributes.ts:469); default display formats per granularity: `getDefaultFormatForGranularity` (attributes.ts:531). A level's `format` is emitted as `format.mask[<levelName>]` (attributes.ts:387).
+Reverse mapping: `DimensionalLevelAttribute.translateJaqlToGranularity` (attributes.ts:481); default display formats per granularity: `getDefaultFormatForGranularity` (attributes.ts:543). A level's `format` is emitted as `format.mask[<levelName>]` (attributes.ts:399).
 
-`attributeFactory.customFormula(title, formula, context, dataType?: CalculatedAttributeDataType)` builds a `DimensionalCalculatedAttribute`; context keys are auto-wrapped in `[...]` (factory.ts:58). Its JAQL carries `type: 'calculated_dimension'` with `formula` + `context` (attributes.ts:799) and, only when known, the formula's result `datatype` (attributes.ts:806) — the optional `dataType` argument or the JAQL `datatype` it was read from. An unknown type is left off so the query client can resolve it from the server at query time.
+`attributeFactory.customFormula(title, formula, context, dataType?: CalculatedAttributeDataType)` builds a `DimensionalCalculatedAttribute`; context keys are auto-wrapped in `[...]` (factory.ts:58). Its JAQL carries `type: 'calculated_dimension'` with `formula` + `context` (attributes.ts:823) and, only when known, the formula's result `datatype` (attributes.ts:830) — the optional `dataType` argument or the JAQL `datatype` it was read from. An unknown type is left off so the query client can resolve it from the server at query time.
 
-`createCalculatedAttribute` (attributes.ts:918), which reads a calculated dimension from filter or serialized JSON, gives it the compose code `attributeFactory.customFormula(title, formula, context[, datatype])` (attributes.ts:944), so a filter on it can be translated by code. A stored `composeCode` is reused only on a serialized element (`__serializable`), never on raw dashboard JAQL. An untyped, non-aggregating `formula` entry in its context (a Fusion shared formula) becomes a nested calculated dimension, not a measure (`asCalculatedDimensionContextEntry`, utils.ts).
+`createCalculatedAttribute` (attributes.ts:942), which reads a calculated dimension from filter or serialized JSON, gives it the compose code `attributeFactory.customFormula(title, formula, context[, datatype])` (attributes.ts:968), so a filter on it can be translated by code. A stored `composeCode` is reused only on a serialized element (`__serializable`), never on raw dashboard JAQL. An untyped, non-aggregating `formula` entry in its context (a Fusion shared formula) becomes a nested calculated dimension, not a measure (`asCalculatedDimensionContextEntry`, utils.ts).
 
 # How it connects
 
@@ -65,12 +65,12 @@ Reverse mapping: `DimensionalLevelAttribute.translateJaqlToGranularity` (attribu
 # Invariants and traps
 
 1. `sort()`, `format()`, `setGranularity()` must return new instances; constructor parameter order is long and positional — keep `title` last, matching the existing classes.
-2. An attribute's `id` is its `expression`; a level attribute's `id` appends the lowercased level/bucket (attributes.ts:249) — two levels of the same column differ only by that suffix.
+2. An attribute's `id` is its `expression`; a level attribute's `id` appends the lowercased level/bucket (attributes.ts:261) — two levels of the same column differ only by that suffix.
 3. `composeCode` is derived from `expression` when not supplied, wrapping names needing normalization in `[[...]]` (attributes.ts:83) — do not bypass this when adding constructors.
-4. `DimensionalCalculatedAttribute.jaql()` strips date granularity (`level`/`dateTimeLevel`/`bucket`) from context entries and adds raw `table`/`column` for calendar dims (attributes.ts:749-797) — a date in a calculated-dimension formula must operate on the raw column value, matching the Fusion UI. Preserve `datatype` on the JAQL when present, and never default it: a guessed `datatype` stops the query client from resolving the real one (attributes.ts:806).
+4. `DimensionalCalculatedAttribute.jaql()` strips date granularity (`level`/`dateTimeLevel`/`bucket`) from context entries and adds raw `table`/`column` for calendar dims (attributes.ts:773-797) — a date in a calculated-dimension formula must operate on the raw column value, matching the Fusion UI. Preserve `datatype` on the JAQL when present, and never default it: a guessed `datatype` stops the query client from resolving the real one (attributes.ts:830).
 5. Dimension child names that collide with reserved members (`id`, `name`, prototype getters) fall back to the attribute's expression as property name (dimensions.ts:121, utils.ts:103 `RESERVED_DIMENSION_CONFIG_KEYS`) — never assume `dim[columnName]` exists for every column.
 6. `WeekOfYear` groups by week ordinal 1–53 across years and is rejected by engines without date-part support; it is not interchangeable with `Weeks` (types.ts:407-422).
-7. `createCalculatedAttribute` (attributes.ts:907) routes a raw JAQL context entry (no `type`/`__serializable`, e.g. a Fusion filter's `context` value) through `createDimensionalElementFromJaql` (utils.ts:682); only CSDK elements/serialized forms go through the generic `create()`. Feeding raw JAQL to `create()` yields a text `DimensionalDimension` that emits `datatype: 'text'` for every column and crashes when rebuilt (`setDimensions`).
+7. `createCalculatedAttribute` (attributes.ts:931) routes a raw JAQL context entry (no `type`/`__serializable`, e.g. a Fusion filter's `context` value) through `createDimensionalElementFromJaql` (utils.ts:682); only CSDK elements/serialized forms go through the generic `create()`. Feeding raw JAQL to `create()` yields a text `DimensionalDimension` that emits `datatype: 'text'` for every column and crashes when rebuilt (`setDimensions`).
 
 # Related
 

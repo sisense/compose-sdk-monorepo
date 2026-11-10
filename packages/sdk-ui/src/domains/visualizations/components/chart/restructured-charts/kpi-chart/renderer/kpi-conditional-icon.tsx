@@ -15,7 +15,6 @@ const DEFAULT_SVG_PATH_VIEW_BOX = '0 0 24 24';
 
 /**
  * Defines the props of {@link KpiConditionalIcon}.
- * @internal
  */
 export type KpiConditionalIconProps = {
   icon: KpiIcon;
@@ -29,7 +28,6 @@ export type KpiConditionalIconProps = {
  * behavior); `built-in` renders the bundled SVG element; `svg-path` renders the caller's path
  * geometry on its declared grid. SVG variants fill with `currentColor`, so
  * `icon.color ?? color` drives every variant through the same span mechanism.
- * @internal
  */
 export function KpiConditionalIcon({ icon, color }: KpiConditionalIconProps) {
   const iconColor = icon.color ?? color;
@@ -95,7 +93,6 @@ export function KpiConditionalIcon({ icon, color }: KpiConditionalIconProps) {
  * @param textTransform - The host text element's resolved case transform, mirrored onto a `text`
  * icon's glyph so it's measured as painted; ignored for SVG variants, which carry no text.
  * @returns The affix entry describing the icon's width contribution
- * @internal
  */
 export function toIconAffix(
   icon: KpiIcon,

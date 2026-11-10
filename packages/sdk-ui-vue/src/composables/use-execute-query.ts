@@ -58,6 +58,7 @@ import { useTracking } from './use-tracking';
  * This composable facilitates integrating Sisense data fetching into Vue applications, enabling developers
  * to easily manage query states and dynamically adjust query parameters based on application needs.
  * @group Queries
+ * @public
  */
 export const useExecuteQuery = (params: MaybeRefOrWithRefs<ExecuteQueryParams>) => {
   const [queryState, dispatch] = useReducer(queryStateReducer, {
@@ -127,7 +128,7 @@ export const useExecuteQuery = (params: MaybeRefOrWithRefs<ExecuteQueryParams>) 
   };
 
   watch(
-    [...collectRefs(params), context],
+    [...collectRefs(params), () => context.value.app],
     () => {
       const { app } = context.value;
       const { enabled } = toPlainObject(params);

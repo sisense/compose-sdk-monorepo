@@ -31,7 +31,7 @@ import { Selector } from './selector';
 import { useFieldId } from './use-field-id';
 import { useTriggerLabel } from './use-trigger-label';
 
-/** @internal */
+/** Props of the period filter control. */
 export type PeriodFilterProps = FieldOwnProps & {
   /** The date levels on offer, already translated and already filtered by the widget. */
   levelItems: DropdownItem[];
@@ -96,7 +96,6 @@ const LIST_HEIGHT = 168;
  *   refresh storm. The panel is a transaction.
  * @param props - The level and its options, the member page, and the commit callbacks
  * @returns The trigger and its drill-in panel
- * @internal
  */
 export function PeriodFilter({
   levelItems,

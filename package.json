@@ -1,5 +1,5 @@
 {
-  "version": "2.39.0",
+  "version": "2.40.0",
   "name": "@sisense/root",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE.md",
@@ -133,9 +133,10 @@
     "docs:drift": "./scripts/drift-report.sh",
     "docs:frameworks:diff": "./scripts/diff-docs-ui.sh",
     "docs:frameworks:diff:full": "FULL_DIFF_REPORT=true ./scripts/diff-docs-ui.sh",
-    "public-api-check": "yarn workspace @sisense/sdk-ui public-api-check",
+    "public-api-check": "yarn workspaces foreach -A run public-api-check",
     "internals-check": "node scripts/check-internal-references.mjs",
     "size-check": "yarn workspace @sisense/sdk-ui size-check",
+    "node-entry-check": "yarn workspace @sisense/sdk-ui node-entry-check",
     "prepare": "husky install",
     "nx:build": "nx run-many --exclude @sisense/root -t build",
     "nx:build:af": "nx affected --base=origin/master --head=HEAD --exclude @sisense/root -t build",
@@ -164,7 +165,7 @@
   },
   "resolutions": {
     "form-data": "4.0.4",
-    "socket.io-parser": "3.4.1",
+    "socket.io-parser": "^3.4.5",
     "js-cookie": "^3.0.7",
     "smol-toml": "^1.7.1"
   },

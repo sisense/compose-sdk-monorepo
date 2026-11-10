@@ -12,7 +12,7 @@ Props of the [`DashboardById`](../fusion-assets/class.DashboardById.md) componen
 
 > **config**?: [`DashboardByIdConfig`](interface.DashboardByIdConfig.md)
 
-The configuration for the dashboard
+The configuration for the dashboard.
 
 ***
 

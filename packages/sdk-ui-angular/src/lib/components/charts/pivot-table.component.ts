@@ -34,6 +34,8 @@ import type {
 
 /**
  * Props of the {@link PivotTableComponent}.
+ *
+ * @public
  */
 export interface PivotTableProps
   extends WithoutPreactChartEventProps<PivotTablePropsPreact>,
@@ -318,6 +320,7 @@ export interface PivotTableProps
  * Follow the link to {@link AppConfig} for more details on the available settings.
  *
  * @group Data Grids
+ * @public
  */
 @Component({
   standalone: false,

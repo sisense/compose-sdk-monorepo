@@ -38,7 +38,6 @@ const diamondElement = (
  * drive them (`fontSize="inherit"` sizes the MUI icons at 1em; `ConditionalIconSvgSpan`'s
  * `& > svg` rule does the same for the local shapes). Names are the SDK's public contract --
  * the underlying source can change without an API break.
- * @internal
  */
 export const KPI_ICON_ELEMENTS: Readonly<Record<KpiIconName, ReactElement>> = {
   'arrow-up': <ArrowUpward fontSize="inherit" />,

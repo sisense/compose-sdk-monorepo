@@ -60,7 +60,6 @@ export const getShadowValue = (
  * @param styleOptions - The widget container style options.
  * @param themeSettings - The complete theme settings.
  * @returns The space around value in pixels (0 when unset or "None").
- * @internal
  */
 export const getSpaceAroundPx = (
   styleOptions: WidgetContainerStyleOptions | undefined,
@@ -81,7 +80,6 @@ export const getSpaceAroundPx = (
  *
  * @param options - The overhead height options.
  * @returns The total overhead height in pixels.
- * @internal
  */
 export const getWidgetOverheadHeight = ({
   styleOptions,

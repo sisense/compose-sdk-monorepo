@@ -23,7 +23,7 @@ type MultiSelectControlProps = {
   onChange?: (enabled: boolean) => void;
 };
 
-/** @internal */
+/** Control for enabling multi-selection in a filter editor. */
 export const MultiSelectControl = ({ enabled, onChange }: MultiSelectControlProps) => {
   const { t } = useTranslation();
   const { themeSettings } = useThemeContext();

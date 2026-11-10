@@ -10,6 +10,8 @@ import { ScattermapDataPointEvent } from '../../types/data-point';
 
 /**
  * Props of the {@link ScattermapChartComponent}.
+ *
+ * @public
  */
 export interface ScattermapChartProps
   extends WithoutPreactChartEventProps<ScattermapChartPropsPreact>,
@@ -45,6 +47,7 @@ export interface ScattermapChartProps
  * ```
  * <img src="media://scattermap-chart-example-1.png" width="700px" />
  * @group Charts
+ * @public
  */
 @Component({
   standalone: false,

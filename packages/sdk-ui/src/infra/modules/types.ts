@@ -107,7 +107,6 @@ export type ValueOf<TSchema, K extends keyof TSchema> =
  * export type CoreModuleApi = ApiContract<CoreModuleApiDefinition>;
  * // → { providers?: ComponentType<{ children: ReactNode }>[] }
  * ```
- * @alpha
  */
 export type ApiContract<TSchema> = {
   [K in keyof TSchema]?: ValueOf<TSchema, K>;

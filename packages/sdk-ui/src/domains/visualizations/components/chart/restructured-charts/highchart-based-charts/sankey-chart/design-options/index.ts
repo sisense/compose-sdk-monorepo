@@ -1,4 +1,7 @@
+import cloneDeep from 'lodash-es/cloneDeep';
+
 import { BaseDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/base-design-options';
+import { SANKEY_STYLE_DEFAULTS } from '@/domains/widgets/built-in-widgets/sankey/style-defaults';
 import { ChartStyleOptions, SankeyStyleOptions } from '@/types';
 
 import { SankeyChartDesignOptions } from '../types';
@@ -39,18 +42,7 @@ function isCorrectStyleOptions(
  * Default style options for SankeyChart.
  */
 function getDefaultStyleOptions(): SankeyStyleOptions {
-  return {
-    orientation: 'horizontal',
-    nodeAlignment: 'top',
-    curveFactor: 0.33,
-    linkOpacity: 0.5,
-    nodeWidth: 20,
-    nodePadding: 10,
-    minLinkWidth: 1,
-    legend: {
-      enabled: false,
-    },
-  };
+  return cloneDeep(SANKEY_STYLE_DEFAULTS);
 }
 
 /** Translator bundle for converting between style and design options for the Sankey chart. */

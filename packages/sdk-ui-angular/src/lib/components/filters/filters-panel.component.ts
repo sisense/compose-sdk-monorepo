@@ -32,6 +32,8 @@ export type { FiltersPanelConfig };
 
 /**
  * Props of the {@link FiltersPanelComponent}.
+ *
+ * @public
  */
 export interface FiltersPanelProps extends Omit<FiltersPanelPropsPreact, 'onFiltersChange'> {
   /**
@@ -81,6 +83,7 @@ export class ExampleComponent {
 }
  * ```
  * @group Filter Tiles
+ * @public
  */
 @Component({
   standalone: false,

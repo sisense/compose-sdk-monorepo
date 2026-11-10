@@ -25,6 +25,7 @@ import { FilterTileConfig } from './types.js';
 /**
  * Props of the {@link FilterTile} component
  *
+ * @public
  */
 export interface FilterTileProps {
   /** Filter to display */
@@ -63,6 +64,7 @@ export interface FilterTileProps {
  *
  * @group Filter Tiles
  * @shortDescription Facade component rendering a filter tile based on filter type
+ * @public
  */
 export const FilterTile: React.FC<FilterTileProps> = ({
   filter,

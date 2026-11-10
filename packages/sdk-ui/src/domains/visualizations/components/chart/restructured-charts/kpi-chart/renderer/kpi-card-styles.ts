@@ -15,31 +15,27 @@ type CardLayout = KpiChartDesignOptions['layout'];
  * height budget (`bodyHeight - compactSiblingHeight - BODY_GAP_PX`) -- the two must stay in sync,
  * since a smaller JS-side allowance than the real CSS gap would under-budget (safe, just
  * conservative) while a larger one would over-budget (risking the exact clipping this fixes).
- * @internal
  */
 export const BODY_GAP_PX = 4;
 
 // Layout constants shared between the CSS below and the renderer's JS-side height-budget
 // arithmetic (see kpi-chart-renderer.tsx). Every value is interpolated into exactly one CSS rule
 // in this file, so the two sides cannot drift.
-/** Card block padding: start (top) and end (bottom), in px. @internal */
+/** Card block padding: start (top) and end (bottom), in px. */
 export const CARD_PADDING_BLOCK_START_PX = 14;
-/** @internal */
 export const CARD_PADDING_BLOCK_END_PX = 8;
-/** Gap between the card's grid rows (title/body/sparkline), in px. @internal */
+/** Gap between the card's grid rows (title/body/sparkline), in px. */
 export const CARD_ROW_GAP_PX = 4;
 /**
  * The card's border width when `card.showBorder` is on, in px. `useElementSize` measures via
  * `getBoundingClientRect` (border-inclusive), so the renderer must subtract this from both
  * block edges of the figure-derived height budget whenever the border is shown.
- * @internal
  */
 export const CARD_BORDER_PX = 1;
 /**
  * The sparkline row's minimum height, in px. With a sparkline present the row is
  * `minmax(this, 1fr)` -- it absorbs all leftover height below the content group on tall cards,
  * by design, but never shrinks below this floor.
- * @internal
  */
 export const SPARKLINE_MIN_HEIGHT_PX = 32;
 
@@ -47,22 +43,21 @@ export const SPARKLINE_MIN_HEIGHT_PX = 32;
 // with auto-fitted text. The auto-fit hook must budget these (they consume width the text can't
 // use), so they're exported for the components to pass as `AutoFitAffix`es and interpolated into
 // the CSS rules below from the same constant.
-/** `ConditionalIconSpan`'s font size relative to its parent text. @internal */
+/** `ConditionalIconSpan`'s font size relative to its parent text. */
 export const CONDITIONAL_ICON_EM = 0.7;
-/** `ConditionalIconSpan`'s margin-inline-end, in px. @internal */
+/** `ConditionalIconSpan`'s margin-inline-end, in px. */
 export const CONDITIONAL_ICON_GAP_PX = 6;
-/** `ComparisonArrow`'s font size relative to the comparison primary text. @internal */
+/** `ComparisonArrow`'s font size relative to the comparison primary text. */
 export const COMPARISON_ARROW_EM = 0.85;
-/** `ComparisonPrimaryText`'s flex gap between its items, in px. @internal */
+/** `ComparisonPrimaryText`'s flex gap between its items, in px. */
 export const COMPARISON_PRIMARY_GAP_PX = 3;
 /**
  * Approximate rendered height of the comparison's secondary/label line (`ComparisonSecondaryText`,
  * 0.7rem at ~1.2 line-height), in px. Used by the renderer's sparkline-fit arithmetic to reserve
  * room for the label the headline comparison stacks below itself.
- * @internal
  */
 export const COMPARISON_LABEL_LINE_PX = 14;
-/** Line-height multiplier the auto-fit corridor assumes; mirrors `use-auto-fit-font-size.ts`. @internal */
+/** Line-height multiplier the auto-fit corridor assumes; mirrors `use-auto-fit-font-size.ts`. */
 export const AUTO_FIT_LINE_HEIGHT = 1.2;
 
 /**
@@ -85,7 +80,7 @@ const GRID_TEMPLATE = {
   areas: `'title' 'body' 'sparkline'`,
 };
 
-/** The KPI card's root figure element: the grid container laid out by {@link GRID_TEMPLATE}. @internal */
+/** The KPI card's root figure element: the grid container laid out by {@link GRID_TEMPLATE}. */
 export const CardRoot = styled.figure<
   Themable & {
     $backgroundColor?: string;
@@ -131,7 +126,6 @@ export const CardRoot = styled.figure<
  * Maps the card's `textAlign` to a writing-mode-relative flex alignment keyword, matching
  * `CardRoot`'s logical `text-align` mapping (`left`->start, `right`->end) so the comparison
  * readout mirrors correctly in RTL rather than pinning to a physical edge.
- * @internal
  */
 export type CardTextAlign = 'left' | 'center' | 'right';
 const FLEX_ALIGN: Record<CardTextAlign, string> = {
@@ -150,7 +144,7 @@ const TITLE_JUSTIFY_CONTENT: Record<KpiTitleAlign, string> = {
   'space-between': 'space-between',
 };
 
-/** The card's title row: the title text and, when present, the current-period caption. @internal */
+/** The card's title row: the title text and, when present, the current-period caption. */
 export const TitleArea = styled.div<{ $align: KpiTitleAlign }>`
   grid-area: title;
   display: flex;
@@ -167,7 +161,6 @@ export const TitleArea = styled.div<{ $align: KpiTitleAlign }>`
  * (grid-determined, non-content-based) `body` row trails *after* the last child -- i.e. below the
  * value/comparison pair, immediately before the sparkline -- rather than appearing as dead space
  * between the title/value/comparison trio.
- * @internal
  */
 export const BodyArea = styled.div`
   grid-area: body;
@@ -189,7 +182,6 @@ export const BodyArea = styled.div`
  * and clips inside its own `overflow: hidden` area) and the VALUE is never clipped. This holds in
  * both layouts: the value is rigid whether it's the headline (standard) or the compact reading
  * (comparison-first).
- * @internal
  */
 export const BodySlot = styled.div<{ $order: number; $shrink: boolean }>`
   flex: ${({ $shrink }) => ($shrink ? '0 1 auto' : '0 0 auto')};
@@ -198,14 +190,14 @@ export const BodySlot = styled.div<{ $order: number; $shrink: boolean }>`
   order: ${({ $order }) => $order};
 `;
 
-/** Wraps `KpiValue`'s rendered output inside {@link BodyArea}. @internal */
+/** Wraps `KpiValue`'s rendered output inside {@link BodyArea}. */
 export const ValueArea = styled.div`
   min-width: 0;
   min-height: 0;
   overflow: hidden;
 `;
 
-/** Wraps `KpiComparison`'s rendered output inside {@link BodyArea}. @internal */
+/** Wraps `KpiComparison`'s rendered output inside {@link BodyArea}. */
 export const ComparisonArea = styled.div`
   min-width: 0;
   /* Clip the readout to the area so its lines ellipsize (via the inner clip spans) instead of
@@ -216,7 +208,6 @@ export const ComparisonArea = styled.div`
 /**
  * The card's sparkline row. Hidden from assistive tech by its consumer (`kpi-sparkline.tsx`);
  * this element itself only owns the grid-area layout.
- * @internal
  */
 export const SparklineArea = styled.div`
   grid-area: sparkline;
@@ -249,7 +240,6 @@ function textStyleRules({ $textStyle }: { $textStyle: KpiTextStyleInternal }): s
 /**
  * The card's title text. Typography comes from the resolved title text style (semibold uppercase
  * by default); the 0.06em tracking is a companion of the uppercase transform only.
- * @internal
  */
 export const TitleText = styled.span<
   Themable & { $onColor: boolean; $textStyle: KpiTextStyleInternal }
@@ -265,7 +255,7 @@ export const TitleText = styled.span<
   text-overflow: ellipsis;
 `;
 
-/** The current-period caption shown next to the title (e.g. `'Jun 2026'`). @internal */
+/** The current-period caption shown next to the title (e.g. `'Jun 2026'`). */
 export const PeriodText = styled.span<Themable & { $onColor: boolean }>`
   font-size: 0.7rem;
   color: ${({ $onColor, theme }) => ($onColor ? '#ffffff' : theme.chart.textColor)};
@@ -275,7 +265,7 @@ export const PeriodText = styled.span<Themable & { $onColor: boolean }>`
   flex-shrink: 0;
 `;
 
-/** The card's headline value text; typography from the resolved value text style (bold by default). @internal */
+/** The card's headline value text; typography from the resolved value text style (bold by default). */
 export const ValueText = styled.div<
   Themable & { $onColor: boolean; $color?: string; $textStyle: KpiTextStyleInternal }
 >`
@@ -288,7 +278,7 @@ export const ValueText = styled.div<
   text-overflow: ellipsis;
 `;
 
-/** Condition-driven icon rendered next to the headline value or the comparison readout. @internal */
+/** Condition-driven icon rendered next to the headline value or the comparison readout. */
 export const ConditionalIconSpan = styled.span<{ $color?: string }>`
   margin-inline-end: ${CONDITIONAL_ICON_GAP_PX}px;
   font-size: ${CONDITIONAL_ICON_EM}em;
@@ -303,7 +293,6 @@ export const ConditionalIconSpan = styled.span<{ $color?: string }>`
  * `flex-shrink: 0` keeps that square square: the span is a flex item of the value/comparison
  * rows, so a narrow row would otherwise squash its width while `height` stays at 1em -- and the
  * auto-fit budget already reserves the full {@link CONDITIONAL_ICON_EM} box for it either way.
- * @internal
  */
 export const ConditionalIconSvgSpan = styled(ConditionalIconSpan)`
   display: inline-flex;
@@ -322,7 +311,7 @@ export const ConditionalIconSvgSpan = styled(ConditionalIconSpan)`
 /**
  * The comparison readout's root: row layout when `compact`, column layout otherwise. Honors the
  * card's `textAlign` on its cross axis (column: `align-items`) or main axis (compact row:
- * `justify-content`) so the readout aligns with the value/title. @internal
+ * `justify-content`) so the readout aligns with the value/title.
  */
 export const ComparisonRoot = styled.div<{ $compact: boolean; $align: CardTextAlign }>`
   display: flex;
@@ -335,7 +324,7 @@ export const ComparisonRoot = styled.div<{ $compact: boolean; $align: CardTextAl
 
 /**
  * The comparison readout's primary line (e.g. the delta/percent-of-goal text); typography from the
- * resolved comparison text style (semibold by default). @internal
+ * resolved comparison text style (semibold by default).
  */
 export const ComparisonPrimaryText = styled.div<
   Themable & { $color?: string; $scale: 'compact' | 'headline'; $textStyle: KpiTextStyleInternal }
@@ -358,7 +347,7 @@ export const ComparisonPrimaryText = styled.div<
 /**
  * The truncating text run inside {@link ComparisonPrimaryText}. Kept separate from the flex row
  * (which also holds the arrow/icon affixes) because `text-overflow: ellipsis` only applies to a
- * block/inline-block box, never to a bare text node inside a flex container. @internal
+ * block/inline-block box, never to a bare text node inside a flex container.
  */
 export const ComparisonClipText = styled.span`
   min-width: 0;
@@ -367,7 +356,7 @@ export const ComparisonClipText = styled.span`
   white-space: nowrap;
 `;
 
-/** The comparison readout's secondary line (e.g. the target label or amount-to-go text). @internal */
+/** The comparison readout's secondary line (e.g. the target label or amount-to-go text). */
 export const ComparisonSecondaryText = styled.div<Themable & { $onColor: boolean }>`
   font-size: 0.7rem;
   color: ${({ $onColor, theme }) => ($onColor ? '#ffffff' : theme.chart.textColor)};
@@ -379,7 +368,7 @@ export const ComparisonSecondaryText = styled.div<Themable & { $onColor: boolean
   text-overflow: ellipsis;
 `;
 
-/** The up/down arrow glyph shown next to a delta-shaped comparison's primary text. @internal */
+/** The up/down arrow glyph shown next to a delta-shaped comparison's primary text. */
 export const ComparisonArrow = styled.span`
   font-size: ${COMPARISON_ARROW_EM}em;
 `;

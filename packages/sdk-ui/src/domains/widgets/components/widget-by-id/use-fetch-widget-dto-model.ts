@@ -9,7 +9,6 @@ import { WidgetDto } from './types.js';
 /**
  * Fetches a Widget DTO model and, optionally, a Dashboard DTO model.
  *
- * @internal
  * @param {object} options - The options for fetching the DTO models.
  * @param {string} options.widgetOid - The OID of the widget to fetch.
  * @param {string} options.dashboardOid - The OID of the dashboard to which the widget belongs.
@@ -38,7 +37,6 @@ export const fetchWidgetDtoModel = async ({
 /**
  * Custom hook for fetching Widget DTO and Dashboard DTO models.
  *
- * @internal
  * @param {object} options - The options for fetching the DTO models.
  * @param {string} options.widgetOid - The OID of the widget to fetch.
  * @param {string} options.dashboardOid - The OID of the dashboard to which the widget belongs.

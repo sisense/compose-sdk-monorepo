@@ -22,7 +22,6 @@ import { translateWidgetToJSON } from '../widget/translate-widget-to-json.js';
  * when a combined `FilterRelations` tree's leaves target more than one data source — that shape
  * can't be tagged with a single source without silently guessing.
  *
- * @internal
  * @param filters - The dashboard's CSDK filters, used as the source of truth for each entry's data source.
  * @param translationErrors - Error accumulator to push into when a combined tree can't be resolved.
  * @returns One data source title (or `undefined`) per serialized entry, or `null` when rejected.

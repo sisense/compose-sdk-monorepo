@@ -14,9 +14,6 @@ import {
 } from '@sisense/sdk-ui-preact/internal';
 import { computed, ref, type Ref } from 'vue';
 
-/**
- * @internal
- */
 export const useCustomDrilldown = ({
   drilldownPaths,
   initialDimension,

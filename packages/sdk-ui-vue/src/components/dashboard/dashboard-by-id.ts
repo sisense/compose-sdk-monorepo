@@ -16,6 +16,8 @@ import { type DashboardHeaderConfig } from './dashboard-header-config';
 
 /**
  * Configuration for the {@link @sisense/sdk-ui-vue!DashboardById | `DashboardById`} component.
+ *
+ * @public
  */
 export interface DashboardByIdConfig extends Omit<DashboardByIdConfigPreact, 'header'> {
   /**
@@ -26,6 +28,8 @@ export interface DashboardByIdConfig extends Omit<DashboardByIdConfigPreact, 'he
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!DashboardById | `DashboardById`} component.
+ *
+ * @public
  */
 export interface DashboardByIdProps extends Omit<DashboardByIdPropsPreact, 'config'> {
   /**
@@ -59,6 +63,7 @@ export interface DashboardByIdProps extends Omit<DashboardByIdPropsPreact, 'conf
  * see [Embedded Dashboards](/guides/sdk/guides/dashboards/index.html).
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 export const DashboardById = defineComponent({
   props: {

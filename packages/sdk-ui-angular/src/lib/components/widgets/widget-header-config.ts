@@ -2,6 +2,8 @@ import { type WidgetHeaderConfig as WidgetHeaderConfigPreact } from '@sisense/sd
 
 /**
  * Configuration for the widget header.
+ *
+ * @public
  */
 export interface WidgetHeaderConfig
   extends Omit<WidgetHeaderConfigPreact, 'items' | 'onBeforeRender'> {}

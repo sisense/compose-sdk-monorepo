@@ -4,8 +4,6 @@ import type { WidgetAbilities, WidgetInteraction } from './types';
 
 /**
  * Every value of {@link WidgetAbilities.data}, for validating untrusted input.
- *
- * @internal
  */
 export const WIDGET_DATA_KINDS = Object.freeze([
   'none',
@@ -15,8 +13,6 @@ export const WIDGET_DATA_KINDS = Object.freeze([
 
 /**
  * Every {@link WidgetInteraction}, for validating untrusted input.
- *
- * @internal
  */
 export const WIDGET_INTERACTIONS = Object.freeze([
   'widgetClick',
@@ -27,8 +23,6 @@ export const WIDGET_INTERACTIONS = Object.freeze([
 
 /**
  * Overrides of a base {@link WidgetAbilities} value. `layout` is merged field by field.
- *
- * @internal
  */
 export type WidgetAbilityOverrides = Partial<Omit<WidgetAbilities, 'layout'>> & {
   readonly layout?: Partial<WidgetAbilities['layout']>;
@@ -39,7 +33,6 @@ export type WidgetAbilityOverrides = Partial<Omit<WidgetAbilities, 'layout'>> & 
  *
  * @param abilities - The abilities to freeze.
  * @returns The frozen copy.
- * @internal
  */
 export const freezeAbilities = (abilities: WidgetAbilities): WidgetAbilities =>
   Object.freeze({
@@ -57,7 +50,6 @@ export const freezeAbilities = (abilities: WidgetAbilities): WidgetAbilities =>
  * @param base - The abilities to start from.
  * @param overrides - The fields that differ from `base`.
  * @returns The merged abilities.
- * @internal
  */
 export const withAbilityOverrides = (
   base: WidgetAbilities,
@@ -71,8 +63,6 @@ export const withAbilityOverrides = (
 
 /**
  * The data-point events of query-driven visualizations.
- *
- * @internal
  */
 export const DATA_POINT_INTERACTIONS = Object.freeze([
   'dataPointClick',
@@ -82,15 +72,17 @@ export const DATA_POINT_INTERACTIONS = Object.freeze([
 
 /**
  * Family default of the built-in chart types: a query, the data-point events of the shared chart
- * renderers, highlights, and the default chart size.
- *
- * @internal
+ * renderers, highlights, duplicable, an editable title, the chart-table toggle, and the default
+ * chart size.
  */
 export const CHART_ABILITIES: WidgetAbilities = freezeAbilities({
   data: 'query',
   interactions: DATA_POINT_INTERACTIONS,
   highlights: true,
   drilldown: false,
+  duplicable: true,
+  editableTitle: true,
+  tableView: true,
   layout: { autoHeight: false, defaultSize: DEFAULT_CHART_SIZE },
 });
 
@@ -98,8 +90,6 @@ export const CHART_ABILITIES: WidgetAbilities = freezeAbilities({
  * Family default of the chart types that accept drilled data options: cartesian (including
  * polar), categorical, scatter, boxplot, range and sankey charts, the chart types
  * `isDrilldownApplicableToChart` supports.
- *
- * @internal
  */
 export const DRILLABLE_CHART_ABILITIES: WidgetAbilities = withAbilityOverrides(CHART_ABILITIES, {
   drilldown: true,
@@ -107,8 +97,6 @@ export const DRILLABLE_CHART_ABILITIES: WidgetAbilities = withAbilityOverrides(C
 
 /**
  * The events of chart types whose renderer emits only `dataPointClick` (indicator and the maps).
- *
- * @internal
  */
 export const CLICK_ONLY_INTERACTIONS: WidgetAbilities['interactions'] = Object.freeze([
   'dataPointClick',
@@ -117,25 +105,44 @@ export const CLICK_ONLY_INTERACTIONS: WidgetAbilities['interactions'] = Object.f
 /**
  * Family default of the non-chart widget types that run no query: no events, no highlights, and
  * the default chart size (layouts size them as charts).
- *
- * @internal
  */
 export const NO_QUERY_ABILITIES: WidgetAbilities = withAbilityOverrides(CHART_ABILITIES, {
   data: 'none',
   interactions: [],
   highlights: false,
+  // No query result to show as a table.
+  tableView: false,
 });
 
 /**
- * Abilities every widget plugin gets unless its manifest declares otherwise: what plugins get
- * today.
- *
- * @sisenseInternal
+ * Abilities of a widget type the SDK does not know: an unregistered plugin (or one resolved with no
+ * registry), or props from untyped callers (JavaScript, Angular, Vue) with no widget type or with a
+ * chart type that has no manifest, such as the analytics composer's `'image'`. Such a widget renders
+ * only an error, so it offers nothing: every yes/no is false. It
+ * keeps `data: 'query'` because it carries its own data options and data source, so the dashboard
+ * must not assign its own; and the default chart size.
+ */
+export const UNKNOWN_WIDGET_ABILITIES: WidgetAbilities = freezeAbilities({
+  data: 'query',
+  interactions: [],
+  highlights: false,
+  drilldown: false,
+  duplicable: false,
+  editableTitle: false,
+  tableView: false,
+  layout: { autoHeight: false, defaultSize: DEFAULT_CHART_SIZE },
+});
+
+/**
+ * Abilities every registered widget plugin gets unless its manifest declares otherwise.
  */
 export const PLUGIN_ABILITY_DEFAULTS: WidgetAbilities = freezeAbilities({
   data: 'query',
   interactions: DATA_POINT_INTERACTIONS,
   highlights: true,
   drilldown: false,
+  duplicable: true,
+  editableTitle: true,
+  tableView: false,
   layout: { autoHeight: false, defaultSize: DEFAULT_CHART_SIZE },
 });

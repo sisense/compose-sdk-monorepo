@@ -10,6 +10,8 @@ import {
 
 /**
  * Day of the week
+ *
+ * @public
  */
 export type CalendarDayOfWeek =
   | 'sunday'
@@ -22,7 +24,6 @@ export type CalendarDayOfWeek =
 
 /**
  * Internal enum for start of week values
- * @internal
  */
 export enum CalendarDayOfWeekEnum {
   SUNDAY = 'sunday',

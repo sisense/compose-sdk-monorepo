@@ -43,7 +43,6 @@ export type DimensionsBrowserProps = {
 
   /**
    * Whether to collapse all dimensions by default.
-   * @internal
    */
   collapseAll?: boolean;
 };

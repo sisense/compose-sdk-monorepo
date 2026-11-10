@@ -13,8 +13,6 @@ import { merge } from 'ts-deepmerge';
  *   (e.g. `null`) instead.
  *
  * Pure: returns a new object, never mutates the inputs.
- *
- * @internal
  */
 export function deepMerge<T extends object>(base: T, update: object): T {
   return merge.withOptions({ mergeArrays: false }, base, update) as T;

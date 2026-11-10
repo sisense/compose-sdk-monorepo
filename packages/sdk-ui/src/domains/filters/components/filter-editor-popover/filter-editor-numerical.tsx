@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import Stack from '@mui/material/Stack';
-import { Filter } from '@sisense/sdk-data';
+import type { Filter } from '@sisense/sdk-data';
 
 import {
-  NumericAttributeStats,
+  type NumericAttributeStats,
   useGetAttributeStats,
 } from '@/domains/filters/components/filter-editor-popover/hooks/use-get-attribute-stats';
 import { NotSupportedSection } from '@/domains/filters/components/filter-editor-popover/sections/not-supported-section';
@@ -62,15 +62,16 @@ type FilterEditorNumericalProps = {
   showMultiselectToggle?: boolean;
 };
 
-/** @internal */
-export const FilterEditorNumerical = ({
-  filter,
-  onChange,
-  showMultiselectToggle = true,
-}: FilterEditorNumericalProps) => {
-  const { membersOnlyMode } = useFilterEditorContext();
+/**
+ * Filter editor for numeric attributes.
+ *
+ * @param props - Filter editor props: the `filter` to edit, the `onChange` callback and whether to show the multi-selection toggle.
+ * @returns The numeric filter editor element.
+ */
+export const FilterEditorNumerical = (props: FilterEditorNumericalProps) => {
+  const { filter, onChange, showMultiselectToggle = true } = props;
+  const { defaultDataSource, parentFilters, membersOnlyMode } = useFilterEditorContext();
   const { themeSettings } = useThemeContext();
-  const { defaultDataSource } = useFilterEditorContext();
   const [editedFilter, setEditedFilter] = useState<Filter | null>(filter ?? null);
   const [selectedSection, setSelectedSection] = useState<FilterSections | null>(
     getSelectedSection(editedFilter),
@@ -83,6 +84,7 @@ export const FilterEditorNumerical = ({
     attribute: filter.attribute,
     enabled: !!filter,
     ...(defaultDataSource && { defaultDataSource }),
+    filters: parentFilters,
   });
 
   useEffect(() => {

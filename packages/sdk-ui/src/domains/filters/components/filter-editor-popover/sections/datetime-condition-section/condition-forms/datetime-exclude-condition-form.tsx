@@ -93,7 +93,7 @@ type DatetimeConditionSectionFormProps = {
   onSilentChange: (filter: Filter | null) => void;
 };
 
-/** @internal */
+/** Form for the datetime exclude condition. */
 export const DatetimeExcludeConditionForm = ({
   filter,
   selected,

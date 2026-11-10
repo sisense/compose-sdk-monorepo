@@ -3,8 +3,6 @@ import { AreamapChartType, AreamapType, Color } from '@/types';
 
 /**
  * Fact final data that will be passed to Areamap-component to render
- *
- * @internal
  */
 export type AreamapData = {
   type: AreamapChartType;
@@ -13,6 +11,8 @@ export type AreamapData = {
 
 /**
  * Raw GeoDataElement from data
+ *
+ * @public
  */
 export type RawGeoDataElement = {
   /** Name of geo-element (country or state) */
@@ -25,6 +25,8 @@ export type RawGeoDataElement = {
 
 /**
  * GeoDataElement with color property, calculated from `originalValue`
+ *
+ * @public
  */
 export type GeoDataElement = RawGeoDataElement & {
   /** Calculated color for this geo-element */

@@ -1,8 +1,4 @@
 /**
- * Public API Surface of @sisense/sdk-ui-angular/ai
+ * Public API Surface of @sisense/sdk-ui-angular/ai, organized by stability level in `./public-api`.
  */
-
-export * from './lib/components';
-export * from './lib/sdk-ai.module';
-export * from './lib/sdk-ui-core-exports';
-export * from './lib/services';
+export * from './public-api/index';

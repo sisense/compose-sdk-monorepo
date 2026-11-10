@@ -6,7 +6,7 @@ import type { DesignPanel } from '@/infra/plugins/widget-plugins/types';
 import type { LineChartProps, PivotTableProps } from '@/props';
 import type { LineStyleOptions, PieStyleOptions } from '@/types';
 
-import { BUILT_IN_WIDGET_DESCRIPTORS } from '../widget-identity/descriptors';
+import { BUILT_IN_WIDGETS } from '../built-in-widgets';
 import type { WidgetKey } from '../widget-identity/widget-key';
 import { eraseWidgetDefinition } from './erase-widget-definition';
 import type { ErasedWidgetDefinition, VisualizationLikeProps, WidgetDefinition } from './types';
@@ -20,7 +20,7 @@ describe('widget definition types', () => {
     const definition: WidgetDefinition<LineChartProps> = {
       key: 'line',
       displayName: 'Line',
-      abilities: BUILT_IN_WIDGET_DESCRIPTORS.line.abilities,
+      abilities: BUILT_IN_WIDGETS.line.abilities,
       visualization: { Component: lineBody },
       designPanel: { Component: lineDesignPanel },
     };
@@ -32,7 +32,7 @@ describe('widget definition types', () => {
     const definition: WidgetDefinition<LineChartProps> = {
       key: 'line',
       displayName: 'Line',
-      abilities: BUILT_IN_WIDGET_DESCRIPTORS.line.abilities,
+      abilities: BUILT_IN_WIDGETS.line.abilities,
       visualization: { Component: lineBody },
       // @ts-expect-error a pie design panel cannot edit line style options
       designPanel: { Component: pieDesignPanel },
@@ -48,7 +48,7 @@ describe('widget definition types', () => {
     const definition: WidgetDefinition<PivotTableProps> = {
       key: 'pivot',
       displayName: 'Pivot',
-      abilities: BUILT_IN_WIDGET_DESCRIPTORS.pivot.abilities,
+      abilities: BUILT_IN_WIDGETS.pivot.abilities,
       visualization: { Component: pivotBody },
     };
 
@@ -59,7 +59,7 @@ describe('widget definition types', () => {
     const strict: WidgetDefinition<LineChartProps> = {
       key: 'line',
       displayName: 'Line',
-      abilities: BUILT_IN_WIDGET_DESCRIPTORS.line.abilities,
+      abilities: BUILT_IN_WIDGETS.line.abilities,
       visualization: { Component: lineBody },
       designPanel: { Component: lineDesignPanel },
     };
@@ -74,7 +74,7 @@ describe('widget definition types', () => {
     const strict: WidgetDefinition<LineChartProps> = {
       key: 'line',
       displayName: 'Line',
-      abilities: BUILT_IN_WIDGET_DESCRIPTORS.line.abilities,
+      abilities: BUILT_IN_WIDGETS.line.abilities,
       visualization: { Component: lineBody },
     };
 

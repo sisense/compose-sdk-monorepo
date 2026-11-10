@@ -101,7 +101,7 @@ Theme service
 
 > **config**: [`DashboardConfig`](../interfaces/interface.DashboardConfig.md) \| `undefined`
 
-The configuration for the dashboard
+The configuration for the dashboard.
 
 ***
 
@@ -125,7 +125,7 @@ The dashboard filters to be applied to each of the widgets based on the widget f
 
 > **layoutOptions**: [`DashboardLayoutOptions`](../interfaces/interface.DashboardLayoutOptions.md) \| `undefined`
 
-Dashboard layout options
+Dashboard layout options.
 
 ***
 

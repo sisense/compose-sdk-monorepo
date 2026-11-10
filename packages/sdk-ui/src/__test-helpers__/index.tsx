@@ -12,6 +12,8 @@ import isObject from 'lodash-es/isObject';
 import { DeepPartial } from 'ts-essentials';
 
 import { DashboardModule } from '@/domains/dashboarding/dashboard-module';
+import { WidgetDefinitionRegistryProvider } from '@/domains/widgets/widget-definitions';
+import { BUILT_IN_WIDGET_DEFINITIONS } from '@/domains/widgets/widget-definitions/built-in-definitions';
 import { MenuProvider } from '@/infra/contexts/menu-provider/menu-provider';
 import { type Module, ModuleProvider } from '@/infra/modules';
 
@@ -49,17 +51,7 @@ export function setup(jsx: ReactElement, useFakeTimers = false): SetupResult {
   };
 }
 
-export const MockedHighchartsReact = ({
-  options,
-}: {
-  /**
-   * Highcharts chart configuration object.
-   * Please refer to the Highcharts (API documentation)[https://api.highcharts.com/highcharts/].
-   */
-  options: object;
-}) => {
-  return <div>{JSON.stringify(options)}</div>;
-};
+export { MockedHighchartsReact } from './mocked-highcharts-react';
 
 type MockedSisenseContextProviderProps = PropsWithChildren<
   DeepPartial<Omit<SisenseContextPayload, 'app'>> & {
@@ -98,9 +90,11 @@ export const MockedSisenseContextProvider = ({
       }}
     >
       <ModuleProvider modules={[DashboardModule, ...(modules ?? [])]}>
-        <MenuProvider>
-          <CustomWidgetsProvider>{children}</CustomWidgetsProvider>
-        </MenuProvider>
+        <WidgetDefinitionRegistryProvider internalDefinitions={BUILT_IN_WIDGET_DEFINITIONS}>
+          <MenuProvider>
+            <CustomWidgetsProvider>{children}</CustomWidgetsProvider>
+          </MenuProvider>
+        </WidgetDefinitionRegistryProvider>
       </ModuleProvider>
     </SisenseContext.Provider>
   );

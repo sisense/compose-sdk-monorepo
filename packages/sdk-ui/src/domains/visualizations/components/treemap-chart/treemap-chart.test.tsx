@@ -6,8 +6,11 @@ import { TreemapChart } from './treemap-chart';
 
 // Mocks highcharts to prevent internal `sisense-charts` related error in testing environment
 vi.mock('highcharts-react-official', async () => {
-  const { MockedHighchartsReact }: typeof import('../../../../__test-helpers__') =
-    await vi.importActual('../../../../__test-helpers__');
+  const {
+    MockedHighchartsReact,
+  }: typeof import('../../../../__test-helpers__/mocked-highcharts-react') = await vi.importActual(
+    '../../../../__test-helpers__/mocked-highcharts-react',
+  );
   return {
     default: MockedHighchartsReact,
   };

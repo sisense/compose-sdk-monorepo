@@ -1,5 +1,5 @@
 /**
- * @alpha API Exports of the `query` module.
+ * Alpha API exports of the `query` module.
  *
  * Alpha APIs are highly experimental and subject to change.
  * Not recommended for production use.

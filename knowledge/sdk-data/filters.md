@@ -20,7 +20,7 @@ Defines every concrete `Filter` implementation (JAQL-emitting classes) and the p
 | Class        | `MembersFilter` — packages/sdk-data/src/dimensional-model/filters/filters.ts:317                                                                                          |
 | Class        | `NumericFilter` — packages/sdk-data/src/dimensional-model/filters/filters.ts:904                                                                                          |
 | Class        | `TextFilter` — packages/sdk-data/src/dimensional-model/filters/filters.ts:933                                                                                             |
-| Class        | `DateRangeFilter` — packages/sdk-data/src/dimensional-model/filters/filters.ts:1053                                                                                        |
+| Class        | `DateRangeFilter` — packages/sdk-data/src/dimensional-model/filters/filters.ts:1053                                                                                       |
 | Class        | `RelativeDateFilter` — packages/sdk-data/src/dimensional-model/filters/filters.ts:1141                                                                                    |
 | Class        | `MeasureFilter` — packages/sdk-data/src/dimensional-model/filters/filters.ts:690                                                                                          |
 | Class        | `RankingFilter` — packages/sdk-data/src/dimensional-model/filters/filters.ts:766                                                                                          |
@@ -29,12 +29,12 @@ Defines every concrete `Filter` implementation (JAQL-emitting classes) and the p
 | Class        | `ExcludeFilter` — packages/sdk-data/src/dimensional-model/filters/filters.ts:467                                                                                          |
 | Class        | `CascadingFilter` — packages/sdk-data/src/dimensional-model/filters/filters.ts:401                                                                                        |
 | Class        | `EmptyFilter` — packages/sdk-data/src/dimensional-model/filters/filters.ts:966                                                                                            |
-| Class        | `DateMeasureMembersFilter` (date measure members, extends `MembersFilter`) — packages/sdk-data/src/dimensional-model/filters/filters.ts:1378 |
-| Class        | `DateMeasureRelativeFilter` (date measure relative period, extends `RelativeDateFilter`) — packages/sdk-data/src/dimensional-model/filters/filters.ts:1453 |
+| Class        | `DateMeasureMembersFilter` (date measure members, extends `MembersFilter`) — packages/sdk-data/src/dimensional-model/filters/filters.ts:1378                              |
+| Class        | `DateMeasureRelativeFilter` (date measure relative period, extends `RelativeDateFilter`) — packages/sdk-data/src/dimensional-model/filters/filters.ts:1453                |
 | Class        | `CustomFilter` — packages/sdk-data/src/dimensional-model/filters/filters.ts:1522                                                                                          |
-| Function     | `createFilter(json)` — deserializes filter JSON — packages/sdk-data/src/dimensional-model/filters/filters.ts:1743                                                         |
-| Guards       | `isMembersFilter` etc. (per class, via `__serializable`) — packages/sdk-data/src/dimensional-model/filters/filters.ts:1572-1715                                           |
-| Function     | `toLocalIsoDateTime` (measure-filter date bounds) — packages/sdk-data/src/dimensional-model/filters/filters.ts:1026                                                        |
+| Function     | `createFilter(json)` — deserializes filter JSON — packages/sdk-data/src/dimensional-model/filters/filters.ts:1754                                                         |
+| Guards       | `isMembersFilter` etc. (per class, via `__serializable`) — packages/sdk-data/src/dimensional-model/filters/filters.ts:1572-1726                                           |
+| Function     | `toLocalIsoDateTime` (measure-filter date bounds) — packages/sdk-data/src/dimensional-model/filters/filters.ts:1026                                                       |
 | Function     | `getDefaultBaseFilterConfig` / `getDefaultMembersFilterConfig` — packages/sdk-data/src/dimensional-model/filters/filter-config-utils.ts:16 / :27                          |
 | Function     | `simplifyFilterConfig` (drops default-valued keys) — packages/sdk-data/src/dimensional-model/filters/filter-config-utils.ts:54                                            |
 | Function     | `createFilterMatcher` — packages/sdk-data/src/dimensional-model/filters/utils/filter-matcher-utils.ts:214 (barrel: packages/sdk-data/src/index.ts:17)                     |
@@ -61,18 +61,18 @@ Every class carries a discriminator used by all type guards (never rely on `inst
 readonly __serializable: string = 'MembersFilter'; // filters.ts:321, one per class
 ```
 
-Config types (packages/sdk-data/src/dimensional-model/interfaces.ts): `BaseFilterConfig` (:457, `guid?`, `disabled?`, `locked?`, `originalFilterJaql?`), `MembersFilterConfig` (:508, adds `excludeMembers?`, `enableMultiSelection?`, `deactivatedMembers?`, `backgroundFilter?`), and `FilterConfig` (:559):
+Config types (packages/sdk-data/src/dimensional-model/interfaces.ts): `BaseFilterConfig` (:457, `guid?`, `disabled?`, `locked?`, `collapsed?` (@internal), `originalFilterJaql?`), `MembersFilterConfig` (:526, adds `excludeMembers?`, `enableMultiSelection?`, `deactivatedMembers?`, `backgroundFilter?`), and `FilterConfig` (:578):
 
 ```ts
 export type FilterConfig = CompleteBaseFilterConfig | CompleteMembersFilterConfig;
 ```
 
-Defaults merged into every filter (filter-config-utils.ts:16-32): `guid: guidFast(13)`, `disabled: false`, `locked: false`; members adds `excludeMembers: false`, `enableMultiSelection: true`, `deactivatedMembers: []`.
+Defaults merged into every filter (filter-config-utils.ts:16-32): `guid: guidFast(13)`, `disabled: false`, `locked: false`; members adds `excludeMembers: false`, `enableMultiSelection: true`, `deactivatedMembers: []`. `collapsed` is internal filter tile UI state: it has no default (an unset tile is collapsed) and is read from Fusion's `jaql.collapsed` by `createFilterFromJaql`.
 
 # How it connects
 
 - Every factory function is wrapped with `withComposeCodeForFilter` / `withComposeCodeForFilterRelations` from [compose-code](./compose-code.md), which stamps `composeCode` on the returned filter (factory.ts:65-69 shows the pattern).
-- Filters extend `DimensionalElement` ([core-elements](./core-elements.md)); `jaql()` (filters.ts:205) emits `panel: 'scope'` JAQL that sdk-query-client sends to the server; `name` is a hash of the JAQL (filters.ts:164).
+- Filters extend `DimensionalElement` ([core-elements](./core-elements.md)); `jaql()` (filters.ts:205) emits `panel: 'scope'` JAQL that sdk-query-client sends to the server; `name` is a hash of the JAQL (filters.ts:164); `MembersFilter.name` also hashes its config without `guid`, `originalFilterJaql` and `collapsed` (filters.ts:355), because sdk-ui's `useSynchronizedFilter` re-syncs a tile from props only when `name` changes, so a config-only edit such as `enableMultiSelection` must change it while the tile expand state must not.
 - `logic.and`/`logic.or` produce the [filter-relations](./filter-relations.md) tree; `helpers.ts` transformers accept `Filter[] | FilterRelations` and delegate to relation-aware utilities.
 - `createFilterMatcher` builds a client-side predicate from `FilterJaql` (members/exclude/text/numeric) — used by pivot highlight matching in sdk-ui; `isIncludeAllMembersFilter` lets query layers drop no-op members filters.
 - `formula-filter-helpers.ts` transforms filters embedded in calculated-measure contexts ([measures](./measures.md)); matching resolves through `getAttributeCompareId` so attribute- and instance-targeting agree.

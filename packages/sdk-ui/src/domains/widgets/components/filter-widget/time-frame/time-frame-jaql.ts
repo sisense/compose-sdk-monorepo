@@ -54,11 +54,36 @@ const LEVEL_TO_GRAIN = new Map<string, RangeGrain>([
 ]);
 
 /**
+ * The offered frames minus those whose grain another filter on the same dimension already
+ * claims. Picking a frame moves the widget to the frame's grain, so a frame on a claimed
+ * grain would put two filters on one level. Only the grain of the frame already selected
+ * stays: that level is the widget's own, and keeping it keeps the selection clearable. The
+ * level a widget merely sits at gets no such exemption — a widget with nothing selected may
+ * sit on a level another filter owns, and offering its frames would publish onto it.
+ * Applied after `readTimeFramesInput`, so the guard's fallback to the default 11 never
+ * brings a claimed frame back; the result may hold fewer than two frames, or none.
+ * @param frames - The offered set, already read through the guard.
+ * @param excludedDateLevels - `DateLevels` names claimed by other filters.
+ * @param selected - The frame the widget's linked filter holds, if any.
+ * @returns The frames still free to pick, in the given order.
+ */
+export function withoutClaimedGrains(
+  frames: readonly RelativeSpec[],
+  excludedDateLevels: readonly string[] | undefined,
+  selected?: RelativeSpec,
+): readonly RelativeSpec[] {
+  if (!excludedDateLevels || excludedDateLevels.length === 0) return frames;
+  const excluded = new Set(excludedDateLevels);
+  return frames.filter(
+    (frame) => frame.grain === selected?.grain || !excluded.has(GRAIN_TO_LEVEL[frame.grain]),
+  );
+}
+
+/**
  * The `offset` value a spec emits — 0 iff the window includes the current period.
  * See the file header for the full table.
  * @param spec - The frame.
  * @returns 0 when the window reaches the current period; 1 otherwise.
- * @internal
  */
 export function offsetOf(spec: RelativeSpec): 0 | 1 {
   if (spec.tense === 'this') return 0;
@@ -73,7 +98,6 @@ export function offsetOf(spec: RelativeSpec): 0 | 1 {
  * heals it. `this` is always 1.
  * @param spec - The frame.
  * @returns The emitted `count`.
- * @internal
  */
 export function countOf(spec: RelativeSpec): number {
   if (spec.tense === 'this') return 1;
@@ -90,7 +114,6 @@ export function countOf(spec: RelativeSpec): number {
  * @param attribute - The widget's attribute, at whatever level it was given.
  * @param t - Optional translator for the published attribute's display name.
  * @returns A `RelativeDateFilter` whose JAQL is `{ last | next: { count, offset } }`.
- * @internal
  */
 export function timeFrameToFilter(
   spec: RelativeSpec,
@@ -120,7 +143,6 @@ export function timeFrameToFilter(
  * @param filter - The linked filter, if any.
  * @param offered - The frames the widget currently offers, ≥ 2.
  * @returns The matching frame from `offered`, or `undefined`.
- * @internal
  */
 export function filterToTimeFrame(
   filter: Filter | null | undefined,
@@ -168,7 +190,6 @@ export function filterToTimeFrame(
  * @param grain - The frame's grain, which the outgoing attribute is re-levelled to.
  * @param t - Optional translator so the display name follows the house `Months in Date` shape.
  * @returns The re-levelled level attribute.
- * @internal
  */
 function levelAttributeAt(attribute: Attribute, grain: RangeGrain, t?: TFunction): LevelAttribute {
   const granularity = GRAIN_TO_LEVEL[grain];
@@ -195,6 +216,5 @@ function levelAttributeAt(attribute: Attribute, grain: RangeGrain, t?: TFunction
  * Derived from the read guard's no-input branch so the default stays single-sourced:
  * `readTimeFramesInput(undefined)` returns the same 11 default frames the renderer
  * falls back to when no curated set is persisted.
- * @internal
  */
 export const DEFAULT_OFFERED_FRAMES: readonly RelativeSpec[] = readTimeFramesInput(undefined);

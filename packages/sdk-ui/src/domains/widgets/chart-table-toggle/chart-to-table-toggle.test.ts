@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { BUILT_IN_CHART_TYPES } from '@/domains/widgets/built-in-widgets/__test-helpers__/chart-types';
+import { abilitiesOfKey } from '@/domains/widgets/widget-identity';
+
 import {
   applyChartTableOverride,
   hasFlattenedTableColumns,
@@ -15,17 +18,31 @@ describe('supportsChartToTableToggle', () => {
     },
   );
 
-  it.each(['indicator', 'table', 'kpi', 'image'] as const)('returns false for %s', (chartType) => {
+  it.each(['indicator', 'table', 'kpi'] as const)('returns false for %s', (chartType) => {
     expect(supportsChartToTableToggle(chartType)).toBe(false);
   });
 
-  it('returns true for unknown chart types', () => {
-    expect(supportsChartToTableToggle('custom-xyz')).toBe(true);
+  it('returns false for chart types without a widget key, which cannot render', () => {
+    expect(supportsChartToTableToggle('custom-xyz')).toBe(false);
+    expect(supportsChartToTableToggle('image')).toBe(false);
   });
 
   it('returns false for empty or missing chart type', () => {
     expect(supportsChartToTableToggle(undefined)).toBe(false);
     expect(supportsChartToTableToggle('')).toBe(false);
+  });
+
+  it('follows the tableView ability for every built-in chart type, as before', () => {
+    const chartTypes = BUILT_IN_CHART_TYPES;
+
+    chartTypes.forEach((chartType) =>
+      expect(supportsChartToTableToggle(chartType)).toBe(abilitiesOfKey(chartType).tableView),
+    );
+    expect(chartTypes.filter((chartType) => !supportsChartToTableToggle(chartType))).toEqual([
+      'indicator',
+      'kpi',
+      'table',
+    ]);
   });
 });
 

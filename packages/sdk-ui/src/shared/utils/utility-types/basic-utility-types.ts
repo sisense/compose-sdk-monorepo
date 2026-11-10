@@ -50,6 +50,8 @@ export type AnyObject = Record<string, any>;
 
 /**
  * Empty object with no properties
+ *
+ * @public
  */
 export type EmptyObject = Record<string, never>;
 

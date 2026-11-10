@@ -5,13 +5,21 @@ import { Mock } from 'vitest';
 
 import { setup } from '@/__test-helpers__';
 import * as DM from '@/__test-helpers__/sample-ecommerce';
+import { useWidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
+import {
+  PLUGIN_ABILITY_DEFAULTS,
+  withAbilityOverrides,
+} from '@/domains/widgets/widget-identity/ability-defaults';
+import type { WidgetMetadata } from '@/domains/widgets/widget-metadata/types';
 import { MenuProvider } from '@/infra/contexts/menu-provider/menu-provider';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
-import { useWidgetDefinitionRegistry } from '@/infra/plugins/use-widget-definition-registry';
 
 import { CustomWidget } from './custom-widget';
 
-vi.mock('@/infra/plugins/use-widget-definition-registry');
+vi.mock('@/domains/widgets/widget-definitions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/domains/widgets/widget-definitions')>()),
+  useWidgetDefinitionRegistry: vi.fn(),
+}));
 vi.mock('@/infra/contexts/sisense-context/sisense-context');
 
 describe('CustomWidget', () => {
@@ -19,6 +27,7 @@ describe('CustomWidget', () => {
   const mockUseSisenseContext = useSisenseContext as unknown as Mock;
 
   const customWidgetMap = new Map<string, (props: unknown) => React.JSX.Element>();
+  const metadataMap = new Map<string, WidgetMetadata>();
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -34,8 +43,10 @@ describe('CustomWidget', () => {
     });
 
     customWidgetMap.clear();
+    metadataMap.clear();
     mockUseWidgetDefinitionRegistry.mockReturnValue({
       getComponent: (key: string) => customWidgetMap.get(key),
+      get: (key: string) => metadataMap.get(key),
     });
   });
 
@@ -46,6 +57,38 @@ describe('CustomWidget', () => {
 
     // So let's look for that text in the DOM:
     expect(getByRole('generic', { name: 'error-box' })).toBeInTheDocument();
+  });
+
+  it('sizes the widget from the abilities its plugin declares', () => {
+    const customWidgetComponentMock = vi.fn((_props: unknown) => <div>Custom Widget Content</div>);
+    customWidgetMap.set('sized-widget', customWidgetComponentMock);
+    metadataMap.set('custom:sized-widget', {
+      key: 'custom:sized-widget',
+      displayName: 'Sized',
+      abilities: withAbilityOverrides(PLUGIN_ABILITY_DEFAULTS, {
+        layout: { defaultSize: { width: 300, height: 200 } },
+      }),
+    });
+
+    render(<CustomWidget customWidgetType="sized-widget" dataOptions={{}} />);
+
+    expect(customWidgetComponentMock.mock.calls[0]?.[0]).toMatchObject({
+      styleOptions: { width: 300, height: 200 },
+    });
+  });
+
+  // Deliberate difference: the tabber takes Fusion's 512x32 button bar, not the line chart size.
+  // No metadata is registered here: the size comes from the tabber manifest, which the lookup reads
+  // before the registry.
+  it('sizes the tabber as its manifest declares', () => {
+    const customWidgetComponentMock = vi.fn((_props: unknown) => <div>Tabber</div>);
+    customWidgetMap.set('tabber-buttons', customWidgetComponentMock);
+
+    render(<CustomWidget customWidgetType="tabber-buttons" dataOptions={{}} />);
+
+    expect(customWidgetComponentMock.mock.calls[0]?.[0]).toMatchObject({
+      styleOptions: { width: 512, height: 32 },
+    });
   });
 
   it('renders custom widget when custom widget is found', () => {

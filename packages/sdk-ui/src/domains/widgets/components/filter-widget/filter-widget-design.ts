@@ -10,7 +10,6 @@ import type {
 
 /**
  * Defines visual parameters shared across FilterWidget filter types.
- * @internal
  */
 export const filterWidgetDesign = {
   emptySetup: {
@@ -54,7 +53,6 @@ export const filterWidgetDesign = {
  * Only the non-colour half: size, corner radius and placement have no theme role to defer
  * to, so a fixed default is the only answer. Colour is resolved against the dashboard theme
  * instead — see `filter-widget-theme.ts` — which is why no colour appears here.
- * @internal
  */
 export const FILTER_WIDGET_DESIGN_DEFAULTS: Required<
   Pick<
@@ -109,7 +107,6 @@ function alignItemsForAlign(align: FilterWidgetControlAlignVertical): CSSPropert
  * extractFilterWidgetControlStyle({ primaryText: '#111', size: 'l', unknown: true });
  * // → { primaryText: '#111', size: 'l' }
  * ```
- * @internal
  */
 export function extractFilterWidgetControlStyle(
   raw: unknown,
@@ -143,7 +140,6 @@ export function extractFilterWidgetControlStyle(
  * const { tokens, containerAlign } = resolveFilterWidgetControlStyle({ size: 'xl' });
  * // tokens.size === 'xl', tokens.cornerRadius === 's' (the default)
  * ```
- * @internal
  */
 export type ResolvedFilterWidgetControlStyle = {
   /** The shape defaults, overridden by whatever the style set. */
@@ -167,7 +163,6 @@ export type ResolvedFilterWidgetControlStyle = {
  * const resolved = resolveFilterWidgetControlStyle({ alignHorizontal: 'right' });
  * // resolved.containerAlign.justifyContent === 'flex-end'
  * ```
- * @internal
  */
 export function resolveFilterWidgetControlStyle(
   design?: FilterWidgetControlStyleOptions | null,
@@ -222,7 +217,6 @@ export function resolveFilterWidgetControlStyle(
  * Colour, size and radius come from {@link resolveFilterWidgetControlStyle} — the Filter
  * Style panel's tokens — which `components/field-palette.ts` resolves against the
  * dashboard theme.
- * @internal
  */
 export const membersFilterWidgetDesign = {
   /** Defines the minimum container width in px for all dimension variants. */

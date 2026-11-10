@@ -59,6 +59,7 @@ export type {
  *
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 export const useGetDataSourceDimensions = (
   params: MaybeRefOrWithRefs<GetDataSourceDimensionsParams>,

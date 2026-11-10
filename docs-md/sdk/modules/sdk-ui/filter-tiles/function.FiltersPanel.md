@@ -6,7 +6,7 @@ title: FiltersPanel
 
 > **FiltersPanel**(`props`): `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Filters panel component that renders a list of filter tiles
+Filters panel component that renders a list of filter tiles.
 
 ## Parameters
 

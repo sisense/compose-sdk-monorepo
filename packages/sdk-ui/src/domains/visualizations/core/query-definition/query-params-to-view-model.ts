@@ -28,7 +28,6 @@ import { isPillItem, type QueryDefinitionViewModel, type QueryPillItem } from '.
  * @param attr - Attribute to label.
  * @param t - Optional i18n translate function for date-level attributes.
  * @returns Display label for the attribute.
- * @internal
  */
 export function getAttributeLabel(attr: Attribute, t?: TFunction): string {
   if (t && isDimensionalLevelAttribute(attr)) {
@@ -110,7 +109,6 @@ function getGeneratedFormulaLabel(measure: Measure, t?: TFunction): string | und
  * @param measure - Measure to label.
  * @param t - Optional i18n translate function.
  * @returns Display label for the measure.
- * @internal
  */
 export function getMeasureLabel(measure: Measure, t?: TFunction): string {
   const hasFriendlyName = Boolean(measure.title) && measure.title !== measure.name;
@@ -130,7 +128,6 @@ export function getMeasureLabel(measure: Measure, t?: TFunction): string {
  * @param filter - Filter to label.
  * @param t - Optional i18n translate function for the attribute label and the chip value.
  * @returns Readable chip text, or an empty string when the filter should render no chip.
- * @internal
  */
 export function getFilterLabel(filter: Filter, t?: TFunction): string {
   if (!filter.attribute) {
@@ -150,7 +147,6 @@ export function getFilterLabel(filter: Filter, t?: TFunction): string {
  *   dimensions and filters use `attribute.datetimeName.*` strings (e.g. "Months in Date"). When omitted,
  *   the field label follows the chip-label rule on `title`/`name`.
  * @returns QueryDefinitionViewModel (pills and connectors).
- * @sisenseInternal
  */
 export function baseQueryParamsToViewModel(
   params: BaseQueryParams,

@@ -4,7 +4,7 @@ title: FiltersPanelConfig
 
 # Interface FiltersPanelConfig
 
-Configuration for the filters panel
+Configuration for the filters panel.
 
 ## Properties
 

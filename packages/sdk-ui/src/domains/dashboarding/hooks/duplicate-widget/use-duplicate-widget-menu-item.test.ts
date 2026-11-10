@@ -3,6 +3,19 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { WidgetProps } from '@/domains/widgets/components/widget/types.js';
 import { WidgetHeaderMenuTargets } from '@/domains/widgets/shared/widget-header/widget-header-menu-targets.js';
+import { BUILT_IN_WIDGET_DEFINITIONS } from '@/domains/widgets/widget-definitions/built-in-definitions';
+import { WidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions/widget-definition-registry';
+import {
+  BuiltInWidgetRegistryProvider,
+  createTestWidgetRegistry,
+  customWidgetOf,
+  customWidgetProps,
+  DEFAULT_PLUGIN,
+  NON_DUPLICABLE_PLUGIN,
+  TABBER,
+  withWidgetRegistry,
+} from '@/infra/plugins/__test-helpers__/widget-abilities-registry';
+import { toWidgetDefinition } from '@/infra/plugins/widget-plugins/to-widget-definition';
 import { findMenuActionByPath } from '@/shared/types/__test-helpers__/find-menu-item.js';
 
 import {
@@ -24,6 +37,7 @@ const createMinimalWidget = (overrides?: Partial<WidgetProps>): WidgetProps =>
   ({
     id: 'widget-1',
     widgetType: 'chart',
+    chartType: 'column',
     dataOptions: {},
     ...overrides,
   } as WidgetProps);
@@ -62,7 +76,9 @@ describe('useDuplicateWidgetMenuItem', () => {
       setWidgetsOptions,
     };
 
-    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params));
+    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
+      wrapper: BuiltInWidgetRegistryProvider,
+    });
 
     expect(result.current.widgets).toEqual(widgets);
     expect(result.current.widgets[0]).not.toHaveProperty('config.header.menu');
@@ -82,7 +98,9 @@ describe('useDuplicateWidgetMenuItem', () => {
       enabled: true,
     };
 
-    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params));
+    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
+      wrapper: BuiltInWidgetRegistryProvider,
+    });
 
     expect(result.current.widgets).not.toBe(widgets);
     expect(result.current.widgets).toHaveLength(1);
@@ -112,7 +130,9 @@ describe('useDuplicateWidgetMenuItem', () => {
       enabled: true,
     };
 
-    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params));
+    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
+      wrapper: BuiltInWidgetRegistryProvider,
+    });
     const onClick = getDuplicateMenuItemOnClick(result.current.widgets[0]!);
     expect(onClick).toBeDefined();
 
@@ -152,7 +172,9 @@ describe('useDuplicateWidgetMenuItem', () => {
       persistence: { addWidget },
     };
 
-    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params));
+    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
+      wrapper: BuiltInWidgetRegistryProvider,
+    });
     const onClick = getDuplicateMenuItemOnClick(result.current.widgets[0]!);
 
     await act(async () => {
@@ -182,7 +204,9 @@ describe('useDuplicateWidgetMenuItem', () => {
       enabled: true,
     };
 
-    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params));
+    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
+      wrapper: BuiltInWidgetRegistryProvider,
+    });
     const onClick = getDuplicateMenuItemOnClick(result.current.widgets[0]!);
     expect(onClick).toBeDefined();
 
@@ -235,7 +259,9 @@ describe('useDuplicateWidgetMenuItem', () => {
       enabled: true,
     };
 
-    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params));
+    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
+      wrapper: BuiltInWidgetRegistryProvider,
+    });
     const onClick = getDuplicateMenuItemOnClick(result.current.widgets[0]!);
 
     await act(async () => {
@@ -287,7 +313,9 @@ describe('useDuplicateWidgetMenuItem', () => {
       persistence: { addWidget },
     };
 
-    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params));
+    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
+      wrapper: BuiltInWidgetRegistryProvider,
+    });
     const onClick = getDuplicateMenuItemOnClick(result.current.widgets[0]!);
 
     await act(async () => {
@@ -339,7 +367,9 @@ describe('useDuplicateWidgetMenuItem', () => {
       enabled: true,
     };
 
-    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params));
+    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
+      wrapper: BuiltInWidgetRegistryProvider,
+    });
     const onClick = getDuplicateMenuItemOnClick(result.current.widgets[0]!);
 
     await act(async () => {
@@ -371,7 +401,9 @@ describe('useDuplicateWidgetMenuItem', () => {
       enabled: true,
     };
 
-    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params));
+    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
+      wrapper: BuiltInWidgetRegistryProvider,
+    });
     const onClick = getDuplicateMenuItemOnClick(result.current.widgets[0]!);
 
     await act(async () => {
@@ -403,7 +435,9 @@ describe('useDuplicateWidgetMenuItem', () => {
       persistence: { addWidget },
     };
 
-    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params));
+    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
+      wrapper: BuiltInWidgetRegistryProvider,
+    });
     const onClick = getDuplicateMenuItemOnClick(result.current.widgets[0]!);
 
     await act(async () => {
@@ -446,7 +480,9 @@ describe('useDuplicateWidgetMenuItem', () => {
       persistence: { addWidget },
     };
 
-    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params));
+    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
+      wrapper: BuiltInWidgetRegistryProvider,
+    });
     const onClick = getDuplicateMenuItemOnClick(result.current.widgets[0]!);
 
     await act(async () => {
@@ -477,7 +513,9 @@ describe('useDuplicateWidgetMenuItem', () => {
       setWidgetsOptions: vi.fn(),
     };
 
-    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params));
+    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
+      wrapper: BuiltInWidgetRegistryProvider,
+    });
 
     expect(result.current.widgets).toEqual(widgets);
     expect(result.current.widgets[0]).not.toHaveProperty('config.header.menu.items');
@@ -499,10 +537,103 @@ describe('useDuplicateWidgetMenuItem', () => {
         enabled: true,
       };
 
-      const { result } = renderHook(() => useDuplicateWidgetMenuItem(params));
+      const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
+        wrapper: BuiltInWidgetRegistryProvider,
+      });
 
       expect(getDuplicateMenuItemOnClick(result.current.widgets[0])).toBeUndefined();
       expect(getDuplicateMenuItemOnClick(result.current.widgets[1])).toBeDefined();
     },
   );
+
+  it.each(['filter', 'tabber-buttons'])(
+    'adds the duplicate menu item to a registered custom widget of type "%s" (the policy lists widget keys)',
+    (customWidgetType) => {
+      const widgets = [customWidgetProps(customWidgetType, { id: 'w1' })];
+      const params: UseDuplicateWidgetMenuItemParams = {
+        widgets,
+        setWidgets: vi.fn(),
+        widgetsLayout: createLayout('w1'),
+        setWidgetsLayout: vi.fn(),
+        setWidgetsOptions: vi.fn(),
+        enabled: true,
+      };
+      const registry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
+      registry.register(toWidgetDefinition(customWidgetOf('filter'), 'filter-manifest'), 'plugin');
+
+      const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
+        wrapper: withWidgetRegistry(registry),
+      });
+
+      expect(getDuplicateMenuItemOnClick(result.current.widgets[0])).toBeDefined();
+    },
+  );
+
+  it('adds no duplicate menu item to an unregistered plugin', () => {
+    const params: UseDuplicateWidgetMenuItemParams = {
+      widgets: [customWidgetProps('unregistered-plugin', { id: 'w1' })],
+      setWidgets: vi.fn(),
+      widgetsLayout: createLayout('w1'),
+      setWidgetsLayout: vi.fn(),
+      setWidgetsOptions: vi.fn(),
+      enabled: true,
+    };
+
+    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
+      wrapper: BuiltInWidgetRegistryProvider,
+    });
+
+    expect(getDuplicateMenuItemOnClick(result.current.widgets[0])).toBeUndefined();
+  });
+
+  it('adds no duplicate menu item to a widget without a widget key (it renders only an error)', () => {
+    const widgets = [
+      createMinimalWidget({ id: 'w1', chartType: undefined } as Partial<WidgetProps>),
+      createMinimalWidget({ id: 'w2', chartType: 'image' } as Partial<WidgetProps>),
+    ];
+    const params: UseDuplicateWidgetMenuItemParams = {
+      widgets,
+      setWidgets: vi.fn(),
+      widgetsLayout: createLayout('w1'),
+      setWidgetsLayout: vi.fn(),
+      setWidgetsOptions: vi.fn(),
+      enabled: true,
+    };
+
+    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
+      wrapper: BuiltInWidgetRegistryProvider,
+    });
+
+    expect(result.current.widgets).toEqual(widgets);
+  });
+
+  describe('duplicable ability through the widget definition registry', () => {
+    const hasDuplicateItem = (customWidgetType: string): boolean => {
+      const widgets = [customWidgetProps(customWidgetType, { id: 'w1' })];
+      const params: UseDuplicateWidgetMenuItemParams = {
+        widgets,
+        setWidgets: vi.fn(),
+        widgetsLayout: createLayout('w1'),
+        setWidgetsLayout: vi.fn(),
+        setWidgetsOptions: vi.fn(),
+        enabled: true,
+      };
+      const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
+        wrapper: withWidgetRegistry(createTestWidgetRegistry()),
+      });
+      return getDuplicateMenuItemOnClick(result.current.widgets[0]) !== undefined;
+    };
+
+    it('adds no duplicate menu item to a plugin that declares duplicable false', () => {
+      expect(hasDuplicateItem(NON_DUPLICABLE_PLUGIN)).toBe(false);
+    });
+
+    it('adds the duplicate menu item to a plugin without a declaration, as before', () => {
+      expect(hasDuplicateItem(DEFAULT_PLUGIN)).toBe(true);
+    });
+
+    it('adds the duplicate menu item to the tabber, as before', () => {
+      expect(hasDuplicateItem(TABBER)).toBe(true);
+    });
+  });
 });

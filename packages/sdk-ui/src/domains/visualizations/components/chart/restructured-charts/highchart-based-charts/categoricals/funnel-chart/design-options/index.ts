@@ -1,3 +1,4 @@
+import cloneDeep from 'lodash-es/cloneDeep';
 import { DeepPartial } from 'ts-essentials';
 
 import { BaseDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/base-design-options.js';
@@ -7,6 +8,7 @@ import {
   DefaultFunnelSize,
   DefaultFunnelType,
 } from '@/domains/visualizations/core/chart-options-processor/translations/funnel-plot-options.js';
+import { FUNNEL_STYLE_DEFAULTS } from '@/domains/widgets/built-in-widgets/funnel/style-defaults';
 import { omitUndefinedAndEmpty } from '@/shared/utils/omit-undefined';
 import { ChartStyleOptions } from '@/types';
 
@@ -72,16 +74,7 @@ export function isCorrectStyleOptions(
  * Gets default style options for funnel charts.
  */
 export function getDefaultStyleOptions(): FunnelChartStyleOptions {
-  return {
-    legend: {
-      enabled: true,
-      position: 'bottom',
-    },
-    funnelType: DefaultFunnelType,
-    funnelSize: DefaultFunnelSize,
-    funnelDirection: DefaultFunnelDirection,
-    seriesLabels: DefaultFunnelSeriesLabels,
-  };
+  return cloneDeep(FUNNEL_STYLE_DEFAULTS);
 }
 
 /**

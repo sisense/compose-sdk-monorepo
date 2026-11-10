@@ -1,6 +1,7 @@
 import { attributeFactory, filterFactory, type MembersFilter } from '@sisense/sdk-data';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
+import { setTimeout } from 'timers/promises';
 import { expect } from 'vitest';
 
 import * as jaqlAgeRange from '@/__mocks__/data/mock-jaql-age-range.json';
@@ -53,9 +54,8 @@ describe('MemberFilterTile', () => {
     );
   });
 
-  it('does not render normally for a calculated dimension (filters unsupported)', async () => {
-    // A calculated dimension cannot back a filter; the tile must surface an error
-    // (via the data-layer guard) instead of rendering its normal content.
+  it('shows an error box for a calculated dimension once expanded', async () => {
+    // A calculated dimension cannot back a filter; the tile shows an error instead of members
     const calcDim = attributeFactory.customFormula('Bucket', "IF([rev] > 1000, 'A', 'B')", {
       rev: DM.Commerce.Revenue,
     });
@@ -72,9 +72,9 @@ describe('MemberFilterTile', () => {
         />
       </SisenseContextProvider>,
     );
+    // The members query runs on the first expand; its error box replaces the members list
+    fireEvent.click(await screen.findByTestId('expand-collapse-button'));
 
-    // The normal tile content (its title) must not be rendered.
-    expect(screen.queryByText(filterTitle)).not.toBeInTheDocument();
     expect(await screen.findByLabelText('error-box')).toBeInTheDocument();
   });
 
@@ -221,6 +221,8 @@ describe('MemberFilterTile', () => {
         />
       </SisenseContextProvider>,
     );
+    // The members query runs on the first expand
+    fireEvent.click(await screen.findByTestId('expand-collapse-button'));
 
     // The tile renders a contained error box and keeps its header, rather than
     // crashing (a thrown hooks-order error would replace the whole tile).
@@ -231,7 +233,7 @@ describe('MemberFilterTile', () => {
     expect(errorBox.textContent ?? '').not.toMatch(/Rendered fewer hooks|early return statement/i);
   });
 
-  it('should not have a delete button by default', async () => {
+  it('should not have a delete button by default', () => {
     const filterTitle = 'Member Filter Title';
     const filter = filterFactory.members(DM.Commerce.AgeRange, ['0-18', '65+']) as MembersFilter;
     const { queryByTestId } = render(
@@ -347,5 +349,61 @@ describe('MemberFilterTile', () => {
       </SisenseContextProvider>,
     );
     expect(await screen.findByLabelText('Filter tile menu')).toBeInTheDocument();
+  });
+
+  describe('members query', () => {
+    let jaqlRequestCount: number;
+    beforeEach(() => {
+      jaqlRequestCount = 0;
+      server.use(
+        http.post('*/api/datasources/:dataSource/jaql', () => {
+          jaqlRequestCount += 1;
+          return HttpResponse.json(jaqlAgeRange);
+        }),
+      );
+    });
+
+    const renderTile = (filter: MembersFilter) =>
+      render(
+        <SisenseContextProvider {...contextProviderProps}>
+          <MemberFilterTile
+            title="Age Range"
+            dataSource={'Some datasource'}
+            attribute={DM.Commerce.AgeRange}
+            filter={filter}
+            onChange={() => {}}
+          />
+        </SisenseContextProvider>,
+      );
+
+    it('runs on the first expand only and keeps the members afterwards', async () => {
+      renderTile(filterFactory.members(DM.Commerce.AgeRange, ['0-18', '65+']) as MembersFilter);
+
+      // The collapsed tile shows the selected members without the query
+      expect(await screen.findByText('65+')).toBeInTheDocument();
+      await setTimeout(100);
+      expect(jaqlRequestCount).toBe(0);
+
+      const expandButton = screen.getByTestId('expand-collapse-button');
+      fireEvent.click(expandButton);
+      expect(await screen.findByText('19-24')).toBeInTheDocument();
+
+      fireEvent.click(expandButton);
+      fireEvent.click(expandButton);
+      expect(await screen.findByText('19-24')).toBeInTheDocument();
+      await setTimeout(100);
+      expect(jaqlRequestCount).toBe(1);
+    });
+
+    it('runs on mount for a tile saved as expanded', async () => {
+      renderTile(
+        filterFactory.members(DM.Commerce.AgeRange, ['0-18'], {
+          collapsed: false,
+        }) as MembersFilter,
+      );
+
+      expect(await screen.findByText('19-24')).toBeInTheDocument();
+      expect(jaqlRequestCount).toBe(1);
+    });
   });
 });

@@ -21,7 +21,6 @@ const openOverlays: object[] = [];
  * @param active - Whether the overlay is open and should listen
  * @param onDismiss - Called when the overlay should close
  * @returns `anchorRef` for the control, and `overlayRef` for the panel it opens
- * @internal
  */
 export function useDismiss<T extends HTMLElement>(active: boolean, onDismiss: () => void) {
   const anchorRef = useRef<T>(null);

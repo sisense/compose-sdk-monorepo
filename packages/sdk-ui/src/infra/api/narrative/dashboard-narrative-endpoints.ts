@@ -5,26 +5,22 @@ import { NARRATIVE_BY_CSDK } from './narrative-constants.js';
 
 /**
  * Dashboard narrative endpoint for callers that hold JAQL rather than saved widget ids.
- * @internal
  */
 export const DASHBOARD_NARRATIVE_QUERIES_ENDPOINT = 'api/v2/ai/narrative/queries';
 
 /**
  * Dashboard narrative endpoint for a saved dashboard, followed by `/{dashboardId}`. The service
  * reads the dashboard's widgets, number formats and AI context itself.
- * @internal
  */
 export const DASHBOARD_NARRATIVE_DASHBOARDS_ENDPOINT = 'api/v2/ai/narrative/dashboards';
 
 /**
  * Upper bound on `queries` per request; the service rejects longer lists with 422.
- * @internal
  */
 export const DASHBOARD_NARRATIVE_MAX_QUERIES = 50;
 
 /**
  * One widget's query as sent to the dashboard narrative endpoint.
- * @internal
  */
 export type DashboardNarrativeQuery = {
   /** Executable JAQL of the widget. `by` is set by {@link getDashboardNarrative}. */
@@ -43,13 +39,11 @@ export type DashboardNarrativeQuery = {
 /**
  * Number format of one measure, in the shape of a Fusion widget panel item's `format.mask`:
  * `type`, `decimals`, `separated`, `abbreviations`, `currency`.
- * @internal
  */
 export type DashboardNarrativeMeasureFormat = Record<string, unknown>;
 
 /**
  * Request body of {@link DASHBOARD_NARRATIVE_QUERIES_ENDPOINT}.
- * @internal
  */
 export type DashboardNarrativeQueriesRequest = DashboardNarrativeRequestOptions & {
   /** 1 to {@link DASHBOARD_NARRATIVE_MAX_QUERIES} entries. */
@@ -59,20 +53,17 @@ export type DashboardNarrativeQueriesRequest = DashboardNarrativeRequestOptions 
 /**
  * Whether a generation is the widget's first narrative or a repeat of one it has shown, reported
  * for the service's usage tracking.
- * @internal
  */
 export type DashboardNarrativeSubActionType = 'generate' | 'regenerate';
 
 /**
  * What asked for a generation — a control, or an export that renders without a user —
  * reported for the service's usage tracking.
- * @sisenseInternal
  */
 export type DashboardNarrativeTriggerType = 'widgetButton' | 'assistantCard' | 'export';
 
 /**
  * Options shared by every dashboard narrative route.
- * @internal
  */
 export type DashboardNarrativeRequestOptions = {
   /**
@@ -89,7 +80,6 @@ export type DashboardNarrativeRequestOptions = {
 
 /**
  * Request body fields every dashboard narrative route shares, as the service reads them.
- * @internal
  */
 export type DashboardNarrativeRequestBody = {
   cacheOnly?: true;
@@ -101,7 +91,6 @@ export type DashboardNarrativeRequestBody = {
 
 /**
  * Options of {@link getDashboardNarrativeByDashboardId}.
- * @internal
  */
 export type DashboardNarrativeByIdOptions = DashboardNarrativeRequestOptions & {
   /**
@@ -123,13 +112,11 @@ export type DashboardNarrativeByIdOptions = DashboardNarrativeRequestOptions & {
 
 /**
  * Sentiment of one insight as classified by the service.
- * @internal
  */
 export type DashboardNarrativeInsightStatusDto = 'positive' | 'negative' | 'neutral';
 
 /**
  * One insight of the wire response.
- * @internal
  */
 export type DashboardNarrativeInsightDto = {
   /** Insight sentence, markdown bold only. */
@@ -140,7 +127,6 @@ export type DashboardNarrativeInsightDto = {
 /**
  * Wire response of every dashboard narrative route. Mapped into the UI view model by a single
  * transformer; nothing renders this type directly.
- * @internal
  */
 export type DashboardNarrativeResponseDto = {
   /** Summary paragraph, markdown bold only. */
@@ -172,7 +158,6 @@ export type DashboardNarrativeResponseDto = {
  * which a generated or cached narrative never has.
  * @param response - Response to a request made with `cacheOnly`.
  * @returns `true` when the cache held no narrative.
- * @internal
  */
 export function isDashboardNarrativeCacheMiss(response: DashboardNarrativeResponseDto): boolean {
   return response.overview === '';
@@ -195,7 +180,6 @@ function hasStatusProperty(obj: object): obj is object & { status: unknown } {
  * carried by the rest client's error.
  * @param error - Rejection of {@link getDashboardNarrative}.
  * @returns `true` for every 5xx status; `false` for every other status and for non-HTTP errors.
- * @internal
  */
 export function isRetryableDashboardNarrativeError(error: unknown): boolean {
   if (typeof error !== 'object' || error === null || !hasStatusProperty(error)) return false;
@@ -231,7 +215,6 @@ function toRequestFields(options: DashboardNarrativeRequestOptions): DashboardNa
  * @param request - Queries to narrate, at most {@link DASHBOARD_NARRATIVE_MAX_QUERIES}.
  * @returns Promise that resolves with the wire response, or `undefined` (same semantics as
  *   `HttpClient.post`).
- * @internal
  */
 export function getDashboardNarrative(
   httpClient: HttpClient,
@@ -254,7 +237,6 @@ export function getDashboardNarrative(
  * @param options - Request options.
  * @returns Promise that resolves with the wire response, or `undefined` (same semantics as
  *   `HttpClient.post`).
- * @internal
  */
 export function getDashboardNarrativeByDashboardId(
   httpClient: HttpClient,

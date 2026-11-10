@@ -8,7 +8,6 @@ import { type ChartType } from '@/types.js';
 
 /**
  * Props object to be passed to the chart renderer.
- * @internal
  */
 export type ChartRendererProps = {
   dataSource?: DataSource | null;
@@ -25,7 +24,6 @@ export type ChartRendererProps = {
    * chart's `ChartBuilder.renderer.isReady` predicate, which decides when `useChartOnReady`
    * fires the consumer `onReady` prop (Fusion `domready`). Highcharts wires this to
    * `chart.events.load` / `render`.
-   * @internal
    */
   onReady?: ChartProps['onReady'];
 };

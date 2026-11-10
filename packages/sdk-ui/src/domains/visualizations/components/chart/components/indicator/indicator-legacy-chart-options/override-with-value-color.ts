@@ -33,7 +33,6 @@ export type AllowedIndicatorColoringTypes = 'Static' | 'Absolute';
  * @param colorConditionValues - Resolved values of formula-driven color condition measures,
  * keyed by their query column name, used to substitute condition thresholds.
  * @returns The color options from the indicator data options.
- * @internal
  */
 export function getValueColorOptions(
   dataOptions: IndicatorChartDataOptions,

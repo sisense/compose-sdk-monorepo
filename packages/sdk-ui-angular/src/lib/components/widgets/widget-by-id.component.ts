@@ -28,6 +28,8 @@ import { type WidgetConfig } from './widget-config';
 
 /**
  * Props of the {@link WidgetByIdComponent}.
+ *
+ * @public
  */
 export interface WidgetByIdProps
   extends Omit<WithoutPreactChartEventProps<WidgetByIdPropsPreact>, 'config'>,
@@ -70,6 +72,7 @@ export interface WidgetByIdProps
  * ```
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 @Component({
   standalone: false,

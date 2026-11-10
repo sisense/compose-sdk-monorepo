@@ -8,7 +8,6 @@ const MAX_DISPLAY_ITEMS = 3;
  *
  * An object rather than a parameter list: there are eight of them, four are strings or
  * string-returning functions, and at a call site positional order would be guesswork.
- * @internal
  */
 export type MembersTriggerLabelInput = {
   /** Holds the currently selected or excluded members. */
@@ -51,7 +50,6 @@ export type MembersTriggerLabelInput = {
  * as selections.
  * @param input - The selection, the localized strings, and the optional include-mode renderer
  * @returns Trigger display string
- * @internal
  */
 export function getMembersFilterSelectTriggerLabel({
   selectedMembers,

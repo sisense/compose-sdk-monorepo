@@ -26,6 +26,8 @@ import { AiService } from '../services/ai.service';
 
 /**
  * Props of the {@link ChatbotComponent}.
+ *
+ * @public
  */
 export interface ChatbotProps extends ChatbotPropsPreact {}
 
@@ -66,6 +68,7 @@ export class ExampleComponent {
  *
  * <img src="media://angular-chatbot-example.png" width="500px" />
  * @group Generative AI
+ * @public
  */
 @Component({
   standalone: false,

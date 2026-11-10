@@ -10,6 +10,8 @@ import { SisenseContextService } from './sisense-context.service';
 
 /**
  * Parameters for retrieving an existing hierarchy models from the Sisense instance.
+ *
+ * @public
  */
 export interface GetHierarchyModelsParams extends Omit<GetHierarchyModelsParamsPreact, 'enabled'> {}
 
@@ -18,6 +20,7 @@ export interface GetHierarchyModelsParams extends Omit<GetHierarchyModelsParamsP
  *
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 @Injectable({
   providedIn: 'root',

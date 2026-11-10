@@ -1,5 +1,5 @@
 /* eslint-disable max-lines-per-function */
-import { useEffect, useReducer } from 'react';
+import { useEffect, useReducer, useRef } from 'react';
 
 import { getFilterListAndRelationsJaql } from '@sisense/sdk-data';
 
@@ -10,9 +10,11 @@ import { withTracking } from '../../../../infra/decorators/hook-decorators';
 import { TranslatableError } from '../../../../infra/translation/translatable-error';
 import { useHasChanged } from '../../../../shared/hooks/use-has-changed';
 import { useShouldLoad } from '../../../../shared/hooks/use-should-load';
-import { executePivotQuery } from '../../core/execute-query';
+import { startPivotQuery } from '../../core/execute-query';
 import { ExecutePivotQueryParams, PivotQueryState } from '../../types';
 import { pivotQueryStateReducer } from './pivot-query-state-reducer';
+
+type RunningPivotQuery = { cancel: () => void };
 
 /**
  * React hook that executes a data query for a pivot table.
@@ -60,6 +62,7 @@ import { pivotQueryStateReducer } from './pivot-query-state-reducer';
  *
  * @returns Query state that contains the status of the query execution, the result data, or the error if any occurred
  * @group Queries
+ * @public
  */
 export const useExecutePivotQuery = withTracking('useExecutePivotQuery')(
   useExecutePivotQueryInternal,
@@ -83,6 +86,11 @@ export function useExecutePivotQueryInternal(params: ExecutePivotQueryParams): P
     data: undefined,
   });
   const { isInitialized, app } = useSisenseContext();
+  // The query in flight. Tracked in a ref rather than cancelled in the loading effect's cleanup,
+  // because that effect also re-runs when `shouldLoad` changes without starting a new query.
+  const runningQueryRef = useRef<RunningPivotQuery | undefined>(undefined);
+
+  useEffect(() => () => runningQueryRef.current?.cancel(), []);
 
   useEffect(() => {
     if (!isInitialized) {
@@ -109,7 +117,10 @@ export function useExecutePivotQueryInternal(params: ExecutePivotQueryParams): P
       const { filters: filterList, relations: filterRelations } =
         getFilterListAndRelationsJaql(filters);
 
-      void executePivotQuery(
+      // A new query supersedes the one still running: cancel it on the server, and ignore its
+      // result so that a slower, older response can't overwrite this one.
+      runningQueryRef.current?.cancel();
+      const { resultPromise, cancel } = startPivotQuery(
         {
           dataSource,
           rows,
@@ -124,13 +135,24 @@ export function useExecutePivotQueryInternal(params: ExecutePivotQueryParams): P
         },
         app,
         { onBeforeQuery },
-      )
-        .then((data) => {
-          dispatch({ type: 'success', data });
-        })
-        .catch((error: Error) => {
-          dispatch({ type: 'error', error });
-        });
+      );
+      const runningQuery: RunningPivotQuery = {
+        cancel: () => {
+          cancel().catch((error: unknown) => {
+            console.warn('Failed to cancel a superseded pivot query', error);
+          });
+        },
+      };
+      runningQueryRef.current = runningQuery;
+      const settle = (action: Parameters<typeof dispatch>[0]) => {
+        if (runningQueryRef.current !== runningQuery) return;
+        runningQueryRef.current = undefined;
+        dispatch(action);
+      };
+
+      resultPromise
+        .then((data) => settle({ type: 'success', data }))
+        .catch((error: Error) => settle({ type: 'error', error }));
     }
   }, [app, isInitialized, params, shouldLoad]);
 

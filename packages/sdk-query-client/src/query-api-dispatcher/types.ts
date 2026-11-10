@@ -16,6 +16,11 @@ export type DisplayNameConfig = {
  * @sisenseInternal
  */
 export type GetDataSourceFieldsOptions = {
+  /**
+   * `genai` marks an AI caller: the server leaves out the data models, tables and columns tagged
+   * `hide_from_ai`, on the list lookup and on the field search.
+   */
+  availableFor?: 'genai';
   count?: number;
   offset?: number;
   /** Search term sent as POST body `term` (Fusion data browser). */

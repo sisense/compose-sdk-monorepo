@@ -15,6 +15,8 @@ export type { CustomWidgetQueryState };
 
 /**
  * Parameters for executing a query for a custom widget.
+ *
+ * @public
  */
 export interface ExecuteCustomWidgetQueryParams extends ExecuteCustomWidgetQueryParamsPreact {}
 
@@ -53,6 +55,7 @@ export interface ExecuteCustomWidgetQueryParams extends ExecuteCustomWidgetQuery
  * @param params - Custom widget component props containing data source, data options, filters, etc.
  * @returns Query state object with data, loading, and error states
  * @group Queries
+ * @public
  */
 export const useExecuteCustomWidgetQuery = (
   params: MaybeRefOrWithRefs<ExecuteCustomWidgetQueryParams>,

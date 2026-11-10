@@ -11,7 +11,7 @@
     "Sisense",
     "Compose SDK"
   ],
-  "version": "2.39.0",
+  "version": "2.40.0",
   "type": "module",
   "exports": {
     ".": {
@@ -94,6 +94,12 @@
   "author": "Sisense",
   "license": "SEE LICENSE IN LICENSE.md",
   "dependencies": {
+    "@codemirror/autocomplete": "^6.18.6",
+    "@codemirror/commands": "^6.8.1",
+    "@codemirror/language": "^6.11.0",
+    "@codemirror/lint": "^6.8.5",
+    "@codemirror/state": "^6.5.2",
+    "@codemirror/view": "^6.36.5",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/modifiers": "^9.0.0",
     "@dnd-kit/sortable": "^10.0.0",
@@ -101,6 +107,7 @@
     "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
+    "@lezer/highlight": "^1.2.1",
     "@mui/icons-material": "^6.4.11",
     "@mui/material": "^6.4.11",
     "@mui/system": "^6.4.11",
@@ -119,7 +126,7 @@
     "date-fns-tz": "^2.0.0",
     "dayjs": "^1.11.7",
     "deepmerge": "^4.3.1",
-    "dompurify": "^3.4.11",
+    "dompurify": "^3.4.17",
     "fixed-data-table-2": "^2.0.21",
     "geojson": "^0.5.0",
     "hash-it": "^6.0.0",
@@ -146,6 +153,7 @@
     "dev": "vite",
     "public-api-check": "node ./scripts/public-api-check/index.cjs",
     "size-check": "size-limit",
+    "node-entry-check": "node ./scripts/node-entry-check/index.mjs",
     "type-check": "tsc --noEmit",
     "build": "run type-check && vite build --mode development",
     "build:prod": "run type-check && vite build",

@@ -18,7 +18,6 @@ import type {
  *
  * @param definition - The strict widget definition.
  * @returns The same definition, typed as an {@link ErasedWidgetDefinition}.
- * @internal
  */
 export function eraseWidgetDefinition<Props extends VisualizationLikeProps>(
   definition: WidgetDefinition<Props>,
@@ -35,7 +34,6 @@ export function eraseWidgetDefinition<Props extends VisualizationLikeProps>(
  * @param definition - The erased widget definition.
  * @param props - Props forwarded to the body.
  * @returns The rendered body element.
- * @internal
  */
 export function renderWidgetBody(
   definition: ErasedWidgetDefinition,

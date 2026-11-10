@@ -2,7 +2,6 @@
  * Inline member suggestions under a text Condition value — the prototype's `hint`
  * list. Typing stays free: these are column values that exist, not a list the
  * reader is held to.
- * @internal
  */
 
 /**
@@ -12,7 +11,7 @@
 
 export const CONDITION_TEXT_HINT_LIMIT = 5;
 
-/** Column member a hint row can offer. @internal */
+/** Column member a hint row can offer. */
 export type ConditionMemberHint = {
   key: string;
   title: string;
@@ -33,7 +32,6 @@ export type ConditionMemberHint = {
  * needle (any `not-…` operator) isn't re-filtered back down to nothing by a
  * `contains` check that no longer matches what the server was asked for.
  * @returns Matching members, or an empty list
- * @internal
  */
 export function memberHintsForNeedle(
   members: readonly ConditionMemberHint[],

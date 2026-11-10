@@ -1,7 +1,6 @@
 /**
- * @internal
- * Dictionary of how to map legacy chart options to theme settings for overriding
- * [PATH_IN_LEGACY_CHART_OPTIONS]: [PATH_IN_THEME_SETTINGS]
+ * Dictionary of how to map legacy chart options to theme settings for overriding, as
+ * `[PATH_IN_LEGACY_CHART_OPTIONS]: [PATH_IN_THEME_SETTINGS]`.
  */
 export const legacyOptionsToThemeSettingsDictionary = {
   fontFamily: 'typography.fontFamily',

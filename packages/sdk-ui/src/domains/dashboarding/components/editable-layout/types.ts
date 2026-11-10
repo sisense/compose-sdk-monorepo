@@ -1,7 +1,5 @@
 /**
  * The type of drop operation
- *
- * @internal
  */
 export enum DropType {
   /**
@@ -24,8 +22,6 @@ export enum DropType {
 
 /**
  * Data about the dragged cell
- *
- * @internal
  */
 export type EditableLayoutDragData = {
   /**
@@ -44,8 +40,6 @@ export type EditableLayoutDragData = {
 
 /**
  * Data about the drop target
- *
- * @internal
  */
 export type EditableLayoutDropData =
   | {

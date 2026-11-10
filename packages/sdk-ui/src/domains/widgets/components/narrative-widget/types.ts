@@ -1,4 +1,7 @@
-import type { NarrativeState } from '@/domains/narrative/components/narrative';
+import type {
+  NarrativeState,
+  NarrativeWidgetLinks,
+} from '@/domains/narrative/components/narrative';
 import type { DashboardNarrativeTriggerType } from '@/infra/api/narrative/dashboard-narrative-endpoints.js';
 import type { WidgetContainerStyleOptions } from '@/types';
 
@@ -114,6 +117,15 @@ export interface NarrativeWidgetProps {
    * @internal
    */
   aiContextHint?: boolean;
+
+  /**
+   * Answers for the widgets the narrative's figures link to, keyed by widget id: the name to show
+   * for a widget, `undefined` when it is not on the page, and what clicking a figure does. Without
+   * it the figures render as plain bold text. Injected automatically when placed inside a Dashboard.
+   * @category Widget
+   * @internal
+   */
+  widgetLinks?: NarrativeWidgetLinks;
 
   /**
    * Fires once after mount — with `generateOnMount`, once the generation has settled (ready or

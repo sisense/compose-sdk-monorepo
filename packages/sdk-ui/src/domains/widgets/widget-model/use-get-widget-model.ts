@@ -14,6 +14,8 @@ import { WidgetModel } from './widget-model';
 
 /**
  * Parameters for {@link useGetWidgetModel} hook.
+ *
+ * @public
  */
 export interface GetWidgetModelParams extends HookEnableParam {
   /**
@@ -28,6 +30,8 @@ export interface GetWidgetModelParams extends HookEnableParam {
 
 /**
  * States of a widget model load.
+ *
+ * @public
  */
 export type WidgetModelState =
   | WidgetModelLoadingState
@@ -36,6 +40,8 @@ export type WidgetModelState =
 
 /**
  * State of a widget model that is loading.
+ *
+ * @public
  */
 export type WidgetModelLoadingState = {
   /** Whether the widget model is loading */
@@ -54,6 +60,8 @@ export type WidgetModelLoadingState = {
 
 /**
  * State of a widget model load that has failed.
+ *
+ * @public
  */
 export type WidgetModelErrorState = {
   /** Whether the widget model is loading */
@@ -72,6 +80,8 @@ export type WidgetModelErrorState = {
 
 /**
  * State of a widget model load that has succeeded.
+ *
+ * @public
  */
 export type WidgetModelSuccessState = {
   /** Whether the widget model is loading */
@@ -208,6 +218,7 @@ export type WidgetModelSuccessState = {
  * @returns Widget load state that contains the status of the execution, the result widget model, or the error if one has occurred
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 export const useGetWidgetModel = withTracking('useGetWidgetModel')(useGetWidgetModelInternal);
 
@@ -215,7 +226,6 @@ export const useGetWidgetModel = withTracking('useGetWidgetModel')(useGetWidgetM
  * {@link useGetWidgetModel} without tracking to be used inside other hooks or components in Compose SDK.
  *
  * @param params - Parameters of the widget to be retrieved
- * @internal
  */
 export function useGetWidgetModelInternal(params: GetWidgetModelParams): WidgetModelState {
   const isParamsChanged = useHasChanged(params, ['dashboardOid', 'widgetOid']);

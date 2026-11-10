@@ -29,6 +29,8 @@ import type { Arguments, ArgumentsAsObject } from '../../types/utility-types';
 
 /**
  * Props of the {@link RelativeDateFilterTileComponent}.
+ *
+ * @public
  */
 export interface RelativeDateFilterTileProps
   extends Omit<RelativeDateFilterTilePropsPreact, 'onUpdate'> {
@@ -75,6 +77,7 @@ export interface RelativeDateFilterTileProps
  * ```
  * <img src="media://angular-relative-date-filter-tile-example.png" width="225px" />
  * @group Filter Tiles
+ * @public
  */
 @Component({
   standalone: false,

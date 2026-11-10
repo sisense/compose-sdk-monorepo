@@ -64,6 +64,7 @@ import { queryStateReducer } from '../shared/query-state-reducer';
  * @returns Query state that contains the status of the query execution, the result data, the constructed query parameters, or the error if any occurred
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 export const useExecuteQueryByWidgetId = withTracking('useExecuteQueryByWidgetId')(
   useExecuteQueryByWidgetIdInternal,
@@ -73,7 +74,6 @@ export const useExecuteQueryByWidgetId = withTracking('useExecuteQueryByWidgetId
  * {@link useExecuteQueryByWidgetId} without tracking to be used inside other hooks or components in Compose SDK.
  *
  * @param params - Parameters to identify the target widget
- * @internal
  */
 export function useExecuteQueryByWidgetIdInternal(params: ExecuteQueryByWidgetIdParams) {
   const isParamsChanged = useParamsChanged(params);

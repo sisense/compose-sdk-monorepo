@@ -5,6 +5,8 @@ import { DataPointEntry } from '@/types';
 
 /**
  * Common filters apply mode.
+ *
+ * @public
  */
 export enum CommonFiltersApplyMode {
   HIGHLIGHT = 'highlight',
@@ -13,6 +15,8 @@ export enum CommonFiltersApplyMode {
 
 /**
  * Options for common filters defined at the dashboard level to be applied to certain widgets.
+ *
+ * @public
  */
 export type CommonFiltersOptions = {
   /**
@@ -40,6 +44,8 @@ export type CommonFiltersOptions = {
 
 /**
  * Filters ignoring rules.
+ *
+ * @public
  */
 export type FiltersIgnoringRules = {
   /**
@@ -54,7 +60,7 @@ export type FiltersIgnoringRules = {
   ids?: string[];
 };
 
-/** @internal */
+/** Common filters options with every optional field made required. */
 export type CompleteCommonFiltersOptions = DeepRequired<CommonFiltersOptions>;
 
 /** Filters that are real pure simple filters (non-cascading filters) */
@@ -62,6 +68,8 @@ export type PureFilter<F extends Filter = Filter> = F extends CascadingFilter ? 
 
 /**
  * A basic data point with entries.
+ *
+ * @public
  */
 export type AbstractDataPointWithEntries = {
   /**

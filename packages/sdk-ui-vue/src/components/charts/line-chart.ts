@@ -7,6 +7,8 @@ import { setupHelper } from '../../helpers/setup-helper';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!LineChart | `LineChart`} component.
+ *
+ * @public
  */
 export interface LineChartProps extends LineChartPropsPreact {}
 
@@ -39,6 +41,7 @@ export interface LineChartProps extends LineChartPropsPreact {}
  * @param props - Line chart properties
  * @returns Line Chart component
  * @group Charts
+ * @public
  */
 export const LineChart = defineComponent({
   props: {

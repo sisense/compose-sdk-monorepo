@@ -61,9 +61,7 @@ export type DataSuccessState<Data> = {
   status: 'success';
 };
 
-/**
- * @internal
- */
+/** Actions handled by the data load state reducer. */
 export type DataLoadAction<Data> =
   | {
       type: 'loading';

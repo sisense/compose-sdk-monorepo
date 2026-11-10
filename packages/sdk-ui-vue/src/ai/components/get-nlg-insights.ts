@@ -8,6 +8,8 @@ import { createAiContextConnector } from '../helpers/context-connectors';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!GetNlgInsights | `GetNlgInsights`} component.
+ *
+ * @public
  */
 export interface GetNlgInsightsProps extends GetNlgInsightsPropsPreact {}
 
@@ -43,6 +45,7 @@ const props: GetNlgInsightsProps = {
  * @param props - {@link GetNlgInsightsProps}
  * @returns Collapsible container wrapping a text summary
  * @group Generative AI
+ * @public
  */
 export const GetNlgInsights = defineComponent({
   props: {

@@ -1,50 +1,38 @@
-import { FunctionComponent, useCallback, useMemo } from 'react';
+import type { FunctionComponent } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getDataSourceName } from '@sisense/sdk-data';
 
-import { AbstractDataPointWithEntries } from '@/domains/dashboarding/common-filters/types';
 import { useWidgetHeaderInfoButton } from '@/domains/widgets/shared/widget-header/features/use-widget-header-info-button';
 import { useWidgetHeaderMenu } from '@/domains/widgets/shared/widget-header/features/use-widget-header-menu';
 import { useWidgetHeaderTitle } from '@/domains/widgets/shared/widget-header/features/use-widget-header-title';
+import { useWidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
+import { abilitiesOfKey, customWidgetKey } from '@/domains/widgets/widget-identity';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
 import { withErrorBoundary } from '@/infra/decorators/component-decorators/with-error-boundary';
 import ErrorBoundaryBox from '@/infra/error-boundary/error-boundary-box';
-import { useWidgetDefinitionRegistry } from '@/infra/plugins/use-widget-definition-registry';
 import type {
   CustomVisualizationProps,
   VisualizationStateUpdate,
 } from '@/infra/plugins/widget-plugins/types';
 import {
   DynamicSizeContainer,
-  getWidgetDefaultSize,
+  withWidgetHeaderHeight,
 } from '@/shared/components/dynamic-size-container';
-import { CustomWidgetStyleOptions, GenericDataOptions } from '@/types';
 
 import { useTrackWidgetInit } from '../../hooks/use-track-widget-init';
 import { getWidgetEntityId } from '../../hooks/widget-entity-id';
 import { getCustomWidgetName, getWidgetTitle } from '../../hooks/widget-tracking-adapters';
 import { WidgetContainer } from '../../shared/widget-container';
-import { CustomWidgetProps } from './types';
+import { toCustomBodyProps } from './custom-body-props';
+import type { CustomWidgetProps } from './types';
 import { useCustomWidgetCsvDownload } from './use-custom-widget-csv-download.js';
 import { useCustomWidgetExcelDownload } from './use-custom-widget-excel-download.js';
 
-const withSize = (props: CustomVisualizationProps, size: { width: number; height: number }) => {
-  return {
-    ...props,
-    styleOptions: {
-      ...props.styleOptions,
-      width: size.width,
-      height: size.height,
-    },
-  };
-};
-
 /**
  * Component that renders a custom widget.
- *
- * @internal
  */
 export const CustomWidget: FunctionComponent<CustomWidgetProps> = asSisenseComponent({
   componentName: 'CustomWidget',
@@ -70,26 +58,12 @@ export const CustomWidget: FunctionComponent<CustomWidgetProps> = asSisenseCompo
 
   const dataSource = widgetProps.dataSource ?? app?.defaultDataSource;
   // The widget `onChange` carries change events; the plugin gets an adapter instead.
-  const { description, onChange, ...widgetPropsForVisualization } = widgetProps;
+  const { description, onChange } = widgetProps;
   const handleVisualizationStateChange = useCallback(
     (update: VisualizationStateUpdate) =>
       onChange?.({ type: 'visualizationState/changed', payload: update }),
     [onChange],
   );
-  const visualizationProps: CustomVisualizationProps<
-    GenericDataOptions,
-    CustomWidgetStyleOptions,
-    AbstractDataPointWithEntries
-  > = {
-    ...widgetPropsForVisualization,
-    // Keep the documented contract: absent when no one listens (standalone use).
-    ...(onChange && { onChange: handleVisualizationStateChange }),
-    dataSource,
-    dataOptions: widgetProps.dataOptions,
-    styleOptions: widgetProps.styleOptions,
-    filters: widgetProps.filters,
-    highlights: widgetProps.highlights,
-  };
 
   const containerSize = useMemo(
     () => ({
@@ -131,8 +105,13 @@ export const CustomWidget: FunctionComponent<CustomWidgetProps> = asSisenseCompo
   });
   const fullHeaderConfig = useWidgetHeaderMenu(headerConfigWithInfoButton);
 
-  const wrapperDefaultSize = useMemo(() => getWidgetDefaultSize('line', { hasHeader: true }), []);
-  const chartDefaultSize = useMemo(() => getWidgetDefaultSize('line'), []);
+  // The plugin's declared size; an unregistered plugin gets the unknown widget size.
+  const chartDefaultSize = abilitiesOfKey(customWidgetKey(widgetProps.customWidgetType), registry)
+    .layout.defaultSize;
+  const wrapperDefaultSize = useMemo(
+    () => withWidgetHeaderHeight(chartDefaultSize),
+    [chartDefaultSize],
+  );
 
   return (
     <DynamicSizeContainer size={containerSize} defaultSize={wrapperDefaultSize}>
@@ -141,12 +120,14 @@ export const CustomWidget: FunctionComponent<CustomWidgetProps> = asSisenseCompo
           <DynamicSizeContainer defaultSize={chartDefaultSize}>
             {(size) => (
               <CustomVisualizationWithErrorBoundary
-                {...({
-                  ...withSize(visualizationProps, size),
-                  // Add `description` for backward compatibility with legacy custom widgets that might be dependent on it.
-                  // This should be removed once we deprecate the legacy custom widgets registration.
-                  ...(description ? { description } : {}),
-                } as CustomVisualizationProps)}
+                {...toCustomBodyProps(widgetProps, {
+                  dataSource,
+                  onVisualizationStateChange: handleVisualizationStateChange,
+                  size,
+                  onDataPointClick: widgetProps.onDataPointClick,
+                  onDataPointContextMenu: widgetProps.onDataPointContextMenu,
+                  onDataPointsSelected: widgetProps.onDataPointsSelected,
+                })}
               />
             )}
           </DynamicSizeContainer>

@@ -16,6 +16,7 @@ export type { ChartWidgetChangeEvent, ChartWidgetDrilldownSelectionsChangedEvent
 /**
  * Props for the {@link ChartWidget} component
  *
+ * @public
  */
 export interface ChartWidgetProps extends ChartEventProps {
   /**

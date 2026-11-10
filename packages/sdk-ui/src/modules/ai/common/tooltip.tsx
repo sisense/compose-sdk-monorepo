@@ -2,14 +2,20 @@ import MuiTooltip, { type TooltipProps as MuiTooltipProps } from '@mui/material/
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 
-type TooltipProps = Pick<MuiTooltipProps, 'title' | 'placement' | 'children'>;
+type TooltipProps = Pick<MuiTooltipProps, 'title' | 'placement' | 'describeChild' | 'children'>;
 
-export default function Tooltip({ title, placement = 'top', children }: TooltipProps) {
+export default function Tooltip({
+  title,
+  placement = 'top',
+  describeChild,
+  children,
+}: TooltipProps) {
   const { themeSettings } = useThemeContext();
   return (
     <MuiTooltip
       title={title}
       placement={placement}
+      describeChild={describeChild}
       disableInteractive={true}
       componentsProps={{
         tooltip: {

@@ -1,8 +1,6 @@
 /**
  * Translates pivot table dataOptions from JSON to CSDK format.
  * Uses shared translateSingleAxisFromJSON for rows, columns, values.
- *
- * @internal
  */
 import type { PivotTableDataOptions } from '@/domains/visualizations/core/chart-data-options/types.js';
 

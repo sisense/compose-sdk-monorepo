@@ -17,11 +17,15 @@ import { getAiContext } from '../providers/index.js';
 
 /**
  * Parameters for {@link @sisense/sdk-ui-vue!useGetNlqResult | `useGetNlqResult`} composable.
+ *
+ * @public
  */
 export interface UseGetNlqResultParams extends UseGetNlqResultParamsPreact {}
 
 /**
  * State for {@link @sisense/sdk-ui-vue!useGetNlqResult | `useGetNlqResult`} composable.
+ *
+ * @public
  */
 export interface UseGetNlqResultState
   extends ToRefsExceptFns<Omit<UseGetNlqResultStatePreact, 'data'>, 'refetch'> {

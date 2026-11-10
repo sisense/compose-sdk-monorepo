@@ -23,12 +23,16 @@ import { ThemeService } from './theme.service';
 
 /**
  * Parameters for retrieving an existing widget model from the Sisense instance
+ *
+ * @public
  */
 export interface GetWidgetModelParams extends Omit<GetWidgetModelParamsPreact, 'enabled'> {}
 
 /**
  * Configuration for Jump To Dashboard functionality.
  * Allows users to navigate from a widget to another dashboard with contextual filtering.
+ *
+ * @public
  */
 export interface JumpToDashboardConfig
   extends Omit<JumpToDashboardConfigPreact, 'targetDashboardConfig'> {
@@ -45,6 +49,7 @@ export interface JumpToDashboardConfig
  * Used for pivot widgets, allowing to configure jumping to different dashboard from different dimensions
  *
  * @see {@link JumpToDashboardConfig}
+ * @public
  */
 export interface JumpToDashboardConfigForPivot
   extends Omit<JumpToDashboardConfigForPivotPreact, 'targetDashboardConfig'> {
@@ -61,6 +66,7 @@ export interface JumpToDashboardConfigForPivot
  *
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 @Injectable({
   providedIn: 'root',

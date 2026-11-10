@@ -12,7 +12,10 @@ import {
   type DashboardNarrativeResponseDto,
 } from '@/infra/api/narrative/dashboard-narrative-endpoints.js';
 
-import { getNarrativeFromDashboard } from './get-narrative-from-dashboard.js';
+import {
+  getNarrativeFromDashboard,
+  requestDashboardNarrative,
+} from './get-narrative-from-dashboard.js';
 
 const response: DashboardNarrativeResponseDto = {
   overview: 'Revenue grew **12%**.',
@@ -191,6 +194,33 @@ describe('getNarrativeFromDashboard', () => {
       insights: response.insights,
     });
     expect(result.excludedWidgetCount).toBe(1);
+  });
+
+  it('returns linked figures as plain spans, the copy text included', async () => {
+    const { httpClient } = client({
+      ...response,
+      overview: 'Revenue grew [**12%**](widget:w1).',
+      insights: [{ text: 'Q4 led with [**$1.2M**](widget:0).', status: 'positive' }],
+    });
+
+    const { narrative } = await getNarrativeFromDashboard(httpClient, { dashboardId: 'd1' });
+
+    expect(narrative.overview).toBe('Revenue grew **12%**.');
+    expect(narrative.insights).toEqual([{ text: 'Q4 led with **$1.2M**.', status: 'positive' }]);
+    expect(narrative.copyText).not.toContain('widget:');
+  });
+
+  it('keeps the widget links for the narrative widget', async () => {
+    const overview = 'Revenue grew [**12%**](widget:w1).';
+    const { httpClient } = client({ ...response, overview });
+
+    const { narrative } = await requestDashboardNarrative(
+      httpClient,
+      { dashboardId: 'd1' },
+      { subActionType: 'generate' },
+    );
+
+    expect(narrative.overview).toBe(overview);
   });
 
   it('sends at most the query cap and counts the widgets left out', async () => {

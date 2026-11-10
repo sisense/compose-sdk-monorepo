@@ -8,7 +8,6 @@ import { PeriodText, TitleArea, TitleText } from './kpi-card-styles.js';
 
 /**
  * Defines the props of {@link KpiTitle}.
- * @internal
  */
 export type KpiTitleProps = {
   /** Title text -- the design option override, or the value measure's own title. */
@@ -35,7 +34,6 @@ export type KpiTitleProps = {
 /**
  * Renders the KPI card's header: the title text and, when present, the current-period caption.
  * Renders nothing when there's neither a title to show nor a period caption.
- * @internal
  */
 export function KpiTitle({
   title,

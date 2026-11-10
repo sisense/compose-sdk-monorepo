@@ -18,13 +18,13 @@ a second measure, or against a target.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`KpiChartProps`](../interfaces/interface.KpiChartProps.md) | KPI chart properties |
+| `props` | [`KpiChartProps`](../interfaces/interface.KpiChartProps.md) | KPI chart properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-KPI Chart component
+KPI Chart component.
 
 ## Example
 

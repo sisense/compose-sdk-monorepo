@@ -14,12 +14,12 @@ tags: [sdk-ui, dashboarding, component]
 
 | What      | Where                                                                                                                                                                                                                                                                                                                                       |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Component | `Dashboard` (public) — `packages/sdk-ui/src/domains/dashboarding/dashboard.tsx:71`                                                                                                                                                                                                                                                          |
-| Component | `DashboardById` (public) — `packages/sdk-ui/src/domains/dashboarding/dashboard-by-id.tsx:47`                                                                                                                                                                                                                                                |
-| Component | `DashboardContainer` (not exported) — `packages/sdk-ui/src/domains/dashboarding/components/dashboard-container.tsx:61`                                                                                                                                                                                                                      |
-| Component | `ContentPanel` (not exported) — `packages/sdk-ui/src/domains/dashboarding/components/content-panel.tsx:129`                                                                                                                                                                                                                                 |
+| Component | `Dashboard` (public) — `packages/sdk-ui/src/domains/dashboarding/dashboard.tsx:73`                                                                                                                                                                                                                                                          |
+| Component | `DashboardById` (public) — `packages/sdk-ui/src/domains/dashboarding/dashboard-by-id.tsx:48`                                                                                                                                                                                                                                                |
+| Component | `DashboardContainer` (not exported) — `packages/sdk-ui/src/domains/dashboarding/components/dashboard-container.tsx:63`                                                                                                                                                                                                                      |
+| Component | `ContentPanel` (not exported) — `packages/sdk-ui/src/domains/dashboarding/components/content-panel.tsx:127`                                                                                                                                                                                                                                 |
 | Component | `HorizontalCollapse` (not exported) — `packages/sdk-ui/src/domains/dashboarding/components/horizontal-collapse.tsx:66`                                                                                                                                                                                                                      |
-| Component | `EditToggle` / `FilterToggle` (not exported) — `components/toolbar/edit-toggle.tsx:46`, `components/toolbar/filter-toggle.tsx:37`                                                                                                                                                                                                           |
+| Component | `EditToggle` / `FilterToggle` (not exported) — `components/toolbar/edit-toggle.tsx:44`, `components/toolbar/filter-toggle.tsx:37`                                                                                                                                                                                                           |
 | Types     | `DashboardProps` `:494`, `DashboardByIdProps` `:146`, `DashboardConfig` `:421`, `DashboardByIdConfig` `:458`, `WidgetsPanelConfig` `:229`, `EditModeConfig` `:319`, `DashboardFiltersPanelConfig` `:197`, `DashboardLayoutOptions` `:481`, `DashboardChangeEvent` `:135` (all public) — `packages/sdk-ui/src/domains/dashboarding/types.ts` |
 | Types     | `TabbersConfig` `:48`, `TabberConfig` `:37`, `TabberTabConfig` `:27` (public) — `packages/sdk-ui/src/domains/dashboarding/hooks/use-tabber.ts`                                                                                                                                                                                              |
 | Defaults  | `DEFAULT_DASHBOARD_CONFIG` `:10`, `DEFAULT_DASHBOARD_BY_ID_CONFIG` `:81` (not exported) — `packages/sdk-ui/src/domains/dashboarding/constants.ts`                                                                                                                                                                                           |
@@ -30,18 +30,18 @@ tags: [sdk-ui, dashboarding, component]
 ### Component tree
 
 ```text
-Dashboard (asSisenseComponent, shouldHaveOwnModalRoot)          dashboard.tsx:71
-└─ ThemeProvider(themeSettings from useDashboardThemeInternal)   dashboard.tsx:290,351
-   └─ DashboardContainer                                         dashboard-container.tsx:61
-      ├─ DashboardHeader  (only if isDashboardHeaderVisible)     :107  → see dashboard-header.md
-      ├─ ContentPanelWrapper  data-testid="csdk-widgets-panel"   :108
-      │  ├─ EditableLayout   (editMode === true)                 :110  → see editable-layout.md
-      │  └─ ContentPanel     (editMode === false) → Widget       :120, content-panel.tsx:187
-      └─ HorizontalCollapse (only if filtersPanel.visible !== false)  :126
-         └─ FiltersPanel (240px, panel borderWidth 0)            :143
+Dashboard (asSisenseComponent, shouldHaveOwnModalRoot)          dashboard.tsx:73
+└─ ThemeProvider(themeSettings from useDashboardThemeInternal)   dashboard.tsx:293,352
+   └─ DashboardContainer                                         dashboard-container.tsx:63
+      ├─ DashboardHeader  (only if isDashboardHeaderVisible)     :117  → see dashboard-header.md
+      ├─ ContentPanelWrapper  data-testid="csdk-widgets-panel"   :118
+      │  ├─ EditableLayout   (editMode === true)                 :123  → see editable-layout.md
+      │  └─ ContentPanel     (editMode === false) → Widget       :134, content-panel.tsx:187
+      └─ HorizontalCollapse (only if filtersPanel.visible !== false)  :139
+         └─ FiltersPanel (240px, panel borderWidth 0)            :157
 ```
 
-`DashboardById` wraps `Dashboard` in `LoadingOverlay` (`dashboard-by-id.tsx:104`) and adds: fetch + persistence via `useDashboardModelInternal` (`:52`), `onChange` → `dashboardChangeEventToUseDashboardModelAction` → `dispatchChanges` (`:60-68`), a `DashboardPersistenceManager` from `createDashboardPersistenceManager(dispatchChanges)` passed only when `config.persist` (`:70-73`, `:108`), `withNarrativeRequestOptions({ sharedMode })` on widgets (`:83`), and a three-layer config merge `propConfig (withoutUndefinedDerivedFlags) > toDashboardProps(dashboard).config > DEFAULT_DASHBOARD_BY_ID_CONFIG` (`:91-101`). A load error throws `TranslatableError('errors.dashboardLoadFailed')` (`:76`).
+`DashboardById` wraps `Dashboard` in `LoadingOverlay` (`dashboard-by-id.tsx:105`) and adds: fetch + persistence via `useDashboardModelInternal` (`:53`), `onChange` → `dashboardChangeEventToUseDashboardModelAction` → `dispatchChanges` (`:61-69`), a `DashboardPersistenceManager` from `createDashboardPersistenceManager(dispatchChanges)` passed only when `config.persist` (`:71-74`, `:109`), `withNarrativeRequestOptions({ sharedMode })` on widgets (`:84`), and a three-layer config merge `propConfig (withoutUndefinedDerivedFlags) > toDashboardProps(dashboard).config > DEFAULT_DASHBOARD_BY_ID_CONFIG` (`:92-102`). A load error throws `TranslatableError('errors.dashboardLoadFailed')` (`:77`).
 
 ### Config shape (field → type → default)
 
@@ -56,16 +56,17 @@ Dashboard (asSisenseComponent, shouldHaveOwnModalRoot)          dashboard.tsx:71
 | `DashboardByIdConfig.sharedMode`                                      | `boolean` (@internal)                                                          | `false`                                                                                                 |
 | `DashboardFiltersPanelConfig.visible`                                 | `boolean`                                                                      | `true`                                                                                                  |
 | `…collapsedInitially`                                                 | `boolean`                                                                      | `false`                                                                                                 |
-| `…persistCollapsedStateToLocalStorage`                                | `boolean`                                                                      | `false` (key `csdk_dashboard_filters_panel_collapsed`, `hooks/use-filters-panel-collapsed-state.tsx:6`) |
+| `…persistCollapsedStateToLocalStorage`                                | `boolean`                                                                      | `false` (key `csdk_dashboard_filters_panel_collapsed`, `hooks/use-filters-panel-collapsed-state.tsx:3`) |
 | `…showFilterIconInToolbar`                                            | `boolean`                                                                      | `false`                                                                                                 |
 | `…actions.{addFilter,editFilter,deleteFilter,reorderFilters}.enabled` | `boolean` (inherited from `FiltersPanelConfig`)                                | `false`                                                                                                 |
 | `…actions.lockFilter.enabled`                                         | `boolean`                                                                      | `true` in `Dashboard`, `false` in `DashboardById` (`constants.ts:93`)                                   |
+| `…actions.convertToWidget.enabled`                                    | `boolean` (@internal)                                                          | `false` in both; set by the host, not derived from permissions; offered only while editing              |
 | `…actions.{toggleFilter,expandFilter}.visible`                        | `boolean`                                                                      | `true`                                                                                                  |
 | `WidgetsPanelConfig.responsive`                                       | `boolean`                                                                      | `false`                                                                                                 |
 | `WidgetsPanelConfig.editMode`                                         | `EditModeConfig`                                                               | see below                                                                                               |
 | `WidgetsPanelConfig.actions.{downloadCsv,downloadExcel}.enabled`      | `boolean`                                                                      | `false`                                                                                                 |
 | `EditModeConfig.enabled`                                              | `boolean`                                                                      | `false`                                                                                                 |
-| `EditModeConfig.isEditing`                                            | `boolean`                                                                      | absent → uncontrolled (internal `mode` state, `dashboard.tsx:93-99`)                                    |
+| `EditModeConfig.isEditing`                                            | `boolean`                                                                      | absent → uncontrolled (internal `mode` state, `dashboard.tsx:95-101`)                                   |
 | `EditModeConfig.applyChangesAsBatch.enabled`                          | `boolean`                                                                      | `true`                                                                                                  |
 | `EditModeConfig.applyChangesAsBatch.historyLimit`                     | `number`                                                                       | `20`                                                                                                    |
 | `EditModeConfig.showDragHandleIcon`                                   | `boolean`                                                                      | `true`                                                                                                  |
@@ -74,7 +75,7 @@ Dashboard (asSisenseComponent, shouldHaveOwnModalRoot)          dashboard.tsx:71
 
 For `DashboardById`, permission-derived defaults come from `toDashboardProps` and sit between explicit props and the constants — see [Dashboard model](./dashboard-model.md).
 
-### `onChange` event union (`types.ts:135`)
+### `onChange` event union (`types.ts:145`)
 
 ```ts
 type DashboardChangeEvent =
@@ -97,26 +98,28 @@ type DashboardChangeEvent =
     }; // :105, @beta
 ```
 
-Emit sites in `dashboard.tsx`: mode `:109`, layout + deleted `:137-146`, collapse `:174`, filters `:262`, date level `:271-279`. `DashboardById` maps only `'filters/updated'` and `'widgetsPanel/layout/updated'` to reducer actions (`dashboard-model/use-dashboard-model/use-dashboard-model-utils.ts:16-32`); the standalone `'widgets/deleted'` event is dropped. Deletions still reach the server: when a layout update removes widget ids, `transformAction` rewrites it to `UPDATE_WIDGETS_PANEL_LAYOUT_AND_WIDGETS_DELETE` (`dashboard-model/use-dashboard-model/use-dashboard-persistence.ts:88-132`) and the middleware deletes each removed widget (`persist-dashboard-model-middleware.ts:379-396`). The collapse, edit-mode and date-level events are UI-only.
+Emit sites in `dashboard.tsx`: mode `:110`, layout + deleted `:138-147`, collapse `:175`, filters `:264`, date level `:273-281`. `DashboardById` maps only `'filters/updated'` and `'widgetsPanel/layout/updated'` to reducer actions (`dashboard-model/use-dashboard-model/use-dashboard-model-utils.ts:15-31`); the standalone `'widgets/deleted'` event is dropped. Deletions still reach the server: when a layout update removes widget ids, `transformAction` rewrites it to `UPDATE_WIDGETS_PANEL_LAYOUT_AND_WIDGETS_DELETE` (`dashboard-model/use-dashboard-model/use-dashboard-persistence.ts:88-132`) and the middleware deletes each removed widget (`persist-dashboard-model-middleware.ts:431-448`). The collapse, edit-mode and date-level events are UI-only.
 
 ## How it connects
 
-- `Dashboard` calls `useComposedDashboardInternal` (`dashboard.tsx:247`) with `config: propConfig` (raw, not defaults-merged) and reads back `filters`, `widgets`, `layoutOptions`, `config`, `title`, `styleOptions`, `filterWidgetLinkedIds` — see [useComposedDashboard](./composed-dashboard.md).
-- Built-in header items `[editModeToolbar, editToggle, filterToggle, menu]` (`dashboard.tsx:345-348`) are passed to the container, which prepends title + spacer (`dashboard-container.tsx:95-102`) — see [Dashboard header](./dashboard-header.md).
-- Edit mode with undo history: `useEditModeWithHistory` (`hooks/use-edit-mode-with-history.tsx:122`), active when `editMode.enabled && applyChangesAsBatch.enabled` (`dashboard.tsx:100`) — see [Editable layout](./editable-layout.md).
-- `DashboardById` → `useDashboardModelInternal` (`dashboard-model/use-dashboard-model/use-dashboard-model.ts:51`) and `createDashboardPersistenceManager` (`persistence/persistence-manager.ts:21`) — see [Dashboard model reducer](./dashboard-model-reducer.md) and [Persistence manager](./persistence-manager.md).
-- `FiltersPanel` receives `dataSources` deduplicated by data-source _title_, not id (`dashboard-container.tsx:159-177`).
+- `Dashboard` calls `useComposedDashboardInternal` (`dashboard.tsx:250`) with `config: propConfig` (raw, not defaults-merged) and reads back `filters`, `widgets`, `layoutOptions`, `config`, `title`, `styleOptions`, `filterWidgetLinkedIds` and `convertFilterToWidget` (its `filterTilePropsMap` goes to the container, its `dialogProps` to the `ConvertToWidgetDialog` rendered next to it, `dashboard.tsx:370-372`) — see [useComposedDashboard](./composed-dashboard.md) and [Convert a filter into a widget](./convert-filter-to-widget.md).
+- Built-in header items `[editModeToolbar, editToggle, filterToggle, menu]` (`dashboard.tsx:348-351`) are passed to the container, which prepends title + spacer (`dashboard-container.tsx:105-112`) — see [Dashboard header](./dashboard-header.md).
+- Edit mode with undo history: `useEditModeWithHistory` (`hooks/use-edit-mode-with-history.tsx:119`), active when `editMode.enabled && applyChangesAsBatch.enabled` (`dashboard.tsx:102`) — see [Editable layout](./editable-layout.md).
+- `DashboardById` → `useDashboardModelInternal` (`dashboard-model/use-dashboard-model/use-dashboard-model.ts:48`) and `createDashboardPersistenceManager` (`persistence/persistence-manager.ts:22`) — see [Dashboard model reducer](./dashboard-model-reducer.md) and [Persistence manager](./persistence-manager.md).
+- Narrative widgets get the container's `widgetLinks` (title lookup and reveal-on-click for the widgets their figures link to) right before rendering, and every layout cell carries `data-widget-id` (`dashboard-container.tsx:94-99`) — see [Linked narrative figures and widget reveal](./widget-reveal.md).
+- `FiltersPanel` receives `dataSources` deduplicated by data-source _title_, not id (`dashboard-container.tsx:174-192`).
+- `FiltersPanel` also receives the container's @internal `filterTilePropsMap` (`dashboard-container.tsx:164`): per-tile extras keyed by filter guid, of which the panel takes only `config.header` (e.g. custom tile menu items); tile `actions` keep following `config.filtersPanel.actions` (`filters-panel.tsx`, `filterTileConfigsByGuid`). `Dashboard` does not build it: it passes the map that `useConvertFilterToWidget` returns (`convertFilterToWidget.filterTilePropsMap`, `dashboard.tsx:370`).
 
 ## Invariants and traps
 
-1. Defaults are applied twice in `Dashboard`: `useDefaults(propConfig, …)` (`dashboard.tsx:88`) drives local toggles, and `useDefaults(composedConfig, …)` (`:291`) drives the rendered container — module customizations to `config` reach only the second. `header` and `tabbers` are excluded from `DEFAULT_DASHBOARD_CONFIG` (`constants.ts:11`), so `header.visible` undefined falls through to the deprecated `toolbar.visible` with a one-time warning (`utils.ts:37-49`).
-2. `isEditing` present in `editMode` makes edit mode fully controlled: `handleModeChange` skips `setMode` and only emits the event (`dashboard.tsx:96`, `:108`).
-3. In batch mode, `'widgetsPanel/layout/updated'` and `'widgets/deleted'` fire only on Apply (`dashboard.tsx:124-127`, documented at `types.ts:55-59`); with `applyChangesAsBatch.enabled: false` they fire on every change (`:157-166`).
-4. `showFilterIconInToolbar` is honored only when the header is visible and the filters panel is visible (`dashboard.tsx:152-155`); it replaces the collapse arrow (`dashboard-container.tsx:82-85`, `horizontal-collapse.tsx:83`) and collapses the panel to `0px` instead of `8px` (`:60-61`).
-5. `ContentPanel` drops `hidden` cells and equalizes widths of the remaining cells in that row (`content-panel.tsx:142-150`); a row renders `height: auto` only when every widget in it has auto-height enabled, otherwise auto-height is forced off per widget (`:171`, `:188`, `utils.ts:150`). Fixed heights get `+32px` for the widget header (`:83-84`).
-6. `DashboardProps.persistence` is `@sisenseInternal` and `DashboardProps.id` is `@internal` (`types.ts:502`, `:536`) — public consumers get persistence only through `DashboardById`.
-7. `useFiltersPanelCollapsedState` reads `localStorage` during render (`hooks/use-filters-panel-collapsed-state.tsx:15`); the stored state is shared across all dashboards.
-8. `dashboard.tsx:17` imports `MenuItemSection` from `'../..'` (the package root barrel) — an upward import inside the package; use `@/props` as `use-dashboard-header-menu-item.tsx:7` does.
+1. Defaults are applied twice in `Dashboard`: `useDefaults(propConfig, …)` (`dashboard.tsx:90`) drives local toggles, and `useDefaults(composedConfig, …)` (`:294`) drives the rendered container — module customizations to `config` reach only the second. `header` and `tabbers` are excluded from `DEFAULT_DASHBOARD_CONFIG` (`constants.ts:11`), so `header.visible` undefined falls through to the deprecated `toolbar.visible` with a one-time warning (`utils.ts:37-49`).
+2. `isEditing` present in `editMode` makes edit mode fully controlled: `handleModeChange` skips `setMode` and only emits the event (`dashboard.tsx:98`, `:110`).
+3. In batch mode, `'widgetsPanel/layout/updated'` and `'widgets/deleted'` fire only on Apply (`dashboard.tsx:126-129`, documented at `types.ts:59-63`); with `applyChangesAsBatch.enabled: false` they fire on every change (`:172-181`).
+4. `showFilterIconInToolbar` is honored only when the header is visible and the filters panel is visible (`dashboard.tsx:154-157`); it replaces the collapse arrow (`dashboard-container.tsx:85-88`, `horizontal-collapse.tsx:83`) and collapses the panel to `0px` instead of `8px` (`:60-61`).
+5. `ContentPanel` drops `hidden` cells and equalizes widths of the remaining cells in that row (`content-panel.tsx:141-149`); a row renders `height: auto` only when every widget in it has auto-height enabled (offered by its abilities' `layout.autoHeight`, plugins resolved through the widget definition registry), otherwise auto-height is forced off per widget (`:170`, `:188`, `isAutoHeightEnabled`, `utils.ts:199`). A filter widget counts as auto height only with the Time Frame chips control, the only filter control that sizes itself. Fixed heights get `+32px` for the widget header (`:86-87`).
+6. `DashboardProps.persistence` is `@sisenseInternal` and `DashboardProps.id` is `@internal` (`types.ts:524`, `:558`) — public consumers get persistence only through `DashboardById`.
+7. `useFiltersPanelCollapsedState` reads `localStorage` once on mount, only when persistence is on (`hooks/use-filters-panel-collapsed-state.tsx:60-62`); the stored state is shared across all dashboards.
+8. `dashboard.tsx:18` imports `MenuItemSection` from `'../..'` (the package root barrel) — an upward import inside the package; use `@/props` as `use-dashboard-header-menu-item.tsx:7` does.
 
 ## Related
 

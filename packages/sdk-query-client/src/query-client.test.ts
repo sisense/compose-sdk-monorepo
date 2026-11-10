@@ -271,6 +271,7 @@ describe('DimensionalQueryClient', () => {
             true,
             QUERY_DEFAULT_LIMIT,
             false,
+            expect.any(AbortSignal),
           );
         }
       });
@@ -299,6 +300,26 @@ describe('DimensionalQueryClient', () => {
       const cancelingReason = 'BECAUSE I CAN!';
       await executionResult.cancel(cancelingReason);
       await expect(executionResult.resultPromise).rejects.toThrow(new RegExp(cancelingReason));
+    });
+
+    it('should abort the running pivot query instead of cancelling it over REST', async () => {
+      let receivedSignal: AbortSignal | undefined;
+      pivotClientMock.queryData.mockImplementation((...args) => {
+        receivedSignal = args[4];
+        return new Promise(() => {});
+      });
+      const queryDescription: PivotQueryDescription = testDataset[0].queryInput;
+      const executionResult = queryClient.executePivotQuery(queryDescription);
+      await vi.waitFor(() => expect(receivedSignal).toBeDefined());
+
+      await executionResult.cancel('superseded');
+
+      expect(receivedSignal?.aborted).toBe(true);
+      const restCancelCalls = httpClientMock.post.mock.calls.filter(([url]) =>
+        String(url).includes('cancel_queries'),
+      );
+      expect(restCancelCalls).toEqual([]);
+      await expect(executionResult.resultPromise).rejects.toThrow(/superseded/);
     });
   });
 

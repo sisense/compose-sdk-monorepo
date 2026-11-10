@@ -17,7 +17,6 @@ import { useFilterTileLockMenuItem } from './use-filter-tile-lock-menu-item';
  * @param config - Filter tile configuration
  * @param onChange - Callback invoked when the filter changes (e.g., lock toggle)
  * @returns Filter tile menu items
- * @internal
  */
 export function useFilterTileMenuItems<T extends Filter>(
   filter: T,

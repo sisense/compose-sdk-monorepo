@@ -45,7 +45,6 @@ type SearchableSingleSelectProps<Value> = {
   placeholderColor?: string;
 };
 
-/** @internal */
 export const StyledSearchInput = styled(SearchInput)<Themable>`
   position: absolute;
   left: 0;
@@ -60,7 +59,7 @@ export const StyledSearchInput = styled(SearchInput)<Themable>`
   }
 `;
 
-/** @internal */
+/** Single-select dropdown with search. */
 export function SearchableSingleSelect<Value = unknown>(props: SearchableSingleSelectProps<Value>) {
   const {
     value,

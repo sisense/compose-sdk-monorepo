@@ -30,6 +30,8 @@ export {
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!FilterTile | `FilterTile`} component.
+ *
+ * @public
  */
 export interface FilterTileProps extends FilterTilePropsPreact {}
 
@@ -62,6 +64,7 @@ const handleFilterChange = (updatedFilter: Filter | null) => {
  * @returns FilterTile component
  * @group Filter Tiles
  * @shortDescription Facade component rendering a filter tile based on filter type
+ * @public
  */
 export const FilterTile = defineComponent({
   props: {

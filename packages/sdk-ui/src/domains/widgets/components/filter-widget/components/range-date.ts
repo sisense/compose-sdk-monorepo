@@ -6,7 +6,6 @@
  * never the exclusive `fromNotEqual`/`toNotEqual` shape date Condition's Before/After
  * anchors use (`filterFactory.dateBefore`/`dateAfter`). Always published at Days level,
  * the same construction date Condition's own anchors already use (`levelAttributeAt`).
- * @internal
  */
 import type { TFunction } from '@sisense/sdk-common';
 import {
@@ -25,19 +24,16 @@ import type { DateEntryProblem, DateMask } from './date-text';
 
 /**
  * Which end of the pair.
- * @internal
  */
 export type RangeEnd = 'from' | 'to';
 
 /**
  * Per-end typed-entry rejection, plus the cross-end order fault.
- * @internal
  */
 export type RangeEntryProblem = DateEntryProblem | 'inverted';
 
 /**
  * The pair as masked text — what the two fields hold, however far typed.
- * @internal
  */
 export type RangeDraft = {
   from: string;
@@ -47,7 +43,6 @@ export type RangeDraft = {
 /**
  * Builds the both-ends-blank starting draft.
  * @returns An empty `RangeDraft`.
- * @internal
  */
 export function emptyRangeDraft(): RangeDraft {
   return { from: '', to: '' };
@@ -57,7 +52,6 @@ export function emptyRangeDraft(): RangeDraft {
  * Checks whether neither end holds any text.
  * @param draft - The pair as masked text.
  * @returns Whether both ends are blank.
- * @internal
  */
 export function isRangeDraftEmpty(draft: RangeDraft): boolean {
   return draft.from.trim() === '' && draft.to.trim() === '';
@@ -69,7 +63,6 @@ export function isRangeDraftEmpty(draft: RangeDraft): boolean {
  * @param end - Which end to replace.
  * @param text - The end's new masked text.
  * @returns The updated draft.
- * @internal
  */
 export function withRangeEnd(draft: RangeDraft, end: RangeEnd, text: string): RangeDraft {
   return end === 'from' ? { ...draft, from: text } : { ...draft, to: text };
@@ -81,7 +74,6 @@ export function withRangeEnd(draft: RangeDraft, end: RangeEnd, text: string): Ra
  * @param mask - The reader's date format.
  * @param draft - The pair as masked text.
  * @returns Whether both ends parse and From is later than To.
- * @internal
  */
 export function isInvertedRangeDraft(mask: DateMask, draft: RangeDraft): boolean {
   const from = parseDateInput(mask, draft.from);
@@ -98,7 +90,6 @@ export function isInvertedRangeDraft(mask: DateMask, draft: RangeDraft): boolean
  * @param end - Which end `text` was just typed into.
  * @param text - The end's new, already-masked text.
  * @returns The fault, or `null` if the entry is fine.
- * @internal
  */
 export function judgeRangeEnd(
   mask: DateMask,
@@ -118,7 +109,6 @@ export function judgeRangeEnd(
  * @param mask - The reader's date format.
  * @param draft - The pair as masked text.
  * @returns Whether the draft can be published or used to clear.
- * @internal
  */
 export function isRangeDraftUsable(mask: DateMask, draft: RangeDraft): boolean {
   const fromProblem = draft.from.trim() === '' ? null : validateDateInput(mask, draft.from).problem;
@@ -131,7 +121,6 @@ export function isRangeDraftUsable(mask: DateMask, draft: RangeDraft): boolean {
  * I18n key for the cross-end order fault — parameterless, unlike the per-end messages.
  * @param end - Which end the message is attached to.
  * @returns The translation key for that end's inversion message.
- * @internal
  */
 export function rangeInversionMessageKey(end: RangeEnd): string {
   return end === 'from'
@@ -149,7 +138,6 @@ export function rangeInversionMessageKey(end: RangeEnd): string {
  * it actually excludes. Range must reject that shape rather than silently reinterpret it.
  * @param filter - The candidate filter, if any.
  * @returns Whether it is a `DateRangeFilter` in Range's own inclusive shape.
- * @internal
  */
 export function isInclusiveDateRangeFilter(filter: Filter | null | undefined): boolean {
   if (!filter || !isDateRangeFilter(filter)) return false;
@@ -167,7 +155,6 @@ export function isInclusiveDateRangeFilter(filter: Filter | null | undefined): b
  * once.
  * @param filter - The candidate filter, if any.
  * @returns Whether Range can read and edit this filter.
- * @internal
  */
 export function isEditableRangeFilter(filter: Filter | null | undefined): filter is Filter {
   if (!filter || !isDateRangeFilter(filter) || !isInclusiveDateRangeFilter(filter)) return false;
@@ -182,7 +169,6 @@ export function isEditableRangeFilter(filter: Filter | null | undefined): filter
  * @param filter - The linked filter, if any.
  * @param mask - The reader's date format.
  * @returns The filter's bounds as masked draft text.
- * @internal
  */
 export function filterToRangeDraft(filter: Filter | null | undefined, mask: DateMask): RangeDraft {
   // Re-checked (not just `isEditableRangeFilter`) so TypeScript narrows `filter` to
@@ -206,7 +192,6 @@ export function filterToRangeDraft(filter: Filter | null | undefined, mask: Date
  * @param config - Forwarded to `filterFactory.dateRange` unchanged.
  * @param t - Forwarded to {@link levelAttributeAt} for its own level-name lookups.
  * @returns The inclusive `DateRangeFilter`, or `null` for a both-empty draft.
- * @internal
  */
 export function rangeDraftToFilter(
   attribute: Attribute,

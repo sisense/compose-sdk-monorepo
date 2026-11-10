@@ -32,6 +32,8 @@ import { type DashboardHeaderConfig } from './dashboard-header-config';
 
 /**
  * Configuration for the {@link DashboardByIdComponent}.
+ *
+ * @public
  */
 export interface DashboardByIdConfig extends Omit<DashboardByIdConfigPreact, 'header'> {
   /**
@@ -42,6 +44,8 @@ export interface DashboardByIdConfig extends Omit<DashboardByIdConfigPreact, 'he
 
 /**
  * Props of the {@link DashboardByIdComponent}.
+ *
+ * @public
  */
 export interface DashboardByIdProps extends Omit<DashboardByIdPropsPreact, 'config'> {
   /**
@@ -75,6 +79,7 @@ export interface DashboardByIdProps extends Omit<DashboardByIdPropsPreact, 'conf
  * see [Embedded Dashboards](/guides/sdk/guides/dashboards/index.html).
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 @Component({
   standalone: false,

@@ -111,7 +111,6 @@ export type RankingConditionControlsProps = {
  *
  * @param props - Ranking control state and change handlers.
  * @returns Fragment containing ranking UI controls.
- * @internal
  */
 export const RankingConditionControls = ({
   count,

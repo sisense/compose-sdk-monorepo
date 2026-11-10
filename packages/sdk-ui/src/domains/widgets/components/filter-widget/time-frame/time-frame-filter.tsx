@@ -13,7 +13,6 @@
  * range the hovered row means right now in primary ink; at rest it reads the
  * selected row's range if any, and otherwise the dimension's `min` – `max` span
  * in secondary ink.
- * @internal
  */
 import { useCallback, useMemo, useState } from 'react';
 import type { KeyboardEvent } from 'react';
@@ -30,7 +29,7 @@ import { Selector } from '../components/selector';
 import { useFieldId } from '../components/use-field-id';
 import { resolveRelative } from './time-frame-arithmetic';
 import type { ExactRange } from './time-frame-arithmetic';
-import { specKey } from './time-frame-catalogue';
+import { CATALOGUE_ORDER, specKey } from './time-frame-catalogue';
 import type { RelativeSpec } from './time-frame-catalogue';
 import { useDataSpanLabel, useTimeFrameLabel, useTimeFrameRangeLabel } from './time-frame-labels';
 
@@ -42,11 +41,12 @@ import { useDataSpanLabel, useTimeFrameLabel, useTimeFrameRangeLabel } from './t
  */
 const LIST_HEIGHT = 300;
 
-/** @internal */
+/** Props of the time frame filter control. */
 export type TimeFrameFilterProps = FieldOwnProps & {
   /**
    * The frames the filter offers, already read through the guard in
-   * `time-frame-catalogue.ts` (unknown keys dropped, order canonical, ≥ 2 entries).
+   * `time-frame-catalogue.ts` (unknown keys dropped, order canonical) and stripped of
+   * frames on levels another filter claims — so it may hold fewer than two, or none.
    */
   offered: readonly RelativeSpec[];
   /**
@@ -79,7 +79,6 @@ export type TimeFrameFilterProps = FieldOwnProps & {
  * @param props - The offered set, the current selection and the pick / clear callbacks;
  *   see {@link TimeFrameFilterProps}.
  * @returns The trigger and the row-list popover the panel opens into.
- * @internal
  */
 export function TimeFrameFilter(props: TimeFrameFilterProps) {
   // Destructured in the body rather than the signature so the JSDoc @param stays a single
@@ -126,7 +125,8 @@ export function TimeFrameFilter(props: TimeFrameFilterProps) {
     [offered, selectedKey],
   );
 
-  const triggerLabel = useTimeFrameLabel(selectedSpec ?? offered[0]);
+  // The hook needs a frame even when every frame is withdrawn; the label is unused then.
+  const triggerLabel = useTimeFrameLabel(selectedSpec ?? offered[0] ?? CATALOGUE_ORDER[0]);
   const selectedLabel = selectedSpec ? triggerLabel : undefined;
 
   /**
@@ -350,7 +350,8 @@ function Row(props: RowProps) {
  * PreviewBar — hovered row's range in primary ink, or at-rest span in secondary
  * ---------------------------------------------------------------- */
 
-type PreviewBarProps = {
+/** Props of the preview bar. */
+export type PreviewBarProps = {
   hoveredSpec: RelativeSpec | undefined;
   selectedSpec: RelativeSpec | undefined;
   earliestData: Date | undefined;
@@ -358,13 +359,14 @@ type PreviewBarProps = {
   today: Date | undefined;
 };
 
-function PreviewBar({
-  hoveredSpec,
-  selectedSpec,
-  earliestData,
-  latestData,
-  today,
-}: PreviewBarProps) {
+/**
+ * The preview bar under a list of frames — the Time Frame dropdown's, and the chips' `+N` menu.
+ * @param props - The hovered and selected frames, the data span and the clock; see
+ *   {@link PreviewBarProps}.
+ * @returns The bar.
+ */
+export function PreviewBar(props: PreviewBarProps) {
+  const { hoveredSpec, selectedSpec, earliestData, latestData, today } = props;
   // Precedence: hovered wins the primary-ink slot; then the currently selected row;
   // finally the dimension's data span in the secondary-ink slot. Below every ink,
   // an empty widget with no `min`/`max` reads the shared `Set filter` prompt.
@@ -485,7 +487,7 @@ const RowLabel = styled.span`
  * pattern the drill-in footer uses (`.foot` in `filter-widget-panel.tsx`), rather than a
  * free-floating rule between two gaps.
  */
-const PreviewFoot = styled.div`
+export const PreviewFoot = styled.div`
   padding-top: ${spacing.m};
   border-top: ${spacing.borderWidth} solid ${fwVar('divider', fwFallback.divider)};
 `;

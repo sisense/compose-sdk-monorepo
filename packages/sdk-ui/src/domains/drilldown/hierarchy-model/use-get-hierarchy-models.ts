@@ -13,11 +13,15 @@ import { HierarchyModel } from './hierarchy-model';
 
 /**
  * Parameters for {@link useGetHierarchyModels} hook.
+ *
+ * @public
  */
 export interface GetHierarchyModelsParams extends GetHierarchyModelsOptions, HookEnableParam {}
 
 /**
  * States of hierarchy models load.
+ *
+ * @public
  */
 export type HierarchyModelsState =
   | HierarchyModelsLoadingState
@@ -26,6 +30,8 @@ export type HierarchyModelsState =
 
 /**
  * State of hierarchy models that is loading.
+ *
+ * @public
  */
 export type HierarchyModelsLoadingState = {
   /** Whether the hierarchy models is loading */
@@ -44,6 +50,8 @@ export type HierarchyModelsLoadingState = {
 
 /**
  * State of a hierarchy models load that has failed.
+ *
+ * @public
  */
 export type HierarchyModelsErrorState = {
   /** Whether the hierarchy models is loading */
@@ -62,6 +70,8 @@ export type HierarchyModelsErrorState = {
 
 /**
  * State of a hierarchy models load that has succeeded.
+ *
+ * @public
  */
 export type HierarchyModelsSuccessState = {
   /** Whether the hierarchy models is loading */
@@ -103,6 +113,7 @@ export type HierarchyModelsSuccessState = {
  * @returns Load state that contains the status of the execution, the result hierarchy models, or the error if one has occurred
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 export const useGetHierarchyModels = withTracking('useGetHierarchyModels')(
   useGetHierarchyModelsInternal,
@@ -112,7 +123,6 @@ export const useGetHierarchyModels = withTracking('useGetHierarchyModels')(
  * {@link useGetHierarchyModels} without tracking to be used inside other hooks or components in Compose SDK.
  *
  * @param params - Parameters of the hierarchies to be retrieved
- * @internal
  */
 export function useGetHierarchyModelsInternal(
   params: GetHierarchyModelsParams,

@@ -35,6 +35,8 @@ import { type PivotTableWidgetConfig } from './widget-config';
 
 /**
  * Props of the {@link PivotTableWidgetComponent}.
+ *
+ * @public
  */
 export interface PivotTableWidgetProps
   extends Omit<WithoutPreactChartEventProps<PivotTableWidgetPropsPreact>, 'config'>,
@@ -103,6 +105,7 @@ export class AnalyticsComponent {
  * ```
  * <img src="media://angular-pivot-table-widget-example.png" width="800px" />
  * @group Dashboards
+ * @public
  */
 @Component({
   standalone: false,

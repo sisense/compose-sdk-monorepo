@@ -318,6 +318,32 @@ describe('utils', () => {
       expect(filter.jaql().jaql).toEqual(expectedFilter.jaql().jaql);
     });
 
+    test('reads the filter tile expand state into config.collapsed', () => {
+      const jaql = {
+        table: 'Category',
+        column: 'Category',
+        dim: '[Category.Category]',
+        datatype: 'text' as DataType,
+        filter: { members: ['Cell Phones'] },
+        title: 'Category',
+      };
+
+      expect(createFilterFromJaql({ ...jaql, collapsed: false }, instanceid).config.collapsed).toBe(
+        false,
+      );
+      expect(createFilterFromJaql(jaql, instanceid).config).not.toHaveProperty('collapsed');
+      expect(
+        createFilterFromJaql(
+          {
+            ...jaql,
+            filter: { ...jaql.filter, filter: { members: ['GPS Devices'] } },
+            collapsed: false,
+          },
+          instanceid,
+        ).config.collapsed,
+      ).toBe(false);
+    });
+
     test('should create MembersFilter with inner background filter', () => {
       const jaql = {
         table: 'Category',

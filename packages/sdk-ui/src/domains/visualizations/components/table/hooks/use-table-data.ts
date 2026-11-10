@@ -49,7 +49,6 @@ type UseDataProps = {
  * Represents the absolute row range covered by `data` for a query-backed (`DataSource`) table.
  *
  * `start` is inclusive. `end` is exclusive.
- * @internal
  */
 export type LoadedRowRange = { start: number; end: number };
 

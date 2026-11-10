@@ -1,27 +1,38 @@
 export type {
   BuiltInWidgetKey,
-  BuiltInWidgetDescriptor,
   OfficialPluginWidgetDescriptor,
   WidgetAbilities,
   WidgetInteraction,
 } from './types';
 export {
   PLUGIN_ABILITY_DEFAULTS,
+  UNKNOWN_WIDGET_ABILITIES,
   WIDGET_DATA_KINDS,
   WIDGET_INTERACTIONS,
   type WidgetAbilityOverrides,
   withAbilityOverrides,
 } from './ability-defaults';
-export { abilitiesOf, abilitiesOfKey, type WidgetAbilitiesLookup } from './abilities';
+export { abilitiesOf, abilitiesOfAnyKey, abilitiesOfKey } from './abilities';
 export {
-  BUILT_IN_WIDGET_DESCRIPTORS,
   OFFICIAL_PLUGIN_WIDGETS,
   SUPPORTED_FUSION_WIDGET_TYPES,
-  descriptorByFusionType,
-  descriptorByChartType,
+  TABBER_FUSION_TYPE,
   fusionTypesOfKey,
+  manifestByFusionType,
   officialPluginByCsdkType,
   officialPluginByFusionType,
+  widgetKeyOfFusionType,
 } from './descriptors';
 export type { CustomWidgetKey, WidgetKey } from './widget-key';
-export { customWidgetKey, familyOfKey, isCustomWidgetKey, widgetKeyOf } from './widget-key';
+export {
+  customWidgetKey,
+  familyOfKey,
+  isBuiltInWidgetKey,
+  isCustomWidgetKey,
+  widgetKeyOf,
+} from './widget-key';
+export {
+  type WidgetMetadataLookup,
+  widgetMetadataOfAnyKey,
+  widgetMetadataOfKey,
+} from './widget-metadata-lookup';

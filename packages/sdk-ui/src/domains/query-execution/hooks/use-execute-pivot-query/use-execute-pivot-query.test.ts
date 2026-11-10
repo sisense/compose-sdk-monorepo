@@ -1,14 +1,15 @@
 /** @vitest-environment jsdom */
-import { EMPTY_PIVOT_QUERY_RESULT_DATA, PivotQueryResultData } from '@sisense/sdk-data';
+import type { PivotQueryResultData } from '@sisense/sdk-data';
+import { EMPTY_PIVOT_QUERY_RESULT_DATA } from '@sisense/sdk-data';
 import { trackProductEvent } from '@sisense/sdk-tracking';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import cloneDeep from 'lodash-es/cloneDeep';
 import type { Mock } from 'vitest';
 
 import { type ClientApplication } from '../../../../infra/app/types';
 import { useSisenseContextMock } from '../../../../infra/contexts/sisense-context/__mocks__/sisense-context';
-import { executePivotQueryMock } from '../../core/__mocks__/execute-query';
-import { ExecuteQueryParams } from '../../types';
+import { executePivotQueryMock, startPivotQueryMock } from '../../core/__mocks__/execute-query';
+import type { ExecutePivotQueryParams, ExecuteQueryParams } from '../../types';
 import { useExecutePivotQuery, usePivotQueryParamsChanged } from './use-execute-pivot-query';
 
 vi.mock('../../core/execute-query');
@@ -90,6 +91,24 @@ describe('useExecutePivotQuery', () => {
       expect(result.current.isLoading).toBe(false);
       expect(result.current.isError).toBe(true);
       expect(result.current.error).toBe(mockError);
+    });
+  });
+
+  it('should run the query for new params while the previous query is still pending', async () => {
+    const mockData: PivotQueryResultData = EMPTY_PIVOT_QUERY_RESULT_DATA;
+    executePivotQueryMock
+      .mockReturnValueOnce(new Promise<PivotQueryResultData>(() => {}))
+      .mockResolvedValueOnce(mockData);
+
+    const { result, rerender } = renderHook((props) => useExecutePivotQuery(props), {
+      initialProps: params,
+    });
+    rerender({ ...params, dataSource: 'Sample Healthcare' });
+
+    await waitFor(() => {
+      expect(executePivotQueryMock).toHaveBeenCalledTimes(2);
+      expect(result.current.isSuccess).toBe(true);
+      expect(result.current.data).toBe(mockData);
     });
   });
 
@@ -181,5 +200,91 @@ describe('usePivotQueryParamsChanged', () => {
     expect(result.current).toBe(true);
     rerender({ ...cloneDeep(initialProps), dataSource: 'Different Sample ECommerce' });
     expect(result.current).toBe(true);
+  });
+});
+
+describe('useExecutePivotQuery with superseded queries', () => {
+  type Deferred = {
+    promise: Promise<PivotQueryResultData>;
+    resolve: (data: PivotQueryResultData) => void;
+  };
+  const createDeferred = (): Deferred => {
+    let resolve: Deferred['resolve'] = () => {};
+    const promise = new Promise<PivotQueryResultData>((_resolve) => {
+      resolve = _resolve;
+    });
+    return { promise, resolve };
+  };
+  const createResult = (columnName: string): PivotQueryResultData => ({
+    table: { columns: [{ name: columnName, type: 'string' }], rows: [] },
+  });
+  const paramsFor = (dataSource: string): ExecutePivotQueryParams => ({
+    dataSource,
+    rows: [],
+    columns: [],
+    values: [],
+  });
+
+  beforeEach(() => {
+    startPivotQueryMock.mockClear();
+    useSisenseContextMock.mockReturnValue({
+      app: {} as ClientApplication,
+      isInitialized: true,
+      tracking: { enabled: false },
+    });
+  });
+
+  const mockQueries = (count: number) =>
+    Array.from({ length: count }, () => {
+      const deferred = createDeferred();
+      const cancel = vi.fn(() => Promise.resolve());
+      startPivotQueryMock.mockImplementationOnce(() => ({
+        resultPromise: deferred.promise,
+        cancel,
+      }));
+      return { ...deferred, cancel };
+    });
+
+  it('keeps the result of the latest params when an older query resolves last', async () => {
+    const [olderQuery, latestQuery] = mockQueries(2);
+    const { result, rerender } = renderHook((props) => useExecutePivotQuery(props), {
+      initialProps: paramsFor('Older'),
+    });
+    rerender(paramsFor('Latest'));
+    await waitFor(() => expect(startPivotQueryMock).toHaveBeenCalledTimes(2));
+
+    latestQuery.resolve(createResult('latest'));
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    await act(async () => {
+      olderQuery.resolve(createResult('older'));
+      await olderQuery.promise;
+    });
+
+    expect(result.current.data).toEqual(createResult('latest'));
+    expect(olderQuery.cancel).toHaveBeenCalledOnce();
+    expect(latestQuery.cancel).not.toHaveBeenCalled();
+  });
+
+  it('cancels the running query when the hook unmounts', async () => {
+    const [runningQuery] = mockQueries(1);
+    const { unmount } = renderHook(() => useExecutePivotQuery(paramsFor('Sample ECommerce')));
+    await waitFor(() => expect(startPivotQueryMock).toHaveBeenCalledOnce());
+
+    unmount();
+
+    expect(runningQuery.cancel).toHaveBeenCalledOnce();
+  });
+
+  it('does not cancel a query that has already resolved', async () => {
+    const [finishedQuery] = mockQueries(1);
+    const { result, unmount } = renderHook(() =>
+      useExecutePivotQuery(paramsFor('Sample ECommerce')),
+    );
+    finishedQuery.resolve(createResult('done'));
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    unmount();
+
+    expect(finishedQuery.cancel).not.toHaveBeenCalled();
   });
 });

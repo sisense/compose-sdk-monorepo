@@ -27,7 +27,6 @@ const MARGIN_TOP = 30;
 
 /**
  * @param position
- * @internal
  */
 export const getScatterLegendSettings = (legend?: LegendOptions): LegendSettings => ({
   symbolHeight: 12,

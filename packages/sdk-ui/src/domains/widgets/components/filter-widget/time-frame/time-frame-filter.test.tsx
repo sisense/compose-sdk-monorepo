@@ -73,6 +73,15 @@ describe('TimeFrameFilter — closed trigger', () => {
   });
 });
 
+describe('TimeFrameFilter — nothing left to offer', () => {
+  it('renders a disabled trigger when every frame is withdrawn', () => {
+    setup({ offered: [], disabled: true });
+    const trigger = screen.getByTestId('filter-widget-time-frame-trigger');
+    expect(trigger).toBeDisabled();
+    expect(trigger).toHaveValue('');
+  });
+});
+
 describe('TimeFrameFilter — panel', () => {
   it('renders all offered rows in catalogue order when opened', async () => {
     const user = userEvent.setup();

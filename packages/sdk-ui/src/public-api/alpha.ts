@@ -1,5 +1,5 @@
 /**
- * @alpha API Exports
+ * Alpha API exports.
  *
  * Alpha APIs are highly experimental and subject to change.
  * Not recommended for production use.

@@ -1,4 +1,4 @@
-import { TFunction } from '@sisense/sdk-common/dist/i18n/i18next';
+import { TFunction } from '@sisense/sdk-common';
 import { PanelType, UserType } from '@sisense/sdk-pivot-query-client';
 import get from 'lodash-es/get';
 

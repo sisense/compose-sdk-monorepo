@@ -7,7 +7,6 @@ import { type RefObject, useEffect } from 'react';
  *
  * @param elementRef - Ref to the element that should lose focus on outside pointerdown
  * @param isActive - When true, the document listener is attached; when false, it is removed
- * @internal
  */
 export function useBlurOnPointerDownOutside(
   elementRef: RefObject<HTMLElement | null>,

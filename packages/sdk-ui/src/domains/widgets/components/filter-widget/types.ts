@@ -128,6 +128,14 @@ export type FilterWidgetControlStyleOptions = {
 export type FilterWidgetStyleOptions = WidgetContainerStyleOptions & {
   /** Styling of the filter control. */
   control?: FilterWidgetControlStyleOptions;
+  /**
+   * Sizes the widget to its control — wrapped or stacked Time Frame chips grow it instead of
+   * scrolling. Inside a dashboard it applies to a row whose widgets all have it on. Set by the
+   * dashboard for a Time Frame shown as chips and ignored for every other filter widget; there is
+   * no setting of its own.
+   * @internal
+   */
+  isAutoHeight?: boolean;
 };
 
 /**
@@ -242,6 +250,29 @@ export interface FilterWidgetProps {
    * @beta
    */
   timeFrames?: string[];
+  /**
+   * Shows a `'period'` (Time Frame) filter's frames as a row of chips instead of a dropdown.
+   *
+   * The frames, the selection and the published filter are the same in both presentations;
+   * only the control changes. A click on a chip applies its frame, and a click on the selected
+   * chip clears the filter. Frames that do not fit the width go behind a `+N` chip.
+   *
+   * Ignored for every filter type other than `'period'`.
+   *
+   * @defaultValue false
+   * @category Widget
+   * @beta
+   */
+  showAsChips?: boolean;
+  /**
+   * Called with the height the filter control needs, in pixels — its padding included, the widget
+   * header excluded — whenever it changes. A host that sizes the widget to its content (Fusion's
+   * automatic height) reads it, so wrapped or stacked chips grow the widget.
+   *
+   * @category Callbacks
+   * @internal
+   */
+  onContentHeightChange?: (height: number) => void;
   /**
    * The measure a `'rank'` filter ranks the attribute's members by — a base measure with an
    * aggregation, or a calculated measure. It is fixed by whoever configures the widget and is

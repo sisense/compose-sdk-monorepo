@@ -17,13 +17,13 @@ overall patterns and trends.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`StreamgraphChartProps`](../interfaces/interface.StreamgraphChartProps.md) | Streamgraph chart properties |
+| `props` | [`StreamgraphChartProps`](../interfaces/interface.StreamgraphChartProps.md) | Streamgraph chart properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Streamgraph Chart component
+Streamgraph Chart component.
 
 ## Example
 

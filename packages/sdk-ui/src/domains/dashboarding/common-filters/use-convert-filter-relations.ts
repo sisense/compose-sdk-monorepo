@@ -51,7 +51,6 @@ type FiltersAndRelations = {
  * @param relations - Relations among `filters`; none leaves `otherFilters` as is.
  * @param otherFilters - Filters to apply the relations to.
  * @returns `otherFilters`, combined with the relations that apply to them.
- * @internal
  */
 export function applyFilterRelationsToOtherFilters(
   filters: Filter[],
@@ -93,7 +92,6 @@ export function applyFilterRelationsToOtherFilters(
  * @param sliceFilters - Dashboard filters the widget applies.
  * @param widgetFilters - The widget's own filters or filter relations.
  * @returns The widget's filters, combined with the relations that apply to them.
- * @internal
  */
 export function connectWidgetFilters(
   dashboardFilters: Filter[],

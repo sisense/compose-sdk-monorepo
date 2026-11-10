@@ -20,6 +20,8 @@ export { WithCommonWidgetProps };
 
 /**
  * Props for the text widget component.
+ *
+ * @public
  */
 export interface TextWidgetProps extends Omit<TextWidgetPropsPreact, 'config'> {
   /**
@@ -32,6 +34,8 @@ export interface TextWidgetProps extends Omit<TextWidgetPropsPreact, 'config'> {
 
 /**
  * Props for the custom widget component
+ *
+ * @public
  */
 export interface CustomWidgetProps extends Omit<CustomWidgetPropsPreact, 'config'> {
   /**
@@ -58,6 +62,8 @@ export interface FilterWidgetProps extends Omit<FilterWidgetPropsPreact, 'config
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!Widget | `Widget`} component.
+ *
+ * @public
  */
 export type WidgetProps = SoftUnion<
   | WithCommonWidgetProps<ChartWidgetProps, 'chart'>
@@ -107,6 +113,7 @@ export type WidgetProps = SoftUnion<
  * ```
  * <img src="media://vue-widget-example.png" width="800px" />
  * @group Dashboards
+ * @public
  */
 export const Widget = defineComponent({
   props: {

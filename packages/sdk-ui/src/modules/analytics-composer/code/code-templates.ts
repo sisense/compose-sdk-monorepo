@@ -6,8 +6,6 @@ import { CodeTemplates } from '../types.js';
  * A code template is made up of other code templates and placeholders.
  * This allows a code template to be reused in other code templates.
  * For example, a chart widget template can be reused in a dashboard template.
- *
- * @internal
  */
 export const CODE_TEMPLATES: CodeTemplates = {
   react: {

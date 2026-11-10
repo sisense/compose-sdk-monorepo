@@ -16,8 +16,6 @@ type AnyObject = Record<string, any>;
  * Parent Vue contexts captured when an adapter is created and provided to the adapted component's
  * isolated Vue app, so it resolves Sisense, theme, and custom-widget context the same way it
  * would inside the host application tree.
- *
- * @internal
  */
 export type VueComponentAdapterContexts = {
   sisenseContext: Ref<CustomSisenseContext>;
@@ -33,8 +31,6 @@ export type VueComponentAdapterContexts = {
  *
  * Implements ExternalComponentAdapter interface to be compatible with
  * the ExternalComponentAdapterElement in sdk-ui-preact.
- *
- * @internal
  */
 export class VueComponentAdapter<Props extends AnyObject>
   implements ExternalComponentAdapter<Props>

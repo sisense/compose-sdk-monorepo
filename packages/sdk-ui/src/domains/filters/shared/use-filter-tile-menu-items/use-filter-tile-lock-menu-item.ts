@@ -10,7 +10,6 @@ import type { MenuActionItem } from '@/shared/types/menu-item';
  * @param locked - Current lock state
  * @param onLockToggle - Handler for lock toggle
  * @returns Filter tile lock menu item
- * @internal
  */
 export function useFilterTileLockMenuItem({
   locked,

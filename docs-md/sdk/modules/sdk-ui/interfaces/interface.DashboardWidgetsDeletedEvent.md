@@ -27,4 +27,4 @@ The oids of the widgets deleted
 
 > **type**: `"widgets/deleted"`
 
-Event type
+Event type.

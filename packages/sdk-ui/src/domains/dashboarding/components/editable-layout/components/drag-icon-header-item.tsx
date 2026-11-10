@@ -25,7 +25,6 @@ const DragIconBox = styled.div`
  * @param options.color - Color of the icon.
  * @param options.withActivator - Wraps the icon in the layout's drag activator.
  * @returns The header item, marked as a built-in so it may claim its reserved id.
- * @internal
  */
 export const createDragIconItem = ({
   color,

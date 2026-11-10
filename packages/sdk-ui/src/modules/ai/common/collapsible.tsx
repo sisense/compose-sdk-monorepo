@@ -55,8 +55,6 @@ const DEFAULT_COLLAPSED_LINES = 5;
  *
  * Uses `max-height` + `overflow: hidden` when collapsed (not `line-clamp`), because
  * `white-space: pre-wrap` is incompatible with `-webkit-line-clamp` in browsers.
- *
- * @internal
  */
 export default function Collapsible({
   text,

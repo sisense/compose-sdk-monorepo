@@ -7,6 +7,8 @@ import { setupHelper } from '../../helpers/setup-helper';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!SankeyChart | `SankeyChart`} component.
+ *
+ * @public
  */
 export interface SankeyChartProps extends SankeyChartPropsPreact {}
 
@@ -48,6 +50,7 @@ export interface SankeyChartProps extends SankeyChartPropsPreact {}
  * @param {SankeyChartProps} - Sankey chart properties
  * @returns Sankey Chart component
  * @group Charts
+ * @public
  */
 export const SankeyChart = defineComponent({
   props: {

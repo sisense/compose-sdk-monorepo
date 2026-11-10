@@ -3,6 +3,7 @@ import type {
   WidgetsPanelLayout,
 } from '@/domains/dashboarding/dashboard-model';
 import type { TabberConfig } from '@/domains/dashboarding/hooks/use-tabber';
+import type { WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 
 import type { WidgetPropsUpdate } from './update-types.js';
@@ -54,6 +55,15 @@ export type DashboardPersistenceManager = {
      * The tabber config for the widget (after server modifications).
      */
     tabberConfig?: TabberConfig;
+    /**
+     * The widget DTO as written to the server, including the server-assigned oid and the panel
+     * items carried over from the source widget. Prefer it over rebuilding a DTO from `widget`,
+     * which drops panel data the widget model does not hold. Absent when the dashboard is not
+     * persisted.
+     *
+     * @sisenseInternal
+     */
+    widgetDto?: WidgetDto;
   }>;
 
   /**
@@ -62,9 +72,9 @@ export type DashboardPersistenceManager = {
    * (scroll, customOptions, future title/description). Internally routed
    * through the per-field DTO patch table in `persist-dashboard-model-middleware`.
    *
-   * Fire-and-forget; errors are logged at the call site. The reducer applies
-   * the update to the canonical `WidgetModel` synchronously before the REST
-   * call fires.
+   * Fire-and-forget; errors are logged at the call site. The REST call is
+   * issued without being awaited, and the reducer then applies the update to the
+   * canonical `WidgetModel`, so the model does not wait for the server.
    *
    * @sisenseInternal
    */

@@ -36,6 +36,8 @@ import { CustomWidgetEventProps, CustomWidgetStyleOptions, GenericDataOptions } 
  *   return <div>My Custom Widget</div>;
  * };
  * ```
+ *
+ * @public
  */
 export interface CustomWidgetComponentProps<
   DataOptions = GenericDataOptions,
@@ -61,5 +63,6 @@ export interface CustomWidgetComponentProps<
  * custom widget with `registerCustomWidget` from the `useCustomWidgets` hook.
  *
  * @typeParam Props - The props type for the custom widget component
+ * @public
  */
 export type CustomWidgetComponent<Props = CustomWidgetComponentProps> = (props: Props) => ReactNode;

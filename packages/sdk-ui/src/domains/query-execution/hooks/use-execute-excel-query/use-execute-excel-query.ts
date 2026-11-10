@@ -119,7 +119,6 @@ function runExcelJaqlExportWhenInputsReady(
  * Runs JAQL XLSX export without tracking to be used inside other hooks or components in Compose SDK.
  *
  * @param params - Parameters of the export query
- * @internal
  */
 export function useExecuteExcelQueryInternal(params: ExecuteExcelQueryParams): ExcelQueryState {
   const isQueryParamsChanged = useExcelQueryParamsChanged(params);

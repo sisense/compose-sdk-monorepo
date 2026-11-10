@@ -1,7 +1,5 @@
 /**
  * Translation result and JSON helpers.
- *
- * @internal
  */
 import type {
   DataSource,
@@ -13,6 +11,7 @@ import type {
 import { isFilterRelations } from '@sisense/sdk-data';
 
 import type { WidgetsOptions } from '@/domains/dashboarding/dashboard-model/types.js';
+import { withoutSavedPanelsInAll } from '@/domains/dashboarding/dashboard-model/without-saved-panels.js';
 
 import type { NlqTranslationError, NlqTranslationResult } from '../../../types.js';
 import type { DataSourceJSON, SpecificWidgetOptionsJSON, WidgetsOptionsJSON } from '../../types.js';
@@ -24,15 +23,12 @@ type WithOptionalToJSON = {
 /**
  * Returns a JSON-friendly snapshot for translation error reporting.
  * Uses `toJSON()` when present (CSDK Attribute/Measure); otherwise returns the value as-is.
- *
- * @internal
  */
 /**
  * Serializes a CSDK data source to NLQ JSON (title string only).
  *
  * @param dataSource - Widget or dashboard data source
  * @returns Data source title for JSON output
- * @internal
  */
 export function translateDataSourceToJSON(dataSource: DataSource): DataSourceJSON {
   return typeof dataSource === 'string' ? dataSource : dataSource.title;
@@ -44,14 +40,14 @@ export function translateDataSourceToJSON(dataSource: DataSource): DataSourceJSO
  *
  * @param widgetsOptions - Dashboard widget options map
  * @returns Widget options safe for NLQ JSON, or `undefined` when empty
- * @internal
  */
 export function translateWidgetsOptionsToJSON(
   widgetsOptions: WidgetsOptions,
 ): WidgetsOptionsJSON | undefined {
   const result: WidgetsOptionsJSON = {};
 
-  for (const [widgetId, options] of Object.entries(widgetsOptions)) {
+  // The saved panels snapshot is a persistence detail; it stays out of the JSON.
+  for (const [widgetId, options] of Object.entries(withoutSavedPanelsInAll(widgetsOptions))) {
     const jsonOptions: SpecificWidgetOptionsJSON = {};
     if (options.filtersOptions !== undefined) {
       jsonOptions.filtersOptions = options.filtersOptions;
@@ -88,7 +84,6 @@ export function toNlqErrorInput(value: WithOptionalToJSON | unknown): unknown {
  *
  * @param value - The value to process
  * @returns The value with all [[delimiters]] stripped from strings
- * @internal
  */
 export function stripDelimitersFromJson<T>(value: T): T {
   if (typeof value === 'string') {
@@ -119,8 +114,6 @@ export function getErrors<T>(result: NlqTranslationResult<T>): string[] {
  * Asserts and narrows a `FilterRelationsNode` (which also allows a lone `Filter`) to
  * `FilterRelations`, for assertions on a relation tree's `left`/`right` children (or on a
  * translation result's top-level `filters`).
- *
- * @internal
  */
 export function asFilterRelations(
   node: Filter[] | FilterRelationsNode | undefined,
@@ -142,7 +135,6 @@ export function asFilterRelations(
  * @param errors - Array to collect errors into
  * @param mapError - Optional mapper to transform errors before pushing (e.g., add axis context for chart dataOptions)
  * @returns The translated data if successful, or null if errors occurred
- * @internal
  */
 export function collectTranslationErrors<T>(
   translateFn: () => NlqTranslationResult<T>,

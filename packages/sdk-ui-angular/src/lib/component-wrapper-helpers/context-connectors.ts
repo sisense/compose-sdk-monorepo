@@ -52,6 +52,7 @@ function getBaseSisenseContext(sisenseContextService: SisenseContextService) {
   const { showRuntimeErrors, appConfig } = sisenseContextService.getConfig() ?? {};
   return {
     isInitialized: sisenseContextService.isInitialized,
+    loadingIndicatorConfig: appConfig?.loadingIndicatorConfig,
     tracking: {
       // if tracking is configured in appConfig, use it
       // if none is set, default to true

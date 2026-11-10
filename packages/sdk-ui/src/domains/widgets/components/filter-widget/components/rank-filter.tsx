@@ -5,7 +5,6 @@
  *
  * Panel chrome: {@link ConditionFilterShell}; navigation and draft: {@link useRankFilterPanel}.
  * This file owns the value fields and what Apply publishes.
- * @internal
  */
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -74,7 +73,7 @@ const RankedByBox = styled.div<{ $radius: FieldRadius }>`
   border-radius: ${({ $radius }) => FIELD_RADIUS[$radius]};
 `;
 
-/** @internal */
+/** Props of the rank (top/bottom) filter control. */
 export type RankFilterProps = FieldOwnProps & {
   attribute: Attribute;
   /** The measure the filter ranks by. Without one the control is disabled. */
@@ -83,13 +82,14 @@ export type RankFilterProps = FieldOwnProps & {
   filter?: Filter | null;
   /** Publishes on Apply and on the closed-trigger ✕. */
   onFilterUpdate?: (filter: Filter | null) => void;
+  /** Date levels another filter on the same dimension already claims — not offered. */
+  excludedDateLevels?: readonly string[];
   id?: string;
 };
 
 /**
  * @param props - Attribute, the measure to rank by, the linked filter, and the publish callback.
  * @returns The Rank trigger and its panel.
- * @internal
  */
 export function RankFilter(props: RankFilterProps) {
   const {
@@ -97,6 +97,7 @@ export function RankFilter(props: RankFilterProps) {
     rankBy,
     filter = null,
     onFilterUpdate,
+    excludedDateLevels,
     id,
     label,
     error,
@@ -114,7 +115,7 @@ export function RankFilter(props: RankFilterProps) {
   const hasLevel = isDate && isLevelAttribute(attribute);
 
   const rankingFilter = filter && isRankingFilter(filter) ? filter : null;
-  const panel = useRankFilterPanel({ filter: rankingFilter, isDate });
+  const panel = useRankFilterPanel({ filter: rankingFilter, isDate, excludedDateLevels });
   const { isOpen, screen, draft, setDraft, open, back, close, abandon, clearDraft } = panel;
 
   const directionItems: DropdownItem[] = useMemo(
@@ -131,10 +132,15 @@ export function RankFilter(props: RankFilterProps) {
     const known = dateLevelGranularities.find((entry) => entry.value === level);
     return known ? t(known.displayValue, { count }) : level;
   };
-  const levelItems: DropdownItem[] = dateLevelGranularities.map((entry) => ({
-    id: entry.value,
-    label: levelLabelOf(entry.value),
-  }));
+  // A level another filter owns is not offered; the draft's own level stays so the list can
+  // still name where the control is parked.
+  const excludedLevels = new Set(excludedDateLevels ?? []);
+  const levelItems: DropdownItem[] = dateLevelGranularities
+    .filter((entry) => entry.value === draft.level || !excludedLevels.has(entry.value))
+    .map((entry) => ({
+      id: entry.value,
+      label: levelLabelOf(entry.value),
+    }));
 
   const rankedByName = rankBy ? getRankingMeasureDisplayName(rankBy, t) : '';
   const summary = rankingFilter ? summariseRank(rankingFilter, t) : undefined;
@@ -157,7 +163,9 @@ export function RankFilter(props: RankFilterProps) {
     : null;
 
   const commit = () => {
-    if (!isRankDraftComplete(draft)) {
+    // A datetime ranking needs a level; with every level claimed there is none to publish,
+    // so Apply clears the way an incomplete date Condition does.
+    if (!isRankDraftComplete(draft) || (hasLevel && draft.level === undefined)) {
       onFilterUpdate?.(null);
       close();
       return;

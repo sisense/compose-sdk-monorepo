@@ -22,8 +22,6 @@ type UseWithChangeDetectionParams<P extends AnyObject, E extends object = Partia
  * It monitors changes and triggers the provided `onChange` callback whenever a change occurs.
  *
  * This hook can handle both single object and array of objects.
- *
- * @internal
  */
 export function useWithChangeDetection<P extends AnyObject, E extends object = Partial<P>>(
   params: UseWithChangeDetectionParams<P, E>,

@@ -13,7 +13,6 @@ import type { ContainerSize } from '@/shared/components/dynamic-size-container/d
  * @param previousSize - Previously resolved pivot viewport, if any.
  * @param isAutoHeight - Whether the pivot is in auto-height mode.
  * @returns The viewport size passed to the pivot renderer.
- * @internal
  */
 export function resolvePivotContainerSize(
   containerSize: ContainerSize,
@@ -39,7 +38,6 @@ export function resolvePivotContainerSize(
  * @param previousSize - The previously resolved pivot viewport, or null on first measure.
  * @param nextSize - The next resolved pivot viewport.
  * @returns True if the resolved pivot viewport differs from the previous value, false otherwise.
- * @internal
  */
 export function hasPivotContainerSizeChanged(
   previousSize: ContainerSize | null,

@@ -109,7 +109,6 @@ export const WidgetHeaderTitle = ({ title, styleOptions, titleEditor }: WidgetHe
  * @param headerConfig - The widget's header config so far.
  * @param params - The title text, header style options and the change handler renaming reports to.
  * @returns The header config carrying the title item and, when renaming is on, the rename menu entry.
- * @internal
  */
 export const useWidgetHeaderTitle = (
   headerConfig: WidgetHeaderConfig | undefined,

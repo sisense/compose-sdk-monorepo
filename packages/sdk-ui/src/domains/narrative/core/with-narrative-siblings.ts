@@ -24,7 +24,6 @@ function visibleWidgetIdsInLayoutOrder(layout: WidgetsPanelLayout): string[] {
  * @param widgets - Dashboard widgets.
  * @param layout - Widgets-panel layout, hidden cells included.
  * @returns The widgets to narrate.
- * @internal
  */
 export function getNarrativeSiblings(
   widgets: readonly WidgetProps[],
@@ -48,7 +47,6 @@ export function getNarrativeSiblings(
  * @param layout - Final widgets-panel layout, hidden cells included.
  * @returns Transformer of the connected widget props: the same list, with `widgets` set on each
  *   narrative widget; the input when there is none.
- * @internal
  */
 export const withNarrativeSiblings: ContextfulTransformer<WidgetProps[], WidgetsPanelLayout> =
   (layout) => (widgets) => {

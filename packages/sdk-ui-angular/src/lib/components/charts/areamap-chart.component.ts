@@ -12,6 +12,8 @@ import { AreamapDataPointEvent } from '../../types/data-point';
 
 /**
  * Props of the {@link AreamapChartComponent}.
+ *
+ * @public
  */
 export interface AreamapChartProps
   extends WithoutPreactChartEventProps<AreamapChartPropsPreact>,
@@ -47,6 +49,7 @@ export interface AreamapChartProps
  * ```
  * <img src="media://areamap-chart-example-1.png" width="700px" />
  * @group Charts
+ * @public
  */
 @Component({
   standalone: false,

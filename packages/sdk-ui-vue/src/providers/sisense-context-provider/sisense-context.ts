@@ -21,7 +21,6 @@ export const sisenseContextKey = Symbol('sisenseContextKey') as InjectionKey<
 
 /**
  * Gets sisense context
- * @internal
  */
 export const getSisenseContext = (): Ref<CustomSisenseContext> => {
   const treatDefaultAsFactory = true;

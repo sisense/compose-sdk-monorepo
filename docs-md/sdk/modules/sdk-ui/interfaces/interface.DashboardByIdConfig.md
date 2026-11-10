@@ -4,7 +4,7 @@ title: DashboardByIdConfig
 
 # Interface DashboardByIdConfig
 
-Dashboard configuration
+Dashboard configuration.
 
 ## Properties
 
@@ -12,7 +12,7 @@ Dashboard configuration
 
 > **filtersPanel**?: [`DashboardFiltersPanelConfig`](interface.DashboardFiltersPanelConfig.md)
 
-Configuration for the filters panel
+Configuration for the filters panel.
 
 ***
 
@@ -42,7 +42,7 @@ Limitations:
 
 > **tabbers**?: [`TabbersConfig`](../type-aliases/type-alias.TabbersConfig.md)
 
-Configuration for tabber widgets in the dashboard
+Configuration for tabber widgets in the dashboard.
 
 ***
 
@@ -78,4 +78,4 @@ Use the `header` configuration section instead (`header.visible`).
 
 > **widgetsPanel**?: [`WidgetsPanelConfig`](interface.WidgetsPanelConfig.md)
 
-Configuration for the widgets panel
+Configuration for the widgets panel.

@@ -7,6 +7,8 @@ import { setupHelperWithChildren } from '../helpers/setup-helper';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!ContextMenu | `ContextMenu`} component.
+ *
+ * @public
  */
 export interface ContextMenuProps extends Omit<ContextMenuPropsPreact, 'children'> {}
 
@@ -42,6 +44,7 @@ export interface ContextMenuProps extends Omit<ContextMenuPropsPreact, 'children
  * @prop {Array} itemSections - An array of sections, each containing an array of items to be rendered in the context menu. Each item can be a string or an object specifying the item's properties.
  * @prop {Object} position - An object specifying the position of the context menu. It should contain `top` and `left` properties to position the menu on the screen.
  * @group Drilldown
+ * @public
  */
 export const ContextMenu = defineComponent({
   props: {

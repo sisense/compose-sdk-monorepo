@@ -4,6 +4,7 @@ import { ChatIdStorageProvider } from '@/modules/ai/chat-id-storage-provider';
 
 import { ChatApiProvider } from './api/chat-api-provider';
 
+/** @public */
 export interface AiContextProviderProps {
   children: ReactNode;
   /**
@@ -41,6 +42,7 @@ export interface AiContextProviderProps {
  * @param props - AI Context Provider Props
  * @returns An AI Context Provider Component
  * @group Generative AI
+ * @public
  */
 export default function AiContextProvider({ children, volatile }: AiContextProviderProps) {
   return (

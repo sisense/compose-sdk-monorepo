@@ -25,7 +25,6 @@ import type { FilterControlStyle } from './field-palette';
 /**
  * The Size and Corner Radius settings the widget's design panel exposes. Re-exported
  * here because `Field` is where the panel's props ultimately land.
- * @internal
  */
 export type { FieldRadius, FieldSize } from './design-tokens';
 
@@ -35,14 +34,13 @@ export type { FieldRadius, FieldSize } from './design-tokens';
  * `disabled` and `error` are separate props rather than members of this union: they are
  * facts about the control, not a pointer position, and they compose with the rest — an
  * open field can be invalid at the same time.
- * @internal
  */
 export type FieldState = 'default' | 'hover' | 'active';
 
-/** State after `state`, `disabled` and live interaction are reconciled. @internal */
+/** State after `state`, `disabled` and live interaction are reconciled. */
 export type ResolvedFieldState = FieldState | 'disabled';
 
-/** Props every filter control accepts, because every one of them is a field. @internal */
+/** Props every filter control accepts, because every one of them is a field. */
 export type FieldOwnProps = {
   /** Text above the control. Omit for a control that inherits a label elsewhere. */
   label?: ReactNode;
@@ -127,7 +125,6 @@ type ResolveFieldStateInput = {
  * Shared by every control so they cannot disagree about it.
  * @param input - The pinned state, plus whether the control is disabled, hovered or open.
  * @returns The single state the field should paint.
- * @internal
  */
 export function resolveFieldState(input: ResolveFieldStateInput): ResolvedFieldState {
   if (input.disabled) {
@@ -262,7 +259,6 @@ const ErrorText = styled.p`
  * the pieces below and every control's own styles get their colour.
  * @param props - Field chrome, the resolved state, and the box contents.
  * @returns The control's outer structure.
- * @internal
  */
 export function Field(props: FieldProps) {
   const {
@@ -386,7 +382,7 @@ type ValueProps = {
   $placeholder?: boolean;
 };
 
-/** A read-only value or placeholder. Pass `$placeholder` to grey it. @internal */
+/** A read-only value or placeholder. Pass `$placeholder` to grey it. */
 export const Value = styled.span<ValueProps>`
   flex: 1 1 0;
   min-width: 0;
@@ -404,7 +400,7 @@ export const Value = styled.span<ValueProps>`
   white-space: nowrap;
 `;
 
-/** A real text field, with the same metrics as {@link Value}. @internal */
+/** A real text field, with the same metrics as {@link Value}. */
 export const FieldInput = styled.input`
   flex: 1 1 0;
   /* \`width: 0\` with the grow above: the input still fills the box, but its own intrinsic
@@ -468,7 +464,7 @@ export const FieldInput = styled.input`
   }
 `;
 
-/** A 24px icon that is also a hit target — clear, chevron. @internal */
+/** A 24px icon that is also a hit target — clear, chevron. */
 export const IconButton = styled.button`
   display: inline-flex;
   flex: 0 0 auto;
@@ -495,7 +491,7 @@ export const IconButton = styled.button`
   }
 `;
 
-/** Trailing icons sit flush against each other at the box's end. @internal */
+/** Trailing icons sit flush against each other at the box's end. */
 export const Trailing = styled.span`
   display: flex;
   flex: 0 0 auto;
@@ -503,7 +499,7 @@ export const Trailing = styled.span`
   justify-content: flex-end;
 `;
 
-/** The `+N` count a trigger's value could not show — set apart by colour alone. @internal */
+/** The `+N` count a trigger's value could not show — set apart by colour alone. */
 export const Chip = styled.span`
   flex: 0 0 auto;
   padding: 0 2px 0 0;
@@ -513,7 +509,7 @@ export const Chip = styled.span`
   cursor: default;
 `;
 
-/** Wraps a glyph that reads a step back — the search icon. @internal */
+/** Wraps a glyph that reads a step back — the search icon. */
 export const SecondaryGlyph = styled.span`
   display: inline-flex;
   color: ${fwVar('textSecondary', fwFallback.textSecondary)};

@@ -3,6 +3,8 @@ import { expectTypeOf } from 'vitest';
 import { TranslatableError } from '@/infra/translation/translatable-error';
 import type { ChartType } from '@/types';
 
+import { BUILT_IN_WIDGETS, TABBER_WIDGET } from '../built-in-widgets';
+import { BUILT_IN_CHART_TYPES } from '../built-in-widgets/__test-helpers__/chart-types';
 import type {
   CsdkPluginWidgetType,
   FusionPluginWidgetType,
@@ -25,18 +27,19 @@ import {
   isTableFusionWidget,
   isTextFusionWidget,
 } from '../components/widget-by-id/utils';
-import type { WidgetTypeInternal } from '../widget-model/types';
+import type { BuiltInWidget } from '../widget-metadata/built-in-widget';
 import {
-  BUILT_IN_WIDGET_DESCRIPTORS,
-  descriptorByChartType,
-  descriptorByFusionType,
   fusionTypesOfKey,
+  manifestByFusionType,
   OFFICIAL_PLUGIN_WIDGETS,
   officialPluginByCsdkType,
   officialPluginByFusionType,
   SUPPORTED_FUSION_WIDGET_TYPES,
+  widgetKeyOfFusionType,
 } from './descriptors';
-import type { BuiltInWidgetDescriptor, BuiltInWidgetKey } from './types';
+import type { BuiltInWidgetKey } from './types';
+import { customWidgetKey } from './widget-key';
+import { widgetMetadataOfKey } from './widget-metadata-lookup';
 
 // Exhaustive and excess-free list of chart types, checked by `satisfies` against `ChartType`.
 const CHART_TYPE_SET = {
@@ -64,55 +67,95 @@ const CHART_TYPE_SET = {
 const isChartTypeKey = (key: string): key is ChartType => key in CHART_TYPE_SET;
 const ALL_CHART_TYPES: readonly ChartType[] = Object.keys(CHART_TYPE_SET).filter(isChartTypeKey);
 
-const ALL_DESCRIPTORS: readonly BuiltInWidgetDescriptor[] = Object.values(
-  BUILT_IN_WIDGET_DESCRIPTORS,
-);
+const ALL_MANIFESTS: readonly BuiltInWidget[] = Object.values<BuiltInWidget>(BUILT_IN_WIDGETS);
 
-const allFusionTypesOf = (descriptor: BuiltInWidgetDescriptor): readonly string[] => [
+const allFusionTypesOf = (descriptor: BuiltInWidget): readonly string[] => [
   ...(descriptor.fusionType === undefined ? [] : [descriptor.fusionType]),
   ...(descriptor.fusionTypeAliases ?? []),
 ];
 
-describe('BUILT_IN_WIDGET_DESCRIPTORS', () => {
+describe('BUILT_IN_WIDGETS', () => {
   it('has exactly one record per BuiltInWidgetKey, keyed by its own key', () => {
-    expectTypeOf<keyof typeof BUILT_IN_WIDGET_DESCRIPTORS>().toEqualTypeOf<BuiltInWidgetKey>();
-    // BuiltInWidgetKey is WidgetTypeInternal without 'custom', plus 'filter'; they must not drift apart.
+    expectTypeOf<keyof typeof BUILT_IN_WIDGETS>().toEqualTypeOf<BuiltInWidgetKey>();
+    // Every chart type and every non-chart built-in widget type has a record; they must not drift apart.
     expectTypeOf<BuiltInWidgetKey>().toEqualTypeOf<
-      Exclude<WidgetTypeInternal, 'custom'> | 'filter'
+      ChartType | 'pivot' | 'text' | 'narrative' | 'filter'
     >();
-    Object.entries(BUILT_IN_WIDGET_DESCRIPTORS).forEach(([key, descriptor]) => {
+    Object.entries(BUILT_IN_WIDGETS).forEach(([key, descriptor]) => {
       expect(descriptor.key).toBe(key);
     });
   });
 
   it('sets chartType equal to key on chart records', () => {
-    ALL_DESCRIPTORS.filter(({ widgetType }) => widgetType === 'chart').forEach((descriptor) => {
+    ALL_MANIFESTS.filter(({ widgetType }) => widgetType === 'chart').forEach((descriptor) => {
       expect(descriptor.chartType).toBe(descriptor.key);
     });
   });
 
   it('omits chartType on non-chart records', () => {
-    ALL_DESCRIPTORS.filter(({ widgetType }) => widgetType !== 'chart').forEach((descriptor) => {
+    ALL_MANIFESTS.filter(({ widgetType }) => widgetType !== 'chart').forEach((descriptor) => {
       expect(descriptor.chartType).toBeUndefined();
     });
   });
 
   it('has a chart record for every ChartType', () => {
     ALL_CHART_TYPES.forEach((chartType) => {
-      expect(descriptorByChartType.get(chartType)?.key).toBe(chartType);
+      expect(widgetMetadataOfKey(chartType)?.key).toBe(chartType);
     });
-    expect(descriptorByChartType.size).toBe(ALL_CHART_TYPES.length);
+    expect([...BUILT_IN_CHART_TYPES].sort()).toEqual([...ALL_CHART_TYPES].sort());
   });
 
   it('does not use any Fusion type or alias in more than one record', () => {
-    const allFusionTypes = ALL_DESCRIPTORS.flatMap(allFusionTypesOf);
+    const allFusionTypes = ALL_MANIFESTS.flatMap(allFusionTypesOf);
     expect(new Set(allFusionTypes).size).toBe(allFusionTypes.length);
     expect(SUPPORTED_FUSION_WIDGET_TYPES).toHaveLength(allFusionTypes.length);
   });
 
   it('records the chart types that have no Fusion DTO type', () => {
-    expect(BUILT_IN_WIDGET_DESCRIPTORS.streamgraph.fusionType).toBeUndefined();
-    expect(BUILT_IN_WIDGET_DESCRIPTORS.arearange.fusionType).toBeUndefined();
+    expect(BUILT_IN_WIDGETS.streamgraph.fusionType).toBeUndefined();
+    expect(BUILT_IN_WIDGETS.arearange.fusionType).toBeUndefined();
+  });
+
+  it('matches the identity of every built-in key, in table order', () => {
+    // One row per key, so a change to identity shows up in review.
+    const rows = ALL_MANIFESTS.map((descriptor) =>
+      [
+        descriptor.key,
+        descriptor.widgetType,
+        descriptor.chartType ?? '-',
+        descriptor.fusionType ?? '-',
+        descriptor.fusionTypeAliases?.join(', ') || '-',
+      ].join(' | '),
+    );
+
+    expect(`\n${rows.join('\n')}\n`).toMatchInlineSnapshot(`
+      "
+      line | chart | line | chart/line | -
+      area | chart | area | chart/area | -
+      bar | chart | bar | chart/bar | -
+      column | chart | column | chart/column | -
+      polar | chart | polar | chart/polar | -
+      streamgraph | chart | streamgraph | - | -
+      pie | chart | pie | chart/pie | -
+      funnel | chart | funnel | chart/funnel | -
+      treemap | chart | treemap | treemap | -
+      sunburst | chart | sunburst | sunburst | -
+      sankey | chart | sankey | sankey | -
+      scatter | chart | scatter | chart/scatter | -
+      indicator | chart | indicator | indicator | -
+      kpi | chart | kpi | kpi | -
+      boxplot | chart | boxplot | chart/boxplot | -
+      scattermap | chart | scattermap | map/scatter | -
+      areamap | chart | areamap | map/area | -
+      calendar-heatmap | chart | calendar-heatmap | heatmap | -
+      arearange | chart | arearange | - | -
+      table | chart | table | tablewidget | tablewidgetagg
+      pivot | pivot | - | pivot2 | pivot
+      text | text | - | richtexteditor | -
+      narrative | narrative | - | dashboardnarrative | -
+      filter | filter | - | filter | -
+      "
+    `);
   });
 });
 
@@ -130,6 +173,13 @@ describe('fusionTypesOfKey', () => {
 });
 
 describe('OFFICIAL_PLUGIN_WIDGETS', () => {
+  it('projects the tabber from its manifest', () => {
+    expect(OFFICIAL_PLUGIN_WIDGETS).toEqual([
+      { csdkType: 'tabber-buttons', fusionType: TABBER_WIDGET.fusionType },
+    ]);
+    expect(customWidgetKey(OFFICIAL_PLUGIN_WIDGETS[0].csdkType)).toBe(TABBER_WIDGET.key);
+  });
+
   it('has no duplicate csdkType or fusionType', () => {
     const csdkTypes = OFFICIAL_PLUGIN_WIDGETS.map((plugin) => plugin.csdkType);
     const fusionTypes = OFFICIAL_PLUGIN_WIDGETS.map((plugin) => plugin.fusionType);
@@ -147,9 +197,9 @@ describe('OFFICIAL_PLUGIN_WIDGETS', () => {
   });
 });
 
-// The widget-by-id utils are projections of the descriptor table; these tests pin the
+// The widget-by-id utils are projections of the manifests; these tests pin the
 // lookups they rely on and the cases the table deliberately leaves out.
-describe('widget-by-id utils agree with the descriptor table', () => {
+describe('widget-by-id utils agree with the manifests', () => {
   it('isSupportedWidgetType accepts exactly the table Fusion types', () => {
     SUPPORTED_FUSION_WIDGET_TYPES.forEach((fusionType) => {
       expect(isSupportedWidgetType(fusionType)).toBe(true);
@@ -160,13 +210,13 @@ describe('widget-by-id utils agree with the descriptor table', () => {
     const unsupported = ['custom', 'WidgetsTabber', 'chart/streamgraph', 'arearange', '', 'Pivot2'];
     unsupported.forEach((fusionType) => {
       expect(isSupportedWidgetType(fusionType)).toBe(false);
-      expect(descriptorByFusionType.has(fusionType)).toBe(false);
+      expect(manifestByFusionType.has(fusionType)).toBe(false);
     });
   });
 
-  it('descriptorByChartType fusionType equals getFusionWidgetTypeFromChartType', () => {
+  it('the chart manifest fusionType equals getFusionWidgetTypeFromChartType', () => {
     ALL_CHART_TYPES.forEach((chartType) => {
-      expect(descriptorByChartType.get(chartType)?.fusionType).toBe(
+      expect(widgetMetadataOfKey(chartType)?.fusionType).toBe(
         getFusionWidgetTypeFromChartType(chartType),
       );
     });
@@ -174,12 +224,12 @@ describe('widget-by-id utils agree with the descriptor table', () => {
 
   it('table writes its canonical tablewidget type and reads tablewidgetagg as an alias', () => {
     expect(getFusionWidgetTypeFromChartType('table')).toBe('tablewidget');
-    expect(descriptorByChartType.get('table')?.fusionTypeAliases).toEqual(['tablewidgetagg']);
+    expect(widgetMetadataOfKey('table')?.fusionTypeAliases).toEqual(['tablewidgetagg']);
   });
 
-  it('descriptorByFusionType matches getChartType and getWidgetType for every supported type', () => {
+  it('manifestByFusionType matches getChartType and getWidgetType for every supported type', () => {
     SUPPORTED_FUSION_WIDGET_TYPES.forEach((fusionType) => {
-      const descriptor = descriptorByFusionType.get(fusionType);
+      const descriptor = manifestByFusionType.get(fusionType);
       expect(descriptor?.chartType).toBe(getChartType(fusionType));
       expect(descriptor?.widgetType).toBe(getWidgetType(fusionType));
     });
@@ -221,7 +271,7 @@ describe('widget-by-id utils as projections of the descriptor table', () => {
   });
 
   it('round-trips the widget type of every built-in with a Fusion DTO type', () => {
-    ALL_DESCRIPTORS.filter(({ fusionType }) => fusionType !== undefined).forEach(
+    ALL_MANIFESTS.filter(({ fusionType }) => fusionType !== undefined).forEach(
       ({ widgetType, chartType }) => {
         expect(getWidgetType(getFusionWidgetType(widgetType, chartType))).toBe(widgetType);
       },
@@ -239,7 +289,7 @@ describe('widget-by-id utils as projections of the descriptor table', () => {
     ] as const;
     predicates.forEach(([key, predicate]) => {
       SUPPORTED_FUSION_WIDGET_TYPES.forEach((fusionType) => {
-        expect(predicate(fusionType)).toBe(descriptorByFusionType.get(fusionType)?.key === key);
+        expect(predicate(fusionType)).toBe(manifestByFusionType.get(fusionType)?.key === key);
       });
       expect(predicate('unknown')).toBe(false);
     });
@@ -269,5 +319,23 @@ describe('widget-by-id utils as projections of the descriptor table', () => {
     expect(() => csdkPluginWidgetTypeToFusion('my-plugin' as CsdkPluginWidgetType)).toThrow(
       TranslatableError,
     );
+  });
+});
+
+describe('widgetKeyOfFusionType', () => {
+  it('resolves a canonical type and its aliases to the same built-in key', () => {
+    expect(widgetKeyOfFusionType('pivot')).toBe(widgetKeyOfFusionType('pivot2'));
+    expect(widgetKeyOfFusionType('pivot2')).toBe(manifestByFusionType.get('pivot2')?.key);
+    expect(widgetKeyOfFusionType('tablewidgetagg')).toBe(widgetKeyOfFusionType('tablewidget'));
+    expect(widgetKeyOfFusionType('tablewidget')).toBe(manifestByFusionType.get('tablewidget')?.key);
+  });
+
+  it('keeps different built-in types apart', () => {
+    expect(widgetKeyOfFusionType('chart/line')).not.toBe(widgetKeyOfFusionType('chart/pie'));
+  });
+
+  it('returns any other type as it is', () => {
+    expect(widgetKeyOfFusionType('myPlugin')).toBe('myPlugin');
+    expect(widgetKeyOfFusionType('WidgetsTabber')).toBe('WidgetsTabber');
   });
 });

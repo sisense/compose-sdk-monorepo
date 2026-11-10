@@ -62,6 +62,49 @@ describe('toNarrativeData', () => {
     );
   });
 
+  it('keeps the linked span and drops the widget link from the copy text', () => {
+    const { overview, insights, copyText } = toNarrativeData({
+      ...standard,
+      overview: 'Total cost jumped to [**$5.9M**](widget:5f1a2b3c4d5e6f7a8b9c0d1e).',
+      insights: [
+        { text: 'Cardiology leads with [**312**](widget:0) admissions.', status: 'positive' },
+        {
+          text: 'Average cost rose **8%**, see [details](https://example.com).',
+          status: 'negative',
+        },
+      ],
+    });
+
+    expect(overview).toBe('Total cost jumped to [**$5.9M**](widget:5f1a2b3c4d5e6f7a8b9c0d1e).');
+    expect(insights[0].text).toBe('Cardiology leads with [**312**](widget:0) admissions.');
+    expect(copyText).toBe(
+      'Total cost jumped to **$5.9M**.\n\n' +
+        '🟢 Cardiology leads with **312** admissions.\n' +
+        '🔴 Average cost rose **8%**, see [details](https://example.com).',
+    );
+  });
+
+  it('drops the widget link from the low-density copy text', () => {
+    const { copyText } = toNarrativeData({
+      ...standard,
+      overview: 'Cost [**$5.9M**](widget:a1), stays [**3%**](widget:b2).',
+      insights: [],
+      density: 'low',
+    });
+
+    expect(copyText).toBe('Cost **$5.9M**, stays **3%**.');
+  });
+
+  it('drops a widget link whose span holds brackets', () => {
+    const { copyText } = toNarrativeData({
+      ...standard,
+      overview: 'Margin held at [**[12%]**](widget:a1).',
+      insights: [{ text: 'Cardiology [**[312]**](widget:0) leads.', status: 'positive' }],
+    });
+
+    expect(copyText).toBe('Margin held at **[12%]**.\n\n🟢 Cardiology **[312]** leads.');
+  });
+
   it('uses the overview alone as copy text for the low-density output', () => {
     const data = toNarrativeData({ ...standard, insights: [], density: 'low' });
 

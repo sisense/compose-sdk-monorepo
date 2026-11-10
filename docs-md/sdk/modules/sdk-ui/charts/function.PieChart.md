@@ -13,13 +13,13 @@ with each slice representing a proportion of the total.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`PieChartProps`](../interfaces/interface.PieChartProps.md) | Pie chart properties |
+| `props` | [`PieChartProps`](../interfaces/interface.PieChartProps.md) | Pie chart properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Pie Chart component
+Pie Chart component.
 
 ## Example
 

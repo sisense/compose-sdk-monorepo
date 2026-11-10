@@ -1,6 +1,6 @@
 import { simpleColumnType } from '@sisense/sdk-data';
 
-import { DataTable } from '../../../../core/chart-data-processor/table-processor.js';
+import type { DataTable } from '../../../../core/chart-data-processor/table-processor.js';
 import {
   DATA_PADDING,
   HEADER_PADDING,
@@ -87,26 +87,10 @@ export const calcColumnWidths = (
   });
 };
 
+// Cell HTML is not sanitized yet here, so parse it as inert template content: no scripts, handlers or
+// resource loads, and no <meta> processing (older Chromium applies a DOMParser document's referrer meta to the page).
 function getTextFromRawHtml(rawHtml: string) {
-  const container = document.createElement('div');
-  container.innerHTML = rawHtml;
-  return getTextFromNode(container);
-}
-
-function getTextFromNode(node: Node) {
-  let i, result, text, child;
-  result = '';
-  for (i = 0; i < node.childNodes.length; i++) {
-    child = node.childNodes[i];
-    text = null;
-    if (child.nodeType === 1) {
-      text = getTextFromNode(child);
-    } else if (child.nodeType === 3) {
-      text = child.nodeValue;
-    }
-    if (text) {
-      result += text;
-    }
-  }
-  return result;
+  const template = document.createElement('template');
+  template.innerHTML = rawHtml;
+  return template.content.textContent ?? '';
 }

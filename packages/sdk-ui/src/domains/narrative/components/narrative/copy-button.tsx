@@ -52,7 +52,6 @@ function CopiedIcon() {
 
 /**
  * Props of {@link NarrativeCopyButton}.
- * @internal
  */
 export type NarrativeCopyButtonProps = {
   /** The narrative as plain text with formatting preserved. */
@@ -68,7 +67,6 @@ export type NarrativeCopyButtonProps = {
  * state. Injection into the widget header is wired separately.
  * @param props - Copy text and the callback fired after a copy.
  * @returns The copy button.
- * @internal
  */
 export function NarrativeCopyButton(props: NarrativeCopyButtonProps) {
   const { copyText, onCopied } = props;

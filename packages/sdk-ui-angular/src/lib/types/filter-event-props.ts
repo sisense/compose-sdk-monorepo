@@ -1,15 +1,18 @@
 import { Filter, FilterRelations } from '@sisense/sdk-data';
 
+/** @public */
 export type FilterChangeEvent = {
   /** Filter that was changed */
   filter: Filter | null;
 };
 
+/** @public */
 export type FilterEditEvent = {
   /** Index of the filter level that triggers the edit event (in the case of a cascading filter) */
   levelIndex?: number;
 };
 
+/** @public */
 export type FiltersPanelChangeEvent = {
   /** The updated filters */
   filters: Filter[] | FilterRelations;
@@ -17,21 +20,29 @@ export type FiltersPanelChangeEvent = {
 
 /**
  * Filter change event handler.
+ *
+ * @public
  */
 export type FilterChangeEventHandler = (event: FilterChangeEvent) => void;
 
 /**
  * Filter edit event handler.
+ *
+ * @public
  */
 export type FilterEditEventHandler = (event: FilterEditEvent) => void;
 
 /**
  * Filter delete event handler.
+ *
+ * @public
  */
 export type FilterDeleteEventHandler = () => void;
 
 /**
  * Filters panel change event handler.
+ *
+ * @public
  */
 export type FiltersPanelChangeEventHandler = (event: FiltersPanelChangeEvent) => void;
 

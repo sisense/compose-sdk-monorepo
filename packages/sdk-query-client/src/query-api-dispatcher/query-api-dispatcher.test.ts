@@ -31,7 +31,7 @@ describe('QueryApiDispatcher', () => {
 
       const result = await queryApi.getDataSourceFields(dataSource, { count: 10, offset: 0 });
 
-      expect(httpClient.get).toHaveBeenCalledWith('api/datasources/?sharedWith=r,w');
+      expect(httpClient.get).toHaveBeenCalledWith('api/datasources/?sharedWith=r%2Cw');
       expect(httpClient.post).toHaveBeenCalledWith(
         'api/datasources/LocalHost/einat%20perspectives/fields/search',
         { offset: 0, count: 10 },
@@ -91,7 +91,7 @@ describe('QueryApiDispatcher', () => {
         displayNameConfig: { enabled: true, useNewSearchByDisplayNameApi: true },
       });
 
-      expect(httpClient.get).toHaveBeenCalledWith('api/datasources/?sharedWith=r,w');
+      expect(httpClient.get).toHaveBeenCalledWith('api/datasources/?sharedWith=r%2Cw');
       expect(httpClient.post).toHaveBeenCalledWith(
         'api/datasources/Sample%20ECommerce/fields/searchByDisplayName?isLive=false',
         { offset: 0, count: 9999 },
@@ -113,7 +113,7 @@ describe('QueryApiDispatcher', () => {
         },
       );
 
-      expect(httpClient.get).toHaveBeenCalledWith('api/datasources/?sharedWith=r,w');
+      expect(httpClient.get).toHaveBeenCalledWith('api/datasources/?sharedWith=r%2Cw');
       expect(httpClient.post).toHaveBeenCalledWith(
         'api/datasources/Sales%20Live/fields/searchByDisplayName?isLive=true',
         { offset: 0, count: 9999 },
@@ -164,6 +164,42 @@ describe('QueryApiDispatcher', () => {
       });
     });
 
+    it('should send availableFor on the list lookup and the field search', async () => {
+      const dataSource = 'Sample ECommerce';
+      httpClient.get.mockResolvedValueOnce([
+        { title: dataSource, fullname: `localhost/${dataSource}`, live: false },
+      ]);
+      httpClient.post.mockResolvedValue([]);
+
+      await queryApi.getDataSourceFields(dataSource, { availableFor: 'genai' });
+
+      expect(httpClient.get).toHaveBeenCalledWith(
+        'api/datasources/?sharedWith=r%2Cw&availableFor=genai',
+      );
+      expect(httpClient.post).toHaveBeenCalledWith(
+        'api/datasources/localhost/Sample%20ECommerce/fields/search?availableFor=genai',
+        { offset: 0, count: 9999 },
+      );
+    });
+
+    it('should append availableFor after isLive on searchByDisplayName', async () => {
+      httpClient.post.mockResolvedValue([]);
+
+      await queryApi.getDataSourceFields(
+        { title: 'Sales Live', type: 'live', fullname: 'live:Sales Live' },
+        {
+          displayNameConfig: { enabled: true, useNewSearchByDisplayNameApi: true },
+          live: true,
+          availableFor: 'genai',
+        },
+      );
+
+      expect(httpClient.post).toHaveBeenCalledWith(
+        'api/datasources/Sales%20Live/fields/searchByDisplayName?isLive=true&availableFor=genai',
+        { offset: 0, count: 9999 },
+      );
+    });
+
     it('should throw an error on unsuccessful fetch', async () => {
       // Arrange
       const dataSource = 'exampleDataSource';
@@ -190,7 +226,7 @@ describe('QueryApiDispatcher', () => {
 
       const result = await queryApi.getDataSourceByTitle('B');
 
-      expect(httpClient.get).toHaveBeenCalledWith('api/datasources/?sharedWith=r,w');
+      expect(httpClient.get).toHaveBeenCalledWith('api/datasources/?sharedWith=r%2Cw');
       expect(httpClient.get).not.toHaveBeenCalledWith('api/datasources/B');
       expect(result).toEqual(list[1]);
     });
@@ -199,6 +235,16 @@ describe('QueryApiDispatcher', () => {
       httpClient.get.mockResolvedValueOnce([{ title: 'A', fullname: 'localhost/A', live: false }]);
 
       await expect(queryApi.getDataSourceByTitle('Missing')).resolves.toBeNull();
+    });
+
+    it('should send availableFor on the list request', async () => {
+      httpClient.get.mockResolvedValueOnce([]);
+
+      await queryApi.getDataSourceByTitle('A', { availableFor: 'genai' });
+
+      expect(httpClient.get).toHaveBeenCalledWith(
+        'api/datasources/?sharedWith=r%2Cw&availableFor=genai',
+      );
     });
   });
 
@@ -408,7 +454,7 @@ describe('QueryApiDispatcher', () => {
   describe('getDataSourceList', () => {
     it('should call httpClient.get with the correct URL', async () => {
       // Arrange
-      const expectedUrl = 'api/datasources/?sharedWith=r,w';
+      const expectedUrl = 'api/datasources/?sharedWith=r%2Cw';
       const expectedResponse = [
         {
           fullname: 'localhost/Sample ECommerce',
@@ -459,6 +505,16 @@ describe('QueryApiDispatcher', () => {
       httpClient.get.mockResolvedValueOnce(undefined);
 
       await expect(queryApi.getDataSourceList()).resolves.toBeUndefined();
+    });
+
+    it('should append availableFor when given', async () => {
+      httpClient.get.mockResolvedValueOnce([]);
+
+      await queryApi.getDataSourceList({ availableFor: 'genai' });
+
+      expect(httpClient.get).toHaveBeenCalledWith(
+        'api/datasources/?sharedWith=r%2Cw&availableFor=genai',
+      );
     });
   });
 

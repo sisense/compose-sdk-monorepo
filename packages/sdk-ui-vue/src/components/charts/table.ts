@@ -48,6 +48,7 @@ export { TableProps };
  * @param props - Table properties
  * @returns Table component
  * @group Data Grids
+ * @public
  */
 export const Table = defineComponent({
   props: {

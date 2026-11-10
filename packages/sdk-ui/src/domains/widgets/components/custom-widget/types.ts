@@ -7,6 +7,8 @@ import { CustomWidgetConfig } from '../widget/widget-config';
 
 /**
  * Props for the Custom Widget component
+ *
+ * @public
  */
 export interface CustomWidgetProps extends CustomWidgetEventProps {
   /**

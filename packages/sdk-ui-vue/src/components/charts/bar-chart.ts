@@ -7,6 +7,8 @@ import { setupHelper } from '../../helpers/setup-helper';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!BarChart | `BarChart`} component.
+ *
+ * @public
  */
 export interface BarChartProps extends BarChartPropsPreact {}
 
@@ -39,6 +41,7 @@ export interface BarChartProps extends BarChartPropsPreact {}
  * @param props - Bar chart properties
  * @returns Bar Chart component
  * @group Charts
+ * @public
  */
 export const BarChart = defineComponent({
   props: {

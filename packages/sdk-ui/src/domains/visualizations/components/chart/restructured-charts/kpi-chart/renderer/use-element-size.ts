@@ -3,7 +3,6 @@ import { RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 /**
  * An element's border-box size, in CSS pixels (matches `getBoundingClientRect`, which this hook
  * measures with -- border- and padding-inclusive, not the content box).
- * @internal
  */
 export type ElementSize = { width: number; height: number };
 
@@ -26,7 +25,6 @@ function sameSize(a: ElementSize, b: ElementSize): boolean {
  * this being border-box, not content-box).
  * @param ref - Ref to the element whose size should be observed.
  * @returns The element's current border box size.
- * @internal
  */
 export function useElementSize(ref: RefObject<HTMLElement | null>): ElementSize {
   const [size, setSize] = useState<ElementSize>(ZERO_SIZE);

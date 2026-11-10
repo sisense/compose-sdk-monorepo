@@ -17,7 +17,6 @@ const TRIMMED_VIEW_BOX = '3.3 3.6 18.8 18.8';
  * Renders the generate-narrative mark: lines of text beside a sparkle.
  * @param props - Component props.
  * @returns The glyph.
- * @internal
  */
 export function NarrativeGenerateIcon(props: NarrativeGenerateIconProps) {
   const { color = 'currentColor', size = 24, trimmed = false } = props;

@@ -1,11 +1,16 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { setup } from '@/__test-helpers__';
 import { ThemeProvider } from '@/infra/contexts/theme-provider';
 import { translation } from '@/infra/translation/resources/en';
 
-import { mockNarrativeSixInsights, mockNarrativeStandard } from './__mocks__/narrative-mocks.js';
+import {
+  mockNarrativeSixInsights,
+  mockNarrativeStandard,
+  mockNarrativeWidgetLinks,
+  mockWidgetLinkTitles,
+} from './__mocks__/narrative-mocks.js';
 import { formatNarrativeTimestamp, Narrative } from './narrative.js';
 
 const readyState = { status: 'ready', data: mockNarrativeStandard } as const;
@@ -122,13 +127,15 @@ describe('quota warning presentation', () => {
   });
 });
 
-/** Loading uses the SDK's shared overlay, so delay and enabled/disabled follow the app's loadingIndicatorConfig. */
+/** Loading uses the SDK's widget skeleton, so delay and enabled/disabled follow the app's loadingIndicatorConfig. */
 describe('loading', () => {
-  it('shows the shared loading overlay while generating', async () => {
+  it('shows the narrative loading skeleton while generating', async () => {
     setup(<Narrative state={{ status: 'loading' }} />);
 
     const area = await screen.findByTestId('csdk-narrative-loading');
-    expect(area.querySelector('[data-testid="csdk-loading-overlay"]')).toBeTruthy();
+    expect(
+      area.querySelector('[data-testid="csdk-loading-overlay"][data-variant="narrative"]'),
+    ).toBeTruthy();
   });
 
   it('leaves the loading treatment to a host that draws its own chrome', async () => {
@@ -363,5 +370,82 @@ describe('action button theming', () => {
 
     expect(styles.color).toBe('rgb(200, 100, 50)');
     expect(styles.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+  });
+});
+
+/** A figure linked to its source widget becomes interactive only when the host can find that widget. */
+describe('widget links', () => {
+  const linkedState = { status: 'ready', data: mockNarrativeWidgetLinks } as const;
+  const widgetLinks = (onWidgetLinkClick = vi.fn()) => ({
+    getWidgetTitle: (target: string) => mockWidgetLinkTitles[target],
+    onWidgetLinkClick,
+  });
+
+  it('renders linked figures as plain bold text when the host supplies no lookup', async () => {
+    setup(<Narrative state={linkedState} />);
+
+    expect(await screen.findByText('$587K')).toBeTruthy();
+    expect(screen.queryByTestId('csdk-narrative-widget-link')).toBeNull();
+    expect(screen.queryByText(/widget:/)).toBeNull();
+  });
+
+  it('names the source widget on hover and reports its target on click', async () => {
+    const onWidgetLinkClick = vi.fn();
+    const { user } = setup(
+      <Narrative state={linkedState} widgetLinks={widgetLinks(onWidgetLinkClick)} />,
+    );
+
+    const links = await screen.findAllByTestId('csdk-narrative-widget-link');
+    expect(links.map((link) => link.textContent)).toEqual(['$5.9M', '$587K', '11.4 days', '$5.9M']);
+
+    await user.hover(links[2]);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      mockWidgetLinkTitles['chart-length-of-stay'],
+    );
+
+    await user.click(links[2]);
+    expect(onWidgetLinkClick).toHaveBeenCalledExactlyOnceWith('chart-length-of-stay');
+  });
+
+  it('says the widget is gone and reports nothing when its target is not on the page', async () => {
+    const onWidgetLinkClick = vi.fn();
+    const { user } = setup(
+      <Narrative state={linkedState} widgetLinks={widgetLinks(onWidgetLinkClick)} />,
+    );
+
+    const missing = (await screen.findAllByTestId('csdk-narrative-widget-link'))[1];
+    await user.hover(missing);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      translation.narrativeWidget.widgetUnavailable,
+    );
+
+    await user.click(missing);
+    expect(onWidgetLinkClick).not.toHaveBeenCalled();
+  });
+
+  it('names a linked figure by the figure and describes it by its widget', async () => {
+    const { user } = setup(<Narrative state={linkedState} widgetLinks={widgetLinks()} />);
+
+    const figure = await screen.findByRole('button', { name: '11.4 days' });
+    expect(figure).not.toHaveAttribute('aria-disabled');
+
+    await user.hover(figure);
+    expect(figure).toHaveAccessibleDescription(mockWidgetLinkTitles['chart-length-of-stay']);
+  });
+
+  it('marks a figure whose widget is gone as disabled, keeping it focusable', async () => {
+    setup(<Narrative state={linkedState} widgetLinks={widgetLinks()} />);
+
+    const missing = await screen.findByRole('button', { name: '$587K' });
+    expect(missing).toHaveAttribute('aria-disabled', 'true');
+    expect(missing).not.toBeDisabled();
+  });
+
+  it('keeps the linked figure bold', async () => {
+    setup(<Narrative state={linkedState} widgetLinks={widgetLinks()} />);
+
+    const [, , insightLink] = await screen.findAllByTestId('csdk-narrative-widget-link');
+
+    expect(within(insightLink).getByRole('strong')).toHaveTextContent('11.4 days');
   });
 });

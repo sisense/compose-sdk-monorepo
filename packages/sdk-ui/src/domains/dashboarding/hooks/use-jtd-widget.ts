@@ -113,6 +113,7 @@ function combineWidgetMenus(menusOptions: MenuOptions[]): MenuOptions {
  * @returns Enhanced widget props with JTD navigation capabilities, menu combination, and styling applied
  *
  * @group Dashboards
+ * @public
  */
 export const useJtdWidget = withTracking('useJtdWidget')(
   (

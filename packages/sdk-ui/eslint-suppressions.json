@@ -17,14 +17,6 @@
       "count": 4
     }
   },
-  "src/__demo__/demo-registry.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/no-multi-asterisks": {
-      "count": 1
-    }
-  },
   "src/__demo__/gallery-page.test.tsx": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
@@ -1054,12 +1046,6 @@
   "src/domains/dashboarding/common-filters/common-filters-connector.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
-    },
-    "jsdoc/require-param": {
-      "count": 7
-    },
-    "jsdoc/require-returns": {
-      "count": 1
     }
   },
   "src/domains/dashboarding/common-filters/filter-widget-connector.ts": {
@@ -1071,19 +1057,6 @@
     },
     "jsdoc/require-returns": {
       "count": 4
-    }
-  },
-  "src/domains/dashboarding/common-filters/filter-widget-date-levels.test.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    }
-  },
-  "src/domains/dashboarding/common-filters/filter-widget-date-levels.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
     }
   },
   "src/domains/dashboarding/common-filters/selection-utils.test.ts": {
@@ -1098,14 +1071,8 @@
     }
   },
   "src/domains/dashboarding/common-filters/selection-utils.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 5
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 6
-    },
     "jsdoc/require-jsdoc": {
-      "count": 3
+      "count": 2
     },
     "jsdoc/require-param": {
       "count": 13
@@ -1131,9 +1098,6 @@
     }
   },
   "src/domains/dashboarding/common-filters/use-common-filters.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 4
-    },
     "jsdoc/require-param": {
       "count": 5
     },
@@ -1177,15 +1141,7 @@
       "count": 1
     }
   },
-  "src/domains/dashboarding/components/dashboard-container.test.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 2
-    }
-  },
   "src/domains/dashboarding/components/dashboard-container.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 4
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
@@ -1379,13 +1335,13 @@
   },
   "src/domains/dashboarding/components/editable-layout/helpers.ts": {
     "@typescript-eslint/consistent-type-imports": {
-      "count": 4
+      "count": 3
     },
     "jsdoc/require-description-complete-sentence": {
       "count": 16
     },
     "jsdoc/require-jsdoc": {
-      "count": 5
+      "count": 4
     },
     "jsdoc/require-param": {
       "count": 1
@@ -1474,11 +1430,6 @@
       "count": 1
     },
     "react/display-name": {
-      "count": 1
-    }
-  },
-  "src/domains/dashboarding/constants.ts": {
-    "@typescript-eslint/consistent-type-imports": {
       "count": 1
     }
   },
@@ -1603,9 +1554,6 @@
     },
     "jsdoc/require-description-complete-sentence": {
       "count": 4
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 1
     }
   },
   "src/domains/dashboarding/dashboard-model/get-dashboard-models.test.ts": {
@@ -1623,9 +1571,6 @@
     "jsdoc/require-description-complete-sentence": {
       "count": 2
     },
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    },
     "jsdoc/require-param": {
       "count": 4
     },
@@ -1633,20 +1578,9 @@
       "count": 1
     }
   },
-  "src/domains/dashboarding/dashboard-model/translate-dashboard-dto-utils.test.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 2
-    }
-  },
   "src/domains/dashboarding/dashboard-model/translate-dashboard-dto-utils.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 4
-    },
     "@typescript-eslint/no-non-null-assertion": {
       "count": 2
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
     },
     "jsdoc/require-jsdoc": {
       "count": 1
@@ -1720,12 +1654,6 @@
     },
     "jsdoc/require-jsdoc": {
       "count": 1
-    },
-    "jsdoc/require-param": {
-      "count": 16
-    },
-    "jsdoc/require-returns": {
-      "count": 2
     }
   },
   "src/domains/dashboarding/dashboard-model/use-dashboard-model/dashboard-model-reducer/types.ts": {
@@ -1929,15 +1857,7 @@
       "count": 8
     }
   },
-  "src/domains/dashboarding/dashboard.test.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    }
-  },
   "src/domains/dashboarding/dashboard.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 4
-    },
     "tsdoc/syntax": {
       "count": 1
     }
@@ -1972,9 +1892,6 @@
     }
   },
   "src/domains/dashboarding/hooks/jtd/jtd-config-transformers.test.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 2
-    },
     "@typescript-eslint/no-explicit-any": {
       "count": 47
     },
@@ -1999,10 +1916,10 @@
       "count": 2
     },
     "jsdoc/require-param": {
-      "count": 13
+      "count": 11
     },
     "jsdoc/require-returns": {
-      "count": 4
+      "count": 3
     }
   },
   "src/domains/dashboarding/hooks/jtd/jtd-filters.test.ts": {
@@ -2128,9 +2045,6 @@
     "jsdoc/require-description-complete-sentence": {
       "count": 46
     },
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
     "jsdoc/require-param": {
       "count": 2
     },
@@ -2195,14 +2109,6 @@
       "count": 1
     }
   },
-  "src/domains/dashboarding/hooks/use-filters-panel-collapsed-state.tsx": {
-    "jsdoc/require-param": {
-      "count": 2
-    },
-    "jsdoc/require-returns": {
-      "count": 1
-    }
-  },
   "src/domains/dashboarding/hooks/use-jtd-widget.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 4
@@ -2255,13 +2161,10 @@
   },
   "src/domains/dashboarding/hooks/use-tabber.ts": {
     "@typescript-eslint/consistent-type-imports": {
-      "count": 5
+      "count": 4
     },
     "jsdoc/require-description-complete-sentence": {
       "count": 3
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 2
     },
     "jsdoc/require-param": {
       "count": 5
@@ -2299,18 +2202,6 @@
     }
   },
   "src/domains/dashboarding/hooks/use-widget-updates-persistence.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 5
-    },
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    },
-    "jsdoc/require-param": {
-      "count": 10
-    },
-    "jsdoc/require-returns": {
-      "count": 7
-    },
     "react-hooks/refs": {
       "count": 1
     }
@@ -2358,52 +2249,25 @@
     }
   },
   "src/domains/dashboarding/types.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 7
-    },
-    "jsdoc/multiline-blocks": {
-      "count": 1
-    },
-    "jsdoc/no-multi-asterisks": {
-      "count": 2
-    },
     "jsdoc/no-undefined-types": {
       "count": 5
     },
     "jsdoc/require-description-complete-sentence": {
-      "count": 44
+      "count": 21
     },
     "tsdoc/syntax": {
       "count": 1
     }
   },
   "src/domains/dashboarding/use-composed-dashboard.test.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 3
-    },
     "@typescript-eslint/no-explicit-any": {
       "count": 1
     },
     "@typescript-eslint/no-non-null-assertion": {
       "count": 3
-    },
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 3
-    },
-    "react-hooks/globals": {
-      "count": 1
     }
   },
   "src/domains/dashboarding/use-composed-dashboard.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 6
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 4
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
     "jsdoc/require-param": {
       "count": 6
     },
@@ -2434,28 +2298,8 @@
       "count": 1
     }
   },
-  "src/domains/dashboarding/utils.test.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 3
-    },
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    }
-  },
   "src/domains/dashboarding/utils.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    },
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 5
-    },
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
@@ -2716,13 +2560,7 @@
     }
   },
   "src/domains/drilldown/drilldown-utils.test.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-type-assertion": {
       "count": 1
     }
   },
@@ -2871,14 +2709,6 @@
       "count": 1
     }
   },
-  "src/domains/filters/components/cascading-filter-tile/cascading-filter-tile.test.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 2
-    },
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    }
-  },
   "src/domains/filters/components/cascading-filter-tile/cascading-filter-tile.tsx": {
     "jsdoc/require-description-complete-sentence": {
       "count": 5
@@ -2973,28 +2803,6 @@
       "count": 3
     }
   },
-  "src/domains/filters/components/common/reorderable-list.test.tsx": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    }
-  },
-  "src/domains/filters/components/common/reorderable-list.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 3
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 3
-    },
-    "jsdoc/require-param": {
-      "count": 5
-    },
-    "jsdoc/require-returns": {
-      "count": 1
-    }
-  },
   "src/domains/filters/components/common/switch.tsx": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
@@ -3027,10 +2835,10 @@
       "count": 1
     },
     "jsdoc/require-param": {
-      "count": 11
+      "count": 8
     },
     "jsdoc/require-returns": {
-      "count": 4
+      "count": 1
     }
   },
   "src/domains/filters/components/criteria-filter-tile/criteria-filter-operations.ts": {
@@ -3155,15 +2963,7 @@
       "count": 1
     }
   },
-  "src/domains/filters/components/date-filter/date-range-filter-tile/date-range-filter-tile.test.tsx": {
-    "@typescript-eslint/require-await": {
-      "count": 1
-    }
-  },
   "src/domains/filters/components/date-filter/date-range-filter-tile/date-range-filter-tile.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 2
-    },
     "jsdoc/require-description-complete-sentence": {
       "count": 9
     }
@@ -3177,14 +2977,6 @@
     },
     "jsdoc/require-returns": {
       "count": 1
-    }
-  },
-  "src/domains/filters/components/date-filter/date-range-filter-tile/use-date-limits.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 2
     }
   },
   "src/domains/filters/components/date-filter/relative-date-filter-tile/helpers.test.ts": {
@@ -3215,9 +3007,6 @@
     }
   },
   "src/domains/filters/components/date-filter/relative-date-filter-tile/relative-date-filter-tile.test.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 2
-    },
     "@typescript-eslint/require-await": {
       "count": 1
     }
@@ -3263,9 +3052,6 @@
   },
   "src/domains/filters/components/filter-editor-popover/common/scroll-wrapper.tsx": {
     "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
       "count": 1
     },
     "jsdoc/require-param": {
@@ -3371,10 +3157,10 @@
       "count": 3
     },
     "jsdoc/require-param": {
-      "count": 25
+      "count": 15
     },
     "jsdoc/require-returns": {
-      "count": 10
+      "count": 5
     }
   },
   "src/domains/filters/components/filter-editor-popover/common/select/searchable-single-select.tsx": {
@@ -3382,10 +3168,10 @@
       "count": 4
     },
     "jsdoc/require-param": {
-      "count": 9
+      "count": 1
     },
     "jsdoc/require-returns": {
-      "count": 5
+      "count": 1
     },
     "react-hooks/refs": {
       "count": 9
@@ -3456,17 +3242,6 @@
     }
   },
   "src/domains/filters/components/filter-editor-popover/filter-editor-datetime.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 2
-    },
-    "jsdoc/require-param": {
-      "count": 4
-    },
-    "jsdoc/require-returns": {
-      "count": 1
-    }
-  },
-  "src/domains/filters/components/filter-editor-popover/filter-editor-numerical.tsx": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 2
     },
@@ -3883,14 +3658,6 @@
       "count": 1
     }
   },
-  "src/domains/filters/components/filters-panel/constants.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 3
-    }
-  },
   "src/domains/filters/components/filters-panel/filter-relations-tile/__mocks__/filters-and-relations-mocks.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 2
@@ -3948,22 +3715,16 @@
     }
   },
   "src/domains/filters/components/filters-panel/filters-panel.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 3
-    },
     "@typescript-eslint/no-non-null-assertion": {
       "count": 2
     },
     "jsdoc/require-description-complete-sentence": {
-      "count": 7
+      "count": 4
     }
   },
   "src/domains/filters/components/filters-panel/hooks/use-existing-filter-editing.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "@typescript-eslint/no-non-null-assertion": {
-      "count": 3
+      "count": 2
     },
     "jsdoc/require-jsdoc": {
       "count": 1
@@ -3983,11 +3744,6 @@
       "count": 6
     },
     "jsdoc/require-returns": {
-      "count": 1
-    }
-  },
-  "src/domains/filters/components/filters-panel/types.ts": {
-    "jsdoc/require-description-complete-sentence": {
       "count": 1
     }
   },
@@ -4082,15 +3838,7 @@
       "count": 1
     }
   },
-  "src/domains/filters/components/member-filter-tile/member-filter-tile.test.tsx": {
-    "@typescript-eslint/require-await": {
-      "count": 1
-    }
-  },
   "src/domains/filters/components/member-filter-tile/member-filter-tile.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 6
-    },
     "jsdoc/require-description-complete-sentence": {
       "count": 11
     }
@@ -4113,7 +3861,7 @@
       "count": 3
     },
     "jsdoc/require-jsdoc": {
-      "count": 4
+      "count": 2
     }
   },
   "src/domains/filters/components/member-filter-tile/pill-section.test.tsx": {
@@ -4236,15 +3984,7 @@
       "count": 1
     }
   },
-  "src/domains/filters/shared/filter-tile-menu-button.test.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 2
-    }
-  },
   "src/domains/filters/shared/filter-tile-menu-button.tsx": {
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     },
@@ -4499,12 +4239,6 @@
   "src/domains/narrative/hooks/use-get-widget-narrative.ts": {
     "jsdoc/no-undefined-types": {
       "count": 4
-    },
-    "jsdoc/require-param": {
-      "count": 1
-    },
-    "jsdoc/require-returns": {
-      "count": 1
     }
   },
   "src/domains/narrative/hooks/use-line-height.test.ts": {
@@ -4569,10 +4303,10 @@
       "count": 1
     },
     "jsdoc/require-description-complete-sentence": {
-      "count": 8
+      "count": 2
     },
     "jsdoc/require-jsdoc": {
-      "count": 4
+      "count": 2
     },
     "jsdoc/require-param": {
       "count": 4
@@ -4638,14 +4372,11 @@
     "jsdoc/require-description-complete-sentence": {
       "count": 3
     },
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    },
     "jsdoc/require-param": {
-      "count": 26
+      "count": 20
     },
     "jsdoc/require-returns": {
-      "count": 9
+      "count": 7
     }
   },
   "src/domains/query-execution/core/query-result-date-formatting.test.ts": {
@@ -4793,11 +4524,6 @@
     },
     "jsdoc/require-jsdoc": {
       "count": 1
-    }
-  },
-  "src/domains/query-execution/hooks/use-execute-pivot-query/use-execute-pivot-query.test.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 2
     }
   },
   "src/domains/query-execution/hooks/use-execute-pivot-query/use-execute-pivot-query.ts": {
@@ -5018,53 +4744,17 @@
     }
   },
   "src/domains/visualizations/components/area-chart.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    },
     "tsdoc/syntax": {
-      "count": 1
-    }
-  },
-  "src/domains/visualizations/components/area-range-chart.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
       "count": 1
     }
   },
   "src/domains/visualizations/components/areamap-chart.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    },
     "tsdoc/syntax": {
-      "count": 1
-    }
-  },
-  "src/domains/visualizations/components/bar-chart.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
       "count": 1
     }
   },
   "src/domains/visualizations/components/boxplot-chart/boxplot-chart.test.tsx": {
     "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    }
-  },
-  "src/domains/visualizations/components/boxplot-chart/boxplot-chart.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
       "count": 1
     }
   },
@@ -5090,25 +4780,9 @@
       "count": 7
     }
   },
-  "src/domains/visualizations/components/calendar-heatmap-chart.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    }
-  },
   "src/domains/visualizations/components/chart/chart.test.tsx": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 4
-    }
-  },
-  "src/domains/visualizations/components/chart/chart.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 2
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
     }
   },
   "src/domains/visualizations/components/chart/components/advanced-chart/advanced-chart.test.tsx": {
@@ -5160,14 +4834,11 @@
     "@typescript-eslint/no-explicit-any": {
       "count": 1
     },
-    "jsdoc/require-jsdoc": {
-      "count": 3
-    },
     "jsdoc/require-param": {
-      "count": 9
+      "count": 8
     },
     "jsdoc/require-returns": {
-      "count": 2
+      "count": 1
     }
   },
   "src/domains/visualizations/components/chart/components/indicator/__mocks__/indicator-mocks.ts": {
@@ -5376,11 +5047,6 @@
       "count": 3
     }
   },
-  "src/domains/visualizations/components/chart/components/indicator/indicator-legacy-chart-options/legacy-chart-options-to-theme-settings-dictionary.ts": {
-    "jsdoc/empty-tags": {
-      "count": 1
-    }
-  },
   "src/domains/visualizations/components/chart/components/indicator/indicator-legacy-chart-options/override-with-theme-settings.test.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
@@ -5447,9 +5113,6 @@
     }
   },
   "src/domains/visualizations/components/chart/components/regular-chart/regular-chart.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 5
-    },
     "@typescript-eslint/no-explicit-any": {
       "count": 1
     },
@@ -5526,7 +5189,7 @@
   },
   "src/domains/visualizations/components/chart/components/scattermap/types.ts": {
     "jsdoc/require-jsdoc": {
-      "count": 2
+      "count": 1
     }
   },
   "src/domains/visualizations/components/chart/components/scattermap/utils/color.ts": {
@@ -5615,14 +5278,8 @@
     "@typescript-eslint/consistent-type-imports": {
       "count": 4
     },
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
     "jsdoc/require-param": {
-      "count": 11
-    },
-    "jsdoc/require-returns": {
-      "count": 1
+      "count": 10
     }
   },
   "src/domains/visualizations/components/chart/components/sisense-chart/types.ts": {
@@ -5875,15 +5532,6 @@
   "src/domains/visualizations/components/chart/restructured-charts/areamap-chart/renderer/use-geo-json.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 2
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 5
-    },
-    "jsdoc/require-param": {
-      "count": 6
-    },
-    "jsdoc/require-returns": {
-      "count": 4
     }
   },
   "src/domains/visualizations/components/chart/restructured-charts/areamap-chart/types.ts": {
@@ -7374,9 +7022,6 @@
     }
   },
   "src/domains/visualizations/components/chart/restructured-charts/kpi-chart/data/comparison.ts": {
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    },
     "jsdoc/require-param": {
       "count": 5
     },
@@ -7497,7 +7142,7 @@
       "count": 3
     },
     "jsdoc/require-description-complete-sentence": {
-      "count": 23
+      "count": 4
     },
     "jsdoc/require-param": {
       "count": 62
@@ -7732,30 +7377,6 @@
       "count": 3
     }
   },
-  "src/domains/visualizations/components/column-chart.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    }
-  },
-  "src/domains/visualizations/components/funnel-chart.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    }
-  },
-  "src/domains/visualizations/components/indicator-chart.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    }
-  },
   "src/domains/visualizations/components/kpi-chart-props-reactivity.test.tsx": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 2
@@ -7766,33 +7387,9 @@
       "count": 2
     }
   },
-  "src/domains/visualizations/components/kpi-chart.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    }
-  },
-  "src/domains/visualizations/components/line-chart.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    }
-  },
   "src/domains/visualizations/components/pie-chart/pie-chart.test.tsx": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 2
-    }
-  },
-  "src/domains/visualizations/components/pie-chart/pie-chart.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
     }
   },
   "src/domains/visualizations/components/pivot-table/__mocks__/data-service-mock.ts": {
@@ -7817,7 +7414,7 @@
   },
   "src/domains/visualizations/components/pivot-table/formatters/data-cell-formatters/data-cell-color-formatter.ts": {
     "@typescript-eslint/consistent-type-imports": {
-      "count": 4
+      "count": 3
     },
     "jsdoc/require-jsdoc": {
       "count": 1
@@ -8120,14 +7717,8 @@
     }
   },
   "src/domains/visualizations/components/pivot-table/pivot-table.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "jsdoc/no-undefined-types": {
       "count": 2
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
     }
   },
   "src/domains/visualizations/components/pivot-table/resolve-pivot-container-size.ts": {
@@ -8169,48 +7760,8 @@
       "count": 1
     }
   },
-  "src/domains/visualizations/components/polar-chart.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    }
-  },
   "src/domains/visualizations/components/sankey-chart.test.tsx": {
     "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    }
-  },
-  "src/domains/visualizations/components/sankey-chart.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    }
-  },
-  "src/domains/visualizations/components/scatter-chart.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    }
-  },
-  "src/domains/visualizations/components/scattermap-chart.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    }
-  },
-  "src/domains/visualizations/components/streamgraph-chart.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
       "count": 1
     }
   },
@@ -8220,14 +7771,6 @@
     },
     "@typescript-eslint/no-explicit-any": {
       "count": 4
-    }
-  },
-  "src/domains/visualizations/components/sunburst-chart/sunburst-chart.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
     }
   },
   "src/domains/visualizations/components/table/calc-table-height.ts": {
@@ -8321,9 +7864,6 @@
     }
   },
   "src/domains/visualizations/components/table/pure-table/helpers/calc-column-widths.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "jsdoc/require-param": {
       "count": 3
     }
@@ -8413,9 +7953,6 @@
     }
   },
   "src/domains/visualizations/components/table/table-component.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 3
-    },
     "jsdoc/require-description-complete-sentence": {
       "count": 1
     },
@@ -8457,11 +7994,8 @@
     }
   },
   "src/domains/visualizations/components/table/table.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 2
-    },
     "jsdoc/require-description-complete-sentence": {
-      "count": 3
+      "count": 2
     },
     "jsdoc/require-param": {
       "count": 1
@@ -8480,14 +8014,6 @@
   },
   "src/domains/visualizations/components/treemap-chart/treemap-chart.test.tsx": {
     "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    }
-  },
-  "src/domains/visualizations/components/treemap-chart/treemap-chart.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
       "count": 1
     }
   },
@@ -8676,9 +8202,6 @@
     },
     "jsdoc/require-description-complete-sentence": {
       "count": 29
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 1
     },
     "tsdoc/syntax": {
       "count": 5
@@ -9163,9 +8686,6 @@
   "src/domains/visualizations/core/chart-options-processor/apply-event-handlers.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 5
-    },
-    "jsdoc/check-alignment": {
-      "count": 1
     },
     "jsdoc/require-description-complete-sentence": {
       "count": 2
@@ -9670,7 +9190,7 @@
       "count": 8
     },
     "jsdoc/require-jsdoc": {
-      "count": 5
+      "count": 4
     },
     "tsdoc/syntax": {
       "count": 1
@@ -9813,7 +9333,7 @@
       "count": 1
     },
     "jsdoc/require-jsdoc": {
-      "count": 4
+      "count": 3
     }
   },
   "src/domains/visualizations/core/chart-options-processor/translations/marker-section.ts": {
@@ -9906,7 +9426,7 @@
       "count": 7
     },
     "jsdoc/require-jsdoc": {
-      "count": 4
+      "count": 3
     }
   },
   "src/domains/visualizations/core/chart-options-processor/translations/scatter-series.test.ts": {
@@ -10133,7 +9653,7 @@
       "count": 1
     },
     "jsdoc/require-description-complete-sentence": {
-      "count": 23
+      "count": 22
     },
     "jsdoc/require-jsdoc": {
       "count": 17
@@ -10300,9 +9820,6 @@
     }
   },
   "src/domains/widgets/chart-table-toggle/chart-table-toggle-button.tsx": {
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    },
     "jsdoc/require-param": {
       "count": 6
     },
@@ -10337,10 +9854,10 @@
       "count": 1
     },
     "jsdoc/require-param": {
-      "count": 5
+      "count": 4
     },
     "jsdoc/require-returns": {
-      "count": 3
+      "count": 2
     }
   },
   "src/domains/widgets/chart-table-toggle/use-chart-table-toggle.tsx": {
@@ -10365,13 +9882,7 @@
     }
   },
   "src/domains/widgets/components/chart-widget/chart-widget.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 3
-    },
     "jsdoc/no-undefined-types": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
       "count": 1
     }
   },
@@ -10487,14 +9998,6 @@
       "count": 1
     }
   },
-  "src/domains/widgets/components/custom-widget/custom-widget.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    },
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 4
-    }
-  },
   "src/domains/widgets/components/custom-widget/types.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 3
@@ -10546,7 +10049,7 @@
   },
   "src/domains/widgets/components/filter-widget/components/calendar-grid.tsx": {
     "jsdoc/require-description-complete-sentence": {
-      "count": 2
+      "count": 1
     },
     "jsdoc/require-param": {
       "count": 14
@@ -10559,9 +10062,6 @@
     }
   },
   "src/domains/widgets/components/filter-widget/components/calendar-keys.ts": {
-    "jsdoc/require-description-complete-sentence": {
-      "count": 2
-    },
     "jsdoc/require-param": {
       "count": 10
     },
@@ -10596,9 +10096,6 @@
     }
   },
   "src/domains/widgets/components/filter-widget/components/condition-filter-shell.tsx": {
-    "jsdoc/require-description-complete-sentence": {
-      "count": 3
-    },
     "jsdoc/require-param": {
       "count": 2
     },
@@ -10624,7 +10121,7 @@
   },
   "src/domains/widgets/components/filter-widget/components/condition-member-hints.ts": {
     "jsdoc/require-description-complete-sentence": {
-      "count": 3
+      "count": 2
     }
   },
   "src/domains/widgets/components/filter-widget/components/condition-numeric.ts": {
@@ -10686,7 +10183,7 @@
   },
   "src/domains/widgets/components/filter-widget/components/date-picker-filter.tsx": {
     "jsdoc/require-description-complete-sentence": {
-      "count": 2
+      "count": 1
     },
     "jsdoc/require-param": {
       "count": 19
@@ -10713,7 +10210,7 @@
   },
   "src/domains/widgets/components/filter-widget/components/date-text.ts": {
     "jsdoc/require-description-complete-sentence": {
-      "count": 17
+      "count": 15
     },
     "jsdoc/require-param": {
       "count": 22
@@ -10726,11 +10223,6 @@
     },
     "tsdoc/syntax": {
       "count": 1
-    }
-  },
-  "src/domains/widgets/components/filter-widget/components/design-tokens.ts": {
-    "jsdoc/require-description-complete-sentence": {
-      "count": 5
     }
   },
   "src/domains/widgets/components/filter-widget/components/dropdown.tsx": {
@@ -10749,7 +10241,7 @@
   },
   "src/domains/widgets/components/filter-widget/components/field-palette.ts": {
     "jsdoc/require-description-complete-sentence": {
-      "count": 5
+      "count": 2
     },
     "jsdoc/require-param": {
       "count": 2
@@ -10759,9 +10251,6 @@
     }
   },
   "src/domains/widgets/components/filter-widget/components/field.tsx": {
-    "jsdoc/require-description-complete-sentence": {
-      "count": 8
-    },
     "jsdoc/require-param": {
       "count": 1
     },
@@ -10783,9 +10272,6 @@
     }
   },
   "src/domains/widgets/components/filter-widget/components/filter-widget-panel.tsx": {
-    "jsdoc/require-description-complete-sentence": {
-      "count": 7
-    },
     "jsdoc/require-param": {
       "count": 6
     },
@@ -10795,7 +10281,7 @@
   },
   "src/domains/widgets/components/filter-widget/components/fit-names.ts": {
     "jsdoc/require-description-complete-sentence": {
-      "count": 3
+      "count": 2
     }
   },
   "src/domains/widgets/components/filter-widget/components/icons.tsx": {
@@ -10861,7 +10347,7 @@
   },
   "src/domains/widgets/components/filter-widget/components/use-condition-filter-panel.ts": {
     "jsdoc/require-description-complete-sentence": {
-      "count": 3
+      "count": 1
     },
     "jsdoc/require-param": {
       "count": 6
@@ -10925,7 +10411,7 @@
   },
   "src/domains/widgets/components/filter-widget/filter-widget-theme.ts": {
     "jsdoc/require-description-complete-sentence": {
-      "count": 7
+      "count": 5
     }
   },
   "src/domains/widgets/components/filter-widget/filter-widget.test.tsx": {
@@ -10952,17 +10438,6 @@
     },
     "@typescript-eslint/require-await": {
       "count": 1
-    }
-  },
-  "src/domains/widgets/components/pivot-table-widget/pivot-table-widget.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 3
-    },
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 2
     }
   },
   "src/domains/widgets/components/pivot-table-widget/types.ts": {
@@ -11249,14 +10724,11 @@
     "jsdoc/require-description-complete-sentence": {
       "count": 9
     },
-    "jsdoc/require-jsdoc": {
-      "count": 5
-    },
     "jsdoc/require-param": {
-      "count": 7
+      "count": 6
     },
     "jsdoc/require-returns": {
-      "count": 4
+      "count": 3
     }
   },
   "src/domains/widgets/components/widget-by-id/translate-widget-drilldown-options.test.ts": {
@@ -11473,9 +10945,6 @@
     }
   },
   "src/domains/widgets/components/widget-by-id/widget-by-id.test.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "@typescript-eslint/no-explicit-any": {
       "count": 4
     },
@@ -11486,9 +10955,6 @@
   "src/domains/widgets/components/widget-by-id/widget-by-id.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 4
-    },
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 7
     },
     "jsdoc/no-undefined-types": {
       "count": 1
@@ -11717,9 +11183,6 @@
     "@typescript-eslint/consistent-type-imports": {
       "count": 3
     },
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    },
     "jsdoc/require-param": {
       "count": 8
     },
@@ -11932,14 +11395,6 @@
       "count": 1
     }
   },
-  "src/domains/widgets/widget-model/types.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    }
-  },
   "src/domains/widgets/widget-model/use-get-widget-model.test.ts": {
     "@typescript-eslint/no-non-null-assertion": {
       "count": 1
@@ -12139,9 +11594,6 @@
   "src/infra/api/types/dashboard-dto.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 4
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 5
     }
   },
   "src/infra/api/types/palette-dto.ts": {
@@ -12274,10 +11726,10 @@
       "count": 1
     },
     "jsdoc/require-param": {
-      "count": 6
+      "count": 4
     },
     "jsdoc/require-returns": {
-      "count": 2
+      "count": 1
     }
   },
   "src/infra/contexts/custom-widgets-provider/custom-widgets-provider.tsx": {
@@ -12489,12 +11941,6 @@
     }
   },
   "src/infra/contexts/sisense-context/sisense-context-provider.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    },
     "jsdoc/require-param": {
       "count": 17
     }
@@ -12642,9 +12088,6 @@
     "@typescript-eslint/no-explicit-any": {
       "count": 3
     },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 10
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
@@ -12687,23 +12130,6 @@
       "count": 1
     },
     "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/infra/decorators/component-decorators/with-sisense-context-validation.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    },
-    "jsdoc/require-param": {
-      "count": 3
-    },
-    "jsdoc/require-returns": {
       "count": 1
     }
   },
@@ -12899,9 +12325,6 @@
     }
   },
   "src/infra/plugins/custom-plugin-context-provider.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "jsdoc/require-param": {
       "count": 4
     },
@@ -12957,9 +12380,6 @@
     },
     "jsdoc/no-undefined-types": {
       "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 9
     }
   },
   "src/infra/themes/__mocks__/legacy-design-settings.mock.ts": {
@@ -13128,9 +12548,6 @@
     "jsdoc/require-description-complete-sentence": {
       "count": 1
     },
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    },
     "jsdoc/require-param": {
       "count": 2
     }
@@ -13184,15 +12601,6 @@
     },
     "@typescript-eslint/require-await": {
       "count": 3
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    },
-    "jsdoc/require-param": {
-      "count": 3
-    },
-    "jsdoc/require-returns": {
-      "count": 3
     }
   },
   "src/modules/ai/api/types.ts": {
@@ -13203,7 +12611,7 @@
       "count": 10
     },
     "jsdoc/require-jsdoc": {
-      "count": 15
+      "count": 13
     }
   },
   "src/modules/ai/buttons/insights-button.tsx": {
@@ -13288,7 +12696,7 @@
       "count": 4
     },
     "jsdoc/require-jsdoc": {
-      "count": 4
+      "count": 3
     },
     "tsdoc/syntax": {
       "count": 1
@@ -13779,11 +13187,8 @@
     "jsdoc/require-description-complete-sentence": {
       "count": 8
     },
-    "jsdoc/require-param": {
-      "count": 1
-    },
     "jsdoc/require-returns": {
-      "count": 2
+      "count": 1
     }
   },
   "src/modules/ai/use-get-nlq-result.test.tsx": {
@@ -13797,9 +13202,6 @@
     },
     "jsdoc/require-description-complete-sentence": {
       "count": 16
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 1
     },
     "jsdoc/require-param": {
       "count": 1
@@ -13822,9 +13224,6 @@
     },
     "jsdoc/require-description-complete-sentence": {
       "count": 12
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 1
     },
     "jsdoc/require-returns": {
       "count": 1
@@ -13967,7 +13366,7 @@
       "count": 36
     },
     "@typescript-eslint/no-use-before-define": {
-      "count": 3
+      "count": 2
     },
     "jsdoc/require-param": {
       "count": 3
@@ -14456,9 +13855,6 @@
     }
   },
   "src/modules/analytics-composer/nlq-v3-translator/shared/expression/custom-formula/validate-custom-formula.ts": {
-    "jsdoc/empty-tags": {
-      "count": 1
-    },
     "jsdoc/require-description-complete-sentence": {
       "count": 11
     },
@@ -14470,9 +13866,6 @@
     },
     "jsdoc/require-returns": {
       "count": 6
-    },
-    "jsdoc/valid-types": {
-      "count": 1
     },
     "security/detect-non-literal-regexp": {
       "count": 3
@@ -14973,14 +14366,6 @@
       "count": 1
     }
   },
-  "src/modules/query/public-api/internal.ts": {
-    "jsdoc/empty-tags": {
-      "count": 1
-    },
-    "jsdoc/valid-types": {
-      "count": 1
-    }
-  },
   "src/props.tsx": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 9
@@ -14999,9 +14384,6 @@
     }
   },
   "src/public-api/public.ts": {
-    "jsdoc/empty-tags": {
-      "count": 1
-    },
     "jsdoc/require-description-complete-sentence": {
       "count": 5
     }
@@ -15035,10 +14417,7 @@
   },
   "src/shared/components/dynamic-size-container/default-size.ts": {
     "@typescript-eslint/consistent-type-imports": {
-      "count": 2
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 2
+      "count": 1
     }
   },
   "src/shared/components/dynamic-size-container/dynamic-size-container.tsx": {
@@ -15133,14 +14512,6 @@
       "count": 1
     },
     "tsdoc/syntax": {
-      "count": 2
-    }
-  },
-  "src/shared/components/loading-overlay.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-param": {
       "count": 2
     }
   },
@@ -15876,9 +15247,6 @@
     "@typescript-eslint/no-unnecessary-type-assertion": {
       "count": 2
     },
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    },
     "jsdoc/require-param": {
       "count": 5
     },
@@ -15886,23 +15254,9 @@
       "count": 3
     }
   },
-  "src/shared/utils/filters-comparator.test.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    }
-  },
   "src/shared/utils/filters-comparator.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "@typescript-eslint/no-non-null-assertion": {
-      "count": 7
-    },
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 3
+      "count": 6
     },
     "jsdoc/require-jsdoc": {
       "count": 1
@@ -16077,10 +15431,10 @@
       "count": 8
     },
     "jsdoc/require-description-complete-sentence": {
-      "count": 637
+      "count": 636
     },
     "jsdoc/require-jsdoc": {
-      "count": 11
+      "count": 8
     },
     "jsdoc/require-param": {
       "count": 1

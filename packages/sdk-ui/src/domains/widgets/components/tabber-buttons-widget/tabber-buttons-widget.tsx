@@ -13,7 +13,6 @@ import { TabberButtonsWidgetProps, TabberButtonsWidgetStyleOptions } from './typ
  *
  * @param tabsInterval - The tabs interval value
  * @returns CSS string representation of the interval
- * @internal
  */
 export function tabsIntervalToCss(
   tabsInterval: TabberButtonsWidgetStyleOptions['tabsInterval'],
@@ -46,7 +45,6 @@ export function tabsIntervalToCss(
  *
  * @param tabsSize - The tabs size value
  * @returns CSS string representation of the size
- * @internal
  */
 export function tabsSizeToCss(tabsSize: TabberButtonsWidgetStyleOptions['tabsSize']): string {
   if (tabsSize === undefined) {

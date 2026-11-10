@@ -47,9 +47,6 @@ type ClientApplicationParams = Pick<
   | 'ssoRedirectAttemptsTtlMs'
   | 'disableFusionPalette'
 > & {
-  /**
-   * @internal
-   */
   packageName?: string;
 };
 

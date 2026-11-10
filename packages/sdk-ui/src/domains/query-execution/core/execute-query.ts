@@ -8,6 +8,7 @@ import {
   QueryResultData,
 } from '@sisense/sdk-data';
 import type {
+  ExecutingPivotQueryResult,
   PivotQueryDescription as InternalPivotQueryDescription,
   QueryDescription as InternalQueryDescription,
   QueryExecutionConfig,
@@ -46,7 +47,13 @@ export type PivotQueryDescription = Partial<
   values?: (Measure | PivotMeasure)[];
 };
 
-/** @internal */
+/**
+ * Builds the query client parameters from a query description and default data source.
+ *
+ * @param queryDescription - The query description.
+ * @param defaultDataSource - The data source used when the query description has none.
+ * @returns The parameters for the query client.
+ */
 export const prepareQueryParams = (
   queryDescription: QueryDescription,
   defaultDataSource?: DataSource,
@@ -110,7 +117,14 @@ export function executeQuery(
     });
 }
 
-/** @internal */
+/**
+ * Executes a query that returns only the total row count.
+ *
+ * @param queryDescription - The query description.
+ * @param app - The client application.
+ * @param executionConfig - Optional query execution configuration.
+ * @returns A promise that resolves to the total row count.
+ */
 export function executeRowCountQuery(
   queryDescription: QueryDescription,
   app: ClientApplication,
@@ -164,12 +178,19 @@ export const executeCsvQuery = (
   return app.queryClient.executeCsvQuery(queryParams, executionConfig).resultPromise;
 };
 
-/** @internal */
-export const executePivotQuery = (
+/**
+ * Starts a pivot query and returns its result promise together with a function that cancels it.
+ *
+ * @param queryDescription - Pivot query description.
+ * @param app - Client application.
+ * @param executionConfig - Query execution configuration.
+ * @returns The result promise of the query and a function that cancels it on the server.
+ */
+export const startPivotQuery = (
   queryDescription: PivotQueryDescription,
   app: ClientApplication,
   executionConfig?: QueryExecutionConfig,
-): Promise<PivotQueryResultData> => {
+): ExecutingPivotQueryResult => {
   const {
     dataSource,
     rows = [],
@@ -214,8 +235,16 @@ export const executePivotQuery = (
       offset,
     },
     executionConfig,
-  ).resultPromise;
+  );
 };
+
+/** @internal */
+export const executePivotQuery = (
+  queryDescription: PivotQueryDescription,
+  app: ClientApplication,
+  executionConfig?: QueryExecutionConfig,
+): Promise<PivotQueryResultData> =>
+  startPivotQuery(queryDescription, app, executionConfig).resultPromise;
 
 const stringifyQueryPayload = (params: InternalQueryDescription) => {
   return JSON.stringify({
@@ -224,6 +253,13 @@ const stringifyQueryPayload = (params: InternalQueryDescription) => {
   });
 };
 
+/**
+ * Creates the cache key for an executed query.
+ *
+ * @param queryDescription - The query description.
+ * @param app - The client application.
+ * @returns The cache key for the query.
+ */
 export const createExecuteQueryCacheKey: CreateCacheKeyFn<typeof executeQuery> = (
   queryDescription,
   app,
@@ -269,8 +305,6 @@ function getOnBeforeQueryDiscriminator(executionConfig?: QueryExecutionConfig): 
  *
  * The key is page-independent: `count` and `offset` are excluded so the total
  * row count is reused across pages of the same query.
- *
- * @internal
  */
 export const createRowCountQueryCacheKey: CreateCacheKeyFn<typeof executeRowCountQuery> = (
   queryDescription,
@@ -302,7 +336,11 @@ const executeRowCountQueryWithCache = withRowCountCache(executeRowCountQuery);
 const ROW_COUNT_WARNINGS_MAX_SIZE = 100;
 const warnedRowCountFailures = new Map<CacheKey, Set<string>>();
 
-/** @internal */
+/**
+ * Clears the cached row counts and re-arms their failure warnings, optionally for one key.
+ *
+ * @param specificKey - Optional cache key; when omitted, all cached row counts are cleared.
+ */
 export const clearRowCountQueryCache = (specificKey?: CacheKey) => {
   // Re-arm the warning together with the cache eviction: a deliberate retry
   // (e.g. `refetch()`) should surface the failure again if it persists.
@@ -334,8 +372,6 @@ function warnRowCountFailureOnce(cacheKey: CacheKey, error: unknown): void {
  *
  * A failed request is evicted from the cache (the cache keeps rejected
  * promises otherwise), so the next query retries the row count.
- *
- * @internal
  */
 async function executeRowCountQuerySoft(
   queryDescription: QueryDescription,

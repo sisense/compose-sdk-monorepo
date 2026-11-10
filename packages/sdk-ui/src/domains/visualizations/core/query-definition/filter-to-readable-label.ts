@@ -8,14 +8,12 @@ import { formatChipLabel } from './format-chip-label';
 
 /**
  * Separator between the chip label and the chip value.
- * @internal
  */
 export const FILTER_CHIP_SEPARATOR = ': ';
 
 /**
  * Minimal structural view of concrete filter subclasses. Only the fields read here are
  * declared optional to stay decoupled from the (mostly `@internal`) class hierarchy.
- * @internal
  */
 type FilterView = Filter & {
   config?: { excludeMembers?: boolean };
@@ -543,7 +541,6 @@ function formatValuesList(t: TFunction, values: string[]): string {
  * @param attributeName - Optional display name override (for example, an i18n date-level label).
  * @param t - Optional translate function for the chip value; defaults to the sdk-ui i18n instance.
  * @returns Readable chip text, or an empty string when the filter should render no chip.
- * @sisenseInternal
  */
 export function toReadableFilterLabel(
   filter: Filter,

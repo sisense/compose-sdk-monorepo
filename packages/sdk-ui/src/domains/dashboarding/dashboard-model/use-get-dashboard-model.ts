@@ -14,6 +14,8 @@ import { getDashboardModel, GetDashboardModelOptions } from './get-dashboard-mod
 
 /**
  * Parameters for {@link useGetDashboardModel} hook.
+ *
+ * @public
  */
 export interface GetDashboardModelParams extends GetDashboardModelOptions, HookEnableParam {
   /**
@@ -24,6 +26,8 @@ export interface GetDashboardModelParams extends GetDashboardModelOptions, HookE
 
 /**
  * States of a dashboard model load.
+ *
+ * @public
  */
 export type DashboardModelState =
   | DashboardModelLoadingState
@@ -32,6 +36,8 @@ export type DashboardModelState =
 
 /**
  * State of a dashboard model loading.
+ *
+ * @public
  */
 export type DashboardModelLoadingState = {
   /** Whether the dashboard model is loading */
@@ -50,6 +56,8 @@ export type DashboardModelLoadingState = {
 
 /**
  * State of a dashboard model load that has failed.
+ *
+ * @public
  */
 export type DashboardModelErrorState = {
   /** Whether the dashboard model is loading */
@@ -68,6 +76,8 @@ export type DashboardModelErrorState = {
 
 /**
  * State of a dashboard model load that has succeeded.
+ *
+ * @public
  */
 export type DashboardModelSuccessState = {
   /** Whether the dashboard model is loading */
@@ -117,6 +127,7 @@ export type DashboardModelSuccessState = {
  * @returns Dashboard load state that contains the status of the execution, the result dashboard model, or the error if any
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 export const useGetDashboardModel = withTracking('useGetDashboardModel')(
   useGetDashboardModelInternal,
@@ -126,7 +137,6 @@ export const useGetDashboardModel = withTracking('useGetDashboardModel')(
  * {@link useGetDashboardModel} without tracking to be used inside other hooks or components in Compose SDK.
  *
  * @param params - Parameters of the dashboard to be retrieved
- * @internal
  */
 export function useGetDashboardModelInternal(params: GetDashboardModelParams): DashboardModelState {
   const isParamsChanged = useHasChanged(params, ['dashboardOid', 'sharedMode', 'adminAccess']);

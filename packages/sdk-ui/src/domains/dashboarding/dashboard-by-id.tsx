@@ -43,6 +43,7 @@ import { DashboardByIdProps, DashboardChangeEvent, DashboardConfig } from './typ
  * see [Embedded Dashboards](/guides/sdk/guides/dashboards/index.html).
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 export const DashboardById = asSisenseComponent({
   componentName: 'DashboardById',

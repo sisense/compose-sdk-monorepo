@@ -105,7 +105,7 @@ const simplifyMetadataItemFilter = (item: MetadataItem): MetadataItem => {
  *
  * @param item - The MetadataItem to simplify
  * @returns The simplified MetadataItem
- * @internal
+ * @sisenseInternal
  */
 export const simplifyMetadataItem = (item: MetadataItem): MetadataItem => {
   let simplifiedItem = item;

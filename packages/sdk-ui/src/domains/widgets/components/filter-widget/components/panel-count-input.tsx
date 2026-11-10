@@ -4,7 +4,6 @@
  * Stepper arrows nudge whole numbers ≥ 1. The field itself is text so an incomplete
  * count (empty, 0, a fraction) can land and stay incomplete until Apply, matching
  * Before with no date.
- * @internal
  */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -30,7 +29,6 @@ const MAX_COUNT_DIGITS = 15;
  * either a usable count, empty, or `0` — so the only error the field can show is "below 1".
  * @param text - The raw text in the field.
  * @returns The text the field keeps.
- * @internal
  */
 export function normalizeCountInput(text: string): string {
   return text
@@ -51,7 +49,7 @@ const Step = styled(IconButton)`
   border-radius: 2px;
 `;
 
-/** @internal */
+/** Props of the count input shown in the filter panel. */
 export type PanelCountInputProps = {
   value: string;
   onChange: (next: string) => void;
@@ -74,7 +72,6 @@ export type PanelCountInputProps = {
 /**
  * @param props - Value, change handler and the optional field behaviour.
  * @returns The count field with its stepper.
- * @internal
  */
 export function PanelCountInput(props: PanelCountInputProps) {
   const {

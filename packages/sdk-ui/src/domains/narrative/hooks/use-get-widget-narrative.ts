@@ -41,7 +41,6 @@ export type UseGetWidgetNarrativeResult = WidgetNarrativeQueryState & {
   enabled: boolean;
 };
 
-/** @internal */
 function useGetWidgetNarrativeInternal(
   params: UseGetWidgetNarrativeParams,
 ): UseGetWidgetNarrativeResult {

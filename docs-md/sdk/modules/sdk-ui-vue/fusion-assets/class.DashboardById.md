@@ -34,7 +34,7 @@ see [Embedded Dashboards](/guides/sdk/guides/dashboards/index.html).
 
 > **`readonly`** **config**?: [`DashboardByIdConfig`](../interfaces/interface.DashboardByIdConfig.md)
 
-The configuration for the dashboard
+The configuration for the dashboard.
 
 ***
 

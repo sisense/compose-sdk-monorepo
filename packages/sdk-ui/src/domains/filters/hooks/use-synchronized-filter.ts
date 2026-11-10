@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { Filter } from '@sisense/sdk-data';
 
+import { cloneFilterAndSetCollapsed } from '@/domains/filters/shared/filter-tile-collapsed';
 import { TranslatableError } from '@/infra/translation/translatable-error';
 import { usePrevious } from '@/shared/hooks/use-previous';
 
@@ -35,10 +36,15 @@ export function useSynchronizedFilter<TFilter extends Filter = Filter>(
 
   const updateFilter = useCallback(
     (newFilter: TFilter) => {
-      setFilter(newFilter);
-      updateFilterFromProps(newFilter);
+      // Editors rebuild the filter from its value, so keep the tile expand state of the current one
+      const filterToSet =
+        newFilter.config.collapsed === undefined && filter.config.collapsed !== undefined
+          ? cloneFilterAndSetCollapsed(newFilter, filter.config.collapsed)
+          : newFilter;
+      setFilter(filterToSet);
+      updateFilterFromProps(filterToSet);
     },
-    [updateFilterFromProps],
+    [filter, updateFilterFromProps],
   );
 
   return {

@@ -34,7 +34,6 @@ const isEmptyContent = (content: ReactNode): boolean =>
  *
  * @param id - The header item id.
  * @returns The cell's `data-testid`: the item id prefixed with `csdk-`.
- * @internal
  */
 export const getHeaderItemTestId = (id: string): string => `${HEADER_ITEM_TESTID_PREFIX}${id}`;
 

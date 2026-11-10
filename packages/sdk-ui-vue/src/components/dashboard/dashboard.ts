@@ -42,6 +42,8 @@ export type {
 
 /**
  * Configuration for the {@link @sisense/sdk-ui-vue!Dashboard | `Dashboard`} component.
+ *
+ * @public
  */
 export interface DashboardConfig extends Omit<DashboardConfigPreact, 'header'> {
   /**
@@ -52,6 +54,8 @@ export interface DashboardConfig extends Omit<DashboardConfigPreact, 'header'> {
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!Dashboard | `Dashboard`} component.
+ *
+ * @public
  */
 export interface DashboardProps extends Omit<DashboardPropsPreact, 'widgets' | 'config'> {
   /**
@@ -103,6 +107,7 @@ export interface DashboardProps extends Omit<DashboardPropsPreact, 'widgets' | '
  * To learn more about this and related dashboard components,
  * see [Embedded Dashboards](/guides/sdk/guides/dashboards/index.html).
  * @group Dashboards
+ * @public
  */
 export const Dashboard = defineComponent({
   props: {

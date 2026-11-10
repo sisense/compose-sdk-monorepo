@@ -24,8 +24,6 @@ const Zone = styled.div<{ isLastRow?: boolean }>`
 
 /**
  * Props for the RowDropOverlay component
- *
- * @internal
  */
 type RowDropOverlayProps = {
   /**
@@ -48,8 +46,6 @@ type RowDropOverlayProps = {
 
 /**
  * Renders a row drop overlay component that allows for drop operations.
- *
- * @internal
  */
 export const RowDropOverlay = ({ id, columnIndex, rowIndex, isLastRow }: RowDropOverlayProps) => {
   return (

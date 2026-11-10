@@ -15,13 +15,13 @@ The chart can include multiple values on both the X and Y-axis, as well as a bre
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`ColumnChartProps`](../interfaces/interface.ColumnChartProps.md) | Column chart properties |
+| `props` | [`ColumnChartProps`](../interfaces/interface.ColumnChartProps.md) | Column chart properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Column Chart component
+Column Chart component.
 
 ## Example
 

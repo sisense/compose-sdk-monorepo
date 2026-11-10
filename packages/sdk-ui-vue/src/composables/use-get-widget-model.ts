@@ -50,6 +50,7 @@ import { useTracking } from './use-tracking';
  * developers with a reactive and efficient way to integrate Sisense data visualizations and analytics.
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 export const useGetWidgetModel = (params: MaybeRefOrWithRefs<GetWidgetModelParams>) => {
   const { hasTrackedRef } = useTracking('useGetWidgetModel');
@@ -77,7 +78,7 @@ export const useGetWidgetModel = (params: MaybeRefOrWithRefs<GetWidgetModelParam
   };
 
   watch(
-    [...collectRefs(params), context],
+    [...collectRefs(params), () => context.value.app],
     () => {
       const { app } = context.value;
       const { enabled } = toPlainObject(params);

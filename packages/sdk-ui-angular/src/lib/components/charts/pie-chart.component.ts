@@ -10,6 +10,8 @@ import { DataPointEvent, DataPointsEvent } from '../../types/data-point';
 
 /**
  * Props of the {@link PieChartComponent}.
+ *
+ * @public
  */
 export interface PieChartProps
   extends WithoutPreactChartEventProps<PieChartPropsPreact>,
@@ -46,6 +48,7 @@ export interface PieChartProps
  * ```
  * <img src="media://pie-chart-example-1.png" width="700px" />
  * @group Charts
+ * @public
  */
 @Component({
   standalone: false,

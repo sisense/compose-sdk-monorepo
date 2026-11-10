@@ -17,7 +17,6 @@ import { useCascadingFilterTileLockMenuItem } from './use-cascadding-filter-tile
  * @param config - Filter tile configuration
  * @param onChange - Callback invoked when the filter changes (e.g., lock toggle)
  * @returns Filter tile menu items
- * @internal
  */
 export function useCascadingFilterTileMenuItems(
   filter: CascadingFilter,

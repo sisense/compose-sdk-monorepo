@@ -1,8 +1,6 @@
 /**
  * Shared data options translation utilities.
  * Used by chart and pivot-table translators.
- *
- * @internal
  */
 export {
   adaptDimensionsToStyledColumn,

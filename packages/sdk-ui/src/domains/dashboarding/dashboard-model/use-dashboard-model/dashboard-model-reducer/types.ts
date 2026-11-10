@@ -14,8 +14,6 @@ export type UseDashboardModelState = DashboardModel | null;
 
 /**
  * Internal action types for the dashboard model state used in {@link useDashboardModel}.
- *
- * @internal
  */
 export enum UseDashboardModelActionTypeInternal {
   DASHBOARD_INIT = 'DASHBOARD.INIT',
@@ -38,8 +36,6 @@ export enum UseDashboardModelActionType {
 /**
  * Fields that can be safely patched on a widget without full DTO reconstruction.
  * Intentionally narrow — extend only when lossless roundtrip is guaranteed.
- *
- * @sisenseInternal
  */
 export type WidgetPatch = {
   /**
@@ -70,8 +66,6 @@ export type WidgetPatch = {
 
 /**
  * Internal actions for the dashboard model state used in {@link useDashboardModel}.
- *
- * @internal
  */
 export type UseDashboardModelInternalAction =
   | UseDashboardModelAction
@@ -91,8 +85,6 @@ export type UseDashboardModelInternalAction =
  * Props-shaped widget update action. Carries a partial `WidgetPropsUpdate` that
  * the reducer applies to the in-memory `WidgetModel` and the persist middleware
  * translates to a targeted DTO patch via its per-field mapping table.
- *
- * @internal
  */
 export type UseDashboardModelUpdateWidgetAction = {
   type: UseDashboardModelActionType.UPDATE_WIDGET;
@@ -104,8 +96,6 @@ export type UseDashboardModelUpdateWidgetAction = {
 
 /**
  * Actions for the dashboard model state used in {@link useDashboardModel}.
- *
- * @internal
  */
 export type UseDashboardModelAction =
   | UseDashboardModelFilterUpdateAction
@@ -116,8 +106,6 @@ export type UseDashboardModelAction =
 
 /**
  * Filter update actions for the dashboard model state used in {@link useDashboardModel}.
- *
- * @internal
  */
 export type UseDashboardModelFilterUpdateAction = {
   type: UseDashboardModelActionType.FILTERS_UPDATE;
@@ -150,13 +138,17 @@ export type UseDashboardModelAddWidgetAction = {
          * and the reducer can store it under the new widget id on duplication.
          */
         tabberConfig?: TabberConfig;
+        /**
+         * Set only on the action the persist middleware returns: the widget DTO it sent to the
+         * server, with the saved panels overlaid and the server's oid. Use this instead of
+         * rebuilding the DTO from the widget model.
+         */
+        widgetDto?: WidgetDto;
       };
 };
 
 /**
  * Layout update action for the dashboard model state used in {@link useDashboardModel}.
- *
- * @internal
  */
 export type UseDashboardModelLayoutUpdateAction = {
   type: UseDashboardModelActionType.WIDGETS_PANEL_LAYOUT_UPDATE;
@@ -167,8 +159,6 @@ export type UseDashboardModelLayoutUpdateAction = {
  * Widgets delete action for the dashboard model state used in {@link useDashboardModel}.
  * {@link UseDashboardWidgetsDeleteAction} is dispatched with
  * {@link UseDashboardModelActionType.WIDGETS_DELETE}.
- *
- * @internal
  */
 export type UseDashboardWidgetsDeleteAction = {
   type: UseDashboardModelActionType.WIDGETS_DELETE;

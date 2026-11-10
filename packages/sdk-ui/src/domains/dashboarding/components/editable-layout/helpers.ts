@@ -8,11 +8,7 @@ import {
   WidgetsPanelRow,
 } from '@/domains/dashboarding/dashboard-model';
 import { WidgetProps } from '@/domains/widgets/components/widget/types';
-import {
-  getChartDefaultSize,
-  getWidgetDefaultSize,
-} from '@/shared/components/dynamic-size-container';
-import { ChartType } from '@/types';
+import { abilitiesOf, type WidgetMetadataLookup } from '@/domains/widgets/widget-identity';
 
 import { MAX_COLUMN_WIDTH, MAX_ROW_HEIGHT, MIN_COLUMN_WIDTH, MIN_ROW_HEIGHT } from './const.js';
 import { DropType, EditableLayoutDragData, EditableLayoutDropData } from './types.js';
@@ -26,8 +22,6 @@ import { DropType, EditableLayoutDragData, EditableLayoutDropData } from './type
  * @param rowIndex - The index of the row to update
  *
  * @returns A new layout with updated cell heights
- *
- * @internal
  */
 export function updateRowHeight(
   layout: WidgetsPanelColumnLayout,
@@ -71,8 +65,6 @@ export function updateRowHeight(
  * @param parentRowIndex - Optional index of the parent row when updating cell widths
  *
  * @returns A new layout with updated width percentages
- *
- * @internal
  */
 export function updateLayoutWidths(
   layout: WidgetsPanelLayout,
@@ -134,8 +126,6 @@ export function updateLayoutWidths(
  * @param widgetBId - ID of the second widget to swap
  *
  * @returns A new layout with swapped widget positions, or the original layout if swap failed
- *
- * @internal
  */
 function swapWidgetsInLayout(layout: WidgetsPanelLayout, widgetAId: string, widgetBId: string) {
   let isWidgetASwapped = false;
@@ -183,8 +173,6 @@ function swapWidgetsInLayout(layout: WidgetsPanelLayout, widgetAId: string, widg
  * @param destinationRowIndex - Optional index where to insert the new row
  *
  * @returns A new column with the added cell
- *
- * @internal
  */
 function addCellInNewColumnRow(
   cell: WidgetsPanelCell,
@@ -222,8 +210,6 @@ function addCellInNewColumnRow(
  * @param rowIndex - Index of the row containing the widget
  *
  * @returns A new column with the widget removed
- *
- * @internal
  */
 function removeWidgetFromLayoutColumn(
   column: WidgetsPanelColumn,
@@ -252,8 +238,6 @@ function removeWidgetFromLayoutColumn(
  * @param toRowIndex - Optional destination row index
  *
  * @returns A new layout with the widget moved
- *
- * @internal
  */
 function moveWidgetInNewRow(
   layout: WidgetsPanelLayout,
@@ -299,8 +283,6 @@ function moveWidgetInNewRow(
  * @param widgetId - ID of the widget to remove
  *
  * @returns A new row with the widget removed and widths adjusted
- *
- * @internal
  */
 function removeWidgetsFromLayoutRow(row: WidgetsPanelRow, widgetIds: string[]) {
   const widgetsToRemove = row.cells.filter((cell) => widgetIds.includes(cell.widgetId));
@@ -323,8 +305,6 @@ function removeWidgetsFromLayoutRow(row: WidgetsPanelRow, widgetIds: string[]) {
  * @param column - The column to clean
  *
  * @returns A new column with empty rows removed
- *
- * @internal
  */
 function clearColumnFromEmptyRows(column: WidgetsPanelColumn) {
   return {
@@ -346,8 +326,6 @@ function clearColumnFromEmptyRows(column: WidgetsPanelColumn) {
  * @param toRowIndex - Destination row index
  *
  * @returns A new layout with the widget moved
- *
- * @internal
  */
 function moveWidgetAsideAnother(
   layout: WidgetsPanelLayout,
@@ -429,8 +407,6 @@ function moveWidgetAsideAnother(
  * @param widgetId - ID of the widget to delete
  *
  * @returns A new layout with the widget removed
- *
- * @internal
  */
 export function deleteWidgetFromLayout(
   layout: WidgetsPanelLayout,
@@ -464,8 +440,6 @@ export function deleteWidgetFromLayout(
  * @param widgetIds - IDs of the widgets to delete
  *
  * @returns A new layout with the widgets removed
- *
- * @internal
  */
 export function deleteWidgetsFromLayout(layout: WidgetsPanelLayout, widgetIds: string[]) {
   return {
@@ -488,8 +462,6 @@ export function deleteWidgetsFromLayout(layout: WidgetsPanelLayout, widgetIds: s
  * @param newLayout - The new layout
  *
  * @returns An array of widget IDs that were deleted
- *
- * @internal
  */
 export function findDeletedWidgetsFromLayout(
   previousLayout: WidgetsPanelLayout,
@@ -510,8 +482,6 @@ export function findDeletedWidgetsFromLayout(
  * @param row - The row to distribute the width to
  *
  * @returns A new row with the width distributed
- *
- * @internal
  */
 function distributeEqualWidthToCells(row: WidgetsPanelRow) {
   return {
@@ -528,8 +498,6 @@ function distributeEqualWidthToCells(row: WidgetsPanelRow) {
  * @param rowIndex - Index of the row to distribute the width to
  *
  * @returns A new layout with the width distributed
- *
- * @internal
  */
 export const distributeEqualWidthInRow = (
   layout: WidgetsPanelLayout,
@@ -563,8 +531,6 @@ export const distributeEqualWidthInRow = (
  * @param dropData - Data about the drop target and operation type
  *
  * @returns A new layout reflecting the drag and drop operation
- *
- * @internal
  */
 export function updateLayoutAfterDragAndDrop(
   layout: WidgetsPanelLayout,
@@ -607,8 +573,6 @@ export function updateLayoutAfterDragAndDrop(
  * @param columnCount - The number of columns to update
  *
  * @returns A new layout with the columns updated
- *
- * @internal
  */
 export function updateColumnsCountInLayout(layout: WidgetsPanelLayout, columnCount: number) {
   const currentCount = layout.columns.length;
@@ -650,25 +614,27 @@ export function updateColumnsCountInLayout(layout: WidgetsPanelLayout, columnCou
   }
 }
 
-export function getRowHeight(row: WidgetsPanelRow, widgets: WidgetProps[]) {
+/**
+ * Resolves the height of a layout row: the tallest stored cell height, or, for a cell without
+ * one, the default height its widget's abilities declare (`layout.defaultSize`).
+ *
+ * @param row - The layout row.
+ * @param widgets - The dashboard widgets.
+ * @param registry - Registry that resolves plugin abilities.
+ * @returns The row height in pixels, without the widget header.
+ */
+export function getRowHeight(
+  row: WidgetsPanelRow,
+  widgets: WidgetProps[],
+  registry: WidgetMetadataLookup,
+) {
   return row.cells.reduce((acc, cell) => {
     if ('height' in cell && cell.height !== undefined) {
       const height = typeof cell.height === 'string' ? parseInt(cell.height) : cell.height;
       return Math.max(acc, height);
-    } else {
-      const widget = widgets.find((widget) => widget.id === cell.widgetId);
-      if (widget) {
-        if (widget.widgetType === 'chart' && 'chartType' in widget) {
-          return Math.max(acc, getWidgetDefaultSize(widget.chartType).height);
-        } else if (widget.widgetType === 'pivot') {
-          return Math.max(acc, getWidgetDefaultSize('pivot').height);
-        } else {
-          // For text and custom widgets, use a default size
-          return Math.max(acc, getChartDefaultSize('' as ChartType).height);
-        }
-      }
     }
-    return acc;
+    const widget = widgets.find((widget) => widget.id === cell.widgetId);
+    return widget ? Math.max(acc, abilitiesOf(widget, registry).layout.defaultSize.height) : acc;
   }, 0);
 }
 

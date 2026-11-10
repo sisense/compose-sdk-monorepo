@@ -9,6 +9,8 @@ import type { WidgetConfig } from './widget-config';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!WidgetById | `WidgetById`} component.
+ *
+ * @public
  */
 export interface WidgetByIdProps extends Omit<WidgetByIdPropsPreact, 'config'> {
   /**
@@ -43,6 +45,7 @@ export interface WidgetByIdProps extends Omit<WidgetByIdPropsPreact, 'config'> {
  * ```
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 export const WidgetById = defineComponent({
   props: {

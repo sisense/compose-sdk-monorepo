@@ -9,7 +9,6 @@
  * (arrow-key math) and `calendar-a11y.ts` (focus/roving-tabindex) unchanged, `date-text.ts`'s
  * `dayKey` for comparison, and the same design tokens / cell visual language `CalendarGrid`
  * uses — so the two grids read as one family without sharing mutable code.
- * @internal
  */
 import { useState } from 'react';
 import type { KeyboardEvent } from 'react';
@@ -28,20 +27,18 @@ import type { RangeEnd } from './range-date';
 
 /**
  * Which quick chip was used — same vocabulary `CalendarGrid` uses.
- * @internal
  */
 export type RangeQuickPick = 'earliest' | 'today' | 'latest';
 
 /**
  * The pair as real `Date`s — what the grid reads and picks against.
- * @internal
  */
 export type DateRangeValue = {
   from: Date | null;
   to: Date | null;
 };
 
-/** @internal */
+/** Result of picking a day in the date range calendar. */
 export type DateRangePickResult = {
   value: DateRangeValue;
   /** The end a following pick should fill — the hand-off. */
@@ -50,7 +47,7 @@ export type DateRangePickResult = {
   reordered: boolean;
 };
 
-/** @internal */
+/** Props of the date range calendar grid. */
 export type DateRangeCalendarGridProps = {
   value: DateRangeValue;
   activeEnd: RangeEnd;
@@ -393,7 +390,6 @@ function orderedBounds(value: DateRangeValue): { start: Date | null; end: Date |
  * Renders Range's two-month calendar.
  * @param props - The pair, the active end, the data bounds and the visible month pair.
  * @returns The quick chips and two consecutive month grids.
- * @internal
  */
 export function DateRangeCalendarGrid(props: DateRangeCalendarGridProps) {
   const {

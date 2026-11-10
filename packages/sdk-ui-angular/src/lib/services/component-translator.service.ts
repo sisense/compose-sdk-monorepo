@@ -46,8 +46,6 @@ function wrapInPreactComponent<Props>(
  * The translator owns no live component instances: it produces components and adapter *factories*,
  * and each adapter is created and destroyed by the wrapper that mounts it. Both registries are
  * keyed weakly, so nothing has to be released explicitly when the host component unmounts.
- *
- * @internal
  */
 @Injectable({ providedIn: 'root' })
 export class ComponentTranslator {

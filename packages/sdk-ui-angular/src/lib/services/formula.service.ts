@@ -15,6 +15,8 @@ import { SisenseContextService } from './sisense-context.service';
 
 /**
  * Parameters for retrieving a shared formula.
+ *
+ * @public
  */
 export interface GetSharedFormulaParams extends Omit<UseGetSharedFormulaParamsPreact, 'enabled'> {}
 
@@ -23,6 +25,7 @@ export interface GetSharedFormulaParams extends Omit<UseGetSharedFormulaParamsPr
  *
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 @Injectable({
   providedIn: 'root',

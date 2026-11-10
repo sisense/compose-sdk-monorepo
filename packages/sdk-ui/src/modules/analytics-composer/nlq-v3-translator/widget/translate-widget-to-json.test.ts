@@ -1,3 +1,5 @@
+import { createAttribute, measureFactory } from '@sisense/sdk-data';
+
 import type { WidgetProps } from '@/domains/widgets/components/widget/types.js';
 
 import {
@@ -208,5 +210,46 @@ describe('translateWidgetToJSON — KPI chart round-trip', () => {
 
     // dataSource is filled in from the translation context
     expect(json).toEqual({ ...kpiWidgetJSON, dataSource: 'Sample ECommerce' });
+  });
+});
+
+describe('translateWidgetToJSON — custom widget', () => {
+  it('serializes CSDK elements in dataOptions to plain JSON', () => {
+    const country = createAttribute({
+      name: 'Country',
+      type: 'text-attribute',
+      expression: '[Country.Country]',
+    });
+    const revenue = measureFactory.sum(
+      createAttribute({
+        name: 'Revenue',
+        type: 'numeric-attribute',
+        expression: '[Commerce.Revenue]',
+      }),
+      'Total Revenue',
+    );
+
+    const json = getSuccessData(
+      translateWidgetToJSON({
+        widgetType: 'custom',
+        customWidgetType: 'BloX',
+        id: 'w-blox',
+        dataOptions: {
+          items: [{ column: country, sortType: 'sortAsc' }],
+          values: [{ column: revenue }],
+        },
+      }),
+    );
+
+    expect(json).toEqual({
+      widgetType: 'custom',
+      customWidgetType: 'BloX',
+      id: 'w-blox',
+      dataOptions: {
+        items: [{ column: country.serialize(), sortType: 'sortAsc' }],
+        values: [{ column: JSON.parse(JSON.stringify(revenue.serialize())) }],
+      },
+    });
+    expect(JSON.parse(JSON.stringify(json))).toEqual(json);
   });
 });

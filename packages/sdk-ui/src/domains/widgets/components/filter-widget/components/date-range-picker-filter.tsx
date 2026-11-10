@@ -26,7 +26,6 @@
  * template — the prototype's own `MaskedDateInput` convention (`placeholder`), not a
  * Range-only extension: Calendar's single-date `DateEntry` simply omits it and keeps the
  * plain format-only empty state.
- * @internal
  */
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type {
@@ -79,7 +78,7 @@ import { useHover } from './use-hover.js';
 const FROM_KEY = 'filterWidget.dateRange.from';
 const TO_KEY = 'filterWidget.dateRange.to';
 
-/** @internal */
+/** Props of the date range picker filter. */
 export type DateRangePickerFilterProps = FieldOwnProps & {
   attribute: Attribute;
   filter?: Filter | null;
@@ -171,7 +170,6 @@ function endMessage(
   return t('filterWidget.calendar.nonexistent');
 }
 
-/** @internal */
 type RangeEndFieldProps = {
   end: RangeEnd;
   fieldId: string;
@@ -204,7 +202,6 @@ type RangeEndFieldProps = {
  * joined only by the dash between them and the one panel they both point at.
  * @param props - The end's own text, the shared mask, and its handlers.
  * @returns The end's bordered field.
- * @internal
  */
 function RangeEndField(props: RangeEndFieldProps) {
   const {
@@ -354,7 +351,6 @@ function RangeEndField(props: RangeEndFieldProps) {
 /**
  * @param props - Attribute, linked filter, clock, data bounds, and publish callback.
  * @returns The two-field Range trigger, with its shared calendar panel anchored beneath it.
- * @internal
  */
 export function DateRangePickerFilter(props: DateRangePickerFilterProps) {
   const {

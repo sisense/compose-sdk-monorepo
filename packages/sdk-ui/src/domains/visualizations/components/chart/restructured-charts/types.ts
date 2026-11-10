@@ -187,7 +187,6 @@ export type TypedChartRendererProps<CT extends SupportedChartType> = CT extends 
 /**
  * Signals passed to a chart's `renderer.isReady` predicate to compute rising-edge
  * readiness for the consumer `onReady` callback (Fusion `domready` / PDF).
- * @internal
  */
 export type ChartReadinessState = {
   /** Chart type the signals belong to; identifies how to interpret `chartData`. */

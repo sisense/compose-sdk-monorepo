@@ -12,13 +12,13 @@ A React component that provides various options for displaying one or two numeri
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`IndicatorChartProps`](../interfaces/interface.IndicatorChartProps.md) | Indicator chart properties |
+| `props` | [`IndicatorChartProps`](../interfaces/interface.IndicatorChartProps.md) | Indicator chart properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Indicator Chart component
+Indicator Chart component.
 
 ## Example
 

@@ -124,6 +124,16 @@ describe('useElementHeight', () => {
     expect(result.current.height).toBe(0);
   });
 
+  it('reads the height once, without throwing, where ResizeObserver is unavailable', () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+    const { result } = renderHook(() => useElementHeight<HTMLDivElement>());
+    const node = document.createElement('div');
+    Object.defineProperty(node, 'offsetHeight', { configurable: true, value: 72 });
+
+    expect(() => act(() => result.current.ref(node))).not.toThrow();
+    expect(result.current.height).toBe(72);
+  });
+
   it('resets to 0 and unobserves when the node detaches', () => {
     const { result } = renderHook(() => useElementHeight<HTMLDivElement>());
 

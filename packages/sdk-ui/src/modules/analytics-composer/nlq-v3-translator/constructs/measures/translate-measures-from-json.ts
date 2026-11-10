@@ -46,8 +46,6 @@ const validateMeasureSortType = (
 
 /**
  * Translate a single function call to a measure.
- *
- * @internal
  */
 export const translateMeasureFromJSONFunctionCall = (
   functionCall: FunctionCall,
@@ -214,7 +212,6 @@ const processMeasureItem = (
  *   { "function": "measureFactory.sum", "args": ["DM.Commerce.Revenue", "Total Revenue"] },
  *   { "column": { "function": "measureFactory.sum", "args": ["DM.Commerce.Cost", "Total Cost"] }, "sortType": "sortDesc" }
  * ]
- * @internal
  */
 export const translateMeasuresFromJSON = (
   input: MeasuresInput,

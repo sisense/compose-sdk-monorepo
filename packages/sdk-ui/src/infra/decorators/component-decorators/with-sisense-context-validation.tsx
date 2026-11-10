@@ -1,27 +1,35 @@
+import type { FunctionComponent } from 'react';
+
 import isBoolean from 'lodash-es/isBoolean';
 import isFunction from 'lodash-es/isFunction';
 
-import { LoadingOverlay } from '@/shared/components/loading-overlay';
+import { LoadingDotsOverlay } from '@/shared/components/loading-overlay';
+import {
+  useLoadingIndicatorConfig,
+  VisualizationLoadingIndicator,
+} from '@/shared/components/visualization-loading-indicator/visualization-loading-indicator';
 
 import { useSisenseContext } from '../../../infra/contexts/sisense-context/sisense-context';
 import { TranslatableError } from '../../translation/translatable-error';
-import { ComponentDecorator, SisenseComponentConfig } from './as-sisense-component';
+import type { DecoratedProps, SisenseComponentConfig } from './as-sisense-component';
 
-type SisenseContextValidationConfig = Pick<
-  SisenseComponentConfig,
-  'shouldSkipSisenseContextWaiting' | 'customContextErrorMessageKey'
+type SisenseContextValidationConfig<P> = Pick<
+  SisenseComponentConfig<P>,
+  'shouldSkipSisenseContextWaiting' | 'loadingSkeleton' | 'customContextErrorMessageKey'
 >;
 
 /**
- * Adds waiting for the Sisense context to be initialized
+ * Adds waiting for the Sisense context to be initialized.
+ *
+ * @param config - Decorator configuration.
+ * @returns The component decorator.
  */
-export const withSisenseContextValidation: ComponentDecorator<SisenseContextValidationConfig> = ({
-  shouldSkipSisenseContextWaiting,
-  customContextErrorMessageKey,
-}) => {
-  return (Component) => {
-    return function SisenseContextValidation(props) {
+export const withSisenseContextValidation = <P,>(config: SisenseContextValidationConfig<P>) => {
+  const { shouldSkipSisenseContextWaiting, loadingSkeleton, customContextErrorMessageKey } = config;
+  return <C extends P & DecoratedProps>(Component: FunctionComponent<C>): FunctionComponent<C> => {
+    return function SisenseContextValidation(props: C) {
       const { app, isInitialized } = useSisenseContext();
+      const { enabled, delay } = useLoadingIndicatorConfig('initial');
       if (canRenderWithoutSisenseContextWaiting(shouldSkipSisenseContextWaiting, props)) {
         return <Component {...props} />;
       }
@@ -30,7 +38,12 @@ export const withSisenseContextValidation: ComponentDecorator<SisenseContextVali
         throw new TranslatableError(errorMessageKey);
       }
       if (!app) {
-        return <LoadingOverlay isVisible={true} />;
+        if (loadingSkeleton) {
+          const variant = isFunction(loadingSkeleton) ? loadingSkeleton(props) : loadingSkeleton;
+          return <VisualizationLoadingIndicator variant={variant} />;
+        }
+        // Dots, not a skeleton, since there is no shape to sketch; they follow the first-load settings.
+        return <LoadingDotsOverlay isVisible={enabled} delay={delay} />;
       }
       return <Component {...props} />;
     };
@@ -38,8 +51,8 @@ export const withSisenseContextValidation: ComponentDecorator<SisenseContextVali
 };
 
 function canRenderWithoutSisenseContextWaiting(
-  shouldSkipSisenseContextWaiting: SisenseContextValidationConfig['shouldSkipSisenseContextWaiting'],
-  props: Record<string, any>,
+  shouldSkipSisenseContextWaiting: SisenseComponentConfig['shouldSkipSisenseContextWaiting'],
+  props: Record<string, unknown>,
 ): boolean | undefined {
   return (
     (isBoolean(shouldSkipSisenseContextWaiting) && shouldSkipSisenseContextWaiting) ||

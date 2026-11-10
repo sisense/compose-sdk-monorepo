@@ -12,7 +12,6 @@ const NESTED_GROUP_INDENT_PX = 12;
  *
  * @param node - Relations tooltip tree.
  * @returns Number of filter rows.
- * @internal
  */
 export function countRelationsTooltipLines(node: RelationsTooltipNode): number {
   return 'operator' in node
@@ -55,7 +54,6 @@ type FilterRelationsTooltipProps = {
  *
  * @param props - Component props with the relations tooltip tree.
  * @returns Tooltip body.
- * @internal
  */
 export const FilterRelationsTooltip: FunctionComponent<FilterRelationsTooltipProps> = (props) => (
   <div

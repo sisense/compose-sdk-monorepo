@@ -18,11 +18,15 @@ import { getAiContext } from '../providers/index.js';
 
 /**
  * Parameters for {@link @sisense/sdk-ui-vue!useGetQueryRecommendations | `useGetQueryRecommendations`} composable.
+ *
+ * @public
  */
 export interface UseGetQueryRecommendationsParams extends UseGetQueryRecommendationsParamsPreact {}
 
 /**
  * State for {@link @sisense/sdk-ui-vue!useGetQueryRecommendations | `useGetQueryRecommendations`} composable.
+ *
+ * @public
  */
 export interface UseGetQueryRecommendationsState
   extends ToRefsExceptFns<Omit<UseGetQueryRecommendationsStatePreact, 'data'>, 'refetch'> {
@@ -34,6 +38,8 @@ export interface UseGetQueryRecommendationsState
 
 /**
  * {@inheritDoc @sisense/sdk-ui!QueryRecommendation}
+ *
+ * @public
  */
 export interface QueryRecommendation extends Omit<QueryRecommendationPreact, 'widgetProps'> {
   /**

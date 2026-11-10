@@ -4,6 +4,8 @@
  * Built-in items are contributed by the widget itself when the corresponding feature is enabled
  * (renaming, duplication, export, …) and are always listed before custom items. Their ids are
  * reserved: the `id` of a custom {@link WidgetHeaderMenuItem} must not match any of them.
+ *
+ * @public
  */
 export const WidgetHeaderMenuTargets = {
   /** The "Rename widget" menu item. */
@@ -28,6 +30,8 @@ export const WidgetHeaderMenuTargets = {
 
 /**
  * Union of the built-in widget header menu item ids.
+ *
+ * @public
  */
 export type WidgetHeaderMenuTarget =
   (typeof WidgetHeaderMenuTargets)[keyof typeof WidgetHeaderMenuTargets];

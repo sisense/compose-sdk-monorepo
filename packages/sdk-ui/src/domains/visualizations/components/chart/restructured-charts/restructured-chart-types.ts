@@ -7,8 +7,6 @@ import type { SupportedChartType } from './types.js';
  * without importing `chart-builder-factory`, whose builders transitively import modules that
  * call `isRestructuredChartType` (a runtime import cycle).
  * A type-level test asserts this list matches the keys of `chartBuildersMap`.
- *
- * @internal
  */
 export const RESTRUCTURED_CHART_TYPES = [
   'areamap',

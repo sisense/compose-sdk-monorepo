@@ -13,6 +13,8 @@ import {
 
 /**
  * Props of the {@link CalendarHeatmapChartComponent} component.
+ *
+ * @public
  */
 export interface CalendarHeatmapChartProps
   extends WithoutPreactChartEventProps<CalendarHeatmapChartPropsPreact>,
@@ -49,6 +51,7 @@ export interface CalendarHeatmapChartProps
  * ```
  * <img src="media://calendar-heatmap-chart-example-1.png" width="700px" />
  * @group Charts
+ * @public
  */
 @Component({
   standalone: false,

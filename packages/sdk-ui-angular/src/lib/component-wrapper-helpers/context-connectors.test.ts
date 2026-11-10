@@ -21,6 +21,9 @@ describe('createSisenseContextConnector', () => {
       trackingConfig: {
         enabled: true,
       },
+      loadingIndicatorConfig: {
+        delay: 2000,
+      },
     },
   };
   const appMock = {};
@@ -48,6 +51,7 @@ describe('createSisenseContextConnector', () => {
     const expectedContext: CustomSisenseContext = {
       app: appMock as ClientApplication,
       isInitialized: true,
+      loadingIndicatorConfig: { delay: 2000 },
       tracking: {
         enabled: true,
         packageName: 'sdk-ui-angular',

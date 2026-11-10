@@ -90,7 +90,7 @@ so it survives page reloads.
 
 > **dataOptions**: `DataOptions`
 
-Data options defining what data to display
+Data options defining what data to display.
 
 ***
 
@@ -98,7 +98,7 @@ Data options defining what data to display
 
 > **dataSource**?: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-Data source for the custom visualization
+Data source for the custom visualization.
 
 ***
 
@@ -106,7 +106,7 @@ Data source for the custom visualization
 
 > **filters**?: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Filters to apply to the data
+Filters to apply to the data.
 
 ***
 
@@ -114,7 +114,7 @@ Filters to apply to the data
 
 > **highlights**?: [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Highlight filters for interactive highlighting
+Highlight filters for interactive highlighting.
 
 ***
 
@@ -149,4 +149,4 @@ onChange?.({ customOptions: { lastPage: 3 } });
 
 > **styleOptions**?: `StyleOptions`
 
-Style options for customizing appearance
+Style options for customizing appearance.

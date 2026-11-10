@@ -1,15 +1,16 @@
-import { DataSource, Filter, FilterRelations } from '@sisense/sdk-data';
+import type { DataSource, Filter, FilterRelations } from '@sisense/sdk-data';
 
-import { DashboardHeaderConfig } from '@/domains/dashboarding/components/dashboard-header/dashboard-header-config';
-import {
+import type { DashboardHeaderConfig } from '@/domains/dashboarding/components/dashboard-header/dashboard-header-config';
+import type {
   DashboardStyleOptions,
   WidgetsOptions,
   WidgetsPanelLayout,
 } from '@/domains/dashboarding/dashboard-model';
-import { TabbersConfig } from '@/domains/dashboarding/hooks/use-tabber';
-import { FiltersPanelConfig } from '@/domains/filters/components/filters-panel/types';
-import { HeaderItem } from '@/domains/shared/header';
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { TabbersConfig } from '@/domains/dashboarding/hooks/use-tabber';
+import type { FiltersPanelProps } from '@/domains/filters/components/filters-panel/filters-panel';
+import type { FiltersPanelConfig } from '@/domains/filters/components/filters-panel/types';
+import type { HeaderItem } from '@/domains/shared/header';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 
 import type { DashboardPersistenceManager } from './persistence/types.js';
 
@@ -31,6 +32,8 @@ export type {
 
 /**
  * Event triggered when dashboard filters are updated.
+ *
+ * @public
  */
 export interface DashboardFiltersUpdatedEvent {
   /** Event type */
@@ -41,6 +44,8 @@ export interface DashboardFiltersUpdatedEvent {
 
 /**
  * Event triggered when the filters panel collapsed state changes.
+ *
+ * @public
  */
 export interface DashboardFiltersPanelCollapseChangedEvent {
   /** Event type */
@@ -57,6 +62,8 @@ export interface DashboardFiltersPanelCollapseChangedEvent {
  * this event is only triggered when the user applies changes (clicks "Apply"),
  * not during the editing process. When `false`, this event is triggered immediately
  * after each layout change.
+ *
+ * @public
  */
 export interface DashboardWidgetsPanelLayoutUpdatedEvent {
   /** Event type */
@@ -67,6 +74,8 @@ export interface DashboardWidgetsPanelLayoutUpdatedEvent {
 
 /**
  * Event triggered when the edit mode state changes.
+ *
+ * @public
  */
 export interface DashboardWidgetsPanelIsEditingChangedEvent {
   /** Event type */
@@ -83,10 +92,13 @@ export interface DashboardWidgetsPanelIsEditingChangedEvent {
  * this event is only triggered when the user applies changes (clicks "Apply"),
  * not during the editing process. When `false`, this event is triggered immediately
  * after widgets are deleted.
+ *
+ * @public
  */
 export interface DashboardWidgetsDeletedEvent {
   /**
-   * Event type */
+   * Event type.
+   */
   type: 'widgets/deleted';
   /** The oids of the widgets deleted */
   payload: string[];
@@ -122,7 +134,7 @@ export interface DashboardWidgetDateLevelChangedEvent {
 }
 
 /**
- * Events that can be triggered by the Dashboard component
+ * Events that can be triggered by the Dashboard component.
  *
  * @example
  *
@@ -131,6 +143,8 @@ export interface DashboardWidgetDateLevelChangedEvent {
  * ```ts
  * { type: 'filters/updated', payload: filters }
  * ```
+ *
+ * @public
  */
 export type DashboardChangeEvent =
   | DashboardFiltersUpdatedEvent
@@ -142,6 +156,8 @@ export type DashboardChangeEvent =
 
 /**
  * Props of the {@link DashboardById} component.
+ *
+ * @public
  */
 export interface DashboardByIdProps {
   /**
@@ -150,13 +166,13 @@ export interface DashboardByIdProps {
   dashboardOid: string;
 
   /**
-   * The configuration for the dashboard
+   * The configuration for the dashboard.
    */
   config?: DashboardByIdConfig;
 }
 
 /**
- * Props for the DashboardContainer component
+ * Props for the DashboardContainer component.
  */
 export interface DashboardContainerProps {
   title: string;
@@ -170,9 +186,7 @@ export interface DashboardContainerProps {
   filterPanelCollapsed: boolean;
   onFilterPanelCollapsedChange: (collapsed: boolean) => void;
   /**
-   * Callback to receive layout changes
-   *
-   * @internal
+   * Callback to receive layout changes.
    */
   onLayoutChange: (layout: WidgetsPanelLayout) => void;
   /**
@@ -185,14 +199,18 @@ export interface DashboardContainerProps {
   headerConfig?: DashboardHeaderConfig;
   /**
    * Guids of filters linked to a live FilterWidget; their panel tiles render read-only.
-   *
-   * @internal
    */
   filterWidgetLinkedIds?: readonly string[];
+  /**
+   * Extra props for individual filters panel tiles, keyed by filter guid.
+   */
+  filterTilePropsMap?: FiltersPanelProps['filterTilePropsMap'];
 }
 
 /**
- * Dashboard filters panel configuration
+ * Dashboard filters panel configuration.
+ *
+ * @public
  */
 export interface DashboardFiltersPanelConfig extends FiltersPanelConfig {
   /**
@@ -224,7 +242,9 @@ export interface DashboardFiltersPanelConfig extends FiltersPanelConfig {
 }
 
 /**
- * Widgets panel configuration
+ * Widgets panel configuration.
+ *
+ * @public
  */
 export interface WidgetsPanelConfig {
   /**
@@ -306,7 +326,7 @@ export interface WidgetsPanelConfig {
 }
 
 /**
- * Edit mode configuration
+ * Edit mode configuration.
  *
  * When using {@link DashboardById} or a dashboard model loaded with
  * {@link useGetDashboardModel} and translated by `dashboardModelTranslator.toDashboardProps()`,
@@ -315,6 +335,8 @@ export interface WidgetsPanelConfig {
  * Explicit configuration values have the highest precedence, and will override any defaults.
  * If persistence is used when defaults derived from permissions are overridden, the Sisense Fusion
  * API will reject changes where the current user is not allowed to perform the update.
+ *
+ * @public
  */
 export interface EditModeConfig {
   /**
@@ -333,10 +355,10 @@ export interface EditModeConfig {
    * If set, this controls whether editing is currently in progress,
    * which by default is automatically managed from UI interactions with the dashboard toolbar menu/buttons.
    *
-   * */
+   */
   isEditing?: boolean;
   /**
-   * Configuration for the edit mode user experience
+   * Configuration for the edit mode user experience.
    */
   applyChangesAsBatch?: {
     /**
@@ -350,7 +372,7 @@ export interface EditModeConfig {
      * without confirmation or the ability to cancel/undo.
      *
      * @default `true`
-     * */
+     */
     enabled: boolean;
     /**
      * The maximum number of history items to keep while applying changes in batch mode.
@@ -379,8 +401,8 @@ export interface EditModeConfig {
      * On click, removes the widget from the layout.
      * Only has effect when edit mode is also enabled (`editMode.enabled`).
      *
-     * @default `true`, or the user's permission to delete widgets on a Fusion dashboard
      * @internal
+     * @default `true`, or the user's permission to delete widgets on a Fusion dashboard
      */
     enabled?: boolean;
   };
@@ -416,11 +438,13 @@ export interface EditModeConfig {
 }
 
 /**
- * Dashboard configuration
+ * Dashboard configuration.
+ *
+ * @public
  */
 export interface DashboardConfig {
   /**
-   * Configuration for the filters panel
+   * Configuration for the filters panel.
    */
   filtersPanel?: DashboardFiltersPanelConfig;
   /**
@@ -443,17 +467,19 @@ export interface DashboardConfig {
     visible: boolean;
   };
   /**
-   * Configuration for the widgets panel
+   * Configuration for the widgets panel.
    */
   widgetsPanel?: WidgetsPanelConfig;
   /**
-   * Configuration for tabber widgets in the dashboard
+   * Configuration for tabber widgets in the dashboard.
    */
   tabbers?: TabbersConfig;
 }
 
 /**
- * Dashboard configuration
+ * Dashboard configuration.
+ *
+ * @public
  */
 export interface DashboardByIdConfig extends DashboardConfig {
   /**
@@ -469,19 +495,21 @@ export interface DashboardByIdConfig extends DashboardConfig {
   /**
    * Whether to load the dashboard in shared mode (co-authoring feature).
    *
-   * @default false
    * @internal
+   * @default false
    */
   sharedMode?: boolean;
 }
 
 /**
- * Dashboard layout options
+ * Dashboard layout options.
+ *
+ * @public
  */
 export interface DashboardLayoutOptions {
   /**
    * The layout of the dashboard widgets panel
-   * If not provided, the widgets will be laid out in one column vertically by default
+   * If not provided, the widgets will be laid out in one column vertically by default.
    */
   widgetsPanel?: WidgetsPanelLayout;
 }
@@ -489,13 +517,15 @@ export interface DashboardLayoutOptions {
 export type { DashboardPersistenceManager };
 
 /**
- * Props for the Dashboard component
+ * Props for the Dashboard component.
+ *
+ * @public
  */
 export interface DashboardProps {
   /**
    * Optional unique identifier of the dashboard.
    *
-   * For dashboards loaded from Fusion (for example, via `DashboardById`), this is populated with the dashboard OID
+   * For dashboards loaded from Fusion (for example, via `DashboardById`), this is populated with the dashboard OID.
    *
    * @internal
    */
@@ -503,11 +533,11 @@ export interface DashboardProps {
   /** The title of the dashboard */
   title?: string;
   /**
-   * Dashboard layout options
+   * Dashboard layout options.
    */
   layoutOptions?: DashboardLayoutOptions;
   /**
-   * The configuration for the dashboard
+   * The configuration for the dashboard.
    */
   config?: DashboardConfig;
   /** The widgets to render in the dashboard */
@@ -521,25 +551,23 @@ export interface DashboardProps {
   /** The style options for the dashboard */
   styleOptions?: DashboardStyleOptions;
   /**
-   * Callback to receive changes
+   * Callback to receive changes.
    *
    * This callback is invoked when the dashboard state changes, such as filter updates,
    * layout changes, or widget deletions. See {@link DashboardChangeEvent} for all possible event types.
    *
-   * @param event The event that occurred
+   * @param event The event that occurred.
    */
   onChange?: (event: DashboardChangeEvent) => void;
   /**
-   * Persistence manager for the dashboard
+   * Persistence manager for the dashboard.
    * @sisenseInternal
    */
   persistence?: DashboardPersistenceManager;
 }
 
 /**
- * Props for the Dashboard Header component
- *
- * @internal
+ * Props for the Dashboard Header component.
  */
 export interface DashboardHeaderProps {
   /** Built-in header items (title, spacer, edit-mode toolbar, toggles, menu) before user config is merged. */

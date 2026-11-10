@@ -3,7 +3,6 @@
  *
  * Two {@link PanelNumberInput} halves with an en-dash between them, plus an optional
  * full-width range-order error when the upper bound is not greater than the lower.
- * @internal
  */
 import { useTranslation } from 'react-i18next';
 
@@ -48,7 +47,7 @@ const BetweenHalf = styled.div`
   min-width: 0;
 `;
 
-/** @internal */
+/** Props of the pair of "between" inputs shown in the filter panel. */
 export type PanelBetweenInputsProps = {
   min: string;
   max: string;
@@ -65,7 +64,7 @@ export type PanelBetweenInputsProps = {
   maxDataTestId?: string;
 };
 
-/** @internal */
+/** Renders the pair of "between" inputs shown in the filter panel. */
 export function PanelBetweenInputs({
   min,
   max,

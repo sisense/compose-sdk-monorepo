@@ -104,6 +104,63 @@ describe('usePivotDataLoading', () => {
     });
   });
 
+  it('should mark the queries after the first finished one as reloads', async () => {
+    const { result } = renderHook(() =>
+      usePivotDataLoading({
+        jaql: undefined,
+        pivotBuilder: mockPivotBuilder,
+        isForceReload: false,
+      }),
+    );
+
+    mockPivotBuilder.trigger(EVENT_QUERY_START);
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(true);
+      expect(result.current.hasLoaded).toBe(false);
+    });
+
+    mockPivotBuilder.trigger(EVENT_QUERY_END, { cellsMetadata: {} });
+    mockPivotBuilder.trigger(EVENT_QUERY_START);
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(true);
+      expect(result.current.hasLoaded).toBe(true);
+    });
+  });
+
+  it('should treat a query after an empty result as a first load', async () => {
+    const { result } = renderHook(() =>
+      usePivotDataLoading({
+        jaql: undefined,
+        pivotBuilder: mockPivotBuilder,
+        isForceReload: false,
+      }),
+    );
+
+    mockPivotBuilder.trigger(EVENT_QUERY_START);
+    mockPivotBuilder.trigger(EVENT_QUERY_END, { cellsMetadata: undefined });
+    mockPivotBuilder.trigger(EVENT_QUERY_START);
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(true);
+      expect(result.current.hasLoaded).toBe(false);
+    });
+  });
+
+  it('should catch the query start that updateJaql emits on the first render', async () => {
+    mockPivotBuilder.updateJaql = () => mockPivotBuilder.trigger(EVENT_QUERY_START);
+
+    const { result } = renderHook(() =>
+      usePivotDataLoading({
+        jaql: pivotJaqlMock,
+        pivotBuilder: mockPivotBuilder,
+        isForceReload: false,
+      }),
+    );
+
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(true);
+    });
+  });
+
   it('should clear loading and expose an Error on EVENT_QUERY_ERROR', async () => {
     const { result } = renderHook(() =>
       usePivotDataLoading({

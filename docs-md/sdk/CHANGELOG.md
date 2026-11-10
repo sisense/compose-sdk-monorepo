@@ -1,5 +1,33 @@
 # Changelog
 
+## [2.40.0] - 2026-11-10
+
+### Added
+- Add skeleton placeholders to chart loaders
+- Add `initial` and `refresh` options to `LoadingIndicatorConfig` to set the loader and delay per load phase
+- Add links from dashboard narrative figures to their source widgets: hover names the widget, click scrolls to and highlights it (internal testing)
+- Support aggregations such as `measureFactory.sum` over calculated dimensions
+- Add `showAsChips` option to show Time Frame filter frames as chips in `FilterWidget` (internal testing)
+
+### Changed
+- Improve dashboard filter tiles to load members and date limits on first expand instead of on dashboard load
+- Filter fixes:
+  - Fix changing a `CascadingFilterTile` level resetting the selection mode and excluded members of the levels below it
+  - Fix changing a `CascadingFilterTile` level failing when a level below it is not a members filter
+  - Fix filter editor numeric range defaults ignoring cascading and background filters
+  - Fix non-numeric members such as `N\A` in a numeric filter turning into `NaN` when selected
+  - Fix dashboard filter tiles not restoring and saving their expanded state
+  - Improve keyboard and screen reader support when reordering tiles in the filters panel
+- Fix time-of-day labels in charts, tables and pivots being shifted by minutes outside UTC
+- Fix superseded `PivotTable` queries continuing on the server and overwriting newer results
+- Fix `Table` columns marked `isHtml` loading resources and running handlers from cell markup while measuring widths
+- Fix `Dashboard` and area map charts failing to render when browser storage is blocked
+- Fix Vue `SisenseContextProvider` not reacting to prop changes such as `url` or `token`
+- Fix Jump to Dashboard showing its icon and pointer cursor on widgets that cannot trigger it, such as `Table`
+- Fix duplicated widgets losing disabled panel items, drill state and member colors
+- Fix `FilterWidget` offering date levels already used by other filters in Rank and Time Frame filters (internal testing)
+
+
 ## [2.39.0] - 2026-10-27
 
 ### Added

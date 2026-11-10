@@ -16,11 +16,15 @@ import { getAiContext } from '../providers/index.js';
 
 /**
  * Parameters of the {@link @sisense/sdk-ui-vue!useGetNlgInsights | `useGetNlgInsights`} composable.
+ *
+ * @public
  */
 export interface UseGetNlgInsightsParams extends UseGetNlgInsightsParamsPreact {}
 
 /**
  * State for {@link @sisense/sdk-ui-vue!useGetNlgInsights | `useGetNlgInsights`} composable.
+ *
+ * @public
  */
 export interface UseGetNlgInsightsState
   extends ToRefsExceptFns<UseGetNlgInsightsStatePreact, 'refetch'> {}
@@ -51,6 +55,7 @@ const { data: nlgInsights } = useGetNlgInsights(props);
  * @param params - {@link UseGetNlgInsightsParams}
  * @returns The composable load state that contains the status of the execution and a text summary result (data)
  * @group Generative AI
+ * @public
  */
 export const useGetNlgInsights = (
   params: MaybeRefOrWithRefs<UseGetNlgInsightsParams>,

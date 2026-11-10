@@ -1,19 +1,17 @@
 /**
  * Fusion widget identity helpers. The DTO type ↔ widget type ↔ chart type mappings are projections
- * of the descriptor table in `domains/widgets/widget-identity`; add or change a built-in widget type there.
+ * of the built-in widget manifests, read through `domains/widgets/widget-identity`; add or change a
+ * built-in widget type in its manifest.
  */
 import type { ChartSubtype } from '@/domains/visualizations/core/chart-options-processor/subtype-to-design-options.js';
 import {
-  BUILT_IN_WIDGET_DESCRIPTORS,
-  type BuiltInWidgetDescriptor,
   type BuiltInWidgetKey,
-  descriptorByChartType,
-  descriptorByFusionType,
+  manifestByFusionType,
   officialPluginByCsdkType,
   officialPluginByFusionType,
+  widgetMetadataOfAnyKey,
 } from '@/domains/widgets/widget-identity/index.js';
 import type { WidgetModel } from '@/domains/widgets/widget-model';
-import type { WidgetTypeInternal } from '@/domains/widgets/widget-model/types.js';
 import { TranslatableError } from '@/infra/translation/translatable-error.js';
 import type { ChartProps, PivotTableProps } from '@/props';
 import { combineHandlers } from '@/shared/utils/combine-handlers';
@@ -53,7 +51,6 @@ export {
  *
  * @param item - The panel item.
  * @returns `true` when the panel item is a measure.
- * @internal
  */
 export function isMeasurePanelItem(item: PanelItem): boolean {
   const jaql = item.jaql;
@@ -61,40 +58,38 @@ export function isMeasurePanelItem(item: PanelItem): boolean {
 }
 
 /**
- * Returns the chart type of a Fusion widget DTO type, read from the built-in widget descriptor table.
+ * Returns the chart type of a Fusion widget DTO type, read from the built-in widget manifests.
  *
  * @param fusionWidgetType - The Fusion widget DTO type.
  * @returns The chart type, or `undefined` for non-chart and unknown Fusion types.
- * @internal
+ * @sisenseInternal
  */
 export function getChartType(fusionWidgetType: FusionWidgetType): ChartType | undefined {
-  return descriptorByFusionType.get(fusionWidgetType)?.chartType;
+  return manifestByFusionType.get(fusionWidgetType)?.chartType;
 }
 
 /**
  * Returns the canonical Fusion widget DTO type of a chart type, read from the built-in widget
- * descriptor table.
+ * manifests.
  *
  * Chart types without a Fusion DTO type (`streamgraph`, `arearange`) yield `undefined`.
  *
  * @param chartType - The chart type.
  * @returns The canonical Fusion widget DTO type.
- * @internal
  */
 export function getFusionWidgetTypeFromChartType(chartType: ChartType): FusionWidgetType {
-  // The declared return type predates the descriptor table; `undefined` is kept for chart types
+  // The declared return type predates the manifests; `undefined` is kept for chart types
   // without a Fusion DTO type rather than throwing.
-  return descriptorByChartType.get(chartType)?.fusionType as FusionWidgetType;
+  return widgetMetadataOfAnyKey(chartType)?.fusionType as FusionWidgetType;
 }
 
 /**
- * Returns the Fusion widget DTO type of a widget, read from the built-in widget descriptor table.
+ * Returns the Fusion widget DTO type of a widget, read from the built-in widget manifests.
  *
  * @param widgetType - The widget type.
  * @param chartType - The chart type, required when `widgetType` is `'chart'`.
  * @param customWidgetType - The custom widget type, used when `widgetType` is `'custom'`.
  * @returns The Fusion widget DTO type.
- * @internal
  */
 export function getFusionWidgetType(
   widgetType: WidgetType,
@@ -114,9 +109,9 @@ export function getFusionWidgetType(
       customWidgetType === undefined ? undefined : officialPluginByCsdkType.get(customWidgetType);
     return officialPlugin?.fusionType ?? customWidgetType ?? 'custom';
   }
-  const descriptor: BuiltInWidgetDescriptor | undefined = BUILT_IN_WIDGET_DESCRIPTORS[widgetType];
-  if (descriptor?.fusionType) {
-    return descriptor.fusionType;
+  const fusionType = widgetMetadataOfAnyKey(widgetType)?.fusionType;
+  if (fusionType) {
+    return fusionType;
   }
   throw new TranslatableError('errors.widgetModel.unsupportedWidgetType', {
     widgetType,
@@ -124,21 +119,20 @@ export function getFusionWidgetType(
 }
 
 /**
- * Returns the widget type of a Fusion widget DTO type, read from the built-in widget descriptor table.
+ * Returns the widget type of a Fusion widget DTO type, read from the built-in widget manifests.
  *
  * Fusion types the table does not know are read as `'chart'`.
  *
  * @param fusionWidgetType - The Fusion widget DTO type.
  * @returns The widget type.
- * @internal
  */
 export function getWidgetType(fusionWidgetType: FusionWidgetType): WidgetType {
   if (isCustomWidgetFusionWidget(fusionWidgetType)) {
     return 'custom';
   }
-  const descriptor = descriptorByFusionType.get(fusionWidgetType);
-  if (descriptor) {
-    return descriptor.widgetType;
+  const manifest = manifestByFusionType.get(fusionWidgetType);
+  if (manifest) {
+    return manifest.widgetType;
   }
   if (isChartFusionWidget(fusionWidgetType)) {
     return 'chart';
@@ -153,7 +147,6 @@ export function getWidgetType(fusionWidgetType: FusionWidgetType): WidgetType {
  *
  * @param widgetSubtype - The Fusion widget subtype.
  * @returns The chart subtype, or `undefined` when the subtype has no chart equivalent.
- * @internal
  */
 export function getChartSubtype(widgetSubtype: WidgetSubtype): ChartSubtype | undefined {
   const widgetSubtypeToChartSubtype: Partial<Record<WidgetSubtype, ChartSubtype>> = {
@@ -192,13 +185,12 @@ export function getChartSubtype(widgetSubtype: WidgetSubtype): ChartSubtype | un
  * Checks whether a Fusion widget DTO type maps to a built-in widget type (canonical types and aliases).
  *
  * @param fusionWidgetType - The Fusion widget DTO type.
- * @returns `true` when the descriptor table knows the type.
- * @internal
+ * @returns `true` when a built-in manifest declares the type.
  */
 export function isSupportedWidgetType(
   fusionWidgetType: string,
 ): fusionWidgetType is FusionWidgetType {
-  return descriptorByFusionType.has(fusionWidgetType);
+  return manifestByFusionType.has(fusionWidgetType);
 }
 
 /**
@@ -206,7 +198,6 @@ export function isSupportedWidgetType(
  *
  * @param fusionWidgetType - The fusion widget type from DTO.
  * @returns True if it's a supported plugin widget.
- * @internal
  */
 export function isSupportedPluginFusionWidget(fusionWidgetType: string): boolean {
   return officialPluginByFusionType.has(fusionWidgetType);
@@ -217,7 +208,6 @@ export function isSupportedPluginFusionWidget(fusionWidgetType: string): boolean
  *
  * @param csdkWidgetType - The CSDK custom widget type.
  * @returns True if it's a supported plugin widget.
- * @internal
  */
 export function isSupportedPluginCsdkWidget(csdkWidgetType: string): boolean {
   return officialPluginByCsdkType.has(csdkWidgetType);
@@ -228,7 +218,6 @@ export function isSupportedPluginCsdkWidget(csdkWidgetType: string): boolean {
  *
  * @param fusionType - The Fusion plugin widget type from DTO.
  * @returns The corresponding CSDK plugin widget type.
- * @internal
  */
 export function fusionPluginWidgetTypeToCsdk(
   fusionType: FusionPluginWidgetType,
@@ -245,7 +234,6 @@ export function fusionPluginWidgetTypeToCsdk(
  *
  * @param csdkType - The CSDK plugin widget type.
  * @returns The corresponding Fusion plugin widget type for DTO.
- * @internal
  */
 export function csdkPluginWidgetTypeToFusion(
   csdkType: CsdkPluginWidgetType,
@@ -264,14 +252,13 @@ export function csdkPluginWidgetTypeToFusion(
  * @returns The built-in widget key, or `undefined` for unknown types.
  */
 const keyOfFusionType = (fusionWidgetType: FusionWidgetType): BuiltInWidgetKey | undefined =>
-  descriptorByFusionType.get(fusionWidgetType)?.key;
+  manifestByFusionType.get(fusionWidgetType)?.key;
 
 /**
  * Checks whether a Fusion widget DTO type is a table widget (`tablewidget` or `tablewidgetagg`).
  *
  * @param fusionWidgetType - The Fusion widget DTO type.
  * @returns `true` for table widget types.
- * @internal
  */
 export function isTableFusionWidget(fusionWidgetType: FusionWidgetType): boolean {
   return keyOfFusionType(fusionWidgetType) === 'table';
@@ -282,7 +269,6 @@ export function isTableFusionWidget(fusionWidgetType: FusionWidgetType): boolean
  *
  * @param widgetModel - The widget model.
  * @returns `true` for chart widgets with the `table` chart type.
- * @internal
  */
 export function isTableWidgetModel(widgetModel: WidgetModel): boolean {
   return isChartWidget(widgetModel.widgetType) && widgetModel.chartType === 'table';
@@ -293,7 +279,6 @@ export function isTableWidgetModel(widgetModel: WidgetModel): boolean {
  *
  * @param fusionWidgetType - The Fusion widget DTO type.
  * @returns `true` for pivot table widget types.
- * @internal
  */
 export function isPivotTableFusionWidget(fusionWidgetType: FusionWidgetType): boolean {
   return keyOfFusionType(fusionWidgetType) === 'pivot';
@@ -304,7 +289,6 @@ export function isPivotTableFusionWidget(fusionWidgetType: FusionWidgetType): bo
  *
  * @param widgetType - The widget type.
  * @returns `true` for `pivot`.
- * @internal
  */
 export function isPivotWidget(widgetType: WidgetType) {
   return widgetType === 'pivot';
@@ -315,7 +299,6 @@ export function isPivotWidget(widgetType: WidgetType) {
  *
  * @param fusionWidgetType - The Fusion widget DTO type.
  * @returns `true` for `richtexteditor`.
- * @internal
  */
 export function isTextFusionWidget(fusionWidgetType: FusionWidgetType): boolean {
   return keyOfFusionType(fusionWidgetType) === 'text';
@@ -326,7 +309,6 @@ export function isTextFusionWidget(fusionWidgetType: FusionWidgetType): boolean 
  *
  * @param widgetType - The widget type.
  * @returns `true` for `text`.
- * @internal
  */
 export function isTextWidget(widgetType: WidgetType) {
   return widgetType === 'text';
@@ -336,7 +318,6 @@ export function isTextWidget(widgetType: WidgetType) {
  * Checks whether a Fusion widget type is the dashboard narrative widget.
  * @param fusionWidgetType - The Fusion widget type.
  * @returns `true` for `dashboardnarrative`.
- * @internal
  */
 export function isNarrativeFusionWidget(fusionWidgetType: FusionWidgetType): boolean {
   return keyOfFusionType(fusionWidgetType) === 'narrative';
@@ -346,7 +327,6 @@ export function isNarrativeFusionWidget(fusionWidgetType: FusionWidgetType): boo
  * Checks whether a widget type is the dashboard narrative widget.
  * @param widgetType - The widget type.
  * @returns `true` for `narrative`.
- * @internal
  */
 export function isNarrativeWidget(widgetType: WidgetType) {
   return widgetType === 'narrative';
@@ -356,7 +336,6 @@ export function isNarrativeWidget(widgetType: WidgetType) {
  * Checks whether a widget type is the filter widget.
  * @param widgetType - The widget type.
  * @returns `true` for `filter`.
- * @internal
  */
 export function isFilterWidget(widgetType: WidgetType) {
   return widgetType === 'filter';
@@ -367,7 +346,6 @@ export function isFilterWidget(widgetType: WidgetType) {
  *
  * @param widgetStyle - The widget DTO style.
  * @returns Whether the style carries text widget HTML content.
- * @internal
  */
 export function isTextWidgetDtoStyle(widgetStyle: WidgetStyle): widgetStyle is TextWidgetDtoStyle {
   return 'content' in widgetStyle && 'html' in widgetStyle.content;
@@ -378,7 +356,6 @@ export function isTextWidgetDtoStyle(widgetStyle: WidgetStyle): widgetStyle is T
  *
  * @param fusionWidgetType - The Fusion widget DTO type.
  * @returns `true` for `custom`.
- * @internal
  */
 export function isCustomWidgetFusionWidget(fusionWidgetType: FusionWidgetType) {
   return fusionWidgetType === 'custom';
@@ -389,7 +366,6 @@ export function isCustomWidgetFusionWidget(fusionWidgetType: FusionWidgetType) {
  *
  * @param widgetType - The widget type.
  * @returns `true` for `custom`.
- * @internal
  */
 export function isCustomWidget(widgetType: WidgetType) {
   return widgetType === 'custom';
@@ -401,7 +377,6 @@ export function isCustomWidget(widgetType: WidgetType) {
  *
  * @param fusionWidgetType - The Fusion widget DTO type.
  * @returns `true` for chart and unknown widget types.
- * @internal
  */
 export function isChartFusionWidget(fusionWidgetType: FusionWidgetType) {
   return (
@@ -418,11 +393,10 @@ export function isChartFusionWidget(fusionWidgetType: FusionWidgetType) {
  *
  * @param fusionWidgetType - The Fusion widget DTO type.
  * @returns `true` for known `chart/*` widget types.
- * @internal
  */
 export function isChartTypeFusionWidget(fusionWidgetType: FusionWidgetType): boolean {
   return (
-    descriptorByFusionType.get(fusionWidgetType)?.widgetType === 'chart' &&
+    manifestByFusionType.get(fusionWidgetType)?.widgetType === 'chart' &&
     fusionWidgetType.startsWith('chart/')
   );
 }
@@ -432,7 +406,6 @@ export function isChartTypeFusionWidget(fusionWidgetType: FusionWidgetType): boo
  *
  * @param fusionWidgetType - The Fusion widget DTO type.
  * @returns `true` for `chart/pie`.
- * @internal
  */
 export function isPieChartFusionWidget(fusionWidgetType: FusionWidgetType): boolean {
   return keyOfFusionType(fusionWidgetType) === 'pie';
@@ -443,7 +416,6 @@ export function isPieChartFusionWidget(fusionWidgetType: FusionWidgetType): bool
  *
  * @param fusionWidgetType - The Fusion widget DTO type.
  * @returns `true` for `indicator`.
- * @internal
  */
 export function isIndicatorFusionWidget(fusionWidgetType: FusionWidgetType): boolean {
   return keyOfFusionType(fusionWidgetType) === 'indicator';
@@ -454,7 +426,6 @@ export function isIndicatorFusionWidget(fusionWidgetType: FusionWidgetType): boo
  *
  * @param widgetType - The widget type.
  * @returns `true` for `chart`.
- * @internal
  */
 export function isChartWidget(widgetType: WidgetType) {
   return widgetType === 'chart';
@@ -477,7 +448,6 @@ export function isTextWidgetProps(
  * Type guard for checking if the widget props is for the dashboard narrative widget.
  * @param widgetProps - The widget props to check.
  * @returns Whether the widget props is for the dashboard narrative widget.
- * @internal
  */
 export function isNarrativeWidgetProps(
   widgetProps: CommonWidgetProps,
@@ -518,7 +488,6 @@ export function isCustomWidgetProps(
  *
  * @param widgetProps - The widget props to check.
  * @returns Whether the widget props belong to a filter widget.
- * @internal
  */
 export function isFilterWidgetProps(
   widgetProps: CommonWidgetProps,
@@ -540,33 +509,10 @@ export function isChartWidgetProps(
 }
 
 /**
- * Returns the internal widget type of widget props: the chart type for chart widgets, the widget
- * type otherwise.
- *
- * @param widgetProps - The widget props.
- * @returns The internal widget type.
- * @internal
- */
-export function getInternalWidgetType(widgetProps: CommonWidgetProps): WidgetTypeInternal {
-  if (isPivotTableWidgetProps(widgetProps)) {
-    return 'pivot';
-  } else if (isCustomWidgetProps(widgetProps)) {
-    return 'custom';
-  } else if (isTextWidgetProps(widgetProps)) {
-    return 'text';
-  } else if (isNarrativeWidgetProps(widgetProps)) {
-    return 'narrative';
-  }
-
-  return (widgetProps as WithCommonWidgetProps<ChartWidgetProps, 'chart'>).chartType;
-}
-
-/**
  * Registers new "onDataPointClick" handler for the Widget component.
  *
  * @param widgetProps - The widget props to extend in place.
  * @param handler - The handler combined with the existing one.
- * @internal
  */
 export function registerDataPointClickHandler(
   widgetProps: WidgetProps,
@@ -590,7 +536,6 @@ export function registerDataPointClickHandler(
  *
  * @param widgetProps - The widget props to extend in place.
  * @param handler - The handler combined with the existing one.
- * @internal
  */
 export function registerDataPointContextMenuHandler(
   widgetProps: WidgetProps,
@@ -617,7 +562,6 @@ export function registerDataPointContextMenuHandler(
  *
  * @param widgetProps - The widget props to extend in place.
  * @param handler - The handler combined with the existing one.
- * @internal
  */
 export function registerDataPointsSelectedHandler(
   widgetProps: WidgetProps,
@@ -636,7 +580,6 @@ export function registerDataPointsSelectedHandler(
  * @param panels - The widget DTO panels.
  * @param panelName - The name of the panel to read.
  * @returns The panel items that are not disabled; empty when the panel is missing.
- * @internal
  */
 export function getEnabledPanelItems(panels: Panel[], panelName: string) {
   const panel = panels.find((p) => p.name === panelName);
@@ -649,7 +592,6 @@ export function getEnabledPanelItems(panels: Panel[], panelName: string) {
  *
  * @param item - The panel item.
  * @returns The root panel item.
- * @internal
  */
 export function getRootPanelItem(item: PanelItem): PanelItem {
   return item.parent ? getRootPanelItem(item.parent) : item;

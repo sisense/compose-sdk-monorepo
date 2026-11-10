@@ -1,6 +1,8 @@
 /**
  * Orientation options for the filter tile. The filter tile can
  * be arranged vertically, or horizontally to fit most toolbars.
+ *
+ * @public
  */
 export type FilterVariant = 'vertical' | 'horizontal';
 /**
@@ -8,6 +10,5 @@ export type FilterVariant = 'vertical' | 'horizontal';
  *
  * @param arrangement - Arrangement of the filter menu
  * @returns True if the arrangement is vertical, false otherwise
- * @internal
  */
 export const isVertical = (arrangement: FilterVariant) => arrangement === 'vertical';

@@ -2,7 +2,6 @@
  * Time Frame — the fifth filterWidget type for datetime dimensions. A curated set
  * of relative windows (`Today`, `Last 7 days`, `This month`, `This year`, …)
  * behind a single-select dropdown.
- * @internal
  */
 
 export type { RangeGrain, RelativeSpec, Tense } from './time-frame-catalogue';
@@ -26,9 +25,19 @@ export {
   filterToTimeFrame,
   offsetOf,
   timeFrameToFilter,
+  withoutClaimedGrains,
 } from './time-frame-jaql';
 
-export { useDataSpanLabel, useTimeFrameLabel, useTimeFrameRangeLabel } from './time-frame-labels';
+export {
+  timeFrameLabel,
+  useDataSpanLabel,
+  useTimeFrameLabel,
+  useTimeFrameRangeFormatter,
+  useTimeFrameRangeLabel,
+} from './time-frame-labels';
 
 export { TimeFrameFilter } from './time-frame-filter';
 export type { TimeFrameFilterProps } from './time-frame-filter';
+
+export { TimeFrameChips } from './time-frame-chips';
+export type { TimeFrameChipsProps } from './time-frame-chips';

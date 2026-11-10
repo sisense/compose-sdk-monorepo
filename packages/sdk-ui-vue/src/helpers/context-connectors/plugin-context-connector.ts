@@ -9,7 +9,6 @@ import { getPluginsContext } from '../../providers';
 
 /**
  * Creates plugin context connector
- * @internal
  */
 export const createPluginContextConnector =
   (): ContextConnector<CustomPluginContextProviderProps> => {

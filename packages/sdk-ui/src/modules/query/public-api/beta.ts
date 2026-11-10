@@ -1,5 +1,5 @@
 /**
- * @beta API Exports of the `query` module.
+ * Beta API exports of the `query` module.
  *
  * Beta APIs are under evaluation and may change in future releases.
  * Not recommended for production use.

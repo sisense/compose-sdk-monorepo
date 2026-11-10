@@ -12,13 +12,13 @@ A React component displaying data as a series of points connected by a line. Use
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`LineChartProps`](../interfaces/interface.LineChartProps.md) | Line chart properties |
+| `props` | [`LineChartProps`](../interfaces/interface.LineChartProps.md) | Line chart properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Line Chart component
+Line Chart component.
 
 ## Example
 

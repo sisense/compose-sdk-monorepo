@@ -7,6 +7,8 @@ import { setupHelper } from '../../helpers/setup-helper';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!AreaRangeChart | `AreaRangeChart`} component.
+ *
+ * @public
  */
 export interface AreaRangeChartProps extends AreaRangeChartPropsPreact {}
 
@@ -68,6 +70,7 @@ export interface AreaRangeChartProps extends AreaRangeChartPropsPreact {}
  * @param {AreaRangeChartProps} - Area chart properties
  * @returns Area Range Chart component
  * @group Charts
+ * @public
  */
 export const AreaRangeChart = defineComponent({
   props: {

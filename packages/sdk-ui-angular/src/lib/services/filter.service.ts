@@ -18,6 +18,8 @@ export type { GetFilterMembersData };
 
 /**
  * Parameters for retrieving filter members.
+ *
+ * @public
  */
 export interface GetFilterMembersParams extends Omit<GetFilterMembersParamsPreact, 'enabled'> {}
 
@@ -25,6 +27,7 @@ export interface GetFilterMembersParams extends Omit<GetFilterMembersParamsPreac
  * Service for working with filter.
  *
  * @group Filters
+ * @public
  */
 @Injectable({
   providedIn: 'root',

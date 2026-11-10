@@ -14,7 +14,6 @@ import type { TypedLoadDataFunction } from '../../types.js';
  * Reserved: this assumes no real dimension/measure is ever named `$kpiRowType`. A collision
  * would misclassify a bucket row as the total row (or vice versa); not hardened against here
  * (tracked separately as a follow-up).
- * @internal
  */
 export const KPI_ROW_TYPE_COLUMN = '$kpiRowType';
 
@@ -22,7 +21,6 @@ export const KPI_ROW_TYPE_COLUMN = '$kpiRowType';
  * Marks a row of a KPI dual-query merged result as either a per-bucket data point
  * (`'bucket'`, one per grouped date value) or the single ungrouped total row
  * (`'total'`), appended under the {@link KPI_ROW_TYPE_COLUMN} column.
- * @internal
  */
 export type KpiRowType = 'bucket' | 'total';
 
@@ -33,7 +31,6 @@ const TOTAL_ROW_TYPE: KpiRowType = 'total';
  * Options accepted by {@link loadKpiData}, matching `TypedLoadDataFunction<'kpi'>`'s shape
  * (`restructured-charts/types.ts`) -- kept as its own named alias since this module and its
  * tests reference it directly.
- * @internal
  */
 export type LoadKpiDataOptions = Parameters<TypedLoadDataFunction<'kpi'>>[0];
 
@@ -49,7 +46,6 @@ export type LoadKpiDataOptions = Parameters<TypedLoadDataFunction<'kpi'>>[0];
  *
  * In every other case (`valueMode: 'last'`, or `'total'` without a `category`), a single
  * regular query is sufficient and its result is returned untouched.
- * @internal
  */
 export const loadKpiData = async (options: LoadKpiDataOptions): Promise<QueryResultData> => {
   const { app, chartDataOptionsInternal, queryDescription, executionConfig } = options;
@@ -95,7 +91,6 @@ export const loadKpiData = async (options: LoadKpiDataOptions): Promise<QueryRes
  * An empty `total.rows` (the ungrouped query legitimately returning no row at all) has no
  * measure cells to append -- rather than emit a total row holding only the marker cell (missing
  * every measure value), the total row is omitted entirely and only the bucket rows are returned.
- * @internal
  */
 export function mergeTotalIntoResult(
   bucketed: QueryResultData,

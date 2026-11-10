@@ -60,7 +60,7 @@ type DatetimeMembersSectionProps = {
   onChange: (filter: Filter | null) => void;
 };
 
-/** @internal */
+/** Filter editor section for selecting datetime members. */
 export const DatetimeMembersSection = (props: DatetimeMembersSectionProps) => {
   const { filter, selected, multiSelectEnabled, limits, onChange } = props;
   const { t } = useTranslation();

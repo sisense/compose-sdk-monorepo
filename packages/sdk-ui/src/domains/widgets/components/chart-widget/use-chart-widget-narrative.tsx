@@ -34,8 +34,6 @@ type UseChartWidgetNarrativeReturn = {
 /**
  * Encapsulates all narrative-related logic for ChartWidget:
  * options resolution, visibility state, trigger-button contribution, and height constraints.
- *
- * @internal
  */
 export function useChartWidgetNarrative({
   propsWithDrilldown,

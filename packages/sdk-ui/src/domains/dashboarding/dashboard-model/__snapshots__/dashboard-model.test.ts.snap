@@ -134,7 +134,9 @@ exports[`DashboardModel > should create a new dashboard model with all arguments
       },
       "partialDtoOptions": {
         "options": undefined,
+        "panels": [],
         "style": {},
+        "type": "chart/pie",
       },
     },
   },

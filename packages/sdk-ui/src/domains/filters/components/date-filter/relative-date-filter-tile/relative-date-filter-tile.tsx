@@ -3,6 +3,7 @@ import dayjs from 'dayjs';
 import isToday from 'dayjs/plugin/isToday';
 
 import { useSynchronizedFilter } from '@/domains/filters/hooks/use-synchronized-filter.js';
+import { getFilterTileCollapseProps } from '@/domains/filters/shared/filter-tile-collapsed';
 import { useFilterTileMenuItems } from '@/domains/filters/shared/use-filter-tile-menu-items/use-filter-tile-menu-items.js';
 import { cloneFilterAndToggleDisabled } from '@/shared/utils/filters.js';
 
@@ -18,6 +19,8 @@ dayjs.extend(isToday);
 
 /**
  * Props of the {@link RelativeDateFilterTile} component.
+ *
+ * @public
  */
 export interface RelativeDateFilterTileProps {
   /**Filter tile title */
@@ -80,6 +83,7 @@ export interface RelativeDateFilterTileProps {
  * @param props - Relative date filter tile props
  * @returns Relative date filter tile component
  * @group Filter Tiles
+ * @public
  */
 export const RelativeDateFilterTile = asSisenseComponent({
   componentName: 'RelativeDateFilterTile',
@@ -133,6 +137,7 @@ export const RelativeDateFilterTile = asSisenseComponent({
       locked={filter.config.locked}
       toggleVisible={config?.actions?.toggleFilter?.visible}
       expandVisible={config?.actions?.expandFilter?.visible}
+      {...getFilterTileCollapseProps(filter, updateFilter)}
       menuItems={menuItems}
       onDelete={onDelete}
       onEdit={onEdit}

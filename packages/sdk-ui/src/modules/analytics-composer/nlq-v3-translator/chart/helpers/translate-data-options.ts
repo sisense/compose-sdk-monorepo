@@ -1,8 +1,6 @@
 /**
  * Translates dataOptions from JSON to CSDK format.
  * Delegates to dimension/measure translators for each axis.
- *
- * @internal
  */
 import { Attribute, Measure } from '@sisense/sdk-data';
 

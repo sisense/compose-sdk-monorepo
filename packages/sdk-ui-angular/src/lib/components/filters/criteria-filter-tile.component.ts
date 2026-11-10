@@ -29,6 +29,8 @@ import type { Arguments, ArgumentsAsObject } from '../../types/utility-types';
 
 /**
  * Props of the {@link CriteriaFilterTileComponent}.
+ *
+ * @public
  */
 export interface CriteriaFilterTileProps extends Omit<CriteriaFilterTilePropsPreact, 'onUpdate'> {
   filterChange?: (filter: Arguments<CriteriaFilterTilePropsPreact['onUpdate']>[0]) => void;
@@ -69,6 +71,7 @@ export interface CriteriaFilterTileProps extends Omit<CriteriaFilterTilePropsPre
  * ```
  * <img src="media://angular-criteria-filter-tile-example.png" width="225px" />
  * @group Filter Tiles
+ * @public
  */
 @Component({
   standalone: false,

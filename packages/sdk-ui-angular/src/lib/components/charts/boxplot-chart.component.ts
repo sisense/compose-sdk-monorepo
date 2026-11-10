@@ -10,6 +10,8 @@ import { BoxplotDataPointEvent, BoxplotDataPointsEvent } from '../../types/data-
 
 /**
  * Props of the {@link BoxplotChartComponent}.
+ *
+ * @public
  */
 export interface BoxplotChartProps
   extends WithoutPreactChartEventProps<BoxplotChartPropsPreact>,
@@ -48,6 +50,7 @@ export interface BoxplotChartProps
  * ```
  * <img src="media://boxplot-chart-example-1.png" width="700px" />
  * @group Charts
+ * @public
  */
 @Component({
   standalone: false,

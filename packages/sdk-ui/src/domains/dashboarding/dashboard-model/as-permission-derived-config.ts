@@ -43,8 +43,6 @@ const allGranted = (...permissions: readonly (boolean | undefined)[]): boolean |
 
 /**
  * Maps one {@link DashboardConfig} flag to the dashboard permission that governs it.
- *
- * @internal
  */
 type PermissionMapping = {
   /** Dot path of the flag inside {@link DashboardConfig}. */
@@ -74,8 +72,6 @@ type PermissionMapping = {
  * already `false`, so the derivation can only ever hand an affordance out. See the reasoning there —
  * a granting row changes what a Fusion dashboard shows by default, so it needs a deliberate decision
  * rather than the mechanical faithfulness the revoking rows get by construction.
- *
- * @internal
  */
 export const PERMISSION_MAPPINGS: readonly PermissionMapping[] = [
   {
@@ -240,7 +236,6 @@ export const PERMISSION_MAPPINGS: readonly PermissionMapping[] = [
  *
  * @param userAuth - The dashboard's user authorization, when the server provided one
  * @returns Configuration defaults implied by the permissions, or an empty object when unavailable
- * @internal
  */
 export function asPermissionDerivedConfig(userAuth?: DashboardUserAuth): Partial<DashboardConfig> {
   if (!userAuth) {
@@ -267,7 +262,6 @@ export function asPermissionDerivedConfig(userAuth?: DashboardUserAuth): Partial
  *
  * @param config - The developer's configuration, used as the highest-priority merge layer
  * @returns The same configuration without the no-preference flags
- * @internal
  */
 export function withoutUndefinedDerivedFlags<T extends Partial<DashboardConfig>>(config: T): T {
   // `has` distinguishes a key that is present and set to `undefined` from one that is simply

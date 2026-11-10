@@ -1,20 +1,25 @@
 import { useCallback, useMemo } from 'react';
 
-import { Data } from '@sisense/sdk-data';
+import type { Data } from '@sisense/sdk-data';
 import isArray from 'lodash-es/isArray';
 
+import { widgetMetadataOfKey } from '@/domains/widgets/widget-identity';
+import { loadingSkeletonOf } from '@/domains/widgets/widget-metadata/loading-skeleton';
 import {
   DynamicSizeContainer,
   getChartDefaultSize,
 } from '@/shared/components/dynamic-size-container';
-import { ContainerSize } from '@/shared/components/dynamic-size-container/dynamic-size-container';
+import type { ContainerSize } from '@/shared/components/dynamic-size-container/dynamic-size-container';
 import { NoResultsOverlay } from '@/shared/components/no-results-overlay/no-results-overlay';
-import { ChartType } from '@/types';
+import type { ChartType } from '@/types';
 
-import { RegularChartProps } from '../../../../../../props';
-import { LoadingOverlay } from '../../../../../../shared/components/loading-overlay';
-import { prepareChartDesignOptions } from '../../../../core/chart-options-processor/style-to-design-options-translator';
+import type { RegularChartProps } from '../../../../../../props';
 import {
+  VisualizationLoadingIndicator,
+  VisualizationLoadingOverlay,
+} from '../../../../../../shared/components/visualization-loading-indicator/visualization-loading-indicator';
+import { prepareChartDesignOptions } from '../../../../core/chart-options-processor/style-to-design-options-translator';
+import type {
   ChartDesignOptions,
   DesignOptions,
 } from '../../../../core/chart-options-processor/translations/types';
@@ -165,6 +170,7 @@ export const RegularChart = (props: RegularChartProps) => {
 
   const renderChartWithSize = useCallback(
     (size: ContainerSize) => {
+      const skeletonVariant = loadingSkeletonOf(widgetMetadataOfKey(chartType));
       if ((chartData && hasNoResults(chartType, chartData)) || hasNoDimensions) {
         return <NoResultsOverlay iconType={chartType} />;
       }
@@ -174,7 +180,7 @@ export const RegularChart = (props: RegularChartProps) => {
       }
 
       if (!chartData && isLoading) {
-        return <LoadingOverlay />;
+        return <VisualizationLoadingIndicator variant={skeletonVariant} />;
       }
 
       // Check if chart should use restructured architecture
@@ -184,9 +190,13 @@ export const RegularChart = (props: RegularChartProps) => {
         const chartBuilder = getChartBuilder(chartType);
         if (chartBuilder.renderer.isCorrectRendererProps(chartRendererProps)) {
           return (
-            <LoadingOverlay isVisible={isLoading}>
+            <VisualizationLoadingOverlay
+              variant={skeletonVariant}
+              isVisible={isLoading}
+              isRefresh={!!chartData}
+            >
               <chartBuilder.renderer.ChartRendererComponent {...chartRendererProps} size={size} />
-            </LoadingOverlay>
+            </VisualizationLoadingOverlay>
           );
         }
         return null;
@@ -194,23 +204,35 @@ export const RegularChart = (props: RegularChartProps) => {
 
       if (chartType === 'scattermap' && isScattermapProps(chartRendererProps)) {
         return (
-          <LoadingOverlay isVisible={isLoading}>
+          <VisualizationLoadingOverlay
+            variant={skeletonVariant}
+            isVisible={isLoading}
+            isRefresh={!!chartData}
+          >
             <Scattermap {...chartRendererProps} />
-          </LoadingOverlay>
+          </VisualizationLoadingOverlay>
         );
       }
 
       if (chartType === 'indicator' && isIndicatorCanvasProps(chartRendererProps)) {
         return (
-          <LoadingOverlay isVisible={isLoading}>
+          <VisualizationLoadingOverlay
+            variant={skeletonVariant}
+            isVisible={isLoading}
+            isRefresh={!!chartData}
+          >
             <IndicatorCanvas {...chartRendererProps} />
-          </LoadingOverlay>
+          </VisualizationLoadingOverlay>
         );
       }
 
       if (isSisenseChartType(chartType) && isSisenseChartProps(chartRendererProps)) {
         return (
-          <LoadingOverlay isVisible={isLoading}>
+          <VisualizationLoadingOverlay
+            variant={skeletonVariant}
+            isVisible={isLoading}
+            isRefresh={!!chartData}
+          >
             <SisenseChart
               {...chartRendererProps}
               designOptions={{
@@ -218,7 +240,7 @@ export const RegularChart = (props: RegularChartProps) => {
               }}
               size={size}
             />
-          </LoadingOverlay>
+          </VisualizationLoadingOverlay>
         );
       }
 

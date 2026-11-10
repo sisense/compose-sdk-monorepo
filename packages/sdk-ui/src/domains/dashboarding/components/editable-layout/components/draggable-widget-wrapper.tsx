@@ -32,8 +32,6 @@ const DragGrabArea = styled.div`
 
 /**
  * The drag activators a draggable widget hands to its header.
- *
- * @internal
  */
 export interface WidgetDragHandle {
   /** Whether the drag-handle icon should be shown as the header's drag-icon item. */
@@ -51,8 +49,6 @@ export interface WidgetDragHandle {
 
 /**
  * Props for the DraggableWidgetWrapper component
- *
- * @internal
  */
 type DraggableWidgetWrapperProps = {
   /**
@@ -81,8 +77,6 @@ type DraggableWidgetWrapperProps = {
 
 /**
  * Renders a draggable widget wrapper component that allows for drag and drop operations.
- *
- * @internal
  */
 export const DraggableWidgetWrapper = ({
   id,

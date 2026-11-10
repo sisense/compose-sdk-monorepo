@@ -1,21 +1,41 @@
 import { filterFactory } from '@sisense/sdk-data';
+import cloneDeep from 'lodash-es/cloneDeep';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
+import { dashboardModelTranslator } from '@/domains/dashboarding/dashboard-model';
+import type { SpecificWidgetOptions } from '@/domains/dashboarding/dashboard-model/types.js';
 import { WidgetsPanelColumnLayout } from '@/domains/dashboarding/types.js';
 import { narrativeWidgetDto } from '@/domains/widgets/components/widget-by-id/__mocks__/narrative-widget-dto.js';
 import type { TableWidgetStyle, WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
+import { WidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
+import { BUILT_IN_WIDGET_DEFINITIONS } from '@/domains/widgets/widget-definitions/built-in-definitions';
 import { widgetModelTranslator } from '@/domains/widgets/widget-model';
 import type { WidgetModel } from '@/domains/widgets/widget-model';
 import { RestApi } from '@/infra/api/rest-api';
 import { AppSettings } from '@/infra/app/settings/settings';
 import { getDefaultThemeSettings } from '@/infra/contexts/theme-provider/default-theme-settings';
+import {
+  createTestWidgetRegistry,
+  customWidgetProps,
+  DEFAULT_PLUGIN,
+  STATIC_PLUGIN,
+  TABBER,
+} from '@/infra/plugins/__test-helpers__/widget-abilities-registry';
+import { toDashboardCode } from '@/modules/analytics-composer/dashboard/dashboard-composer.js';
+import { translateWidgetsOptionsToJSON } from '@/modules/analytics-composer/nlq-v3-translator/shared/utils/translation-helpers.js';
 
 import { sampleEcommerceDashboard } from '../../__mocks__/sample-ecommerce-dashboard.js';
 import { samplePivotDashboard } from '../../__mocks__/sample-pivot-dashboard.js';
 import { createWidgetModel, dashboardOid } from '../../__test-helpers__/create-dashboard-model.js';
-import { jumpToDashboardConfigFromWidgetDto } from '../../translate-dashboard-utils.js';
+import {
+  jumpToDashboardConfigFromWidgetDto,
+  translateWidgetsOptions,
+} from '../../translate-dashboard-utils.js';
 import { persistDashboardModelMiddleware } from './persist-dashboard-model-middleware.js';
 import { UseDashboardModelActionType, UseDashboardModelActionTypeInternal } from './types.js';
+
+/** A registry with no plugin or legacy widgets: built-in widget types only. */
+const builtInsOnly = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
 
 describe('persistDashboardModelMiddleware', () => {
   const testThemeSettings = getDefaultThemeSettings();
@@ -43,6 +63,7 @@ describe('persistDashboardModelMiddleware', () => {
         sharedMode: false,
         appSettings: testAppSettings,
         themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
       }),
     ).rejects.toThrow('Dashboard model is not initialized');
   });
@@ -62,6 +83,7 @@ describe('persistDashboardModelMiddleware', () => {
       sharedMode: false,
       appSettings: testAppSettings,
       themeSettings: testThemeSettings,
+      widgetRegistry: builtInsOnly,
     });
 
     expect(restApi.patchDashboard).toHaveBeenCalledWith(
@@ -106,11 +128,69 @@ describe('persistDashboardModelMiddleware', () => {
       sharedMode: false,
       appSettings: testAppSettings,
       themeSettings: testThemeSettings,
+      widgetRegistry: builtInsOnly,
     });
 
     const sentWidgetDto = restApi.addWidgetToDashboard.mock.calls[0][1];
     expect(sentWidgetDto.options?.disableExportToCSV).toBe(true);
     expect(sentWidgetDto.options?.hideFromWidgetList).toBe(true);
+  });
+
+  it('overlays the saved panels snapshot on the WidgetDto sent to the server on ADD_WIDGET', async () => {
+    const barWidget = sampleEcommerceDashboard.widgets?.find(
+      (w) => w.oid === '6560ce3b6f1df500326a06a5',
+    );
+    if (!barWidget) throw new Error('No bar widget in the sample dashboard');
+    const source = cloneDeep(barWidget);
+    source.metadata.panels = source.metadata.panels.map((panel) =>
+      panel.name === 'values'
+        ? {
+            ...panel,
+            items: [
+              { ...panel.items[0], instanceid: 'SAVED-ID' },
+              { ...panel.items[0], instanceid: 'SAVED-OFF', disabled: true },
+            ],
+          }
+        : panel,
+    );
+    const restApi = {
+      patchDashboard: vi.fn(),
+      addWidgetToDashboard: vi
+        .fn()
+        .mockImplementation((_oid: string, dto: WidgetDto) =>
+          Promise.resolve({ ...dto, oid: 'server-assigned-oid' }),
+        ),
+      deleteWidgetFromDashboard: vi.fn(),
+    };
+
+    const result = await persistDashboardModelMiddleware({
+      dashboardOid,
+      action: {
+        type: UseDashboardModelActionType.ADD_WIDGET,
+        payload: {
+          widget: widgetModelTranslator.fromWidgetDto(cloneDeep(source)),
+          widgetOptions: translateWidgetsOptions([source])[source.oid],
+        },
+      },
+      restApi: restApi as never,
+      sharedMode: false,
+      appSettings: testAppSettings,
+      themeSettings: testThemeSettings,
+      widgetRegistry: builtInsOnly,
+    });
+
+    const sentWidgetDto: WidgetDto = restApi.addWidgetToDashboard.mock.calls[0][1];
+    const sentValues = sentWidgetDto.metadata.panels.find((p) => p.name === 'values');
+    expect(sentValues?.items.map((item) => [item.instanceid, item.disabled])).toEqual([
+      ['SAVED-ID', undefined],
+      ['SAVED-OFF', true],
+    ]);
+    // The written DTO comes back, so a host need not rebuild it without the saved panels.
+    expect(result?.type === UseDashboardModelActionType.ADD_WIDGET && result.payload).toMatchObject(
+      {
+        widgetDto: { ...sentWidgetDto, oid: 'server-assigned-oid' },
+      },
+    );
   });
 
   it('projects the dashboard-level tabber config onto the WidgetDto sent to the server on ADD_WIDGET', async () => {
@@ -167,6 +247,7 @@ describe('persistDashboardModelMiddleware', () => {
       sharedMode: false,
       appSettings: testAppSettings,
       themeSettings: testThemeSettings,
+      widgetRegistry: builtInsOnly,
     });
 
     const sentWidgetDto = restApi.addWidgetToDashboard.mock.calls[0][1];
@@ -236,6 +317,7 @@ describe('persistDashboardModelMiddleware', () => {
       sharedMode: false,
       appSettings: testAppSettings,
       themeSettings: testThemeSettings,
+      widgetRegistry: builtInsOnly,
     });
 
     const sentWidgetDto = restApi.addWidgetToDashboard.mock.calls[0][1];
@@ -251,6 +333,150 @@ describe('persistDashboardModelMiddleware', () => {
     expect(
       allItems.some((it: { instanceid?: string }) => it.instanceid === pivotDimensions[0]),
     ).toBe(true);
+  });
+
+  it('overlays its own panels when a copy of a pivot with JTD is copied again', async () => {
+    const pivotSource = samplePivotDashboard.widgets?.[0] as unknown as WidgetDto | undefined;
+    if (!pivotSource) throw new Error('No pivot widget in the sample pivot dashboard');
+    const rows = pivotSource.metadata.panels.find((p) => p.name === 'rows');
+    const rowsInstanceId = rows?.items[0]?.instanceid;
+    if (!rows || !rowsInstanceId) throw new Error('No rows item with an instanceid');
+    const original: WidgetDto = {
+      ...cloneDeep(pivotSource),
+      metadata: {
+        ...pivotSource.metadata,
+        panels: pivotSource.metadata.panels.map((panel) =>
+          panel.name === 'rows'
+            ? {
+                ...panel,
+                items: [
+                  ...panel.items,
+                  { ...panel.items[0], instanceid: 'DISABLED-ROW', disabled: true },
+                ],
+              }
+            : panel,
+        ),
+      },
+      drillToDashboardConfig: {
+        drillToDashboardRightMenuCaption: 'Jump to ',
+        drillToDashboardNavigateType: 2,
+        drillToDashboardNavigateTypePivot: 2,
+        displayToolbarRow: true,
+        displayFilterPane: true,
+        modalWindowMeasurement: '%',
+        dashboardIds: [
+          {
+            oid: 'target-dash-oid',
+            id: 'target-dash-oid',
+            caption: 'Drill target',
+            pivotDimensions: [rowsInstanceId],
+          },
+        ],
+        enabled: true,
+        version: '1',
+      } as unknown as WidgetDto['drillToDashboardConfig'],
+    };
+    let serverOid = 0;
+    const restApi = {
+      patchDashboard: vi.fn(),
+      addWidgetToDashboard: vi.fn().mockImplementation((_oid: string, dto: WidgetDto) => {
+        serverOid += 1;
+        return Promise.resolve({ ...dto, oid: `copy-${serverOid}` });
+      }),
+      deleteWidgetFromDashboard: vi.fn(),
+    };
+    const addWidget = async (widget: WidgetModel, widgetOptions: SpecificWidgetOptions) => {
+      const result = await persistDashboardModelMiddleware({
+        dashboardOid,
+        action: {
+          type: UseDashboardModelActionType.ADD_WIDGET,
+          payload: { widget, widgetOptions },
+        },
+        restApi: restApi as never,
+        sharedMode: false,
+        appSettings: testAppSettings,
+        themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
+      });
+      if (
+        result?.type !== UseDashboardModelActionType.ADD_WIDGET ||
+        !('widget' in result.payload)
+      ) {
+        throw new Error('ADD_WIDGET did not return a widget');
+      }
+      return result.payload;
+    };
+
+    const firstCopy = await addWidget(
+      widgetModelTranslator.fromWidgetDto(cloneDeep(original)),
+      translateWidgetsOptions([original])[original.oid],
+    );
+    expect(firstCopy.widgetOptions?.partialDtoOptions?.type).toBe(original.type);
+    await addWidget(firstCopy.widget, firstCopy.widgetOptions ?? {});
+
+    const [firstSent, secondSent] = restApi.addWidgetToDashboard.mock.calls.map(
+      ([, dto]) => dto as WidgetDto,
+    );
+    // The copy's snapshot is the DTO as written, not the original's.
+    expect(firstCopy.widgetOptions?.partialDtoOptions?.panels).toEqual(
+      firstSent.metadata.panels.filter((panel) => panel.name !== 'filters'),
+    );
+    expect(secondSent.metadata.panels).toEqual(firstSent.metadata.panels);
+    const secondRows = secondSent.metadata.panels.find((p) => p.name === 'rows');
+    expect(secondRows?.items.map((item) => item.instanceid)).toEqual([
+      rowsInstanceId,
+      'DISABLED-ROW',
+    ]);
+    expect(
+      (secondSent.drillToDashboardConfig?.dashboardIds[0] as { pivotDimensions?: string[] })
+        .pivotDimensions,
+    ).toEqual([rowsInstanceId]);
+  });
+
+  it('keeps the snapshot of a widget added without options out of generated code and JSON', async () => {
+    const source = sampleEcommerceDashboard.widgets?.[0];
+    if (!source) throw new Error('No widget in the sample dashboard');
+    const restApi = {
+      patchDashboard: vi.fn(),
+      addWidgetToDashboard: vi
+        .fn()
+        .mockImplementation((_oid: string, dto: WidgetDto) =>
+          Promise.resolve({ ...dto, oid: 'added-oid' }),
+        ),
+      deleteWidgetFromDashboard: vi.fn(),
+    };
+
+    const result = await persistDashboardModelMiddleware({
+      dashboardOid,
+      action: {
+        type: UseDashboardModelActionType.ADD_WIDGET,
+        payload: { widget: widgetModelTranslator.fromWidgetDto(cloneDeep(source)) },
+      },
+      restApi: restApi as never,
+      sharedMode: false,
+      appSettings: testAppSettings,
+      themeSettings: testThemeSettings,
+      widgetRegistry: builtInsOnly,
+    });
+    if (result?.type !== UseDashboardModelActionType.ADD_WIDGET || !('widget' in result.payload)) {
+      throw new Error('ADD_WIDGET did not return a widget');
+    }
+    const addedOptions = result.payload.widgetOptions;
+    // The model keeps the snapshot, so a copy of this widget overlays its panels.
+    expect(addedOptions?.partialDtoOptions?.panels).toBeDefined();
+
+    const dashboardProps = dashboardModelTranslator.toDashboardProps(
+      dashboardModelTranslator.fromDashboardDto(sampleEcommerceDashboard),
+    );
+    const widgetsOptions = { ...dashboardProps.widgetsOptions, 'added-oid': addedOptions ?? {} };
+
+    expect(translateWidgetsOptionsToJSON({ 'added-oid': addedOptions ?? {} })).toBeUndefined();
+    expect(translateWidgetsOptionsToJSON(widgetsOptions)).toEqual(
+      translateWidgetsOptionsToJSON(dashboardProps.widgetsOptions ?? {}),
+    );
+    expect(toDashboardCode({ dashboardProps: { ...dashboardProps, widgetsOptions } })).toBe(
+      toDashboardCode({ dashboardProps }),
+    );
   });
 
   it('should add widget and return transformed payload for ADD_WIDGET', async () => {
@@ -272,6 +498,7 @@ describe('persistDashboardModelMiddleware', () => {
       sharedMode: false,
       appSettings: testAppSettings,
       themeSettings: testThemeSettings,
+      widgetRegistry: builtInsOnly,
     });
 
     expect(restApi.addWidgetToDashboard).toHaveBeenCalledWith(
@@ -283,7 +510,13 @@ describe('persistDashboardModelMiddleware', () => {
       type: UseDashboardModelActionType.ADD_WIDGET,
       payload: expect.objectContaining({
         widget: expect.objectContaining({ oid: 'server-assigned-oid' }),
-        widgetOptions: undefined,
+        // The new widget's options hold the snapshot of the DTO as written.
+        widgetOptions: {
+          partialDtoOptions: {
+            panels: expect.any(Array),
+            type: expect.any(String),
+          },
+        },
       }),
     });
   });
@@ -306,6 +539,7 @@ describe('persistDashboardModelMiddleware', () => {
       sharedMode: false,
       appSettings: testAppSettings,
       themeSettings: testThemeSettings,
+      widgetRegistry: builtInsOnly,
       dashboardDataSource: {
         title: 'Sample ECommerce',
         type: 'elasticube',
@@ -350,6 +584,7 @@ describe('persistDashboardModelMiddleware', () => {
       sharedMode: false,
       appSettings: testAppSettings,
       themeSettings: testThemeSettings,
+      widgetRegistry: builtInsOnly,
       dashboardDataSource: {
         title: 'Sample ECommerce',
         type: 'elasticube',
@@ -389,6 +624,7 @@ describe('persistDashboardModelMiddleware', () => {
         sharedMode: false,
         appSettings: testAppSettings,
         themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
       }),
     ).rejects.toThrow('Failed to add widget to dashboard');
   });
@@ -432,6 +668,7 @@ describe('persistDashboardModelMiddleware', () => {
       sharedMode: false,
       appSettings: testAppSettings,
       themeSettings: testThemeSettings,
+      widgetRegistry: builtInsOnly,
     });
 
     expect(restApi.addWidgetToDashboard).toHaveBeenCalledWith(
@@ -464,6 +701,10 @@ describe('persistDashboardModelMiddleware', () => {
             }),
           ]),
         }),
+        widgetDto: expect.objectContaining({ oid: serverOid }),
+        widgetOptions: {
+          partialDtoOptions: { panels: expect.any(Array), type: expect.any(String) },
+        },
       },
     });
   });
@@ -490,6 +731,7 @@ describe('persistDashboardModelMiddleware', () => {
       sharedMode: false,
       appSettings: testAppSettings,
       themeSettings: testThemeSettings,
+      widgetRegistry: builtInsOnly,
     });
 
     expect(restApi.patchDashboard).toHaveBeenCalledWith(
@@ -517,6 +759,7 @@ describe('persistDashboardModelMiddleware', () => {
       sharedMode: false,
       appSettings: testAppSettings,
       themeSettings: testThemeSettings,
+      widgetRegistry: builtInsOnly,
     });
 
     expect(restApi.deleteWidgetFromDashboard).toHaveBeenCalledTimes(2);
@@ -553,6 +796,7 @@ describe('persistDashboardModelMiddleware', () => {
       sharedMode: true,
       appSettings: testAppSettings,
       themeSettings: testThemeSettings,
+      widgetRegistry: builtInsOnly,
     });
 
     expect(restApi.patchDashboard).toHaveBeenCalledWith(
@@ -587,6 +831,7 @@ describe('persistDashboardModelMiddleware', () => {
         sharedMode: false,
         appSettings: testAppSettings,
         themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
       });
 
       expect(restApi.patchWidgetInDashboard).toHaveBeenCalledWith(
@@ -622,6 +867,7 @@ describe('persistDashboardModelMiddleware', () => {
         sharedMode: false,
         appSettings: testAppSettings,
         themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
       });
 
       expect(restApi.patchWidgetInDashboard).toHaveBeenCalledWith(
@@ -660,6 +906,7 @@ describe('persistDashboardModelMiddleware', () => {
         sharedMode: false,
         appSettings: testAppSettings,
         themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
         model: modelWithOptions as never,
       });
 
@@ -690,6 +937,7 @@ describe('persistDashboardModelMiddleware', () => {
         sharedMode: false,
         appSettings: testAppSettings,
         themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
       });
 
       expect(errorSpy).toHaveBeenCalledWith(
@@ -723,6 +971,7 @@ describe('persistDashboardModelMiddleware', () => {
         sharedMode: false,
         appSettings: testAppSettings,
         themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
       });
 
       const [, , sentPatch] = restApi.patchWidgetInDashboard.mock.calls[0] as [
@@ -764,6 +1013,7 @@ describe('persistDashboardModelMiddleware', () => {
         sharedMode: false,
         appSettings: testAppSettings,
         themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
         model: {
           oid: dashboardOid,
           widgets: [{ oid: baseWidgetDto.oid, widgetType: 'chart', chartType: 'table' }],
@@ -829,6 +1079,7 @@ describe('persistDashboardModelMiddleware', () => {
         sharedMode: false,
         appSettings: testAppSettings,
         themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
         model: {
           oid: dashboardOid,
           widgets: [{ oid: baseWidgetDto.oid, widgetType: 'chart', chartType: 'table' }],
@@ -881,6 +1132,7 @@ describe('persistDashboardModelMiddleware', () => {
         sharedMode: false,
         appSettings: testAppSettings,
         themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
         model: {
           oid: dashboardOid,
           widgets: [{ oid: baseWidgetDto.oid, widgetType: 'chart', chartType: 'table' }],
@@ -946,6 +1198,7 @@ describe('persistDashboardModelMiddleware', () => {
         sharedMode: false,
         appSettings: testAppSettings,
         themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
         model: {
           oid: dashboardOid,
           widgets: [{ oid: baseWidgetDto.oid, widgetType: 'chart', chartType: 'table' }],
@@ -1009,6 +1262,7 @@ describe('persistDashboardModelMiddleware', () => {
         sharedMode: false,
         appSettings: testAppSettings,
         themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
       });
 
       expect(restApi.patchWidgetInDashboard).toHaveBeenCalledWith(
@@ -1041,6 +1295,7 @@ describe('persistDashboardModelMiddleware', () => {
         sharedMode: false,
         appSettings: testAppSettings,
         themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
         model: modelWithWidget as never,
       });
 
@@ -1074,6 +1329,7 @@ describe('persistDashboardModelMiddleware', () => {
         sharedMode: false,
         appSettings: testAppSettings,
         themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
         model: modelWithWidget as never,
       });
 
@@ -1112,6 +1368,7 @@ describe('persistDashboardModelMiddleware', () => {
         sharedMode: false,
         appSettings: testAppSettings,
         themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
         model: {
           oid: dashboardOid,
           widgets: [{ oid: 'cw-1', customOptions: customWidgetDto.customOptions }],
@@ -1152,6 +1409,7 @@ describe('persistDashboardModelMiddleware', () => {
         sharedMode: false,
         appSettings: testAppSettings,
         themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
         model: {
           oid: dashboardOid,
           widgets: [{ oid: 'cw-a', widgetType: 'custom', styleOptions: { theme: 'dark' } }],
@@ -1187,6 +1445,7 @@ describe('persistDashboardModelMiddleware', () => {
         sharedMode: false,
         appSettings: testAppSettings,
         themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
         model: {
           oid: dashboardOid,
           widgets: [
@@ -1227,6 +1486,7 @@ describe('persistDashboardModelMiddleware', () => {
         sharedMode: false,
         appSettings: testAppSettings,
         themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
         model: {
           oid: dashboardOid,
           widgets: [{ oid: 'chart-a', widgetType: 'chart', styleOptions: {} }],
@@ -1266,6 +1526,7 @@ describe('persistDashboardModelMiddleware', () => {
         sharedMode: false,
         appSettings: testAppSettings,
         themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
         model: {
           oid: dashboardOid,
           widgets: [{ oid: 'cw-1', widgetType: 'custom', styleOptions: { theme: 'dark' } }],
@@ -1286,6 +1547,90 @@ describe('persistDashboardModelMiddleware', () => {
         theme: 'dark',
         rowsPerPage: 20,
       });
+    });
+  });
+
+  describe('data-source fallback on ADD_WIDGET through widget abilities', () => {
+    const dashboardDataSource = {
+      title: 'Sample ECommerce',
+      type: 'elasticube',
+      id: 'localhost_aSampleIAAaECommerce',
+      address: 'LocalHost',
+    } as const;
+    const ownDataSource = {
+      title: 'Own Source',
+      type: 'elasticube',
+      id: 'localhost_aOwnSource',
+      address: 'LocalHost',
+    } as const;
+
+    /** Persists one widget through a real registry and returns the data source sent in the DTO. */
+    const sentDataSourceOf = async (newWidget: WidgetModel) => {
+      const restApi = {
+        patchDashboard: vi.fn(),
+        addWidgetToDashboard: vi
+          .fn()
+          .mockImplementation((_oid: string, dto: WidgetDto) =>
+            Promise.resolve({ ...dto, oid: 'server-oid' }),
+          ),
+        deleteWidgetFromDashboard: vi.fn(),
+      };
+      await persistDashboardModelMiddleware({
+        dashboardOid,
+        action: { type: UseDashboardModelActionType.ADD_WIDGET, payload: newWidget },
+        restApi: restApi as never,
+        sharedMode: false,
+        appSettings: testAppSettings,
+        themeSettings: testThemeSettings,
+        widgetRegistry: createTestWidgetRegistry(),
+        dashboardDataSource,
+      });
+      return (restApi.addWidgetToDashboard.mock.calls[0][1] as WidgetDto).datasource;
+    };
+
+    it('falls back to the dashboard data source for a plugin that declares data "none"', async () => {
+      const newWidget = widgetModelTranslator.fromWidgetProps(customWidgetProps(STATIC_PLUGIN));
+
+      expect(await sentDataSourceOf(newWidget)).toMatchObject({ id: dashboardDataSource.id });
+    });
+
+    it('falls back to the dashboard data source for the tabber (data "none"; before, none)', async () => {
+      const newWidget = widgetModelTranslator.fromWidgetProps(customWidgetProps(TABBER));
+
+      expect(await sentDataSourceOf(newWidget)).toMatchObject({ id: dashboardDataSource.id });
+    });
+
+    it('sends the own data source of a plugin without a declaration, as before', async () => {
+      const newWidget = widgetModelTranslator.fromWidgetProps(
+        customWidgetProps(DEFAULT_PLUGIN, { dataSource: ownDataSource }),
+      );
+
+      expect(await sentDataSourceOf(newWidget)).toMatchObject({ id: ownDataSource.id });
+    });
+
+    it('keeps the own data source of a filter widget that has one', async () => {
+      const newWidget = widgetModelTranslator.fromWidgetProps({
+        id: 'temp-filter',
+        widgetType: 'filter',
+        attribute: DM.Commerce.AgeRange,
+        filterType: 'members',
+        isMultiselect: false,
+        dataSource: ownDataSource,
+      });
+
+      expect(await sentDataSourceOf(newWidget)).toMatchObject({ id: ownDataSource.id });
+    });
+
+    it('falls back for a filter widget without its own data source', async () => {
+      const newWidget = widgetModelTranslator.fromWidgetProps({
+        id: 'temp-filter',
+        widgetType: 'filter',
+        attribute: DM.Commerce.AgeRange,
+        filterType: 'members',
+        isMultiselect: false,
+      });
+
+      expect(await sentDataSourceOf(newWidget)).toMatchObject({ id: dashboardDataSource.id });
     });
   });
 });

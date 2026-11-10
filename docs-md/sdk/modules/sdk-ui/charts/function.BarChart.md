@@ -13,13 +13,13 @@ whose lengths are proportional to the values that they represent.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`BarChartProps`](../interfaces/interface.BarChartProps.md) | Bar chart properties |
+| `props` | [`BarChartProps`](../interfaces/interface.BarChartProps.md) | Bar chart properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Bar Chart component
+Bar Chart component.
 
 ## Example
 

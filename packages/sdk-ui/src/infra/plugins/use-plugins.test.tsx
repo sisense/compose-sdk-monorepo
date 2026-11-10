@@ -6,10 +6,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PluginProvider } from './plugin-provider.js';
 import { Plugin } from './types.js';
 import { usePlugins } from './use-plugins.js';
+import { useValidatedPlugins } from './use-validated-plugins.js';
 
 const createWrapper = (plugins: Plugin[]) =>
   function Wrapper({ children }: PropsWithChildren) {
-    return <PluginProvider plugins={plugins}>{children}</PluginProvider>;
+    const { widgetPlugins } = useValidatedPlugins(plugins);
+    return <PluginProvider widgetPlugins={widgetPlugins}>{children}</PluginProvider>;
   };
 
 describe('usePlugins', () => {

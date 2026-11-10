@@ -49,6 +49,7 @@ export { type ThemeConfig };
  * })
  * ```
  * @group Contexts
+ * @public
  */
 export const THEME_CONFIG_TOKEN = new InjectionToken<ThemeConfig>('theme configuration');
 
@@ -58,6 +59,7 @@ export const THEME_CONFIG_TOKEN = new InjectionToken<ThemeConfig>('theme configu
  * If no theme service is used, the current Fusion theme is applied by default.
  *
  * @group Contexts
+ * @public
  */
 @Injectable({
   providedIn: 'root',

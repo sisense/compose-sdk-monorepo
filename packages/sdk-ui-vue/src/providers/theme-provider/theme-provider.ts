@@ -13,6 +13,8 @@ import { getThemeContext, themeContextConfigKey } from './theme-context';
 
 /**
  * {@inheritDoc @sisense/sdk-ui!ThemeProviderProps}
+ *
+ * @public
  */
 export interface ThemeProviderProps extends Omit<ThemeProviderPropsPreact, 'children'> {}
 
@@ -77,6 +79,7 @@ export interface ThemeProviderProps extends Omit<ThemeProviderPropsPreact, 'chil
  * @returns A Theme Provider component * @prop {Object | String} theme - Theme settings object for custom themes or a string identifier to fetch theme settings. When provided as an object, it merges with the default theme settings. When provided as a string, it attempts to fetch theme settings using the provided ID.
  * @prop {Boolean} skipTracking [internal] - Specifies whether to skip tracking of theme usage. Intended for internal use and debugging purposes.
  * @group Contexts
+ * @public
  */
 export const ThemeProvider = defineComponent({
   props: {

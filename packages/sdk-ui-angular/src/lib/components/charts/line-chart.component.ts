@@ -10,6 +10,8 @@ import { DataPointEvent, DataPointsEvent } from '../../types/data-point';
 
 /**
  * Props of the {@link LineChartComponent}.
+ *
+ * @public
  */
 export interface LineChartProps
   extends WithoutPreactChartEventProps<LineChartPropsPreact>,
@@ -41,6 +43,7 @@ export interface LineChartProps
  * ```
  * <img src="media://line-chart-example-1.png" width="700px" />
  * @group Charts
+ * @public
  */
 @Component({
   standalone: false,

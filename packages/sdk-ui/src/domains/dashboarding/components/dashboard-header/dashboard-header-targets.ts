@@ -5,6 +5,8 @@
  * A target stays valid even when it is not currently shown (e.g. the filter toggle when
  * its icon is disabled): the position resolves as if the built-in were there, so the custom item lands
  * in a stable spot regardless of which built-ins happen to be visible.
+ *
+ * @public
  */
 export const DashboardHeaderTargets = {
   /** The dashboard title. */
@@ -23,6 +25,8 @@ export const DashboardHeaderTargets = {
 
 /**
  * Union of the built-in dashboard header item ids, usable as `target` for `before`/`after` positions.
+ *
+ * @public
  */
 export type DashboardHeaderTarget =
   (typeof DashboardHeaderTargets)[keyof typeof DashboardHeaderTargets];

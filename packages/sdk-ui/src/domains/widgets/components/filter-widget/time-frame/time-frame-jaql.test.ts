@@ -14,6 +14,7 @@ import {
   filterToTimeFrame,
   offsetOf,
   timeFrameToFilter,
+  withoutClaimedGrains,
 } from './time-frame-jaql';
 
 /** A datetime dimension attribute at Days granularity, mirroring the sample-ecommerce Date. */
@@ -176,5 +177,57 @@ describe('filterToTimeFrame — seed rules', () => {
   it('returns undefined for null / a non-RelativeDateFilter — treated as nothing-selected', () => {
     expect(filterToTimeFrame(null, DEFAULT_OFFERED_FRAMES)).toBeUndefined();
     expect(filterToTimeFrame(undefined, DEFAULT_OFFERED_FRAMES)).toBeUndefined();
+  });
+});
+
+describe('withoutClaimedGrains', () => {
+  const keys = (frames: readonly RelativeSpec[]) => frames.map(specKey);
+
+  it('drops frames on a level another filter claims', () => {
+    const result = withoutClaimedGrains(DEFAULT_OFFERED_FRAMES, [
+      DateLevels.Years,
+      DateLevels.Days,
+    ]);
+    expect(result.map((frame) => frame.grain)).not.toContain('Year');
+    expect(result.map((frame) => frame.grain)).not.toContain('Day');
+    expect(keys(result)).toEqual([
+      'this:1:Week',
+      'last:1:Week',
+      'this:1:Month',
+      'last:1:Month',
+      'last:6:Month',
+      'this:1:Quarter',
+      'last:1:Quarter',
+    ]);
+  });
+
+  it('keeps the grain of the selected frame, even when it is listed as claimed', () => {
+    const result = withoutClaimedGrains(
+      DEFAULT_OFFERED_FRAMES,
+      [DateLevels.Years, DateLevels.Months],
+      { tense: 'last', count: 1, grain: 'Year' },
+    );
+    expect(keys(result)).toContain('this:1:Year');
+    expect(keys(result)).toContain('last:1:Year');
+    expect(result.map((frame) => frame.grain)).not.toContain('Month');
+  });
+
+  it('drops a claimed grain when nothing on it is selected', () => {
+    const result = withoutClaimedGrains(DEFAULT_OFFERED_FRAMES, [DateLevels.Years], undefined);
+    expect(result.map((frame) => frame.grain)).not.toContain('Year');
+  });
+
+  it('can leave a single frame, or none — no fallback to the default set', () => {
+    const curated: RelativeSpec[] = [
+      { tense: 'this', count: 1, grain: 'Year' },
+      { tense: 'this', count: 1, grain: 'Month' },
+    ];
+    expect(keys(withoutClaimedGrains(curated, [DateLevels.Years]))).toEqual(['this:1:Month']);
+    expect(withoutClaimedGrains(curated, [DateLevels.Years, DateLevels.Months])).toEqual([]);
+  });
+
+  it('returns the same set when nothing is claimed', () => {
+    expect(withoutClaimedGrains(CATALOGUE_ORDER, undefined)).toBe(CATALOGUE_ORDER);
+    expect(withoutClaimedGrains(CATALOGUE_ORDER, [])).toBe(CATALOGUE_ORDER);
   });
 });

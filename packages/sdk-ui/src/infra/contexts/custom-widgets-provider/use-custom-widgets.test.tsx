@@ -1,9 +1,13 @@
-import type { PropsWithChildren } from 'react';
+import { type PropsWithChildren, useEffect } from 'react';
 
-import { act, renderHook } from '@testing-library/react';
+import { act, render, renderHook } from '@testing-library/react';
 
-import { WidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
-import { PluginContext } from '@/infra/plugins/plugin-context';
+import {
+  WidgetDefinitionRegistry,
+  WidgetDefinitionRegistryProvider,
+  WidgetDefinitionRegistryRootContext,
+} from '@/domains/widgets/widget-definitions';
+import { BUILT_IN_WIDGET_DEFINITIONS } from '@/domains/widgets/widget-definitions/built-in-definitions';
 
 import type { CustomWidgetComponent } from './types';
 import { useCustomWidgets } from './use-custom-widgets';
@@ -12,14 +16,14 @@ const createWrapper =
   (widgetRegistry: WidgetDefinitionRegistry) =>
   ({ children }: PropsWithChildren) =>
     (
-      <PluginContext.Provider value={{ widgetPlugins: [], widgetRegistry }}>
+      <WidgetDefinitionRegistryRootContext.Provider value={widgetRegistry}>
         {children}
-      </PluginContext.Provider>
+      </WidgetDefinitionRegistryRootContext.Provider>
     );
 
 describe('useCustomWidgets', () => {
-  it('registers and exposes custom widgets via PluginContext', () => {
-    const widgetRegistry = new WidgetDefinitionRegistry();
+  it('registers and exposes custom widgets via the widget definition registry', () => {
+    const widgetRegistry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
     const Wrapper = createWrapper(widgetRegistry);
 
     const widgetA: CustomWidgetComponent = vi.fn(() => null);
@@ -40,7 +44,7 @@ describe('useCustomWidgets', () => {
   });
 
   it('returns only legacy registrations; plugin entries are not visible', () => {
-    const widgetRegistry = new WidgetDefinitionRegistry();
+    const widgetRegistry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
     const Wrapper = createWrapper(widgetRegistry);
 
     const pluginWidget = vi.fn(() => null);
@@ -63,7 +67,7 @@ describe('useCustomWidgets', () => {
   });
 
   it('unregisterCustomWidget removes a legacy registration', () => {
-    const widgetRegistry = new WidgetDefinitionRegistry();
+    const widgetRegistry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
     const Wrapper = createWrapper(widgetRegistry);
     const widget: CustomWidgetComponent = vi.fn(() => null);
 
@@ -80,7 +84,7 @@ describe('useCustomWidgets', () => {
   });
 
   it('unregisterCustomWidget for unknown type does not throw', () => {
-    const widgetRegistry = new WidgetDefinitionRegistry();
+    const widgetRegistry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
     const Wrapper = createWrapper(widgetRegistry);
     const { result } = renderHook(() => useCustomWidgets(), { wrapper: Wrapper });
 
@@ -91,7 +95,7 @@ describe('useCustomWidgets', () => {
   });
 
   it('unregisterCustomWidget does not remove plugin-sourced widgets', () => {
-    const widgetRegistry = new WidgetDefinitionRegistry();
+    const widgetRegistry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
     const Wrapper = createWrapper(widgetRegistry);
     const pluginWidget = vi.fn(() => null);
 
@@ -106,7 +110,7 @@ describe('useCustomWidgets', () => {
   });
 
   it('allows registering a new legacy widget after unregister', () => {
-    const widgetRegistry = new WidgetDefinitionRegistry();
+    const widgetRegistry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
     const Wrapper = createWrapper(widgetRegistry);
     const widgetA: CustomWidgetComponent = vi.fn(() => null);
     const widgetB: CustomWidgetComponent = vi.fn(() => null);
@@ -119,5 +123,31 @@ describe('useCustomWidgets', () => {
 
     expect(result.current.getCustomWidget('reusable-type')).toBe(widgetB);
     expect(widgetRegistry.getComponent('reusable-type', 'legacy')).toBe(widgetB);
+  });
+
+  it('does not re-render its caller on a registration', () => {
+    const widget: CustomWidgetComponent = vi.fn(() => null);
+    let renders = 0;
+    const Registrar = () => {
+      renders += 1;
+      const { registerCustomWidget, unregisterCustomWidget } = useCustomWidgets();
+      // No deps array on purpose: the effect re-runs on every render of this component, so a
+      // re-render caused by its own registration would loop.
+      useEffect(() => {
+        // Stops a loop, so a regression fails the assertion instead of hanging the test.
+        if (renders > 20) return;
+        registerCustomWidget('effect-widget', widget);
+        return () => unregisterCustomWidget('effect-widget');
+      });
+      return null;
+    };
+
+    render(
+      <WidgetDefinitionRegistryProvider internalDefinitions={BUILT_IN_WIDGET_DEFINITIONS}>
+        <Registrar />
+      </WidgetDefinitionRegistryProvider>,
+    );
+
+    expect(renders).toBeLessThanOrEqual(2);
   });
 });

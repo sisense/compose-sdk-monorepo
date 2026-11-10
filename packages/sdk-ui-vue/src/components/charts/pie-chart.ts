@@ -7,6 +7,8 @@ import { setupHelper } from '../../helpers/setup-helper';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!PieChart | `PieChart`} component.
+ *
+ * @public
  */
 export interface PieChartProps extends PieChartPropsPreact {}
 
@@ -43,6 +45,7 @@ export interface PieChartProps extends PieChartPropsPreact {}
  * @param props - Pie chart properties
  * @returns Pie Chart component
  * @group Charts
+ * @public
  */
 export const PieChart = defineComponent({
   props: {

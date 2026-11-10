@@ -46,7 +46,7 @@ type FilterEditorTextualProps = {
   showMultiselectToggle?: boolean;
 };
 
-/** @internal */
+/** Filter editor for text attributes. */
 export const FilterEditorTextual = ({
   filter,
   onChange,

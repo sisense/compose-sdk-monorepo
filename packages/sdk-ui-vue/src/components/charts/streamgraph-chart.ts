@@ -7,6 +7,8 @@ import { setupHelper } from '../../helpers/setup-helper';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!StreamgraphChart | `StreamgraphChart`} component.
+ *
+ * @public
  */
 export interface StreamgraphChartProps extends StreamgraphChartPropsPreact {}
 
@@ -87,6 +89,7 @@ export interface StreamgraphChartProps extends StreamgraphChartPropsPreact {}
  * @param {StreamgraphChartProps} - Streamgraph chart properties
  * @returns Streamgraph Chart component
  * @group Charts
+ * @public
  */
 export const StreamgraphChart = defineComponent({
   props: {

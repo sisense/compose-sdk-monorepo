@@ -27,8 +27,6 @@ const PLAIN_HORIZONTAL_PADDING_LEFT_PX =
  *
  * Use `$horizontalInset` for plain narrative (no leading AI icon) so text aligns with the
  * interactive variant and sits off the container edge.
- *
- * @internal
  */
 export const NarrativeTopSlotShell = styled.div<Themable & { $horizontalInset?: boolean }>`
   box-sizing: border-box;

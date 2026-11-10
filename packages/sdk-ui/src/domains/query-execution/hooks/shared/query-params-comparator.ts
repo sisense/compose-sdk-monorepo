@@ -51,7 +51,6 @@ export function haveQueryParamsChanged(previous: BaseQueryParams, next: BaseQuer
  *
  * @param params - Current query params
  * @returns Whether the query params changed since the previous render
- * @internal
  */
 export function useQueryParamsChanged(params: ExecuteQueryParams) {
   return useHasChanged(params, simplySerializableParamNames, (params, prev) =>

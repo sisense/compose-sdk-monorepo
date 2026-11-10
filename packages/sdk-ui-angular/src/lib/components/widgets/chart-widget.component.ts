@@ -36,6 +36,8 @@ import { type ChartWidgetConfig } from './widget-config';
 
 /**
  * Props of the {@link ChartWidgetComponent}.
+ *
+ * @public
  */
 export interface ChartWidgetProps
   extends Omit<WithoutPreactChartEventProps<ChartWidgetPropsPreact>, 'config'>,
@@ -84,6 +86,7 @@ export interface ChartWidgetProps
  * ```
  * <img src="media://chart-widget-example-1.png" width="700px" />
  * @group Dashboards
+ * @public
  */
 @Component({
   standalone: false,

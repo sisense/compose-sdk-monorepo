@@ -25,8 +25,6 @@ export interface ChartWidgetDrilldownSelectionsChangedEvent {
  * ```ts
  * { type: 'title/changed', payload: { title: 'New Title' } }
  * ```
- *
- * @internal
  */
 export interface WidgetTitleChangedEvent {
   /** Event type. */
@@ -75,8 +73,6 @@ export type PivotTableWidgetChangeEvent =
  * ```ts
  * { type: 'dateLevel/changed', payload: { attribute: DM.Commerce.Date.Months } }
  * ```
- *
- * @internal
  */
 export interface FilterWidgetDateLevelChangedEvent {
   /** Event type. */
@@ -93,8 +89,6 @@ export interface FilterWidgetDateLevelChangedEvent {
  * ```ts
  * { type: 'filter/changed', payload: { filter: filterFactory.members(DM.Commerce.Country, ['France']) } }
  * ```
- *
- * @internal
  */
 export interface FilterWidgetFilterChangedEvent {
   /** Event type. */
@@ -106,8 +100,6 @@ export interface FilterWidgetFilterChangedEvent {
 /**
  * Events that can be triggered by the FilterWidget component through its
  * unified `onChange` channel (same pattern as ChartWidget / PivotTableWidget).
- *
- * @internal
  */
 export type FilterWidgetChangeEvent =
   | FilterWidgetFilterChangedEvent
@@ -116,8 +108,6 @@ export type FilterWidgetChangeEvent =
 
 /**
  * Events that can be triggered by the NarrativeWidget component.
- *
- * @internal
  */
 export type NarrativeWidgetChangeEvent = WidgetTitleChangedEvent;
 
@@ -133,8 +123,6 @@ export type NarrativeWidgetChangeEvent = WidgetTitleChangedEvent;
  * ```ts
  * { type: 'visualizationState/changed', payload: { customOptions: { lastPage: 3 } } }
  * ```
- *
- * @internal
  */
 export interface CustomWidgetVisualizationStateChangedEvent {
   /** Event type. */
@@ -145,8 +133,6 @@ export interface CustomWidgetVisualizationStateChangedEvent {
 
 /**
  * Events that can be triggered by the CustomWidget component.
- *
- * @internal
  */
 export type CustomWidgetChangeEvent =
   | CustomWidgetVisualizationStateChangedEvent

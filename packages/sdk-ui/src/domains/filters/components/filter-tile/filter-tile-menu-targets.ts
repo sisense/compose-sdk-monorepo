@@ -4,6 +4,8 @@
  * Built-in items are contributed by the tile itself when the corresponding feature is enabled and
  * are always listed before custom items. Their ids are reserved: the `id` of a custom
  * {@link FilterTileMenuItem} must not match any of them.
+ *
+ * @public
  */
 export const FilterTileMenuTargets = {
   /**
@@ -17,6 +19,8 @@ export const FilterTileMenuTargets = {
 
 /**
  * Union of the built-in filter tile menu item ids.
+ *
+ * @public
  */
 export type FilterTileMenuTarget =
   (typeof FilterTileMenuTargets)[keyof typeof FilterTileMenuTargets];

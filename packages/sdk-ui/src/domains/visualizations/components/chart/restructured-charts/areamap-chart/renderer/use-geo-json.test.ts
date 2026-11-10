@@ -1,6 +1,4 @@
 /** @vitest-environment jsdom */
-
-/* eslint-disable vitest/no-commented-out-tests */
 import { renderHook, waitFor } from '@testing-library/react';
 import { Mock } from 'vitest';
 
@@ -8,7 +6,7 @@ import { type ClientApplication } from '@/infra/app/types.js';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context.js';
 import { AreamapType } from '@/types.js';
 
-import { useGeoJson } from './use-geo-json.js';
+import { clearGeoJsonMemoryCache, useGeoJson } from './use-geo-json.js';
 
 // Mock the sisense-context.js module
 
@@ -71,11 +69,12 @@ class LocalStorageMock {
   }
 }
 const localStorageMock = new LocalStorageMock();
-Object.defineProperty(window, 'localStorage', { value: localStorageMock });
+Object.defineProperty(window, 'localStorage', { value: localStorageMock, configurable: true });
 
 describe('useGeoJson', () => {
   beforeEach(() => {
     localStorageMock.clear();
+    clearGeoJsonMemoryCache();
     vi.clearAllMocks();
     mockApi.restApi.getCountriesGeoJson.mockClear();
     mockApi.restApi.getUsaStatesGeoJson.mockClear();
@@ -188,6 +187,133 @@ describe('useGeoJson', () => {
     expect(result.current.geoJson).toBeUndefined();
     expect(result.current.error).toBeInstanceOf(Error);
     expect(result.current.error?.message).toContain('Unsupported map type: galaxy');
+  });
+
+  it('should fetch geoJson from the server when LocalStorage is blocked', async () => {
+    const mapType: AreamapType = 'world';
+    const geoJsonFromServer = {
+      type: 'FeatureCollection',
+      features: [{ type: 'Feature', properties: {}, geometry: {}, id: 'SomeCountry' }],
+    };
+    mockApi.restApi.getCountriesGeoJson.mockResolvedValueOnce(geoJsonFromServer);
+    const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    // Mirrors an iframe sandboxed without `allow-same-origin`: any access to `window.localStorage` throws.
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get() {
+        throw new DOMException('The document is sandboxed', 'SecurityError');
+      },
+    });
+
+    try {
+      const { result } = renderHook(() => useGeoJson(mapType));
+
+      await waitFor(() => {
+        expect(result.current.error).toBeUndefined();
+        expect(result.current.geoJson).toEqual(geoJsonFromServer);
+      });
+      expect(mockApi.restApi.getCountriesGeoJson).toHaveBeenCalledTimes(1);
+      expect(consoleWarn).toHaveBeenCalled();
+
+      // A remount reuses the in-memory copy instead of fetching again.
+      const { result: remounted } = renderHook(() => useGeoJson(mapType));
+      await waitFor(() => expect(remounted.current.geoJson).toEqual(geoJsonFromServer));
+      expect(mockApi.restApi.getCountriesGeoJson).toHaveBeenCalledTimes(1);
+    } finally {
+      Object.defineProperty(window, 'localStorage', {
+        value: localStorageMock,
+        configurable: true,
+      });
+      consoleWarn.mockRestore();
+    }
+  });
+
+  it('should render from the server when LocalStorage is full', async () => {
+    const mapType: AreamapType = 'world';
+    const geoJsonFromServer = {
+      type: 'FeatureCollection',
+      features: [{ type: 'Feature', properties: {}, geometry: {}, id: 'SomeCountry' }],
+    };
+    mockApi.restApi.getCountriesGeoJson.mockResolvedValueOnce(geoJsonFromServer);
+    const setItem = vi.spyOn(localStorageMock, 'setItem').mockImplementation(() => {
+      throw new DOMException('The quota has been exceeded', 'QuotaExceededError');
+    });
+    const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    try {
+      const { result } = renderHook(() => useGeoJson(mapType));
+
+      await waitFor(() => {
+        expect(result.current.error).toBeUndefined();
+        expect(result.current.geoJson).toEqual(geoJsonFromServer);
+      });
+      expect(setItem).toHaveBeenCalledTimes(1);
+      expect(consoleWarn).toHaveBeenCalledTimes(1);
+    } finally {
+      setItem.mockRestore();
+      consoleWarn.mockRestore();
+    }
+  });
+
+  it('should replace a corrupt cache entry with the server copy', async () => {
+    const mapType: AreamapType = 'world';
+    const cacheKey = `geoJson_${mapType}_mockVersion`;
+    const geoJsonFromServer = {
+      type: 'FeatureCollection',
+      features: [{ type: 'Feature', properties: {}, geometry: {}, id: 'SomeCountry' }],
+    };
+    localStorage.setItem(cacheKey, '{"type":"FeatureCollec');
+    mockApi.restApi.getCountriesGeoJson.mockResolvedValueOnce(geoJsonFromServer);
+    const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    try {
+      const { result } = renderHook(() => useGeoJson(mapType));
+
+      await waitFor(() => {
+        expect(result.current.error).toBeUndefined();
+        expect(result.current.geoJson).toEqual(geoJsonFromServer);
+      });
+      expect(localStorage.getItem(cacheKey)).toBe(JSON.stringify(geoJsonFromServer));
+      expect(consoleWarn).toHaveBeenCalledTimes(1);
+    } finally {
+      consoleWarn.mockRestore();
+    }
+  });
+
+  it('should fetch geoJson once for maps that mount together', async () => {
+    const mapType: AreamapType = 'usa';
+    const geoJsonFromServer = {
+      type: 'FeatureCollection',
+      features: [{ type: 'Feature', properties: {}, geometry: {}, id: 'CA' }],
+    };
+    mockApi.restApi.getUsaStatesGeoJson.mockResolvedValueOnce(geoJsonFromServer);
+
+    const { result: first } = renderHook(() => useGeoJson(mapType));
+    const { result: second } = renderHook(() => useGeoJson(mapType));
+
+    await waitFor(() => {
+      expect(first.current.geoJson).toEqual(geoJsonFromServer);
+      expect(second.current.geoJson).toEqual(geoJsonFromServer);
+    });
+    expect(mockApi.restApi.getUsaStatesGeoJson).toHaveBeenCalledTimes(1);
+  });
+
+  it('should refetch geoJson after a failed load', async () => {
+    const mapType: AreamapType = 'usa';
+    const geoJsonFromServer = {
+      type: 'FeatureCollection',
+      features: [{ type: 'Feature', properties: {}, geometry: {}, id: 'CA' }],
+    };
+    mockApi.restApi.getUsaStatesGeoJson
+      .mockRejectedValueOnce(new Error('network down'))
+      .mockResolvedValueOnce(geoJsonFromServer);
+
+    const { result: failed } = renderHook(() => useGeoJson(mapType));
+    await waitFor(() => expect(failed.current.error).toEqual(new Error('network down')));
+
+    const { result: retried } = renderHook(() => useGeoJson(mapType));
+    await waitFor(() => expect(retried.current.geoJson).toEqual(geoJsonFromServer));
+    expect(mockApi.restApi.getUsaStatesGeoJson).toHaveBeenCalledTimes(2);
   });
 
   it('should cleanup outdated geoJson caches from LocalStorage when Sisense version changes', async () => {

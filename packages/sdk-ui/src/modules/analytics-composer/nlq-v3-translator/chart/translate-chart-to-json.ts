@@ -50,7 +50,7 @@ import { translateKpiComparisonToJSON } from './helpers/translate-kpi-data-optio
  *
  * @param chartProps - Partial chart props with chartType and dataOptions
  * @returns NlqTranslationResult with ChartJSON or errors
- * @internal
+ * @sisenseInternal
  */
 export const translateChartToJSON = (
   chartProps: Partial<ChartProps>,
@@ -138,8 +138,6 @@ export const translateChartToJSON = (
  * Translates CSDK dataOptions to JSON format.
  * Delegates to dimension/measure translators for each axis.
  * Returns structured result with data or collected errors (never throws).
- *
- * @internal
  */
 function translateDataOptionsToJSON(dataOptions: object): NlqTranslationResult<DataOptionsJSON> {
   const result: Record<string, unknown> = {};
@@ -223,7 +221,6 @@ function translateDataOptionsToJSON(dataOptions: object): NlqTranslationResult<D
  * Determines if axis content contains dimensions (vs measures).
  * Inspects the actual objects to detect Attribute vs Measure.
  * Handles StyledColumn/StyledMeasureColumn by inspecting the wrapped column.
- * @internal
  */
 function isDimensionAxisContent(axisValue: unknown): boolean {
   const firstItem = Array.isArray(axisValue) ? axisValue[0] : axisValue;

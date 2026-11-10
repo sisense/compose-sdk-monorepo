@@ -1,4 +1,3 @@
-/* eslint-disable no-case-declarations */
 import {
   createDimensionalElementFromJaql,
   Measure,
@@ -107,7 +106,6 @@ const createRangeDataColorOptions = (
  *
  * @param condition - The Fusion color condition to check.
  * @returns True if the condition's expression is a formula JAQL.
- * @internal
  */
 const isJaqlCondition = (
   condition: PanelColorFormatCondition,
@@ -118,7 +116,6 @@ const isJaqlCondition = (
  *
  * @param element - The dimensional element to check.
  * @returns True if the element is a {@link Measure}.
- * @internal
  */
 const isMeasureElement = (element: unknown): element is Measure => MetadataTypes.isMeasure(element);
 
@@ -131,7 +128,6 @@ const isMeasureElement = (element: unknown): element is Measure => MetadataTypes
  *
  * @param condition - The Fusion color condition to convert.
  * @returns The converted {@link DataColorCondition}.
- * @internal
  */
 const createValueColorCondition = (condition: PanelColorFormatCondition) => {
   const { color, operator } = condition;
@@ -175,7 +171,14 @@ export const createValueColorOptions = (
   }
 };
 
-const decodeMemberKey = (key: string): string => key.replace(/%46/g, '.').replace(/%36/g, '$');
+/**
+ * Decodes a Fusion `format.members` key: Fusion stores `.` as `%46` and `$` as `%36`.
+ *
+ * @param key - The member key as saved.
+ * @returns The member value.
+ */
+export const decodeMemberKey = (key: string): string =>
+  key.replace(/%46/g, '.').replace(/%36/g, '$');
 
 export const createValueToColorMap = (membersFormat: PanelMembersFormat): ValueToColorMap => {
   return Object.entries(membersFormat).reduce<ValueToColorMap>((acc, [member, { color }]) => {
@@ -189,7 +192,6 @@ export const createValueToColorMap = (membersFormat: PanelMembersFormat): ValueT
  *
  * @param membersFormat - Panel member formatting metadata
  * @returns A mapping of decoded member values to hand-picked colors
- * @internal
  */
 export const createHandPickedValueToColorMap = (
   membersFormat: PanelMembersFormat,

@@ -1,7 +1,7 @@
 import { type FunctionComponent, useCallback, useMemo, useState } from 'react';
 
-import { Attribute, getDataSourceName } from '@sisense/sdk-data';
-import omit from 'lodash-es/omit';
+import type { Attribute } from '@sisense/sdk-data';
+import { getDataSourceName } from '@sisense/sdk-data';
 
 import { createNarrativeToggleItem } from '@/domains/narrative/components/narrative-toggle-header-item.js';
 import { WidgetNarrative } from '@/domains/narrative/components/widget-narrative';
@@ -12,7 +12,9 @@ import type { WithCommonWidgetProps } from '@/domains/widgets/components/widget/
 import { useWidgetHeaderInfoButton } from '@/domains/widgets/shared/widget-header/features/use-widget-header-info-button';
 import { useWidgetHeaderMenu } from '@/domains/widgets/shared/widget-header/features/use-widget-header-menu';
 import { useWidgetHeaderTitle } from '@/domains/widgets/shared/widget-header/features/use-widget-header-title';
-import { DataOptionLocation, DrilldownSelection } from '@/index';
+import { widgetMetadataOfKey } from '@/domains/widgets/widget-identity';
+import { loadingSkeletonOf } from '@/domains/widgets/widget-metadata/loading-skeleton';
+import type { DataOptionLocation, DrilldownSelection } from '@/index';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
@@ -28,7 +30,8 @@ import { getWidgetEntityId } from '../../hooks/widget-entity-id';
 import { getPivotWidgetName, getWidgetTitle } from '../../hooks/widget-tracking-adapters';
 import { WidgetContainer } from '../../shared/widget-container';
 import { getWidgetOverheadHeight } from '../../shared/widget-style-utils';
-import { PivotTableWidgetProps } from './types';
+import { toPivotBodyProps, withoutPivotContainerSize } from './pivot-body-props';
+import type { PivotTableWidgetProps } from './types';
 import { usePivotWidgetCsvDownload } from './use-pivot-widget-csv-download.js';
 import { usePivotWidgetExcelDownload } from './use-pivot-widget-excel-download.js';
 import { useWithPivotTableWidgetDrilldown } from './use-with-pivot-table-widget-drilldown';
@@ -40,14 +43,13 @@ const MIN_PIVOT_HEIGHT = 100;
  *
  * The inner pivot reports only its own table height. The widget reserves additional vertical
  * space above the pivot — the container chrome (header + `spaceAround` padding) and
- * the optional top slot (e.g. drilldown breadcrumbs, narrative-above). Callers must
+ * the optional top slot (e.g. Drilldown breadcrumbs, narrative-above). Callers must
  * sum all such non-pivot reserved space into `reservedHeight` so that pagination at the bottom of
- * the pivot remains reachable.
+ * the pivot remains reachable..
  *
  * @param pivotTableHeight - The measured content height of the pivot table.
  * @param reservedHeight - The total non-pivot vertical space the widget reserves (chrome + topSlot).
  * @returns The total widget height in pixels, or `undefined` when the content height is unknown.
- * @internal
  */
 export function calcPivotTableWidgetHeight(
   pivotTableHeight: number | undefined,
@@ -91,12 +93,14 @@ export function calcPivotTableWidgetHeight(
  * />
  * ```
  * <img src="media://pivot-widget-example.png" width="800px" />
- * @param props - Pivot Table Widget properties
- * @returns Widget component representing a pivot table
+ * @param props - Pivot Table Widget properties.
+ * @returns Widget component representing a pivot table.
  * @group Dashboards
+ * @public
  */
 export const PivotTableWidget: FunctionComponent<PivotTableWidgetProps> = asSisenseComponent({
   componentName: 'PivotTableWidget',
+  loadingSkeleton: loadingSkeletonOf(widgetMetadataOfKey('pivot')),
 })((props) => {
   useTrackWidgetInit({
     widgetType: 'pivot',
@@ -147,7 +151,7 @@ export const PivotTableWidget: FunctionComponent<PivotTableWidgetProps> = asSise
   const overheadHeight = getWidgetOverheadHeight({ styleOptions, themeSettings, hasHeader });
   const isAutoHeight = styleOptions?.isAutoHeight ?? false;
   const styleOptionsWithoutSizing = useMemo(
-    () => omit(props.styleOptions, ['width', 'height']),
+    () => withoutPivotContainerSize(props.styleOptions),
     [props.styleOptions],
   );
 
@@ -228,7 +232,7 @@ export const PivotTableWidget: FunctionComponent<PivotTableWidgetProps> = asSise
     PivotTableWidgetProps,
     'pivot'
   > => {
-    const base = propsWithDrilldown as PivotTableWidgetProps & { id?: string };
+    const base = propsWithDrilldown;
     const id = typeof base.id === 'string' ? base.id : '__pivotWidgetNarrative__';
     return {
       ...base,
@@ -245,19 +249,24 @@ export const PivotTableWidget: FunctionComponent<PivotTableWidgetProps> = asSise
   }, []);
 
   const pivotTableProps = useMemo(
-    () => ({
-      dataSet: dataSource,
-      dataOptions: propsWithDrilldown.dataOptions,
-      styleOptions: styleOptionsWithoutSizing,
-      filters: propsWithDrilldown.filters,
-      highlights: propsWithDrilldown.highlights,
-      refreshCounter,
-      onHeightChange: isAutoHeight ? handlePivotTableHeightChange : undefined,
-      onDataPointClick: propsWithDrilldown.onDataPointClick,
-      onDataPointContextMenu: propsWithDrilldown.onDataPointContextMenu,
-      onDataCellFormat: propsWithDrilldown.onDataCellFormat,
-      onHeaderCellFormat: propsWithDrilldown.onHeaderCellFormat,
-    }),
+    () =>
+      toPivotBodyProps(
+        {
+          dataOptions: propsWithDrilldown.dataOptions,
+          filters: propsWithDrilldown.filters,
+          highlights: propsWithDrilldown.highlights,
+          onDataCellFormat: propsWithDrilldown.onDataCellFormat,
+          onHeaderCellFormat: propsWithDrilldown.onHeaderCellFormat,
+        },
+        {
+          dataSource,
+          styleOptions: styleOptionsWithoutSizing,
+          refreshCounter,
+          onHeightChange: isAutoHeight ? handlePivotTableHeightChange : undefined,
+          onDataPointClick: propsWithDrilldown.onDataPointClick,
+          onDataPointContextMenu: propsWithDrilldown.onDataPointContextMenu,
+        },
+      ),
     [
       dataSource,
       propsWithDrilldown.dataOptions,

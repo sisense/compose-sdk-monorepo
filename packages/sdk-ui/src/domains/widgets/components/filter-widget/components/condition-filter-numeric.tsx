@@ -5,7 +5,6 @@
  * Panel chrome: {@link ConditionFilterShell}; navigation state:
  * {@link useConditionFilterPanel}. This file owns numeric draft mapping, validation,
  * and value fields.
- * @internal
  */
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -53,7 +52,7 @@ import { PanelNumberInput } from './panel-number-input.js';
 import { Selector } from './selector';
 import { useConditionFilterPanel } from './use-condition-filter-panel.js';
 
-/** @internal */
+/** Props of the numeric condition filter. */
 export type ConditionFilterNumericProps = FieldOwnProps & {
   attribute: Attribute;
   filter?: Filter | null;
@@ -66,7 +65,6 @@ export type ConditionFilterNumericProps = FieldOwnProps & {
 /**
  * @param props - Attribute, linked filter, and publish callback
  * @returns The numeric Condition trigger and its drill-in panel
- * @internal
  */
 export function ConditionFilterNumeric({
   attribute,

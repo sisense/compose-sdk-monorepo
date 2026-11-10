@@ -8,6 +8,8 @@ import { aiContextKey, defaultAiContext } from './ai-context';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!AiContextProvider | `AiContextProvider`} component.
+ *
+ * @public
  */
 export interface AiContextProviderProps extends Omit<AiContextProviderPropsPreact, 'children'> {}
 
@@ -31,6 +33,7 @@ import { AiContextProvider, Chatbot } from '@sisense/sdk-ui-vue/ai';
  * ```
  * @param props - {@link AiContextProviderProps}
  * @group Generative AI
+ * @public
  */
 export const AiContextProvider = defineComponent({
   props: {

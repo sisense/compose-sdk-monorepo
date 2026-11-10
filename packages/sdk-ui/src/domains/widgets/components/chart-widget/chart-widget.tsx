@@ -1,24 +1,25 @@
 import { type FunctionComponent, useCallback, useMemo, useState } from 'react';
 
 import { getDataSourceName } from '@sisense/sdk-data';
-import omit from 'lodash-es/omit';
 
 import { Chart } from '@/domains/visualizations/components/chart';
-import { isTable } from '@/domains/visualizations/core/chart-options-processor/translations/types';
 import { useWidgetHeaderInfoButton } from '@/domains/widgets/shared/widget-header/features/use-widget-header-info-button';
 import { useWidgetHeaderMenu } from '@/domains/widgets/shared/widget-header/features/use-widget-header-menu';
 import { useWidgetHeaderTitle } from '@/domains/widgets/shared/widget-header/features/use-widget-header-title';
+import { abilitiesOfAnyKey } from '@/domains/widgets/widget-identity';
+import { widgetMetadataOfAnyKey } from '@/domains/widgets/widget-identity';
+import { loadingSkeletonOf } from '@/domains/widgets/widget-metadata/loading-skeleton';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
-import { HighchartsOptions } from '@/props';
+import type { HighchartsOptions } from '@/props';
 import {
   DynamicSizeContainer,
   getWidgetDefaultSize,
 } from '@/shared/components/dynamic-size-container';
 import { useElementHeight } from '@/shared/hooks/use-element-height';
 import { combineHandlers } from '@/shared/utils/combine-handlers';
-import { ChartWidgetStyleOptions, DrilldownSelection, TableStyleOptions } from '@/types';
+import type { DrilldownSelection, TableStyleOptions } from '@/types';
 
 import { withHeaderItemsInConfig } from '../../helpers/header-items-utils';
 import { useHighlightSelection } from '../../hooks/use-highlight-selection';
@@ -27,7 +28,8 @@ import { getWidgetEntityId } from '../../hooks/widget-entity-id';
 import { getChartWidgetName, getWidgetTitle } from '../../hooks/widget-tracking-adapters';
 import { WidgetContainer } from '../../shared/widget-container';
 import { getWidgetOverheadHeight } from '../../shared/widget-style-utils';
-import { ChartWidgetProps } from './types';
+import { toChartBodyProps, withoutChartContainerSize } from './chart-body-props';
+import type { ChartWidgetProps } from './types';
 import { useChartWidgetCsvDownload } from './use-chart-widget-csv-download.js';
 import { useChartWidgetExcelDownload } from './use-chart-widget-excel-download.js';
 import { useChartWidgetNarrative } from './use-chart-widget-narrative.js';
@@ -61,12 +63,15 @@ import { useWithChartWidgetDrilldown } from './use-with-chart-widget-drilldown';
  * ```
  *
  * <img src="media://chart-widget-example-1.png" width="700px" />
- * @param props - ChartWidget properties
- * @returns ChartWidget component representing a chart type as specified in `ChartWidgetProps.`{@link ChartWidgetProps.chartType | chartType}
+ * @param props - ChartWidget properties.
+ * @returns ChartWidget component representing a chart type as specified in `ChartWidgetProps.`{@link ChartWidgetProps.chartType | chartType}.
  * @group Dashboards
+ * @public
  */
 export const ChartWidget: FunctionComponent<ChartWidgetProps> = asSisenseComponent({
   componentName: 'ChartWidget',
+  loadingSkeleton: ({ chartType }: ChartWidgetProps) =>
+    loadingSkeletonOf(widgetMetadataOfAnyKey(chartType)),
 })((props) => {
   useTrackWidgetInit({
     widgetType: 'chart',
@@ -98,11 +103,11 @@ export const ChartWidget: FunctionComponent<ChartWidgetProps> = asSisenseCompone
   const [tableHeight, setTableHeight] = useState<number | undefined>();
   const { ref: topSlotRef, height: topSlotHeight } = useElementHeight<HTMLDivElement>();
 
-  // Auto height currently applies to table charts only; every other chart type keeps its
-  // configured or inherited height, and never receives an `onHeightChange` handler.
+  // Auto height applies to the chart types whose abilities offer it (`layout.autoHeight`, today the
+  // table); every other chart type keeps its configured or inherited height, and never receives
+  // an `onHeightChange` handler.
   const isAutoHeight =
-    !!chartType &&
-    isTable(chartType) &&
+    abilitiesOfAnyKey(chartType).layout.autoHeight &&
     !!(styleOptions as TableStyleOptions | undefined)?.isAutoHeight;
 
   const overheadHeight = getWidgetOverheadHeight({
@@ -129,7 +134,7 @@ export const ChartWidget: FunctionComponent<ChartWidgetProps> = asSisenseCompone
   const [refreshCounter, setRefreshCounter] = useState(0);
 
   const styleOptionsWithoutSizing = useMemo(
-    () => omit(styleOptions, ['width', 'height']) as ChartWidgetStyleOptions,
+    () => withoutChartContainerSize(styleOptions),
     [styleOptions],
   );
   const onDrilldownSelectionsChange = useCallback(
@@ -222,46 +227,51 @@ export const ChartWidget: FunctionComponent<ChartWidgetProps> = asSisenseCompone
     [description, isAccessibilityEnabled],
   );
 
+  const onDataPointClick = useMemo(
+    () => combineHandlers([highlightSelection.onDataPointClick, props.onDataPointClick]),
+    [highlightSelection.onDataPointClick, props.onDataPointClick],
+  );
+
+  const onDataPointsSelected = useMemo(
+    () =>
+      combineHandlers([
+        highlightSelection.onDataPointsSelected,
+        propsWithDrilldown.onDataPointsSelected,
+      ]),
+    [highlightSelection.onDataPointsSelected, propsWithDrilldown.onDataPointsSelected],
+  );
+
+  const onBeforeRender = useMemo(
+    () =>
+      combineHandlers(
+        [
+          applyWidgetDescriptionAsAccessibilityDescription,
+          highlightSelection.onBeforeRender,
+          props.onBeforeRender,
+        ],
+        true,
+      ),
+    [
+      applyWidgetDescriptionAsAccessibilityDescription,
+      highlightSelection.onBeforeRender,
+      props.onBeforeRender,
+    ],
+  );
+
   if (!chartType || !dataOptions) {
     return null;
   }
 
-  const chartProps = {
-    ...propsWithDrilldown,
-    dataSet: dataSource,
+  const chartProps = toChartBodyProps(propsWithDrilldown, {
+    dataSource,
     styleOptions: styleOptionsWithoutSizing,
     refreshCounter: refreshCounter,
     onHeightChange: isAutoHeight ? handleTableHeightChange : undefined,
-    onDataPointClick: useMemo(
-      () => combineHandlers([highlightSelection.onDataPointClick, props.onDataPointClick]),
-      [highlightSelection.onDataPointClick, props.onDataPointClick],
-    ),
+    onDataPointClick,
     onDataPointContextMenu: propsWithDrilldown.onDataPointContextMenu,
-    onDataPointsSelected: useMemo(
-      () =>
-        combineHandlers([
-          highlightSelection.onDataPointsSelected,
-          propsWithDrilldown.onDataPointsSelected,
-        ]),
-      [highlightSelection.onDataPointsSelected, propsWithDrilldown.onDataPointsSelected],
-    ),
-    onBeforeRender: useMemo(
-      () =>
-        combineHandlers(
-          [
-            applyWidgetDescriptionAsAccessibilityDescription,
-            highlightSelection.onBeforeRender,
-            props.onBeforeRender,
-          ],
-          true,
-        ),
-      [
-        applyWidgetDescriptionAsAccessibilityDescription,
-        highlightSelection.onBeforeRender,
-        props.onBeforeRender,
-      ],
-    ),
-  };
+    onDataPointsSelected,
+    onBeforeRender,
+  });
 
   return (
     <DynamicSizeContainer defaultSize={defaultSize} size={size}>

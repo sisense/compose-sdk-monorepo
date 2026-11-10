@@ -1,7 +1,5 @@
 /**
  * Attribute type predicates for filter validation.
- *
- * @internal
  */
 import { Attribute, MetadataTypes } from '@sisense/sdk-data';
 

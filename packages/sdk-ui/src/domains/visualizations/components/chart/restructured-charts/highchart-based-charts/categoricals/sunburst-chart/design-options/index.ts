@@ -1,6 +1,8 @@
+import cloneDeep from 'lodash-es/cloneDeep';
 import { DeepPartial } from 'ts-essentials';
 
 import { getSunburstChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/style-to-design-options-translator/translate-to-highcharts-options.js';
+import { SUNBURST_STYLE_DEFAULTS } from '@/domains/widgets/built-in-widgets/sunburst/style-defaults';
 import { type ChartStyleOptions } from '@/types';
 
 import type { SunburstChartDesignOptions, SunburstChartStyleOptions } from '../types.js';
@@ -12,16 +14,7 @@ export const designOptionsTranslators = {
     return getSunburstChartDesignOptions(styleOptions);
   },
 
-  getDefaultStyleOptions: (): SunburstChartStyleOptions => {
-    return {
-      seriesLabels: {
-        enabled: false,
-      },
-      legend: {
-        enabled: true,
-      },
-    };
-  },
+  getDefaultStyleOptions: (): SunburstChartStyleOptions => cloneDeep(SUNBURST_STYLE_DEFAULTS),
 
   translateLegacyStyleOptionsToModern: (
     styleOptions?: DeepPartial<SunburstChartStyleOptions>,

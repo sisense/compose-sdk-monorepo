@@ -40,7 +40,6 @@ export interface NotificationsConfig {
 
 /**
  * Defines the default per-category policy for SDK-produced notifications.
- * @internal
  */
 export const DEFAULT_NOTIFICATION_CATEGORIES: Readonly<Record<NotificationCategory, boolean>> = {
   auth: true,

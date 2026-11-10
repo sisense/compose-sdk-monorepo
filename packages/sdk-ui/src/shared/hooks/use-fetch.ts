@@ -6,6 +6,8 @@ import { TranslatableError } from '@/infra/translation/translatable-error';
 
 /**
  * Additional request configuration options for the `useFetch` hook.
+ *
+ * @public
  */
 export type RequestConfig = {
   /**
@@ -25,6 +27,7 @@ export type RequestConfig = {
  * @see https://tanstack.com/query/v4/docs/framework/react/reference/useQuery
  * @template TData - The type of the data returned by the fetch request
  * @template TError - The type of the error returned by the fetch request
+ * @public
  */
 export type UseQueryResult<TData, TError> = TanstackUseQueryResult<TData, TError>;
 
@@ -39,6 +42,7 @@ export type UseQueryResult<TData, TError> = TanstackUseQueryResult<TData, TError
  ```
  * @returns Query state that contains the status of the query execution, the result data, or the error if any occurred
  * @group Fusion Assets
+ * @public
  */
 export const useFetch = withTracking('useFetch')(
   <TData = unknown, TError = unknown>(

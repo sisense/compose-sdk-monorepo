@@ -19,7 +19,6 @@
  *
  * The slider spans the column's own data, `dataMin…dataMax`. When the column has one value, or
  * no data, the slider is disabled and the fields stay live.
- * @internal
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type {
@@ -90,7 +89,7 @@ const SLIDER_KEYS = new Set([
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
-/** @internal */
+/** Props of the number range filter control. */
 export type NumberRangeFilterProps = FieldOwnProps & {
   /** The widget's numeric attribute. */
   attribute: Attribute;
@@ -351,7 +350,6 @@ function NumberRangeEndField(props: EndFieldProps) {
 /**
  * @param props - Attribute, linked filter, the column's data edges and the publish callback.
  * @returns The Minimum / slider / Maximum control.
- * @internal
  */
 export function NumberRangeFilter(props: NumberRangeFilterProps) {
   const {

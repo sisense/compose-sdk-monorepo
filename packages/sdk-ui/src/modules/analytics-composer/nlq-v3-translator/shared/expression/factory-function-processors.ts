@@ -20,7 +20,7 @@ import {
   processStringFilter,
   processStringOrNumericFilter,
 } from './filter-processors.js';
-import { processAttributeMeasure, processNumericMeasure } from './measure-processors.js';
+import { processAggregate, processNumericMeasure } from './measure-processors.js';
 import { processMeasuredValue } from './process-measured-value.js';
 
 /**
@@ -81,18 +81,14 @@ export const FUNCTION_PROCESSORS: Record<string, CustomFunctionProcessor> = {
   'measureFactory.measuredValue': processMeasuredValue,
 
   // Numeric-only aggregations: reject text and datetime attributes (BE throws otherwise)
-  // Any-type aggregations: reject only a calculated dimension, which the engine cannot aggregate
-  'measureFactory.min': processAttributeMeasure,
-  'measureFactory.max': processAttributeMeasure,
-  'measureFactory.count': processAttributeMeasure,
-  'measureFactory.countDistinct': processAttributeMeasure,
-  'measureFactory.aggregate': processAttributeMeasure,
   'measureFactory.sum': processNumericMeasure,
   'measureFactory.average': processNumericMeasure,
   'measureFactory.avg': processNumericMeasure,
   'measureFactory.stdev': processNumericMeasure,
   'measureFactory.variance': processNumericMeasure,
   'measureFactory.median': processNumericMeasure,
+  // Generic aggregation: numeric-only types follow the same rule as their named functions
+  'measureFactory.aggregate': processAggregate,
 
   // String | Number filters
   'filterFactory.equals': processStringOrNumericFilter,

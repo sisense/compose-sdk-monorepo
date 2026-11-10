@@ -15,6 +15,8 @@ import { SisenseContextService } from './sisense-context.service';
 
 /**
  * Parameters for getting data source dimensions.
+ *
+ * @public
  */
 export interface GetDataSourceDimensionsParams
   extends Omit<GetDataSourceDimensionsParamsPreact, 'enabled'> {}
@@ -24,6 +26,7 @@ export interface GetDataSourceDimensionsParams
  *
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 @Injectable({
   providedIn: 'root',

@@ -106,7 +106,7 @@ const DataSourceLabel = (props: DataSourceLabelProps) => {
   return <>{getDataSourceLabel(props.dataSource)}</>;
 };
 
-/** @internal */
+/** Popover for editing a filter. */
 export const FilterEditorPopover = ({
   filter,
   parentFilters,

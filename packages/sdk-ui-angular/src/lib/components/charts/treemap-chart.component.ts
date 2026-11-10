@@ -10,6 +10,8 @@ import { DataPointEvent, DataPointsEvent } from '../../types/data-point';
 
 /**
  * Props of the {@link TreemapChartComponent}.
+ *
+ * @public
  */
 export interface TreemapChartProps
   extends WithoutPreactChartEventProps<TreemapChartPropsPreact>,
@@ -41,6 +43,7 @@ export interface TreemapChartProps
  * ```
  * <img src="media://treemap-chart-example-1.png" width="700px" />
  * @group Charts
+ * @public
  */
 @Component({
   standalone: false,

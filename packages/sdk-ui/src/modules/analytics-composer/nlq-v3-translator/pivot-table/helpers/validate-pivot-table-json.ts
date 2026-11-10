@@ -1,8 +1,6 @@
 /**
  * Validates top-level PivotTableJSON structure.
  * Detects typos in prop names and invalid dataOptions structure.
- *
- * @internal
  */
 import { NlqTranslationError } from '../../../types.js';
 import { dataOptionsPath } from '../../shared/utils/error-path.js';

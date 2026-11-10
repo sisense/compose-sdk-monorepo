@@ -11,7 +11,7 @@
     "Sisense",
     "Compose SDK"
   ],
-  "version": "2.39.0",
+  "version": "2.40.0",
   "author": "Sisense",
   "license": "SEE LICENSE IN LICENSE.md",
   "main": "dist",
@@ -54,6 +54,7 @@
     "directory": "dist"
   },
   "scripts": {
+    "public-api-check": "node ./scripts/public-api-check.cjs",
     "ng": "ng",
     "build": "yarn prebuild && ng build && yarn postbuild",
     "build:prod": "yarn prebuild && ng build && yarn postbuild",

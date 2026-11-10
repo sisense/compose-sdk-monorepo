@@ -80,8 +80,6 @@ export type ResolvedHeaderItem = Omit<HeaderItem, 'position'>;
 
 /**
  * Transforms the fully ordered list of header items right before rendering.
- *
- * @internal
  */
 export type HeaderItemsTransform = (
   items: ReadonlyArray<ResolvedHeaderItem>,

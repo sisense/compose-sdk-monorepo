@@ -6,6 +6,8 @@ const path = require('path');
 const process = require('process');
 const ts = require('typescript');
 
+const { validateEntryTags } = require('./validate-entry-tags.cjs');
+
 /**
  * @typedef {{
  *  entry: string;
@@ -118,6 +120,14 @@ function resolveDeclaration(symbol, checker) {
   if (!symbol) {
     return undefined;
   }
+  // `export * as ns` carries its tag on the export statement
+  /** @type {import('typescript').Symbol | undefined} */
+  let current = symbol;
+  while (current && (current.flags & ts.SymbolFlags.Alias) !== 0) {
+    const namespaceExport = current.declarations?.find(ts.isNamespaceExport);
+    if (namespaceExport) return namespaceExport.parent;
+    current = checker.getImmediateAliasedSymbol(current);
+  }
   const resolvedSymbol =
     (symbol.flags & ts.SymbolFlags.Alias) !== 0 ? checker.getAliasedSymbol(symbol) : symbol;
   return resolvedSymbol.valueDeclaration || resolvedSymbol.declarations?.[0];
@@ -203,7 +213,8 @@ function printViolationsReport(violations) {
     console.error('');
     console.error(`${heading} (${groupedViolations.length} violation(s)):`);
     for (const violation of groupedViolations) {
-      console.error(`- "${violation.exportName}" (${violation.file}:${violation.line})`);
+      const name = violation.barrelPath ? `"${violation.exportName}"` : violation.exportName;
+      console.error(`- ${name} (${violation.file}:${violation.line})`);
     }
   }
 }
@@ -288,6 +299,10 @@ function validatePublicApiEntry(program, packageRoot, barrelPath, requiredTag, f
       }
 
       const declarationFile = declaration.getSourceFile();
+      // shortcut: re-exports from other packages are not checked; extend when those packages migrate
+      if (!declarationFile.fileName.startsWith(path.join(packageRoot, 'src') + path.sep)) {
+        continue;
+      }
       const declarationLine =
         ts.getLineAndCharacterOfPosition(declarationFile, declaration.getStart()).line + 1;
 
@@ -327,109 +342,27 @@ function validatePublicApiEntry(program, packageRoot, barrelPath, requiredTag, f
 }
 
 /**
- * @typedef {{
- *  entry: string;
- *  requiredTag?: string;
- *  forbiddenTags?: string[];
- * }} EntrySurface
- */
-
-/**
- * Resolves the full export surface of a package entry file, following `export *` chains.
- *
- * @param {import('typescript').Program} program
- * @param {string} packageRoot
- * @param {string} entryPath
- * @returns {{ sourceFile: import('typescript').SourceFile; exports: import('typescript').Symbol[] }}
- */
-function getEntryExports(program, packageRoot, entryPath) {
-  const sourceFile = program.getSourceFile(path.resolve(packageRoot, entryPath));
-  if (!sourceFile) {
-    throw new Error(
-      `Entry file ${entryPath} is not part of TypeScript program. Check tsconfig include/rootDir.`,
-    );
-  }
-  const checker = program.getTypeChecker();
-  const moduleSymbol = checker.getSymbolAtLocation(sourceFile);
-  return { sourceFile, exports: moduleSymbol ? checker.getExportsOfModule(moduleSymbol) : [] };
-}
-
-/**
- * Validates every symbol an entry exports (its whole surface, not only one barrel) against the
- * entry's tag policy.
- *
- * @param {import('typescript').Program} program
- * @param {string} packageRoot
- * @param {EntrySurface} entrySurface
- * @returns {Violation[]}
- */
-function validateEntrySurface(program, packageRoot, { entry, requiredTag, forbiddenTags }) {
-  const checker = program.getTypeChecker();
-  const { sourceFile, exports } = getEntryExports(program, packageRoot, entry);
-  /** @type {Violation[]} */
-  const violations = [];
-
-  for (const symbol of exports) {
-    const exportName = symbol.getName();
-    const declaration = resolveDeclaration(symbol, checker);
-    if (!declaration) {
-      violations.push({
-        barrelPath: entry,
-        requiredTag: requiredTag || '<none>',
-        exportName,
-        file: normalizePath(sourceFile.fileName),
-        line: 1,
-        reason: `Cannot resolve declaration exported by entry ${entry}.`,
-      });
-      continue;
-    }
-
-    const declarationFile = declaration.getSourceFile();
-    const line = ts.getLineAndCharacterOfPosition(declarationFile, declaration.getStart()).line + 1;
-    const file = normalizePath(declarationFile.fileName);
-
-    if (forbiddenTags && forbiddenTags.length > 0 && hasForbiddenTag(declaration, forbiddenTags)) {
-      violations.push({
-        barrelPath: entry,
-        requiredTag: '<none>',
-        exportName,
-        file,
-        line,
-        reason: `Entry ${entry} must not export items tagged ${forbiddenTags.join(', ')}.`,
-      });
-    }
-
-    if (requiredTag && !hasRequiredTag(declaration, requiredTag)) {
-      violations.push({
-        barrelPath: entry,
-        requiredTag,
-        exportName,
-        file,
-        line,
-        reason: `Entry ${entry} exports an item without the required tag ${requiredTag}.`,
-      });
-    }
-  }
-
-  return violations;
-}
-
-/**
  * Runs export-entry validation for the configured entries from current execution folder.
  *
  * @param {readonly ExportEntry[]} exportEntries - Tier barrels: named exports only, one tag each
- * @param {readonly EntrySurface[]} [entrySurfaces] - Package entries validated as a whole
+ * @param {Record<string, import('./validate-entry-tags.cjs').PackageEntry>} packageEntries - Every
+ *   package.json `exports` key with its release tier
  */
-function validatePublicApiEntries(exportEntries, entrySurfaces = []) {
+function validatePublicApiEntries(exportEntries, packageEntries) {
   const packageRoot = process.cwd();
   const program = createProgram(packageRoot);
   const violations = [
     ...exportEntries.flatMap(({ entry, requiredTag, forbiddenTags }) =>
       validatePublicApiEntry(program, packageRoot, entry, requiredTag, forbiddenTags),
     ),
-    ...entrySurfaces.flatMap((entrySurface) =>
-      validateEntrySurface(program, packageRoot, entrySurface),
-    ),
+    ...validateEntryTags(program, packageRoot, packageEntries).map(({ message, file, line }) => ({
+      barrelPath: '',
+      requiredTag: '',
+      exportName: message,
+      file,
+      line,
+      reason: 'Release tags must match the package entries',
+    })),
   ];
 
   if (violations.length === 0) {
@@ -443,4 +376,5 @@ function validatePublicApiEntries(exportEntries, entrySurfaces = []) {
 
 module.exports = {
   validatePublicApiEntries,
+  validatePublicApiEntry,
 };

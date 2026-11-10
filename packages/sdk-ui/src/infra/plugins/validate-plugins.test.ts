@@ -399,7 +399,7 @@ describe('getValidPlugins', () => {
         '[Plugin] "slots-plugin": data slot "size" has maxItems 0; maxItems must be a whole number of at least 1.',
         '[Plugin] "slots-plugin": data slot "break-by" has a name that is not camelCase; saved widgets load its items under "breakBy".',
         '[Plugin] "slots-plugin": data slot "filters" has a name reserved by hosts; choose another name.',
-        '[Plugin] "slots-plugin": data slot "width" has the displayName "size", which is the name of another data slot.',
+        '[Plugin] "slots-plugin": data slot "width" has the displayName "size", which is the name of another data slot; a host may apply that slot\'s color settings to the wrong slot.',
       ]);
     });
   });

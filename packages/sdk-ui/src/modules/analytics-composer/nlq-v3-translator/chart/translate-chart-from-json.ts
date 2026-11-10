@@ -64,7 +64,7 @@ function getBoxTypeFromSubtype(subtype: unknown): 'iqr' | 'extremums' | 'standar
  *
  * @param input - ChartInput object containing chartJSON and data schema context
  * @returns NlqTranslationResult with ChartProps or errors
- * @internal
+ * @sisenseInternal
  */
 export const translateChartFromJSON = (input: ChartInput): NlqTranslationResult<ChartProps> => {
   const { data: chartJSON, context } = input;

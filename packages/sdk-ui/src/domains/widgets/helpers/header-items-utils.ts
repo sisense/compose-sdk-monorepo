@@ -12,7 +12,6 @@ import type { WidgetHeaderConfig, WidgetHeaderItemsTransform } from '../shared/w
  *
  * @param items - The items to append.
  * @returns A transformer that maps a WidgetHeaderConfig to one carrying the extra items.
- * @internal
  */
 export function withHeaderItemsInConfig(
   items: readonly HeaderItem[],
@@ -28,7 +27,6 @@ export function withHeaderItemsInConfig(
  *
  * @param items - The items to append.
  * @returns A transformer that maps WidgetProps to WidgetProps carrying the extra items.
- * @internal
  */
 export function withHeaderItems(
   items: readonly HeaderItem[],
@@ -52,7 +50,6 @@ export function withHeaderItems(
  *
  * @param transform - The items transform to add.
  * @returns A transformer that maps a WidgetHeaderConfig to one running `transform` last.
- * @internal
  */
 export function withHeaderItemsTransformInConfig(
   transform: WidgetHeaderItemsTransform,
@@ -72,7 +69,6 @@ export function withHeaderItemsTransformInConfig(
  *
  * @param transform - The items transform to add.
  * @returns A transformer that maps WidgetProps to WidgetProps running `transform` last.
- * @internal
  */
 export function withHeaderItemsTransform(
   transform: WidgetHeaderItemsTransform,

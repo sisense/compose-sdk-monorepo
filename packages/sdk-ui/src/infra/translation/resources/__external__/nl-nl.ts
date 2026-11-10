@@ -323,6 +323,14 @@ const translation: TranslationDictionary = {
     timeFrame: {
       /** Accessible name for the row-list popover — read to a screen reader on open. */
       listboxLabel: 'Periodeopties',
+      /** Accessible name of the chips' `+N` chip — how many frames are behind it. */
+      moreFrames_one: 'Nog {{count}} periode',
+      moreFrames_few: 'Nog {{count}} periodes',
+      moreFrames_many: 'Nog {{count}} periodes',
+      moreFrames_other: 'Nog {{count}} periodes',
+      /** Shown instead of the chips when every frame sits on a level another filter uses. */
+      noFramesAvailable:
+        'Geen perioden beschikbaar. Andere filters gebruiken deze datumniveaus al.',
       /**
        * Row labels. Two shapes carry a `{{count}}`, which i18next resolves to the
        * `_one` (singular) or `_other` (plural) key by CLDR plural rules. Locales
@@ -483,6 +491,7 @@ const translation: TranslationDictionary = {
     failedTitle: 'Kan het narratief niet genereren',
     failedDescription:
       'Probeer het later opnieuw. Neem contact op met uw beheerder als het probleem aanhoudt.',
+    widgetUnavailable: 'De widget is niet meer beschikbaar.',
   },
   ai: {
     analyticsChatbot: 'Analytische chatbot',
@@ -715,6 +724,28 @@ const translation: TranslationDictionary = {
       tooltip:
         'Dit filter kan niet worden bewerkt vanuit het filterpaneel. Wijzig de waarden rechtstreeks op het dashboard.',
       infoAriaLabel: 'Info over koppeling met filterwidget',
+    },
+    convertToWidget: {
+      menuItem: 'Toevoegen aan dashboard',
+      dialog: {
+        title: 'Toevoegen aan dashboard',
+        confirm: 'Toevoegen',
+        question: 'Wilt u het toch toevoegen?',
+        stem: 'Een filterwidget met dezelfde instellingen kan niet worden geconfigureerd. Als u dit filter aan het dashboard toevoegt:',
+        single: {
+          unlock:
+            'Een filterwidget met dezelfde instellingen kan niet worden geconfigureerd. Als u dit filter aan het dashboard toevoegt, wordt het ontgrendeld.',
+          makeRegular:
+            'Een filterwidget met dezelfde instellingen kan niet worden geconfigureerd. Als u dit filter aan het dashboard toevoegt, wordt het omgezet naar een gewoon filter.',
+          includeAll:
+            "Een filterwidget met dezelfde instellingen kan niet worden geconfigureerd. Als u dit filter aan het dashboard toevoegt, wordt het omgezet naar een filter 'Alles opnemen'.",
+        },
+        changes: {
+          unlock: 'wordt het ontgrendeld',
+          makeRegular: 'wordt het omgezet naar een gewoon filter',
+          includeAll: "wordt het omgezet naar een filter 'Alles opnemen'",
+        },
+      },
     },
   },
   chart: {

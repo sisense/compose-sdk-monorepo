@@ -29,8 +29,6 @@ interface NlqMessageGroupProps {
 
 /**
  * Renders a NLQ response as a series of chat messages/buttons.
- *
- * @internal
  */
 export default function NlqMessageGroup({ data, alwaysShowFeedback }: NlqMessageGroupProps) {
   const { chatMode = 'analyze', enableInsights } = useChatConfig();

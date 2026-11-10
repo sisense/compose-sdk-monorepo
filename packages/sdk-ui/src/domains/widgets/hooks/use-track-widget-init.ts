@@ -25,8 +25,6 @@ interface WidgetInitEventDetails extends TrackingEventDetails {
  * Fully resolved options for {@link useTrackWidgetInit}. The caller (a leaf widget) is
  * responsible for deriving each field from its own props so the hook stays free of
  * widget-shape concerns and runtime type casts.
- *
- * @internal
  */
 export type UseTrackWidgetInitOptions = {
   /** Widget type (chart / pivot / text / custom). */
@@ -61,8 +59,6 @@ export type UseTrackWidgetInitOptions = {
  *
  * `widgetTitle` is emitted as `null` rather than `undefined` when absent, matching the
  * spec's "null or [empty]" wire convention.
- *
- * @internal
  */
 export const useTrackWidgetInit = (options: UseTrackWidgetInitOptions): void => {
   const { widgetType, widgetName, widgetTitle, entityId, enabled = true } = options;

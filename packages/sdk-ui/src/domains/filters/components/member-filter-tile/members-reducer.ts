@@ -1,5 +1,6 @@
 import { produce } from 'immer';
 
+/** @public */
 export interface Member {
   /** Key of the member */
   key: string;
@@ -7,6 +8,7 @@ export interface Member {
   title: string;
 }
 
+/** @public */
 export interface SelectedMember extends Member {
   /**
    * Boolean flag whether the member is inactive

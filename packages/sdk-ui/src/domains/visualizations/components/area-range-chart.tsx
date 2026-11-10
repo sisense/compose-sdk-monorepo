@@ -1,5 +1,7 @@
+import { arearange as arearangeManifest } from '@/domains/widgets/built-in-widgets/arearange/manifest';
+
 import { asSisenseComponent } from '../../../infra/decorators/component-decorators/as-sisense-component';
-import { AreaRangeChartProps } from '../../../props';
+import type { AreaRangeChartProps } from '../../../props';
 import { Chart } from './chart';
 import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sisense-context-waiting';
 
@@ -58,12 +60,14 @@ import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sis
  * ```
  *
  * <img src="media://area-range-chart-example-2.png" width="700px" />
- * @param props - Area Range chart properties
- * @returns Area Range Chart component
+ * @param props - Area Range chart properties.
+ * @returns Area Range Chart component.
  * @group Charts
+ * @public
  */
 export const AreaRangeChart = asSisenseComponent({
   componentName: 'AreaRangeChart',
+  loadingSkeleton: arearangeManifest.loadingSkeleton,
   shouldSkipSisenseContextWaiting,
 })((props: AreaRangeChartProps) => {
   return <Chart {...props} chartType="arearange" />;

@@ -18,6 +18,8 @@ import { formatDataSet } from '../../formatting';
 
 /**
  * State of a query execution retrieving data of a custom widget.
+ *
+ * @public
  */
 export type CustomWidgetQueryState = QueryState;
 
@@ -25,6 +27,8 @@ export type CustomWidgetQueryState = QueryState;
  * Parameters for executing a query for a custom widget.
  * Contains only data-related properties needed for query execution,
  * excluding event handlers and other non-query props.
+ *
+ * @public
  */
 export interface ExecuteCustomWidgetQueryParams
   extends HookEnableParam,
@@ -55,6 +59,7 @@ export interface ExecuteCustomWidgetQueryParams
  * ```
  *
  * @group Dashboards
+ * @public
  */
 export function extractDimensionsAndMeasures(dataOptions: GenericDataOptions) {
   const dimensions: Attribute[] = [];
@@ -167,6 +172,7 @@ export function useExecuteCustomWidgetQueryInternal({
  * ```
  *
  * @group Queries
+ * @public
  */
 export const useExecuteCustomWidgetQuery = withTracking('useExecuteCustomWidgetQuery')(
   useExecuteCustomWidgetQueryInternal,

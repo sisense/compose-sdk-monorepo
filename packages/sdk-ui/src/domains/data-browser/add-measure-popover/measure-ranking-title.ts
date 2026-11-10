@@ -30,7 +30,6 @@ const AGGREGATION_TITLE_KEYS: Partial<Record<AggregationType, string>> = {
  * @param attributeName - Attribute name appended to the aggregation label.
  * @param t - Translation function for aggregation labels.
  * @returns Human-readable measure title.
- * @internal
  */
 export function buildMeasureRankingTitle(
   aggregation: AggregationType,
@@ -55,7 +54,6 @@ function getRankingAttributeDisplayName(attribute: Attribute, t: TFunction): str
  * @param measure - Measure to display, or null when unset.
  * @param t - Translation function for aggregation labels.
  * @returns Display label for the ranked-by field.
- * @internal
  */
 export function getRankingMeasureDisplayName(measure: Measure | null, t: TFunction): string {
   if (!measure) {

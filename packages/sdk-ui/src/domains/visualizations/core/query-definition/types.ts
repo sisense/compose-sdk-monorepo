@@ -2,8 +2,6 @@ import type { Attribute, Filter, FilterRelations, Measure } from '@sisense/sdk-d
 
 /**
  * Category of a query pill for styling (color).
- *
- * @sisenseInternal
  */
 export type QueryPillCategory = 'measure' | 'dimension' | 'filter' | 'operator';
 
@@ -43,8 +41,6 @@ export type QueryDefinitionCustomPill =
 
 /**
  * A single pill item in the query definition (measure, dimension, filter, or operator).
- *
- * @sisenseInternal
  */
 export interface QueryPillItem {
   type: 'pill';
@@ -73,8 +69,6 @@ export interface QueryPillItem {
 
 /**
  * One row in a grouped-filter tooltip (`Column: value`).
- *
- * @sisenseInternal
  */
 export interface GroupedTooltipLine {
   column: string;
@@ -83,8 +77,6 @@ export interface GroupedTooltipLine {
 
 /**
  * AND/OR group in a filter-relations tooltip; `items` are joined by `operator`.
- *
- * @sisenseInternal
  */
 export interface RelationsTooltipGroup {
   operator: 'AND' | 'OR';
@@ -93,15 +85,11 @@ export interface RelationsTooltipGroup {
 
 /**
  * Node of a filter-relations tooltip: one filter row or a nested AND/OR group.
- *
- * @sisenseInternal
  */
 export type RelationsTooltipNode = GroupedTooltipLine | RelationsTooltipGroup;
 
 /**
  * Connector between pill groups (plain text, no pill styling).
- *
- * @internal
  */
 export interface ConnectorItem {
   type: 'connector';
@@ -111,15 +99,11 @@ export interface ConnectorItem {
 /**
  * View model for the QueryDefinition component: ordered list of pills and connectors.
  * Order: Measures → "by" → Dimensions → "for"/"where" → Filters → Operators.
- *
- * @sisenseInternal
  */
 export type QueryDefinitionViewModel = (QueryPillItem | ConnectorItem)[];
 
 /**
  * Type guard for connector items.
- *
- * @internal
  */
 export function isConnectorItem(item: QueryPillItem | ConnectorItem): item is ConnectorItem {
   return item.type === 'connector';
@@ -127,8 +111,6 @@ export function isConnectorItem(item: QueryPillItem | ConnectorItem): item is Co
 
 /**
  * Type guard for pill items.
- *
- * @internal
  */
 export function isPillItem(item: QueryPillItem | ConnectorItem): item is QueryPillItem {
   return item.type === 'pill';

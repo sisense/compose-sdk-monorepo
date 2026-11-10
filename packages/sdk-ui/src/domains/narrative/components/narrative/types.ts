@@ -1,6 +1,5 @@
 /**
  * Sentiment badge shown next to a narrative insight.
- * @internal
  */
 export type NarrativeInsightStatus = 'positive' | 'negative' | 'neutral';
 
@@ -40,15 +39,27 @@ export type NarrativeData = {
 };
 
 /**
+ * Lets a figure that the text links to its source widget, `[**$5.9M**](widget:<target>)`, act as a
+ * way to that widget.
+ * @remarks
+ * Supplied by the host that knows the widgets on the page. Without it a linked figure renders as
+ * plain bold text. `target` is the link's text after `widget:` as received.
+ */
+export type NarrativeWidgetLinks = {
+  /** Name of the widget behind `target`, or `undefined` when that widget is not on the page. */
+  getWidgetTitle: (target: string) => string | undefined;
+  /** Called when a figure whose widget is on the page is clicked. */
+  onWidgetLinkClick: (target: string) => void;
+};
+
+/**
  * Distinguishes the failure kinds by whether another attempt could help: only `failed` offers a retry;
  * `no-data` and `quota-exceeded` show no action at all.
- * @internal
  */
 export type NarrativeErrorKind = 'no-data' | 'failed' | 'quota-exceeded';
 
 /**
  * Everything the widget can display, as mutually exclusive alternatives.
- * @internal
  */
 export type NarrativeState =
   | { status: 'idle' }
@@ -61,7 +72,6 @@ export type NarrativeState =
  * @remarks
  * Covers the content area only. The surrounding container and header — title, three-dot menu, the copy
  * action — belong to the host widget.
- * @internal
  */
 export type NarrativeProps = {
   /** What to render. */
@@ -85,6 +95,11 @@ export type NarrativeProps = {
    * how long belongs to the caller.
    */
   aiContextHint?: boolean;
+  /**
+   * Turns figures linked to their source widget into interactive metrics: hovering one names the
+   * widget, clicking it reports the link. Without it they render as plain bold text.
+   */
+  widgetLinks?: NarrativeWidgetLinks;
   /** Requests generation. Fired by the primary action wherever one is offered. */
   onGenerate?: () => void;
   /**

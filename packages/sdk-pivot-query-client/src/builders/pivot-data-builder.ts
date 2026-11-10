@@ -10,6 +10,7 @@ import { DataService } from '../data-handling/DataService.js';
 import { InitPageData } from '../data-handling/types.js';
 import { SisenseDataLoadService } from '../data-load/index.js';
 import { DataLoadServiceI, JaqlRequest, SocketI } from '../data-load/types.js';
+import { LoadingCanceledError } from '../errors/index.js';
 import { TreeNode } from '../tree-structure/types.js';
 
 export class PivotDataBuilder {
@@ -53,30 +54,51 @@ export class PivotDataBuilder {
 
         return dataService.loadData(jaql, { pageSize, isPaginated });
       },
+      // rejects the pending load; destroying (and so cancelling on the server) is left to the
+      // caller, so that it happens exactly once
+      cancel: () => dataService.cancelLoading(),
+      destroy: () => dataService.destroy(),
     };
   }
 
+  /**
+   * Loads the first page of a pivot query and returns it as result data.
+   *
+   * The data service of the query is destroyed once the page is read, which cancels the rest of
+   * the query on the server if it is still streaming and releases its socket listeners.
+   *
+   * @param jaql - pivot JAQL request
+   * @param isPaginated - whether the result is paginated
+   * @param elementsPerPage - page size of a paginated result
+   * @param useCache - whether to reuse the previously loaded data
+   * @param signal - aborts the query, cancelling it on the server
+   * @returns the first page of the pivot result, or an empty result if loading failed or was aborted
+   */
   async loadInitData(
     jaql: JaqlRequest,
     isPaginated = true,
     elementsPerPage = 100,
     useCache = false,
+    signal?: AbortSignal,
   ): Promise<PivotQueryResultData> {
     const pageSize = isPaginated ? elementsPerPage : undefined;
+    let dataService: ReturnType<PivotDataBuilder['prepareDataService']> | undefined;
+    const onAbort = () => dataService?.cancel();
 
     try {
       const jaqlInternal = await this.prepareRequest(jaql);
+      if (signal?.aborted) {
+        return EMPTY_PIVOT_QUERY_RESULT_DATA;
+      }
 
       // Currently, each jaql need a separate dataLoadService instance
       // In other words, each dataLoadService is associated with a jaql
       this.dataLoadService = this.prepareLoadService(jaqlInternal, useCache);
-      const { loadData } = this.prepareDataService(this.dataLoadService);
+      dataService = this.prepareDataService(this.dataLoadService);
+      signal?.addEventListener('abort', onAbort, { once: true });
 
-      const { rowsTreeService, columnsTreeService, cornerTreeService, isLastPage } = await loadData(
-        useCache ? undefined : jaqlInternal,
-        pageSize,
-        isPaginated,
-      );
+      const { rowsTreeService, columnsTreeService, cornerTreeService, isLastPage } =
+        await dataService.loadData(useCache ? undefined : jaqlInternal, pageSize, isPaginated);
 
       return this.transformTreeStructuresToResultData({
         rowsTreeService,
@@ -85,7 +107,12 @@ export class PivotDataBuilder {
         isLastPage,
       });
     } catch (err) {
-      console.error('Error during loading initial page"', err);
+      if (!(err instanceof LoadingCanceledError)) {
+        console.error('Error during loading initial page"', err);
+      }
+    } finally {
+      signal?.removeEventListener('abort', onAbort);
+      dataService?.destroy();
     }
 
     return EMPTY_PIVOT_QUERY_RESULT_DATA;

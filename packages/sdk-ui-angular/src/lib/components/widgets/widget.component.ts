@@ -53,6 +53,8 @@ import {
 
 /**
  * Props for the text widget.
+ *
+ * @public
  */
 export interface TextWidgetProps
   extends Omit<WithoutPreactChartEventProps<TextWidgetPropsPreact>, 'config'>,
@@ -67,6 +69,8 @@ export interface TextWidgetProps
 
 /**
  * Props for a custom widget.
+ *
+ * @public
  */
 export interface CustomWidgetProps extends Omit<CustomWidgetPropsPreact, 'config'> {
   /**
@@ -93,6 +97,8 @@ export interface FilterWidgetProps extends Omit<FilterWidgetPropsPreact, 'config
 
 /**
  * {@inheritDoc @sisense/sdk-ui!WithCommonWidgetProps}
+ *
+ * @public
  */
 export type WithCommonWidgetProps<BaseWidget, Type> = BaseWidget & {
   /**
@@ -113,6 +119,8 @@ export type WithCommonWidgetProps<BaseWidget, Type> = BaseWidget & {
 
 /**
  * Props of the {@link WidgetComponent}.
+ *
+ * @public
  */
 export type WidgetProps = SoftUnion<
   | WithCommonWidgetProps<ChartWidgetProps, 'chart'>
@@ -174,6 +182,7 @@ export class ExampleComponent {
  * ```
  * <img src="media://angular-chart-widget-example.png" width="500px" />
  * @group Dashboards
+ * @public
  */
 @Component({
   standalone: false,

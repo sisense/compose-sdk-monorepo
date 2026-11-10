@@ -23,7 +23,6 @@ function isPivotJumpTarget(
  * @param jtdConfig - The JTD configuration
  * @param hasMatchingTarget - Whether a matching target was found
  * @returns Object with actionable status and matching target
- * @internal
  */
 function getJtdActionabilityResult(
   jtdConfig: JtdConfig,
@@ -62,7 +61,6 @@ function getJtdActionabilityResult(
  * @param jtdConfig - The JTD configuration
  * @param cellId - The cell ID from formatters (e.g., "rows.0")
  * @returns Object with actionable status and matching target
- * @internal
  */
 export function getPivotFormatterCellActionability(
   jtdConfig: JtdConfig,
@@ -91,7 +89,6 @@ export function getPivotFormatterCellActionability(
  * @param jtdConfig - The JTD configuration
  * @param pivotPoint - The pivot data point from click handlers
  * @returns Array of matching targets
- * @internal
  */
 function findAllMatchingPivotTargets(
   jtdConfig: JtdConfig,
@@ -146,7 +143,6 @@ function findAllMatchingPivotTargets(
  * @param jtdConfig - The JTD configuration
  * @param pivotPoint - The pivot data point from click handlers
  * @returns Object with actionable status and matching target
- * @internal
  */
 export function isPivotClickHandlerActionable(
   jtdConfig: JtdConfig,
@@ -171,7 +167,6 @@ export function isPivotClickHandlerActionable(
  * @param jtdConfig - The JTD configuration
  * @param pivotPoint - The pivot data point from click handlers
  * @returns Object with actionable status and all matching targets
- * @internal
  *
  * @example
  * ```typescript
@@ -216,7 +211,6 @@ export function getPivotTargetActionability(
  *
  * @param hyperlinkColor - The color to use for hyperlink text (uses theme's hyperlinkColor
  * @returns Data cell formatter function
- * @internal
  */
 export function createJtdHyperlinkDataCellFormatter(
   hyperlinkColor: string,

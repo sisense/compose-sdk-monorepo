@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { MockedSisenseContextProvider, setup } from '@/__test-helpers__';
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 
+import type { FilterTileConfig } from '../filter-tile/types.js';
 import { FiltersPanel } from './filters-panel.js';
 
 vi.mock('@/domains/filters/components/filter-tile', () => {
@@ -13,13 +14,19 @@ vi.mock('@/domains/filters/components/filter-tile', () => {
     filter,
     onChange,
     onEdit,
+    config,
   }: {
     filter: Filter;
     onChange: (filter: Filter) => void;
     onEdit: (levelIndex?: number) => void;
+    config?: FilterTileConfig;
   }) => {
     return (
-      <div data-testid="filter-tile">
+      <div
+        data-testid="filter-tile"
+        data-menu-item-ids={config?.header?.menu?.items?.map(({ id }) => id).join(',')}
+        data-lock-enabled={String(config?.actions?.lockFilter?.enabled)}
+      >
         FilterTile
         {/* Button to trigger inline editing */}
         <button data-testid="inline-edit-filter-tile-button" onClick={() => onChange(filter)} />
@@ -128,6 +135,44 @@ describe('FiltersPanel', () => {
       const payload = onFiltersChange.mock.calls[0][0] as Filter[];
       // The hidden filter must survive the write-back, not be dropped.
       expect(payload.map((f) => f.config.guid)).toEqual(['hidden-id', 'visible-id']);
+    });
+
+    it('applies the tile header config from filterTilePropsMap to the matching tile only', async () => {
+      const filters = [
+        filterFactory.members(DM.Brand.BrandID, ['1'], { guid: 'with-menu' }),
+        filterFactory.greaterThan(DM.Commerce.Cost, 100, { guid: 'without-menu' }),
+      ];
+
+      render(
+        <MockedSisenseContextProvider>
+          <FiltersPanel
+            filters={filters}
+            onFiltersChange={vi.fn()}
+            dataSources={[DM.DataSource]}
+            config={{ actions: { lockFilter: { enabled: false } } }}
+            filterTilePropsMap={{
+              'with-menu': {
+                config: {
+                  header: {
+                    menu: {
+                      items: [
+                        { type: 'action', id: 'custom', caption: 'Custom', onClick: vi.fn() },
+                      ],
+                    },
+                  },
+                },
+              },
+            }}
+          />
+        </MockedSisenseContextProvider>,
+      );
+
+      const [withMenu, withoutMenu] = await screen.findAllByTestId('filter-tile');
+      expect(withMenu).toHaveAttribute('data-menu-item-ids', 'custom');
+      expect(withoutMenu).not.toHaveAttribute('data-menu-item-ids');
+      // Tile actions keep following the panel config.
+      expect(withMenu).toHaveAttribute('data-lock-enabled', 'false');
+      expect(withoutMenu).toHaveAttribute('data-lock-enabled', 'false');
     });
   });
 

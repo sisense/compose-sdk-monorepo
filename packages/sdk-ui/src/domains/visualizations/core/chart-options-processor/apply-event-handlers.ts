@@ -24,15 +24,11 @@ import { getDataPoint } from './data-points';
 type HighchartsChartWithCustomProperties = Highcharts.Chart & {
   /**
    * Custom property that indicates that redraw was triggered by drill action,
-
-   * @internal
    */
   isDrillingDownAction?: boolean;
   /**
    * Method to drill up
    * Exposed Highchart internal method
-   *
-   * @internal
    */
   drillUp: () => void;
 };

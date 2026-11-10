@@ -412,7 +412,16 @@ export class DataService implements DataServiceI {
   }
 
   destroy() {
-    this.detachEvent();
+    // Settle a load still awaited by the caller (it rejects with LoadingCanceledError), since the
+    // listeners that would resolve it are removed below. Also detaches the data service events.
+    this.cancelLoading();
+    // The data service owns its load service. Stop the server-side query that may still be
+    // streaming for it, and release its socket listeners; otherwise a superseded query keeps
+    // running on the server and its late chunks are still received and cached.
+    this.loadService.cancelQuery().catch((error: unknown) => {
+      console.warn('DataService failed to cancel the pivot query on destroy', error);
+    });
+    this.loadService.destroy();
     this.rowsGrand = undefined;
     this.rowsTreeService = undefined;
     this.columnsTreeService = undefined;

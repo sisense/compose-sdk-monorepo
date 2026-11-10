@@ -40,7 +40,10 @@ const isVersionCompatible = (sdkVersion: string, requiredRange: string): boolean
  * @param sdkVersion - Current SDK version
  * @returns Array of validation results
  */
-const validatePlugins = (plugins: Plugin[], sdkVersion: string): PluginValidationResult[] => {
+const validatePlugins = (
+  plugins: readonly Plugin[],
+  sdkVersion: string,
+): PluginValidationResult[] => {
   const seenNames = new Set<string>();
   const results: PluginValidationResult[] = [];
   const normalizedSdkVersion = normalizeSdkVersion(sdkVersion);
@@ -116,7 +119,7 @@ const warnAboutDataSlotProblems = (plugins: readonly Plugin[]): void => {
  * @param sdkVersion - Current SDK version.
  * @returns Array of valid plugins.
  */
-export const getValidPlugins = (plugins: Plugin[], sdkVersion: string): Plugin[] => {
+export const getValidPlugins = (plugins: readonly Plugin[], sdkVersion: string): Plugin[] => {
   if (!plugins || plugins.length === 0) {
     return [];
   }

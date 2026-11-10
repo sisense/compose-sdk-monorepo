@@ -31,7 +31,7 @@ type FilterEditorProps = {
   config?: FilterEditorConfig;
 };
 
-/** @internal */
+/** Filter editor that picks the editor matching the filter attribute type. */
 export const FilterEditor = ({
   filter,
   parentFilters,

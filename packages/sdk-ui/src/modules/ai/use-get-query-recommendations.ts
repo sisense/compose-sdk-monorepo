@@ -12,6 +12,7 @@ import { QueryRecommendation } from './api/types.js';
 /** @internal */
 export const DEFAULT_RECOMMENDATIONS_COUNT = 4;
 
+/** @public */
 export interface GetQueryRecommendationsParams {
   /** Data model title or perspective title */
   contextTitle: string;
@@ -43,6 +44,8 @@ export interface GetQueryRecommendationsParams {
 
 /**
  * Parameters for {@link useGetQueryRecommendations} hook.
+ *
+ * @public
  */
 export interface UseGetQueryRecommendationsParams
   extends GetQueryRecommendationsParams,
@@ -50,6 +53,8 @@ export interface UseGetQueryRecommendationsParams
 
 /**
  * State for {@link useGetQueryRecommendations} hook.
+ *
+ * @public
  */
 export interface UseGetQueryRecommendationsState {
   /** Whether the data fetching is loading */
@@ -68,7 +73,6 @@ export interface UseGetQueryRecommendationsState {
 
 /**
  * @param params - {@link UseGetQueryRecommendationsParams}
- * @internal
  */
 export const useGetQueryRecommendationsInternal = (
   params: UseGetQueryRecommendationsParams,

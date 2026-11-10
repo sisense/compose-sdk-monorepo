@@ -16,7 +16,7 @@ import type { PivotTableDataOptionsJSON, PivotTableJSON } from '../types.js';
  *
  * @param pivotTableProps - Partial pivot table props with dataOptions
  * @returns NlqTranslationResult with PivotTableJSON or errors
- * @internal
+ * @sisenseInternal
  */
 export const translatePivotTableToJSON = (
   pivotTableProps: Partial<PivotTableProps>,

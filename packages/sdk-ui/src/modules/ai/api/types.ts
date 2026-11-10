@@ -44,14 +44,6 @@ export interface Chat {
 }
 export type ChatWithoutHistory = Omit<Chat, 'chatHistory'>;
 
-export interface LlmConfig {
-  provider: string;
-  apiKey: string;
-  baseUrl: string;
-  model: string;
-  version?: string;
-}
-
 export interface ChatRequest {
   text?: string;
   timezone?: string;
@@ -80,6 +72,8 @@ interface ErrorResponse {
 
 /**
  * Response data for NLQ request
+ *
+ * @public
  */
 export interface NlqResponseData extends ExpandedQueryModel {
   /** Detailed description of the response */
@@ -113,10 +107,16 @@ export interface QueryRecommendationConfig {
   userPrompt?: string;
 }
 
+/** @public */
 export type NlqResult = Omit<NlqResponseData, 'followupQuestions'>;
 
-/** AI-generated recommended query you can run on your data model */
+/**
+ * AI-generated recommended query you can run on your data model
+ *
+ * @public
+ */
 export interface QueryRecommendation extends Omit<NlqResponseData, 'followupQuestions'> {}
+/** @public */
 export type QueryRecommendationResponse = QueryRecommendation[];
 
 export type { GetNlgInsightsRequest } from '@/infra/api/narrative/narrative-api-types.js';
@@ -133,7 +133,11 @@ export const NLQ_RESULT_CHART_TYPES = [
   'pie',
   'bar',
 ] as const;
-/** NLQ result chart types @expandType */
+/**
+ * NLQ result chart types @expandType
+ *
+ * @public
+ */
 export type NlqResultChartType = (typeof NLQ_RESULT_CHART_TYPES)[number];
 export interface GetNlqResultRequest {
   text: string;
@@ -141,7 +145,6 @@ export interface GetNlqResultRequest {
   chartTypes: NlqResultChartType[];
 }
 
-/** @internal */
 export type SendFeedbackRequest = SendAiFeedbackRequest;
 
 /**

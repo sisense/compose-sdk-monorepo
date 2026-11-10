@@ -12,13 +12,13 @@ Table with aggregation and pagination.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`TableProps`](../interfaces/interface.TableProps.md) | Table properties |
+| `props` | [`TableProps`](../interfaces/interface.TableProps.md) | Table properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Table component
+Table component.
 
 ## Example
 

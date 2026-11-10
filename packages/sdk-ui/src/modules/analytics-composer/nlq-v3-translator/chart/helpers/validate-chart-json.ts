@@ -1,8 +1,6 @@
 /**
  * Validates top-level ChartJSON structure.
  * Detects typos in prop names and invalid chartType values.
- *
- * @internal
  */
 import { NlqTranslationError } from '../../../types.js';
 import { findBestMatch, SUGGESTION_THRESHOLD } from '../../shared/utils/fuzzy-match.js';

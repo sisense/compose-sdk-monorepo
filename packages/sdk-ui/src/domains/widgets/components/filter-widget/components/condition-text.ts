@@ -6,7 +6,6 @@
  *
  * One primary row plus an optional AND/OR chain (one connector for the whole chain),
  * published as `filterFactory.intersection` / `union` → JAQL `{ and|or: [] }`.
- * @internal
  */
 import {
   Attribute,
@@ -36,7 +35,6 @@ import { isSameAttribute } from '@/shared/utils/filters.js';
  * ```ts
  * const op: TextConditionOp = 'contains';
  * ```
- * @internal
  */
 export type TextConditionOp =
   | 'contains'
@@ -55,7 +53,6 @@ export type TextConditionOp =
  *
  * - `text` — operator needs a free-text operand (for example `contains`).
  * - `none` — operator is self-contained (for example `empty`).
- * @internal
  */
 export type TextConditionShape = 'text' | 'none';
 
@@ -63,13 +60,11 @@ export type TextConditionShape = 'text' | 'none';
  * Logical connector shared by every row in a chained text condition.
  *
  * Stored as the runtime token (`AND` / `OR`) and localized at display time.
- * @internal
  */
 export type TextConditionConnector = 'AND' | 'OR';
 
 /**
  * Catalogue entry for one selectable string condition operator.
- * @internal
  */
 export type TextConditionOperator = {
   /** Operator id passed to mapping helpers. */
@@ -102,7 +97,6 @@ export const TEXT_CHAIN_OPERATORS: readonly TextConditionOperator[] = TEXT_CONDI
 
 /**
  * One chained condition row after the primary {@link TextConditionDraft} row.
- * @internal
  */
 export type TextConditionRow = {
   /** Stable row id used for updates and removal. */
@@ -127,7 +121,6 @@ export type TextConditionRow = {
  *   extra: [{ id: 'row-1', op: 'ends-with', text: 'logy' }],
  * };
  * ```
- * @internal
  */
 export type TextConditionDraft = {
   /** Primary comparison operator. */
@@ -209,7 +202,6 @@ function chainRowLine(
  * @param draft - Text condition draft
  * @param labelOf - Resolves the localized operator label
  * @returns One non-abbreviated line per condition, or an empty array for an incomplete draft.
- * @internal
  */
 export function describeTextCondition(
   draft: TextConditionDraft,

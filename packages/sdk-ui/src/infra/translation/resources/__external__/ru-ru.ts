@@ -326,6 +326,13 @@ const translation: TranslationDictionary = {
     timeFrame: {
       /** Accessible name for the row-list popover — read to a screen reader on open. */
       listboxLabel: 'Варианты периода',
+      /** Accessible name of the chips' `+N` chip — how many frames are behind it. */
+      moreFrames_one: 'Ещё {{count}} период',
+      moreFrames_few: 'Ещё {{count}} периода',
+      moreFrames_many: 'Ещё {{count}} периодов',
+      moreFrames_other: 'Ещё {{count}} периода',
+      /** Shown instead of the chips when every frame sits on a level another filter uses. */
+      noFramesAvailable: 'Нет доступных периодов. Другие фильтры уже используют эти уровни дат.',
       /**
        * Row labels. Two shapes carry a `{{count}}`, which i18next resolves to the
        * `_one` (singular) or `_other` (plural) key by CLDR plural rules. Locales
@@ -493,6 +500,7 @@ const translation: TranslationDictionary = {
     failedTitle: 'Не удалось создать нарратив',
     failedDescription:
       'Повторите попытку позже. Если проблема не исчезнет, обратитесь к администратору.',
+    widgetUnavailable: 'Виджет больше недоступен.',
   },
   ai: {
     analyticsChatbot: 'Аналитический чат-бот',
@@ -724,6 +732,28 @@ const translation: TranslationDictionary = {
       tooltip:
         'Этот фильтр нельзя изменить на панели фильтров. Изменяйте значения непосредственно на панели.',
       infoAriaLabel: 'Сведения о связи с виджетом фильтра',
+    },
+    convertToWidget: {
+      menuItem: 'Добавить на панель',
+      dialog: {
+        title: 'Добавить на панель',
+        confirm: 'Добавить',
+        question: 'Всё равно добавить его?',
+        stem: 'Виджет фильтра с такими же настройками настроить невозможно. При добавлении этого фильтра на панель:',
+        single: {
+          unlock:
+            'Виджет фильтра с такими же настройками настроить невозможно. При добавлении этого фильтра на панель он будет разблокирован.',
+          makeRegular:
+            'Виджет фильтра с такими же настройками настроить невозможно. При добавлении этого фильтра на панель он будет преобразован в обычный фильтр.',
+          includeAll:
+            'Виджет фильтра с такими же настройками настроить невозможно. При добавлении этого фильтра на панель он будет преобразован в фильтр «Включить все».',
+        },
+        changes: {
+          unlock: 'он будет разблокирован',
+          makeRegular: 'он будет преобразован в обычный фильтр',
+          includeAll: 'он будет преобразован в фильтр «Включить все»',
+        },
+      },
     },
   },
   chart: {

@@ -1,7 +1,5 @@
 /**
  * Chart JSON processing: schema metadata, validation, and translation.
- *
- * @internal
  */
 export {
   CHART_TYPE_AXES_METADATA,

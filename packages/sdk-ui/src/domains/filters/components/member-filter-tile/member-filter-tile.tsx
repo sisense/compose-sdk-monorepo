@@ -1,11 +1,17 @@
-import { FunctionComponent, useCallback, useMemo, useState } from 'react';
+import type { FunctionComponent } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
-import { Attribute, DataSource, Filter, filterFactory, MembersFilter } from '@sisense/sdk-data';
+import type { Attribute, DataSource, Filter, MembersFilter } from '@sisense/sdk-data';
+import { filterFactory } from '@sisense/sdk-data';
 import debounce from 'lodash-es/debounce';
 import merge from 'lodash-es/merge';
 
 import { useGetFilterMembersInternal } from '@/domains/filters/hooks/use-get-filter-members';
 import { useSynchronizedFilter } from '@/domains/filters/hooks/use-synchronized-filter';
+import {
+  getFilterTileCollapseProps,
+  useFilterTileExpandedOnce,
+} from '@/domains/filters/shared/filter-tile-collapsed';
 import {
   applyMemberToggle,
   asClearAllSelection,
@@ -18,11 +24,12 @@ import ErrorBoundaryBox from '@/infra/error-boundary/error-boundary-box';
 import { cloneFilterAndToggleDisabled } from '@/shared/utils/filters';
 
 import { useFilterTileMenuItems } from '../../shared/use-filter-tile-menu-items/use-filter-tile-menu-items';
-import { ScrollWrapperOnScrollEvent } from '../filter-editor-popover/common/scroll-wrapper';
-import { FilterTileContainer, FilterTileDesignOptions } from '../filter-tile-container';
-import { FilterTileConfig } from '../filter-tile/types';
+import type { ScrollWrapperOnScrollEvent } from '../filter-editor-popover/common/scroll-wrapper';
+import type { FilterTileDesignOptions } from '../filter-tile-container';
+import { FilterTileContainer } from '../filter-tile-container';
+import type { FilterTileConfig } from '../filter-tile/types';
 import { MemberList } from './member-list';
-import { Member } from './members-reducer';
+import type { Member } from './members-reducer';
 import { PillSection } from './pill-section';
 
 const LIST_SCROLL_LOAD_MORE_THRESHOLD = 0.75;
@@ -31,6 +38,8 @@ const SEARCH_VALUE_UPDATE_DELAY = 300;
 
 /**
  * Props of the {@link MemberFilterTile} component.
+ *
+ * @public
  */
 export interface MemberFilterTileProps {
   /** Title for the filter tile, which is rendered into the header */
@@ -98,6 +107,7 @@ export interface MemberFilterTileProps {
  * @param props - Member filter tile props
  * @returns Member filter tile component
  * @group Filter Tiles
+ * @public
  */
 export const MemberFilterTile: FunctionComponent<MemberFilterTileProps> = asSisenseComponent({
   componentName: 'MemberFilterTile',
@@ -142,6 +152,7 @@ export const MemberFilterTile: FunctionComponent<MemberFilterTileProps> = asSise
   );
 
   const menuItems = useFilterTileMenuItems(filter, config, updateFilter);
+  const expandedOnce = useFilterTileExpandedOnce(filter);
 
   const {
     isError,
@@ -156,6 +167,8 @@ export const MemberFilterTile: FunctionComponent<MemberFilterTileProps> = asSise
     parentFilters: useMemo(() => [...parentFilters, searchFilter], [searchFilter, parentFilters]),
     allowMissingMembers: true,
     count: QUERY_MEMBERS_COUNT,
+    // The collapsed view builds its pills from the filter alone (allowMissingMembers)
+    enabled: expandedOnce,
   });
 
   // The members query can resolve to an error state, in which case `data` is
@@ -276,6 +289,7 @@ export const MemberFilterTile: FunctionComponent<MemberFilterTileProps> = asSise
       locked={filter.config.locked}
       toggleVisible={config?.actions?.toggleFilter?.visible}
       expandVisible={config?.actions?.expandFilter?.visible}
+      {...getFilterTileCollapseProps(filter, updateFilter)}
       linked={linked}
       menuItems={menuItems}
       onDelete={onDelete}

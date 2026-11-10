@@ -7,6 +7,8 @@ import { KpiDataPointEvent } from '../../types/data-point';
 
 /**
  * Props of the {@link KpiChartComponent} component.
+ *
+ * @public
  */
 export interface KpiChartProps
   extends WithoutPreactChartEventProps<KpiChartPropsPreact>,
@@ -52,6 +54,7 @@ export interface KpiChartProps
  * ```
  * <img src="media://kpi-chart-example-1.png" width="400px" />
  * @group Charts
+ * @public
  */
 @Component({
   standalone: false,

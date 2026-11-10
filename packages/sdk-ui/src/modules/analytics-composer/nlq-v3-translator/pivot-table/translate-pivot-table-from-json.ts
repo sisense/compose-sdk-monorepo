@@ -20,7 +20,7 @@ import {
  *
  * @param input - PivotTableInput object containing pivotTableJSON and data schema context
  * @returns NlqTranslationResult with PivotTableProps or errors
- * @internal
+ * @sisenseInternal
  */
 export const translatePivotTableFromJSON = (
   input: PivotTableInput,

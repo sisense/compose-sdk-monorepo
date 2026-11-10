@@ -1,6 +1,10 @@
 import { type FunctionComponent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { Narrative, type NarrativeState } from '@/domains/narrative/components/narrative';
+import {
+  Narrative,
+  type NarrativeState,
+  type NarrativeWidgetLinks,
+} from '@/domains/narrative/components/narrative';
 import { useNarrativeWidgetState } from '@/domains/narrative/hooks/use-narrative-widget-state.js';
 import { useTrackNarrativeCopy } from '@/domains/narrative/hooks/use-track-narrative-copy.js';
 import { withHeaderItemsInConfig } from '@/domains/widgets/helpers/header-items-utils.js';
@@ -63,6 +67,7 @@ export const NarrativeWidget: FunctionComponent<NarrativeWidgetProps> = asSisens
     generateOnMount = false,
     generateOnMountTriggerType,
     aiContextHint = false,
+    widgetLinks,
     onReady,
     onStateChange,
     onGenerated,
@@ -95,7 +100,7 @@ export const NarrativeWidget: FunctionComponent<NarrativeWidgetProps> = asSisens
   });
   const trackCopy = useTrackNarrativeCopy({ dashboardId, widgetEntityId });
 
-  const { state, generate } = useNarrativeWidgetState({
+  const { state, generate, getLinkedWidgetId } = useNarrativeWidgetState({
     widgets,
     dashboardId,
     sharedMode,
@@ -113,6 +118,22 @@ export const NarrativeWidget: FunctionComponent<NarrativeWidgetProps> = asSisens
         ? { status: 'error', kind: 'quota-exceeded' }
         : state,
     [state, quotaState?.isExceeded],
+  );
+
+  // The figures link to request-relative targets; the host answers by widget id.
+  const narrativeWidgetLinks = useMemo(
+    (): NarrativeWidgetLinks | undefined =>
+      widgetLinks && {
+        getWidgetTitle: (target) => {
+          const widgetId = getLinkedWidgetId(target);
+          return widgetId === undefined ? undefined : widgetLinks.getWidgetTitle(widgetId);
+        },
+        onWidgetLinkClick: (target) => {
+          const widgetId = getLinkedWidgetId(target);
+          if (widgetId !== undefined) widgetLinks.onWidgetLinkClick(widgetId);
+        },
+      },
+    [widgetLinks, getLinkedWidgetId],
   );
 
   const quotaWarning =
@@ -174,6 +195,7 @@ export const NarrativeWidget: FunctionComponent<NarrativeWidgetProps> = asSisens
       state={effectiveState}
       quotaWarning={quotaWarning}
       aiContextHint={aiContextHint}
+      widgetLinks={narrativeWidgetLinks}
       onGenerate={generate}
       // The host that owns the chrome also owns the loading treatment.
       showLoadingOverlay={!containerless}

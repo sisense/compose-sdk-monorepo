@@ -6,7 +6,6 @@
  * (L + 0.05) / 0.05`, i.e. below `sqrt(1.05 * 0.05) - 0.05 ~= 0.179`. Mid-gray backgrounds
  * (e.g. `#999999`, luminance ~0.32) therefore keep dark text instead of forcing white at a
  * failing ~2.85:1 ratio.
- * @internal
  */
 export const DARK_BACKGROUND_LUMINANCE_THRESHOLD = 0.179;
 
@@ -17,7 +16,6 @@ type Rgba = { r: number; g: number; b: number; a: number };
  * Parses a hex color string (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`) into its channels, or
  * `undefined` when `color` doesn't match a hex color at all (named colors like `'green'`,
  * functional notations like `rgb()`/`hsl()`, or an empty/missing value).
- * @internal
  */
 export function parseHexColor(color: string | undefined): Rgba | undefined {
   if (!color) {
@@ -58,7 +56,6 @@ function linearizeChannel(channel: number): number {
  * `undefined` when the color can't be parsed as hex, or is mostly transparent (alpha below 0.5)
  * -- a mostly-transparent background shows whatever is behind the card, so there's no reliable
  * color to measure contrast against.
- * @internal
  */
 export function relativeLuminance(color: string | undefined): number | undefined {
   const rgba = parseHexColor(color);
@@ -78,7 +75,6 @@ export function relativeLuminance(color: string | undefined): number | undefined
  * and is dark enough ({@link relativeLuminance} below {@link DARK_BACKGROUND_LUMINANCE_THRESHOLD});
  * an unset, unparseable (named color, `rgb()`/`hsl()`), or mostly transparent background falls
  * back to `false` (the theme's own text color) rather than a guess that could make text invisible.
- * @internal
  */
 export function resolveOnColor(backgroundColor: string | undefined): boolean {
   const luminance = relativeLuminance(backgroundColor);
@@ -88,14 +84,12 @@ export function resolveOnColor(backgroundColor: string | undefined): boolean {
 /**
  * Minimum WCAG contrast ratio for non-text graphics (WCAG 1.4.11), used to decide whether the
  * theme's accent color is legible for the sparkline against a custom card background.
- * @internal
  */
 export const GRAPHICS_MIN_CONTRAST_RATIO = 3;
 
 /**
  * Computes the WCAG contrast ratio (1-21) between two hex colors, or `undefined` when either
  * color can't be measured ({@link relativeLuminance} returns `undefined` for it).
- * @internal
  */
 export function contrastRatio(a: string | undefined, b: string | undefined): number | undefined {
   const la = relativeLuminance(a);
@@ -114,7 +108,6 @@ export function contrastRatio(a: string | undefined, b: string | undefined): num
  * better against the background. With no custom background -- or one that can't be measured
  * (named color, `rgb()`, mostly transparent) -- the accent is returned unchanged, matching the
  * text behavior of {@link resolveOnColor}.
- * @internal
  */
 export function resolveSparklineColor(options: {
   accent: string;

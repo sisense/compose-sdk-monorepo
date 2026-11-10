@@ -1,5 +1,5 @@
 /* eslint-disable rulesdir/opacity-zero-needs-focus-visible */
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import styled from '@emotion/styled';
@@ -31,6 +31,8 @@ const LoaderWrapper = styled.div<{ delay: number }>`
 
 /**
  * Loading overlay props.
+ *
+ * @public
  */
 export type LoadingOverlayProps = {
   /**
@@ -57,19 +59,47 @@ export type LoadingOverlayProps = {
  * </LoadingOverlay>
  * ```
  * @group Primitives
+ * @public
  */
-export const LoadingOverlay = ({ isVisible = true, children }: LoadingOverlayProps) => {
+export const LoadingOverlay = (props: LoadingOverlayProps) => {
+  const { isVisible = true, children } = props;
   const { app } = useSisenseContext();
-  const { t } = useTranslation();
   const isLoaderEnabled = app?.settings?.loadingIndicatorConfig?.enabled ?? true;
-  const shouldShowLoader = isLoaderEnabled && isVisible;
-  const loaderDelay = app?.settings?.loadingIndicatorConfig?.delay ?? 0;
+  // 500 ms by default, to avoid flickering between re-renders; none while the app is created.
+  const loaderDelay = app?.settings?.loadingIndicatorConfig?.delay ?? (app ? 500 : 0);
+  return (
+    <LoadingDotsOverlay isVisible={isLoaderEnabled && isVisible} delay={loaderDelay}>
+      {children}
+    </LoadingDotsOverlay>
+  );
+};
+
+/** Props of {@link LoadingDotsOverlay}. */
+export type LoadingDotsOverlayProps = {
+  /** Whether the dots show. */
+  isVisible: boolean;
+  /** Delay in milliseconds before the dots show. */
+  delay: number;
+  /** Child component to wrap in the overlay. */
+  children?: ReactNode;
+};
+
+/**
+ * The dots of {@link LoadingOverlay}, with the visibility and delay given by the caller instead
+ * of read from the app settings.
+ *
+ * @param props - Overlay props.
+ * @returns Child component wrapped in the dots overlay.
+ */
+export const LoadingDotsOverlay = (props: LoadingDotsOverlayProps) => {
+  const { isVisible, delay, children } = props;
+  const { t } = useTranslation();
   const { themeSettings } = useThemeContext();
   return (
     <div id="overlay" className="csdk-relative csdk-h-full">
-      {shouldShowLoader && (
+      {isVisible && (
         <LoaderWrapper
-          delay={loaderDelay}
+          delay={delay}
           role="status"
           aria-label={t('loadingOverlay.label')}
           data-testid="csdk-loading-overlay"

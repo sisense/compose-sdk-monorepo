@@ -7,6 +7,8 @@ import { setupHelper } from '../../helpers/setup-helper';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!MemberFilterTile | `MemberFilterTile`} component.
+ *
+ * @public
  */
 export interface MemberFilterTileProps extends MemberFilterTilePropsPreact {}
 
@@ -50,6 +52,7 @@ export interface MemberFilterTileProps extends MemberFilterTilePropsPreact {}
  * @param props - MemberFilterTile props
  * @returns MemberFilterTile component
  * @group Filter Tiles
+ * @public
  */
 
 export const MemberFilterTile = defineComponent({

@@ -18,8 +18,6 @@ import { getDataOptionTitle, isDerivedResultColumn, isMeasureColumn } from './ut
  * A measure column whose underlying `column` is not a real dimensional measure (e.g. a plain
  * Fusion `MeasureColumn` DTO) is left untouched — `measureFactory.trend`/`.forecast` require a
  * dimensional {@link Measure}.
- *
- * @internal
  */
 export function withTrendForecastColumns(
   dataOptions: Readonly<TableDataOptionsInternal>,
@@ -72,8 +70,6 @@ export function withTrendForecastColumns(
  *
  * Must run *after* any measure-name aliasing (e.g. `withUniqueMeasureNames`) — the expected
  * response header is built from the measure's name at that point, whatever it is.
- *
- * @internal
  */
 export function withForecastRangeColumns(
   dataOptions: Readonly<TableDataOptionsInternal>,

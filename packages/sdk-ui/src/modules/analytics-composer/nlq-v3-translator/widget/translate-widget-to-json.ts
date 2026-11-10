@@ -134,7 +134,12 @@ export const translateWidgetToJSON = (
         }),
         ...(widgetProps.config !== undefined && { config: widgetProps.config }),
         ...(widgetProps.dataOptions !== undefined && {
-          dataOptions: widgetProps.dataOptions as Record<string, unknown>,
+          // Serialize CSDK elements (attributes, measures) through their toJSON(), so the
+          // result is plain JSON like the rest of WidgetJSON instead of live class instances.
+          dataOptions: JSON.parse(JSON.stringify(widgetProps.dataOptions)) as Record<
+            string,
+            unknown
+          >,
         }),
         ...(widgetProps.styleOptions !== undefined && { styleOptions: widgetProps.styleOptions }),
         ...(widgetProps.customOptions !== undefined && {

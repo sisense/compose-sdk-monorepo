@@ -4,8 +4,6 @@ import { AppConfig, SystemSettings } from './types';
 
 /**
  * Raw JSON shape of `GET api/v1/settings/system` (Fusion wire key is `displayName`).
- *
- * @internal
  */
 export type SystemSettingsWire = {
   tracking?: SystemSettings['tracking'];
@@ -20,7 +18,6 @@ export type SystemSettingsWire = {
  *
  * @param wire - Raw API response (or already-normalized settings)
  * @returns Normalized system settings
- * @internal
  */
 export function normalizeSystemSettings(
   wire: SystemSettingsWire | null | undefined,

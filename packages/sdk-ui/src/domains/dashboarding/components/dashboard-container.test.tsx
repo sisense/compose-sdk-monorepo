@@ -2,8 +2,10 @@ import { filterFactory } from '@sisense/sdk-data';
 import { fireEvent, render } from '@testing-library/react';
 
 import { MockedSisenseContextProvider } from '@/__test-helpers__';
-import { DashboardHeaderProps } from '@/domains/dashboarding/types';
-import { FiltersPanelProps } from '@/domains/filters';
+import { revealWidget } from '@/domains/dashboarding/reveal-widget/reveal-widget.js';
+import type { DashboardHeaderProps } from '@/domains/dashboarding/types';
+import type { FiltersPanelProps } from '@/domains/filters';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 
 import * as DM from '../../../__test-helpers__/sample-ecommerce';
 import { DashboardContainer } from './dashboard-container';
@@ -27,7 +29,10 @@ vi.mock('./dashboard-header/dashboard-header', async (importOriginal) => {
 vi.mock('@/domains/filters', () => {
   return {
     FiltersPanel: (props: FiltersPanelProps) => (
-      <div data-testid="filter-panel">
+      <div
+        data-testid="filter-panel"
+        data-tile-props-guids={Object.keys(props.filterTilePropsMap ?? {}).join(',')}
+      >
         <button
           data-testid="filter-panel-button"
           onClick={() => props.onFiltersChange(props.filters)}
@@ -36,6 +41,25 @@ vi.mock('@/domains/filters', () => {
     ),
   };
 });
+
+vi.mock('@/domains/dashboarding/reveal-widget/reveal-widget.js', () => ({ revealWidget: vi.fn() }));
+
+/** A narrative stands in with what it would ask the dashboard about its linked figures. */
+vi.mock('@/domains/widgets/components/widget', () => ({
+  Widget: (props: WidgetProps) =>
+    props.widgetType === 'narrative' ? (
+      <div data-testid="narrative">
+        {['c1', 'c2', 'n1', 'gone'].map((id) => (
+          <span key={id} data-testid={`title-${id}`}>
+            {String(props.widgetLinks?.getWidgetTitle(id))}
+          </span>
+        ))}
+        <button data-testid="link-c1" onClick={() => props.widgetLinks?.onWidgetLinkClick('c1')} />
+      </div>
+    ) : (
+      <div data-testid="widget">{props.id}</div>
+    ),
+}));
 
 const ToolbarFilterToggleButton = ({
   collapsed,
@@ -78,6 +102,28 @@ describe('DashboardContainer', () => {
     expect(getByTestId('dashboard-header')).toBeInTheDocument();
     expect(getByTestId('csdk-widgets-panel')).toBeInTheDocument();
     expect(getByTestId('filter-panel')).toBeInTheDocument();
+  });
+
+  it('should pass filterTilePropsMap to the filters panel', () => {
+    const { getByTestId } = render(
+      <MockedSisenseContextProvider>
+        <DashboardContainer
+          title="Test Dashboard"
+          editMode={false}
+          layoutOptions={{}}
+          config={{}}
+          widgets={[]}
+          filters={[]}
+          onFiltersChange={vi.fn()}
+          onLayoutChange={vi.fn()}
+          filterPanelCollapsed={false}
+          onFilterPanelCollapsedChange={vi.fn()}
+          filterTilePropsMap={{ 'filter-guid': { config: { header: { menu: { items: [] } } } } }}
+        />
+      </MockedSisenseContextProvider>,
+    );
+
+    expect(getByTestId('filter-panel')).toHaveAttribute('data-tile-props-guids', 'filter-guid');
   });
 
   it('should render without header and filters panel', () => {
@@ -406,5 +452,78 @@ describe('DashboardContainer', () => {
     filterToggleButton = collapsedContainer.querySelector('[aria-label="Toggle filters panel"]');
     expect(filterToggleButton).toHaveAttribute('title', 'Show Filters');
     expect(filterToggleButton).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  describe('linked narrative figures', () => {
+    const chart = (id: string, title: string): WidgetProps => ({
+      widgetType: 'chart',
+      id,
+      title,
+      chartType: 'line',
+      dataOptions: { category: [], value: [] },
+    });
+    const widgets: WidgetProps[] = [
+      { widgetType: 'narrative', id: 'n1' },
+      chart('c1', 'Revenue'),
+      chart('c2', 'Returns'),
+    ];
+    const layoutOptions = {
+      widgetsPanel: {
+        columns: [
+          {
+            widthPercentage: 100,
+            rows: [
+              {
+                cells: [
+                  { widgetId: 'n1', widthPercentage: 50, height: 200 },
+                  { widgetId: 'c1', widthPercentage: 50, height: 200 },
+                ],
+              },
+              { cells: [{ widgetId: 'c2', widthPercentage: 100, height: 200, hidden: true }] },
+            ],
+          },
+        ],
+      },
+    };
+
+    function renderDashboard() {
+      return render(
+        <MockedSisenseContextProvider>
+          <DashboardContainer
+            title="Test Dashboard"
+            editMode={false}
+            layoutOptions={layoutOptions}
+            config={{}}
+            widgets={widgets}
+            filters={[]}
+            onFiltersChange={vi.fn()}
+            onLayoutChange={vi.fn()}
+            filterPanelCollapsed={false}
+            onFilterPanelCollapsedChange={vi.fn()}
+          />
+        </MockedSisenseContextProvider>,
+      );
+    }
+
+    it('names a visible widget and treats hidden, narrative and missing widgets as not on the page', () => {
+      const { getByTestId } = renderDashboard();
+
+      expect(getByTestId('title-c1')).toHaveTextContent('Revenue');
+      expect(getByTestId('title-c2')).toHaveTextContent('undefined');
+      expect(getByTestId('title-n1')).toHaveTextContent('undefined');
+      expect(getByTestId('title-gone')).toHaveTextContent('undefined');
+    });
+
+    it("reveals the clicked widget's cell in the brand colour", () => {
+      const { getByTestId, container } = renderDashboard();
+
+      fireEvent.click(getByTestId('link-c1'));
+
+      const cell = container.querySelector('[data-widget-id="c1"]');
+      expect(cell).not.toBeNull();
+      expect(vi.mocked(revealWidget)).toHaveBeenCalledExactlyOnceWith(cell, {
+        color: expect.stringMatching(/^#|^rgb/),
+      });
+    });
   });
 });

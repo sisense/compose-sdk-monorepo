@@ -58,7 +58,6 @@ import { getHeightTier, getSizeTier } from './use-size-tier.js';
  * which breaks the `isCorrectRendererProps` type predicate used by
  * `ChartBuilder<'kpi'>`, so this component narrows internally instead (see
  * the cast below).
- * @internal
  */
 export type KpiChartRendererProps = {
   chartData: KpiChartData;
@@ -102,7 +101,6 @@ const DEFAULT_PERIOD_DATE_FORMAT = 'MMM yyyy';
  * {@link KpiValue}, {@link KpiComparison}, {@link KpiSparkline}), and owns everything that
  * doesn't belong to a single subcomponent: the `onBeforeRender` pipeline, the no-data/no-results
  * branch, size-tier-driven degradation, and the click/context-menu handlers.
- * @internal
  */
 export const KpiChartRenderer: React.FC<KpiChartRendererProps> = ({
   chartData,
@@ -509,7 +507,6 @@ function isKpiChartDesignOptions(
 /**
  * Checks whether the given generic chart renderer props are shaped as
  * {@link KpiChartRendererProps}, narrowing on `chartData`, `dataOptions`, and `designOptions`.
- * @internal
  */
 export const isKpiChartRendererProps = (
   props: ChartRendererProps,

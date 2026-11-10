@@ -29,7 +29,6 @@ const StyledSelectField = styled.div<Focusable & Themable>`
  * Renders the select trigger field used by filter-editor select controls.
  * @param props - Select field props, including focus state and theme settings.
  * @returns Select trigger element with a stable test id.
- * @internal
  */
 export const SelectField = forwardRef<
   HTMLDivElement,

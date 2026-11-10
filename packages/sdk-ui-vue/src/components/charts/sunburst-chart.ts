@@ -7,6 +7,8 @@ import { setupHelper } from '../../helpers/setup-helper';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!SunburstChart | `SunburstChart`} component.
+ *
+ * @public
  */
 export interface SunburstChartProps extends SunburstChartPropsPreact {}
 
@@ -38,6 +40,7 @@ export interface SunburstChartProps extends SunburstChartPropsPreact {}
  * @param props - Sunburst Chart properties
  * @returns Sunburst Chart component
  * @group Charts
+ * @public
  */
 export const SunburstChart = defineComponent({
   props: {

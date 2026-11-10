@@ -4,6 +4,8 @@ import { DashboardHeaderTarget } from './dashboard-header-targets';
 
 /**
  * Size of a custom dashboard header item, in pixels.
+ *
+ * @public
  */
 export interface DashboardHeaderItemSize {
   /**
@@ -26,6 +28,8 @@ export interface DashboardHeaderItemSize {
 
 /**
  * Props passed to a {@link DashboardHeaderItemComponent} when it is rendered.
+ *
+ * @public
  */
 export interface DashboardHeaderItemComponentProps {
   /** The size resolved for the item by the header layout, with defaults applied. */
@@ -43,6 +47,8 @@ export interface DashboardHeaderItemComponentProps {
 
 /**
  * A React component that renders the content of a custom dashboard header item.
+ *
+ * @public
  */
 export type DashboardHeaderItemComponent = (props: DashboardHeaderItemComponentProps) => ReactNode;
 
@@ -54,6 +60,8 @@ export type DashboardHeaderItemComponent = (props: DashboardHeaderItemComponentP
  *   Pass a {@link DashboardHeaderTargets} constant to anchor to a built-in item (works even when
  *   that built-in is currently hidden), or any custom item id to anchor to another injected item.
  * - `first` / `last` — placed at the very start/end of the header.
+ *
+ * @public
  */
 export type DashboardHeaderItemPosition =
   | { type: 'auto' }
@@ -64,6 +72,8 @@ export type DashboardHeaderItemPosition =
 
 /**
  * A custom item to inject into the dashboard header.
+ *
+ * @public
  */
 export interface DashboardHeaderItem {
   /**
@@ -92,11 +102,15 @@ export interface DashboardHeaderItem {
  * A dashboard header item after the built-in and custom items have been ordered (position applied).
  *
  * This is the shape passed to {@link DashboardHeaderConfig.onBeforeRender}.
+ *
+ * @public
  */
 export type DashboardResolvedHeaderItem = Omit<DashboardHeaderItem, 'position'>;
 
 /**
  * Transforms the fully ordered list of dashboard header items right before rendering.
+ *
+ * @public
  */
 export type DashboardHeaderItemsTransform = (
   items: ReadonlyArray<DashboardResolvedHeaderItem>,
@@ -104,6 +118,8 @@ export type DashboardHeaderItemsTransform = (
 
 /**
  * Configuration for the dashboard header items.
+ *
+ * @public
  */
 export interface DashboardHeaderConfig {
   /**

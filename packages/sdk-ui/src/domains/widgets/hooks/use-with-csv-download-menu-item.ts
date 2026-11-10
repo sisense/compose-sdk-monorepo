@@ -25,7 +25,6 @@ export type UseWithCsvDownloadMenuParams = {
  * @param params.enabled - Whether the "Download CSV" menu item is enabled.
  * @param params.onClick - Click handler for the "CSV File" leaf item.
  * @returns Header config to pass to {@link WidgetContainer}
- * @internal
  */
 export function useWithCsvDownloadMenuItem({
   baseHeaderConfig,

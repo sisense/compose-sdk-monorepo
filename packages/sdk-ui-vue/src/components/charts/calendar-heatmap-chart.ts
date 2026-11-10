@@ -7,6 +7,8 @@ import { setupHelper } from '../../helpers/setup-helper';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!CalendarHeatmapChart | `CalendarHeatmapChart`} component.
+ *
+ * @public
  */
 export interface CalendarHeatmapChartProps extends CalendarHeatmapChartPropsPreact {}
 
@@ -43,6 +45,7 @@ export interface CalendarHeatmapChartProps extends CalendarHeatmapChartPropsPrea
  * @param {CalendarHeatmapChartProps} - Calendar heatmap chart properties
  * @returns Calendar Heatmap Chart component
  * @group Charts
+ * @public
  */
 export const CalendarHeatmapChart = defineComponent({
   props: {

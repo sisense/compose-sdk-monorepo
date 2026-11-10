@@ -1,4 +1,3 @@
-/* eslint-disable promise/catch-or-return */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -7,18 +6,19 @@ import {
   type SortingSettingsChangePayload,
 } from '@sisense/sdk-pivot-ui';
 
+import { pivot as pivotManifest } from '@/domains/widgets/built-in-widgets/pivot/manifest';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
 import { TranslatableError } from '@/infra/translation/translatable-error';
-import { PivotTableProps } from '@/props';
+import type { PivotTableProps } from '@/props';
 import {
   DEFAULT_PIVOT_TABLE_SIZE,
   DynamicSizeContainer,
 } from '@/shared/components/dynamic-size-container';
 import { type ContainerSize } from '@/shared/components/dynamic-size-container/dynamic-size-container';
-import { LoadingOverlay } from '@/shared/components/loading-overlay';
 import { NoResultsOverlay } from '@/shared/components/no-results-overlay/no-results-overlay';
+import { VisualizationLoadingOverlay } from '@/shared/components/visualization-loading-indicator/visualization-loading-indicator';
 import { useHasChanged } from '@/shared/hooks/use-has-changed';
 import { useSyncedState } from '@/shared/hooks/use-synced-state';
 
@@ -293,12 +293,14 @@ const NO_RESULTS_HEIGHT = 200;
  *
  * Follow the link to {@link AppConfig} for more details on the available settings.
  *
- * @param props - Pivot Table properties
- * @returns Pivot Table component
+ * @param props - Pivot Table properties.
+ * @returns Pivot Table component.
  * @group Data Grids
+ * @public
  */
 export const PivotTable = asSisenseComponent({
   componentName: 'PivotTable',
+  loadingSkeleton: pivotManifest.loadingSkeleton,
 })((pivotTableProps: PivotTableProps) => {
   const {
     dataSet,
@@ -424,6 +426,7 @@ export const PivotTable = asSisenseComponent({
   // Therefore, "usePivotDataLoading" hook should be invoked only after the "useRenderPivot" hook.
   const {
     isLoading,
+    hasLoaded,
     isNoResults,
     error: queryError,
   } = usePivotDataLoading({
@@ -491,7 +494,11 @@ export const PivotTable = asSisenseComponent({
       }}
       onSizeChange={updateSize}
     >
-      <LoadingOverlay isVisible={isLoading}>
+      <VisualizationLoadingOverlay
+        variant={pivotManifest.loadingSkeleton}
+        isVisible={isLoading}
+        isRefresh={hasLoaded}
+      >
         <>
           {isNoResults && <NoResultsOverlay iconType="table" />}
           <div
@@ -504,7 +511,7 @@ export const PivotTable = asSisenseComponent({
             {pivotElement}
           </div>
         </>
-      </LoadingOverlay>
+      </VisualizationLoadingOverlay>
     </DynamicSizeContainer>
   );
 });

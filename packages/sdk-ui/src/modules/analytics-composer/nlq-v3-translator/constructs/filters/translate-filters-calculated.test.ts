@@ -201,7 +201,7 @@ describe('filters on calculated dimensions', () => {
       expect(getErrors(result)[0]).toContain('Expected attribute string');
     });
 
-    it('rejects aggregating a calculated dimension, which the engine cannot run', () => {
+    it('aggregates a calculated dimension, with the dimension in the measure context', () => {
       const result = translateMeasuresFromJSON({
         data: [
           { function: 'measureFactory.sum', args: [cdCall('[c]', { '[c]': 'DM.Commerce.Cost' })] },
@@ -209,8 +209,16 @@ describe('filters on calculated dimensions', () => {
         context: CONTEXT,
       });
 
-      expect(result.success).toBe(false);
-      expect(getErrors(result)[0]).toContain('Cannot aggregate a calculated dimension');
+      expect(result.success).toBe(true);
+      const jaql = getSuccessData(result)[0].measure.jaql().jaql as {
+        formula: string;
+        context: object;
+      };
+      expect(jaql).toMatchObject({ type: 'measure', formula: 'SUM([CD])' });
+      expect(Object.values(jaql.context)[0]).toMatchObject({
+        type: 'calculated_dimension',
+        formula: '[c]',
+      });
     });
 
     it.each([
@@ -218,8 +226,9 @@ describe('filters on calculated dimensions', () => {
       ['max', []],
       ['count', []],
       ['countDistinct', []],
+      ['average', []],
       ['aggregate', ['sum']],
-    ])('rejects %s over a calculated dimension', (fn, extraArgs) => {
+    ])('accepts %s over a calculated dimension', (fn, extraArgs) => {
       const result = translateMeasuresFromJSON({
         data: [
           {
@@ -230,8 +239,36 @@ describe('filters on calculated dimensions', () => {
         context: CONTEXT,
       });
 
+      expect(result.success).toBe(true);
+    });
+
+    it('rejects a numeric aggregation over a text calculated dimension', () => {
+      const result = translateMeasuresFromJSON({
+        data: [{ function: 'measureFactory.sum', args: [textCd] }],
+        context: CONTEXT,
+      });
+
       expect(result.success).toBe(false);
-      expect(getErrors(result)[0]).toContain('Cannot aggregate a calculated dimension');
+      expect(getErrors(result)[0]).toContain('must be numeric type, got text');
+    });
+
+    it('rejects a numeric aggregate type over a text calculated dimension', () => {
+      const result = translateMeasuresFromJSON({
+        data: [{ function: 'measureFactory.aggregate', args: [textCd, 'sum'] }],
+        context: CONTEXT,
+      });
+
+      expect(result.success).toBe(false);
+      expect(getErrors(result)[0]).toContain('must be numeric type, got text');
+    });
+
+    it('accepts a non-numeric aggregate type over a text calculated dimension', () => {
+      const result = translateMeasuresFromJSON({
+        data: [{ function: 'measureFactory.aggregate', args: [textCd, 'count'] }],
+        context: CONTEXT,
+      });
+
+      expect(result.success).toBe(true);
     });
   });
 });

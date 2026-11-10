@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ChatContextDetails, ChatMode } from '@/modules/ai/api/types';
 
+/** @public */
 export interface ChatConfig {
   /**
    * Boolean flag to show or hide suggested questions following a chat response. Currently
@@ -74,16 +75,16 @@ export interface ChatConfig {
   /**
    * Boolean flag to show or hide the header in a chat session.
    *
-   * @default true
    * @internal
+   * @default true
    */
   enableHeader?: boolean;
 
   /**
    * Boolean flag to show or hide the insights button in a chat session.
    *
-   * @default true
    * @internal
+   * @default true
    */
   enableInsights?: boolean;
 

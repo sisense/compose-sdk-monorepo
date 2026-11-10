@@ -45,7 +45,6 @@ function translateKpiComparison(comparison: KpiComparison): KpiComparisonInterna
 
 /**
  * Translates the public KPI data options into their internal, normalized shape.
- * @internal
  */
 export function translateKpiChartDataOptions(
   dataOptions: KpiChartDataOptions,
@@ -67,7 +66,6 @@ export function translateKpiChartDataOptions(
  *
  * @param dataOptions - Internal KPI data options to read the `category` column from
  * @returns The category attribute as a single-element array, or an empty array when none is set
- * @internal
  */
 export function getKpiAttributes(dataOptions: KpiChartDataOptionsInternal): Attribute[] {
   if (dataOptions.category && isAttributeColumn(dataOptions.category.column)) {
@@ -94,7 +92,6 @@ export function getKpiAttributes(dataOptions: KpiChartDataOptionsInternal): Attr
  *
  * @param category - Internal category column of the KPI data options, if any
  * @returns `true` when a category is set and its column holds datetime values
- * @internal
  */
 export function isDateCategory(category: StyledColumn | undefined): category is StyledColumn {
   return !!category && isDatetime(category.column.type);
@@ -104,7 +101,6 @@ export function isDateCategory(category: StyledColumn | undefined): category is 
  * Extracts every measure a KPI chart's query needs: the headline `value`, the hidden measures
  * backing its formula-driven conditional color rules, and whichever comparison measure
  * (`delta`/`target`/`value`) is configured.
- * @internal
  */
 export function getKpiMeasures(dataOptions: KpiChartDataOptionsInternal): Measure[] {
   const styledMeasures: StyledMeasureColumn[] = [
@@ -128,7 +124,6 @@ export function getKpiMeasures(dataOptions: KpiChartDataOptionsInternal): Measur
 
 /**
  * Checks whether the given chart data options are shaped as {@link KpiChartDataOptions}.
- * @internal
  */
 export function isKpiChartDataOptions(
   dataOptions: ChartDataOptions,
@@ -153,7 +148,6 @@ export function isKpiChartDataOptions(
 /**
  * Checks whether the given internal chart data options are shaped as
  * {@link KpiChartDataOptionsInternal}.
- * @internal
  */
 export function isKpiChartDataOptionsInternal(
   dataOptions: ChartDataOptionsInternal,

@@ -41,6 +41,7 @@ import { useExecuteQueryByWidgetIdInternal } from '../hooks/use-execute-query-by
  * @returns ExecuteQueryByWidgetId component
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 export const ExecuteQueryByWidgetId: FunctionComponent<ExecuteQueryByWidgetIdProps> =
   asSisenseComponent({

@@ -585,5 +585,61 @@ describe('useNarrativeWidgetState', () => {
       expect(requests).toHaveLength(1);
       expect(dashboardRequests).toHaveLength(0);
     });
+
+    it('reads a linked figure target as the widget id', async () => {
+      lookupResponse = cacheHit;
+      respondToDashboardWith(ok);
+      const { result } = await renderNarrative({ dashboardId: 'd1' });
+
+      await waitFor(() => expect(result.current.state.status).toBe('ready'));
+      expect(result.current.getLinkedWidgetId('5f1a2b3c4d5e6f7a8b9c0d1e')).toBe(
+        '5f1a2b3c4d5e6f7a8b9c0d1e',
+      );
+    });
+  });
+
+  describe('linked figures', () => {
+    it('traces a query index to the widget the query was built from', async () => {
+      respondWith(ok);
+      const { result } = await renderNarrative({ widgets: [text, chart('c1'), chart('c2')] });
+
+      act(() => result.current.generate());
+
+      await waitFor(() => expect(result.current.state.status).toBe('ready'));
+      expect(result.current.getLinkedWidgetId('0')).toBe('c1');
+      expect(result.current.getLinkedWidgetId('1')).toBe('c2');
+    });
+
+    it('names no widget for an index outside the request or a target that is not an index', async () => {
+      respondWith(ok);
+      const { result } = await renderNarrative({ widgets: [chart('c1')] });
+
+      act(() => result.current.generate());
+
+      await waitFor(() => expect(result.current.state.status).toBe('ready'));
+      expect(result.current.getLinkedWidgetId('1')).toBeUndefined();
+      expect(result.current.getLinkedWidgetId('c1')).toBeUndefined();
+      expect(result.current.getLinkedWidgetId('0.0')).toBeUndefined();
+    });
+
+    it('keeps tracing to the widgets of the request after the widgets change', async () => {
+      respondWith(ok);
+      const { result, rerender } = await renderNarrative({ widgets: [chart('c1'), chart('c2')] });
+
+      act(() => result.current.generate());
+      await waitFor(() => expect(result.current.state.status).toBe('ready'));
+      rerender({ widgets: [chart('c2')] });
+
+      expect(result.current.getLinkedWidgetId('0')).toBe('c1');
+    });
+
+    it('traces the cached narrative found on mount', async () => {
+      lookupResponse = cacheHit;
+      respondWith(ok);
+      const { result } = await renderNarrative({ widgets: [text, chart('c1')] });
+
+      await waitFor(() => expect(result.current.state.status).toBe('ready'));
+      expect(result.current.getLinkedWidgetId('0')).toBe('c1');
+    });
   });
 });

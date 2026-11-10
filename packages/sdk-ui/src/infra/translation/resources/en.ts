@@ -342,6 +342,13 @@ export const translation = {
     timeFrame: {
       /** Accessible name for the row-list popover — read to a screen reader on open. */
       listboxLabel: 'Time frame options',
+      /** Accessible name of the chips' `+N` chip — how many frames are behind it. */
+      moreFrames_one: '{{count}} more time frame',
+      moreFrames_few: '{{count}} more time frames',
+      moreFrames_many: '{{count}} more time frames',
+      moreFrames_other: '{{count}} more time frames',
+      /** Shown instead of the chips when every frame sits on a level another filter uses. */
+      noFramesAvailable: 'No time frames available. Other filters already use these date levels.',
       /**
        * Row labels. Two shapes carry a `{{count}}`, which i18next resolves to a plural
        * suffix (`_one` / `_few` / `_many` / `_other`) by CLDR rules for the active locale.
@@ -519,6 +526,7 @@ export const translation = {
     failedTitle: 'Unable to generate the narrative',
     failedDescription:
       'Please try again later. If the problem persists, contact your administrator.',
+    widgetUnavailable: 'Widget is no longer available.',
   },
   ai: {
     analyticsChatbot: 'Analytics Chatbot',
@@ -752,6 +760,28 @@ export const translation = {
       tooltip:
         "This filter can't be edited from the filter panel. Change its values directly on the dashboard.",
       infoAriaLabel: 'Linked to filter widget info',
+    },
+    convertToWidget: {
+      menuItem: 'Add to dashboard',
+      dialog: {
+        title: 'Add to dashboard',
+        confirm: 'Add',
+        question: 'Do you still want to add it?',
+        stem: 'Filter Widget with the same settings cannot be configured. Adding this filter to the dashboard will:',
+        single: {
+          unlock:
+            'Filter Widget with the same settings cannot be configured. Adding this filter to the dashboard will unlock it.',
+          makeRegular:
+            'Filter Widget with the same settings cannot be configured. Adding this filter to the dashboard will convert it to regular filter.',
+          includeAll:
+            "Filter Widget with the same settings cannot be configured. Adding this filter to the dashboard will convert it to 'Include all' filter.",
+        },
+        changes: {
+          unlock: 'unlock it',
+          makeRegular: 'convert it to regular filter',
+          includeAll: "convert it to 'Include all' filter",
+        },
+      },
     },
   },
   chart: {

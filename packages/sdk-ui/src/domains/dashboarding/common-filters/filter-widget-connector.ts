@@ -96,7 +96,6 @@ type ResolveFilterWidgetFilterOptions = {
  * Single source of truth for the resolution rule — every consumer (the connector
  * below, `filterWidgetLinkedIds` in useComposedDashboard) must use it so one derivation
  * cannot desync from the other.
- * @internal
  */
 export function resolveFilterWidgetFilter(
   filters: readonly Filter[],
@@ -154,7 +153,6 @@ export function resolveFilterWidgetFilter(
  * @param filter - Filter to copy.
  * @param guid - Guid to assign on the copy.
  * @returns Returns a new filter with `guid` in config; does not mutate `filter`.
- * @internal
  */
 function withFilterGuid(filter: Filter, guid: string): Filter {
   const withGuid = cloneFilter(filter);
@@ -172,7 +170,6 @@ function withFilterGuid(filter: Filter, guid: string): Filter {
  * @param existing - The filter to reset.
  * @param guid - The stable guid to assign to the cleared filter.
  * @returns Returns a new filter expression representing include-all under `guid`.
- * @internal
  */
 function resetLinkedFilterToIncludeAll(existing: Filter, guid: string): Filter {
   const { attribute, config } = existing;
@@ -191,7 +188,6 @@ function resetLinkedFilterToIncludeAll(existing: Filter, guid: string): Filter {
  * @param guid - Guid of the filter slot to replace.
  * @param replacement - Filter to install under `guid`.
  * @returns Returns a new filters array with `replacement` installed under `guid`.
- * @internal
  */
 function replaceFilterUnderGuid(
   filters: readonly Filter[],
@@ -232,7 +228,6 @@ type FilterWidgetConnection = {
  * Write path: establishes or repairs the link on selection (adopting an existing
  * same-attribute filter's guid, or using the new filter's auto-generated guid), then
  * replaces under the stable linked guid to preserve filterRelations references.
- * @internal
  */
 export function connectFilterWidgetToProps(
   input: ConnectorInput,

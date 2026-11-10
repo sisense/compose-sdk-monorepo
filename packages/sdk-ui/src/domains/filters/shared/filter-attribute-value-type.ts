@@ -12,8 +12,6 @@ import {
  *
  * Shared by the dashboard filter editor and the FilterWidget so both resolve
  * text / numeric / datetime the same way (including calculated dimensions).
- *
- * @internal
  */
 export type FilterAttributeValueType = 'text' | 'numeric' | 'datetime';
 
@@ -24,7 +22,6 @@ export type FilterAttributeValueType = 'text' | 'numeric' | 'datetime';
  * @param attribute - Attribute to resolve
  * @returns The value type, or `null` when none applies (attribute is not filterable
  *   with the standard editors / condition catalogues)
- * @internal
  */
 export function getFilterAttributeValueType(attribute: Attribute): FilterAttributeValueType | null {
   // A calculated dimension reports the metadata kind `'calculatedattribute'` as its `type`, which
@@ -54,6 +51,5 @@ export function getFilterAttributeValueType(attribute: Attribute): FilterAttribu
 
 /**
  * @deprecated Prefer {@link getFilterAttributeValueType}. Kept as the filter-editor name.
- * @internal
  */
 export const getFilterEditorValueType = getFilterAttributeValueType;

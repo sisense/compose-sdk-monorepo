@@ -40,7 +40,6 @@ const readSeparators = (locale: string): NumberSeparators => {
  *
  * @param locale - BCP 47 locale tag, such as the current i18n language.
  * @returns The locale's separators, or `,` and `.` when the locale is invalid or unsupported.
- * @internal
  */
 export const getNumberSeparators = (locale: string): NumberSeparators => {
   const cached = separatorsCache.get(locale);

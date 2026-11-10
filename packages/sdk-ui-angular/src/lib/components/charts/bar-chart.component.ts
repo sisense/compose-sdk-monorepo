@@ -10,6 +10,8 @@ import { DataPointEvent, DataPointsEvent } from '../../types/data-point';
 
 /**
  * Props of the {@link BarChartComponent}.
+ *
+ * @public
  */
 export interface BarChartProps
   extends WithoutPreactChartEventProps<BarChartPropsPreact>,
@@ -42,6 +44,7 @@ export interface BarChartProps
  * ```
  * <img src="media://bar-chart-example-1.png" width="700px" />
  * @group Charts
+ * @public
  */
 @Component({
   standalone: false,

@@ -5,6 +5,8 @@ import { TextWidgetConfig } from '../widget/widget-config';
 
 /**
  * Props for the `TextWidget` component.
+ *
+ * @public
  */
 export interface TextWidgetProps {
   /**

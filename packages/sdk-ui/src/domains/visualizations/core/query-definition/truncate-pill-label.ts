@@ -8,7 +8,6 @@ import { FILTER_CHIP_SEPARATOR } from './filter-to-readable-label';
  * @param label - Full pill label
  * @param maxLength - Maximum number of characters before truncation; `0` disables truncation
  * @returns Truncated label with an ellipsis suffix when shortened
- * @internal
  */
 export function truncatePillLabel(label: string, maxLength: number): string {
   if (maxLength <= 0 || label.length <= maxLength) {

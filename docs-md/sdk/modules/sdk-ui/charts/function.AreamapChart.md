@@ -14,13 +14,13 @@ For another way do display data on a map, see [`ScattermapChart`](function.Scatt
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`AreamapChartProps`](../interfaces/interface.AreamapChartProps.md) | Areamap chart properties |
+| `props` | [`AreamapChartProps`](../interfaces/interface.AreamapChartProps.md) | Areamap chart properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Areamap Chart component
+Areamap Chart component.
 
 ## Example
 

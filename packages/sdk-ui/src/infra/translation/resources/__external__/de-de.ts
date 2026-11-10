@@ -326,6 +326,14 @@ const translation: TranslationDictionary = {
     timeFrame: {
       /** Accessible name for the row-list popover — read to a screen reader on open. */
       listboxLabel: 'Zeitraumoptionen',
+      /** Accessible name of the chips' `+N` chip — how many frames are behind it. */
+      moreFrames_one: 'Noch {{count}} Zeitraum',
+      moreFrames_few: 'Noch {{count}} Zeiträume',
+      moreFrames_many: 'Noch {{count}} Zeiträume',
+      moreFrames_other: 'Noch {{count}} Zeiträume',
+      /** Shown instead of the chips when every frame sits on a level another filter uses. */
+      noFramesAvailable:
+        'Keine Zeiträume verfügbar. Andere Filter verwenden diese Datumsebenen bereits.',
       /**
        * Row labels. Two shapes carry a `{{count}}`, which i18next resolves to the
        * `_one` (singular) or `_other` (plural) key by CLDR plural rules. Locales
@@ -486,6 +494,7 @@ const translation: TranslationDictionary = {
     failedTitle: 'Das Narrativ konnte nicht generiert werden',
     failedDescription:
       'Bitte versuchen Sie es später erneut. Wenn das Problem weiterhin besteht, wenden Sie sich an Ihren Administrator.',
+    widgetUnavailable: 'Das Widget ist nicht mehr verfügbar.',
   },
   ai: {
     analyticsChatbot: 'Analytik-Chatbot',
@@ -719,6 +728,28 @@ const translation: TranslationDictionary = {
       tooltip:
         'Dieser Filter kann nicht über das Filterfenster bearbeitet werden. Ändern Sie die Werte direkt im Dashboard.',
       infoAriaLabel: 'Info zur Verknüpfung mit dem Filter-Widget',
+    },
+    convertToWidget: {
+      menuItem: 'Zum Dashboard hinzufügen',
+      dialog: {
+        title: 'Zum Dashboard hinzufügen',
+        confirm: 'Hinzufügen',
+        question: 'Möchten Sie ihn trotzdem hinzufügen?',
+        stem: 'Ein Filter-Widget mit denselben Einstellungen kann nicht konfiguriert werden. Beim Hinzufügen dieses Filters zum Dashboard geschieht Folgendes:',
+        single: {
+          unlock:
+            'Ein Filter-Widget mit denselben Einstellungen kann nicht konfiguriert werden. Beim Hinzufügen dieses Filters zum Dashboard wird er entsperrt.',
+          makeRegular:
+            'Ein Filter-Widget mit denselben Einstellungen kann nicht konfiguriert werden. Beim Hinzufügen dieses Filters zum Dashboard wird er in einen regulären Filter umgewandelt.',
+          includeAll:
+            'Ein Filter-Widget mit denselben Einstellungen kann nicht konfiguriert werden. Beim Hinzufügen dieses Filters zum Dashboard wird er in einen Filter „Alle einschließen“ umgewandelt.',
+        },
+        changes: {
+          unlock: 'Er wird entsperrt',
+          makeRegular: 'Er wird in einen regulären Filter umgewandelt',
+          includeAll: 'Er wird in einen Filter „Alle einschließen“ umgewandelt',
+        },
+      },
     },
   },
   chart: {

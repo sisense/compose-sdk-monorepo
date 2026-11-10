@@ -2,8 +2,6 @@ import type { NlqTranslationError } from '../../../types.js';
 
 /**
  * Builds a path string for a dataOptions field.
- *
- * @internal
  */
 export function dataOptionsPath(axisKey: string | number, itemIndex?: number): string {
   if (axisKey === -1) {
@@ -20,8 +18,6 @@ export function dataOptionsPath(axisKey: string | number, itemIndex?: number): s
 
 /**
  * Joins path segments using pathPrefix notation (e.g. "widgets[0].dataOptions.category[0]").
- *
- * @internal
  */
 export function joinPathStrings(prefix: string, suffix?: string): string {
   if (!prefix) {
@@ -35,8 +31,6 @@ export function joinPathStrings(prefix: string, suffix?: string): string {
 
 /**
  * Prefixes an error path with a structural segment.
- *
- * @internal
  */
 export function prefixPath(prefix: string): (error: NlqTranslationError) => NlqTranslationError {
   return (error) => ({
@@ -47,8 +41,6 @@ export function prefixPath(prefix: string): (error: NlqTranslationError) => NlqT
 
 /**
  * Prefixes path with widgets[index] for dashboard-level widget errors.
- *
- * @internal
  */
 export function withWidgetsArrayPath(
   widgetIndex: number,
@@ -58,8 +50,6 @@ export function withWidgetsArrayPath(
 
 /**
  * Prefixes filter errors with filters[index] at dashboard level.
- *
- * @internal
  */
 export function withFilterPath(
   filterIndex: number,
@@ -72,8 +62,6 @@ export function withFilterPath(
 
 /**
  * Maps errors from a translation result through a mapper.
- *
- * @internal
  */
 export function mapTranslationErrors(
   errors: readonly NlqTranslationError[],

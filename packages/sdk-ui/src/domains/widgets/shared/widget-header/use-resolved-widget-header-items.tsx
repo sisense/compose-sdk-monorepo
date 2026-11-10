@@ -43,7 +43,6 @@ export interface UseResolvedWidgetHeaderItemsParams {
  *
  * @param params - The widget's items, its header config and header style options.
  * @returns The ordered items to render.
- * @internal
  */
 export const useResolvedWidgetHeaderItems = ({
   config,

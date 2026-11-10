@@ -1,5 +1,5 @@
 /**
- * @public API Exports
+ * Public API exports.
  *
  * Public APIs are stable and safe to use in production.
  */
@@ -317,6 +317,7 @@ export { boxWhiskerProcessResult } from '../domains/visualizations/components/bo
  * @group Fusion Assets
  * @fusionEmbed
  * @shortDescription Utility functions to translate a Fusion widget model from and to other widget data structures
+ * @public
  */
 export * as widgetModelTranslator from '../domains/widgets/widget-model/widget-model-translator';
 
@@ -326,6 +327,7 @@ export * as widgetModelTranslator from '../domains/widgets/widget-model/widget-m
  * @group Fusion Assets
  * @fusionEmbed
  * @shortDescription Utility functions to translate a Fusion dashboard model from and to other dashboard data structures
+ * @public
  */
 export * as dashboardModelTranslator from '../domains/dashboarding/dashboard-model/dashboard-model-translator';
 
@@ -334,6 +336,7 @@ export * as dashboardModelTranslator from '../domains/dashboarding/dashboard-mod
  *
  * @group Dashboards
  * @shortDescription Utility functions to manipulate dashboard elements
+ * @public
  */
 export * as dashboardHelpers from '../domains/dashboarding/dashboard-helpers';
 
@@ -613,6 +616,7 @@ export type {
   MenuItemSection,
   CustomDrilldownResult,
   LoadingIndicatorConfig,
+  LoadingIndicatorPhaseConfig,
   GenericDataOptions,
   NestedTranslationResources,
   CustomTranslationObject,

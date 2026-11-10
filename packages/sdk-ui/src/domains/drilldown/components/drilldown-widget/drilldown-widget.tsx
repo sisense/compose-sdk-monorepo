@@ -136,6 +136,7 @@ import { DrilldownBreadcrumbs } from '../drilldown-breadcrumbs/index';
  * @param props - DrilldownWidget properties
  * @returns DrilldownWidget wrapper component
  * @group Drilldown
+ * @public
  */
 export const DrilldownWidget = asSisenseComponent({
   componentName: 'DrilldownWidget',

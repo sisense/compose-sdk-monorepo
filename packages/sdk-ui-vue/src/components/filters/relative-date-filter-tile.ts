@@ -7,6 +7,8 @@ import { setupHelper } from '../../helpers/setup-helper';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!RelativeDateFilterTile | `RelativeDateFilterTile`} component.
+ *
+ * @public
  */
 export interface RelativeDateFilterTileProps extends RelativeDateFilterTilePropsPreact {}
 
@@ -47,6 +49,7 @@ export interface RelativeDateFilterTileProps extends RelativeDateFilterTileProps
  * @param props - RelativeDateFilterTile props
  * @returns RelativeDateFilterTile component
  * @group Filter Tiles
+ * @public
  */
 export const RelativeDateFilterTile = defineComponent({
   props: {

@@ -12,6 +12,8 @@ import type { TabberConfig, TabbersConfig } from '@/domains/dashboarding/hooks/u
 import { type WidgetProps } from '@/domains/widgets/components/widget/types.js';
 import { withHeaderMenuItem } from '@/domains/widgets/helpers/header-menu-utils.js';
 import { WidgetHeaderMenuTargets } from '@/domains/widgets/shared/widget-header/widget-header-menu-targets.js';
+import { useWidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
+import { abilitiesOf } from '@/domains/widgets/widget-identity';
 
 import type { DashboardPersistenceManager } from '../../persistence/types.js';
 import {
@@ -57,9 +59,6 @@ export type UseDuplicateWidgetMenuItemParams = {
 
   persistence?: Pick<DashboardPersistenceManager, 'addWidget'>;
 };
-
-/** Widget types whose context menu carries no "Duplicate widget" item. */
-const WIDGET_TYPES_WITHOUT_DUPLICATE = ['filter', 'narrative'];
 
 /** Output of the duplicate widget middleware. */
 export type DuplicateWidgetMiddlewareOutput = {
@@ -107,6 +106,7 @@ export function useDuplicateWidgetMenuItem(
   } = params;
 
   const { t } = useTranslation();
+  const widgetRegistry = useWidgetDefinitionRegistry();
 
   const duplicateWidget = useCallback(
     async (widgetId: string) => {
@@ -175,10 +175,9 @@ export function useDuplicateWidgetMenuItem(
     () =>
       enabled
         ? widgets.map((widget) =>
-            // A FilterWidget manages a dashboard filter (a duplicate would create a
-            // conflicting linked filter); a dashboard holds at most one narrative widget.
-            // Neither offers duplicate in its context menu.
-            WIDGET_TYPES_WITHOUT_DUPLICATE.includes(widget.widgetType)
+            // The widget's abilities say whether a copy is meaningful (filter and narrative
+            // declare it is not); plugins resolve theirs through the registry.
+            !abilitiesOf(widget, widgetRegistry).duplicable
               ? widget
               : withHeaderMenuItem({
                   type: 'action',
@@ -188,7 +187,7 @@ export function useDuplicateWidgetMenuItem(
                 })(widget),
           )
         : [...widgets],
-    [widgets, duplicateWidget, enabled, t],
+    [widgets, duplicateWidget, enabled, t, widgetRegistry],
   );
 
   return { widgets: widgetsWithDuplicateMenuItem };

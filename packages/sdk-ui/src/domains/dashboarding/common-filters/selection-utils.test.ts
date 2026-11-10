@@ -70,6 +70,20 @@ describe('selection-utils', () => {
       expect(isSelection).toBe(true);
     });
 
+    it('should keep the filter tile expand state of the existing filter', () => {
+      const expandedFilter = filterFactory.members(DM.Commerce.AgeRange, ['0-18'], {
+        guid: '123',
+        collapsed: false,
+      });
+
+      const { filters: createdFilters } = createCommonFiltersOverSelections(
+        [{ attribute: DM.Commerce.AgeRange, values: ['65+'], displayValues: ['65+'] }],
+        [expandedFilter],
+      );
+
+      expect(createdFilters[0].config.collapsed).toBe(false);
+    });
+
     it('should preserve the existing filter attribute (and its title) when updating by a selection with a different attribute instance', () => {
       // Existing filter uses an attribute with a custom title (e.g., user-defined title on a filter tile)
       const filterAttribute = createAttribute({
@@ -188,13 +202,13 @@ describe('selection-utils', () => {
     ];
 
     it('should return no selectable attributes for "custom" widget', () => {
-      const selectableAttributes = getSelectableWidgetAttributes('custom', {});
+      const selectableAttributes = getSelectableWidgetAttributes('custom:test-plugin', {});
 
       expect(selectableAttributes).toEqual([]);
     });
 
     it('should ignore non-array fields in custom widget dataOptions (e.g. pivot grandTotals)', () => {
-      const selectableAttributes = getSelectableWidgetAttributes('custom', {
+      const selectableAttributes = getSelectableWidgetAttributes('custom:test-plugin', {
         rows: [DM.Commerce.AgeRange],
         columns: [DM.Commerce.Gender],
         values: [],
@@ -321,13 +335,13 @@ describe('selection-utils', () => {
 
   describe('getWidgetSelections()', () => {
     it('should return no selections for "custom" widget', () => {
-      const selections = getWidgetSelections('custom', {}, []);
+      const selections = getWidgetSelections('custom:test-plugin', {}, []);
       expect(selections).toEqual([]);
     });
 
     it('should handle custom widget dataOptions with pivot grandTotals for selections', () => {
       const selections = getWidgetSelections(
-        'custom',
+        'custom:test-plugin',
         {
           rows: [DM.Commerce.AgeRange],
           columns: [DM.Commerce.Gender],

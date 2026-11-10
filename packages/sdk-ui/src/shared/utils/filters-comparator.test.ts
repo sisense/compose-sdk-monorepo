@@ -1,7 +1,13 @@
 // Update with the correct path
-import { Filter, filterFactory, getFilterListAndRelationsJaql } from '@sisense/sdk-data';
+import type { Filter, FilterJaql } from '@sisense/sdk-data';
+import {
+  createFilterFromJaql,
+  filterFactory,
+  getFilterListAndRelationsJaql,
+} from '@sisense/sdk-data';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
+import { cloneFilterAndSetCollapsed } from '@/domains/filters/shared/filter-tile-collapsed';
 
 import { isFiltersChanged, isRelationsChanged } from './filters-comparator';
 
@@ -52,6 +58,49 @@ describe('isFiltersChanged', () => {
     const prevFilters: Filter[] = [someFilter, someAnotherFilter];
     const newFilters: Filter[] = [someFilter, someAnotherFilterUpdated];
     expect(isFiltersChanged(prevFilters, newFilters)).toBe(true);
+  });
+
+  it('should return false if only the tile expand state has changed', () => {
+    const fusionFilter = createFilterFromJaql(
+      {
+        dim: '[Commerce.Gender]',
+        table: 'Commerce',
+        column: 'Gender',
+        datatype: 'text',
+        title: 'Gender',
+        filter: { members: ['Male'] },
+        collapsed: true,
+      },
+      'gender-filter',
+    );
+    const cascadingFilter = filterFactory.cascading([fusionFilter], { guid: 'cascading' });
+    const expandedCascadingFilter = filterFactory.cascading(
+      [cloneFilterAndSetCollapsed(fusionFilter, false)],
+      { guid: 'cascading' },
+    );
+
+    expect(
+      isFiltersChanged([fusionFilter], [cloneFilterAndSetCollapsed(fusionFilter, false)]),
+    ).toBe(false);
+    expect(isFiltersChanged([cascadingFilter], [expandedCascadingFilter])).toBe(false);
+  });
+
+  it('should return false for filters rebuilt from JAQL that differs only in the tile expand state', () => {
+    const jaql: FilterJaql = {
+      dim: '[Commerce.Gender]',
+      table: 'Commerce',
+      column: 'Gender',
+      datatype: 'text',
+      title: 'Gender',
+      filter: { members: ['Male'] },
+    };
+
+    expect(
+      isFiltersChanged(
+        [createFilterFromJaql({ ...jaql, collapsed: true }, 'gender-filter')],
+        [createFilterFromJaql({ ...jaql, collapsed: false }, 'gender-filter')],
+      ),
+    ).toBe(false);
   });
 });
 

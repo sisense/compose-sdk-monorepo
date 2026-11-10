@@ -7,6 +7,8 @@ import { setupHelper } from '../../helpers/setup-helper';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!KpiChart | `KpiChart`} component.
+ *
+ * @public
  */
 export interface KpiChartProps extends KpiChartPropsPreact {}
 
@@ -52,6 +54,7 @@ export interface KpiChartProps extends KpiChartPropsPreact {}
  * @param {KpiChartProps} - KPI chart properties
  * @returns KPI Chart component
  * @group Charts
+ * @public
  */
 export const KpiChart = defineComponent({
   props: {

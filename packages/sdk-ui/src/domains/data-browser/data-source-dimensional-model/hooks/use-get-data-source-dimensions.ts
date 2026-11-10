@@ -14,6 +14,8 @@ import { useGetDataSourceFields } from './use-get-data-source-fields.js';
 
 /**
  * States of a data source dimensions load.
+ *
+ * @public
  */
 export type DataSourceDimensionsState =
   | DataSourceDimensionsLoadingState
@@ -22,6 +24,8 @@ export type DataSourceDimensionsState =
 
 /**
  * State of data source dimensions that is loading.
+ *
+ * @public
  */
 export type DataSourceDimensionsLoadingState = {
   /** Whether the dimensions are loading */
@@ -40,6 +44,8 @@ export type DataSourceDimensionsLoadingState = {
 
 /**
  * State of a data source dimensions load that has failed.
+ *
+ * @public
  */
 export type DataSourceDimensionsErrorState = {
   /** Whether the dimensions are loading */
@@ -58,6 +64,8 @@ export type DataSourceDimensionsErrorState = {
 
 /**
  * State of a data source dimensions load that has succeeded.
+ *
+ * @public
  */
 export type DataSourceDimensionsSuccessState = {
   /** Whether the dimensions are loading */
@@ -76,6 +84,8 @@ export type DataSourceDimensionsSuccessState = {
 
 /**
  * Parameters for {@link useGetDataSourceDimensions} hook.
+ *
+ * @public
  */
 export interface GetDataSourceDimensionsParams {
   /** The data source to get the dimensions for. If no data source is provided, the default data source will be used. */
@@ -206,6 +216,7 @@ export function useGetDataSourceDimensionsInternal(
  * @returns The dimensions state
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 export const useGetDataSourceDimensions = (
   params: GetDataSourceDimensionsParams,

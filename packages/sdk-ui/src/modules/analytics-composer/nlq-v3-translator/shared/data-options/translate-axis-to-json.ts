@@ -1,8 +1,6 @@
 /**
  * Translates a single data options axis from CSDK to JSON format.
  * Shared by chart and pivot-table translators.
- *
- * @internal
  */
 import type { NlqTranslationError, NlqTranslationResult } from '../../../types.js';
 import { translateDimensionsToJSON } from '../../constructs/dimensions/translate-dimensions-to-json.js';

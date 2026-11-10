@@ -137,16 +137,17 @@ export type {
   TabberButtonsWidgetCustomOptions,
 } from '@/domains/widgets/components/tabber-buttons-widget/types';
 
-/**
- * @internal
- */
 export type Components = {
   title: {
     enabled: boolean;
   };
 };
 
-/** Options that define navigator - zoom/pan tool for large datasets in a chart. */
+/**
+ * Options that define navigator - zoom/pan tool for large datasets in a chart.
+ *
+ * @public
+ */
 export type Navigator = {
   /** Boolean flag that defines if navigator should be shown on the chart */
   enabled: boolean;
@@ -160,13 +161,21 @@ export type Navigator = {
   onScrollerChange?: (min: number, max: number) => void;
 };
 
-/** Configuration that defines line width */
+/**
+ * Configuration that defines line width
+ *
+ * @public
+ */
 export type LineWidth = {
   /** Line width type */
   width: 'thin' | 'bold' | 'thick';
 };
 
-/** Configuration that defines line dash type */
+/**
+ * Configuration that defines line dash type
+ *
+ * @public
+ */
 export type DashStyle =
   | 'Solid'
   | 'ShortDash'
@@ -180,7 +189,11 @@ export type DashStyle =
   | 'LongDashDot'
   | 'LongDashDotDot';
 
-/** Configuration that defines line end cap type */
+/**
+ * Configuration that defines line end cap type
+ *
+ * @public
+ */
 export type EndCapType = 'Round' | 'Square';
 
 /**
@@ -188,6 +201,8 @@ export type EndCapType = 'Round' | 'Square';
  *
  * This type is used to customize the visual appearance of lines in various chart types
  * including Line charts, Area charts, and AreaRange charts.
+ *
+ * @public
  */
 export type LineOptions = {
   /**
@@ -219,7 +234,11 @@ export type LineOptions = {
   shadow?: boolean;
 };
 
-/** Options that define  markers - symbols or data points that highlight specific values. */
+/**
+ * Options that define  markers - symbols or data points that highlight specific values.
+ *
+ * @public
+ */
 export type Markers = {
   /** Boolean flag that defines if markers should be shown on the chart */
   enabled: boolean;
@@ -233,11 +252,13 @@ export type Markers = {
   size?: 'small' | 'large';
 };
 
+/** @public */
 export type X2Title = {
   enabled: boolean;
   text?: string;
 };
 
+/** @public */
 export type SeriesLabelsTextStyle = Omit<TextStyle, 'pointerEvents' | 'textOverflow' | 'color'> & {
   /**
    * Color of the labels text
@@ -248,6 +269,7 @@ export type SeriesLabelsTextStyle = Omit<TextStyle, 'pointerEvents' | 'textOverf
   color?: 'contrast' | string;
 };
 
+/** @public */
 export type SeriesLabelsBase = {
   /** Boolean flag that defines if series labels should be shown on the chart */
   enabled: boolean;
@@ -304,6 +326,7 @@ export type SeriesLabelsBase = {
   suffix?: string;
 };
 
+/** @public */
 export type SeriesLabelsAligning = {
   /**
    * If `true`, series labels appear inside bars/columns instead of at the datapoints. Not applicable for some chart types e.g. line, area
@@ -323,7 +346,11 @@ export type SeriesLabelsAligning = {
   verticalAlign?: 'top' | 'middle' | 'bottom';
 };
 
-/** Options that define series labels - titles/names identifying data series in a chart. */
+/**
+ * Options that define series labels - titles/names identifying data series in a chart.
+ *
+ * @public
+ */
 export type SeriesLabels = SeriesLabelsBase &
   SeriesLabelsAligning & {
     /**
@@ -347,6 +374,8 @@ export type SeriesLabels = SeriesLabelsBase &
  * Text styling options for total labels.
  *
  * Extends the base TextStyle with additional alignment options specific to total labels.
+ *
+ * @public
  */
 export type TotalLabelsTextStyle = Omit<TextStyle, 'pointerEvents' | 'textOverflow'> & {
   /**
@@ -360,6 +389,8 @@ export type TotalLabelsTextStyle = Omit<TextStyle, 'pointerEvents' | 'textOverfl
  *
  * Total labels display the sum of all series values at each data point in stacked charts.
  * This configuration allows you to customize the appearance and positioning of these labels.
+ *
+ * @public
  */
 export type TotalLabels = {
   /**
@@ -425,6 +456,8 @@ export type TotalLabels = {
 
 /**
  * Configuration for the legend title
+ *
+ * @public
  */
 export interface LegendTitleOptions {
   /** Whether the legend title is enabled */
@@ -437,6 +470,8 @@ export interface LegendTitleOptions {
 
 /**
  * Configuration for individual legend items
+ *
+ * @public
  */
 export interface LegendItemsOptions {
   /**
@@ -476,6 +511,8 @@ export interface LegendItemsOptions {
 
 /**
  * Configuration for legend symbols
+ *
+ * @public
  */
 export interface LegendSymbolsOptions {
   /** Width of the legend symbol in pixels */
@@ -496,6 +533,8 @@ export interface LegendSymbolsOptions {
 
 /**
  * Options that define legend - a key that provides information about the data series or colors used in chart.
+ *
+ * @public
  */
 export type LegendOptions = {
   /** Boolean flag that defines if legend should be shown on the chart */
@@ -578,10 +617,15 @@ export type LegendOptions = {
  * Alias for LegendOptions for backward compatibility
  *
  * @deprecated Please use {@link LegendOptions} instead
+ * @public
  */
 export type Legend = LegendOptions;
 
-/** Configuration that defines behavior of data labels on chart */
+/**
+ * Configuration that defines behavior of data labels on chart
+ *
+ * @public
+ */
 export type Labels = {
   /** Boolean flag that defines if categories names should be shown */
   categories?: boolean;
@@ -594,7 +638,11 @@ export type Labels = {
   /** Boolean flag that defines if original values per category should be shown */
   value?: boolean;
 };
-/** Options that define configuration for certain chart axis. */
+/**
+ * Options that define configuration for certain chart axis.
+ *
+ * @public
+ */
 export type AxisLabel = {
   /** Boolean flag that defines if this axis should be shown on the chart */
   enabled?: boolean;
@@ -641,6 +689,8 @@ export type AxisLabel = {
 /**
  * Configuration that defines the ability of the Pie chart to collapse (convolve) and
  * hide part of the data under the single category "Others".
+ *
+ * @public
  */
 export type Convolution = {
   /** Boolean flag that defines if convolution ability should be enabled on chart */
@@ -656,8 +706,6 @@ export type Convolution = {
 /**
  * These were added so that we would be consistent with the style options on a
  * widget. However, these are not used anywhere (yet).
- *
- * @internal
  */
 interface ReservedStyleOptions {
   /** @internal */
@@ -674,6 +722,8 @@ interface ReservedStyleOptions {
 
 /**
  * Configuration that limits the series or categories that are charted.
+ *
+ * @public
  */
 export interface DataLimits {
   /** Maximum number of series to chart */
@@ -684,8 +734,6 @@ export interface DataLimits {
 
 /**
  * Basic configuration options that define functional style of the various elements of chart
- *
- * @internal
  */
 export interface BaseStyleOptions extends ReservedStyleOptions {
   /**
@@ -715,8 +763,6 @@ export interface BaseStyleOptions extends ReservedStyleOptions {
 
 /**
  * Configuration options that define functional style of axes and related elements
- *
- * @internal
  */
 export interface BaseAxisStyleOptions {
   /** Configuration for markers - symbols or data points that highlight specific values */
@@ -731,10 +777,14 @@ export interface BaseAxisStyleOptions {
   y2Axis?: AxisLabel;
 }
 
-/** Style options for charts of cartesian family @internal */
+/** Style options for charts of cartesian family */
 export type CartesianStyleOptions = LineStyleOptions | AreaStyleOptions | StackableStyleOptions;
 
-/** Configuration options that define functional style of the various elements of LineChart */
+/**
+ * Configuration options that define functional style of the various elements of LineChart
+ *
+ * @public
+ */
 export interface LineStyleOptions extends BaseStyleOptions, BaseAxisStyleOptions {
   /**
    * Configuration that defines line width
@@ -764,7 +814,11 @@ export interface LineStyleOptions extends BaseStyleOptions, BaseAxisStyleOptions
   seriesLabels?: SeriesLabels;
 }
 
-/** Configuration options that define functional style of the various elements of AreaRangeChart */
+/**
+ * Configuration options that define functional style of the various elements of AreaRangeChart
+ *
+ * @public
+ */
 export interface AreaRangeStyleOptions extends BaseStyleOptions, BaseAxisStyleOptions {
   /**
    * Configuration that defines line width
@@ -783,7 +837,11 @@ export interface AreaRangeStyleOptions extends BaseStyleOptions, BaseAxisStyleOp
   seriesLabels?: SeriesLabels;
 }
 
-/** Configuration options that define functional style of the various elements of AreaChart */
+/**
+ * Configuration options that define functional style of the various elements of AreaChart
+ *
+ * @public
+ */
 export interface AreaStyleOptions extends BaseStyleOptions, BaseAxisStyleOptions {
   /**
    * Configuration that defines line width
@@ -813,6 +871,8 @@ export interface AreaStyleOptions extends BaseStyleOptions, BaseAxisStyleOptions
  * Streamgraphs are centered stacked area charts that emphasize flowing patterns
  * and overall trends. The Y-axis is typically hidden or minimal, and series labels
  * are often displayed directly on the areas for identification.
+ *
+ * @public
  */
 export interface StreamgraphStyleOptions extends BaseStyleOptions, BaseAxisStyleOptions {
   /**
@@ -850,7 +910,11 @@ export interface StreamgraphStyleOptions extends BaseStyleOptions, BaseAxisStyle
   };
 }
 
-/** Configuration options that define functional style of the various elements of stackable charts, like Column or Bar */
+/**
+ * Configuration options that define functional style of the various elements of stackable charts, like Column or Bar
+ *
+ * @public
+ */
 export interface StackableStyleOptions extends BaseStyleOptions, BaseAxisStyleOptions {
   /** Subtype of stackable chart */
   /* @privateRemarks
@@ -897,6 +961,8 @@ export interface StackableStyleOptions extends BaseStyleOptions, BaseAxisStyleOp
 /**
  * Configuration for percentage labels
  * Percentage labels are shown on top of series slices
+ *
+ * @public
  */
 export type PiePercentageLabels = {
   /**
@@ -909,6 +975,7 @@ export type PiePercentageLabels = {
   showDecimals?: boolean;
 };
 
+/** @public */
 export type PieSeriesLabels = SeriesLabelsBase & {
   /**
    * Boolean flag that defines if value should be shown in series labels
@@ -932,7 +999,11 @@ export type PieSeriesLabels = SeriesLabelsBase & {
   textStyle?: Omit<TextStyle, 'pointerEvents' | 'textOverflow'>;
 };
 
-/** Configuration options that define functional style of the various elements of Pie chart */
+/**
+ * Configuration options that define functional style of the various elements of Pie chart
+ *
+ * @public
+ */
 export interface PieStyleOptions extends BaseStyleOptions {
   /**
    * Configuration that defines the ability of the Pie chart to collapse (convolve) and
@@ -958,12 +1029,17 @@ export interface PieStyleOptions extends BaseStyleOptions {
   seriesLabels?: PieSeriesLabels;
 }
 
+/** @public */
 export interface FunnelSeriesLabels extends SeriesLabels {
   /** Boolean flag that defines if category names should be shown in series labels */
   showCategory?: boolean;
 }
 
-/** Configuration options that define functional style of the various elements of FunnelChart */
+/**
+ * Configuration options that define functional style of the various elements of FunnelChart
+ *
+ * @public
+ */
 export interface FunnelStyleOptions extends BaseStyleOptions {
   /** Visual size of the lowest slice (degree of funnel narrowing from highest to lowest slices)*/
   funnelSize?: FunnelSize;
@@ -983,7 +1059,11 @@ export interface FunnelStyleOptions extends BaseStyleOptions {
   seriesLabels?: FunnelSeriesLabels;
 }
 
-/** Configuration options that define functional style of the various elements of PolarChart */
+/**
+ * Configuration options that define functional style of the various elements of PolarChart
+ *
+ * @public
+ */
 export interface PolarStyleOptions extends BaseStyleOptions, BaseAxisStyleOptions {
   /**
    * Configuration for series labels - titles/names identifying data series in a chart
@@ -993,7 +1073,11 @@ export interface PolarStyleOptions extends BaseStyleOptions, BaseAxisStyleOption
   subtype?: PolarSubtype;
 }
 
-/** Configuration options that define functional style of the various elements of IndicatorChart */
+/**
+ * Configuration options that define functional style of the various elements of IndicatorChart
+ *
+ * @public
+ */
 export type IndicatorStyleOptions = (
   | NumericSimpleIndicatorStyleOptions
   | NumericBarIndicatorStyleOptions
@@ -1018,7 +1102,11 @@ export type IndicatorStyleOptions = (
   height?: number;
 };
 
-/** Configuration options that define functional style of the various elements of the Table Component */
+/**
+ * Configuration options that define functional style of the various elements of the Table Component
+ *
+ * @public
+ */
 export interface TableStyleOptions {
   /**
    * Vertical padding around whole table
@@ -1136,10 +1224,18 @@ export interface TableStyleOptions {
   };
 }
 
-/** Configuration options that define functional style of the various elements of the tabular charts. */
+/**
+ * Configuration options that define functional style of the various elements of the tabular charts.
+ *
+ * @public
+ */
 export type TabularChartStyleOptions = TableStyleOptions;
 
-/** Configuration options that define functional style of the various elements of the PivotTable component. */
+/**
+ * Configuration options that define functional style of the various elements of the PivotTable component.
+ *
+ * @public
+ */
 export interface PivotTableStyleOptions {
   /**
    * Boolean flag whether to fill header cells with background color
@@ -1232,16 +1328,14 @@ export interface PivotTableStyleOptions {
   /**
    * Boolean flag whether to highlight clickable cells with a background color
    *
-   * @default false
    * @internal
+   * @default false
    */
   highlightClickableCells?: boolean;
 }
 
 /**
  * Common part of IndicatorStyleOptions for all types of indicator
- *
- * @internal
  */
 export interface BaseIndicatorStyleOptions {
   indicatorComponents?: IndicatorComponents;
@@ -1249,20 +1343,32 @@ export interface BaseIndicatorStyleOptions {
   forceTickerView?: boolean;
 }
 
-/** Configuration options that define functional style of the various elements of Numeric Simple IndicatorChart */
+/**
+ * Configuration options that define functional style of the various elements of Numeric Simple IndicatorChart
+ *
+ * @public
+ */
 export interface NumericSimpleIndicatorStyleOptions extends BaseIndicatorStyleOptions {
   subtype: 'indicator/numeric';
   numericSubtype: 'numericSimple';
   skin: 'vertical' | 'horizontal';
 }
 
-/** Configuration options that define functional style of the various elements of Numeric Bar IndicatorChart */
+/**
+ * Configuration options that define functional style of the various elements of Numeric Bar IndicatorChart
+ *
+ * @public
+ */
 export interface NumericBarIndicatorStyleOptions extends BaseIndicatorStyleOptions {
   subtype: 'indicator/numeric';
   numericSubtype: 'numericBar';
 }
 
-/** Configuration options that define functional style of the various elements of Gauge IndicatorChart */
+/**
+ * Configuration options that define functional style of the various elements of Gauge IndicatorChart
+ *
+ * @public
+ */
 export interface GaugeIndicatorStyleOptions extends BaseIndicatorStyleOptions {
   subtype: 'indicator/gauge';
   skin: 1 | 2;
@@ -1270,9 +1376,14 @@ export interface GaugeIndicatorStyleOptions extends BaseIndicatorStyleOptions {
   tickerBarHeight?: number;
 }
 
+/** @public */
 export type ScatterSeriesLabels = SeriesLabelsBase & SeriesLabelsAligning;
 
-/** Configuration options that define functional style of the various elements of ScatterChart */
+/**
+ * Configuration options that define functional style of the various elements of ScatterChart
+ *
+ * @public
+ */
 export interface ScatterStyleOptions extends BaseStyleOptions, BaseAxisStyleOptions {
   /** Subtype of ScatterChart*/
   subtype?: never;
@@ -1280,11 +1391,16 @@ export interface ScatterStyleOptions extends BaseStyleOptions, BaseAxisStyleOpti
   seriesLabels?: ScatterSeriesLabels;
 }
 
+/** @public */
 export type TreemapSeriesLabels =
   | (SeriesLabelsBase & SeriesLabelsAligning)
   | (SeriesLabelsBase & SeriesLabelsAligning)[];
 
-/** Configuration options that define functional style of the various elements of TreemapChart */
+/**
+ * Configuration options that define functional style of the various elements of TreemapChart
+ *
+ * @public
+ */
 export interface TreemapStyleOptions extends BaseStyleOptions {
   /**
    * Labels options object
@@ -1335,6 +1451,7 @@ export interface TreemapStyleOptions extends BaseStyleOptions {
   };
 }
 
+/** @public */
 export type SunburstSeriesLabelsBase = SeriesLabelsBase & {
   /**
    * Color of the labels border
@@ -1346,9 +1463,14 @@ export type SunburstSeriesLabelsBase = SeriesLabelsBase & {
   backgroundColor?: string;
 };
 
+/** @public */
 export type SunburstSeriesLabels = SunburstSeriesLabelsBase | SunburstSeriesLabelsBase[];
 
-/** Configuration options that define functional style of the various elements of the SunburstChart component */
+/**
+ * Configuration options that define functional style of the various elements of the SunburstChart component
+ *
+ * @public
+ */
 export interface SunburstStyleOptions extends BaseStyleOptions {
   /**
    * Labels options object
@@ -1400,7 +1522,11 @@ export interface SunburstStyleOptions extends BaseStyleOptions {
   };
 }
 
-/** Configuration options that define functional style of the various elements of the BoxplotChart component */
+/**
+ * Configuration options that define functional style of the various elements of the BoxplotChart component
+ *
+ * @public
+ */
 export interface BoxplotStyleOptions extends BaseStyleOptions, BaseAxisStyleOptions {
   /** Subtype of the BoxplotChart component*/
   subtype?: BoxplotSubtype;
@@ -1412,11 +1538,15 @@ export interface BoxplotStyleOptions extends BaseStyleOptions, BaseAxisStyleOpti
 
 /**
  * Type of map to display on the AreamapChart component
+ *
+ * @public
  */
 export type AreamapType = 'world' | 'usa';
 
 /**
  * Configuration options that define functional style of the various elements of the AreamapChart component
+ *
+ * @public
  */
 export interface AreamapStyleOptions extends Pick<BaseStyleOptions, 'width' | 'height'> {
   /** Type of map to display on the AreamapChart component */
@@ -1425,6 +1555,8 @@ export interface AreamapStyleOptions extends Pick<BaseStyleOptions, 'width' | 'h
 
 /**
  * Markers style configuration of Scattermap chart
+ *
+ * @public
  */
 export type ScattermapMarkers = {
   /** Specifies the fill style of the markers */
@@ -1440,7 +1572,11 @@ export type ScattermapMarkers = {
   };
 };
 
-/** Configuration options that define functional style of the various elements of ScattermapChart */
+/**
+ * Configuration options that define functional style of the various elements of ScattermapChart
+ *
+ * @public
+ */
 export interface ScattermapStyleOptions extends Pick<BaseStyleOptions, 'width' | 'height'> {
   subtype?: never;
   markers?: ScattermapMarkers;
@@ -1448,6 +1584,8 @@ export interface ScattermapStyleOptions extends Pick<BaseStyleOptions, 'width' |
 
 /**
  * Configuration for day numbers (1-31) labels in calendar-heatmap cells
+ *
+ * @public
  */
 export type CalendarHeatmapCellLabels = {
   /**
@@ -1482,11 +1620,15 @@ export type CalendarHeatmapCellLabels = {
 
 /**
  * Calendar heatmap chart subtype
+ *
+ * @public
  */
 export type CalendarHeatmapSubtype = 'calendar-heatmap/split' | 'calendar-heatmap/continuous';
 
 /**
  * Configuration options that define functional style of the various elements of calendar-heatmap chart
+ *
+ * @public
  */
 export interface CalendarHeatmapStyleOptions extends Pick<BaseStyleOptions, 'width' | 'height'> {
   /**
@@ -1595,6 +1737,8 @@ export interface CalendarHeatmapStyleOptions extends Pick<BaseStyleOptions, 'wid
 
 /**
  * View type determines how many months to display: 'month' (1), 'quarter' (3), 'half-year' (6), 'year' (12)
+ *
+ * @public
  */
 export type CalendarHeatmapViewType = 'month' | 'quarter' | 'half-year' | 'year';
 
@@ -1615,6 +1759,8 @@ export type CalendarHeatmapViewType = 'month' | 'quarter' | 'half-year' | 'year'
  *   }}
  * />
  * ```
+ *
+ * @public
  */
 export interface SankeyStyleOptions extends BaseStyleOptions {
   /**
@@ -1663,12 +1809,16 @@ export interface SankeyStyleOptions extends BaseStyleOptions {
  * - `'spline'` — a smoothed curve through the points.
  * - `'area'` — a line with the region beneath it filled.
  * - `'column'` — one vertical bar per point.
+ *
+ * @public
  */
 export type KpiSparklineType = 'line' | 'spline' | 'area' | 'column';
 
 /**
  * Configuration that defines styling of the KPI chart sparkline.
  * The sparkline is rendered only when {@link KpiChartDataOptions.category} is set.
+ *
+ * @public
  */
 export type KpiSparklineStyleOptions = {
   /**
@@ -1702,6 +1852,8 @@ export type KpiSparklineStyleOptions = {
  * `deltaPercent` and `percentOfTarget` are expressed in percentage points — `12.5` means 12.5%.
  * Each is undefined when its denominator (`baseline` and `target` respectively) is `0`, where the
  * ratio has no meaning.
+ *
+ * @public
  */
 export type KpiComparisonInfo =
   | {
@@ -1799,6 +1951,8 @@ export type KpiComparisonInfo =
  *   }}
  * />
  * ```
+ *
+ * @public
  */
 export type KpiDataPoint = {
   /** Resolved comparison shown on the card, when a comparison is active. */
@@ -1827,6 +1981,8 @@ export type KpiDataPoint = {
 
 /**
  * A handler function that allows to customize what happens when a KPI chart is clicked.
+ *
+ * @public
  */
 export type KpiDataPointEventHandler = (
   /** Data point that was clicked */
@@ -1838,6 +1994,8 @@ export type KpiDataPointEventHandler = (
 /**
  * Render options of a KPI chart, as computed from the query result.
  * Passed to {@link KpiBeforeRenderHandler} for customization before painting.
+ *
+ * @public
  */
 export type KpiRenderOptions = {
   /** The headline number. Undefined when the query produced no value to show. */
@@ -1885,6 +2043,8 @@ export type KpiRenderOptions = {
 /**
  * A handler function that allows to customize the computed KPI render options
  * before the card is rendered. The returned options are then used when painting the card.
+ *
+ * @public
  */
 export type KpiBeforeRenderHandler = (
   /** KPI render options */
@@ -1901,6 +2061,8 @@ export type KpiBeforeRenderHandler = (
  * ```ts
  * const iconName: KpiIconName = 'arrow-up';
  * ```
+ *
+ * @public
  */
 export type KpiIconName =
   // trend
@@ -1945,6 +2107,8 @@ export type KpiIconName =
  *   { icon: { type: 'text', value: '⚠', color: '#cf222e' }, expression: '1000000', operator: '<=' },
  * ]
  * ```
+ *
+ * @public
  */
 export type KpiIcon =
   | {
@@ -1980,6 +2144,8 @@ export type KpiIcon =
 /**
  * Condition that shows a {@link KpiIcon} next to the KPI headline value or comparison readout
  * when it matches. Conditions are evaluated in order; the first match wins.
+ *
+ * @public
  */
 export type KpiIconCondition = {
   /** Icon rendered when the condition matches. */
@@ -1993,6 +2159,8 @@ export type KpiIconCondition = {
 /**
  * Text size of the KPI headline value: `'auto'` scales the number to fit the card, or a fixed
  * font size in pixels (must be a positive number).
+ *
+ * @public
  */
 export type KpiTextSize = 'auto' | number;
 
@@ -2004,6 +2172,8 @@ export type KpiTextSize = 'auto' | number;
  * ```ts
  * styleOptions: { title: { textStyle: { textTransform: 'none' } } }
  * ```
+ *
+ * @public
  */
 export type KpiTextTransform = 'none' | 'uppercase' | 'lowercase' | 'capitalize';
 
@@ -2026,6 +2196,8 @@ export type KpiTextTransform = 'none' | 'uppercase' | 'lowercase' | 'capitalize'
  *   value: { textStyle: { fontWeight: '400' } },
  * }
  * ```
+ *
+ * @public
  */
 export type KpiTextStyle = Pick<TextStyle, 'fontFamily' | 'fontWeight' | 'fontStyle'> & {
   /**
@@ -2040,6 +2212,8 @@ export type KpiTextStyle = Pick<TextStyle, 'fontFamily' | 'fontWeight' | 'fontSt
  * To color the headline value, set a color (uniform or conditional) on the value measure in
  * {@link KpiChartDataOptions.value} — the standard measure-coloring mechanism used across the
  * SDK.
+ *
+ * @public
  */
 export type KpiValueStyleOptions = {
   /**
@@ -2073,11 +2247,15 @@ export type KpiValueStyleOptions = {
  *
  * `'left'` and `'right'` are mirrored in right-to-left locales — `'left'` resolves to the
  * inline start edge and `'right'` to the inline end edge.
+ *
+ * @public
  */
 export type KpiTitleAlign = 'space-between' | 'left' | 'right' | 'center';
 
 /**
  * Configuration that defines styling of the KPI card title.
+ *
+ * @public
  */
 export type KpiTitleStyleOptions = {
   /**
@@ -2123,6 +2301,8 @@ export type KpiTitleStyleOptions = {
 
 /**
  * Configuration that defines styling of the KPI comparison readout.
+ *
+ * @public
  */
 export type KpiComparisonStyleOptions = {
   /**
@@ -2203,6 +2383,8 @@ export type KpiComparisonStyleOptions = {
 
 /**
  * Configuration that defines styling of the KPI card container.
+ *
+ * @public
  */
 export type KpiCardStyleOptions = {
   /**
@@ -2249,6 +2431,8 @@ export type KpiCardStyleOptions = {
  *   }}
  * />
  * ```
+ *
+ * @public
  */
 export interface KpiStyleOptions extends Pick<BaseStyleOptions, 'width' | 'height'> {
   /**
@@ -2277,10 +2461,16 @@ export interface KpiStyleOptions extends Pick<BaseStyleOptions, 'width' | 'heigh
 
 /**
  * Configuration options that define functional style of the various elements of chart.
+ *
+ * @public
  */
 export type ChartStyleOptions = RegularChartStyleOptions | TabularChartStyleOptions;
 
-/** Style options for regular chart types */
+/**
+ * Style options for regular chart types
+ *
+ * @public
+ */
 export type RegularChartStyleOptions =
   | LineStyleOptions
   | AreaStyleOptions
@@ -2301,18 +2491,28 @@ export type RegularChartStyleOptions =
   | StreamgraphStyleOptions
   | SankeyStyleOptions;
 
-/** Mapping of each of the chart value series to colors. */
+/**
+ * Mapping of each of the chart value series to colors.
+ *
+ * @public
+ */
 export type ValueToColorMap = {
   [value: string]: string;
 };
 
-/** Mapping of each of the chart columns with mapping of each value series to colors. */
+/**
+ * Mapping of each of the chart columns with mapping of each value series to colors.
+ *
+ * @public
+ */
 export type MultiColumnValueToColorMap = {
   [columnName: string]: ValueToColorMap;
 };
 
 /**
  * Chart type of one of the supported chart families
+ *
+ * @public
  */
 export type ChartType =
   | CartesianChartType
@@ -2328,12 +2528,18 @@ export type ChartType =
   | SankeyChartType
   | TableChartType;
 
-/** Chart type of the regular charts */
+/**
+ * Chart type of the regular charts
+ *
+ * @public
+ */
 export type RegularChartType = Exclude<ChartType, TableChartType>;
 
 /**
  * Series chart type, which is used with {@link StyledMeasureColumn} to customize
  * series in a mixed chart.
+ *
+ * @public
  */
 export type SeriesChartType =
   | 'auto'
@@ -2346,11 +2552,17 @@ export type SeriesChartType =
   | 'scatter'
   | 'arearange';
 
-/** The number of decimal places */
+/**
+ * The number of decimal places
+ *
+ * @public
+ */
 export type DecimalScale = number | 'auto';
 
 /**
  * Configuration for number formatting.
+ *
+ * @public
  */
 export type NumberFormatConfig = {
   /**
@@ -2403,16 +2615,20 @@ export type NumberFormatConfig = {
 
 /**
  * {@link NumberFormatConfig} with all props required
- *
- * @internal
  */
 export type CompleteNumberFormatConfig = Required<NumberFormatConfig>;
 
-/** Identifier of a theme as defined in the Sisense instance. */
+/**
+ * Identifier of a theme as defined in the Sisense instance.
+ *
+ * @public
+ */
 export type ThemeOid = string;
 
 /**
  * Chart theme settings
+ *
+ * @public
  */
 export interface ChartThemeSettings {
   /** Text color */
@@ -2444,6 +2660,8 @@ export interface ChartThemeSettings {
 
 /**
  * Theme settings specific to the AI Chatbot component
+ *
+ * @public
  */
 export interface AiChatThemeSettings {
   /** Background color of the chatbot */
@@ -2626,6 +2844,7 @@ export interface AiChatThemeSettings {
   };
 }
 
+/** @public */
 export type ThemeSettingsFontSource =
   | {
       local: string;
@@ -2638,7 +2857,11 @@ export type ThemeSettingsFontSource =
       url: string;
     };
 
-/** Loading font details */
+/**
+ * Loading font details
+ *
+ * @public
+ */
 export interface ThemeSettingsFont {
   fontFamily: string;
   fontWeight: string | number;
@@ -2646,13 +2869,21 @@ export interface ThemeSettingsFont {
   src: ThemeSettingsFontSource[];
 }
 
-/** Settings for fonts loading */
+/**
+ * Settings for fonts loading
+ *
+ * @public
+ */
 export interface FontsLoaderSettings {
   /** List of fonts */
   fonts: ThemeSettingsFont[];
 }
 
-/** Text theme settings */
+/**
+ * Text theme settings
+ *
+ * @public
+ */
 export interface TypographyThemeSettings {
   /** Font family name to style component text */
   fontFamily?: string;
@@ -2668,7 +2899,11 @@ export interface TypographyThemeSettings {
   fontsLoader?: FontsLoaderSettings;
 }
 
-/** General theme settings */
+/**
+ * General theme settings
+ *
+ * @public
+ */
 export interface GeneralThemeSettings {
   /** Main color used for various elements like primary buttons, switches, etc. */
   brandColor?: string;
@@ -2692,16 +2927,36 @@ export interface GeneralThemeSettings {
   buttons?: ButtonsThemeSettings;
 }
 
-/** Possible sizes for spacing. */
+/**
+ * Possible sizes for spacing.
+ *
+ * @public
+ */
 export type SpaceSizes = 'None' | 'Large' | 'Medium' | 'Small';
-/** Possible sizes for border radius. */
+/**
+ * Possible sizes for border radius.
+ *
+ * @public
+ */
 export type RadiusSizes = 'None' | 'Large' | 'Medium' | 'Small';
-/** Possible types of shadows. */
+/**
+ * Possible types of shadows.
+ *
+ * @public
+ */
 export type ShadowsTypes = 'None' | 'Light' | 'Medium' | 'Dark';
-/** Possible types of text alignment. */
+/**
+ * Possible types of text alignment.
+ *
+ * @public
+ */
 export type AlignmentTypes = 'Left' | 'Center' | 'Right';
 
-/** Widget theme settings */
+/**
+ * Widget theme settings
+ *
+ * @public
+ */
 export type WidgetThemeSettings = {
   /** Space between widget container edge and the chart */
   spaceAround?: SpaceSizes;
@@ -2736,8 +2991,6 @@ export type WidgetThemeSettings = {
 
 /**
  * Dashboard theme settings
- *
- * @internal
  */
 export type DashboardThemeSettings = {
   backgroundColor?: string;
@@ -2764,6 +3017,8 @@ export type DashboardThemeSettings = {
 
 /**
  * Filter theme settings
+ *
+ * @public
  */
 export type FilterThemeSettings = {
   panel: {
@@ -2796,9 +3051,6 @@ export type FilterThemeSettings = {
   };
 };
 
-/**
- * @internal
- */
 export enum ElementStates {
   DEFAULT = 'default',
   HOVER = 'hover',
@@ -2807,8 +3059,6 @@ export enum ElementStates {
 
 /**
  * Represents state-based color settings for an element.
- *
- * @internal
  */
 export type ElementStateColors = {
   /** Default color */
@@ -2821,8 +3071,6 @@ export type ElementStateColors = {
 
 /**
  * Theme settings for input elements.
- *
- * @internal
  */
 export type InputThemeSettings = {
   /** Background color */
@@ -2875,8 +3123,6 @@ export type InputThemeSettings = {
 
 /**
  * Theme settings for popover
- *
- * @internal
  */
 export type PopoverThemeSettings = {
   /** Corner radius */
@@ -2927,8 +3173,6 @@ export type PopoverThemeSettings = {
 };
 /**
  * Theme settings for buttons
- *
- * @internal
  */
 export type ButtonsThemeSettings = {
   /** Theme settings for primary button */
@@ -2947,7 +3191,11 @@ export type ButtonsThemeSettings = {
   };
 };
 
-/** Theme settings defining the look and feel of components. */
+/**
+ * Theme settings defining the look and feel of components.
+ *
+ * @public
+ */
 export interface ThemeSettings {
   /** Chart theme settings */
   chart?: ChartThemeSettings;
@@ -2996,6 +3244,8 @@ export type CompleteThemeSettingsInternal = DeepRequired<Omit<ThemeSettings, 'ty
  *
  * Contains all theme values after defaults are applied. Unlike {@link ThemeSettings}
  * (where every field is optional), every field here is guaranteed to be present.
+ *
+ * @public
  */
 export type CompleteThemeSettings = {
   /** Chart theme settings */
@@ -3216,12 +3466,20 @@ export type ThemeConfig = {
   };
 };
 
-/** Complete set of configuration options that define functional style of the various elements of the charts as well as the look and feel of widget itself and widget header. */
+/**
+ * Complete set of configuration options that define functional style of the various elements of the charts as well as the look and feel of widget itself and widget header.
+ *
+ * @public
+ */
 export type WidgetStyleOptions =
   | (ChartStyleOptions | TableStyleOptions | TextWidgetStyleOptions | CustomWidgetStyleOptions) &
       WidgetContainerStyleOptions;
 
-/** Style settings defining the look and feel of widget itself and widget header */
+/**
+ * Style settings defining the look and feel of widget itself and widget header
+ *
+ * @public
+ */
 export interface WidgetContainerStyleOptions {
   /** Space between widget container edge and the chart */
   spaceAround?: SpaceSizes;
@@ -3271,7 +3529,11 @@ export type NlqChartWidgetStyleOptions = {
   };
 };
 
-/** Style settings defining the look and feel of the widget created in Fusion */
+/**
+ * Style settings defining the look and feel of the widget created in Fusion
+ *
+ * @public
+ */
 export interface WidgetByIdStyleOptions extends WidgetContainerStyleOptions {
   /**
    * Total width of the component, which is considered in the following order of priority:
@@ -3291,16 +3553,24 @@ export interface WidgetByIdStyleOptions extends WidgetContainerStyleOptions {
    */
   height?: number;
 }
-/** Style settings defining the look and feel of ChartWidget */
+/**
+ * Style settings defining the look and feel of ChartWidget
+ *
+ * @public
+ */
 export type ChartWidgetStyleOptions = ChartStyleOptions & WidgetContainerStyleOptions;
 
 /**
  * Style settings defining the look and feel of PivotTableWidget
+ *
+ * @public
  */
 export type PivotTableWidgetStyleOptions = PivotTableStyleOptions & WidgetContainerStyleOptions;
 
 /**
  * Style settings defining the look and feel of TextWidget
+ *
+ * @public
  */
 export type TextWidgetStyleOptions = {
   html: string;
@@ -3323,6 +3593,8 @@ export type TextWidgetStyleOptions = {
 
 /**
  * Style settings defining the look and feel of CustomWidget
+ *
+ * @public
  */
 export type CustomWidgetStyleOptions = WidgetContainerStyleOptions &
   Record<string, unknown> & {
@@ -3338,23 +3610,33 @@ export type CustomWidgetStyleOptions = WidgetContainerStyleOptions &
 
 /**
  * Runs type guard check for ThemeOid.
- *
- * @internal
  */
 export function isThemeOid(arg: ThemeOid | ThemeSettings): arg is ThemeOid {
   return typeof arg === 'string';
 }
 
-/** HEX color value or CSS color name. */
+/**
+ * HEX color value or CSS color name.
+ *
+ * @public
+ */
 export declare type Color = string | null;
 
-/** Collection of colors used to color various elements. */
+/**
+ * Collection of colors used to color various elements.
+ *
+ * @public
+ */
 export declare type ColorPaletteTheme = {
   /** Set of colors used to color chart elements */
   variantColors: Color[];
 };
 
-/** Configuration for the drilldown */
+/**
+ * Configuration for the drilldown
+ *
+ * @public
+ */
 export type DrilldownOptions = {
   /**
    * Dimensions and hierarchies available for drilldown on.
@@ -3364,12 +3646,20 @@ export type DrilldownOptions = {
   drilldownSelections?: DrilldownSelection[];
 };
 
-/** Configuration for the pivot table drilldown */
+/**
+ * Configuration for the pivot table drilldown
+ *
+ * @public
+ */
 export type PivotTableDrilldownOptions =
   | PivotTableSelectableDrilldownOptions
   | PivotTableNonSelectableDrilldownOptions;
 
-/** Configuration for the pivot table drilldown with initial target and selections defined */
+/**
+ * Configuration for the pivot table drilldown with initial target and selections defined
+ *
+ * @public
+ */
 export type PivotTableSelectableDrilldownOptions = {
   /** Dimensions and hierarchies available for drilldown on */
   drilldownPaths?: (Attribute | Hierarchy | HierarchyId)[];
@@ -3385,7 +3675,11 @@ export type PivotTableSelectableDrilldownOptions = {
   drilldownTarget: Attribute | DataOptionLocation;
 };
 
-/** Configuration for the pivot table drilldown without initial target and selections */
+/**
+ * Configuration for the pivot table drilldown without initial target and selections
+ *
+ * @public
+ */
 export type PivotTableNonSelectableDrilldownOptions = {
   /** Dimensions and hierarchies available for drilldown on */
   drilldownPaths?: (Attribute | Hierarchy | HierarchyId)[];
@@ -3395,7 +3689,11 @@ export type PivotTableNonSelectableDrilldownOptions = {
   drilldownTarget?: never;
 };
 
-/** Selection for the drilldown */
+/**
+ * Selection for the drilldown
+ *
+ * @public
+ */
 export type DrilldownSelection = {
   /** Points selected for drilldown */
   points: ChartDataPoint[];
@@ -3411,6 +3709,8 @@ export type DrilldownSelection = {
  * { dataOptionName: 'category', dataOptionIndex: 0 } // First category
  * { dataOptionName: 'value', dataOptionIndex: 1 }    // Second value measure
  * ```
+ *
+ * @public
  */
 export type DataOptionLocation = {
   /**
@@ -3455,6 +3755,8 @@ export type DataOptionLocation = {
 
 /**
  * Data points in a chart. Array of data points of the same data point type.
+ *
+ * @public
  */
 export type ChartDataPoints =
   | DataPoint[]
@@ -3466,6 +3768,8 @@ export type ChartDataPoints =
 
 /**
  * Abstract data point in a chart - union of all types of data points.
+ *
+ * @public
  */
 export type ChartDataPoint =
   | DataPoint
@@ -3477,8 +3781,6 @@ export type ChartDataPoint =
 
 /**
  * Abstract data point in a chart that based on Highcharts.
- *
- * @internal
  */
 export type HighchartsBasedChartDataPoint =
   | DataPoint
@@ -3488,15 +3790,17 @@ export type HighchartsBasedChartDataPoint =
 
 /**
  * Abstract event handler for data point click event
- *
- * @internal
  */
 export type ChartDataPointEventHandler = (
   point: ChartDataPoint,
   nativeEvent: PointerEvent | MouseEvent,
 ) => void;
 
-/** Data point in a regular chart. */
+/**
+ * Data point in a regular chart.
+ *
+ * @public
+ */
 export type DataPoint = {
   /** Value of the data point */
   value?: string | number;
@@ -3521,11 +3825,15 @@ export type DataPoint = {
 
 /**
  * A data point entry that represents a single dimension within a multi-dimensional data point.
+ *
+ * @public
  */
 export type DataPointEntry = BasicDataPointEntry | AttributeDataPointEntry | MeasureDataPointEntry;
 
 /**
  * A basic data point entry that represents a single dimension within a multi-dimensional data point.
+ *
+ * @public
  */
 export interface BasicDataPointEntry {
   /** The data option associated with this entry */
@@ -3543,6 +3851,8 @@ export interface BasicDataPointEntry {
 
 /**
  * A data point entry that represents a single attribute within a multi-dimensional data point.
+ *
+ * @public
  */
 export interface AttributeDataPointEntry extends BasicDataPointEntry {
   /** The attribute associated with this data point entry */
@@ -3551,13 +3861,19 @@ export interface AttributeDataPointEntry extends BasicDataPointEntry {
 
 /**
  * A data point entry that represents a single measure within a multi-dimensional data point.
+ *
+ * @public
  */
 export interface MeasureDataPointEntry extends BasicDataPointEntry {
   /** The measure associated with this data point entry */
   measure: Measure;
 }
 
-/** Data point in a Scatter chart. */
+/**
+ * Data point in a Scatter chart.
+ *
+ * @public
+ */
 export type ScatterDataPoint = {
   /** Value of the x axis */
   x?: string | number;
@@ -3586,7 +3902,11 @@ export type ScatterDataPoint = {
   };
 };
 
-/** Data point in a Boxplot chart. */
+/**
+ * Data point in a Boxplot chart.
+ *
+ * @public
+ */
 export type BoxplotDataPoint = {
   /** Value of the box minimum */
   boxMin?: number;
@@ -3617,7 +3937,11 @@ export type BoxplotDataPoint = {
   };
 };
 
-/** Data point that represents the entire Indicator chart data. */
+/**
+ * Data point that represents the entire Indicator chart data.
+ *
+ * @public
+ */
 export type IndicatorDataPoint = {
   /**
    * A collection of data point entries that represents values for all related `dataOptions`.
@@ -3636,6 +3960,8 @@ export type IndicatorDataPoint = {
 
 /**
  * Data point in a CalendarHeatmap chart.
+ *
+ * @public
  */
 export type CalendarHeatmapDataPoint = {
   /**
@@ -3659,7 +3985,11 @@ export type TextWidgetDataPoint = {
   html?: string;
 };
 
-/** Data point in a PivotTable. */
+/**
+ * Data point in a PivotTable.
+ *
+ * @public
+ */
 export type PivotTableDataPoint = {
   /**
    * Boolean flag that defines if the data point is a data cell
@@ -3688,6 +4018,8 @@ export type PivotTableDataPoint = {
 
 /**
  * Data point in an Areamap chart.
+ *
+ * @public
  */
 export type AreamapDataPoint = GeoDataElement & {
   /**
@@ -3703,6 +4035,8 @@ export type AreamapDataPoint = GeoDataElement & {
 
 /**
  * Data point in an Scattermap chart.
+ *
+ * @public
  */
 export type ScattermapDataPoint = {
   /** Location name displayed on marker */
@@ -3748,6 +4082,8 @@ export type ScattermapDataPoint = {
  *   console.log('Clicked category:', point.entries.category[0].value);
  * };
  * ```
+ *
+ * @public
  */
 export type CustomWidgetDataPoint<
   T extends AbstractDataPointWithEntries = AbstractDataPointWithEntries,
@@ -3763,6 +4099,8 @@ export type CustomWidgetDataPoint<
  *   console.log('Clicked:', point.label, point.value);
  * };
  * ```
+ *
+ * @public
  */
 export type CustomWidgetDataPointEventHandler<
   T extends AbstractDataPointWithEntries = AbstractDataPointWithEntries,
@@ -3777,6 +4115,7 @@ export type CustomWidgetDataPointEventHandler<
  * Generic event handler for custom widget data point context menu.
  *
  * @typeParam T - The shape of the data point
+ * @public
  */
 export type CustomWidgetDataPointContextMenuHandler<
   T extends AbstractDataPointWithEntries = AbstractDataPointWithEntries,
@@ -3797,6 +4136,8 @@ export type CustomWidgetDataPointContextMenuHandler<
  *   console.log('Selected:', points.length, 'points');
  * };
  * ```
+ *
+ * @public
  */
 export type CustomWidgetDataPointsEventHandler<
   T extends AbstractDataPointWithEntries = AbstractDataPointWithEntries,
@@ -3811,6 +4152,7 @@ export type CustomWidgetDataPointsEventHandler<
  * Event props for custom widgets with generic data point type.
  *
  * @typeParam DataPoint - The shape of data points for this custom widget
+ * @public
  */
 export interface CustomWidgetEventProps<
   DataPoint extends AbstractDataPointWithEntries = AbstractDataPointWithEntries,
@@ -3843,39 +4185,25 @@ export type { AbstractDataPointWithEntries } from '@/domains/dashboarding/common
  * events, Series, and Point that we require. As
  * we add more capabilities we may add more to
  * these type definitions
- *
- * @internal
  */
 export type HighchartsPointerEvent = PointerEvent & {
   point: HighchartsPoint;
 };
 
-/**
- * @internal
- */
 export type HighchartsSelectEvent = {
   originalEvent: MouseEvent;
   preventDefault: () => void;
   xAxis: HighchartsSelectEventAxis[];
   yAxis: HighchartsSelectEventAxis[];
 };
-/**
- * @internal
- */
 export type HighchartsSelectEventAxis = {
   axis: { series: Series[]; coll: 'xAxis' | 'yAxis' };
   min: number;
   max: number;
 };
-/**
- * @internal
- */
 export type Series = {
   points: HighchartsPoint[];
 };
-/**
- * @internal
- */
 export type HighchartsPoint = {
   category: string;
   name?: string;
@@ -3931,17 +4259,11 @@ export type HighchartsPoint = {
   value?: number;
 };
 
-/**
- * @internal
- */
 export type OptionsWithAlerts<T> = {
   options: T;
   alerts: string[];
 };
 
-/**
- * @internal
- */
 export type SeriesWithAlerts<T> = {
   series: T;
   alerts: string[];
@@ -3950,6 +4272,8 @@ export type SeriesWithAlerts<T> = {
 /**
  * Context menu position coordinates
  * Used in {@link @sisense/sdk-ui!ContextMenuProps | `ContextMenuProps`}
+ *
+ * @public
  */
 export type MenuPosition = {
   /** Horizontal position */
@@ -3961,8 +4285,6 @@ export type MenuPosition = {
 /**
  * Menu alignment configuration for positioning
  * Used in {@link @sisense/sdk-ui!ContextMenuProps | `ContextMenuProps`}
- *
- * @internal
  */
 export type MenuAlignment = {
   /** Vertical alignment of the menu relative to its anchor point */
@@ -3974,6 +4296,8 @@ export type MenuAlignment = {
 /**
  * Context menu section
  * Used in {@link @sisense/sdk-ui!ContextMenuProps | `ContextMenuProps`}
+ *
+ * @public
  */
 export type MenuItemSection = {
   /** @internal */
@@ -4002,6 +4326,7 @@ export type MenuItemSection = {
  * User provides selected points and desired category to drilldown to
  * and receives set of filters to apply and new category to display
  *
+ * @public
  */
 export type CustomDrilldownResult = {
   /**
@@ -4028,25 +4353,81 @@ export type CustomDrilldownResult = {
 
 /**
  * A config that defines the behavior of the loading indicator
+ *
+ * @public
  */
 export type LoadingIndicatorConfig = {
   /**
-   * Delay in milliseconds before the loading indicator is shown
+   * Delay in milliseconds before the loading indicator is shown.
+   *
+   * Applies to both kinds of load, unless `initial.delay` or `refresh.delay` overrides it.
    */
   delay?: number;
   /**
    * Boolean flag that defines if the loading indicator should be shown
    */
   enabled?: boolean;
+  /**
+   * The loading indicator of charts, tables and widgets that have nothing to show yet: on their
+   * first load, and while the Sisense app is being created. Defaults to `'skeleton'`, shown at
+   * once.
+   */
+  initial?: LoadingIndicatorPhaseConfig;
+  /**
+   * The loading indicator of charts, tables and widgets that reload the data they already show,
+   * for example after a filter changed. Defaults to `'dots'`, shown after 500 milliseconds.
+   */
+  refresh?: LoadingIndicatorPhaseConfig;
+};
+
+/**
+ * Loading indicator settings for one kind of load, the first one or a reload. See
+ * {@link LoadingIndicatorConfig}.
+ *
+ * @example
+ * Skeletons on reloads too, as on Sisense dashboards, and dots after one second on a first load:
+ * ```tsx
+ * <SisenseContextProvider
+ *   url={url}
+ *   token={token}
+ *   appConfig={{
+ *     loadingIndicatorConfig: {
+ *       initial: { type: 'dots', delay: 1000 },
+ *       refresh: { type: 'skeleton' },
+ *     },
+ *   }}
+ * >
+ *   <App />
+ * </SisenseContextProvider>
+ * ```
+ * @public
+ */
+export type LoadingIndicatorPhaseConfig = {
+  /**
+   * How the loading shows.
+   *
+   * `'skeleton'` draws a placeholder shaped like the chart type, which covers the chart while it
+   * reloads. `'dots'` shows three animated dots, with a reloading chart visible underneath.
+   */
+  type?: 'skeleton' | 'dots';
+  /**
+   * Delay in milliseconds before the loading indicator is shown. Overrides the shared `delay` of
+   * {@link LoadingIndicatorConfig}.
+   */
+  delay?: number;
 };
 
 /**
  * Data options with arbitrary keys. This is typically used in the context of a custom widget.
+ *
+ * @public
  */
 export type GenericDataOptions = Record<string, Array<StyledColumn | StyledMeasureColumn>>;
 
 /**
  * Translation resources with nested structure.
+ *
+ * @public
  */
 export type NestedTranslationResources = {
   [key: string]: string | NestedTranslationResources;
@@ -4054,6 +4435,8 @@ export type NestedTranslationResources = {
 
 /**
  * Custom translation object.
+ *
+ * @public
  */
 export type CustomTranslationObject = {
   /**
@@ -4073,6 +4456,8 @@ export type CustomTranslationObject = {
 
 /**
  * Translation Configuration
+ *
+ * @public
  */
 export type TranslationConfig = {
   /**

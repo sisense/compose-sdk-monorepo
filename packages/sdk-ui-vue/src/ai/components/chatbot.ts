@@ -8,6 +8,8 @@ import { createAiContextConnector } from '../helpers/context-connectors';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!Chatbot | `Chatbot`} component.
+ *
+ * @public
  */
 export interface ChatbotProps extends ChatbotPropsPreact {}
 
@@ -42,6 +44,7 @@ const chatbotProps: ChatbotProps = {
  *
  * @param props - {@link ChatbotProps}
  * @group Generative AI
+ * @public
  */
 export const Chatbot = defineComponent({
   props: {

@@ -61,6 +61,35 @@ describe('FilterTileContainer', () => {
     expect(onEditMock).toHaveBeenCalled();
   });
 
+  it('shows the given expand state and reports when the user toggles it', async () => {
+    const onCollapsedChange = vi.fn();
+    const { user } = setup(
+      <FilterTileContainer
+        renderContent={(collapsed) => <span>{collapsed ? 'collapsed' : 'expanded'}</span>}
+        collapsed={false}
+        onCollapsedChange={onCollapsedChange}
+      />,
+    );
+    expect(screen.getByText('expanded')).toBeInTheDocument();
+
+    await user.click(screen.getByTestId('expand-collapse-button'));
+
+    expect(onCollapsedChange).toHaveBeenCalledWith(true);
+  });
+
+  it('keeps the expand state itself when it is not given', async () => {
+    const { user } = setup(
+      <FilterTileContainer
+        renderContent={(collapsed) => <span>{collapsed ? 'collapsed' : 'expanded'}</span>}
+      />,
+    );
+    expect(screen.getByText('collapsed')).toBeInTheDocument();
+
+    await user.click(screen.getByTestId('expand-collapse-button'));
+
+    expect(screen.getByText('expanded')).toBeInTheDocument();
+  });
+
   describe('A11Y-03 minimum touch target size', () => {
     it('applies 24×24 min dimensions to expand/collapse, edit, and delete IconButtons', async () => {
       setup(

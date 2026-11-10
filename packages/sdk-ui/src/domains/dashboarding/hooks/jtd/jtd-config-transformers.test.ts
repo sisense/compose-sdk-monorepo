@@ -1,7 +1,8 @@
-import { filterFactory, MetadataTypes } from '@sisense/sdk-data';
+import { type Attribute, filterFactory, MetadataTypes } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { Panel } from '@/domains/widgets/components/widget-by-id/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 
 import {
   dimensionToPivotDimId,
@@ -10,7 +11,7 @@ import {
   normalizeToJumpToDashboardConfig,
   transformJumpToDashboardConfigToJtdConfigForPivot,
 } from './jtd-config-transformers.js';
-import {
+import type {
   JtdConfig,
   JtdTarget,
   JumpToDashboardConfig,
@@ -775,6 +776,54 @@ describe('jtd-config-transformers', () => {
         const result = dimensionToPivotDimId(dimensionWithDate as any, panels as any);
 
         expect(result).toBe('rows.0');
+      });
+
+      it('prefers an enabled item over an earlier disabled one, counting both in the index', () => {
+        const panels = [
+          {
+            name: 'rows',
+            items: [
+              { jaql: panelItemJaqlWithSameRegularText, disabled: true },
+              { jaql: panelItemJaqlWithSameRegularText },
+            ],
+          },
+          { name: 'columns', items: [] },
+          { name: 'values', items: [] },
+        ] as unknown as Panel[];
+        const condition = dimensionWithRegularText as unknown as Attribute;
+
+        expect(dimensionToPivotDimId(condition, panels)).toBe('rows.1');
+        expect(dimensionToPivotDimId({ dimension: condition, location: 'row' }, panels)).toBe(
+          'rows.1',
+        );
+      });
+
+      it('prefers an enabled item in a later panel over a disabled one in an earlier panel', () => {
+        const panels = [
+          {
+            name: 'rows',
+            items: [{ jaql: panelItemJaqlWithSameRegularText, disabled: true }],
+          },
+          { name: 'columns', items: [{ jaql: panelItemJaqlWithSameRegularText }] },
+          { name: 'values', items: [] },
+        ] as unknown as Panel[];
+        const condition = dimensionWithRegularText as unknown as Attribute;
+
+        expect(dimensionToPivotDimId(condition, panels)).toBe('columns.0');
+      });
+
+      it('falls back to a disabled item when no enabled item matches', () => {
+        const panels = [
+          { name: 'rows', items: [{ jaql: panelItemJaqlWithSameRegularText, disabled: true }] },
+          { name: 'columns', items: [] },
+          { name: 'values', items: [] },
+        ] as unknown as Panel[];
+        const condition = dimensionWithRegularText as unknown as Attribute;
+
+        expect(dimensionToPivotDimId(condition, panels)).toBe('rows.0');
+        expect(dimensionToPivotDimId({ dimension: condition, location: 'row' }, panels)).toBe(
+          'rows.0',
+        );
       });
 
       it('should handle deterministic matching for regular text attributes', () => {

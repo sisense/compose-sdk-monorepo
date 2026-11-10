@@ -40,7 +40,6 @@ const noJumpTargetsError = 'jumpToDashboard.noJumpTargets';
  * @param context - Context data (filters)
  * @param actions - Action functions
  * @returns The JTD click handler
- * @internal
  */
 export const getJtdClickHandler = (
   data: JtdClickHandlerData,
@@ -114,7 +113,6 @@ export const getJtdClickHandler = (
  * @param context - Context data (filters)
  * @param actions - Action functions
  * @returns The JTD click handler
- * @internal
  */
 export const getJtdClickHandlerForMultiplePoints = (
   data: JtdClickHandlerData,
@@ -215,7 +213,6 @@ export const getJtdClickHandlerForMultiplePoints = (
  * @param context - Context data (filters)
  * @param actions - Action functions
  * @param event - Event-related data
- * @internal
  */
 export const handleDataPointClick = (
   coreData: JtdCoreData,
@@ -264,7 +261,6 @@ export const handleDataPointClick = (
  *
  * @param pivotPoint - The pivot table data point
  * @returns Converted data point
- * @internal
  */
 export const convertPivotToDataPoint = (pivotPoint: PivotTableDataPoint): DataPoint => {
   // Convert pivot entries structure to regular data point structure
@@ -291,7 +287,6 @@ export const convertPivotToDataPoint = (pivotPoint: PivotTableDataPoint): DataPo
  * @param context - Context data (filters)
  * @param actions - Action functions
  * @param eventData - Event-related data
- * @internal
  */
 export const handlePivotDataPointClick = (
   data: { jtdConfig: JtdConfig; widgetProps: WidgetProps; point: PivotTableDataPoint },
@@ -339,7 +334,6 @@ export const handlePivotDataPointClick = (
  * @param dashboardFilters - The dashboard filters
  * @param originalWidgetFilters - The original widget filters
  * @param openModal - The open modal function
- * @internal
  */
 export const handleTextWidgetClick = (
   jtdConfig: JtdConfig,

@@ -34,8 +34,6 @@ const Overlay = styled.div`
 
 /**
  * Props for the ResizableRow component
- *
- * @internal
  */
 type ResizableRowProps = {
   /**
@@ -66,8 +64,6 @@ type ResizableRowProps = {
 
 /**
  * Renders a resizable row component that allows for row resizing.
- *
- * @internal
  */
 export const ResizableRow = ({
   children,

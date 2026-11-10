@@ -1,17 +1,23 @@
-import { SetStateAction, useCallback, useEffect, useMemo, useRef } from 'react';
+import type { SetStateAction } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
-import { Filter, FilterRelations } from '@sisense/sdk-data';
+import type { Filter, FilterRelations } from '@sisense/sdk-data';
 import cloneDeep from 'lodash-es/cloneDeep';
 
 import { resolveFilterWidgetFilter } from '@/domains/dashboarding/common-filters/filter-widget-connector.js';
 import { withExcludedDateLevels } from '@/domains/dashboarding/common-filters/filter-widget-date-levels.js';
 import { useCommonFilters } from '@/domains/dashboarding/common-filters/use-common-filters.js';
 import { findDeletedWidgetsFromLayout } from '@/domains/dashboarding/components/editable-layout/helpers.js';
+import {
+  useConvertFilterToWidget,
+  type UseConvertFilterToWidgetResult,
+} from '@/domains/dashboarding/convert-filter-to-widget/use-convert-filter-to-widget.js';
 import type { WidgetsOptions, WidgetsPanelLayout } from '@/domains/dashboarding/dashboard-model';
 import { useDuplicateWidgetMenuItem } from '@/domains/dashboarding/hooks/duplicate-widget/use-duplicate-widget-menu-item.js';
 import { useWidgetRenaming } from '@/domains/dashboarding/hooks/rename-widget/use-widget-renaming.js';
 import { useJtdInternal } from '@/domains/dashboarding/hooks/use-jtd.js';
-import { TabbersConfig, useTabber } from '@/domains/dashboarding/hooks/use-tabber.js';
+import type { TabbersConfig } from '@/domains/dashboarding/hooks/use-tabber.js';
+import { useTabber } from '@/domains/dashboarding/hooks/use-tabber.js';
 import { useWidgetCsvDownload } from '@/domains/dashboarding/hooks/use-widget-csv-download.js';
 import { useWidgetExcelDownload } from '@/domains/dashboarding/hooks/use-widget-excel-download.js';
 import { useWidgetUpdatesPersistence } from '@/domains/dashboarding/hooks/use-widget-updates-persistence.js';
@@ -24,11 +30,12 @@ import {
 import { withNarrativeSiblings } from '@/domains/narrative/core/with-narrative-siblings.js';
 import type { WidgetChangeEvent } from '@/domains/widgets/change-events';
 import { isFilterWidgetProps } from '@/domains/widgets/components/widget-by-id/utils.js';
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { widgetChangeEventToDelta } from '@/domains/widgets/event-to-delta';
+import { useWidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
 import { useCombinedMenu } from '@/infra/contexts/menu-provider/hooks/use-combined-menu.js';
 import { MenuIds, MenuSectionIds } from '@/infra/contexts/menu-provider/menu-ids';
-import { MenuOptions } from '@/infra/contexts/menu-provider/types.js';
+import type { MenuOptions } from '@/infra/contexts/menu-provider/types.js';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context.js';
 import { withTracking } from '@/infra/decorators/hook-decorators';
 import { useModuleApiRegistry } from '@/infra/modules';
@@ -40,7 +47,7 @@ import { getFiltersArray } from '@/shared/utils/filter-relations.js';
 import { DashboardModule } from './dashboard-module/dashboard-module.js';
 import type { DashboardStateApi } from './dashboard-module/types.js';
 import type { DashboardPersistenceManager } from './persistence/types.js';
-import { DashboardConfig, DashboardProps } from './types.js';
+import type { DashboardConfig, DashboardProps } from './types.js';
 
 function widgetExistsInLayout(layout: WidgetsPanelLayout, widgetId: string): boolean {
   return (
@@ -50,6 +57,7 @@ function widgetExistsInLayout(layout: WidgetsPanelLayout, widgetId: string): boo
   );
 }
 
+/** @public */
 export type ComposableDashboardProps = Pick<
   DashboardProps,
   'filters' | 'widgets' | 'widgetsOptions' | 'layoutOptions' | 'config'
@@ -109,6 +117,7 @@ function isJumpToDashboardMenu(options: MenuOptions): boolean {
   return options.id === 'jump-to-dashboard-menu';
 }
 
+/** @public */
 export type UseComposedDashboardOptions = {
   /**
    * @internal
@@ -116,20 +125,20 @@ export type UseComposedDashboardOptions = {
   onFiltersChange?: (filters: Filter[] | FilterRelations) => void;
   /**
    * Called with every widget change event emitted through a widget's unified
-   * `onChange` channel (e.g. dateLevel/changed), after local state is updated.
+   * `onChange` channel (for example `dateLevel/changed`), after local state is updated.
    * Lets the Dashboard component forward selected events to the host bridge.
    *
    * @internal
    */
   onWidgetChangeEvent?: (widgetId: string, event: WidgetChangeEvent) => void;
   /**
-   * Persistence manager for the dashboard
+   * Persistence manager for the dashboard.
    *
    * @sisenseInternal
    */
   persistence?: DashboardPersistenceManager;
   /**
-   * Runtime edit mode state. When provided (e.g. by Dashboard), used for duplicate-widget visibility
+   * Runtime edit mode state. When provided (for example by Dashboard), used for duplicate-widget visibility
    * instead of only config.widgetsPanel.editMode.isEditing.
    *
    * @internal
@@ -140,6 +149,8 @@ export type UseComposedDashboardOptions = {
 
 /**
  * Result of the {@link useComposedDashboard} hook.
+ *
+ * @public
  */
 export type ComposedDashboardResult<D extends ComposableDashboardProps | DashboardProps> = {
   /** The composable dashboard object containing the current state of the dashboard. */
@@ -158,6 +169,14 @@ export type ComposedDashboardResult<D extends ComposableDashboardProps | Dashboa
    * @internal
    */
   filterWidgetLinkedIds: readonly string[];
+
+  /**
+   * The action that converts a filter into a widget from the filter tiles: the tile entries that carry it, and the
+   * dialog that confirms a conversion that changes the filter.
+   *
+   * @internal
+   */
+  convertFilterToWidget: UseConvertFilterToWidgetResult;
 };
 
 /**
@@ -193,6 +212,7 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
     initialDashboard.config,
   );
   const { app } = useSisenseContext();
+  const widgetRegistry = useWidgetDefinitionRegistry();
 
   // Exposes just the `tabbers` slice as a setState-style updater, so the duplicate-widget hook
   // can carry a tabber's show/hide mapping to the clone without owning the whole config object.
@@ -337,8 +357,9 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
       }),
     );
 
-    // Pass 2: hide date granularities already claimed by other dashboard filters
-    return connected.map(withExcludedDateLevels(getFiltersArray(commonFilters)));
+    // Pass 2: hide date granularities already claimed by other dashboard filters or other
+    // FilterWidgets (an empty FilterWidget has no filter, but its level is still taken)
+    return connected.map(withExcludedDateLevels(getFiltersArray(commonFilters), connected));
   }, [
     widgetsWithDownloadExcel,
     innerWidgetsOptions,
@@ -457,10 +478,10 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
   const addWidget = useCallback<DashboardStateApi['addWidget']>(
     (widget, options = {}): void => {
       const { widgetOptions, widgetsPanelLayout } = options;
-      const normalizedWidget = withResolvedWidgetDataSource([
-        dashboardDefaultDataSource,
-        app?.defaultDataSource,
-      ])(widget);
+      const normalizedWidget = withResolvedWidgetDataSource({
+        fallbackDataSources: [dashboardDefaultDataSource, app?.defaultDataSource],
+        registry: widgetRegistry,
+      })(widget);
       const newLayout =
         widgetsPanelLayout ??
         withWidgetAppendedToPanelLayout(normalizedWidget.id)(innerWidgetsLayout);
@@ -500,11 +521,30 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
       persistence,
       dashboardDefaultDataSource,
       app,
+      widgetRegistry,
       setInnerWidgets,
       setInnerWidgetsLayout,
       setInnerWidgetsOptions,
     ],
   );
+
+  // Convert filter to widget: turned on by the host and, like duplicate, only while the dashboard is being
+  // edited and not in batch mode: its writes are saved at once, so Apply and Cancel could not undo them.
+  const editModeConfig = initialDashboard.config?.widgetsPanel?.editMode;
+  const convertFilterToWidget = useConvertFilterToWidget({
+    enabled: Boolean(
+      initialDashboard.config?.filtersPanel?.actions?.convertToWidget?.enabled &&
+        editModeConfig?.enabled &&
+        isEditing &&
+        !editModeConfig.applyChangesAsBatch?.enabled,
+    ),
+    filters: commonFilters,
+    linkedFilterIds: filterWidgetLinkedIds,
+    widgetsLayout: innerWidgetsLayout,
+    defaultDataSource: dashboardDefaultDataSource ?? app?.defaultDataSource,
+    setFilters,
+    addWidget,
+  });
 
   const stateApi = useMemo<DashboardStateApi>(
     () => ({ addWidget, setFilters, setWidgetsLayout: setFinalWidgetsLayout }),
@@ -535,6 +575,7 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
     setFilters,
     setWidgetsLayout: setFinalWidgetsLayout,
     filterWidgetLinkedIds,
+    convertFilterToWidget,
   };
 }
 
@@ -544,10 +585,7 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
  *
  * @example
  * ```ts
- * import { useComposedDashboard } from '@sisense/sdk-ui/dashboard/use-composed-dashboard.js';
- * import { Widget } from '@sisense/sdk-ui';
- * import { DashboardProps } from '@/dashboard/types.js';
- * import { FilterTile } from '@/filters';
+ * import { type DashboardProps, FilterTile, useComposedDashboard, Widget } from '@sisense/sdk-ui';
  *
  * const CodeExample = () => {
  *   const dashboardProps: DashboardProps = { ... };
@@ -577,11 +615,12 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
  * }
  *   export default CodeExample;
  * ```
- * @template {D extends ComposableDashboardProps | DashboardProps} D - The type parameter for a dashboard properties, restricted to ComposableDashboardProps or DashboardProps
- * @param {D} initialDashboard - set of properties for the Dashboard component
+ * @template {D extends ComposableDashboardProps | DashboardProps} D - The type parameter for a dashboard properties, restricted to ComposableDashboardProps or DashboardProps.
+ * @param {D} initialDashboard - Set of properties for the Dashboard component.
  * @param {UseComposedDashboardOptions} [options] - Options for the composable.
  * @return {ComposedDashboardResult} An object containing the composed dashboard and APIs to interact with it.
  * @group Dashboards
+ * @public
  */
 export const useComposedDashboard = <D extends ComposableDashboardProps | DashboardProps>(
   initialDashboard: D,

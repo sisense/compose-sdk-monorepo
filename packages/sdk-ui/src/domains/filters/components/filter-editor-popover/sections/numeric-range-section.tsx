@@ -41,7 +41,7 @@ type NumericRangeSectionProps = {
   onChange: (filter: Filter | null) => void;
 };
 
-/** @internal */
+/** Filter editor section for a numeric range. */
 export const NumericRangeSection = (props: NumericRangeSectionProps) => {
   const { filter, selected, defaultFrom, defaultTo, onChange } = props;
   const { t } = useTranslation();

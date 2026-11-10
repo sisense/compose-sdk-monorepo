@@ -125,7 +125,7 @@ type DatetimeConditionSectionProps = {
   onChange: (filter: Filter | null) => void;
 };
 
-/** @internal */
+/** Filter editor section for datetime conditions. */
 export const DatetimeConditionSection = ({
   filter,
   selected,

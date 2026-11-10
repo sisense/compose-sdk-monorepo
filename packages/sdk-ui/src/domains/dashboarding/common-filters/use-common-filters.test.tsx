@@ -13,23 +13,42 @@ import {
 } from '@/domains/widgets/components/widget-by-id/utils';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { WidgetHeaderTargets } from '@/domains/widgets/shared/widget-header/widget-header-targets';
+import { WIDGET_DEFINITION_REGISTRY_MISSING_MESSAGE } from '@/domains/widgets/widget-definitions';
+import { OFFICIAL_PLUGIN_WIDGETS, TABBER_FUSION_TYPE } from '@/domains/widgets/widget-identity';
 import type { MenuOptions } from '@/infra/contexts/menu-provider/types';
+import {
+  builtInWidgetProps,
+  CLICK_ONLY_PLUGIN,
+  createTestWidgetRegistry,
+  customWidgetProps,
+  DEFAULT_PLUGIN,
+  MEMBERS_PLUGIN,
+  NO_HIGHLIGHTS_PLUGIN,
+  NO_INTERACTIONS_PLUGIN,
+  STATIC_PLUGIN,
+  withWidgetRegistry,
+} from '@/infra/plugins/__test-helpers__/widget-abilities-registry';
 import type { DataPointEventHandler, DataPointsEventHandler } from '@/props';
 import type { CartesianChartDataOptions, DataPoint } from '@/types';
 
 import { useCommonFilters } from './use-common-filters.js';
 
+const renderUseCommonFilters = (props?: Parameters<typeof useCommonFilters>[0]) =>
+  renderHook(() => useCommonFilters(props), {
+    wrapper: withWidgetRegistry(createTestWidgetRegistry()),
+  });
+
 describe('useCommonFilters', () => {
   it('should initialize with initial filters', () => {
     const initialFilters = [filterFactory.members(DM.Commerce.AgeRange, ['0-18'])];
-    const { result } = renderHook(() => useCommonFilters({ initialFilters }));
+    const { result } = renderUseCommonFilters({ initialFilters });
 
     expect(result.current.filters).toEqual(initialFilters);
   });
 
   describe('setFilters()', () => {
     it('should set all filters', async () => {
-      const { result } = renderHook(() => useCommonFilters());
+      const { result } = renderUseCommonFilters();
       const newFilters = [filterFactory.members(DM.Commerce.Gender, ['Male'])];
       act(() => {
         result.current.setFilters(newFilters);
@@ -43,7 +62,7 @@ describe('useCommonFilters', () => {
   describe('addFilters()', () => {
     it('should add new filter', () => {
       const initialFilters = [filterFactory.members(DM.Commerce.AgeRange, ['0-18'])];
-      const { result } = renderHook(() => useCommonFilters({ initialFilters }));
+      const { result } = renderUseCommonFilters({ initialFilters });
       const newFilter = filterFactory.members(DM.Commerce.Gender, ['Male']);
       act(() => {
         result.current.addFilter(newFilter);
@@ -54,7 +73,7 @@ describe('useCommonFilters', () => {
 
     it('should replace existing filter by a new one with the same dimension', () => {
       const initialFilters = [filterFactory.members(DM.Commerce.AgeRange, ['0-18'])];
-      const { result } = renderHook(() => useCommonFilters({ initialFilters }));
+      const { result } = renderUseCommonFilters({ initialFilters });
       const newFilter = filterFactory.members(DM.Commerce.AgeRange, ['19-24']);
       act(() => {
         result.current.addFilter(newFilter);
@@ -127,7 +146,7 @@ describe('useCommonFilters', () => {
 
     it('should connect common filters as highlights to widget props by default', () => {
       const initialFilters = [filterFactory.members(DM.Commerce.AgeRange, ['0-18'])];
-      const { result } = renderHook(() => useCommonFilters({ initialFilters }));
+      const { result } = renderUseCommonFilters({ initialFilters });
       const connectedWidget = result.current.connectToWidgetProps(widgetPropsMock);
 
       expect(getProperty(connectedWidget, 'highlights')).toEqual(initialFilters);
@@ -146,9 +165,9 @@ describe('useCommonFilters', () => {
       };
       const emptyIncludeAllFilter = filterFactory.members(DM.Commerce.Gender, []);
       const meaningfulFilter = filterFactory.members(DM.Commerce.AgeRange, ['0-18']);
-      const { result } = renderHook(() =>
-        useCommonFilters({ initialFilters: [emptyIncludeAllFilter, meaningfulFilter] }),
-      );
+      const { result } = renderUseCommonFilters({
+        initialFilters: [emptyIncludeAllFilter, meaningfulFilter],
+      });
       const connectedWidget = result.current.connectToWidgetProps(widgetPropsWithTwoCategories);
 
       expect(getProperty(connectedWidget, 'highlights')).toEqual([meaningfulFilter]);
@@ -157,7 +176,7 @@ describe('useCommonFilters', () => {
 
     it('should connect common filters as filters to table widget props by default', () => {
       const initialFilters = [filterFactory.members(DM.Commerce.AgeRange, ['0-18'])];
-      const { result } = renderHook(() => useCommonFilters({ initialFilters }));
+      const { result } = renderUseCommonFilters({ initialFilters });
       const connectedWidget = result.current.connectToWidgetProps({
         ...widgetPropsMock,
         widgetType: 'chart',
@@ -175,7 +194,7 @@ describe('useCommonFilters', () => {
 
     it("should apply filters (not highlights) to a table widget even when applyMode is 'highlight'", () => {
       const initialFilters = [filterFactory.members(DM.Commerce.AgeRange, ['0-18'])];
-      const { result } = renderHook(() => useCommonFilters({ initialFilters }));
+      const { result } = renderUseCommonFilters({ initialFilters });
       const connectedWidget = result.current.connectToWidgetProps(tableWidgetProps, {
         applyMode: 'highlight',
       });
@@ -195,7 +214,7 @@ describe('useCommonFilters', () => {
         backgroundFilter,
         disabled: true,
       });
-      const { result } = renderHook(() => useCommonFilters({ initialFilters: [filter] }));
+      const { result } = renderUseCommonFilters({ initialFilters: [filter] });
       const connectedWidget = result.current.connectToWidgetProps(tableWidgetProps);
 
       expect(getProperty(connectedWidget, 'highlights')).toEqual([]);
@@ -204,7 +223,7 @@ describe('useCommonFilters', () => {
 
     it('should connect common filters as filters to widget props', () => {
       const initialFilters = [filterFactory.members(DM.Commerce.AgeRange, ['0-18'])];
-      const { result } = renderHook(() => useCommonFilters({ initialFilters }));
+      const { result } = renderUseCommonFilters({ initialFilters });
       const connectedWidget = result.current.connectToWidgetProps(widgetPropsMock, {
         applyMode: 'filter',
       });
@@ -221,7 +240,7 @@ describe('useCommonFilters', () => {
         filterFactory.members(DM.Brand.Brand, ['Apple']),
         filterFactory.members(DM.Commerce.Cost, ['10']),
       );
-      const { result } = renderHook(() => useCommonFilters({ initialFilters: [conditionFilter] }));
+      const { result } = renderUseCommonFilters({ initialFilters: [conditionFilter] });
       const connectedWidget = result.current.connectToWidgetProps(
         { ...tableWidgetProps, filters: widgetRelations } as WidgetProps,
         { applyMode: 'filter' },
@@ -238,7 +257,7 @@ describe('useCommonFilters', () => {
       const initialFilters = [
         filterFactory.members(DM.Commerce.AgeRange, ['0-18'], { guid: '123' }),
       ];
-      const { result } = renderHook(() => useCommonFilters({ initialFilters }));
+      const { result } = renderUseCommonFilters({ initialFilters });
       const connectedWidget = result.current.connectToWidgetProps(widgetPropsMock, {
         ignoreFilters: { ids: ['123'] },
       });
@@ -255,7 +274,7 @@ describe('useCommonFilters', () => {
       const initialFilters = [
         filterFactory.members(DM.Commerce.AgeRange, ['0-18'], { guid: '123' }),
       ];
-      const { result } = renderHook(() => useCommonFilters({ initialFilters }));
+      const { result } = renderUseCommonFilters({ initialFilters });
       const connectedWidget = result.current.connectToWidgetProps(widgetPropsMock, {
         ignoreFilters: { all: true },
       });
@@ -272,7 +291,7 @@ describe('useCommonFilters', () => {
       const initialFilters = [
         filterFactory.members(DM.Commerce.AgeRange, ['0-18'], { guid: '123' }),
       ];
-      const { result } = renderHook(() => useCommonFilters({ initialFilters }));
+      const { result } = renderUseCommonFilters({ initialFilters });
       let connectedWidget = result.current.connectToWidgetProps(widgetPropsMock, {
         shouldAffectFilters: true,
       });
@@ -329,7 +348,7 @@ describe('useCommonFilters', () => {
         },
       } as WidgetProps;
 
-      const { result } = renderHook(() => useCommonFilters());
+      const { result } = renderUseCommonFilters();
       let connectedWidget = result.current.connectToWidgetProps(cdWidgetProps, {
         shouldAffectFilters: true,
       });
@@ -376,7 +395,7 @@ describe('useCommonFilters', () => {
       // openMenu mock that automatically makes the selections
       const openMenu = (options: MenuOptions) => options.itemSections[1].items?.[0].onClick?.();
 
-      const { result } = renderHook(() => useCommonFilters({ initialFilters, openMenu }));
+      const { result } = renderUseCommonFilters({ initialFilters, openMenu });
       let connectedWidget = result.current.connectToWidgetProps(widgetPropsMock, {
         shouldAffectFilters: true,
       });
@@ -440,7 +459,7 @@ describe('useCommonFilters', () => {
       // openMenu mock that automatically makes the selections
       const openMenu = (options: MenuOptions) => options.itemSections[1].items?.[0].onClick?.();
 
-      const { result } = renderHook(() => useCommonFilters({ initialFilters, openMenu }));
+      const { result } = renderUseCommonFilters({ initialFilters, openMenu });
       let connectedWidget = result.current.connectToWidgetProps(widgetPropsMock, {
         shouldAffectFilters: true,
       });
@@ -495,9 +514,7 @@ describe('useCommonFilters', () => {
 
       const onBeforeMenuOpen = (options: MenuOptions) => options;
 
-      const { result } = renderHook(() =>
-        useCommonFilters({ initialFilters, openMenu, onBeforeMenuOpen }),
-      );
+      const { result } = renderUseCommonFilters({ initialFilters, openMenu, onBeforeMenuOpen });
       const connectedWidget = result.current.connectToWidgetProps(widgetPropsMock, {
         shouldAffectFilters: true,
       });
@@ -510,7 +527,7 @@ describe('useCommonFilters', () => {
       const initialFilters = [
         filterFactory.members(DM.Commerce.AgeRange, ['0-18'], { guid: '123' }),
       ];
-      const { result } = renderHook(() => useCommonFilters({ initialFilters }));
+      const { result } = renderUseCommonFilters({ initialFilters });
       let connectedWidget = result.current.connectToWidgetProps(widgetPropsMock, {
         shouldAffectFilters: true,
       });
@@ -545,7 +562,7 @@ describe('useCommonFilters', () => {
       const initialFilters = [
         filterFactory.members(DM.Commerce.AgeRange, ['0-18'], { guid: '123', backgroundFilter }),
       ];
-      const { result } = renderHook(() => useCommonFilters({ initialFilters }));
+      const { result } = renderUseCommonFilters({ initialFilters });
       const connectedWidget = result.current.connectToWidgetProps(widgetPropsMock);
 
       expect(getProperty(connectedWidget, 'highlights')).toEqual(initialFilters);
@@ -561,7 +578,7 @@ describe('useCommonFilters', () => {
       const initialFilters = [
         filterFactory.members(DM.Commerce.AgeRange, ['0-18'], { guid: '123', backgroundFilter }),
       ];
-      const { result } = renderHook(() => useCommonFilters({ initialFilters }));
+      const { result } = renderUseCommonFilters({ initialFilters });
       const connectedWidget = result.current.connectToWidgetProps(widgetPropsMock, {
         applyMode: 'filter',
       });
@@ -584,7 +601,7 @@ describe('useCommonFilters', () => {
         disabled: true,
       });
       const initialFilters = [filter];
-      const { result } = renderHook(() => useCommonFilters({ initialFilters }));
+      const { result } = renderUseCommonFilters({ initialFilters });
       const connectedWidget = result.current.connectToWidgetProps(widgetPropsMock);
 
       expect(getProperty(connectedWidget, 'highlights')).toEqual(
@@ -604,7 +621,7 @@ describe('useCommonFilters', () => {
         backgroundFilter,
       });
       const initialFilters = [filter];
-      const { result } = renderHook(() => useCommonFilters({ initialFilters }));
+      const { result } = renderUseCommonFilters({ initialFilters });
       const connectedWidget = result.current.connectToWidgetProps(widgetPropsMock, {
         ignoreFilters: { all: true },
       });
@@ -626,7 +643,7 @@ describe('useCommonFilters', () => {
         backgroundFilter,
       });
       const initialFilters = [filter];
-      const { result } = renderHook(() => useCommonFilters({ initialFilters }));
+      const { result } = renderUseCommonFilters({ initialFilters });
       let connectedWidget = result.current.connectToWidgetProps(widgetPropsMock, {
         shouldAffectFilters: true,
       });
@@ -678,7 +695,7 @@ describe('useCommonFilters', () => {
         backgroundFilter,
       });
       const initialFilters = [filter];
-      const { result } = renderHook(() => useCommonFilters({ initialFilters }));
+      const { result } = renderUseCommonFilters({ initialFilters });
       let connectedWidget = result.current.connectToWidgetProps(widgetPropsMock, {
         shouldAffectFilters: true,
       });
@@ -703,6 +720,149 @@ describe('useCommonFilters', () => {
     });
   });
 
+  describe('connectToWidgetProps() by widget abilities', () => {
+    const selection = filterFactory.members(DM.Commerce.AgeRange, ['0-18'], { guid: 'sel' });
+    const pluginDataOptions = { category: [{ column: DM.Commerce.AgeRange }], value: [] };
+    const plugin = (customWidgetType: string) =>
+      customWidgetProps(customWidgetType, { dataOptions: pluginDataOptions });
+    const read = (widget: WidgetProps, key: string): unknown =>
+      (widget as unknown as Record<string, unknown>)[key];
+    const pointOn = (value: string): DataPoint => ({
+      entries: {
+        category: [
+          { attribute: DM.Commerce.AgeRange, dataOption: { column: DM.Commerce.AgeRange }, value },
+        ],
+        value: [],
+      },
+    });
+    // The handlers under test never read the native event.
+    const nativeEvent = <T,>(): T => ({} as T);
+
+    it.each([
+      ['text', builtInWidgetProps('text')],
+      ['narrative', builtInWidgetProps('narrative')],
+      ['a plugin declaring no data', plugin(STATIC_PLUGIN)],
+    ])('returns %s untouched', (_name, widget) => {
+      const { result } = renderUseCommonFilters({ initialFilters: [selection] });
+
+      expect(result.current.connectToWidgetProps(widget)).toBe(widget);
+    });
+
+    it('returns the tabber untouched: no filters, highlights, menu hook or handlers', () => {
+      const tabberType = OFFICIAL_PLUGIN_WIDGETS.find(
+        ({ fusionType }) => fusionType === TABBER_FUSION_TYPE,
+      )?.csdkType;
+      expect(tabberType).toBeDefined();
+      const tabber = customWidgetProps(tabberType ?? '', { dataOptions: pluginDataOptions });
+      const { result } = renderUseCommonFilters({
+        initialFilters: [selection],
+        onBeforeMenuOpen: vi.fn(),
+        openMenu: vi.fn(),
+      });
+
+      const connected = result.current.connectToWidgetProps(tabber, { shouldAffectFilters: true });
+
+      expect(connected).toBe(tabber);
+      expect(read(connected, 'filters')).toBeUndefined();
+      expect(read(connected, 'highlights')).toBeUndefined();
+      expect(connected.onBeforeMenuOpen).toBeUndefined();
+      expect(read(connected, 'onDataPointClick')).toBeUndefined();
+      expect(read(connected, 'onDataPointsSelected')).toBeUndefined();
+      expect(read(connected, 'onDataPointContextMenu')).toBeUndefined();
+    });
+
+    it.each([
+      ['a plugin without declared abilities', DEFAULT_PLUGIN],
+      ["a plugin declaring data: 'members'", MEMBERS_PLUGIN],
+    ])('connects %s as on master', (_name, customWidgetType) => {
+      const openMenu = vi.fn();
+      const { result } = renderUseCommonFilters({ initialFilters: [selection], openMenu });
+
+      const connected = result.current.connectToWidgetProps(plugin(customWidgetType));
+
+      expect(read(connected, 'highlights')).toEqual([selection]);
+      expect(read(connected, 'filters')).toEqual([]);
+      expect(read(connected, 'onDataPointClick')).toBeTypeOf('function');
+      expect(read(connected, 'onDataPointContextMenu')).toBeTypeOf('function');
+      const onDataPointsSelected = read(
+        connected,
+        'onDataPointsSelected',
+      ) as DataPointsEventHandler;
+      act(() => onDataPointsSelected([pointOn('65+')], nativeEvent<MouseEvent>()));
+      expect(openMenu).toHaveBeenCalledTimes(1);
+    });
+
+    it('gives an unregistered plugin no selection handlers, applying the selection as filters', () => {
+      const { result } = renderUseCommonFilters({ initialFilters: [selection] });
+
+      const connected = result.current.connectToWidgetProps(plugin('unregistered-plugin'));
+
+      expect(read(connected, 'filters')).toEqual([selection]);
+      expect(read(connected, 'onDataPointClick')).toBeUndefined();
+      expect(read(connected, 'onDataPointsSelected')).toBeUndefined();
+      expect(read(connected, 'onDataPointContextMenu')).toBeUndefined();
+    });
+
+    it('gives a click-only plugin a click selection and no select or context-menu handler', () => {
+      const { result } = renderUseCommonFilters({ initialFilters: [selection] });
+      const widget = plugin(CLICK_ONLY_PLUGIN);
+
+      const connected = result.current.connectToWidgetProps(widget);
+
+      expect(read(connected, 'onDataPointsSelected')).toBeUndefined();
+      expect(read(connected, 'onDataPointContextMenu')).toBeUndefined();
+      const onDataPointClick = read(connected, 'onDataPointClick') as DataPointEventHandler;
+      act(() => onDataPointClick(pointOn('65+'), nativeEvent<PointerEvent>()));
+      const reconnected = result.current.connectToWidgetProps(widget);
+      expect((read(reconnected, 'highlights') as MembersFilter[])[0].members).toEqual(['65+']);
+    });
+
+    it('makes a plugin declaring no interactions no selection source, keeping its highlights', () => {
+      const { result } = renderUseCommonFilters({ initialFilters: [selection] });
+
+      const connected = result.current.connectToWidgetProps(plugin(NO_INTERACTIONS_PLUGIN), {
+        shouldAffectFilters: true,
+      });
+
+      expect(read(connected, 'highlights')).toEqual([selection]);
+      expect(read(connected, 'onDataPointClick')).toBeUndefined();
+      expect(read(connected, 'onDataPointsSelected')).toBeUndefined();
+      expect(read(connected, 'onDataPointContextMenu')).toBeUndefined();
+      expect(read(connected, 'config')).toBeUndefined();
+    });
+
+    it("filters a plugin declaring highlights: false, even with applyMode 'highlight'", () => {
+      const { result } = renderUseCommonFilters({ initialFilters: [selection] });
+
+      const connected = result.current.connectToWidgetProps(plugin(NO_HIGHLIGHTS_PLUGIN), {
+        applyMode: 'highlight',
+      });
+
+      expect(read(connected, 'highlights')).toEqual([]);
+      expect(read(connected, 'filters')).toEqual([selection]);
+      // Still a selection source: highlights and interactions are separate abilities.
+      expect(read(connected, 'onDataPointClick')).toBeTypeOf('function');
+    });
+
+    it('keeps the KPI context-menu handler while the KPI is no selection source', () => {
+      const { result } = renderUseCommonFilters({ initialFilters: [selection] });
+
+      const connected = result.current.connectToWidgetProps(builtInWidgetProps('kpi'));
+
+      expect(read(connected, 'onDataPointContextMenu')).toBeTypeOf('function');
+      expect(read(connected, 'onDataPointsSelected')).toBeUndefined();
+      expect(read(connected, 'onDataPointClick')).toBeUndefined();
+    });
+
+    it('throws without a widget definition registry', () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      expect(() => renderHook(() => useCommonFilters())).toThrow(
+        WIDGET_DEFINITION_REGISTRY_MISSING_MESSAGE,
+      );
+      vi.restoreAllMocks();
+    });
+  });
+
   describe('connectToWidgetProps() for a FilterWidget', () => {
     const filterWidgetProps = {
       id: 'fw-1',
@@ -712,7 +872,7 @@ describe('useCommonFilters', () => {
 
     it('injects the attribute-matching common filter as the widget filter (adoption)', () => {
       const linked = filterFactory.members(DM.Commerce.Gender, ['Male']);
-      const { result } = renderHook(() => useCommonFilters({ initialFilters: [linked] }));
+      const { result } = renderUseCommonFilters({ initialFilters: [linked] });
 
       const connected = result.current.connectToWidgetProps(filterWidgetProps) as unknown as {
         filter: MembersFilter | null;
@@ -721,7 +881,7 @@ describe('useCommonFilters', () => {
     });
 
     it('writes a filter/changed selection back into the common filters', async () => {
-      const { result } = renderHook(() => useCommonFilters());
+      const { result } = renderUseCommonFilters();
       const selected = filterFactory.members(DM.Commerce.Gender, ['Female']);
 
       act(() => {
@@ -742,7 +902,7 @@ describe('useCommonFilters', () => {
         widgetType: 'filter',
         attribute: { name: '', expression: '' },
       } as unknown as WidgetProps;
-      const { result } = renderHook(() => useCommonFilters());
+      const { result } = renderUseCommonFilters();
 
       const connected = result.current.connectToWidgetProps(emptyFilterWidget);
       if (!isFilterWidgetProps(connected)) {
@@ -760,7 +920,7 @@ describe('useCommonFilters', () => {
         attribute: { name: '', expression: '' },
         onSetup,
       } as unknown as WidgetProps;
-      const { result } = renderHook(() => useCommonFilters());
+      const { result } = renderUseCommonFilters();
 
       const connected = result.current.connectToWidgetProps(emptyFilterWidget);
       if (!isFilterWidgetProps(connected)) {
@@ -777,7 +937,7 @@ describe('useCommonFilters', () => {
         attribute: { name: '', expression: '' },
         emptyState: 'guide' as const,
       } as unknown as WidgetProps;
-      const { result } = renderHook(() => useCommonFilters());
+      const { result } = renderUseCommonFilters();
 
       const connected = result.current.connectToWidgetProps(emptyFilterWidget);
       if (!isFilterWidgetProps(connected)) {
@@ -788,7 +948,7 @@ describe('useCommonFilters', () => {
 
     it('forwards every event to the widget original onChange', () => {
       const originalOnChange = vi.fn();
-      const { result } = renderHook(() => useCommonFilters());
+      const { result } = renderUseCommonFilters();
 
       const connected = result.current.connectToWidgetProps({
         ...filterWidgetProps,
@@ -815,9 +975,9 @@ describe('useCommonFilters', () => {
       type ConnectOptions = Parameters<ConnectToWidgetProps>[1];
 
       const connect = (options?: ConnectOptions, props: WidgetProps = filterWidgetProps) => {
-        const { result } = renderHook(() =>
-          useCommonFilters({ initialFilters: [ageFilter, conditionFilter, ownFilter] }),
-        );
+        const { result } = renderUseCommonFilters({
+          initialFilters: [ageFilter, conditionFilter, ownFilter],
+        });
         const connected = result.current.connectToWidgetProps(props, options);
         if (!isFilterWidgetProps(connected)) {
           throw new Error('expected connectToWidgetProps to return FilterWidgetProps');

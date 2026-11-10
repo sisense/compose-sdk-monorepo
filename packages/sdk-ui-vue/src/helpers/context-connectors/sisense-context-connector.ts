@@ -9,7 +9,6 @@ import { getSisenseContext } from '../../providers';
 
 /**
  * Creates Sisense context connector
- * @internal
  */
 export const createSisenseContextConnector =
   (): ContextConnector<CustomSisenseContextProviderProps> => {

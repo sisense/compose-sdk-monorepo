@@ -12,7 +12,7 @@ Configuration for the [DashboardComponent](../dashboards/class.DashboardComponen
 
 > **filtersPanel**?: [`DashboardFiltersPanelConfig`](interface.DashboardFiltersPanelConfig.md)
 
-Configuration for the filters panel
+Configuration for the filters panel.
 
 ***
 
@@ -28,7 +28,7 @@ Configuration for the dashboard header.
 
 > **tabbers**?: [`TabbersConfig`](../../sdk-ui/type-aliases/type-alias.TabbersConfig.md)
 
-Configuration for tabber widgets in the dashboard
+Configuration for tabber widgets in the dashboard.
 
 ***
 
@@ -64,4 +64,4 @@ Use the `header` configuration section instead (`header.visible`).
 
 > **widgetsPanel**?: [`WidgetsPanelConfig`](../../sdk-ui/interfaces/interface.WidgetsPanelConfig.md)
 
-Configuration for the widgets panel
+Configuration for the widgets panel.

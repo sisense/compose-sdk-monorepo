@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 
-import { useWidgetDefinitionRegistry } from '@/infra/plugins/use-widget-definition-registry';
+import { useWidgetDefinitionRegistryRoot } from '@/domains/widgets/widget-definitions';
 import type { CustomVisualization } from '@/infra/plugins/widget-plugins/types';
 
 import { CustomWidgetComponent, CustomWidgetComponentProps } from './types';
@@ -28,9 +28,12 @@ import { CustomWidgetComponent, CustomWidgetComponentProps } from './types';
  * }
  * ```
  * @group Dashboards
+ * @public
  */
 export const useCustomWidgets = (): UseCustomWidgetsResult => {
-  const widgetRegistry = useWidgetDefinitionRegistry();
+  // The stable root, from its own context: neither this hook's caller re-renders nor its callbacks
+  // change on a registration, so an effect that registers does not re-run itself.
+  const widgetRegistry = useWidgetDefinitionRegistryRoot();
 
   const registerCustomWidget = useCallback(
     <T = unknown>(customWidgetType: string, customWidget: CustomWidgetComponent<T>) => {
@@ -71,6 +74,8 @@ export const useCustomWidgets = (): UseCustomWidgetsResult => {
 
 /**
  * Result of the `useCustomWidgets` hook.
+ *
+ * @public
  */
 export type UseCustomWidgetsResult = {
   /** Registers a custom widget. */

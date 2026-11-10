@@ -1,0 +1,346 @@
+import { createAttribute, createDateDimension, measureFactory } from '@sisense/sdk-data';
+import { describe, expect, it } from 'vitest';
+
+import type { FormulaColumn } from '../types';
+import {
+  aggregationsForColumn,
+  ALL_ITEMS,
+  defaultAggregationFor,
+  withMergedFlag,
+} from './column-aggregations';
+import {
+  bindToken,
+  canFilterToken,
+  definitionOf,
+  flattenToken,
+  generatedTokenName,
+  optionFromElement,
+  tokenKindOf,
+} from './formula-token';
+
+const dataSource = { title: 'Sample ECommerce', live: false };
+const cost = createAttribute({
+  name: 'Cost',
+  type: 'numeric-attribute',
+  expression: '[Commerce.Cost]',
+  dataSource,
+});
+const brandId = createAttribute({
+  name: 'Brand ID',
+  type: 'numeric-attribute',
+  expression: '[Commerce.Brand ID]',
+  dataSource,
+  merged: true,
+});
+const brand = createAttribute({
+  name: 'Brand',
+  type: 'text-attribute',
+  expression: '[Commerce.Brand]',
+  dataSource,
+});
+const date = createDateDimension({ name: 'Date', expression: '[Commerce.Date]', dataSource });
+
+const costColumn: FormulaColumn = {
+  name: 'Cost',
+  type: 'numeric',
+  table: 'Commerce',
+  element: cost,
+};
+const brandIdColumn: FormulaColumn = {
+  name: 'Brand ID',
+  type: 'numeric',
+  table: 'Commerce',
+  element: brandId,
+};
+const brandColumn: FormulaColumn = {
+  name: 'Brand',
+  type: 'text',
+  table: 'Commerce',
+  element: brand,
+};
+const dateColumn: FormulaColumn = {
+  name: 'Date',
+  type: 'datetime',
+  table: 'Commerce',
+  element: date,
+};
+
+/** Every option the numeric menu offers, keyed by its label. */
+const numericOption = (name: string) => {
+  const option = aggregationsForColumn(costColumn)
+    .flatMap((group) => group.options)
+    .find((entry) => entry.name === name);
+  if (!option) throw new Error(`no aggregation named ${name}`);
+  return option;
+};
+
+/** Narrows away `undefined`, failing the test when something it relies on is missing. */
+function defined<T>(value: T | undefined): T {
+  if (value === undefined) throw new Error('Expected a defined value');
+  return value;
+}
+
+describe('generatedTokenName', () => {
+  // The contract between an aggregation and the text read in the formula, transcribed from
+  // Fusion's own `base.agg` table so a token generated here reads like one generated there.
+  it.each([
+    ['All items', 'Cost'],
+    ['Sum', 'Total Cost'],
+    ['Average', 'Average Cost'],
+    ['Count all', '# of Cost'],
+    ['Count unique', '# of unique Cost'],
+    ['Min', 'Min Cost'],
+    ['Max', 'Max Cost'],
+    ['Median', 'Median of Cost'],
+    ['Variance', 'Variance of Cost'],
+    ['Standard deviation', 'Standard Deviation of Cost'],
+  ])('names a %s token "%s"', (aggregation, expected) => {
+    expect(generatedTokenName('Cost', numericOption(aggregation))).toBe(expected);
+  });
+
+  it('reads a date level as "<level> in <column>"', () => {
+    const years = aggregationsForColumn(dateColumn)[0].options[0];
+    expect(generatedTokenName('Date', years)).toBe('Years in Date');
+  });
+
+  it('reads a counted date level as "# of <level> in <column>"', () => {
+    const counted = defined(
+      aggregationsForColumn(dateColumn)[1].options.find((option) => option.name === '# of years'),
+    );
+    expect(generatedTokenName('Date', counted)).toBe('# of years in Date');
+  });
+
+  it('names a Time level by the level, not by the menu instruction', () => {
+    const time = defined(
+      aggregationsForColumn(dateColumn)[1].options.find((option) => option.name === 'Time'),
+    );
+    const roundTo30 = defined(time.submenu?.find((option) => option.name === 'Round to 30 min'));
+    expect(generatedTokenName('Date', roundTo30)).toBe('30 Minutes in Date');
+  });
+});
+
+describe('defaults on insert', () => {
+  it('lands an unmerged numeric column as a value, summed', () => {
+    expect(defaultAggregationFor(costColumn).name).toBe('Sum');
+  });
+
+  it('lands a merged numeric column as raw data', () => {
+    expect(defaultAggregationFor({ type: 'numeric', merged: true }).name).toBe('All items');
+  });
+
+  it('lands a text column as raw data', () => {
+    expect(defaultAggregationFor(brandColumn).name).toBe('All items');
+  });
+
+  it('lands a date column at its coarsest level', () => {
+    expect(defaultAggregationFor(dateColumn)).toMatchObject({ level: 'Years', fn: null });
+  });
+
+  it('reads `merged` off the element when the host did not restate it', () => {
+    expect(withMergedFlag(brandIdColumn).merged).toBe(true);
+    expect(defaultAggregationFor(withMergedFlag(brandIdColumn)).name).toBe('All items');
+  });
+});
+
+describe('aggregationsForColumn', () => {
+  it('offers the full numeric set to an unmerged numeric column', () => {
+    const names = aggregationsForColumn(costColumn).flatMap((g) => g.options.map((o) => o.name));
+    expect(names).toEqual([
+      'All items',
+      'Sum',
+      'Count all',
+      'Count unique',
+      'Min',
+      'Max',
+      'Average',
+      'Median',
+      'Variance',
+      'Standard deviation',
+    ]);
+  });
+
+  it('offers a merged numeric column exactly two — it is a key, and summing keys is meaningless', () => {
+    const groups = aggregationsForColumn(withMergedFlag(brandIdColumn));
+    expect(groups.flatMap((g) => g.options.map((o) => o.name))).toEqual([
+      'All items',
+      'Count unique',
+    ]);
+    // The same pair text gets, but marked as numbers.
+    expect(groups[0].options.map((o) => o.glyph)).toEqual(['#', '|#|']);
+    expect(aggregationsForColumn(brandColumn)[0].options.map((o) => o.glyph)).toEqual(['T', '|#|']);
+  });
+
+  it('keeps the glyph gutter for every menu entry, and none on a submenu row', () => {
+    const numeric = aggregationsForColumn(costColumn).flatMap((g) => g.options);
+    expect(numeric.every((option) => option.glyph)).toBe(true);
+    expect(numeric.map((o) => o.glyph)).toEqual([
+      '#',
+      'Σ',
+      '#',
+      '|#|',
+      '↓',
+      '↑',
+      '⌀',
+      '~',
+      'σ²',
+      'σ',
+    ]);
+
+    const time = defined(
+      aggregationsForColumn(dateColumn)[1].options.find((o) => o.name === 'Time'),
+    );
+    expect(time.glyph).toBe('T');
+    // The parent row already said what these are.
+    expect(defined(time.submenu).every((option) => option.glyph === undefined)).toBe(true);
+  });
+
+  it('offers a date its levels above its aggregates, with Time as a submenu', () => {
+    const [continuous, aggregated] = aggregationsForColumn(dateColumn);
+    expect(continuous.label).toBe('Continuous');
+    expect(continuous.options.map((o) => o.name)).toEqual([
+      'Years',
+      'Quarters',
+      'Months',
+      'Weeks',
+      'Days',
+    ]);
+    expect(aggregated.label).toBe('Aggregated');
+    expect(aggregated.options[0].name).toBe('Time');
+    expect(aggregated.options[0].submenu).toHaveLength(4);
+  });
+});
+
+describe('bindToken', () => {
+  it('binds an aggregation as a measure, and names the token from it', () => {
+    const bound = defined(bindToken(costColumn, numericOption('Sum')));
+    expect(bound.name).toBe('Total Cost');
+    expect(bound.element).toHaveProperty('aggregation', 'sum');
+    // Aggregated or not, a column is a column — the name is what says it is a value.
+    expect(tokenKindOf(bound)).toBe('column');
+    expect(bound.renamed).toBe(false);
+  });
+
+  it('binds *All items* to the attribute itself — raw data, not a value', () => {
+    const bound = defined(bindToken(costColumn, ALL_ITEMS));
+    expect(bound.name).toBe('Cost');
+    expect(bound.element).toBe(cost);
+    expect(tokenKindOf(bound)).toBe('column');
+  });
+
+  it('binds a date level to that level’s attribute', () => {
+    const years = aggregationsForColumn(dateColumn)[0].options[0];
+    const bound = defined(bindToken(dateColumn, years));
+    expect(bound.name).toBe('Years in Date');
+    expect(bound.element).toHaveProperty('granularity', 'Years');
+  });
+
+  it('rebinds from the original column, so a date can move between levels', () => {
+    const [years, , months] = aggregationsForColumn(dateColumn)[0].options;
+    const atYears = defined(bindToken(dateColumn, years));
+    const atMonths = defined(bindToken(atYears, months));
+    expect(atMonths.name).toBe('Months in Date');
+    expect(atMonths.element).toHaveProperty('granularity', 'Months');
+  });
+
+  it('keeps a name the user typed, and marks the token as renamed', () => {
+    const renamed = defined(bindToken(costColumn, numericOption('Sum'), { name: 'Cost of goods' }));
+    expect(renamed.name).toBe('Cost of goods');
+    expect(renamed.renamed).toBe(true);
+    // The column it reads is still readable — that is what says which Cost this is.
+    expect(renamed.originalName).toBe('Cost');
+    expect(renamed.table).toBe('Commerce');
+  });
+
+  it('re-aggregating a renamed token keeps the user’s name', () => {
+    const renamed = defined(bindToken(costColumn, numericOption('Sum'), { name: 'Cost of goods' }));
+    const reaggregated = defined(
+      bindToken(renamed, numericOption('Average'), {
+        name: renamed.name,
+        renamed: true,
+      }),
+    );
+    expect(reaggregated.name).toBe('Cost of goods');
+    expect(reaggregated.element).toHaveProperty('aggregation', 'avg');
+  });
+
+  it('refuses a level the column cannot offer, rather than binding to nothing', () => {
+    const years = aggregationsForColumn(dateColumn)[0].options[0];
+    expect(bindToken(costColumn, years)).toBeUndefined();
+  });
+});
+
+describe('optionFromElement', () => {
+  it('reads the aggregation back off a loaded measure', () => {
+    expect(optionFromElement(measureFactory.sum(cost, 'Total Cost'))?.name).toBe('Sum');
+    expect(optionFromElement(measureFactory.countDistinct(brand, '# of unique Brand'))?.name).toBe(
+      'Count unique',
+    );
+  });
+
+  it('reads the level back off a loaded date attribute', () => {
+    expect(optionFromElement(date.Months)).toMatchObject({ name: 'Months', fn: null });
+  });
+
+  it('has nothing to say about a plain attribute', () => {
+    expect(optionFromElement(cost)).toBeUndefined();
+  });
+});
+
+const sharedToken: FormulaColumn = {
+  name: 'Average order value',
+  type: 'measure',
+  element: measureFactory.customFormula(
+    'Average order value',
+    'SUM([Revenue]) / COUNT([Date])',
+    {},
+  ),
+  sharedFormula: true,
+};
+
+describe('tokenKindOf', () => {
+  it('sets a shared formula apart from every column', () => {
+    expect(tokenKindOf(sharedToken)).toBe('shared');
+    expect(tokenKindOf(bindToken(costColumn, ALL_ITEMS))).toBe('column');
+  });
+});
+
+describe('canFilterToken', () => {
+  it('allows a filter only on a column that is on All items', () => {
+    expect(canFilterToken(bindToken(costColumn, ALL_ITEMS))).toBe(true);
+    expect(
+      canFilterToken(bindToken(dateColumn, aggregationsForColumn(dateColumn)[0].options[0])),
+    ).toBe(true);
+  });
+
+  it('refuses one on an aggregated column — there is nothing left to filter', () => {
+    expect(canFilterToken(bindToken(costColumn, numericOption('Sum')))).toBe(false);
+  });
+
+  it('refuses one on a shared formula, which filters inside its own definition', () => {
+    expect(canFilterToken(sharedToken)).toBe(false);
+  });
+});
+
+describe('use flattened form', () => {
+  it('reads the definition a shared token stands for', () => {
+    expect(definitionOf(sharedToken)).toBe('SUM([Revenue]) / COUNT([Date])');
+    expect(definitionOf(bindToken(costColumn, ALL_ITEMS))).toBeUndefined();
+  });
+
+  it('replaces only that token, in place', () => {
+    expect(flattenToken('[AOV] * 1.1', 0, 'AOV', 'SUM([Revenue])')).toBe('SUM([Revenue]) * 1.1');
+  });
+
+  it('brackets a definition that would otherwise re-associate', () => {
+    // Without the brackets this would read `a + (b * 1.1)`, which is a different formula.
+    expect(flattenToken('[AOV] * 1.1', 0, 'AOV', '[a] + [b]')).toBe('([a] + [b]) * 1.1');
+  });
+
+  it('leaves a single call unbracketed', () => {
+    expect(flattenToken('[AOV] * 1.1', 0, 'AOV', 'SUM([a] + [b])')).toBe('SUM([a] + [b]) * 1.1');
+  });
+
+  it('does nothing when the token is not where it was said to be', () => {
+    expect(flattenToken('SUM([Cost])', 0, 'AOV', '[a]')).toBe('SUM([Cost])');
+  });
+});

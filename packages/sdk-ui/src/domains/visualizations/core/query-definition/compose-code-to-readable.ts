@@ -4,16 +4,12 @@ import type { QueryPillCategory, QueryPillItem } from './types';
 
 /**
  * Query-pill tooltip generation: shows `composeCode` with factory and `DM.` prefixes removed for readability.
- *
- * @internal
  */
 
 /**
  * True when `composeCode` is a single dimensional path (`DM...`) and not a factory/call (`(`).
  * Paths may include `[[Segment With Spaces]]` (sdk-data normalization for non-identifier names);
  * parentheses inside `[[...]]` are ignored for the call-syntax check (e.g. `[[Revenue (USD)]]`).
- *
- * @internal
  */
 function isDmAttributePath(composeCode: string): boolean {
   const t = composeCode.trim();
@@ -26,8 +22,6 @@ function isDmAttributePath(composeCode: string): boolean {
 
 /**
  * Unwraps `[[Name]]` tokens (sdk-data normalization for non-identifier segments) for readable tooltips.
- *
- * @internal
  */
 function unwrapDoubleBracketSegments(path: string): string {
   return path.replace(/\[\[([^\]]+)\]\]/g, '$1');
@@ -36,8 +30,6 @@ function unwrapDoubleBracketSegments(path: string): string {
 /**
  * When `composeCode` is a DM attribute path, returns that path with the leading `DM.` module prefix removed
  * once and `[[...]]` unwrapped. Inner `DM.` segments (e.g. in display names) are left unchanged.
- *
- * @internal
  */
 function stripDmModulePrefixFromPath(composeCode: string): string {
   const trimmed = composeCode.trim();
@@ -47,8 +39,6 @@ function stripDmModulePrefixFromPath(composeCode: string): string {
 
 /**
  * Structured tooltip model produced by {@link getQueryPillTooltipModel}.
- *
- * @sisenseInternal
  */
 export type TooltipModel = {
   layoutText: string;
@@ -66,8 +56,6 @@ export type TooltipModel = {
  * Strips `measureFactory.`, `filterFactory.`, and `DM.` from compose code for tooltip display.
  * Preserves the rest of the string (including quoted literals). Rare titles containing `DM.`
  * inside quotes may be altered.
- *
- * @internal
  */
 export function simplifyComposeCodeForTooltip(composeCode: string): string {
   const trimmed = composeCode.trim();
@@ -123,8 +111,6 @@ function computeShowFormulaInTooltip(column: string, formula: string): boolean {
 /**
  * Builds the structured tooltip model rendered by {@link QueryPill} from a {@link QueryPillItem}.
  * Returns `null` when the item has no tooltip-eligible data (e.g. operator pills or pills without `tooltipData`).
- *
- * @sisenseInternal
  */
 export function getQueryPillTooltipModel(item: QueryPillItem): TooltipModel | null {
   if (

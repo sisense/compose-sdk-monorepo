@@ -1,6 +1,5 @@
 /**
  * Computes a delta comparison (absolute and percent change) between `value` and `baseline`.
- * @internal
  */
 export function calcDeltaComparison(value: number, baseline: number) {
   return {
@@ -11,7 +10,6 @@ export function calcDeltaComparison(value: number, baseline: number) {
 
 /**
  * Computes a target comparison (percent of goal and remaining amount) between `value` and `target`.
- * @internal
  */
 export function calcTargetComparison(value: number, target: number) {
   return {
@@ -20,7 +18,7 @@ export function calcTargetComparison(value: number, target: number) {
   };
 }
 
-/** Maps a `category` column's date granularity to its `'previous-period'` translation key. @internal */
+/** Maps a `category` column's date granularity to its `'previous-period'` translation key. */
 const GRANULARITY_TO_LABEL_KEY: Record<string, string> = {
   years: 'kpi.comparison.vsPriorYear',
   quarters: 'kpi.comparison.vsPriorQuarter',
@@ -32,7 +30,6 @@ const GRANULARITY_TO_LABEL_KEY: Record<string, string> = {
 /**
  * Resolves the `'previous-period'` comparison's translation key for the given `category` granularity,
  * falling back to a granularity-agnostic key when `granularity` is missing or unrecognized.
- * @internal
  */
 export function inferPeriodLabelKey(granularity: string | undefined): string {
   return (

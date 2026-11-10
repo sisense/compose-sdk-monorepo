@@ -26,7 +26,7 @@ import {
 } from '@/types';
 
 /**
- * @internal
+ * @sisenseInternal
  */
 export const getChartRecommendationsOrDefault = (
   response: ExpandedQueryModel,
@@ -89,7 +89,7 @@ const DEFAULT_SUBTYPE_FOR = Object.freeze<Partial<Record<ChartType, ChartSubtype
  * @param chartFamily - chart family
  * @param axesMapping - axes mapping
  * @returns chart data options
- * @internal
+ * @sisenseInternal
  */
 export const getChartDataOptions = (
   metadataItems: MetadataItem[],
@@ -209,7 +209,7 @@ const getIndicatorValueTitle = (axesMapping: AxesMapping, valueType: 'value' | '
  * @param chartType - chart type
  * @param axesMapping - axes mapping
  * @returns partial style options
- * @internal
+ * @sisenseInternal
  */
 export const getMinimalChartStyleOptions = (
   chartType: ChartType,
@@ -285,7 +285,7 @@ export const getMinimalChartStyleOptions = (
  * @param initialStyleOptions - initial style options
  * @param useCustomizedStyleOptions - whether to use customized style. Charts as inline response messages use customized style. Charts for Query Composer use default style.
  * @returns chart style options
- * @internal
+ * @sisenseInternal
  */
 export const getChartStyleOptions = (
   chartType: ChartType,
@@ -355,7 +355,7 @@ export const getChartStyleOptions = (
  * @param jaql - metadata items
  * @param chartRecommendations - chart recommendations
  * @param useCustomizedStyleOptions - whether to use customized style. Charts as inline response messages use customized style. Charts for Query Composer use default style.
- * @internal
+ * @sisenseInternal
  */
 export const getChartOptions = (
   jaql: MetadataItem[],

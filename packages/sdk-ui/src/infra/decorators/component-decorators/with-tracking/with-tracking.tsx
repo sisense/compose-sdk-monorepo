@@ -13,8 +13,6 @@ import {
 
 /**
  * Configuration for withTracking decorator
- *
- * @internal
  */
 export type TrackingDecoratorConfig = {
   componentName: string;

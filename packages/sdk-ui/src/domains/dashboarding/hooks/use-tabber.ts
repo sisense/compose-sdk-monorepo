@@ -2,14 +2,12 @@ import { useCallback, useMemo } from 'react';
 
 import { WidgetId, WidgetsPanelColumnLayout } from '@/domains/dashboarding/dashboard-model';
 import { WidgetPanelLayoutManager } from '@/domains/dashboarding/hooks/use-widgets-layout';
-import { CustomWidgetProps } from '@/domains/widgets/components/custom-widget/types';
 import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import { officialPluginByCsdkType, TABBER_FUSION_TYPE } from '@/domains/widgets/widget-identity';
 import { TabberButtonsWidgetProps } from '@/props';
 import { useSyncedState } from '@/shared/hooks/use-synced-state';
 
-/**
- * @internal
- */
+/** Hook that applies tabber widgets to dashboard widgets and layout. */
 export type UseTabber = ({
   widgets,
   config,
@@ -23,6 +21,8 @@ export type UseTabber = ({
 
 /**
  * Configuration for a single tab in a tabber widget.
+ *
+ * @public
  */
 export type TabberTabConfig = {
   /**
@@ -33,6 +33,8 @@ export type TabberTabConfig = {
 
 /**
  * Configuration for a tabber widget.
+ *
+ * @public
  */
 export type TabberConfig = {
   /**
@@ -44,12 +46,21 @@ export type TabberConfig = {
 /**
  * Configuration for tabbers in a dashboard.
  * It includes separate configuration for each tabber.
+ *
+ * @public
  */
 export type TabbersConfig = Record<WidgetId, TabberConfig>;
 
-export const isTabberButtonsWidget = (widget: WidgetProps): widget is TabberButtonsWidgetProps => {
-  return (widget as CustomWidgetProps).customWidgetType === 'tabber-buttons';
-};
+/**
+ * Checks whether a widget is the SDK-shipped tabber: a custom widget whose type is registered in
+ * `OFFICIAL_PLUGIN_WIDGETS` as the Fusion tabber.
+ *
+ * @param widget - The widget props.
+ * @returns True for a tabber widget.
+ */
+export const isTabberButtonsWidget = (widget: WidgetProps): widget is TabberButtonsWidgetProps =>
+  widget.widgetType === 'custom' &&
+  officialPluginByCsdkType.get(widget.customWidgetType)?.fusionType === TABBER_FUSION_TYPE;
 
 /**
  * Checks if a widget ID exists in the layout.
@@ -109,6 +120,13 @@ function isVisible(
   return true;
 }
 
+/**
+ * Creates a layout transformer that hides widgets of inactive tabber tabs.
+ *
+ * @param tabbersOptions - Configuration of the tabbers in the dashboard.
+ * @param tabberState - Selected tab index per tabber widget ID.
+ * @returns A function that transforms a layout by hiding widgets of inactive tabs.
+ */
 export const modifyLayout =
   (tabbersOptions: TabbersConfig, tabberState: Record<string, number>) =>
   (layout: WidgetsPanelColumnLayout): WidgetsPanelColumnLayout => {
@@ -157,7 +175,6 @@ const getSelectedTabsFromWidgets = (widgets: WidgetProps[]): Record<string, numb
  * Synchronizes internal state with widget props and provides a setter for tab changes.
  * @param widgets - The list of widget props.
  * @returns A tuple of [selectedTabs, setSelectedTabs] where selectedTabs is a record of widget IDs to tab indices.
- * @internal
  */
 const useSelectedTabs = (
   widgets: WidgetProps[],
@@ -174,7 +191,6 @@ const useSelectedTabs = (
  * Incapsulates logic for updating layout via navigating tabs
  * @param widgets
  * @param tabbersConfigs
- * @internal
  */
 export const useTabber: UseTabber = ({ widgets, config: tabbersConfigs = {} }) => {
   const [selectedTabs, setSelectedTabs] = useSelectedTabs(widgets);

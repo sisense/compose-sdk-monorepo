@@ -21,8 +21,6 @@ function isNonDraggableElement(element: Element | null): boolean {
  * elements (input, textarea, select, button, contenteditable) or elements
  * explicitly marked with the `data-no-dnd` attribute.
  * Prevents DnD from stealing focus and keyboard events from the widget title editor.
- *
- * @internal
  */
 export class SmartPointerSensor extends PointerSensor {
   static activators = [

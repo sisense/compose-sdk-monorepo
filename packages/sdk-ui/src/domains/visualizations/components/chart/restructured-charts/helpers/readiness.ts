@@ -24,7 +24,6 @@ function isSettledOnEmptyState({
  * renderer never mounts and so never paints.
  * @param state - Current loading, paint, and data signals.
  * @returns `true` when the consumer `onReady` callback should fire for this cycle.
- * @internal
  */
 export function isRendererReady(state: ChartReadinessState): boolean {
   return (!state.isLoading && state.rendererPainted) || isSettledOnEmptyState(state);
@@ -36,7 +35,6 @@ export function isRendererReady(state: ChartReadinessState): boolean {
  * `rendererPainted` is ignored.
  * @param state - Current loading and data signals.
  * @returns `true` when the consumer `onReady` callback should fire for this cycle.
- * @internal
  */
 export function isRendererDataReady(state: ChartReadinessState): boolean {
   if (state.isLoading) {

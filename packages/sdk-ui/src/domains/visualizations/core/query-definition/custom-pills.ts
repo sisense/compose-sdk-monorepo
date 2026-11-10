@@ -170,7 +170,6 @@ function customPillToViewModelItems(
  * @param customPills - Host-owned pills appended after query-derived chips.
  * @param t - Optional i18n translate function for date-level attribute labels.
  * @returns View-model pills in input order, excluding omitted entries.
- * @internal
  */
 export function customPillsToViewModel(
   customPills: readonly QueryDefinitionCustomPill[] | undefined,
@@ -194,7 +193,6 @@ function isMeasureOrDimensionPill(item: QueryDefinitionViewModel[number]): boole
  * @param baseItems - View model derived from the query.
  * @param customItems - View model of the host's custom pills.
  * @returns The combined view model.
- * @internal
  */
 export function appendCustomPills(
   baseItems: QueryDefinitionViewModel,

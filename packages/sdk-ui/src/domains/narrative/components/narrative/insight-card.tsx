@@ -11,7 +11,6 @@ import type { NarrativeInsight, NarrativeInsightStatus } from './types.js';
  * Sentiment palette from the design, not `colors.semantic` — the shared success token is teal where the
  * design calls for green. Neutral is the body text colour and comes from the theme, so it stays legible
  * on dark themes.
- * @internal
  */
 const STATUS_COLORS: Record<Exclude<NarrativeInsightStatus, 'neutral'>, string> = {
   positive: '#12b76a',
@@ -48,7 +47,6 @@ const Text = styled.div<{ $accent: string }>`
  * @param props - Component props.
  * @param props.insight - The insight to render.
  * @returns The insight card.
- * @internal
  */
 export function InsightCard({ insight }: { insight: NarrativeInsight }) {
   const { themeSettings } = useThemeContext();

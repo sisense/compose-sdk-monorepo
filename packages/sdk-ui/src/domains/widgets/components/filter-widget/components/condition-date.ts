@@ -6,7 +6,6 @@
  * anchors publish Day-level `{ from }` / `{ to }` (On or before / On or after, inclusive) or
  * `{ fromNotEqual }` / `{ toNotEqual }` (Before / After, exclusive) via `filterFactory.dateBefore`
  * / `dateAfter` — no day-shifting, so the operator round-trips through JAQL unambiguously.
- * @internal
  */
 import type { TFunction } from '@sisense/sdk-common';
 import {
@@ -31,7 +30,6 @@ import type { DateMask } from './date-text';
 
 /**
  * Identifies a date condition operator.
- * @internal
  */
 export type DateConditionOp =
   | 'last'
@@ -44,13 +42,11 @@ export type DateConditionOp =
 
 /**
  * Value-field shape for a {@link DateConditionOp}.
- * @internal
  */
 export type DateConditionShape = 'relative' | 'current' | 'date';
 
 /**
  * Calendar grains a relative / This condition may count in.
- * @internal
  */
 export type DateConditionGrain =
   | typeof DateLevels.Years
@@ -61,7 +57,6 @@ export type DateConditionGrain =
 
 /**
  * Catalogue entry for one date condition operator.
- * @internal
  */
 export type DateConditionOperator = {
   id: DateConditionOp;
@@ -71,7 +66,6 @@ export type DateConditionOperator = {
 
 /**
  * Product order — relative band, then anchor comparisons.
- * @internal
  */
 export const DATE_CONDITION_OPERATORS: readonly DateConditionOperator[] = [
   { id: 'last', labelKey: 'filterEditor.relativeTypes.last', shape: 'relative' },
@@ -85,7 +79,6 @@ export const DATE_CONDITION_OPERATORS: readonly DateConditionOperator[] = [
 
 /**
  * Lists calendar grains a Last / This / Next condition may count in.
- * @internal
  */
 export const DATE_CONDITION_GRAINS: readonly DateConditionGrain[] = [
   DateLevels.Years,
@@ -102,7 +95,6 @@ const GRAIN_SET = new Set<string>(DATE_CONDITION_GRAINS);
  * `{ count }` and i18next resolves the CLDR plural form (`_one` / `_few` / `_many` / `_other`)
  * from the locale's own resource file, e.g. Russian's `день` / `дня` / `дней`. The bare
  * (unsuffixed) key stays the plain singular for the level-selector's non-counted usage.
- * @internal
  */
 export const DATE_CONDITION_GRAIN_LABEL_KEYS: Record<DateConditionGrain, string> = {
   [DateLevels.Years]: 'filterEditor.datetimeLevels.year',
@@ -117,7 +109,6 @@ export const DATE_CONDITION_GRAIN_LABEL_KEYS: Record<DateConditionGrain, string>
  *
  * `connector` / `extra` exist so the condition-filter panel hook can drive the chrome;
  * date conditions never chain.
- * @internal
  */
 export type DateConditionDraft = {
   op: DateConditionOp;
@@ -138,7 +129,6 @@ export type DateConditionDraft = {
  * invent Years, since Years being taken is exactly why this returns nothing.
  * @param excludedDateLevels - Grains already claimed by another filter on the same dimension.
  * @returns The first free grain, or `undefined` when every grain is claimed.
- * @internal
  */
 export function firstAvailableDateConditionGrain(
   excludedDateLevels?: readonly string[],
@@ -153,7 +143,6 @@ export function firstAvailableDateConditionGrain(
  * open on a level List/Calendar already owns.
  * @param excludedDateLevels - Grains already claimed by another filter on the same dimension.
  * @returns The fresh draft.
- * @internal
  */
 export function defaultDateConditionDraft(
   excludedDateLevels?: readonly string[],
@@ -298,7 +287,6 @@ const draftsNotInStorage = new Set<string>();
  * @param expression - Opaque draft key; the caller (`condition-filter-date.tsx`) composes
  * attribute expression + linked-filter guid so widgets on the same dim don't collide.
  * @param draft - The unfinished draft to remember.
- * @internal
  */
 export function rememberIncompleteDateDraft(expression: string, draft: DateConditionDraft): void {
   const next = cloneDateConditionDraft(draft);
@@ -311,7 +299,6 @@ export function rememberIncompleteDateDraft(expression: string, draft: DateCondi
  * Reads the unfinished date-condition draft for the given key (see `rememberIncompleteDateDraft`).
  * @param expression - Opaque draft key; see {@link rememberIncompleteDateDraft}.
  * @returns The remembered draft, or `undefined` if none is stored.
- * @internal
  */
 export function readIncompleteDateDraft(expression: string): DateConditionDraft | undefined {
   const stored = readSessionStorage(expression);
@@ -331,7 +318,6 @@ export function readIncompleteDateDraft(expression: string): DateConditionDraft 
 /**
  * Drops the unfinished date-condition draft for the given key (see `rememberIncompleteDateDraft`).
  * @param expression - Opaque draft key; see {@link rememberIncompleteDateDraft}.
- * @internal
  */
 export function forgetIncompleteDateDraft(expression: string): void {
   incompleteDateDraftByExpression.delete(expression);
@@ -341,7 +327,6 @@ export function forgetIncompleteDateDraft(expression: string): void {
 
 /**
  * Clears every stored unfinished date-condition draft.
- * @internal
  */
 export function forgetAllIncompleteDateDrafts(): void {
   incompleteDateDraftByExpression.clear();
@@ -353,7 +338,6 @@ export function forgetAllIncompleteDateDrafts(): void {
  * Resolves the catalogue entry for an operator id.
  * @param op - The operator id to resolve.
  * @returns Its catalogue entry.
- * @internal
  */
 export function dateOperatorOf(op: DateConditionOp): DateConditionOperator {
   return DATE_CONDITION_OPERATORS.find((entry) => entry.id === op) ?? DATE_CONDITION_OPERATORS[0];
@@ -364,7 +348,6 @@ export function dateOperatorOf(op: DateConditionOp): DateConditionOperator {
  * Empty, 0, negative, and fractional counts are incomplete.
  * @param value - The typed count text.
  * @returns The parsed integer, or `null` if incomplete.
- * @internal
  */
 export function parseDateConditionCount(value: string): number | null {
   const trimmed = value.trim();
@@ -377,7 +360,6 @@ export function parseDateConditionCount(value: string): number | null {
  * Checks whether `value` is a {@link DateConditionGrain}.
  * @param value - The candidate grain string, if any.
  * @returns Whether it is a recognised grain.
- * @internal
  */
 export function isDateConditionGrain(value: string | undefined): value is DateConditionGrain {
   return value !== undefined && GRAIN_SET.has(value);
@@ -387,7 +369,6 @@ export function isDateConditionGrain(value: string | undefined): value is DateCo
  * Checks whether the whole filter is ready to publish.
  * @param draft - The draft to check.
  * @returns Whether every field the current operator needs is filled in.
- * @internal
  */
 export function isDateConditionComplete(draft: DateConditionDraft): boolean {
   const shape = dateOperatorOf(draft.op).shape;
@@ -402,7 +383,6 @@ export function isDateConditionComplete(draft: DateConditionDraft): boolean {
  * Canonical `yyyy-MM-dd` for a local calendar day — the JAQL wire format.
  * @param date - The local calendar day to format.
  * @returns Its canonical `yyyy-MM-dd` string.
- * @internal
  */
 export function canonicalDay(date: Date): string {
   const year = String(date.getFullYear()).padStart(4, '0');
@@ -415,7 +395,6 @@ export function canonicalDay(date: Date): string {
  * Reads a JAQL / DateRange day (`yyyy-MM-DD` or with a clock) as a local calendar day.
  * @param value - The stored JAQL date string, if any.
  * @returns The local calendar day, or `null` if unparseable.
- * @internal
  */
 export function parseCanonicalDay(value: string | undefined | null): Date | null {
   if (!value) return null;
@@ -475,7 +454,6 @@ function addGrains(start: Date, grain: RangeGrain, n: number): Date {
 
 /**
  * An inclusive civil-day window — a resolved Last/This/Next span.
- * @internal
  */
 type DateConditionWindow = { start: Date; end: Date };
 
@@ -491,7 +469,6 @@ type DateConditionWindow = { start: Date; end: Date };
  * @param weekStartsOn - First day of the week, `0` (Sunday) or `1` (Monday); only matters
  * for the Week grain.
  * @returns The inclusive start/end of the named window.
- * @internal
  */
 export function resolveDateConditionRange(
   op: Extract<DateConditionOp, 'last' | 'this' | 'next'>,
@@ -531,7 +508,6 @@ export function resolveDateConditionRange(
  * @param range - The inclusive start/end to format.
  * @param mask - The reader's date format.
  * @returns The formatted range.
- * @internal
  */
 export function formatDateConditionRange(range: DateConditionWindow, mask: DateMask): string {
   const start = formatDateInput(mask, range.start);
@@ -589,7 +565,6 @@ function summariseByConcatenation(
  * @param includingCurrentLabel - Already-translated "including current" suffix.
  * @param t - Optional translator; omit for the English-word-order fallback (tests).
  * @returns The closed-trigger sentence, or `undefined` while the draft is incomplete.
- * @internal
  */
 export function summariseDateCondition(
   draft: DateConditionDraft,
@@ -641,7 +616,6 @@ export function summariseDateCondition(
  * @param includingCurrentLabel - Already-translated "including current" suffix.
  * @param t - Optional translator; omit for the English-word-order fallback (tests).
  * @returns The trigger wording, complete or not.
- * @internal
  */
 export function summariseDateConditionDraft(
   draft: DateConditionDraft,
@@ -667,7 +641,6 @@ export function summariseDateConditionDraft(
  * @param includingCurrentLabel - Already-translated "including current" suffix.
  * @param t - Optional translator; omit for the English-word-order fallback (tests).
  * @returns The hover lines, or `[]` while the draft is incomplete.
- * @internal
  */
 export function describeDateCondition(
   draft: DateConditionDraft,
@@ -707,7 +680,6 @@ export function describeDateCondition(
  * @param grain - The calendar grain to level at.
  * @param t - Optional translator for the level's display name.
  * @returns The attribute at `grain`.
- * @internal
  */
 export function levelAttributeAt(
   attribute: Attribute,
@@ -757,7 +729,6 @@ function isThisPeriodCustomFilter(filter: Filter): boolean {
  * @param config - Forwarded to the built filter unchanged.
  * @param t - Optional translator for the published attribute's display name.
  * @returns The built filter.
- * @internal
  */
 export function dateConditionToFilter(
   attribute: Attribute,
@@ -811,7 +782,6 @@ function grainFromAttribute(attribute: Attribute): DateConditionGrain {
  * @param filter - The linked filter, if any.
  * @param mask - The reader's date format, for formatting an anchor into masked text.
  * @returns The filter read as a draft, or the default draft if unsupported.
- * @internal
  */
 export function filterToDateConditionDraft(
   filter: Filter | null | undefined,
@@ -886,7 +856,6 @@ function isEditableAnchor(filter: Filter): boolean {
  * Checks whether the linked filter is a date condition this control can edit.
  * @param filter - The candidate filter, if any.
  * @returns Whether date Condition can read and edit this filter.
- * @internal
  */
 export function isEditableDateConditionFilter(filter: Filter | null | undefined): filter is Filter {
   if (!filter) return false;

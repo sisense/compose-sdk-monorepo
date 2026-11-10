@@ -7,6 +7,7 @@ import { type WidgetConfig } from './widget-config';
  *
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 export interface WidgetModel extends Omit<WidgetModelPreact, 'config'> {
   /**

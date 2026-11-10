@@ -326,6 +326,14 @@ const translation: TranslationDictionary = {
     timeFrame: {
       /** Accessible name for the row-list popover — read to a screen reader on open. */
       listboxLabel: '期間オプション',
+      /** Accessible name of the chips' `+N` chip — how many frames are behind it. */
+      moreFrames_one: 'ほか {{count}} 件の期間',
+      moreFrames_few: 'ほか {{count}} 件の期間',
+      moreFrames_many: 'ほか {{count}} 件の期間',
+      moreFrames_other: 'ほか {{count}} 件の期間',
+      /** Shown instead of the chips when every frame sits on a level another filter uses. */
+      noFramesAvailable:
+        '使用できる期間がありません。他のフィルターがこれらの日付レベルをすでに使用しています。',
       /**
        * Row labels. Two shapes carry a `{{count}}`, which i18next resolves to the
        * `_one` (singular) or `_other` (plural) key by CLDR plural rules. Locales
@@ -487,6 +495,7 @@ const translation: TranslationDictionary = {
     failedTitle: 'ナレーションを生成できません',
     failedDescription:
       'しばらくしてからもう一度お試しください。問題が解決しない場合は、管理者にお問い合わせください。',
+    widgetUnavailable: 'このウィジェットは利用できなくなりました。',
   },
   ai: {
     analyticsChatbot: '分析チャットボット',
@@ -718,6 +727,28 @@ const translation: TranslationDictionary = {
       tooltip:
         'このフィルターはフィルターパネルから編集できません。ダッシュボードで直接値を変更してください。',
       infoAriaLabel: 'フィルターウィジェットへのリンクに関する情報',
+    },
+    convertToWidget: {
+      menuItem: 'ダッシュボードに追加',
+      dialog: {
+        title: 'ダッシュボードに追加',
+        confirm: '追加',
+        question: 'それでも追加しますか？',
+        stem: '同じ設定のフィルターウィジェットは構成できません。このフィルターをダッシュボードに追加すると、次のようになります。',
+        single: {
+          unlock:
+            '同じ設定のフィルターウィジェットは構成できません。このフィルターをダッシュボードに追加すると、ロックが解除されます。',
+          makeRegular:
+            '同じ設定のフィルターウィジェットは構成できません。このフィルターをダッシュボードに追加すると、通常のフィルターに変換されます。',
+          includeAll:
+            '同じ設定のフィルターウィジェットは構成できません。このフィルターをダッシュボードに追加すると、「すべて含める」フィルターに変換されます。',
+        },
+        changes: {
+          unlock: 'ロックが解除されます',
+          makeRegular: '通常のフィルターに変換されます',
+          includeAll: '「すべて含める」フィルターに変換されます',
+        },
+      },
     },
   },
   chart: {

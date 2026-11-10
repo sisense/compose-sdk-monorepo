@@ -47,7 +47,7 @@ type SearchableMultiSelectProps<Value> = {
   allItemsLoaded?: boolean;
 };
 
-/** @internal */
+/** Multi-select dropdown with search. */
 export function SearchableMultiSelect<Value = unknown>(props: SearchableMultiSelectProps<Value>) {
   const {
     items,

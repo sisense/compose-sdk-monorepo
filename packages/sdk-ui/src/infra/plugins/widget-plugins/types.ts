@@ -3,8 +3,8 @@ import type { FunctionComponent, ReactNode } from 'react';
 import type { DataSource, Filter, FilterRelations } from '@sisense/sdk-data';
 import type { DeepPartial } from 'ts-essentials';
 
-import type { DataPanelInput } from '@/domains/widgets/widget-definitions/widget-metadata';
 import type { WidgetAbilities } from '@/domains/widgets/widget-identity/types';
+import type { DataPanelInput } from '@/domains/widgets/widget-metadata/types';
 import type { AnyObject } from '@/shared/utils/utility-types';
 import type { AbstractDataPointWithEntries, GenericDataOptions } from '@/types';
 
@@ -163,8 +163,6 @@ export interface WidgetPlugin<
  * Represents heterogeneous widget plugin declarations at registry/context boundaries.
  * Generic params are intentionally erased because each plugin can define distinct props/style types.
  * Do not consume component prop types from this alias directly.
- *
- * @sisenseInternal
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyWidgetPlugin = WidgetPlugin<any>;
@@ -215,15 +213,15 @@ export interface CustomVisualizationProps<
   DataPoint extends AbstractDataPointWithEntries = AbstractDataPointWithEntries,
   CustomOptions = Record<string, unknown>,
 > extends CustomVisualizationEventProps<DataPoint> {
-  /** Data source for the custom visualization */
+  /** Data source for the custom visualization. */
   dataSource?: DataSource;
-  /** Data options defining what data to display */
+  /** Data options defining what data to display. */
   dataOptions: DataOptions;
-  /** Style options for customizing appearance */
+  /** Style options for customizing appearance. */
   styleOptions?: StyleOptions;
-  /** Filters to apply to the data */
+  /** Filters to apply to the data. */
   filters?: Filter[] | FilterRelations;
-  /** Highlight filters for interactive highlighting */
+  /** Highlight filters for interactive highlighting. */
   highlights?: Filter[];
   /**
    * Arbitrary plugin-specific runtime state that is not data- or style-related
@@ -319,8 +317,6 @@ export type CustomVisualization<Props = CustomVisualizationProps> = (props: Prop
  * {@link CustomVisualizationProps} differently (and may require extra props such
  * as a widget `id`), so the registry cannot know each exact shape — the prop
  * type is intentionally erased here. Do not consume prop types from this alias.
- *
- * @sisenseInternal
  */
 export type AnyCustomVisualization = CustomVisualization<any>;
 
@@ -435,9 +431,9 @@ export type CustomVisualizationDataPoint<
 export type CustomVisualizationDataPointContextMenuHandler<
   T extends AbstractDataPointWithEntries = AbstractDataPointWithEntries,
 > = (
-  /** Data point that triggered the context menu */
+  /** Data point that triggered the context menu. */
   point: CustomVisualizationDataPoint<T>,
-  /** Native browser event */
+  /** Native browser event. */
   nativeEvent: MouseEvent,
 ) => void;
 
@@ -460,9 +456,9 @@ export type CustomVisualizationDataPointContextMenuHandler<
 export type CustomVisualizationDataPointsEventHandler<
   T extends AbstractDataPointWithEntries = AbstractDataPointWithEntries,
 > = (
-  /** Data points that were selected */
+  /** Data points that were selected. */
   points: CustomVisualizationDataPoint<T>[],
-  /** Native browser event */
+  /** Native browser event. */
   nativeEvent: MouseEvent,
 ) => void;
 

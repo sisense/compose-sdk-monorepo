@@ -14,6 +14,8 @@ export type { CustomWidgetComponentProps, GenericDataOptions };
 
 /**
  * Type representing an Angular component class that can be used as a user-defined custom widget.
+ *
+ * @public
  */
 export type CustomWidgetComponent<
   Props extends CustomWidgetComponentProps = CustomWidgetComponentProps,
@@ -23,6 +25,7 @@ export type CustomWidgetComponent<
  * Service for working with custom widgets.
  *
  * @group Dashboards
+ * @public
  */
 @Injectable({
   providedIn: 'root',
@@ -55,13 +58,15 @@ export class CustomWidgetsService {
   ): void {
     const customWidgetsMap = this.customWidgetsMap$.value;
     if (!customWidgetsMap.has(customWidgetType)) {
+      // Emits a new map: the provider adapter reconciles the registry only when the map changes.
       // Wrap the Angular component in a preact component that manages its lifecycle
       // (created once on mount, updated in-place on props change, destroyed on unmount).
-      customWidgetsMap.set(
-        customWidgetType,
-        this.componentTranslator.toPreactComponent(customWidget),
+      this.customWidgetsMap$.next(
+        new Map(customWidgetsMap).set(
+          customWidgetType,
+          this.componentTranslator.toPreactComponent(customWidget),
+        ),
       );
-      this.customWidgetsMap$.next(customWidgetsMap);
     }
   }
 
@@ -72,8 +77,10 @@ export class CustomWidgetsService {
    */
   unregisterCustomWidget(customWidgetType: string): void {
     const customWidgetsMap = this.customWidgetsMap$.value;
-    if (customWidgetsMap.delete(customWidgetType)) {
-      this.customWidgetsMap$.next(customWidgetsMap);
+    if (customWidgetsMap.has(customWidgetType)) {
+      const nextCustomWidgetsMap = new Map(customWidgetsMap);
+      nextCustomWidgetsMap.delete(customWidgetType);
+      this.customWidgetsMap$.next(nextCustomWidgetsMap);
     }
   }
 

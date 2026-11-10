@@ -16,8 +16,6 @@ import { buildWidgetNarrativeRequests } from '../core/widget-props-to-narrative-
 
 /**
  * Hook state aligned with legacy {@link UseGetNlgInsightsState}; used by {@link useGetWidgetNarrative}.
- *
- * @internal
  */
 export type WidgetNarrativeQueryState = {
   isLoading: boolean;
@@ -55,8 +53,6 @@ export type UseWidgetNarrativeStateResult = WidgetNarrativeQueryState & {
  * Resolves chart or pivot widget props to a narrative request and runs `getNarrative` via TanStack Query.
  * Depends on {@link useSisenseContext} (`httpClient`, narrative settings) and a `QueryClientProvider`.
  * Not exported from `@sisenseInternal` public API.
- *
- * @internal
  */
 export function useWidgetNarrativeState({
   widgetProps,

@@ -53,5 +53,50 @@ describe('createDashboardPersistenceManager', () => {
       expect(filterProps.isMultiselect).toBe(false);
       expect(filterProps.dimensionFilters).toEqual(dimensionFilters);
     });
+
+    it('resolves with the widget DTO the persisting middleware wrote', async () => {
+      const writtenDto = { oid: 'server-oid', type: 'richtexteditor' };
+      const dispatchChanges = vi.fn((action: { type: string; payload: unknown }) => {
+        const payload = action.payload as { widget: WidgetModel };
+        return Promise.resolve({
+          ...action,
+          payload: {
+            ...payload,
+            widget: { ...payload.widget, oid: 'server-oid' },
+            widgetDto: writtenDto,
+          },
+        });
+      }) as unknown as UseDashboardModelResult['dispatchChanges'];
+      const persistence = createDashboardPersistenceManager(dispatchChanges);
+
+      const result = await persistence.addWidget(
+        {
+          id: 'temp-text',
+          widgetType: 'text',
+          styleOptions: { html: '<p>x</p>', vAlign: 'valign-middle', bgColor: '#FFFFFF' },
+        },
+        { columns: [] },
+      );
+
+      expect(result.widgetDto).toBe(writtenDto);
+    });
+
+    it('resolves without a widget DTO when nothing was written', async () => {
+      const dispatchChanges = vi.fn((action: { type: string; payload: unknown }) =>
+        Promise.resolve(action),
+      ) as unknown as UseDashboardModelResult['dispatchChanges'];
+      const persistence = createDashboardPersistenceManager(dispatchChanges);
+
+      const result = await persistence.addWidget(
+        {
+          id: 'temp-text',
+          widgetType: 'text',
+          styleOptions: { html: '<p>x</p>', vAlign: 'valign-middle', bgColor: '#FFFFFF' },
+        },
+        { columns: [] },
+      );
+
+      expect(result).not.toHaveProperty('widgetDto');
+    });
   });
 });

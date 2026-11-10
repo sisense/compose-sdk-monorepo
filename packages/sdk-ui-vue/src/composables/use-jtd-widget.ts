@@ -9,6 +9,7 @@ import { onBeforeUnmount, ref, type Ref, toValue, watch } from 'vue';
 
 import type { DashboardConfig } from '../components/dashboard';
 import {
+  createPluginContextConnector,
   createSisenseContextConnector,
   createThemeContextConnector,
 } from '../helpers/context-connectors';
@@ -19,6 +20,8 @@ import { useTracking } from './use-tracking';
 /**
  * Configuration for Jump To Dashboard functionality.
  * Allows users to navigate from a widget to another dashboard with contextual filtering.
+ *
+ * @public
  */
 export interface JumpToDashboardConfig
   extends Omit<JumpToDashboardConfigPreact, 'targetDashboardConfig'> {
@@ -35,6 +38,7 @@ export interface JumpToDashboardConfig
  * Used for pivot widgets, allowing to configure jumping to different dashboard from different dimensions
  *
  * @see {@link JumpToDashboardConfig}
+ * @public
  */
 export interface JumpToDashboardConfigForPivot
   extends Omit<JumpToDashboardConfigForPivotPreact, 'targetDashboardConfig'> {
@@ -126,6 +130,7 @@ export interface JumpToDashboardConfigForPivot
  * @param config - Jump To Dashboard configuration
  * @returns Computed ref containing enhanced widget props with JTD navigation capabilities
  * @group Dashboards
+ * @public
  */
 export const useJtdWidget = (
   widgetProps: MaybeRef<WidgetProps | null>,
@@ -134,6 +139,7 @@ export const useJtdWidget = (
   useTracking('useJtdWidget');
 
   const hookAdapter = new HookAdapter(useJtdWidgetPreact, [
+    createPluginContextConnector(),
     createSisenseContextConnector(),
     createThemeContextConnector(),
   ]);

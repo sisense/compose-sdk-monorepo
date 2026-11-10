@@ -13,17 +13,13 @@ import { DATE_LEVELS_MAP, DATE_OPS_MAP } from './relative-date-filter.js';
 
 dayjs.extend(isToday);
 
-/**
- * @internal
- */
+/** Props for the relative date filter display. */
 export type RelativeDateFilterDisplayProps = {
   filter: RelativeDateFilter;
 };
 
 /**
  * Displays a relative date filter as a human-readable string.
- *
- * @internal
  */
 export const RelativeDateFilterDisplay: FunctionComponent<RelativeDateFilterDisplayProps> = (
   props,

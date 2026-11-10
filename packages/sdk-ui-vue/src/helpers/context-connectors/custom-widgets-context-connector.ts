@@ -11,7 +11,6 @@ import { getCustomWidgetsContext } from '../../providers';
  * Creates custom widgets context connector
  *
  * @group Contexts
- * @internal
  */
 export const createCustomWidgetsContextConnector =
   (): ContextConnector<CustomWidgetsProviderAdapterProps> => {

@@ -13,7 +13,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  * const { ref, height } = useElementHeight<HTMLDivElement>();
  * return <div ref={ref}>{height}px</div>;
  * ```
- * @internal
  */
 export function useElementHeight<T extends HTMLElement = HTMLElement>(): {
   ref: (node: T | null) => void;
@@ -32,6 +31,12 @@ export function useElementHeight<T extends HTMLElement = HTMLElement>(): {
 
     if (!node) {
       setHeight(0);
+      return;
+    }
+
+    // A runtime without ResizeObserver gets the height read once, on attach, rather than a throw.
+    if (typeof ResizeObserver === 'undefined') {
+      setHeight(node.offsetHeight);
       return;
     }
 

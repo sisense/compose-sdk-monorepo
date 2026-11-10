@@ -11,6 +11,8 @@ import { concat, firstValueFrom, Observable, of, ReplaySubject } from 'rxjs';
  * - {@link @sisense/sdk-ui-angular!SisenseContextConfig.ssoEnabled | `ssoEnabled`}
  * - {@link @sisense/sdk-ui-angular!SisenseContextConfig.token | `token`}
  * - {@link @sisense/sdk-ui-angular!SisenseContextConfig.wat | `wat`}
+ *
+ * @public
  */
 export interface SisenseContextConfig extends Omit<SisenseContextProviderProps, 'modules'> {}
 
@@ -55,6 +57,7 @@ type AppState =
  * })
  * ```
  * @group Contexts
+ * @public
  */
 export const SISENSE_CONTEXT_CONFIG_TOKEN = new InjectionToken<SisenseContextConfig>(
   'Props for connecting to Sisense instance',
@@ -66,6 +69,7 @@ export const SISENSE_CONTEXT_CONFIG_TOKEN = new InjectionToken<SisenseContextCon
  * This service provides a centralized way to configure and manage the connection to a Sisense instance within Angular applications.
  *
  * @group Contexts
+ * @public
  */
 @Injectable({
   providedIn: 'root',

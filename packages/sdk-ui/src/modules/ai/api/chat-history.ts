@@ -30,8 +30,6 @@ const useFetchChatHistory = (id: string | undefined) => {
 
 /**
  * Hook that calls the clear history API and updates the cache.
- *
- * @internal
  */
 export const useClearChatHistory = (chatId: string | undefined) => {
   const api = useChatApi();
@@ -60,8 +58,6 @@ export const useClearChatHistory = (chatId: string | undefined) => {
 
 /**
  * Hook that calls the get chat API and handles errors by clearing the history.
- *
- * @internal
  */
 export const useChatHistory = (chatId: string | undefined) => {
   const { data: history, isLoading, isError } = useFetchChatHistory(chatId);

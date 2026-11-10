@@ -26,6 +26,8 @@ import {
 /**
  * Style configuration for text elements in charts and UI components.
  * Defines the visual appearance and behavior of text rendering.
+ *
+ * @public
  */
 export type TextStyle = {
   /**
@@ -84,55 +86,91 @@ export const CARTESIAN_CHART_TYPES = [
   'streamgraph',
   ...POLAR_CHART_TYPES,
 ] as const;
-/** Cartesian family of chart types @expandType */
+/**
+ * Cartesian family of chart types @expandType
+ *
+ * @public
+ */
 export type CartesianChartType = (typeof CARTESIAN_CHART_TYPES)[number];
 
 export const CATEGORICAL_CHART_TYPES = ['pie', 'funnel', 'treemap', 'sunburst'] as const;
-/** Categorical family of chart types  @expandType */
+/**
+ * Categorical family of chart types  @expandType
+ *
+ * @public
+ */
 export type CategoricalChartType = (typeof CATEGORICAL_CHART_TYPES)[number];
 
 export const SCATTER_CHART_TYPES = ['scatter'] as const;
-/** Scatter chart types  @expandType */
+/**
+ * Scatter chart types  @expandType
+ *
+ * @public
+ */
 export type ScatterChartType = (typeof SCATTER_CHART_TYPES)[number];
 
 export const TABLE_TYPES = ['table'] as const;
-/** Table chart types @expandType */
+/**
+ * Table chart types @expandType
+ *
+ * @public
+ */
 export type TableChartType = (typeof TABLE_TYPES)[number];
 
-/** Table chart types @expandType */
+/**
+ * Table chart types @expandType
+ *
+ * @public
+ */
 export type TableType = TableChartType;
 
 const INDICATOR_CHART_TYPES = ['indicator'] as const;
-/** Indicator chart types @expandType */
+/**
+ * Indicator chart types @expandType
+ *
+ * @public
+ */
 export type IndicatorChartType = (typeof INDICATOR_CHART_TYPES)[number];
 
 export const BOXPLOT_CHART_TYPES = ['boxplot'] as const;
-/** Boxplot chart types  @expandType */
+/**
+ * Boxplot chart types  @expandType
+ *
+ * @public
+ */
 export type BoxplotChartType = (typeof BOXPLOT_CHART_TYPES)[number];
 
 export const AREAMAP_CHART_TYPES = ['areamap'] as const;
-/** Areamap chart types @expandType */
+/**
+ * Areamap chart types @expandType
+ *
+ * @public
+ */
 export type AreamapChartType = (typeof AREAMAP_CHART_TYPES)[number];
 
 const IMAGE_CHART_TYPES = ['image'] as const;
 export type ImageChartType = (typeof IMAGE_CHART_TYPES)[number];
 
 export const SCATTERMAP_CHART_TYPES = ['scattermap'] as const;
-/** Scattermap chart types  @expandType */
+/**
+ * Scattermap chart types  @expandType
+ *
+ * @public
+ */
 export type ScattermapChartType = (typeof SCATTERMAP_CHART_TYPES)[number];
 
-/** Chart type strings recognized as KPI charts. @internal */
+/** Chart type strings recognized as KPI charts. */
 export const KPI_CHART_TYPES = ['kpi'] as const;
 /**
  * KPI chart types.
  *
  * @expandType
+ * @public
  */
 export type KpiChartType = (typeof KPI_CHART_TYPES)[number];
 
 /**
  * Checks whether the given chart type is a {@link KpiChartType}.
- * @internal
  */
 export const isKpi = (chartType: ChartType): chartType is KpiChartType =>
   KPI_CHART_TYPES.find((value) => value === chartType) !== undefined;
@@ -142,11 +180,16 @@ export const CALENDAR_HEATMAP_CHART_TYPES = ['calendar-heatmap'] as const;
  * Calendar heatmap chart types
  *
  * @expandType
+ * @public
  */
 export type CalendarHeatmapChartType = (typeof CALENDAR_HEATMAP_CHART_TYPES)[number];
 
 export const RANGE_CHART_TYPES = ['arearange'] as const;
-/** AreaRange chart types  @expandType */
+/**
+ * AreaRange chart types  @expandType
+ *
+ * @public
+ */
 export type RangeChartType = (typeof RANGE_CHART_TYPES)[number];
 
 export const SANKEY_CHART_TYPES = ['sankey'] as const;
@@ -154,6 +197,7 @@ export const SANKEY_CHART_TYPES = ['sankey'] as const;
  * Sankey chart types
  *
  * @expandType
+ * @public
  */
 export type SankeyChartType = (typeof SANKEY_CHART_TYPES)[number];
 
@@ -225,8 +269,6 @@ export type ChartDesignOptions<SpecificChartType extends ChartType = ChartType> 
 
 /**
  * Design options, limited to the only series relevant options.
- *
- * @internal
  */
 export type SeriesDesignOptions = Pick<BaseDesignOptionsType, 'marker'> &
   Pick<LineChartDesignOptions, 'line'>;
@@ -301,9 +343,3 @@ export const ALL_CHART_TYPES = [
 ] as const;
 
 export type DynamicChartType = (typeof ALL_CHART_TYPES)[number];
-
-/*
-export const isImage = (chartType: ChartType): chartType is ImageChartType => {
-  return IMAGE_CHART_TYPES.find((value) => value === chartType) !== undefined;
-};
-*/

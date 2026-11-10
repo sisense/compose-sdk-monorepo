@@ -58,7 +58,6 @@ export type CategoricalFusionLabelsDto = {
  *
  * @param labels - Fusion categorical labels DTO fragment
  * @returns Effective rotation in degrees
- * @internal
  */
 export function getFusionCategoricalLabelsRotation(labels: CategoricalFusionLabels): number {
   const { customRotation } = labels;
@@ -73,7 +72,6 @@ export function getFusionCategoricalLabelsRotation(labels: CategoricalFusionLabe
  *
  * @param labels - Fusion categorical labels DTO fragment
  * @returns Partial series label styling props derived from Fusion formatting fields
- * @internal
  */
 export function extractCategoricalLabelFormatting(
   labels: CategoricalFusionLabels,
@@ -108,7 +106,6 @@ export function extractCategoricalLabelFormatting(
  *
  * @param labels - Fusion categorical labels DTO
  * @returns Pie series labels configuration
- * @internal
  */
 export function buildPieSeriesLabelsFromFusionLabels(
   labels: CategoricalFusionLabels,
@@ -132,7 +129,6 @@ export function buildPieSeriesLabelsFromFusionLabels(
  *
  * @param labels - Fusion categorical labels DTO
  * @returns Funnel series labels configuration
- * @internal
  */
 export function buildFunnelSeriesLabelsFromFusionLabels(
   labels: CategoricalFusionLabels,
@@ -210,7 +206,6 @@ export const DEFAULT_CATEGORICAL_FUSION_LABEL_FORMATTING = {
  * @param labels - Partial Fusion categorical labels DTO fragment, if any
  * @param seriesLabels - CSDK pie or funnel series label options
  * @returns Fusion categorical labels DTO with formatting defaults applied
- * @internal
  */
 export function toFusionCategoricalLabelsFromSeriesLabels(
   labels: Partial<CategoricalFusionLabels> | undefined,

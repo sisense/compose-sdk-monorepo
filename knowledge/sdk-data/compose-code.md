@@ -18,10 +18,10 @@ Every factory-created element carries `composeCode` — the exact factory-call s
 | Type     | `FunctionCall` — packages/sdk-data/src/dimensional-model/parse-compose-code.ts:35                                                                                             |
 | Type     | `ArgValue` / `Arg` — packages/sdk-data/src/dimensional-model/parse-compose-code.ts:15 / :29                                                                                   |
 | Helpers  | `splitAtDepthZero` / `findMatchingCloseParen` — packages/sdk-data/src/dimensional-model/parse-compose-code.ts:49 / :155                                                       |
-| Function | `stringifyHelper` (arg → code string) — packages/sdk-data/src/dimensional-model/compose-code-utils.ts:13                                                                      |
-| HOFs     | `withComposeCodeForFilter` / `withComposeCodeForFilterRelations` — packages/sdk-data/src/dimensional-model/compose-code-utils.ts:106 / :119                                   |
-| HOFs     | `withComposeCodeForMeasure` / `withComposeCodeForAttribute` / `withComposeCodeForAnalytics` — packages/sdk-data/src/dimensional-model/compose-code-utils.ts:147 / :161 / :133 |
-| Field    | `composeCode` lives on `DimensionalElement` (set at compose-code-utils.ts:93)                                                                                                 |
+| Function | `stringifyHelper` (arg → code string) — packages/sdk-data/src/dimensional-model/compose-code-utils.ts:22                                                                      |
+| HOFs     | `withComposeCodeForFilter` / `withComposeCodeForFilterRelations` — packages/sdk-data/src/dimensional-model/compose-code-utils.ts:117 / :131                                   |
+| HOFs     | `withComposeCodeForMeasure` / `withComposeCodeForAttribute` / `withComposeCodeForAnalytics` — packages/sdk-data/src/dimensional-model/compose-code-utils.ts:159 / :173 / :145 |
+| Field    | `composeCode` lives on `DimensionalElement` (set at compose-code-utils.ts:104)                                                                                                |
 
 # Contract
 
@@ -32,14 +32,14 @@ export interface FunctionCall {
 } // | FunctionCall | ArgArray | ArgObject
 ```
 
-Factory-name prefixes baked into the generated code (compose-code-utils.ts:115-175) — parsers dispatch on these verbatim strings:
+Factory-name prefixes baked into the generated code (compose-code-utils.ts:117-177) — parsers dispatch on these verbatim strings:
 
 ```text
 filterFactory.<fn>(...)        filterFactory.logic.<fn>(...)
 measureFactory.<fn>(...)       attributeFactory.<fn>(...)      analyticsFactory.<fn>(...)
 ```
 
-Generation rules (`withComposeCode`, compose-code-utils.ts:83): trailing `undefined` args are trimmed; a trailing `''`/`{}`/`undefined`/`null` arg is dropped; `guid` keys are excluded from stringified objects (:92); nested elements contribute their own `composeCode` verbatim (:45-47); `Date` becomes `new Date('<iso>')` (:37); string values and quoted object keys escape `\` before `'` (`escapeStringLiteral`, :10), so a value ending in a backslash cannot close its quote and inject calls; the explicit `funcName` argument exists because minification breaks `func.name`.
+Generation rules (`withComposeCode`, compose-code-utils.ts:84): trailing `undefined` args are trimmed; a trailing `''`/`{}`/`undefined`/`null` arg is dropped; `guid` keys are excluded from stringified objects (:94), and filter factories also exclude the internal tile expand state `collapsed` (:122); nested elements contribute their own `composeCode` verbatim (:45-47); `Date` becomes `new Date('<iso>')` (:37); string values and quoted object keys escape `\` before `'` (`escapeStringLiteral`, :10), so a value ending in a backslash cannot close its quote and inject calls; the explicit `funcName` argument exists because minification breaks `func.name`.
 
 Parsing rules: `DM.*` references stay strings even when they contain parentheses (parse-compose-code.ts:354); other `(`-containing values parse as nested `FunctionCall`s (:359); string literals accept `\'`, `''` and `\\` escapes, unescaped in one pass (:221); splitting respects `()[]{}` nesting and quoted strings (:49).
 
@@ -52,10 +52,10 @@ Parsing rules: `DM.*` references stay strings even when they contain parentheses
 # Invariants and traps
 
 1. `composeCode` must remain an executable factory call — parsers resolve `FunctionCall.function` against the factory namespaces above, so renaming or re-nesting a public factory function breaks round-tripping of previously persisted code.
-2. Always pass the explicit `funcName` when wrapping a factory function; relying on `func.name` breaks under minified builds (compose-code-utils.ts:79).
+2. Always pass the explicit `funcName` when wrapping a factory function; relying on `func.name` breaks under minified builds (compose-code-utils.ts:80).
 3. `composeCode` describes the element AT CREATION. Any transformation must clear or regenerate it — formula-filter transformers drop it deliberately (see [filters](./filters.md)); stale code silently regenerates the old element.
 4. `parseComposeCodeToFunctionCall` throws on non-string, empty, or non-call input (:242-:256) — callers must guard elements that never had `composeCode` (e.g. deserialized from JAQL).
-5. `parseObject` drops entries whose value parses to `null` (:395); `guid` never appears in generated object args, so parsed configs are guid-less by design.
+5. `parseObject` drops entries whose value parses to `null` (:395); `guid` (and, for filters, `collapsed`) never appears in generated object args, so parsed configs are guid-less by design.
 6. `null`/`undefined`/`true`/`false` and bare numbers are parsed as values, not strings (:294-:315); everything unrecognized falls back to a plain string (:364).
 
 # Related

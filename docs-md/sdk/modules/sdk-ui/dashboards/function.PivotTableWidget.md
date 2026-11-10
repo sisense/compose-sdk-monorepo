@@ -12,13 +12,13 @@ React component extending `PivotTable` to support widget style options.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`PivotTableWidgetProps`](../interfaces/interface.PivotTableWidgetProps.md) | Pivot Table Widget properties |
+| `props` | [`PivotTableWidgetProps`](../interfaces/interface.PivotTableWidgetProps.md) | Pivot Table Widget properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Widget component representing a pivot table
+Widget component representing a pivot table.
 
 ## Example
 

@@ -4,7 +4,7 @@ import type {
   JumpToDashboardConfigForPivot,
 } from '@/domains/dashboarding/hooks/jtd/jtd-types';
 import type { UnsupportedStyleOptions } from '@/domains/widgets/components/widget-by-id/translate-widget-style-options/extract-unsupported-style-options.js';
-import type { WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
+import type { Panel, WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
 import { ColorPaletteTheme } from '@/types';
 
 export type {
@@ -15,6 +15,8 @@ export type {
 
 /**
  * Part of Dashboard layout, which describes how widgets are arranged in a cell
+ *
+ * @public
  */
 export interface WidgetsPanelCell {
   /**
@@ -52,6 +54,8 @@ export interface WidgetsPanelCell {
 
 /**
  * Part of Dashboard layout, which describes how widgets are arranged in a row
+ *
+ * @public
  */
 export interface WidgetsPanelRow {
   cells: WidgetsPanelCell[];
@@ -59,6 +63,8 @@ export interface WidgetsPanelRow {
 
 /**
  * Part of Dashboard layout, which describes how widgets are arranged in a column
+ *
+ * @public
  */
 export interface WidgetsPanelColumn {
   widthPercentage: number;
@@ -67,6 +73,8 @@ export interface WidgetsPanelColumn {
 
 /**
  * Dashboard layout, which describes how widgets are arranged in the dashboard
+ *
+ * @public
  */
 export interface WidgetsPanelColumnLayout {
   columns: WidgetsPanelColumn[];
@@ -74,29 +82,35 @@ export interface WidgetsPanelColumnLayout {
 
 /**
  * Layout of dashboard widgets panel, which is a union of different layout algorithms
+ *
+ * @public
  */
 export type WidgetsPanelLayout = WidgetsPanelColumnLayout;
 
 /**
  * Widget ID
+ *
+ * @public
  */
 export type WidgetId = string;
 
 /**
  * Dashboard ID
- *
- * @internal
  */
 export type DashboardId = string;
 /**
  * Options for widgets in a dashboard
  *
  * For example, how common filters defined at the dashboard level should be applied to widgets.
+ *
+ * @public
  */
 export type WidgetsOptions = Record<WidgetId, SpecificWidgetOptions>;
 
 /**
  * Dashboard-level options for a specific widget
+ *
+ * @public
  */
 export type SpecificWidgetOptions = {
   /**
@@ -116,11 +130,18 @@ export type SpecificWidgetOptions = {
    * CSDK widget model (extracted via `extractUnsupportedStyleOptions`); they are re-attached
    * to the DTO during serialization over the rebuilt output, replacing its defaults for them.
    *
+   * `panels` holds the saved `metadata.panels` without `filters`. They are overlaid on the
+   * rebuilt panels (`withSavedPanels`), so a rebuilt widget keeps what the model does not hold:
+   * disabled items, Fusion item keys, the drill chain, member colour flags and custom panel names.
+   * `type` is the DTO type they were saved with; they are overlaid only on a DTO of that type.
+   *
    * @internal
    */
   partialDtoOptions?: {
     options?: WidgetDto['options'];
     style?: UnsupportedStyleOptions;
+    panels?: Panel[];
+    type?: WidgetDto['type'];
   };
   /**
    * Dashboard-level link between a filter widget and its backing dashboard filter.
@@ -136,6 +157,8 @@ export type SpecificWidgetOptions = {
 
 /**
  * Style options for the dashboard.
+ *
+ * @public
  */
 export type DashboardStyleOptions = {
   /** Collection of colors used to color various elements */

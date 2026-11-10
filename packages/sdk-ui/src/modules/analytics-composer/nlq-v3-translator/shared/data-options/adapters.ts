@@ -17,8 +17,6 @@ import { dataOptionsPath, joinPathStrings } from '../utils/error-path.js';
 /**
  * Shared adapters and utilities for data options translation.
  * Used by chart and pivot-table translators.
- *
- * @internal
  */
 
 export type AxisType = 'dimension' | 'measure';

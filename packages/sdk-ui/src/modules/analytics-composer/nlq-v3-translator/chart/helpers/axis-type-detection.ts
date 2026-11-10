@@ -1,8 +1,6 @@
 /**
  * Determines whether a dataOptions axis contains dimensions or measures.
  * Uses schema metadata and content-based detection for mixed axes.
- *
- * @internal
  */
 import type { DimensionItemJSON, MeasureItemJSON } from '../../types.js';
 import { isFunctionCall, isRecordStringUnknown } from '../../types.js';

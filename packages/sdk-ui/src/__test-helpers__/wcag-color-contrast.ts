@@ -1,7 +1,5 @@
 /**
  * WCAG 2.x sRGB relative luminance and contrast ratio utilities for unit tests.
- *
- * @internal
  */
 
 /** Linearizes an 8-bit sRGB channel value (0–255) for luminance calculation. */

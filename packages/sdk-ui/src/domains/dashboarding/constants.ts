@@ -1,6 +1,6 @@
 import type { DeepRequired } from 'ts-essentials';
 
-import {
+import type {
   DashboardByIdConfig,
   DashboardConfig,
   EditModeConfig,
@@ -46,6 +46,9 @@ export const DEFAULT_DASHBOARD_CONFIG: DeepRequired<
       },
       lockFilter: {
         enabled: true,
+      },
+      convertToWidget: {
+        enabled: false,
       },
       toggleFilter: {
         visible: true,

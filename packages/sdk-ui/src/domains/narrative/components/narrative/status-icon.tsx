@@ -2,7 +2,6 @@ import type { NarrativeInsightStatus } from './types.js';
 
 /**
  * Glyph outlines exported from the reference design, one entry per status.
- * @internal
  */
 // prettier-ignore
 const STATUS_GLYPHS: Record<NarrativeInsightStatus, readonly string[]> = {
@@ -25,7 +24,6 @@ const STATUS_GLYPHS: Record<NarrativeInsightStatus, readonly string[]> = {
  * @param props - Component props.
  * @param props.status - The insight status the mark stands for.
  * @returns The status glyph.
- * @internal
  */
 export function NarrativeStatusIcon({ status }: { status: NarrativeInsightStatus }) {
   return (

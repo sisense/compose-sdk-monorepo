@@ -27,10 +27,16 @@ export const cloneFilter = <TFilter extends Filter>(filter: TFilter): TFilter =>
   return newFilter;
 };
 
-function createIncludeAllFilter(attribute: Attribute, guid: string, backgroundFilter?: Filter) {
+function createIncludeAllFilter(
+  attribute: Attribute,
+  guid: string,
+  backgroundFilter?: Filter,
+  collapsed?: boolean,
+) {
   const config = {
     guid,
     ...(backgroundFilter ? { backgroundFilter } : {}),
+    ...(collapsed === undefined ? {} : { collapsed }),
   };
   return filterFactory.members(attribute, [], config);
 }
@@ -41,9 +47,9 @@ export function clearMembersFilter(filter: Filter) {
   }
   const {
     attribute,
-    config: { guid, backgroundFilter },
+    config: { guid, backgroundFilter, collapsed },
   } = filter;
-  return createIncludeAllFilter(attribute, guid, backgroundFilter);
+  return createIncludeAllFilter(attribute, guid, backgroundFilter, collapsed);
 }
 
 export function isIncludeAllFilter(filter: Filter) {

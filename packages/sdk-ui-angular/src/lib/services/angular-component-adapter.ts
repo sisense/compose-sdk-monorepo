@@ -15,8 +15,6 @@ import { DynamicRenderer } from './dynamic-renderer.service';
  *
  * Implements ExternalComponentAdapter interface to be compatible with
  * the ExternalComponentAdapterElement in sdk-ui-preact.
- *
- * @internal
  */
 export class AngularComponentAdapter<Props> implements ExternalComponentAdapter<Props> {
   private componentRef: ComponentRef<any> | null = null;

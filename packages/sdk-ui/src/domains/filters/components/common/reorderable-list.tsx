@@ -1,14 +1,13 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 
+import type { DragEndEvent, DragStartEvent, UniqueIdentifier } from '@dnd-kit/core';
 import {
   closestCenter,
   DndContext,
-  DragEndEvent,
-  DragStartEvent,
   KeyboardSensor,
   MouseSensor,
   TouchSensor,
-  UniqueIdentifier,
+  useDndContext,
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
@@ -17,25 +16,32 @@ import {
   restrictToVerticalAxis,
   restrictToWindowEdges,
 } from '@dnd-kit/modifiers';
-import {
-  AnimateLayoutChanges,
-  SortableContext,
-  useSortable,
-  verticalListSortingStrategy,
-} from '@dnd-kit/sortable';
-import { Transform } from '@dnd-kit/utilities';
+import type { AnimateLayoutChanges } from '@dnd-kit/sortable';
+import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import type { Transform } from '@dnd-kit/utilities';
+import { isKeyboardEvent } from '@dnd-kit/utilities';
 import styled from '@emotion/styled';
 
 import { MIN_TOUCH_TARGET_SIZE } from '@/shared/const';
 
+/**
+ * Arguments passed to {@link ReorderableListProps.renderItem} for each list item.
+ */
 export interface RenderItemProps {
   index: number;
+  /**
+   * Wraps the given element in the item's drag handle, which carries the drag listeners and,
+   * while the item is draggable, the sortable button semantics. Wrap non-interactive content only.
+   */
   withDragHandle: (element: React.ReactNode) => React.ReactNode;
   isDragging: boolean;
   isSorting: boolean;
   id: UniqueIdentifier;
 }
 
+/**
+ * Props of {@link ReorderableList}.
+ */
 export interface ReorderableListProps {
   disabled?: boolean;
   items: UniqueIdentifier[];
@@ -44,17 +50,14 @@ export interface ReorderableListProps {
 }
 
 /**
- * Sortable list component
- * Render list of items that could be reordered by drag and drop (vertically)
+ * Sortable list component.
+ * Render list of items that could be reordered by drag and drop (vertically).
  *
- * @internal
+ * @param props - Items, item renderer, reorder handler and the disabled flag.
+ * @returns The sortable list.
  */
-export const ReorderableList = ({
-  disabled = false,
-  items,
-  renderItem,
-  onReorder,
-}: ReorderableListProps) => {
+export const ReorderableList = (props: ReorderableListProps) => {
+  const { disabled = false, items, renderItem, onReorder } = props;
   const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
   const sensors = useSensors(
     useSensor(MouseSensor),
@@ -144,7 +147,14 @@ const SortableItemHandleWrapper = styled.div<{
   min-height: ${MIN_TOUCH_TARGET_SIZE.minHeight};
 `;
 
-export const ReorderableItem = ({ disabled, id, index, renderItem }: ReorderableItemProps) => {
+/**
+ * Single sortable item of {@link ReorderableList}.
+ *
+ * @param props - Item id and position, item renderer and the disabled flag.
+ * @returns The sortable item.
+ */
+export const ReorderableItem = (props: ReorderableItemProps) => {
+  const { disabled, id, index, renderItem } = props;
   const {
     attributes,
     isDragging,
@@ -158,19 +168,40 @@ export const ReorderableItem = ({ disabled, id, index, renderItem }: Reorderable
     id,
     disabled,
   });
+  const { activatorEvent } = useDndContext();
+  const handleRef = useRef<HTMLElement | null>(null);
 
+  const setHandleRef = useCallback(
+    (element: HTMLElement | null) => {
+      handleRef.current = element;
+      setActivatorNodeRef(element);
+    },
+    [setActivatorNodeRef],
+  );
+
+  // `renderItem` may swap the item content (and with it the focused handle) once dragging starts,
+  // so a keyboard drag moves focus onto the newly rendered handle to keep it the active control.
+  useEffect(() => {
+    if (isDragging && isKeyboardEvent(activatorEvent)) {
+      handleRef.current?.focus({ preventScroll: true });
+    }
+  }, [isDragging, activatorEvent]);
+
+  // The sortable a11y attributes (focusable `role="button"`) belong on the drag handle only, so they
+  // never wrap the item's own interactive controls; a non-draggable item gets none of them.
   const withDragHandle = useCallback(
     (element: React.ReactNode) => (
       <SortableItemHandleWrapper
         draggable={!disabled}
         isDragging={isDragging}
-        ref={setActivatorNodeRef}
+        ref={setHandleRef}
+        {...(disabled ? {} : attributes)}
         {...listeners}
       >
         {element}
       </SortableItemHandleWrapper>
     ),
-    [listeners, setActivatorNodeRef, isDragging, disabled],
+    [attributes, listeners, setHandleRef, isDragging, disabled],
   );
 
   return (
@@ -179,7 +210,6 @@ export const ReorderableItem = ({ disabled, id, index, renderItem }: Reorderable
       isDragging={isDragging}
       transform={transform}
       transition={transition}
-      {...attributes}
     >
       {renderItem({ index, withDragHandle, isDragging, isSorting, id })}
     </ReorderableItemWrapper>

@@ -30,6 +30,7 @@ import {
 import { withHeaderMenuItem } from '@/domains/widgets/helpers/header-menu-utils';
 import { WidgetHeaderMenuTargets } from '@/domains/widgets/shared/widget-header/widget-header-menu-targets';
 import { WidgetHeaderTargets } from '@/domains/widgets/shared/widget-header/widget-header-targets';
+import { useWidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 import { useSyncedState } from '@/shared/hooks/use-synced-state';
 
@@ -144,8 +145,6 @@ const ColumnInner = styled.div`
 
 /**
  * Props for the {@link EditableLayout} component.
- *
- * @internal
  */
 export interface EditableLayoutProps {
   /**
@@ -187,7 +186,6 @@ export interface EditableLayoutProps {
  * A React used to render a layout of widgets that can resize and rearrange their positions using drag-and-drop.
  *
  * @param props - {@link EditableLayoutProps}
- * @internal
  */
 export const EditableLayout = ({
   layout,
@@ -196,6 +194,7 @@ export const EditableLayout = ({
   config,
 }: EditableLayoutProps) => {
   const { themeSettings } = useThemeContext();
+  const widgetRegistry = useWidgetDefinitionRegistry();
   const { t } = useTranslation();
   const { showDragHandleIcon = true, deleteWidgetEnabled = true } = useMemo(
     () => config ?? {},
@@ -350,7 +349,11 @@ export const EditableLayout = ({
                             }
 
                             const widgetProps = !isAutoHeightRow
-                              ? withOptionallyDisabledAutoHeight(foundWidgetProps, true)
+                              ? withOptionallyDisabledAutoHeight(
+                                  foundWidgetProps,
+                                  true,
+                                  widgetRegistry,
+                                )
                               : foundWidgetProps;
 
                             return (
@@ -372,6 +375,7 @@ export const EditableLayout = ({
                                 {(dragHandle) => (
                                   <>
                                     <Cell
+                                      data-widget-id={subcell.widgetId}
                                       height={isAutoHeightRow ? 'auto' : subcell.height}
                                       isDragging={draggingWidgetId === subcell.widgetId}
                                       isDropping={

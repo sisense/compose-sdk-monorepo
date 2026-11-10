@@ -4,10 +4,19 @@ import { type PreactNode } from '@sisense/sdk-ui-preact/internal';
 import { BehaviorSubject, of } from 'rxjs';
 import { afterAll, beforeEach, describe, expect, it, type Mocked, vi } from 'vitest';
 
+import { createPluginContextConnector } from '../component-wrapper-helpers';
 import { DynamicRenderer } from './dynamic-renderer.service';
 import { type PreactComponent, wrapInAngularComponent } from './preact-backed-component';
 import { type SisenseContextService } from './sisense-context.service';
 import { type ThemeService } from './theme.service';
+
+vi.mock('../component-wrapper-helpers', async (importOriginal) => {
+  const original = await importOriginal<typeof import('../component-wrapper-helpers')>();
+  return {
+    ...original,
+    createPluginContextConnector: vi.fn(original.createPluginContextConnector),
+  };
+});
 
 const preactStub: PreactComponent<{ label: string }> = (props) =>
   props.label as unknown as PreactNode;
@@ -73,6 +82,14 @@ describe('DynamicRenderer', () => {
 
       expect(() => rendered.update({ label: 'SECOND' })).not.toThrow();
       expect(() => rendered.destroy()).not.toThrow();
+    });
+
+    it('connects the plugin context, which provides the widget definition registry', () => {
+      vi.mocked(createPluginContextConnector).mockClear();
+
+      renderer.renderComponent(wrapInAngularComponent(preactStub), { label: 'FIRST' });
+
+      expect(createPluginContextConnector).toHaveBeenCalledTimes(1);
     });
 
     it('renders each type independently', () => {

@@ -1,8 +1,6 @@
 /**
  * Validates top-level WidgetJSON structure.
  * Detects missing or invalid `widgetType` before dispatching to sub-translators.
- *
- * @internal
  */
 import type { WidgetType } from '@/domains/widgets/components/widget/types.js';
 

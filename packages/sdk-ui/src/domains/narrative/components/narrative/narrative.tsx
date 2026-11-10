@@ -14,12 +14,13 @@ import styled from '@emotion/styled';
 import Markdown from 'markdown-to-jsx';
 
 import { getBaseDateFnsLocale } from '@/domains/visualizations/core/chart-data-processor/data-table-date-period';
+import { narrative as narrativeManifest } from '@/domains/widgets/built-in-widgets/narrative/manifest';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 import type { Themable } from '@/infra/contexts/theme-provider/types';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
 import { formatDate } from '@/infra/formatting/format-date';
 import Tooltip from '@/modules/ai/common/tooltip';
-import { LoadingOverlay } from '@/shared/components/loading-overlay';
+import { VisualizationLoadingIndicator } from '@/shared/components/visualization-loading-indicator/visualization-loading-indicator';
 import { useElementHeight } from '@/shared/hooks/use-element-height';
 import { WarningIcon } from '@/shared/icons/warning-icon.js';
 import { XCircleIcon } from '@/shared/icons/x-circle-icon.js';
@@ -29,6 +30,7 @@ import { NarrativeGenerateIcon } from '../narrative-generate-icon.js';
 import { InsightCard } from './insight-card.js';
 import { NARRATIVE_MARKDOWN_OPTIONS } from './narrative-markdown.js';
 import type { NarrativeData, NarrativeErrorKind, NarrativeProps } from './types.js';
+import { NarrativeWidgetLinksProvider } from './widget-link.js';
 
 /** Insights sharing one row; more wrap onto further rows. */
 const INSIGHTS_PER_ROW = 3;
@@ -77,7 +79,6 @@ const TIMESTAMP_MASK = 'short';
  * @param generatedAt - ISO 8601 timestamp.
  * @param language - Active translation language, e.g. `de-DE`.
  * @returns The formatted timestamp.
- * @internal
  */
 export function formatNarrativeTimestamp(
   generatedAt: string,
@@ -393,7 +394,6 @@ type AiContextHintProps = {
  * widget just above the width breakpoint.
  * @param props - Component props.
  * @returns The hint.
- * @internal
  */
 function AiContextHint(props: AiContextHintProps) {
   const { actions } = props;
@@ -454,7 +454,6 @@ function AiContextHint(props: AiContextHintProps) {
  * @param props.onClick - Called when the button is clicked.
  * @param props.disabled - Whether the button is inert.
  * @returns The action button.
- * @internal
  */
 function GenerateButton({
   label,
@@ -488,7 +487,6 @@ function GenerateButton({
  * @param props.usagePercentage - Share of the allowance already used, in percent.
  * @param props.presentation - Whether the message is spelled out or shown on hover.
  * @returns The warning.
- * @internal
  */
 function QuotaWarning({
   usagePercentage,
@@ -539,7 +537,6 @@ type ReadyBodyProps = Pick<NarrativeProps, 'quotaWarning' | 'onGenerate' | 'show
  * regenerate action.
  * @param props - Component props.
  * @returns The ready-state body.
- * @internal
  */
 function ReadyBody(props: ReadyBodyProps) {
   const { data, quotaWarning, onGenerate, showActions = true, contentRef, footerRef } = props;
@@ -608,7 +605,6 @@ type ErrorBodyProps = Pick<NarrativeProps, 'onGenerate' | 'showActions'> & {
  * retrying cannot help `no-data`, and `quota-exceeded` is out of the reader's hands.
  * @param props - Component props.
  * @returns The error-state body.
- * @internal
  */
 function ErrorBody(props: ErrorBodyProps) {
   const { kind, onGenerate, showActions = true, contentRef } = props;
@@ -666,7 +662,6 @@ function ErrorBody(props: ErrorBodyProps) {
  * container and header (title, copy action, three-dot menu) belong to the host widget.
  * @param props - Dashboard narrative props.
  * @returns The content for the current state.
- * @internal
  */
 export const Narrative = asSisenseComponent({
   componentName: 'Narrative',
@@ -675,6 +670,7 @@ export const Narrative = asSisenseComponent({
   state,
   quotaWarning,
   aiContextHint = false,
+  widgetLinks,
   onGenerate,
   showLoadingOverlay = true,
   showActions = true,
@@ -712,19 +708,23 @@ export const Narrative = asSisenseComponent({
     <Body theme={themeSettings} hasFooter={status === 'ready'} data-testid="csdk-narrative">
       {state.status === 'loading' && (
         <LoadingArea data-testid="csdk-narrative-loading">
-          {showLoadingOverlay && <LoadingOverlay />}
+          {showLoadingOverlay && (
+            <VisualizationLoadingIndicator variant={narrativeManifest.loadingSkeleton} />
+          )}
         </LoadingArea>
       )}
 
       {state.status === 'ready' && (
-        <ReadyBody
-          data={state.data}
-          quotaWarning={quotaWarning}
-          onGenerate={onGenerate}
-          showActions={showActions}
-          contentRef={contentRef}
-          footerRef={footerRef}
-        />
+        <NarrativeWidgetLinksProvider value={widgetLinks}>
+          <ReadyBody
+            data={state.data}
+            quotaWarning={quotaWarning}
+            onGenerate={onGenerate}
+            showActions={showActions}
+            contentRef={contentRef}
+            footerRef={footerRef}
+          />
+        </NarrativeWidgetLinksProvider>
       )}
 
       {state.status === 'error' && (

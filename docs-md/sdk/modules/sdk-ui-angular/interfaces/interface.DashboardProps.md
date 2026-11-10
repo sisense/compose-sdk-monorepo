@@ -12,7 +12,7 @@ Props of the [DashboardComponent](../dashboards/class.DashboardComponent.md).
 
 > **config**?: [`DashboardConfig`](interface.DashboardConfig.md)
 
-The configuration for the dashboard
+The configuration for the dashboard.
 
 ***
 
@@ -36,7 +36,7 @@ The dashboard filters to be applied to each of the widgets based on the widget f
 
 > **layoutOptions**?: [`DashboardLayoutOptions`](interface.DashboardLayoutOptions.md)
 
-Dashboard layout options
+Dashboard layout options.
 
 ***
 
@@ -44,7 +44,7 @@ Dashboard layout options
 
 > **onChange**?: (`event`) => `void`
 
-Callback to receive changes
+Callback to receive changes.
 
 This callback is invoked when the dashboard state changes, such as filter updates,
 layout changes, or widget deletions. See [DashboardChangeEvent](../../sdk-ui/type-aliases/type-alias.DashboardChangeEvent.md) for all possible event types.
@@ -53,7 +53,7 @@ layout changes, or widget deletions. See [DashboardChangeEvent](../../sdk-ui/typ
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `event` | [`DashboardChangeEvent`](../../sdk-ui/type-aliases/type-alias.DashboardChangeEvent.md) | The event that occurred |
+| `event` | [`DashboardChangeEvent`](../../sdk-ui/type-aliases/type-alias.DashboardChangeEvent.md) | The event that occurred. |
 
 #### Returns
 

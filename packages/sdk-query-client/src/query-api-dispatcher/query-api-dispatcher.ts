@@ -12,6 +12,7 @@ import {
 } from '@sisense/sdk-data';
 import type { HttpClient } from '@sisense/sdk-rest-client';
 
+import { withQueryParams } from '../helpers/with-query-params.js';
 import { TranslatableError } from '../translation/translatable-error.js';
 import type {
   CalculatedDimensionParseResponse,
@@ -55,14 +56,17 @@ export class QueryApiDispatcher {
    *   (from `DataSourceInfo` or the viewer-safe list), encoding path segments while
    *   preserving `/` — required for EC, EC perspectives, live, and live perspectives.
    *
+   * With `availableFor`, the parameter is sent on the list lookup and on the field search, so the
+   * server leaves out the fields hidden from that audience.
+   *
    * @param dataSource - Datasource title or info object.
-   * @param options - Paging, search term, live flag, and displayNameConfig.
+   * @param options - Paging, search term, live flag, displayNameConfig and availableFor.
    */
   public async getDataSourceFields(
     dataSource: DataSource,
     options: GetDataSourceFieldsOptions = {},
   ): Promise<DataSourceField[] | undefined> {
-    const { count = 9999, offset = 0, term, displayNameConfig } = options;
+    const { count = 9999, offset = 0, term, displayNameConfig, availableFor } = options;
     const title = getDataSourceName(dataSource);
     const providedFullName = getDataSourceFullName(dataSource);
     const useDisplayNameSearch = shouldUseSearchByDisplayName(displayNameConfig);
@@ -71,12 +75,15 @@ export class QueryApiDispatcher {
     const needsListLookup = useDisplayNameSearch
       ? options.live === undefined
       : providedFullName === undefined;
-    const metadata = needsListLookup ? await this.getDataSourceByTitle(title) : null;
+    const metadata = needsListLookup
+      ? await this.getDataSourceByTitle(title, { availableFor })
+      : null;
 
     // Fusion: searchByDisplayName → title; fields/search → fullname.
     const pathId = useDisplayNameSearch ? title : providedFullName ?? metadata?.fullname ?? title;
     const encodedPath = encodeDataSourcePath(pathId);
 
+    const basePath = `${API_DATASOURCES_BASE_PATH}/${encodedPath}`;
     let url: string;
     if (useDisplayNameSearch) {
       // `isLive` is required by the BE on this path to pick live vs EC field handlers.
@@ -86,9 +93,12 @@ export class QueryApiDispatcher {
         options.live ??
         metadata?.live ??
         (isDataSourceInfo(dataSource) && dataSource.type === 'live');
-      url = `${API_DATASOURCES_BASE_PATH}/${encodedPath}/fields/searchByDisplayName?isLive=${live}`;
+      url = withQueryParams(`${basePath}/fields/searchByDisplayName`, {
+        isLive: live,
+        availableFor,
+      });
     } else {
-      url = `${API_DATASOURCES_BASE_PATH}/${encodedPath}/fields/search`;
+      url = withQueryParams(`${basePath}/fields/search`, { availableFor });
     }
 
     const body: { offset: number; count: number; term?: string } = { offset, count };
@@ -115,11 +125,15 @@ export class QueryApiDispatcher {
    * A `null`, empty or whitespace-only `displayName` is dropped, so consumers can
    * fall back to `title` whenever `displayName` is absent.
    *
+   * @param options - `availableFor: 'genai'` leaves out the data models hidden from AI.
    * @returns The data source list, or `undefined` when the server returns no body.
    */
-  public async getDataSourceList() {
+  public async getDataSourceList(options: Pick<GetDataSourceFieldsOptions, 'availableFor'> = {}) {
     // sharedWith=r,w = datasources the user may query (viewer role or above), not only manage.
-    const url = `${API_DATASOURCES_BASE_PATH}/?sharedWith=r,w`;
+    const url = withQueryParams(`${API_DATASOURCES_BASE_PATH}/`, {
+      sharedWith: 'r,w',
+      availableFor: options.availableFor,
+    });
     const list = await this.httpClient.get<DataSourceMetadata[]>(url);
     return Array.isArray(list) ? list.map(withoutBlankDisplayName) : list;
   }
@@ -162,10 +176,14 @@ export class QueryApiDispatcher {
    * works for those users and already includes the `live` flag needed for field search.
    *
    * @param title - Datasource title.
+   * @param options - `availableFor: 'genai'` leaves out the data models hidden from AI.
    * @returns Matching metadata, or null if not in the user's queryable list.
    */
-  public async getDataSourceByTitle(title: string): Promise<DataSourceMetadata | null> {
-    const list = await this.getDataSourceList();
+  public async getDataSourceByTitle(
+    title: string,
+    options: Pick<GetDataSourceFieldsOptions, 'availableFor'> = {},
+  ): Promise<DataSourceMetadata | null> {
+    const list = await this.getDataSourceList(options);
     const items = Array.isArray(list) ? list : [];
     return items.find((ds) => ds.title === title) ?? null;
   }
@@ -174,7 +192,7 @@ export class QueryApiDispatcher {
    * Returns the schema of a data source by its name.
    */
   public getDataSourceSchema(dataSourceName: string) {
-    const url = `${API_DATAMODELS_BASE_PATH}/schema?title=${encodeURIComponent(dataSourceName)}`;
+    const url = withQueryParams(`${API_DATAMODELS_BASE_PATH}/schema`, { title: dataSourceName });
     return this.httpClient.get<DataSourceSchema>(url);
   }
 

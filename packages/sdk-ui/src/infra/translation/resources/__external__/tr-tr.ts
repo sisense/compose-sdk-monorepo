@@ -324,6 +324,14 @@ const translation: TranslationDictionary = {
     timeFrame: {
       /** Accessible name for the row-list popover — read to a screen reader on open. */
       listboxLabel: 'Zaman aralığı seçenekleri',
+      /** Accessible name of the chips' `+N` chip — how many frames are behind it. */
+      moreFrames_one: '{{count}} zaman aralığı daha',
+      moreFrames_few: '{{count}} zaman aralığı daha',
+      moreFrames_many: '{{count}} zaman aralığı daha',
+      moreFrames_other: '{{count}} zaman aralığı daha',
+      /** Shown instead of the chips when every frame sits on a level another filter uses. */
+      noFramesAvailable:
+        'Kullanılabilir zaman aralığı yok. Diğer filtreler bu tarih düzeylerini zaten kullanıyor.',
       /**
        * Row labels. Two shapes carry a `{{count}}`, which i18next resolves to the
        * `_one` (singular) or `_other` (plural) key by CLDR plural rules. Locales
@@ -485,6 +493,7 @@ const translation: TranslationDictionary = {
     failedTitle: 'Anlatı oluşturulamadı',
     failedDescription:
       'Lütfen daha sonra tekrar deneyin. Sorun devam ederse yöneticinizle iletişime geçin.',
+    widgetUnavailable: 'Widget artık kullanılamıyor.',
   },
   ai: {
     analyticsChatbot: 'Analitik sohbet robotu',
@@ -717,6 +726,28 @@ const translation: TranslationDictionary = {
       label: "Filtre widget'ına bağlı",
       tooltip: 'Bu filtre filtre panelinden düzenlenemez. Değerleri doğrudan panoda değiştirin.',
       infoAriaLabel: "Filtre widget'ı bağlantısı bilgisi",
+    },
+    convertToWidget: {
+      menuItem: 'Panele ekle',
+      dialog: {
+        title: 'Panele ekle',
+        confirm: 'Ekle',
+        question: 'Yine de eklemek istiyor musunuz?',
+        stem: "Aynı ayarlara sahip bir filtre widget'ı yapılandırılamaz. Bu filtreyi panele eklemek:",
+        single: {
+          unlock:
+            "Aynı ayarlara sahip bir filtre widget'ı yapılandırılamaz. Bu filtreyi panele eklemek filtrenin kilidini açar.",
+          makeRegular:
+            "Aynı ayarlara sahip bir filtre widget'ı yapılandırılamaz. Bu filtreyi panele eklemek filtreyi normal filtreye dönüştürür.",
+          includeAll:
+            "Aynı ayarlara sahip bir filtre widget'ı yapılandırılamaz. Bu filtreyi panele eklemek filtreyi 'Tümünü dahil et' filtresine dönüştürür.",
+        },
+        changes: {
+          unlock: 'filtrenin kilidini açar',
+          makeRegular: 'filtreyi normal filtreye dönüştürür',
+          includeAll: "filtreyi 'Tümünü dahil et' filtresine dönüştürür",
+        },
+      },
     },
   },
   chart: {

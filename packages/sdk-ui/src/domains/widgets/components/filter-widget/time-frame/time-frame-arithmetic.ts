@@ -35,7 +35,6 @@ export interface ExactRange {
  * @param grain - The calendar level to align to.
  * @param weekStartsOn - 0 = Sunday, 1 = Monday. Ignored except for Week grain.
  * @returns The start-of-period date at midnight local time.
- * @internal
  */
 export function startOfGrain(date: Date, grain: RangeGrain, weekStartsOn: 0 | 1 = 0): Date {
   const y = date.getFullYear();
@@ -64,7 +63,6 @@ export function startOfGrain(date: Date, grain: RangeGrain, weekStartsOn: 0 | 1 
  * @param grain - The step size — one whole period of this grain.
  * @param n - How many periods to advance (negative to reach back).
  * @returns The shifted date at the same alignment.
- * @internal
  */
 export function addGrains(start: Date, grain: RangeGrain, n: number): Date {
   const y = start.getFullYear();
@@ -91,7 +89,6 @@ export function addGrains(start: Date, grain: RangeGrain, n: number): Date {
  * @param today - The civil "now" the resolution counts from. Defaults to `new Date()`.
  * @param weekStartsOn - 0 = Sunday, 1 = Monday. Week-start correctness is deferred.
  * @returns Inclusive start and end dates.
- * @internal
  */
 export function resolveRelative(
   spec: RelativeSpec,

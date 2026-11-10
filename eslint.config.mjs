@@ -261,6 +261,131 @@ const baseRules = {
   'func-names': ['off'],
 };
 
+/** Barrel imports that bundle a whole library: import the subpath instead. */
+const BARREL_IMPORT_PATHS = [
+  { name: 'lodash', message: "Use direct subpath imports (e.g. 'lodash/capitalize')." },
+  {
+    name: 'lodash-es',
+    message: "Use direct subpath imports (e.g. 'lodash-es/debounce').",
+  },
+  {
+    name: '@mui/material',
+    message: "Use direct subpath imports (e.g. '@mui/material/Box').",
+  },
+  {
+    name: '@mui/icons-material',
+    message: "Use direct subpath imports (e.g. '@mui/icons-material/Home').",
+  },
+];
+
+/** Other CSDK packages are imported only through their entry points. */
+const ENTRY_POINT_IMPORT_PATTERNS = [
+  {
+    group: ['@sisense/*/src/**', '@sisense/*/dist/**'],
+    message:
+      "Import from the package entry (e.g. '@sisense/sdk-data'); export the symbol there if it is missing.",
+  },
+];
+
+const REACT_FREE_MESSAGE =
+  'Built-in widget manifests and widget-metadata are React-free: no React, visualization, ' +
+  'widget-definitions or dashboarding imports.';
+
+/**
+ * React-free boundary of the built-in widget manifests and the widget metadata. `widget-identity`
+ * and the assistant read them without pulling in React or chart code.
+ */
+const REACT_FREE_PATTERNS = [
+  {
+    group: [
+      'react/*',
+      'react-dom/*',
+      '**/visualizations',
+      '**/visualizations/**',
+      '**/widget-definitions',
+      '**/widget-definitions/**',
+      '**/dashboarding',
+      '**/dashboarding/**',
+    ],
+    message: REACT_FREE_MESSAGE,
+  },
+];
+
+const REACT_FREE_PATHS = [
+  ...BARREL_IMPORT_PATHS,
+  { name: 'react', message: REACT_FREE_MESSAGE },
+  { name: 'react-dom', message: REACT_FREE_MESSAGE },
+];
+
+/**
+ * Manifests may import only the leaf files of `widget-identity`: its barrel, `descriptors`,
+ * `abilities` and `widget-key` import `BUILT_IN_WIDGETS`, so importing them would be a cycle (and
+ * the repo's `import/no-cycle` setup resolves no `.ts` imports, so it would not report it).
+ */
+const MANIFEST_IDENTITY_MESSAGE =
+  'Built-in widget manifests import only widget-identity/types and ' +
+  'widget-identity/ability-defaults: the rest of widget-identity imports BUILT_IN_WIDGETS.';
+const MANIFEST_IDENTITY_PATTERNS = [
+  {
+    group: [
+      '**/widget-identity/*',
+      '!**/widget-identity/types',
+      '!**/widget-identity/ability-defaults',
+    ],
+    message: MANIFEST_IDENTITY_MESSAGE,
+  },
+  // The barrel needs its own matcher: in `group`, a bare `**/widget-identity` also matches it as
+  // the parent directory of `widget-identity/types`, and gitignore-style negations cannot
+  // re-include a file whose parent directory is excluded.
+  { regex: '(^|/)widget-identity$', message: MANIFEST_IDENTITY_MESSAGE },
+];
+
+/**
+ * A manifest never points at its definition: the definition imports React and chart code, and every
+ * manifest reader (`widget-identity`, `analytics-composer/node`) would load them.
+ */
+const MANIFEST_DEFINITION_PATTERNS = [
+  {
+    group: ['**/definition', './definition', '**/definition.tsx'],
+    message:
+      'Built-in widget manifests and widget-metadata never import a definition: React stays out ' +
+      'of manifest readers.',
+  },
+];
+
+/**
+ * `built-in-widgets/<key>/definition.tsx` imports `widget-definitions` for types only, so
+ * `built-in-definitions.ts` → `definition.tsx` → manifest stays one-way. It never imports the
+ * manifest index (`BUILT_IN_WIDGETS`) or dashboarding.
+ */
+const DEFINITION_MESSAGE =
+  'Built-in widget definitions import widget-definitions for types only, and never the ' +
+  'manifest index (BUILT_IN_WIDGETS) or dashboarding.';
+const DEFINITION_PATTERNS = [
+  {
+    group: ['**/widget-definitions', '**/widget-definitions/**'],
+    allowTypeImports: true,
+    message: DEFINITION_MESSAGE,
+  },
+  { group: ['**/dashboarding', '**/dashboarding/**'], message: DEFINITION_MESSAGE },
+  // The manifest index, by relative path or alias; `<key>/manifest` imports stay allowed.
+  { regex: '(^\\.\\.|/built-in-widgets)(/index)?$', message: DEFINITION_MESSAGE },
+];
+
+/**
+ * The widget definition registry, its provider and the `widget-definitions` barrel never import the
+ * built-in definitions table: the mount points pass it in as `internalDefinitions`, so code that only
+ * reads the registry (common filters, and through them the `ai` entry) imports no widget body.
+ */
+const INTERNAL_DEFINITIONS_PATTERNS = [
+  {
+    regex: '(^|/)built-in-definitions(\\.(js|ts))?$',
+    message:
+      'The registry, its provider and the widget-definitions barrel never import the built-in ' +
+      'definitions table; the mount points pass it in as internalDefinitions.',
+  },
+];
+
 /**
  * Industry-standard React + TypeScript baseline (flat config), built from the maintained
  * `recommended` presets — `@eslint/js`, `typescript-eslint` (non-type-checked), `eslint-plugin-react`
@@ -304,23 +429,7 @@ export const recommended = [
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       'no-restricted-imports': [
         'error',
-        {
-          paths: [
-            { name: 'lodash', message: "Use direct subpath imports (e.g. 'lodash/capitalize')." },
-            {
-              name: 'lodash-es',
-              message: "Use direct subpath imports (e.g. 'lodash-es/debounce').",
-            },
-            {
-              name: '@mui/material',
-              message: "Use direct subpath imports (e.g. '@mui/material/Box').",
-            },
-            {
-              name: '@mui/icons-material',
-              message: "Use direct subpath imports (e.g. '@mui/icons-material/Home').",
-            },
-          ],
-        },
+        { paths: BARREL_IMPORT_PATHS, patterns: ENTRY_POINT_IMPORT_PATTERNS },
       ],
     },
   },
@@ -487,6 +596,85 @@ export default [
       '@typescript-eslint/no-use-before-define': [
         'error',
         { functions: false, classes: true, variables: false, typedefs: false },
+      ],
+    },
+  },
+
+  // sdk-ui: the React-free widget metadata. Flat config replaces rule options instead of merging
+  // them, so each block repeats the barrel-import paths and the entry-point patterns.
+  {
+    files: ['packages/sdk-ui/src/domains/widgets/widget-metadata/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: REACT_FREE_PATHS,
+          patterns: [
+            ...ENTRY_POINT_IMPORT_PATTERNS,
+            ...REACT_FREE_PATTERNS,
+            ...MANIFEST_DEFINITION_PATTERNS,
+          ],
+        },
+      ],
+    },
+  },
+
+  // sdk-ui: the widget definition registry, its provider and the widget-definitions barrel.
+  {
+    files: [
+      'packages/sdk-ui/src/domains/widgets/widget-definitions/index.ts',
+      'packages/sdk-ui/src/domains/widgets/widget-definitions/widget-definition-registry.ts',
+      'packages/sdk-ui/src/domains/widgets/widget-definitions/widget-definition-registry-context.tsx',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: BARREL_IMPORT_PATHS,
+          patterns: [...ENTRY_POINT_IMPORT_PATTERNS, ...INTERNAL_DEFINITIONS_PATTERNS],
+        },
+      ],
+    },
+  },
+
+  // sdk-ui: the React-free built-in widget manifests, the other `.ts` files of their folders (data
+  // options mappings, style defaults), their index and the metadata export. `definition.tsx` files
+  // and tests are out.
+  {
+    files: [
+      'packages/sdk-ui/src/domains/widgets/built-in-widgets/*/*.ts',
+      'packages/sdk-ui/src/domains/widgets/built-in-widgets/*.ts',
+    ],
+    ignores: ['**/*.test.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: REACT_FREE_PATHS,
+          patterns: [
+            ...ENTRY_POINT_IMPORT_PATTERNS,
+            ...REACT_FREE_PATTERNS,
+            ...MANIFEST_IDENTITY_PATTERNS,
+            ...MANIFEST_DEFINITION_PATTERNS,
+          ],
+        },
+      ],
+    },
+  },
+
+  // sdk-ui: the built-in widget definitions. The typescript-eslint rule replaces the core one here
+  // so `allowTypeImports` can tell type imports apart; it repeats the barrel-import paths and the
+  // entry-point patterns.
+  {
+    files: ['packages/sdk-ui/src/domains/widgets/built-in-widgets/*/definition.tsx'],
+    rules: {
+      'no-restricted-imports': 'off',
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          paths: BARREL_IMPORT_PATHS,
+          patterns: [...ENTRY_POINT_IMPORT_PATTERNS, ...DEFINITION_PATTERNS],
+        },
       ],
     },
   },

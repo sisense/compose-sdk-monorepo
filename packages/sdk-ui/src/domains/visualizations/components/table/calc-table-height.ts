@@ -14,8 +14,6 @@ export const TABLE_NO_RESULTS_HEIGHT = 200;
 
 /**
  * Inputs for {@link calcTableContentHeight}. All measurements are in pixels.
- *
- * @internal
  */
 export interface TableContentHeightOptions {
   /**
@@ -56,7 +54,6 @@ export interface TableContentHeightOptions {
  *
  * @param options - Row count and the metrics the table renders with.
  * @returns The total height in pixels, never below {@link MIN_TABLE_HEIGHT}.
- * @internal
  */
 export function calcTableContentHeight({
   rowsToFit,

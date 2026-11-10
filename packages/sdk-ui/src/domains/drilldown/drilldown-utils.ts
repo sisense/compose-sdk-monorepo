@@ -8,19 +8,14 @@ import {
   translateColumnToAttribute,
 } from '@/domains/visualizations/core/chart-data-options/utils';
 import {
-  BOXPLOT_CHART_TYPES,
-  CARTESIAN_CHART_TYPES,
-  CATEGORICAL_CHART_TYPES,
   isBoxplot,
   isCartesian,
   isCategorical,
   isRange,
   isSankey,
   isScatter,
-  RANGE_CHART_TYPES,
-  SANKEY_CHART_TYPES,
-  SCATTER_CHART_TYPES,
 } from '@/domains/visualizations/core/chart-options-processor/translations/types';
+import { abilitiesOfAnyKey } from '@/domains/widgets/widget-identity';
 import { isSameAttribute } from '@/shared/utils/filters';
 import {
   CartesianChartDataOptions,
@@ -41,17 +36,15 @@ export function getDrilldownInitialDimension(
   return getSelectableWidgetAttributes(chartType, dataOptions)[0];
 }
 
+/**
+ * Checks whether a chart type accepts drilled data options: its widget abilities declare
+ * `drilldown`. An unknown chart type (from untyped props) does not.
+ *
+ * @param chartType - The chart type.
+ * @returns True when the chart type supports drilldown.
+ */
 function isSupportedChartForDrilldown(chartType: ChartType) {
-  return (
-    [
-      ...CARTESIAN_CHART_TYPES,
-      ...CATEGORICAL_CHART_TYPES,
-      ...SCATTER_CHART_TYPES,
-      ...BOXPLOT_CHART_TYPES,
-      ...RANGE_CHART_TYPES,
-      ...SANKEY_CHART_TYPES,
-    ] as ChartType[]
-  ).includes(chartType);
+  return abilitiesOfAnyKey(chartType).drilldown;
 }
 
 function isValidChartConfigurationForDrilldown(
@@ -198,7 +191,6 @@ export function prepareDrilldownSelectionPoints(
  * @param drilldownPaths - The available drilldown paths (attributes or hierarchies)
  * @param selectedAttributes - The currently selected attributes in the drilldown chain
  * @returns Filtered drilldown paths that are still available for selection
- * @internal
  */
 export function getAvailableDrilldownPaths(
   drilldownPaths: (Attribute | Hierarchy)[],

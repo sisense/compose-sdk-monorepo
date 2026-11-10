@@ -27,7 +27,7 @@ export function validateDatetimeRange(
   if (toStr !== undefined) {
     const toPath = `${pathPrefix}args[2] (to)`;
     validateRangeBound(toStr, granularity, toPath);
-    if (hasExclusiveEndOfDayAntiPattern(toStr)) {
+    if (!PERIOD_DATE_LEVELS.includes(granularity) && hasExclusiveEndOfDayAntiPattern(toStr)) {
       throw new Error(
         `${toPath}: 'T23:59:59' is treated as an exclusive upper bound by the query engine and often excludes intended rows. Use the start of the next period instead (e.g. '2026-05-06' or '2026-05-06T00:00:00').`,
       );
@@ -35,17 +35,21 @@ export function validateDatetimeRange(
   }
 
   if (fromStr !== undefined && toStr !== undefined) {
-    const fromMs = Date.parse(fromStr);
-    const toMs = Date.parse(toStr);
+    // Period levels are compared as the dates the backend receives, after the clock is dropped.
+    const isPeriodLevel = PERIOD_DATE_LEVELS.includes(granularity);
+    const fromMs = Date.parse(isPeriodLevel ? stripClockFromIsoDateTime(fromStr) : fromStr);
+    const toMs = Date.parse(isPeriodLevel ? stripClockFromIsoDateTime(toStr) : toStr);
     if (Number.isNaN(fromMs) || Number.isNaN(toMs)) {
       throw new Error(`${pathPrefix}: unable to compare from/to bounds.`);
     }
     if (fromMs > toMs) {
       throw new Error(`${pathPrefix}: 'from' must be less than or equal to 'to'.`);
     }
-    if (fromMs === toMs && fromStr.includes('T') && toStr.includes('T')) {
+    // Period levels drop the clock (normalizeDatetimeRangeBound) and both ends are inclusive,
+    // so identical bounds select exactly one day/week/month/quarter/year.
+    if (fromMs === toMs && !isPeriodLevel && fromStr.includes('T') && toStr.includes('T')) {
       throw new Error(
-        `${pathPrefix}: identical from/to datetimes produce an empty half-open range on the backend. Use the next bucket as exclusive 'to' (e.g. next day at midnight).`,
+        `${pathPrefix}: identical from/to datetimes produce an empty half-open range on the backend. Use the start of the next ${granularity} bucket as exclusive 'to' (e.g. 11:00 → 12:00 for Hours).`,
       );
     }
   }

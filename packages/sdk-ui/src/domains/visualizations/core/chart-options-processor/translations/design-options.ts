@@ -116,7 +116,6 @@ export type CalendarHeatmapChartDesignOptions = BaseDesignOptionsType & {
  * Fully resolved typography for one KPI card text element -- the translated form of the public
  * `KpiTextStyle` with every default filled in (see `resolveKpiTextStyle`). `fontFamily` stays
  * optional: `undefined` means "inherit the card's theme font".
- * @internal
  */
 export type KpiTextStyleInternal = {
   fontFamily?: string;
@@ -129,7 +128,6 @@ export type KpiTextStyleInternal = {
  * Resolved, internal-use design options for a KPI chart -- the translated form of
  * {@link KpiStyleOptions} (see `translateKpiStyleOptionsToDesignOptions`), consumed directly by
  * `KpiChartRenderer`.
- * @internal
  */
 export type KpiChartDesignOptions = BaseDesignOptionsType & {
   width?: number;
@@ -230,6 +228,8 @@ export type ScatterChartDesignOptions = BaseDesignOptionsType & {
 
 /**
  * Configuration for Table color options
+ *
+ * @public
  */
 export type TableColorOptions = {
   /**
@@ -310,15 +310,11 @@ export type TableDesignOptions = {
      * Current column pixel widths, in display order. Set by the dashboarding
      * layer to make column widths controlled/persisted; not intended for
      * direct use.
-     *
-     * @internal
      */
     widths?: number[];
     /**
      * Fired with the full set of column widths (pixels, in display order)
      * whenever a column resize completes.
-     *
-     * @internal
      */
     onColumnsResize?: (widths: number[]) => void;
   };
@@ -337,7 +333,11 @@ export type IndicatorStyleType = 'numeric' | 'gauge';
 export type NumericIndicatorSubType = 'numericSimple' | 'numericBar';
 export type IndicatorSkin = 'vertical' | 'horizontal' | 1 | 2;
 
-/** Configuration options that define components of an indicator chart. */
+/**
+ * Configuration options that define components of an indicator chart.
+ *
+ * @public
+ */
 export type IndicatorComponents = {
   /** The main title of the indicator chart */
   title?: {

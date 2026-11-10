@@ -19,10 +19,9 @@
  *    and the month arrows respectively.
  * 7. A blocked day is stepped over in the direction of travel; when nothing pickable
  *    lies that way, focus stays put.
- * @internal
  */
 
-/** A key the day grid handles itself. @internal */
+/** A key the day grid handles itself. */
 export type GridKey =
   | 'ArrowLeft'
   | 'ArrowRight'
@@ -44,7 +43,7 @@ const GRID_KEYS: readonly string[] = [
   'PageDown',
 ];
 
-/** Reports whether the day grid handles a key itself. @internal */
+/** Reports whether the day grid handles a key itself. */
 export function isGridKey(key: string): key is GridKey {
   return GRID_KEYS.includes(key);
 }
@@ -64,7 +63,6 @@ function addMonthsClamped(date: Date, months: number): Date {
  * Resolves where a key moves focus from `day` on the day grid (rules 1-4), or null for a
  * key the grid does not handle. `direction` is the sign of travel — what rule 7 steps over
  * blocked days by.
- * @internal
  */
 export function dayKeyTarget(
   key: string,
@@ -102,7 +100,6 @@ export function dayKeyTarget(
  * Walks from `target` in `direction` until a day `blocked` does not refuse (rule 7). The
  * walk is bounded, so a grid with nothing pickable that way returns null rather than
  * spinning.
- * @internal
  */
 export function firstPickable(
   target: Date,

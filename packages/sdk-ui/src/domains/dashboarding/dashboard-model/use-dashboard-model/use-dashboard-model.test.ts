@@ -16,6 +16,7 @@ import {
   SisenseContextPayload,
   useSisenseContext,
 } from '@/infra/contexts/sisense-context/sisense-context';
+import { BuiltInWidgetRegistryProvider } from '@/infra/plugins/__test-helpers__/widget-abilities-registry';
 
 import { sampleEcommerceDashboard } from '../__mocks__/sample-ecommerce-dashboard';
 
@@ -103,13 +104,15 @@ describe('useGetDashboardModel', () => {
   });
 
   it('should load and return dashboard model', async () => {
-    const { result } = renderHook(() =>
-      useDashboardModel({
-        dashboardOid: dashboardMock.oid,
-        includeWidgets: true,
-        includeFilters: true,
-        persist: true,
-      }),
+    const { result } = renderHook(
+      () =>
+        useDashboardModel({
+          dashboardOid: dashboardMock.oid,
+          includeWidgets: true,
+          includeFilters: true,
+          persist: true,
+        }),
+      { wrapper: BuiltInWidgetRegistryProvider },
     );
 
     expect(result.current.dashboard).toEqual(dashboardMock);
@@ -117,13 +120,15 @@ describe('useGetDashboardModel', () => {
 
   it('should update and persist dashboard filters', async () => {
     const newFilters = [filterFactory.members(DM.Commerce.Date, ['02/01/2021'])];
-    const { result } = renderHook(() =>
-      useDashboardModel({
-        dashboardOid: dashboardMock.oid,
-        includeWidgets: true,
-        includeFilters: true,
-        persist: true,
-      }),
+    const { result } = renderHook(
+      () =>
+        useDashboardModel({
+          dashboardOid: dashboardMock.oid,
+          includeWidgets: true,
+          includeFilters: true,
+          persist: true,
+        }),
+      { wrapper: BuiltInWidgetRegistryProvider },
     );
     await waitFor(() => {
       expect(result.current.dashboard).toBeTruthy();
@@ -148,12 +153,14 @@ describe('useGetDashboardModel', () => {
 
   it('should update and persist dashboard widgets', async () => {
     const newWidget = widgetModelTranslator.fromWidgetDto(sampleEcommerceDashboard.widgets![0]!);
-    const { result } = renderHook(() =>
-      useDashboardModel({
-        dashboardOid: dashboardMock.oid,
-        includeWidgets: true,
-        persist: true,
-      }),
+    const { result } = renderHook(
+      () =>
+        useDashboardModel({
+          dashboardOid: dashboardMock.oid,
+          includeWidgets: true,
+          persist: true,
+        }),
+      { wrapper: BuiltInWidgetRegistryProvider },
     );
     await waitFor(() => {
       expect(result.current.dashboard).toBeTruthy();
@@ -191,13 +198,15 @@ describe('useGetDashboardModel', () => {
     } as SisenseContextPayload);
 
     const newFilters = [filterFactory.members(DM.Commerce.Date, ['01/01/2021'])];
-    const { result } = renderHook(() =>
-      useDashboardModel({
-        dashboardOid: dashboardMock.oid,
-        includeWidgets: true,
-        includeFilters: true,
-        persist: true,
-      }),
+    const { result } = renderHook(
+      () =>
+        useDashboardModel({
+          dashboardOid: dashboardMock.oid,
+          includeWidgets: true,
+          includeFilters: true,
+          persist: true,
+        }),
+      { wrapper: BuiltInWidgetRegistryProvider },
     );
     await waitFor(() => {
       expect(result.current.dashboard).toBeTruthy();
@@ -223,13 +232,15 @@ describe('useGetDashboardModel', () => {
 
   it('should update dashboard filters without persist', async () => {
     const newFilters = [filterFactory.members(DM.Commerce.Date, ['03/01/2021'])];
-    const { result } = renderHook(() =>
-      useDashboardModel({
-        dashboardOid: dashboardMock.oid,
-        includeWidgets: true,
-        includeFilters: true,
-        persist: false,
-      }),
+    const { result } = renderHook(
+      () =>
+        useDashboardModel({
+          dashboardOid: dashboardMock.oid,
+          includeWidgets: true,
+          includeFilters: true,
+          persist: false,
+        }),
+      { wrapper: BuiltInWidgetRegistryProvider },
     );
 
     const { dispatchChanges } = result.current;
@@ -266,12 +277,14 @@ describe('useGetDashboardModel', () => {
       ],
     };
 
-    const { result } = renderHook(() =>
-      useDashboardModel({
-        dashboardOid: dashboardMock.oid,
-        includeWidgets: true,
-        persist: true,
-      }),
+    const { result } = renderHook(
+      () =>
+        useDashboardModel({
+          dashboardOid: dashboardMock.oid,
+          includeWidgets: true,
+          persist: true,
+        }),
+      { wrapper: BuiltInWidgetRegistryProvider },
     );
 
     await waitFor(() => {

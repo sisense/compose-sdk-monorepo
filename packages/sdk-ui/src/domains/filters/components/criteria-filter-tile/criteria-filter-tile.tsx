@@ -5,6 +5,7 @@ import { Filter, Measure } from '@sisense/sdk-data';
 
 import { getRankingMeasureDisplayName } from '@/domains/data-browser/add-measure-popover/measure-ranking-title';
 import { useSynchronizedFilter } from '@/domains/filters/hooks/use-synchronized-filter.js';
+import { getFilterTileCollapseProps } from '@/domains/filters/shared/filter-tile-collapsed';
 import { useSyncedState } from '@/shared/hooks/use-synced-state.js';
 
 import { asSisenseComponent } from '../../../../infra/decorators/component-decorators/as-sisense-component';
@@ -25,6 +26,8 @@ import {
 
 /**
  * Props of the {@link CriteriaFilterTile} component.
+ *
+ * @public
  */
 export interface CriteriaFilterTileProps {
   /** Title for the filter tile, which is rendered into the header */
@@ -90,6 +93,7 @@ export interface CriteriaFilterTileProps {
  * @param props - Criteria filter tile props
  * @returns Criteria filter tile component
  * @group Filter Tiles
+ * @public
  */
 export const CriteriaFilterTile = asSisenseComponent({ componentName: 'CriteriaFilterTile' })(
   (props: CriteriaFilterTileProps) => {
@@ -190,6 +194,7 @@ export const CriteriaFilterTile = asSisenseComponent({ componentName: 'CriteriaF
         locked={filter.config.locked}
         toggleVisible={config?.actions?.toggleFilter?.visible}
         expandVisible={config?.actions?.expandFilter?.visible}
+        {...getFilterTileCollapseProps(filter, updateFilter)}
         linked={linked}
         menuItems={menuItems}
         onDelete={onDelete}

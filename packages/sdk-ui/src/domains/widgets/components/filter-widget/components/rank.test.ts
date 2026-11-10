@@ -48,6 +48,14 @@ describe('filter-widget-rank.unit:defaults', () => {
   it('opens a datetime attribute on Top 1 at Years', () => {
     expect(emptyRankDraft(true)).toEqual({ direction: 'top', count: '1', level: DateLevels.Years });
   });
+
+  it('opens on the first level no other filter claims', () => {
+    expect(emptyRankDraft(true, [DateLevels.Years, DateLevels.Quarters])).toEqual({
+      direction: 'top',
+      count: '1',
+      level: DateLevels.Months,
+    });
+  });
 });
 
 describe('filter-widget-rank.unit:count-input', () => {

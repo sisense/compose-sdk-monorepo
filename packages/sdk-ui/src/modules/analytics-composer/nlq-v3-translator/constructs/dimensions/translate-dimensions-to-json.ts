@@ -40,7 +40,6 @@ function isStyledColumn(item: unknown): item is StyledColumn {
  *
  * @param dimensions - Array of CSDK Attribute or StyledColumn objects
  * @returns NlqTranslationResult with dimension items in NLQ JSON format
- * @internal
  */
 export function translateDimensionsToJSON(
   dimensions: (Attribute | StyledColumn)[],

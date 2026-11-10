@@ -7,7 +7,7 @@ type NotSupportedSectionProps = {
   selected: boolean;
 };
 
-/** @internal */
+/** Filter editor section shown when the filter is not supported. */
 export const NotSupportedSection = ({ selected }: NotSupportedSectionProps) => {
   const { t } = useTranslation();
   return (

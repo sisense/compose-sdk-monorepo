@@ -70,7 +70,6 @@ const createEmptySlotItem = (id: string): HeaderItem => ({
  * `config.header.items`.
  * @throws When a contributed item claims an unregistered id, or one the header owns.
  * @returns The full, ordered skeleton, including hidden anchors for the empty slots.
- * @internal
  */
 export const buildWidgetHeaderSkeleton = (
   ownItems: readonly HeaderItem[],

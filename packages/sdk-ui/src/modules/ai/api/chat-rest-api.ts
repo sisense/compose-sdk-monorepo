@@ -14,7 +14,6 @@ import type {
   ChatWithoutHistory,
   GetNlgInsightsRequest,
   GetNlqResultRequest,
-  LlmConfig,
   NlqResult,
   QueryRecommendationConfig,
   QueryRecommendationResponse,
@@ -52,12 +51,6 @@ export class ChatRestApi {
     return this.httpClient.post<NlqResult>(`api/v2/ai/nlq/query/${contextTitle}`, request);
   };
 
-  private setLlmConfig = (config: LlmConfig) => {
-    return this.httpClient.post('api/v2/settings/ai/llmProvider', config).catch((e) => {
-      console.error('Unable to set llm config', e);
-    });
-  };
-
   // ==== /v2/ai/chats endpoints ====
   private getAllChats = async () => {
     return this.volatile ? [] : this.httpClient.get<ChatWithoutHistory[]>('api/v2/ai/chats');
@@ -91,7 +84,6 @@ export class ChatRestApi {
     getNlgInsights: this.getNlgInsights,
     getNlqResult: this.getNlqResult,
     getQueryRecommendations: this.getQueryRecommendations,
-    setLlmConfig: this.setLlmConfig,
     sendFeedback: this.sendFeedback,
     chat: {
       getAll: this.getAllChats,

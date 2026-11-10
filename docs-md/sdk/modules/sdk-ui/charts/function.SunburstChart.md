@@ -14,13 +14,13 @@ This type of chart can be used in different scenarios, for example, to compare b
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`SunburstChartProps`](../interfaces/interface.SunburstChartProps.md) | Sunburst chart properties |
+| `props` | [`SunburstChartProps`](../interfaces/interface.SunburstChartProps.md) | Sunburst chart properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Sunburst Chart component
+Sunburst Chart component.
 
 ## Example
 

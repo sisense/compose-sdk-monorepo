@@ -2,7 +2,7 @@ import { type ReactElement } from 'react';
 
 import { measureFactory } from '@sisense/sdk-data';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -345,6 +345,36 @@ describe('NarrativeWidget', () => {
     expect(screen.queryByTestId('csdk-narrative-idle')).toBeNull();
   });
 
+  it('asks the host about a linked figure by the id of the widget behind its query', async () => {
+    server.use(
+      http.post(`*/${DASHBOARD_NARRATIVE_QUERIES_ENDPOINT}`, () =>
+        HttpResponse.json({
+          ...narrativeBody,
+          overview: 'Revenue grew [**12%**](widget:1), returns [**4%**](widget:5).',
+          insights: [],
+          cached: true,
+        }),
+      ),
+    );
+    const widgetLinks = {
+      getWidgetTitle: vi.fn((widgetId: string) => (widgetId === 'c2' ? 'Returns' : undefined)),
+      onWidgetLinkClick: vi.fn(),
+    };
+    const { user } = setup(
+      <NarrativeTestWrapper>
+        <NarrativeWidget widgets={[chart, { ...chart, id: 'c2' }]} widgetLinks={widgetLinks} />
+      </NarrativeTestWrapper>,
+    );
+
+    const [linked, unknown] = await screen.findAllByTestId('csdk-narrative-widget-link');
+    await user.click(linked);
+    await user.click(unknown);
+
+    expect(widgetLinks.onWidgetLinkClick).toHaveBeenCalledExactlyOnceWith('c2');
+    expect(widgetLinks.getWidgetTitle).toHaveBeenCalledWith('c2');
+    expect(widgetLinks.getWidgetTitle).not.toHaveBeenCalledWith(undefined);
+  });
+
   it('reports every state to the host: idle after a cache miss, ready once a narrative arrives', async () => {
     respondWithNarrative();
     const onStateChange = vi.fn();
@@ -406,8 +436,9 @@ describe('NarrativeWidget', () => {
 
       const natural = 16 + MEASURED + 16;
       expect(onContentHeightChange).toHaveBeenLastCalledWith(natural);
-      // The container's chrome is the outer box minus its content area: OUTER - MEASURED.
-      expect(sizedWrapper(container)).toBe(`${natural + OUTER - MEASURED}px`);
+      // The container's chrome is the outer box minus its content area: OUTER - MEASURED. The
+      // height lands on the wrapper one render after the content height is reported.
+      await waitFor(() => expect(sizedWrapper(container)).toBe(`${natural + OUTER - MEASURED}px`));
     });
 
     it('leaves its size to the container when isAutoHeight is off', async () => {

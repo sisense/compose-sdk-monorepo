@@ -1,5 +1,7 @@
+import { polar as polarManifest } from '@/domains/widgets/built-in-widgets/polar/manifest';
+
 import { asSisenseComponent } from '../../../infra/decorators/component-decorators/as-sisense-component';
-import { PolarChartProps } from '../../../props';
+import type { PolarChartProps } from '../../../props';
 import { Chart } from './chart';
 import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sisense-context-waiting';
 
@@ -62,12 +64,14 @@ import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sis
  *
  * <img src="media://polar-chart-example-3.png" width="700px" />
  *
- * @param props - Polar chart properties
- * @returns Polar Chart component
+ * @param props - Polar chart properties.
+ * @returns Polar Chart component.
  * @group Charts
+ * @public
  */
 export const PolarChart = asSisenseComponent({
   componentName: 'PolarChart',
+  loadingSkeleton: polarManifest.loadingSkeleton,
   shouldSkipSisenseContextWaiting,
 })((props: PolarChartProps) => {
   return <Chart {...props} chartType="polar" />;

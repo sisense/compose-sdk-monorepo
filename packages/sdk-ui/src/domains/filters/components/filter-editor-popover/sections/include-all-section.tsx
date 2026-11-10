@@ -11,7 +11,7 @@ type IncludeAllSectionProps = {
   onChange: (newFilter: Filter) => void;
 };
 
-/** @internal */
+/** Filter editor section for including all values. */
 export const IncludeAllSection = ({ filter, selected, onChange }: IncludeAllSectionProps) => {
   const { t } = useTranslation();
   const handleSelect = useCallback(() => {

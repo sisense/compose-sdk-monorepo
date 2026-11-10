@@ -7,6 +7,8 @@ import { useGetNlgInsightsInternal, UseGetNlgInsightsParams } from './use-get-nl
 
 /**
  * Props for {@link GetNlgInsights} component.
+ *
+ * @public
  */
 export interface GetNlgInsightsProps extends Omit<UseGetNlgInsightsParams, 'enabled'> {}
 
@@ -25,6 +27,7 @@ export interface GetNlgInsightsProps extends Omit<UseGetNlgInsightsParams, 'enab
  * @param props - {@link GetNlgInsightsProps}
  * @returns Collapsible container wrapping a text summary
  * @group Generative AI
+ * @public
  */
 export default asSisenseComponent({
   componentName: 'GetNlgInsights',

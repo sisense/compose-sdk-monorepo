@@ -22,16 +22,12 @@ import type { NumberFormatConfig } from '@/types.js';
  * string-concatenating a hex alpha suffix) since `color` isn't guaranteed to be 6-digit hex --
  * it can be a named color, `rgb()`/`hsl()`, or a shorter/8-digit hex, none of which a bare
  * `${color}55`-style suffix would produce a valid color for.
- * @internal
  */
 const AREA_GRADIENT_TOP_OPACITY = 0x55 / 0xff;
-/** @internal */
 const AREA_GRADIENT_BOTTOM_OPACITY = 0;
 
 /**
  * A sparkline data point; a `null` `y` is a gap in the line/area, never rendered as zero.
- *
- * @internal
  */
 export type SparklinePoint = {
   x: number;
@@ -47,8 +43,6 @@ export type SparklinePoint = {
 /**
  * A sparkline point as handed to Highcharts: a {@link SparklinePoint} optionally carrying its own
  * marker override (see {@link withIsolatedPointMarkers}).
- *
- * @internal
  */
 export type SparklineSeriesPoint = SparklinePoint & {
   marker?: Highcharts.PointMarkerOptionsObject;
@@ -56,15 +50,11 @@ export type SparklineSeriesPoint = SparklinePoint & {
 
 /**
  * Chart type the sparkline is drawn as.
- *
- * @internal
  */
 export type SparklineChartType = 'line' | 'spline' | 'area' | 'column';
 
 /**
  * Formatting inputs for the sparkline's tooltip.
- *
- * @internal
  */
 export type SparklineFormatting = {
   /** Format config for the `y` value, matching the headline measure's own format. */
@@ -102,7 +92,6 @@ const noMarker = {
  * Radius, in px, of an isolated point's marker (see {@link withIsolatedPointMarkers}). Sized
  * against the 1.5px line width: the resulting 5px dot reads as a data point at the sparkline row's
  * height without dominating the card.
- * @internal
  */
 const ISOLATED_POINT_MARKER_RADIUS = 2.5;
 
@@ -115,7 +104,6 @@ const ISOLATED_POINT_MARKER_RADIUS = 2.5;
  *
  * A factory rather than a shared constant: Highcharts adopts each data object as the point's own
  * `options`, so no two points (or chart instances) should alias one marker object.
- * @internal
  */
 const isolatedPointMarker = (): Highcharts.PointMarkerOptionsObject => ({
   enabled: true,
@@ -146,7 +134,6 @@ function isDrawable(point: SparklinePoint | undefined): boolean {
  *
  * `'column'` is left untouched: a column series draws its own bar for a lone point, so it is
  * already visible and markers don't apply to it.
- * @internal
  */
 export function withIsolatedPointMarkers(
   points: SparklinePoint[],
@@ -180,7 +167,6 @@ export function withIsolatedPointMarkers(
  * before the cell has been measured, letting Highcharts fall back to its own auto-detection for
  * the very first paint.
  * @returns Highcharts options for the sparkline, with mouse tracking and a tooltip enabled.
- * @internal
  */
 export function buildSparklineOptions(
   points: SparklinePoint[],

@@ -10,7 +10,6 @@ type MenuProps = {
   open: boolean;
   position: MenuPosition | null;
   onClose: () => void;
-  /** @internal */
   alignment?: MenuAlignment;
 };
 

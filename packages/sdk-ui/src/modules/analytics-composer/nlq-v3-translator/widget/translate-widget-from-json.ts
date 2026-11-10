@@ -31,7 +31,7 @@ import {
  *
  * @param input - WidgetInput containing widgetJSON and data schema context
  * @returns NlqTranslationResult with WidgetProps or errors
- * @internal
+ * @sisenseInternal
  */
 export const translateWidgetFromJSON = (input: WidgetInput): NlqTranslationResult<WidgetProps> => {
   const { data: widgetJSON, context } = input;

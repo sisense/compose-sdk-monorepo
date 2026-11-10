@@ -11,18 +11,27 @@ export type {
   DataPanelItemCapability,
   JsonSchema,
   WidgetMetadata,
-} from './widget-metadata';
+} from '../widget-metadata/types';
 export {
   type Condition,
   type ConditionContext,
   evaluateCondition,
   isDataPanelInputVisible,
   isValidCondition,
-} from './condition';
+} from '../widget-metadata/condition';
 export { eraseWidgetDefinition, renderWidgetBody } from './erase-widget-definition';
-export { BUILT_IN_WIDGET_DEFINITIONS } from './built-in-definitions';
 export {
+  type InternalWidgetDefinitions,
   type RuntimeWidgetDefinitionSource,
   type WidgetDefinitionSource,
   WidgetDefinitionRegistry,
 } from './widget-definition-registry';
+export {
+  useWidgetDefinitionRegistry,
+  useWidgetDefinitionRegistryRoot,
+  WIDGET_DEFINITION_REGISTRY_MISSING_MESSAGE,
+  WidgetDefinitionRegistryContext,
+  WidgetDefinitionRegistryProvider,
+  WidgetDefinitionRegistryRootContext,
+  type WidgetDefinitionRegistryProviderProps,
+} from './widget-definition-registry-context';

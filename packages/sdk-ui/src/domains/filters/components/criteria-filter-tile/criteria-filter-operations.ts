@@ -20,8 +20,6 @@ import { TranslatableError } from '@/infra/translation/translatable-error';
 /**
  * Collection of filter options for the {@link CriteriaFilterMenu},
  * to be provided to subcomponents as the `filterType` prop.
- *
- * @internal
  */
 export const FilterOption = {
   // exclude - special case, contains numeric filter as attribute
@@ -56,8 +54,6 @@ export type FilterOptionType = keyof typeof FilterOption;
  * including the function to be used for filtering, the number of inputs,
  * and the symbols to be displayed in the UI as field labels.
  * Ranked indicates whether the filter is ranked (e.g. Top 10).
- *
- * @internal
  */
 export type FilterInfo = {
   fn: (...args: any[]) => Filter;
@@ -71,8 +67,6 @@ export type FilterInfo = {
 /**
  * Map of {@link FilterOption} to {@link FilterInfo}
  * for each type of filter available.
- *
- * @internal
  */
 export const CRITERIA_FILTER_MAP: { [key: string]: FilterInfo } = {
   [FilterOption.EQUALS_NUMERIC]: {
@@ -234,8 +228,6 @@ export const CRITERIA_FILTER_MAP: { [key: string]: FilterInfo } = {
 /**
  * Given an input filter, use the filterType and operators to determine
  * the corresponding {@link FilterOption} and {@link FilterInfo}.
- *
- * @internal
  */
 export const filterToOption = (filter: Filter): FilterOptionType => {
   let operatorA: string | undefined = '';

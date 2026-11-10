@@ -2,6 +2,8 @@ import { Measure } from '@sisense/sdk-data';
 
 /**
  * All possible color options for data.
+ *
+ * @public
  */
 export type DataColorOptions =
   | string
@@ -21,6 +23,8 @@ export type DataColorOptions =
  *   color: 'red',
  * }
  * ```
+ *
+ * @public
  */
 export type UniformDataColorOptions = {
   /**
@@ -62,6 +66,8 @@ export type UniformDataColorOptions = {
  *   maxColor: 'blue',
  * }
  * ```
+ *
+ * @public
  */
 export type RangeDataColorOptions = {
   /**
@@ -115,6 +121,8 @@ export type RangeDataColorOptions = {
  *   defaultColor: 'red',
  * }
  * ```
+ *
+ * @public
  */
 export type ConditionalDataColorOptions = {
   /**
@@ -136,6 +144,7 @@ export type ConditionalDataColorOptions = {
  *
  * See {@link ConditionalDataColorOptions} for usage examples.
  *
+ * @public
  */
 export type DataColorCondition = {
   /**

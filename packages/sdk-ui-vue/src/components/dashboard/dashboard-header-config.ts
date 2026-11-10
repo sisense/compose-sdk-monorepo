@@ -27,6 +27,8 @@ import type { Component, DefineComponent } from 'vue';
  *   <button :style="{ height: props.size.height + 'px' }" @click="onExport">Export</button>
  * </template>
  * ```
+ *
+ * @public
  */
 export type DashboardHeaderItemComponent =
   | Component<DashboardHeaderItemComponentProps>
@@ -34,6 +36,8 @@ export type DashboardHeaderItemComponent =
 
 /**
  * A custom item to inject into the dashboard header.
+ *
+ * @public
  */
 export interface DashboardHeaderItem extends Omit<DashboardHeaderItemPreact, 'component'> {
   /**
@@ -51,11 +55,15 @@ export interface DashboardHeaderItem extends Omit<DashboardHeaderItemPreact, 'co
  * {@link DashboardHeaderConfig.items}, so items can be matched by component identity as well as by
  * `id`. For built-in items, `component` is an opaque handle to an internal renderer: reorder, keep,
  * or remove such an item, but do not invoke or replace its component.
+ *
+ * @public
  */
 export type DashboardResolvedHeaderItem = Omit<DashboardHeaderItem, 'position'>;
 
 /**
  * Transforms the fully ordered list of dashboard header items right before rendering.
+ *
+ * @public
  */
 export type DashboardHeaderItemsTransform = (
   items: ReadonlyArray<DashboardResolvedHeaderItem>,
@@ -87,6 +95,8 @@ export type DashboardHeaderItemsTransform = (
  *   },
  * };
  * ```
+ *
+ * @public
  */
 export interface DashboardHeaderConfig
   extends Omit<DashboardHeaderConfigPreact, 'items' | 'onBeforeRender'> {

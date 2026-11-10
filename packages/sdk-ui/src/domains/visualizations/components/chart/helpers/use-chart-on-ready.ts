@@ -35,8 +35,6 @@ type UseChartOnReadyResult = {
  * Readiness lives here rather than in the renderer because `onReady` must still fire
  * for the empty / no-results case, where RegularChart shows a terminal overlay and the
  * renderer never mounts.
- *
- * @internal
  */
 export function useChartOnReady({
   chartType,

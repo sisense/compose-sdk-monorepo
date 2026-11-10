@@ -10,7 +10,7 @@ import type {
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 
 import type { NarrativeState } from '../components/narrative/types.js';
-import { buildDashboardNarrativeQueries } from '../core/build-dashboard-narrative-queries.js';
+import { buildDashboardNarrativeSources } from '../core/build-dashboard-narrative-queries.js';
 import {
   type DashboardNarrativeTarget,
   isNoDataNarrativeError,
@@ -18,11 +18,13 @@ import {
 } from '../core/get-narrative-from-dashboard.js';
 
 /**
- * One request: its target, whether it only reads the service's cache, and — for a generation —
- * the usage-tracking fields and whether the `generate` action asked for it.
+ * One request: its target, the widget behind each query of a queries target, whether it only reads
+ * the service's cache, and — for a generation — the usage-tracking fields and whether the
+ * `generate` action asked for it.
  */
 type NarrativeRequest = {
   target: DashboardNarrativeTarget;
+  widgetIds?: readonly string[];
   cacheOnly: boolean;
   tracking?: Pick<DashboardNarrativeRequestOptions, 'subActionType' | 'triggerType'>;
   fromGenerate?: boolean;
@@ -30,7 +32,6 @@ type NarrativeRequest = {
 
 /**
  * Parameters of {@link useNarrativeWidgetState}.
- * @internal
  */
 export type UseNarrativeWidgetStateParams = {
   /** Widgets the narrative describes, in layout order. Not sent when `dashboardId` is set. */
@@ -54,13 +55,18 @@ export type UseNarrativeWidgetStateParams = {
 
 /**
  * Result of {@link useNarrativeWidgetState}.
- * @internal
  */
 export type UseNarrativeWidgetStateResult = {
   /** What the widget renders. */
   state: NarrativeState;
   /** Requests a narrative for the current widgets. */
   generate: () => void;
+  /**
+   * Id of the widget a figure of the narrative on screen links to: the target itself for a
+   * dashboard requested by id, the widget behind that query index otherwise; `undefined` when the
+   * target names no widget of the request.
+   */
+  getLinkedWidgetId: (target: string) => string | undefined;
 };
 
 /**
@@ -78,7 +84,6 @@ export type UseNarrativeWidgetStateResult = {
  * reported. Depends on {@link useSisenseContext} and a `QueryClientProvider` ancestor.
  * @param params - Dashboard id or widgets, and whether to generate on mount.
  * @returns The state to render and the generate action.
- * @internal
  */
 export function useNarrativeWidgetState(
   params: UseNarrativeWidgetStateParams,
@@ -110,10 +115,15 @@ export function useNarrativeWidgetState(
   const { mutate, reset, status, data, error, variables } = mutation;
 
   /** `undefined` when neither a dashboard id nor any widget query is there to request. */
-  const getTarget = useCallback((): DashboardNarrativeTarget | undefined => {
-    if (dashboardId) return { dashboardId, sharedMode, adminAccess };
-    const queries = buildDashboardNarrativeQueries(widgets ?? [], defaultDataSource);
-    return queries.length > 0 ? { queries } : undefined;
+  const getRequest = useCallback((): Pick<NarrativeRequest, 'target' | 'widgetIds'> | undefined => {
+    if (dashboardId) return { target: { dashboardId, sharedMode, adminAccess } };
+    const sources = buildDashboardNarrativeSources(widgets ?? [], defaultDataSource);
+    return sources.length > 0
+      ? {
+          target: { queries: sources.map(({ query }) => query) },
+          widgetIds: sources.map(({ widgetId }) => widgetId),
+        }
+      : undefined;
   }, [dashboardId, sharedMode, adminAccess, widgets, defaultDataSource]);
 
   // Whether this widget has shown a narrative, cached or generated: a generation after one is a
@@ -122,15 +132,15 @@ export function useNarrativeWidgetState(
 
   const requestGeneration = useCallback(
     (triggerType: DashboardNarrativeTriggerType, fromGenerate: boolean) => {
-      const target = getTarget();
-      if (!target) {
+      const request = getRequest();
+      if (!request) {
         reset();
         setNoData(true);
         return;
       }
       setNoData(false);
       mutate({
-        target,
+        ...request,
         cacheOnly: false,
         tracking: {
           subActionType: hasShownNarrative.current ? 'regenerate' : 'generate',
@@ -139,7 +149,7 @@ export function useNarrativeWidgetState(
         fromGenerate,
       });
     },
-    [getTarget, mutate, reset],
+    [getRequest, mutate, reset],
   );
 
   const generate = useCallback(() => requestGeneration('widgetButton', true), [requestGeneration]);
@@ -165,16 +175,16 @@ export function useNarrativeWidgetState(
   useEffect(() => {
     if (generateOnMount || requestedOnMount.current || !httpClient) return;
     requestedOnMount.current = true;
-    const target = getTarget();
-    if (target) mutate({ target, cacheOnly: true });
-  }, [generateOnMount, httpClient, getTarget, mutate]);
+    const request = getRequest();
+    if (request) mutate({ ...request, cacheOnly: true });
+  }, [generateOnMount, httpClient, getRequest, mutate]);
 
   const isLookup = variables?.cacheOnly === true;
-  const hasTarget = useMemo(() => getTarget() !== undefined, [getTarget]);
+  const hasRequest = useMemo(() => getRequest() !== undefined, [getRequest]);
   // Between mount and the lookup's start (the app may still be loading) nothing has been
   // requested yet, but the lookup is certain to follow.
   const isLookupPending =
-    isInitialized && !generateOnMount && hasTarget && !noData && variables === undefined;
+    isInitialized && !generateOnMount && hasRequest && !noData && variables === undefined;
 
   const state = useMemo((): NarrativeState => {
     if (noData) return { status: 'error', kind: 'no-data' };
@@ -196,5 +206,14 @@ export function useNarrativeWidgetState(
     if (state.status === 'ready') hasShownNarrative.current = true;
   }, [state.status]);
 
-  return { state, generate };
+  const getLinkedWidgetId = useCallback(
+    (target: string): string | undefined => {
+      if (!variables) return undefined;
+      if ('dashboardId' in variables.target) return target;
+      return /^\d+$/.test(target) ? variables.widgetIds?.[Number(target)] : undefined;
+    },
+    [variables],
+  );
+
+  return { state, generate, getLinkedWidgetId };
 }

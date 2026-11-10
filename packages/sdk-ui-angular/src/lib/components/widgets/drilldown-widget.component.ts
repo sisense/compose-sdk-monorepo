@@ -37,6 +37,7 @@ import { SisenseContextService } from '../../services/sisense-context.service';
 import { ThemeService } from '../../services/theme.service';
 import type { Arguments } from '../../types/utility-types';
 
+/** @public */
 export type CustomDrilldownResult = CustomDrilldownResultBase & {
   breadcrumbsComponent?: {
     render: ComponentRenderer;
@@ -110,6 +111,7 @@ export type CustomDrilldownResult = CustomDrilldownResultBase & {
  * ```
  * <img src="media://angular-drilldown-widget-example.png" width="800px" />
  * @group Drilldown
+ * @public
  */
 @Component({
   standalone: false,

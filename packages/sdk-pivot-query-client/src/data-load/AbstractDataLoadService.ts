@@ -304,12 +304,13 @@ export class AbstractDataLoadService implements DataLoadServiceI {
   }
 
   /**
-   * Method for detection if cancel query is still needed
+   * Method for detection if cancel query is still needed: only while the server is still
+   * producing data, that is, after the query was sent and before its data finished or failed
    *
    * @returns {boolean} - is cancel query needed
    */
   isCancelQueryNeeded(): boolean {
-    return !this.isFinishEventReceived;
+    return this.isLoadInProgress && !this.isFinishEventReceived;
   }
 
   /**

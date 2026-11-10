@@ -1,6 +1,5 @@
 /**
  * Layout primitives for the Condition filter panel — chaining rows, connectors, add/remove.
- * @internal
  */
 import styled from '@emotion/styled';
 

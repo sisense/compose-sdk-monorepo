@@ -20,7 +20,6 @@ type MultiSelectItemProps<Value> = SelectItem<Value> & {
  * @param props - Row properties, including value, selection state, and optional
  *   checkbox accent color.
  * @returns Multi-select list item element.
- * @internal
  */
 export function MultiSelectItem<Value = unknown>(props: MultiSelectItemProps<Value>) {
   const { themeSettings } = useThemeContext();

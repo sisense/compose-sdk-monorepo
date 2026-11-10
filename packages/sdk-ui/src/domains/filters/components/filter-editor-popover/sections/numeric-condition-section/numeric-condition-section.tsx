@@ -82,7 +82,7 @@ type NumericConditionSectionProps = {
   onChange: (filter: Filter | null) => void;
 };
 
-/** @internal */
+/** Filter editor section for numeric conditions. */
 export const NumericConditionSection = ({
   filter,
   selected,

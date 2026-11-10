@@ -15,12 +15,13 @@ import { EmotionCacheProvider } from '@/infra/contexts/emotion-cache-provider';
 import { MenuProvider } from '@/infra/contexts/menu-provider/menu-provider';
 import { ModalProvider } from '@/infra/contexts/modal-provider/modal-provider';
 
-import { SisenseContextProviderProps } from '../../../props';
+import type { SisenseContextProviderProps } from '../../../props';
 import { createClientApplication } from '../../app/client-application';
 import { type ClientApplication } from '../../app/types';
 import { ErrorBoundary } from '../../error-boundary/error-boundary';
 import { ModuleProvider } from '../../modules';
-import { EMPTY_PLUGINS, PluginProvider } from '../../plugins/plugin-provider';
+import { PluginRegistryMount } from '../../plugins/plugin-registry-mount';
+import { EMPTY_PLUGINS } from '../../plugins/use-validated-plugins';
 import { I18nProvider } from '../../translation/i18n-provider';
 import { ThemeProvider } from '../theme-provider';
 import { SisenseContext } from './sisense-context';
@@ -56,9 +57,10 @@ import { SisenseQueryClientProvider } from './sisense-query-client-provider';
  *
  * export default App;
  * ```
- * @param props - Sisense context provider props
- * @returns A Sisense Context Provider Component
+ * @param props - Sisense context provider props.
+ * @returns A Sisense Context Provider Component.
  * @group Contexts
+ * @public
  */
 export const SisenseContextProvider: FunctionComponent<
   PropsWithChildren<SisenseContextProviderProps>
@@ -78,7 +80,7 @@ export const SisenseContextProvider: FunctionComponent<
   ssoMaxAuthRedirectAttempts,
   ssoRedirectAttemptsTtlMs,
   disableFusionPalette = false,
-  plugins = EMPTY_PLUGINS,
+  plugins,
   modules,
 }) => {
   const tracking = {
@@ -169,6 +171,7 @@ export const SisenseContextProvider: FunctionComponent<
             value={{
               isInitialized: true,
               app,
+              loadingIndicatorConfig: appConfig?.loadingIndicatorConfig,
               tracking,
               errorBoundary: { showErrorBox: showRuntimeErrors, onError },
             }}
@@ -176,13 +179,13 @@ export const SisenseContextProvider: FunctionComponent<
             <ThemeProvider skipTracking theme={app?.settings.serverThemeSettings}>
               <SisenseQueryClientProvider>
                 <ModuleProvider modules={modulesWithDefaults}>
-                  <PluginProvider plugins={plugins}>
+                  <PluginRegistryMount plugins={plugins ?? EMPTY_PLUGINS}>
                     <CustomWidgetsProvider>
                       <MenuProvider>
                         <ModalProvider>{children}</ModalProvider>
                       </MenuProvider>
                     </CustomWidgetsProvider>
-                  </PluginProvider>
+                  </PluginRegistryMount>
                 </ModuleProvider>
               </SisenseQueryClientProvider>
             </ThemeProvider>

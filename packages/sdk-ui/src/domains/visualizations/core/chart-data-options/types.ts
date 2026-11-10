@@ -28,8 +28,6 @@ import {
 
 /**
  * Styles for a category/column when visualized in a chart
- *
- * @internal
  */
 export interface CategoryStyle {
   /** {@inheritDoc NumberFormatConfig} */
@@ -122,6 +120,8 @@ export interface CategoryStyle {
  * <img src="media://chart-mixed-series-example-1.png" width="800px" />
  *
  * Also, see {@link StyledMeasureColumn}.
+ *
+ * @public
  */
 export interface StyledColumn extends CategoryStyle {
   /** Wrapped Column or CalculatedColumn (calculated dimension) */
@@ -130,8 +130,6 @@ export interface StyledColumn extends CategoryStyle {
 
 /**
  * Styles for a value/measure when it is visualized in a chart.
- *
- * @internal
  */
 export type ValueStyle = {
   /** {@inheritDoc SortDirection} */
@@ -206,8 +204,6 @@ export type ValueStyle = {
 
 /**
  * Specific style options to be applied to specific series in Chart.
- *
- * @internal
  */
 export type SeriesStyle = {
   /**
@@ -220,6 +216,8 @@ export type SeriesStyle = {
 /**
  * Specific style options to be applied to specific series in Chart.
  * Supported only for cartesian and polar charts.
+ *
+ * @public
  */
 export type SeriesStyleOptions = {
   /**
@@ -269,15 +267,15 @@ export type SeriesStyleOptions = {
  * <img src="media://chart-mixed-series-example-1.png" width="800px" />
  *
  * See also {@link StyledColumn}.
+ *
+ * @public
  */
 export interface StyledMeasureColumn extends ValueStyle, SeriesStyle {
   /** Wrapped MeasureColumn or CalculatedMeasureColumn */
   column: MeasureColumn | CalculatedMeasureColumn;
 }
 
-/**
- * @internal
- */
+/** Any column type accepted in data options. */
 export type AnyColumn =
   | Column
   | CalculatedColumn
@@ -292,6 +290,8 @@ export type AnyColumn =
  *
  * These charts can include multiple values on both the X and Y-axis,
  * as well as a break-down by categories displayed on the Y-axis.
+ *
+ * @public
  */
 export interface CartesianChartDataOptions {
   /**
@@ -323,6 +323,8 @@ export interface CartesianChartDataOptions {
 /**
  * Configuration for how to query aggregate data and assign data
  * to a {@link CategoricalChartType | Categorical chart}.
+ *
+ * @public
  */
 export interface CategoricalChartDataOptions {
   /**
@@ -348,6 +350,8 @@ export interface CategoricalChartDataOptions {
 /**
  * Configuration for how to query aggregate data and assign data
  * to a {@link IndicatorChartType | Indicator chart}.
+ *
+ * @public
  */
 export interface IndicatorChartDataOptions {
   /** Measure columns (or measures) whose values are used for main value of indicator. */
@@ -366,6 +370,8 @@ export interface IndicatorChartDataOptions {
  *
  * These charts can include data points scattered on X-Y plane further broken down by categories
  * and encoded by bubble sizes.
+ *
+ * @public
  */
 export interface ScatterChartDataOptions {
   /**
@@ -440,6 +446,8 @@ export interface ScatterChartDataOptions {
 /**
  * Configuration for how to query aggregate data and assign data
  * to geographic features of an Areamap chart.
+ *
+ * @public
  */
 export interface AreamapChartDataOptions {
   /** Column or attribute representing the countries (or states) on the map. */
@@ -451,6 +459,8 @@ export interface AreamapChartDataOptions {
 /**
  * Configuration for how to query aggregate data and assign data
  * to a calendar-heatmap chart.
+ *
+ * @public
  */
 export interface CalendarHeatmapChartDataOptions {
   /** Date column representing dates on the calendar heatmap. */
@@ -461,6 +471,8 @@ export interface CalendarHeatmapChartDataOptions {
 
 /**
  * Configuration for how to query data and assign data to Table.
+ *
+ * @public
  */
 export interface TableDataOptions {
   /**
@@ -478,12 +490,15 @@ export interface TableDataOptions {
 
 /**
  * Configuration for how to query data and assign data to tabular charts.
+ *
+ * @public
  */
 export type TabularChartDataOptions = TableDataOptions;
 
 /**
  * Configuration for how to query data and assign data to PivotTable.
  *
+ * @public
  */
 export interface PivotTableDataOptions {
   /**
@@ -522,12 +537,16 @@ export interface PivotTableDataOptions {
  * - 'country': Represents the country level in the geographical hierarchy.
  * - 'state': Represents the state or province level in the geographical hierarchy.
  * - 'city': Represents the city level in the geographical hierarchy.
+ *
+ * @public
  */
 export type ScattermapLocationLevel = 'auto' | 'country' | 'state' | 'city';
 
 /**
  * Configuration for how to query aggregate data and assign data
  * to axes of a Scattermap chart.
+ *
+ * @public
  */
 export interface ScattermapChartDataOptions {
   /**
@@ -558,6 +577,8 @@ export interface ScattermapChartDataOptions {
 
 /**
  * Represents the type of box whisker data algorithm, which can be either `iqr`, `extremums`, or `standardDeviation`.
+ *
+ * @public
  */
 export type BoxWhiskerType = 'iqr' | 'extremums' | 'standardDeviation';
 
@@ -567,6 +588,8 @@ export type BoxWhiskerType = 'iqr' | 'extremums' | 'standardDeviation';
  *
  * The Boxplot chart can receive a singular numeric column, which is utilized internally to calculate multiple metrics
  * such as `whisker max`, `whisker min`, `box max`, `box median`, and `box min`.
+ *
+ * @public
  */
 export type BoxplotChartDataOptions = {
   /**
@@ -593,6 +616,8 @@ export type BoxplotChartDataOptions = {
  *
  * The Boxplot chart can receive multiple numeric columns, which represent all the metrics
  * such as `whisker max`, `whisker min`, `box max`, `box median`, and `box min`.
+ *
+ * @public
  */
 export type BoxplotChartCustomDataOptions = {
   /**
@@ -613,6 +638,7 @@ export type BoxplotChartCustomDataOptions = {
   valueTitle: string;
 };
 
+/** @public */
 export interface AreaRangeMeasureColumn extends ValueStyle, SeriesStyle {
   title: string;
   chartType?: 'arearange';
@@ -623,6 +649,8 @@ export interface AreaRangeMeasureColumn extends ValueStyle, SeriesStyle {
 /**
  * Configuration for how to query aggregate data and assign data
  * to axes of a Range chart.
+ *
+ * @public
  */
 export interface RangeChartDataOptions {
   /**
@@ -663,16 +691,22 @@ export interface RangeChartDataOptions {
  * {@link BoxplotChartDataOptions | Boxplot},
  * {@link AreamapChartDataOptions | Areamap}, and
  * {@link ScattermapChartDataOptions | Scattermap} charts.
+ *
+ * @public
  */
 export type ChartDataOptions = RegularChartDataOptions | TabularChartDataOptions;
 
 /**
  * Union of data options for all supported CSDK visualization (chart) types
+ *
+ * @public
  */
 export type CommonDataOptions = ChartDataOptions | PivotTableDataOptions | GenericDataOptions;
 
 /**
  * Configuration for how to query aggregate data and assigning data to chart encodings of regular charts.
+ *
+ * @public
  */
 export type RegularChartDataOptions =
   | CartesianChartDataOptions
@@ -688,7 +722,7 @@ export type RegularChartDataOptions =
   | SankeyChartDataOptions
   | KpiChartDataOptions;
 
-/** @internal */
+/** Normalized data options of Cartesian charts. */
 export interface CartesianChartDataOptionsInternal {
   x: StyledColumn[];
   y: StyledMeasureColumn[];
@@ -696,14 +730,14 @@ export interface CartesianChartDataOptionsInternal {
   seriesToColorMap?: ValueToColorMap;
 }
 
-/** @internal */
+/** Normalized data options of categorical charts. */
 export interface CategoricalChartDataOptionsInternal {
   y: StyledMeasureColumn[];
   breakBy: StyledColumn[];
   seriesToColorMap?: ValueToColorMap | MultiColumnValueToColorMap;
 }
 
-/** @internal */
+/** Normalized data options of scatter charts. */
 export interface ScatterChartDataOptionsInternal {
   x?: StyledColumn | StyledMeasureColumn;
   y?: StyledColumn | StyledMeasureColumn;
@@ -713,7 +747,7 @@ export interface ScatterChartDataOptionsInternal {
   seriesToColorMap?: ValueToColorMap;
 }
 
-/** @internal */
+/** Normalized data options of scattermap charts. */
 export interface ScattermapChartDataOptionsInternal {
   locations: StyledColumn[];
   size?: StyledMeasureColumn;
@@ -722,7 +756,7 @@ export interface ScattermapChartDataOptionsInternal {
   locationLevel: ScattermapLocationLevel;
 }
 
-/** @internal */
+/** Normalized data options of range charts. */
 export type RangeChartDataOptionsInternal = {
   x: StyledColumn[];
   y: StyledMeasureColumn[];
@@ -745,7 +779,6 @@ export type RangeChartDataOptionsInternal = {
  *   title: 'Revenue Forecast Upper Bound',
  * };
  * ```
- * @internal
  */
 export type DerivedResultColumn = {
   name: string;
@@ -755,14 +788,12 @@ export type DerivedResultColumn = {
   width?: number;
 };
 
-/** @internal */
+/** Normalized data options of table charts. */
 export type TableDataOptionsInternal = {
   columns: (StyledColumn | StyledMeasureColumn | DerivedResultColumn)[];
 };
 
-/**
- * @internal
- */
+/** Normalized data options of pivot tables. */
 export interface PivotTableDataOptionsInternal {
   /**
    * Dimensions for the rows of the pivot table
@@ -793,7 +824,7 @@ export interface PivotTableDataOptionsInternal {
   grandTotals?: PivotGrandTotals;
 }
 
-/** @internal */
+/** Normalized data options of any chart type. */
 export type ChartDataOptionsInternal =
   | CartesianChartDataOptionsInternal
   | CategoricalChartDataOptionsInternal
@@ -807,7 +838,7 @@ export type ChartDataOptionsInternal =
   | SankeyChartDataOptionsInternal
   | KpiChartDataOptionsInternal;
 
-/** @internal */
+/** Normalized data options of indicator charts. */
 export type IndicatorChartDataOptionsInternal = {
   value?: StyledMeasureColumn[];
   secondary?: StyledMeasureColumn[];
@@ -816,13 +847,11 @@ export type IndicatorChartDataOptionsInternal = {
   /**
    * Hidden measures whose resolved values are the comparison thresholds for the
    * value column's formula-driven conditional color rules (see `DataColorCondition.valueMeasure`).
-   *
-   * @internal
    */
   colorConditionMeasures?: StyledMeasureColumn[];
 };
 
-/** @internal */
+/** Normalized data options of boxplot charts. */
 export interface BoxplotChartDataOptionsInternal {
   category?: StyledColumn;
   boxMin?: StyledMeasureColumn;
@@ -835,13 +864,13 @@ export interface BoxplotChartDataOptionsInternal {
   valueTitle: string;
 }
 
-/** @internal */
+/** Normalized data options of areamap charts. */
 export type AreamapChartDataOptionsInternal = {
   geo: StyledColumn;
   color?: StyledMeasureColumn;
 };
 
-/** @internal */
+/** Normalized data options of calendar heatmap charts. */
 export type CalendarHeatmapChartDataOptionsInternal = {
   date: StyledColumn;
   value: StyledMeasureColumn;
@@ -861,6 +890,8 @@ export type CalendarHeatmapChartDataOptionsInternal = {
  *   }}
  * />
  * ```
+ *
+ * @public
  */
 export interface SankeyChartDataOptions {
   /**
@@ -880,7 +911,7 @@ export interface SankeyChartDataOptions {
   seriesToColorMap?: ValueToColorMap | MultiColumnValueToColorMap;
 }
 
-/** @internal */
+/** Normalized data options of sankey charts. */
 export type SankeyChartDataOptionsInternal = {
   category: StyledColumn[];
   value: StyledMeasureColumn;
@@ -891,6 +922,8 @@ export type SankeyChartDataOptionsInternal = {
  * Which number becomes the KPI headline when {@link KpiChartDataOptions.category} is set.
  * 'last' — the last date bucket; 'total' — aggregate over the whole period
  * (computed by a separate ungrouped query — correct SQL semantics).
+ *
+ * @public
  */
 export type KpiValueMode = 'last' | 'total';
 
@@ -923,6 +956,8 @@ export type KpiValueMode = 'last' | 'total';
  * ```ts
  * comparison: { type: 'target', target: 250000 }
  * ```
+ *
+ * @public
  */
 export type KpiComparison =
   /** Compares the last category bucket against the previous one. Requires `category`. */
@@ -966,6 +1001,8 @@ export type KpiComparison =
  *   }}
  * />
  * ```
+ *
+ * @public
  */
 export interface KpiChartDataOptions {
   /** Primary measure — the headline KPI value. Conditional coloring via `color` on the styled measure. */
@@ -1015,14 +1052,14 @@ export interface KpiChartDataOptions {
   comparison?: KpiComparison;
 }
 
-/** @internal */
+/** Normalized comparison setting of a KPI chart. */
 export type KpiComparisonInternal =
   | { type: 'previous-period' }
   | { type: 'delta'; value: StyledMeasureColumn }
   | { type: 'target'; target: StyledMeasureColumn | number }
   | { type: 'value'; value: StyledMeasureColumn };
 
-/** @internal */
+/** Normalized data options of KPI charts. */
 export type KpiChartDataOptionsInternal = {
   value: StyledMeasureColumn;
   category?: StyledColumn;
@@ -1032,8 +1069,6 @@ export type KpiChartDataOptionsInternal = {
    * Hidden measures whose resolved values are the comparison thresholds for the `value`
    * column's formula-driven conditional color rules (see `DataColorCondition.valueMeasure`).
    * Same treatment `IndicatorChartDataOptionsInternal.colorConditionMeasures` gets.
-   *
-   * @internal
    */
   colorConditionMeasures?: StyledMeasureColumn[];
 };

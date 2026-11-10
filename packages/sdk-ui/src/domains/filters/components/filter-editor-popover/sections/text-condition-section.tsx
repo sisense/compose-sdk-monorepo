@@ -155,7 +155,7 @@ type TextConditionSectionProps = {
   showListLoader?: boolean;
 };
 
-/** @internal */
+/** Filter editor section for text conditions. */
 export const TextConditionSection = ({
   filter,
   selected,

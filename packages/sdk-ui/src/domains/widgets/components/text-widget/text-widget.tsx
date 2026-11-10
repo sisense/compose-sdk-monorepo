@@ -105,8 +105,6 @@ const InnerHtml = styled.div`
 
 /**
  * A widget that displays HTML content.
- *
- * @internal
  */
 export const TextWidget: FunctionComponent<TextWidgetProps> = asSisenseComponent({
   componentName: 'TextWidget',

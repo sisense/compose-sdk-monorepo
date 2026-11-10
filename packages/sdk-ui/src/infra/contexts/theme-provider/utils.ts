@@ -5,7 +5,6 @@ import { ElementStateColors, ElementStates } from '@/types';
  *
  * @param value - The value to check
  * @returns True if the value is an ElementStateColors object, false if it's a string
- * @internal
  */
 export const isElementStateColors = (
   value: string | ElementStateColors,
@@ -13,9 +12,7 @@ export const isElementStateColors = (
   return typeof value === 'object' && value !== null && 'default' in value;
 };
 
-/**
- * @internal
- */
+/** Returns the color for an element state, falling back to the default color. */
 export const getElementStateColor = (
   value: string | ElementStateColors,
   state: ElementStates,

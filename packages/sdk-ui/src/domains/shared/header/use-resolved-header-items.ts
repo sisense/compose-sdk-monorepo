@@ -7,8 +7,6 @@ import { HeaderConfig, HeaderItem, ResolvedHeaderItem } from './types.js';
  * Memoized React hook wrapper around {@link resolveHeaderItems}.
  *
  * Recomputes only when the built-in items, the user config, or the auto-anchor change.
- *
- * @internal
  */
 export const useResolvedHeaderItems = (
   builtInItems: HeaderItem[],

@@ -74,8 +74,6 @@ type DraggableLineProps = {
 
 /**
  * Renders a draggable line component that can be used to resize columns or rows
- *
- * @internal
  */
 export const DraggableLine = ({
   id,

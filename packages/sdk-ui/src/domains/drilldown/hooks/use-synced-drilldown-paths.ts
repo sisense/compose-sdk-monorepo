@@ -13,8 +13,6 @@ import { useHierarchiesLoader } from './use-hierarchies-loader';
  * Synchronizes drilldown paths with hierarchy data from a Fusion instance.
  * It loads all hierarchies provided as hierarchy IDs, and also includes any hierarchies
  * that are marked as `alwaysIncluded` in a Fusion instance.
- *
- * @internal
  */
 export function useSyncedDrilldownPaths(params: {
   attribute: Attribute;

@@ -34,6 +34,8 @@ describe('custom widget panel name round trip', () => {
     ]);
   });
 
+  // Without a saved panels snapshot (a widget created in the SDK). A widget loaded from Fusion
+  // keeps its saved panel names when rebuilt; see `withSavedPanels`.
   it('renames a non-camelCase input name to its camelCase form on load', () => {
     const dataOptions = {
       'break-by': [{ column: Commerce.Condition }],

@@ -327,6 +327,14 @@ const translation: TranslationDictionary = {
     timeFrame: {
       /** Accessible name for the row-list popover — read to a screen reader on open. */
       listboxLabel: 'Opciones de período',
+      /** Accessible name of the chips' `+N` chip — how many frames are behind it. */
+      moreFrames_one: '{{count}} período más',
+      moreFrames_few: '{{count}} períodos más',
+      moreFrames_many: '{{count}} períodos más',
+      moreFrames_other: '{{count}} períodos más',
+      /** Shown instead of the chips when every frame sits on a level another filter uses. */
+      noFramesAvailable:
+        'No hay períodos disponibles. Otros filtros ya usan estos niveles de fecha.',
       /**
        * Row labels. Two shapes carry a `{{count}}`, which i18next resolves to the
        * `_one` (singular) or `_other` (plural) key by CLDR plural rules. Locales
@@ -487,6 +495,7 @@ const translation: TranslationDictionary = {
     failedTitle: 'No se ha podido generar la narrativa',
     failedDescription:
       'Vuelva a intentarlo más tarde. Si el problema persiste, comuníquese con su administrador.',
+    widgetUnavailable: 'El widget ya no está disponible.',
   },
   ai: {
     analyticsChatbot: 'Chatbot de análisis',
@@ -719,6 +728,28 @@ const translation: TranslationDictionary = {
       tooltip:
         'Este filtro no se puede editar desde el panel de filtros. Cambie sus valores directamente en el panel.',
       infoAriaLabel: 'Información sobre el vínculo con el widget de filtro',
+    },
+    convertToWidget: {
+      menuItem: 'Agregar al panel',
+      dialog: {
+        title: 'Agregar al panel',
+        confirm: 'Agregar',
+        question: '¿Desea agregarlo de todos modos?',
+        stem: 'No se puede configurar un widget de filtro con los mismos ajustes. Al agregar este filtro al panel:',
+        single: {
+          unlock:
+            'No se puede configurar un widget de filtro con los mismos ajustes. Al agregar este filtro al panel, se desbloqueará.',
+          makeRegular:
+            'No se puede configurar un widget de filtro con los mismos ajustes. Al agregar este filtro al panel, se convertirá en un filtro normal.',
+          includeAll:
+            'No se puede configurar un widget de filtro con los mismos ajustes. Al agregar este filtro al panel, se convertirá en un filtro «Incluir todo».',
+        },
+        changes: {
+          unlock: 'se desbloqueará',
+          makeRegular: 'se convertirá en un filtro normal',
+          includeAll: 'se convertirá en un filtro «Incluir todo»',
+        },
+      },
     },
   },
   chart: {

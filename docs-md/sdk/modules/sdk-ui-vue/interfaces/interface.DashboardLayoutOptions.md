@@ -4,7 +4,7 @@ title: DashboardLayoutOptions
 
 # Interface DashboardLayoutOptions
 
-Dashboard layout options
+Dashboard layout options.
 
 ## Properties
 
@@ -13,4 +13,4 @@ Dashboard layout options
 > **widgetsPanel**?: [`WidgetsPanelColumnLayout`](interface.WidgetsPanelColumnLayout.md)
 
 The layout of the dashboard widgets panel
-If not provided, the widgets will be laid out in one column vertically by default
+If not provided, the widgets will be laid out in one column vertically by default.

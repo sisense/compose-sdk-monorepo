@@ -1,22 +1,19 @@
-import {
-  KPI_CHART_TYPES,
-  TABLE_TYPES,
-} from '@/domains/visualizations/core/chart-options-processor/translations/types';
-
-const CHART_TYPES_WITHOUT_TABLE_TOGGLE = new Set<string>([
-  ...TABLE_TYPES,
-  'indicator',
-  ...KPI_CHART_TYPES,
-  'image',
-]);
+import { abilitiesOfAnyKey } from '@/domains/widgets/widget-identity';
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** @internal */
+/**
+ * Checks whether a chart type offers the chart-table toggle: its widget abilities declare
+ * `tableView`. A chart type without a widget key (for example the analytics composer's `'image'`
+ * marker for an unsupported chart type) cannot render, so it gets no toggle.
+ *
+ * @param chartType - The chart type, or `undefined`.
+ * @returns `true` when the chart type offers the toggle.
+ */
 export function supportsChartToTableToggle(chartType: string | undefined): boolean {
-  return chartType != null && chartType !== '' && !CHART_TYPES_WITHOUT_TABLE_TOGGLE.has(chartType);
+  return abilitiesOfAnyKey(chartType).tableView;
 }
 
 function axisItems(value: unknown): unknown[] {
@@ -68,7 +65,6 @@ function flattenAxisColumns(dataOptions: Record<string, unknown>): unknown[] {
  * ```ts
  * const tableDataOptions: TableDataOptionsLike = { columns: [{ column: { name: 'Revenue' } }] };
  * ```
- * @internal
  */
 type TableDataOptionsLike = { columns: unknown[] };
 
@@ -87,7 +83,6 @@ const tableDataOptionsCache = new WeakMap<object, TableDataOptionsLike>();
  *
  * @param dataOptions - A chart's `dataOptions`, or `undefined`.
  * @returns Table-shaped `{ columns }`, cached per `dataOptions` object for referential stability.
- * @internal
  */
 export function toTableDataOptions(
   dataOptions: Record<string, unknown> | undefined,
@@ -111,13 +106,12 @@ export function toTableDataOptions(
  *
  * @param dataOptions - A chart's `dataOptions`, of unknown shape.
  * @returns `true` if flattening `dataOptions` yields at least one column.
- * @internal
  */
 export function hasFlattenedTableColumns(dataOptions: unknown): boolean {
   return isPlainObject(dataOptions) && flattenAxisColumns(dataOptions).length > 0;
 }
 
-/** @internal */
+/** Checks whether the chart-to-table toggle should be shown for a chart. */
 export function shouldShowChartTableToggle(
   chartType: string | undefined,
   dataOptions: unknown,
@@ -133,8 +127,6 @@ type ChartPropsLike = {
 /**
  * Overlays `chartType: 'table'` and flattened columns when `isTableView` is true.
  * Typed as `T` so callers can spread back into `ChartWidget`.
- *
- * @internal
  */
 export function applyChartTableOverride<T extends ChartPropsLike>(
   props: T,
@@ -158,7 +150,6 @@ export function applyChartTableOverride<T extends ChartPropsLike>(
  *
  * @param value - Candidate reset key
  * @returns The value when it is a string, number, boolean, or null; otherwise `undefined`
- * @internal
  */
 export function toResetIdentity(value: unknown): string | number | boolean | null | undefined {
   if (value == null || typeof value === 'string' || typeof value === 'boolean') {

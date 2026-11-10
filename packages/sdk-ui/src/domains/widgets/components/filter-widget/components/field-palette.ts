@@ -11,7 +11,6 @@
  * `var(--csdk-fw-*, <fallback>)`. That keeps the styles static and free of prop plumbing,
  * and the fallback means a piece rendered outside a `Field` — a panel in a portal — still
  * paints something sane.
- * @internal
  */
 import { useMemo } from 'react';
 import type { CSSProperties } from 'react';
@@ -34,7 +33,7 @@ import {
 } from '../filter-widget-theme';
 import type { FilterWidgetControlStyleOptions } from '../types';
 
-/** @internal */
+/** Color palette applied to filter widget fields. */
 export type FieldPalette = FilterWidgetPalette;
 
 /**
@@ -45,14 +44,13 @@ export type FieldPalette = FilterWidgetPalette;
  *
  * Every field is optional, and an omitted one falls through to the dashboard theme, which is
  * also what the panel's "Restore default styling" produces.
- * @internal
  */
 export type FilterControlStyle = Pick<
   FilterWidgetControlStyleOptions,
   'primaryText' | 'secondaryText' | 'background' | 'borderEnabled' | 'borderColor' | 'accentColor'
 >;
 
-/** Custom property each palette role is published under. @internal */
+/** Custom property each palette role is published under. */
 const VAR = {
   bg: '--csdk-fw-bg',
   textPrimary: '--csdk-fw-text-primary',
@@ -91,7 +89,6 @@ const DESIGN_BG = '#ffffff';
  * Inside a `Field` these are never reached: the root always publishes a resolved value for
  * every role. The tints and the invalid colour are computed from the same constants the
  * resolver uses, so a change to a tint ratio cannot leave the fallback behind.
- * @internal
  */
 export const fwFallback: Record<keyof FieldPalette, string> = {
   bg: DESIGN_BG,
@@ -118,10 +115,10 @@ export const fwFallback: Record<keyof FieldPalette, string> = {
   buttonCancelText: '#3a4356',
 };
 
-/** Main Shadow. @internal */
+/** Main Shadow. */
 export const fwFieldShadow = '0 0 5px rgba(58, 67, 86, 0.2)';
 
-/** Reads a palette role in a style, falling back to the default theme's value. @internal */
+/** Reads a palette role in a style, falling back to the default theme's value. */
 export const fwVar = (role: keyof FieldPalette, fallback: string) =>
   `var(${VAR[role]}, ${fallback})`;
 
@@ -133,7 +130,6 @@ export const fwVar = (role: keyof FieldPalette, fallback: string) =>
  * through `styleOptions.control` and the dashboard theme, never by writing to a variable.
  * @param palette - The resolved colour roles
  * @returns The variables, ready to spread onto an element's `style`
- * @internal
  */
 export function fieldPaletteVars(palette: FieldPalette): CSSProperties {
   return Object.fromEntries(
@@ -145,7 +141,6 @@ export function fieldPaletteVars(palette: FieldPalette): CSSProperties {
  * Resolves the control palette: the widget's own style wins, then the dashboard theme.
  * @param style - Per-widget overrides from the Filter Style panel, if any
  * @returns The colour roles the controls paint with
- * @internal
  */
 export function useFieldPalette(style: FilterControlStyle = {}): FieldPalette {
   const { themeSettings } = useThemeContext();

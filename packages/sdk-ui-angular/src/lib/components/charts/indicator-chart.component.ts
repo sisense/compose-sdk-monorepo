@@ -9,6 +9,8 @@ import {
 
 /**
  * Props of the {@link IndicatorChartComponent}.
+ *
+ * @public
  */
 export interface IndicatorChartProps
   extends WithoutPreactChartEventProps<IndicatorChartPropsPreact>,
@@ -118,6 +120,7 @@ export interface IndicatorChartProps
  *
  * <img src="media://indicator-chart-example-4.png" width="400px" />
  * @group Charts
+ * @public
  */
 @Component({
   standalone: false,

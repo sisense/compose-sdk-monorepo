@@ -9,7 +9,6 @@
  * Every real calendar day is selectable. `earliestData` / `latestData` describe what the
  * data covers, which greys the days beyond it and aims the quick chips — it never blocks a
  * pick, because the data can be queried past its current edges.
- * @internal
  */
 import { useMemo, useState } from 'react';
 import type { KeyboardEvent } from 'react';
@@ -24,7 +23,7 @@ import { FIELD_RADIUS, panel, spacing, typography } from './design-tokens';
 import { fwFallback, fwVar } from './field-palette';
 import { Icon } from './icons';
 
-/** Which quick chip was used. @internal */
+/** Which quick chip was used. */
 export type QuickPick = 'earliest' | 'today' | 'latest';
 
 /** Everything the grid takes that does not depend on how many days it holds. */
@@ -47,7 +46,6 @@ interface CalendarGridCommonProps {
  * The grid in either shape. `mode` discriminates: `single` holds one day and reports one,
  * `multi` holds a list and reports a list — so a caller cannot pair `single` with an array,
  * and neither callback needs its argument narrowed by hand.
- * @internal
  */
 export type CalendarGridProps = CalendarGridCommonProps &
   (
@@ -355,7 +353,6 @@ function asDates(value: Date | readonly Date[] | null | undefined): Date[] {
  * Renders the date picker's calendar.
  * @param props - Mode, the chosen day(s), the data bounds and the visible month
  * @returns The quick chips and one month grid
- * @internal
  */
 export function CalendarGrid({
   mode,

@@ -10,8 +10,6 @@ import AiContextProvider from '../ai-context-provider.js';
 /**
  * A component that wraps an AI hook/component with all required providers.
  * For use in unit tests only.
- *
- * @internal
  */
 export const AiTestWrapper = ({
   children,

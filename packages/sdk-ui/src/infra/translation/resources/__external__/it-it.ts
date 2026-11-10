@@ -325,6 +325,14 @@ const translation: TranslationDictionary = {
     timeFrame: {
       /** Accessible name for the row-list popover — read to a screen reader on open. */
       listboxLabel: 'Opzioni periodo',
+      /** Accessible name of the chips' `+N` chip — how many frames are behind it. */
+      moreFrames_one: 'Altro {{count}} periodo',
+      moreFrames_few: 'Altri {{count}} periodi',
+      moreFrames_many: 'Altri {{count}} periodi',
+      moreFrames_other: 'Altri {{count}} periodi',
+      /** Shown instead of the chips when every frame sits on a level another filter uses. */
+      noFramesAvailable:
+        'Nessun periodo disponibile. Altri filtri usano già questi livelli di data.',
       /**
        * Row labels. Two shapes carry a `{{count}}`, which i18next resolves to the
        * `_one` (singular) or `_other` (plural) key by CLDR plural rules. Locales
@@ -485,6 +493,7 @@ const translation: TranslationDictionary = {
       'Quando i dati della dashboard saranno disponibili, potrai generare una narrazione.',
     failedTitle: 'Impossibile generare la narrazione',
     failedDescription: "Riprova più tardi. Se il problema persiste, contatta l'amministratore.",
+    widgetUnavailable: 'Il widget non è più disponibile.',
   },
   ai: {
     analyticsChatbot: 'Chatbot di analisi',
@@ -716,6 +725,28 @@ const translation: TranslationDictionary = {
       tooltip:
         'Questo filtro non può essere modificato dal pannello dei filtri. Modifica i valori direttamente nella dashboard.',
       infoAriaLabel: 'Informazioni sul collegamento al widget filtro',
+    },
+    convertToWidget: {
+      menuItem: 'Aggiungi alla dashboard',
+      dialog: {
+        title: 'Aggiungi alla dashboard',
+        confirm: 'Aggiungi',
+        question: 'Vuoi comunque aggiungerlo?',
+        stem: "Non è possibile configurare un widget filtro con le stesse impostazioni. L'aggiunta di questo filtro alla dashboard:",
+        single: {
+          unlock:
+            "Non è possibile configurare un widget filtro con le stesse impostazioni. L'aggiunta di questo filtro alla dashboard lo sbloccherà.",
+          makeRegular:
+            "Non è possibile configurare un widget filtro con le stesse impostazioni. L'aggiunta di questo filtro alla dashboard lo convertirà in filtro normale.",
+          includeAll:
+            "Non è possibile configurare un widget filtro con le stesse impostazioni. L'aggiunta di questo filtro alla dashboard lo convertirà in filtro «Includi tutto».",
+        },
+        changes: {
+          unlock: 'lo sbloccherà',
+          makeRegular: 'lo convertirà in filtro normale',
+          includeAll: 'lo convertirà in filtro «Includi tutto»',
+        },
+      },
     },
   },
   chart: {

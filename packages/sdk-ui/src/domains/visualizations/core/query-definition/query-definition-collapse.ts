@@ -2,8 +2,6 @@ import { type ConnectorItem, isPillItem, type QueryDefinitionViewModel } from '.
 
 /**
  * Default {@link QueryDefinitionProps.maxVisiblePills} when the prop is omitted.
- *
- * @internal
  */
 export const DEFAULT_MAX_VISIBLE_PILLS = 4;
 
@@ -20,7 +18,6 @@ type CollapseAcc = {
  * @param viewModel - Ordered pills and connectors
  * @param maxVisible - Maximum number of pills to keep
  * @returns Indexes of pills that remain visible
- * @internal
  */
 export function selectVisiblePillIndexes(
   viewModel: QueryDefinitionViewModel,
@@ -69,7 +66,6 @@ function nextCollapseAcc(
  * @param viewModel - Ordered pills and connectors
  * @param maxVisible - Maximum number of pills to keep; defaults to {@link DEFAULT_MAX_VISIBLE_PILLS}
  * @returns Visible items for the collapsed row, and how many pills are hidden
- * @internal
  */
 export function splitCollapsedView(
   viewModel: QueryDefinitionViewModel,

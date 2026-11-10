@@ -12,6 +12,8 @@ import { useHasChanged } from '@/shared/hooks/use-has-changed';
 
 interface LoadingState {
   isLoading: boolean;
+  /** Whether a query has finished with data, so the pivot shows it and a new query is a reload. */
+  hasLoaded: boolean;
   isNoResults: boolean;
   error?: Error;
 }
@@ -51,30 +53,38 @@ export function usePivotDataLoading(options: {
 
   const [loadingState, setLoadingState] = useState<LoadingState>({
     isLoading: false,
+    hasLoaded: false,
     isNoResults: false,
   });
 
   const isJaqlChanged = useHasChanged(jaql);
 
-  useEffect(() => {
-    if (jaql && (isJaqlChanged || isForceReload)) {
-      pivotBuilder.updateJaql(jaql);
-    }
-  }, [isForceReload, isJaqlChanged, jaql, pivotBuilder]);
-
   const handleQueryStart = useCallback(() => {
-    setLoadingState({ isLoading: true, isNoResults: false, error: undefined });
+    // The no-results overlay hides as the query starts, so after an empty result there is
+    // nothing on screen to reload.
+    setLoadingState(({ hasLoaded, isNoResults }) => ({
+      isLoading: true,
+      hasLoaded: hasLoaded && !isNoResults,
+      isNoResults: false,
+      error: undefined,
+    }));
   }, []);
 
   const handleQueryEnd = useCallback((data: InitPageData) => {
     setLoadingState({
       isLoading: false,
+      hasLoaded: true,
       isNoResults: !data.cellsMetadata,
     });
   }, []);
 
   const handleQueryError = useCallback((error: unknown) => {
-    setLoadingState({ isLoading: false, isNoResults: false, error: toError(error) });
+    setLoadingState(({ hasLoaded }) => ({
+      isLoading: false,
+      hasLoaded,
+      isNoResults: false,
+      error: toError(error),
+    }));
   }, []);
 
   useEffect(() => {
@@ -94,6 +104,14 @@ export function usePivotDataLoading(options: {
       });
     };
   }, [pivotBuilder, handleQueryStart, handleQueryEnd, handleQueryError]);
+
+  // Declared after the listeners on purpose: effects run in order, and `updateJaql` emits the
+  // query start synchronously, so a listener added later would miss the first load.
+  useEffect(() => {
+    if (jaql && (isJaqlChanged || isForceReload)) {
+      pivotBuilder.updateJaql(jaql);
+    }
+  }, [isForceReload, isJaqlChanged, jaql, pivotBuilder]);
 
   return loadingState;
 }

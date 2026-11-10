@@ -77,7 +77,7 @@ Theme service
 
 > **config**: [`DashboardByIdConfig`](../interfaces/interface.DashboardByIdConfig.md) \| `undefined`
 
-The configuration for the dashboard
+The configuration for the dashboard.
 
 ***
 

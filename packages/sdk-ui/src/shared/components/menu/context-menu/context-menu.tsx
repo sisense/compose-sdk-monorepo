@@ -43,6 +43,7 @@ export const CONTEXT_MENU_SELECTED_WITH_DOT_CLASS = 'csdk-context-menu-selected-
  * ```
  *
  * @group Drilldown
+ * @public
  */
 export const ContextMenu = ({
   position,

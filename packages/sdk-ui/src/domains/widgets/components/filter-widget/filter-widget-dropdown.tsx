@@ -40,6 +40,7 @@ import {
 } from '@/domains/filters/shared/members-filter-selection';
 import type { MembersFilterSelection } from '@/domains/filters/shared/members-filter-selection';
 import { useFireOnReady } from '@/domains/widgets/hooks/use-fire-on-ready';
+import { useElementHeight } from '@/shared/hooks/use-element-height';
 import { usePrevious } from '@/shared/hooks/use-previous';
 import { createLevelAttribute } from '@/shared/utils/create-level-attribute';
 import { isSameAttribute } from '@/shared/utils/filters';
@@ -77,8 +78,10 @@ import {
   filterToTimeFrame,
   readTimeFramesInput,
   specKey,
+  TimeFrameChips,
   TimeFrameFilter,
   timeFrameToFilter,
+  withoutClaimedGrains,
 } from './time-frame';
 import type { RelativeSpec } from './time-frame';
 import type { FilterWidgetControlStyleOptions, FilterWidgetProps } from './types';
@@ -108,6 +111,8 @@ type FilterWidgetDropdownProps = Pick<
   | 'emptyState'
   | 'onSetup'
   | 'timeFrames'
+  | 'showAsChips'
+  | 'onContentHeightChange'
   | 'rankBy'
 > & {
   /** The control's own styling — `styleOptions.control`, unwrapped by the widget. */
@@ -151,7 +156,6 @@ type FilterWidgetDropdownProps = Pick<
  * @param widgetMultiselect - The widget's own `isMultiselect` setting.
  * @param selectedCount - How many members the current selection actually holds.
  * @returns Whether the control should render in multi-select mode.
- * @internal
  */
 export function getEffectiveMultiselect(
   widgetMultiselect: boolean,
@@ -165,7 +169,6 @@ export function getEffectiveMultiselect(
  * when it holds more than one, for switching a filter from multi- to single-select.
  * @param members - Current member selection (treated as immutable).
  * @returns A newly-allocated array: the single retained member, or a copy of the input.
- * @internal
  */
 export function asSingleSelectionMembers(members: readonly string[]): string[] {
   return members.length > 1 ? [[...members].sort()[0]] : [...members];
@@ -200,6 +203,8 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
     emptyState,
     onSetup,
     timeFrames,
+    showAsChips = false,
+    onContentHeightChange,
     rankBy,
   } = props;
   const { t } = useTranslation();
@@ -243,6 +248,11 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
    * live dimension swap off datetime falls through to the plain members list below.
    */
   const isTimeFrameMode = isDateAttribute && filterType === 'period';
+  /**
+   * Time Frame drawn as chips rather than a dropdown — the same frames, selection and publish.
+   * Chips take the widget's whole width, so this lifts the members container's width cap.
+   */
+  const isTimeFrameChips = isTimeFrameMode && showAsChips;
   /**
    * Rank — Top / Bottom N by a measure the designer fixed. Offered for every attribute type
    * and, like Condition, it publishes its own filter (a ranking), never members, so it skips
@@ -1154,20 +1164,53 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
    * unconditionally so its identity is stable — the branch below reads it only in
    * Time Frame mode.
    */
-  const timeFrameOffered = useMemo(() => readTimeFramesInput(timeFrames), [timeFrames]);
+  const timeFrameCurated = useMemo(() => readTimeFramesInput(timeFrames), [timeFrames]);
 
   /**
-   * The linked filter as a frame from the offered set — `undefined` if the filter
-   * is not a `RelativeDateFilter`, or matches no offered frame. A picked frame
+   * The linked filter as a frame from the curated set — `undefined` if the filter
+   * is not a `RelativeDateFilter`, or matches no curated frame. A picked frame
    * withdrawn from the set resets to `Set filter`, and a stored clause that matches
-   * no offered frame seeds as nothing-selected rather than an invented row.
+   * no curated frame seeds as nothing-selected rather than an invented row.
    * MembersFilter and include-all read as no selection.
    */
-  const timeFrameSelectedKey = useMemo(() => {
-    if (!isTimeFrameMode) return undefined;
-    const frame = filterToTimeFrame(filterFromProps, timeFrameOffered);
-    return frame ? specKey(frame) : undefined;
-  }, [isTimeFrameMode, filterFromProps, timeFrameOffered]);
+  const timeFrameSelected = useMemo(
+    () => (isTimeFrameMode ? filterToTimeFrame(filterFromProps, timeFrameCurated) : undefined),
+    [isTimeFrameMode, filterFromProps, timeFrameCurated],
+  );
+  const timeFrameSelectedKey = timeFrameSelected ? specKey(timeFrameSelected) : undefined;
+
+  /**
+   * What the control offers: the curated set minus frames on a level another filter already
+   * claims (`excludedDateLevels`), which can leave fewer than two, or none. The selected
+   * frame's grain is never dropped, so a selection stays on offer and clearable.
+   */
+  const timeFrameOffered = useMemo(
+    () => withoutClaimedGrains(timeFrameCurated, excludedDateLevels, timeFrameSelected),
+    [timeFrameCurated, excludedDateLevels, timeFrameSelected],
+  );
+
+  /* The height the control needs, its padding included — reported to a host that fits the widget to
+     its content (Fusion's automatic height), so wrapped or stacked chips grow the widget instead of
+     spilling out of it. */
+  const { ref: contentRef, height: contentHeight } = useElementHeight<HTMLDivElement>();
+  useEffect(() => {
+    if (contentHeight > 0) {
+      onContentHeightChange?.(contentHeight);
+    }
+  }, [contentHeight, onContentHeightChange]);
+
+  /* Chips can be taller than the widget. Centred by `align-items`, they would spill out of both
+     ends and over the widget header; placed by auto margins instead, they keep Align Vertically
+     while they fit and overflow at the bottom only, where the body scrolls to them. */
+  const chipsContainerAlign: CSSProperties = {
+    ...containerAlign,
+    alignItems: 'flex-start',
+    overflowY: 'auto',
+  };
+  const chipsVerticalMargins: CSSProperties = {
+    marginTop: tokens.alignVertical === 'top' ? 0 : 'auto',
+    marginBottom: tokens.alignVertical === 'bottom' ? 0 : 'auto',
+  };
 
   if (!attribute.expression) {
     const showSetup = emptyState === 'setupButton' || typeof onSetup === 'function';
@@ -1244,6 +1287,7 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
       style={containerAlign}
     >
       <div
+        ref={contentRef}
         style={{
           padding: `${layout.padding.top}px ${layout.padding.right}px ${layout.padding.bottom}px ${layout.padding.left}px`,
           width: '100%',
@@ -1353,6 +1397,7 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
           rankBy={rankBy}
           filter={rankingFilter}
           onFilterUpdate={publishConditionFilter}
+          excludedDateLevels={excludedDateLevels}
           width="100%"
           size={tokens.size}
           radius={tokens.cornerRadius}
@@ -1375,15 +1420,17 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
          widget's own setting and the member count, so which shape rendered — and why — is
          otherwise invisible from outside. */
       data-multiselect={String(effectiveMultiselect)}
-      style={containerAlign}
+      style={isTimeFrameChips ? chipsContainerAlign : containerAlign}
     >
       <div
+        ref={contentRef}
         style={{
           padding: `${layout.padding.top}px ${layout.padding.right}px ${layout.padding.bottom}px ${layout.padding.left}px`,
           width: '100%',
           minWidth: layout.minWidth,
-          maxWidth: layout.maxWidth,
+          maxWidth: isTimeFrameChips ? undefined : layout.maxWidth,
           boxSizing: BORDER_BOX,
+          ...(isTimeFrameChips ? chipsVerticalMargins : {}),
         }}
       >
         {isCalendarMode ? (
@@ -1454,10 +1501,26 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
               />
             )}
           </div>
+        ) : isTimeFrameChips ? (
+          <div data-testid="filter-widget-time-frame">
+            <TimeFrameChips
+              offered={timeFrameOffered}
+              selectedKey={timeFrameSelectedKey}
+              onPick={publishTimeFrameFilter}
+              earliestData={dayStats?.min ? new Date(dayStats.min) : undefined}
+              latestData={dayStats?.max ? new Date(dayStats.max) : undefined}
+              align={tokens.alignHorizontal}
+              size={tokens.size}
+              radius={tokens.cornerRadius}
+              controlStyle={controlStyleOptions}
+            />
+          </div>
         ) : isTimeFrameMode ? (
           <div data-testid="filter-widget-time-frame">
             <TimeFrameFilter
               offered={timeFrameOffered}
+              // Every offered frame sits on a level another filter owns: nothing to pick.
+              disabled={timeFrameOffered.length === 0}
               selectedKey={timeFrameSelectedKey}
               onPick={publishTimeFrameFilter}
               earliestData={dayStats?.min ? new Date(dayStats.min) : undefined}

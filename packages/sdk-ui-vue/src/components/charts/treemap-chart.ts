@@ -7,6 +7,8 @@ import { setupHelper } from '../../helpers/setup-helper';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!TreemapChart | `TreemapChart`} component.
+ *
+ * @public
  */
 export interface TreemapChartProps extends TreemapChartPropsPreact {}
 
@@ -39,6 +41,7 @@ export interface TreemapChartProps extends TreemapChartPropsPreact {}
  * @param props - Treemap chart properties
  * @returns Treemap Chart component
  * @group Charts
+ * @public
  */
 export const TreemapChart = defineComponent({
   props: {

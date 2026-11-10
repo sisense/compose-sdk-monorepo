@@ -17,6 +17,7 @@ import {
   NlqResultChartType,
 } from './api/types.js';
 
+/** @public */
 export interface GetNlqResultParams {
   /** Data source for queries to run against */
   dataSource: DataSource;
@@ -98,11 +99,15 @@ export async function executeGetNlqResult(
 
 /**
  * Parameters for {@link useGetNlqResult} hook.
+ *
+ * @public
  */
 export interface UseGetNlqResultParams extends GetNlqResultParams, HookEnableParam {}
 
 /**
  * State for {@link useGetNlqResult} hook.
+ *
+ * @public
  */
 export interface UseGetNlqResultState {
   /** Whether the data fetching is loading */
@@ -121,7 +126,6 @@ export interface UseGetNlqResultState {
 
 /**
  * @param params - {@link UseGetNlqResultParams}
- * @internal
  */
 export const useGetNlqResultInternal = (params: UseGetNlqResultParams): UseGetNlqResultState => {
   const { contextTitle, request } = prepareGetNlqResultPayload(params);

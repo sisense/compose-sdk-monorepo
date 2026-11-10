@@ -8,6 +8,7 @@ import { CompleteThemeSettingsInternal } from '@/types';
 
 import { withSharedFormulas } from './translate-dashboard-utils.js';
 
+/** @public */
 export interface GetDashboardModelsOptions {
   /**
    * Dashboard title to search by

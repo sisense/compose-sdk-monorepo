@@ -16,13 +16,24 @@ export class PivotQueryClient {
     this.socketBuilder = new SocketBuilder(normalizeUrl(url), auth, mockSocket);
   }
 
+  /**
+   * Runs a pivot query and resolves with its first page.
+   *
+   * @param jaql - pivot JAQL request
+   * @param isPaginated - whether the result is paginated
+   * @param elementsPerPage - page size of a paginated result
+   * @param useCache - whether to reuse the previously loaded data
+   * @param signal - aborts the query, cancelling it on the server
+   * @returns the first page of the pivot result
+   */
   async queryData(
     jaql: JaqlRequest,
     isPaginated: boolean,
     elementsPerPage: number,
     useCache: boolean,
+    signal?: AbortSignal,
   ): Promise<PivotQueryResultData> {
     const pivotDataBuilder = new PivotDataBuilder(this.socketBuilder.socket);
-    return pivotDataBuilder.loadInitData(jaql, isPaginated, elementsPerPage, useCache);
+    return pivotDataBuilder.loadInitData(jaql, isPaginated, elementsPerPage, useCache, signal);
   }
 }

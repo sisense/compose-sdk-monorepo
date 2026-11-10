@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 
+import { render as renderWithTestingLibrary, screen } from '@testing-library/react';
 import Markdown from 'markdown-to-jsx';
 import { describe, expect, it } from 'vitest';
 
@@ -23,6 +24,18 @@ describe('NARRATIVE_MARKDOWN_OPTIONS', () => {
     expect(render('see [details](https://example.com) ![chart](https://example.com/c.png)')).toBe(
       '<span>see details</span>',
     );
+  });
+
+  it('renders a widget link as its bold span', () => {
+    renderWithTestingLibrary(
+      <Markdown options={NARRATIVE_MARKDOWN_OPTIONS}>
+        {'Cost hit [**$5.9M**](widget:5f1a2b3c4d5e6f7a8b9c0d1e), then [**3%**](widget:0).'}
+      </Markdown>,
+    );
+
+    expect(screen.getAllByRole('strong').map((node) => node.textContent)).toEqual(['$5.9M', '3%']);
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.queryByText(/widget:/)).toBeNull();
   });
 
   it('keeps raw HTML and block syntax inert', () => {

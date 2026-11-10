@@ -27,7 +27,6 @@ function isInsightDto(value: unknown): value is DashboardNarrativeInsightDto {
  * @param body - Parsed response body.
  * @returns `true` when `overview` is a string, `insights` is an array of `{ text, status }` and
  *   `generatedAt`, if present, is a string.
- * @internal
  */
 export function isDashboardNarrativeResponse(body: unknown): body is DashboardNarrativeResponseDto {
   if (typeof body !== 'object' || body === null) return false;
@@ -48,10 +47,47 @@ function toInsight({ text, status }: DashboardNarrativeInsightDto): NarrativeIns
   return { text, status };
 }
 
+/**
+ * A link from a narrative span to its source widget, `[**$5.9M**](widget:<id>)`; group 1 is the span,
+ * which may hold one bracketed part, as in `[**[12%]**](widget:<id>)`.
+ */
+const WIDGET_LINK = /\[([^[\]]*|[^[\]]*\[[^[\]]*\][^[\]]*)\]\(widget:[^)]*\)/g;
+
+function withoutWidgetLinks(text: string): string {
+  return text.replace(WIDGET_LINK, '$1');
+}
+
+/**
+ * Reduces the links to source widgets in a narrative to their spans, for a host that shows the text
+ * away from the dashboard's widgets.
+ * @param narrative - View model as mapped from the response.
+ * @returns The same narrative whose overview and insights carry no widget links.
+ */
+export function withoutNarrativeWidgetLinks(narrative: NarrativeData): NarrativeData {
+  return {
+    ...narrative,
+    overview: withoutWidgetLinks(narrative.overview),
+    insights: narrative.insights.map((insight) => ({
+      ...insight,
+      text: withoutWidgetLinks(insight.text),
+    })),
+  };
+}
+
+/**
+ * Builds the clipboard text: the overview, then one status-marked line per insight, with widget links
+ * reduced to their spans.
+ * @param overview - Overview text as received.
+ * @param insights - Insights as received.
+ * @returns Copy text with markdown emphasis kept.
+ */
 function toCopyText(overview: string, insights: readonly NarrativeInsight[]): string {
-  if (insights.length === 0) return overview;
-  const lines = insights.map(({ status, text }) => `${COPY_STATUS_MARKER.get(status)} ${text}`);
-  return `${overview}\n\n${lines.join('\n')}`;
+  const copyOverview = withoutWidgetLinks(overview);
+  if (insights.length === 0) return copyOverview;
+  const lines = insights.map(
+    ({ status, text }) => `${COPY_STATUS_MARKER.get(status)} ${withoutWidgetLinks(text)}`,
+  );
+  return `${copyOverview}\n\n${lines.join('\n')}`;
 }
 
 /**
@@ -60,7 +96,6 @@ function toCopyText(overview: string, insights: readonly NarrativeInsight[]): st
  * @param response - Wire response.
  * @returns View model; `copyText` is assembled here from the overview and the insights, and a
  *   missing `generatedAt` becomes the time of the mapping.
- * @internal
  */
 export function toNarrativeData(response: DashboardNarrativeResponseDto): NarrativeData {
   const insights = response.insights.map(toInsight);

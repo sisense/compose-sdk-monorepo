@@ -12,7 +12,6 @@ import type { AnyWidgetPlugin } from './types.js';
  * @param customWidget - The validated custom widget declaration of a widget plugin.
  * @param pluginName - The name of the plugin declaring the widget, for validation warnings.
  * @returns The widget definition to register in the plugin tier.
- * @internal
  */
 export const toWidgetDefinition = (
   customWidget: NonNullable<AnyWidgetPlugin['customWidget']>,

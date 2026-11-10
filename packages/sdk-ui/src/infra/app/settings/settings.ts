@@ -98,7 +98,6 @@ type ConfigurableAppSettings = AppConfig;
 
 /**
  * User role permissions
- * @internal
  */
 type RoleManifest = {
   dashboards?: {
@@ -191,7 +190,6 @@ type ServerSettings = {
     };
     /**
      * User role permissions
-     * @internal
      */
     permissions: RoleManifest;
     /** From `api/globals` `user._id` — used to distinguish owned resources from shared ones. */
@@ -216,9 +214,9 @@ type ServerSettings = {
   };
 };
 
+// No default `delay`: each loader has its own, so a delay here is always one set in `appConfig`.
 const defaultLoadingIndicatorConfig = {
   enabled: true,
-  delay: 500, // default value is 500 to avoid flickering between re-renders
 };
 
 const defaultAppConfig: Required<ConfigurableAppSettings> = {

@@ -12,7 +12,6 @@ import { useElementSize } from './use-element-size.js';
 
 /**
  * Defines the props of {@link KpiSparkline}.
- * @internal
  */
 export type KpiSparklineProps = {
   points: SparklinePoint[];
@@ -63,7 +62,6 @@ const DEFAULT_TOOLTIP_DATE_FORMAT = 'MMM d, yyyy';
  * {@link useElementSize}'s `ResizeObserver`), re-applied whenever the cell resizes -- see
  * {@link buildSparklineOptions}'s `size` param for why this is needed instead of relying on
  * Highcharts' own container auto-detection.
- * @internal
  */
 export function KpiSparkline({
   points,

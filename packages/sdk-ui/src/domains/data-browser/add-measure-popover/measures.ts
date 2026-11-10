@@ -90,9 +90,7 @@ const numericMeasures: MeasureConfig[] = [
 
 const dateTimeMeasures: MeasureConfig[] = [countDuplicates, countDistinct];
 
-/**
- * @internal
- */
+/** Returns the measures that can be created for the given attribute. */
 export function getMeasuresListForAttribute(attribute: DimensionalAttribute | LevelAttribute) {
   const typeLowered = attribute.type.toLowerCase();
 

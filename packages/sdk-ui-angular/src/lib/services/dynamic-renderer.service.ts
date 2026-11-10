@@ -10,6 +10,7 @@ import {
 import { ComponentAdapter } from '@sisense/sdk-ui-preact/internal';
 
 import {
+  createPluginContextConnector,
   createSisenseContextConnector,
   createThemeContextConnector,
 } from '../component-wrapper-helpers';
@@ -42,8 +43,6 @@ export interface RenderedComponent<Props> {
  * Renders regular Angular component classes, and the opaque handles produced by
  * `wrapInAngularComponent` — which stand for a Preact component and cannot be instantiated by
  * Angular itself.
- *
- * @internal
  */
 @Injectable({ providedIn: 'root' })
 export class DynamicRenderer {
@@ -99,7 +98,7 @@ export class DynamicRenderer {
    * Renders the Preact component behind a Preact-backed Angular wrapper, into an element this
    * service owns.
    *
-   * The Sisense and theme contexts are connected the same way the hand-written Angular wrapper
+   * The plugin, Sisense and theme contexts are connected the same way the hand-written Angular wrapper
    * components connect them, so the rendered component behaves as it does inside a dashboard.
    */
   private renderPreactBackedComponent<Props>(
@@ -114,6 +113,7 @@ export class DynamicRenderer {
       // the adapter renders any Preact function component; props are forwarded as they are
       preactComponent,
       [
+        createPluginContextConnector(this.sisenseContextService),
         createSisenseContextConnector(this.sisenseContextService),
         createThemeContextConnector(this.themeService),
       ],

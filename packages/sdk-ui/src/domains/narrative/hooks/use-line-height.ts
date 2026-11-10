@@ -30,7 +30,6 @@ function measureLineHeight(element: HTMLElement): number | null {
  *
  * @param ref - Ref to the element whose line height should be measured.
  * @returns The line height in pixels, or `null` if not yet measured.
- * @internal
  */
 export function useLineHeight<T extends HTMLElement>(ref: React.RefObject<T | null>) {
   const [lineHeight, setLineHeight] = useState<number | null>(null);

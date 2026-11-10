@@ -1,7 +1,24 @@
 import { attributeFactory, createAttribute, measureFactory } from '@sisense/sdk-data';
 
 import {
+  BOXPLOT_CHART_TYPES,
+  CARTESIAN_CHART_TYPES,
+  CATEGORICAL_CHART_TYPES,
+  RANGE_CHART_TYPES,
+  SANKEY_CHART_TYPES,
+  SCATTER_CHART_TYPES,
+} from '@/domains/visualizations/core/chart-options-processor/translations/types';
+import { BUILT_IN_CHART_TYPES } from '@/domains/widgets/built-in-widgets/__test-helpers__/chart-types';
+import { abilitiesOf, abilitiesOfKey } from '@/domains/widgets/widget-identity';
+import {
+  createTestWidgetRegistry,
+  customWidgetProps,
+  DEFAULT_PLUGIN,
+  DRILLABLE_PLUGIN,
+} from '@/infra/plugins/__test-helpers__/widget-abilities-registry';
+import type {
   CartesianChartDataOptions,
+  ChartType,
   SankeyChartDataOptions,
   ScatterChartDataOptions,
 } from '@/types.js';
@@ -416,7 +433,7 @@ describe('drilldown-utils', () => {
         breakBy: [],
       };
 
-      const result = applyDrilldownDimension('table' as 'column', dataOptions, gender);
+      const result = applyDrilldownDimension('table', dataOptions, gender);
 
       expect(result).toBe(dataOptions);
     });
@@ -431,6 +448,38 @@ describe('drilldown-utils', () => {
 
       // Sankey needs ≥2 category columns — do not collapse to a single dim.
       expect((result as SankeyChartDataOptions).category).toEqual([category, gender]);
+    });
+  });
+
+  describe('drilldown ability', () => {
+    it('supports drilldown on the same chart types as before', () => {
+      const before: readonly string[] = [
+        ...CARTESIAN_CHART_TYPES,
+        ...CATEGORICAL_CHART_TYPES,
+        ...SCATTER_CHART_TYPES,
+        ...BOXPLOT_CHART_TYPES,
+        ...RANGE_CHART_TYPES,
+        ...SANKEY_CHART_TYPES,
+      ];
+      const chartTypes = BUILT_IN_CHART_TYPES;
+
+      expect(chartTypes.filter((chartType) => abilitiesOfKey(chartType).drilldown)).toEqual(
+        chartTypes.filter((chartType) => before.includes(chartType)),
+      );
+    });
+
+    it('resolves a plugin declaration of drilldown through the registry', () => {
+      // No feature drills plugins yet; the declaration is what a future reader gets.
+      const registry = createTestWidgetRegistry();
+
+      expect(abilitiesOf(customWidgetProps(DRILLABLE_PLUGIN), registry).drilldown).toBe(true);
+      expect(abilitiesOf(customWidgetProps(DEFAULT_PLUGIN), registry).drilldown).toBe(false);
+    });
+
+    it('does not apply to an unknown chart type', () => {
+      expect(
+        isDrilldownApplicableToChart('unknown' as ChartType, { category: [], value: [] }),
+      ).toBe(false);
     });
   });
 });

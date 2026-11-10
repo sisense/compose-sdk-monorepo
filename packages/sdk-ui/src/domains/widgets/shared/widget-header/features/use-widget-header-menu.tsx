@@ -16,7 +16,6 @@ import { WidgetHeaderTargets } from '../widget-header-targets.js';
  *
  * @param headerConfig - The widget's header config so far.
  * @returns The header config carrying the menu button, or unchanged when there is no menu to show.
- * @internal
  */
 export const useWidgetHeaderMenu = (
   headerConfig: WidgetHeaderConfig | undefined,

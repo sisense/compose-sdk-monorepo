@@ -1,9 +1,10 @@
-import type { JaqlDataSourceForDto } from '@sisense/sdk-data';
+import { createAttribute, type JaqlDataSourceForDto } from '@sisense/sdk-data';
 
 import {
   MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
   MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
 } from '../../__mocks__/mock-data-sources.js';
+import { CustomSuperJSON } from '../../common/custom-superjson.js';
 import type { NormalizedTable } from '../../types.js';
 import { getSuccessData } from '../shared/utils/translation-helpers.js';
 import { type DashboardJSON, isDashboardFilterWithDataSource, type WidgetJSON } from '../types.js';
@@ -165,6 +166,36 @@ describe('translateDashboardToJSON — round-trip', () => {
       config: { header: { menu: { enabled: false } } },
       dashboardId: 'dash-1',
     });
+  });
+
+  it('serializes CSDK elements in custom widget dataOptions to plain JSON', () => {
+    const country = createAttribute({
+      name: 'Country',
+      type: 'text-attribute',
+      expression: '[Country.Country]',
+    });
+    const result = translateDashboardToJSON({
+      id: 'dash-blox',
+      title: 'BloX Dashboard',
+      widgets: [
+        {
+          widgetType: 'custom',
+          customWidgetType: 'BloX',
+          id: 'w-blox',
+          dataOptions: { items: [{ column: country }] },
+        },
+      ],
+    });
+
+    expect(result.success).toBe(true);
+    const json = getSuccessData(result);
+    const [widget] = json.widgets;
+    if (widget.widgetType !== 'custom') throw new Error('Expected a custom widget');
+    const [item] = widget.dataOptions?.items as Array<{ column: object }>;
+    expect(Object.getPrototypeOf(item.column)).toBe(Object.prototype);
+    expect(item.column).toEqual(country.serialize());
+    expect(JSON.parse(JSON.stringify(json))).toEqual(json);
+    expect(() => CustomSuperJSON.serialize(json)).not.toThrow();
   });
 
   it('handles empty widgets array', () => {

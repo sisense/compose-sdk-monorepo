@@ -5,7 +5,6 @@
  *
  * Colour and the font family live in `field-palette.ts`, because unlike sizes they answer
  * to the dashboard theme.
- * @internal
  */
 
 /**
@@ -13,7 +12,6 @@
  *
  * Sizes only: the family answers to the dashboard theme, so it travels with the colours in
  * `field-palette.ts` rather than sitting here as a constant.
- * @internal
  */
 export const typography = {
   label: { size: '13px', lineHeight: '16px', weight: 400, weightAccented: 600 },
@@ -24,7 +22,6 @@ export const typography = {
 /**
  * Spacing and stroke steps shared by the controls, so a gap is stated once rather than
  * repeated as a literal in each style.
- * @internal
  */
 export const spacing = {
   xs: '4px',
@@ -40,11 +37,10 @@ export const spacing = {
  *
  * `s` is the default: 28px is today's field and the height the Figma components are
  * drawn at.
- * @internal
  */
 export type FieldSize = 'xs' | 's' | 'm' | 'l' | 'xl';
 
-/** Field height per size step. @internal */
+/** Field height per size step. */
 export const FIELD_HEIGHT: Record<FieldSize, string> = {
   xs: '24px',
   s: '28px',
@@ -53,7 +49,7 @@ export const FIELD_HEIGHT: Record<FieldSize, string> = {
   xl: '40px',
 };
 
-/** Horizontal padding rides the size step — xs/s/m 8px, l/xl 12px. @internal */
+/** Horizontal padding rides the size step — xs/s/m 8px, l/xl 12px. */
 export const FIELD_PADDING_X: Record<FieldSize, string> = {
   xs: '8px',
   s: '8px',
@@ -66,11 +62,10 @@ export const FIELD_PADDING_X: Record<FieldSize, string> = {
  * The Corner Radius setting — independent of size, as in the design panel.
  *
  * `s` is the default: 4px is `Input/Base/Corner-Radius`.
- * @internal
  */
 export type FieldRadius = 'none' | 'xs' | 's' | 'm' | 'l' | 'xl';
 
-/** Corner radius per step. `xl` is half of the 40px field, so it reads as a pill. @internal */
+/** Corner radius per step. `xl` is half of the 40px field, so it reads as a pill. */
 export const FIELD_RADIUS: Record<FieldRadius, string> = {
   none: '0',
   xs: '2px',
@@ -80,7 +75,7 @@ export const FIELD_RADIUS: Record<FieldRadius, string> = {
   xl: '20px',
 };
 
-/** The overlay under a control. @internal */
+/** The overlay under a control. */
 export const panel = {
   width: '284px',
   /** Gap between a control and its popover. */
@@ -93,7 +88,7 @@ export const panel = {
   dayCell: '36px',
 } as const;
 
-/** Control widths — each sized for its own longest value, never full-width. @internal */
+/** Control widths — each sized for its own longest value, never full-width. */
 export const controlWidth = {
   default: '188px',
   date: '140px',

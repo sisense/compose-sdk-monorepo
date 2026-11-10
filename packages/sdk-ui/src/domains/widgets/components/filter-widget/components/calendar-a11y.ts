@@ -2,7 +2,6 @@
  * Focus management for the date picker's calendar panel — the half of the keyboard
  * contract that has to touch the DOM, kept apart from the pure key math in
  * `calendar-keys.ts`.
- * @internal
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from 'react';
@@ -13,7 +12,6 @@ import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from 'react';
  * so focus lands before the frame paints and a screen reader announces the new cell
  * rather than the old one. The ref goes on the grid's root; the cell is found by its
  * marker attribute, so the hook needs nothing else from the markup.
- * @internal
  */
 export function useRovingFocus<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -71,7 +69,6 @@ function listenForModality(): void {
  *
  * `suppressOnce` marks a close that drops focus on purpose, so settling the field with
  * Enter is not mistaken for focus lost to an unmounted control.
- * @internal
  */
 export function useRestoreFocusOnClose(open: boolean, target: RefObject<HTMLElement | null>) {
   const wasOpen = useRef(open);
@@ -110,7 +107,6 @@ export function useRestoreFocusOnClose(open: boolean, target: RefObject<HTMLElem
  *
  * Returns true when it moved focus, so a nested panel can stop the event before an outer
  * one sees it.
- * @internal
  */
 export function panelArrowNav(root: HTMLElement, event: ReactKeyboardEvent): boolean {
   const { key } = event;
@@ -188,7 +184,6 @@ export function panelArrowNav(root: HTMLElement, event: ReactKeyboardEvent): boo
  * the reader presses the down arrow, following the ARIA Authoring Practices date-picker
  * combobox pattern. Only a grid answers, so a list popover keeps the down arrow for its
  * own active-option walk.
- * @internal
  */
 export function focusGridFromInput(root: HTMLElement | null, event: ReactKeyboardEvent): void {
   if (event.key !== 'ArrowDown' || !root) return;

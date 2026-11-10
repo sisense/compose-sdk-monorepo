@@ -14,6 +14,8 @@ import type { AppSettings } from './settings/settings';
 
 /**
  * Application configuration
+ *
+ * @public
  */
 export type AppConfig = {
   /**
@@ -299,7 +301,6 @@ export type SystemSettings = {
    * Column display-name feature from the configuration service.
    * When `enabled` and `useNewSearchByDisplayNameApi` are both true, field search
    * uses `fields/searchByDisplayName?isLive=` instead of `fields/search`.
-   * @internal
    */
   displayNameConfig?: DisplayNameConfig;
 };

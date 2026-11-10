@@ -26,6 +26,9 @@ describe('resolvePluginAbilities', () => {
         interactions: ['widgetClick'],
         highlights: false,
         drilldown: true,
+        duplicable: false,
+        editableTitle: false,
+        tableView: true,
         layout: { autoHeight: true },
       },
       'my-plugin',
@@ -36,6 +39,9 @@ describe('resolvePluginAbilities', () => {
       interactions: ['widgetClick'],
       highlights: false,
       drilldown: true,
+      duplicable: false,
+      editableTitle: false,
+      tableView: true,
       layout: { autoHeight: true, defaultSize: { width: 400, height: 400 } },
     });
     expect(consoleWarnSpy).not.toHaveBeenCalled();
@@ -57,6 +63,9 @@ describe('resolvePluginAbilities', () => {
         interactions: ['dataPointClick', 'hover'],
         highlights: 'yes',
         drilldown: true,
+        duplicable: 'no',
+        editableTitle: 0,
+        tableView: 'always',
         noDuplicate: true,
         layout: { autoHeight: 1, defaultSize: { width: 300, height: 250 } },
       },
@@ -70,7 +79,7 @@ describe('resolvePluginAbilities', () => {
     });
     expect(consoleWarnSpy).toHaveBeenCalledTimes(1);
     expect(consoleWarnSpy).toHaveBeenCalledWith(
-      '[Plugin] Plugin "my-plugin" declares invalid widget abilities (data, interactions, highlights, noDuplicate, layout.autoHeight); they are ignored and the defaults apply.',
+      '[Plugin] Plugin "my-plugin" declares invalid widget abilities (data, interactions, highlights, duplicable, editableTitle, tableView, noDuplicate, layout.autoHeight); they are ignored and the defaults apply.',
     );
   });
 

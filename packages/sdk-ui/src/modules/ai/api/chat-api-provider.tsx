@@ -16,8 +16,6 @@ const queryClient = new QueryClient({
 
 /**
  * Exported for testing purposes only.
- *
- * @internal
  */
 export const ChatApiContext = createContext<ChatRestApi | undefined>(undefined);
 
@@ -25,8 +23,6 @@ export const useChatApi = () => useContext(ChatApiContext);
 
 /**
  * React component that initializes the necessary wrappers to enable API calls and caching.
- *
- * @internal
  */
 export const ChatApiProvider = ({
   children,

@@ -1,10 +1,8 @@
-/* eslint-disable max-params */
 //  In all the helper functions here, Date instances are never mutated.
 //  A new Date instance is created if a different Date is needed. Functions in the
 //  `date-fns` library also do not mutate Date instances and always return a new Date instance.
 import { DateLevels } from '@sisense/sdk-data';
 import formatInTimeZone from 'date-fns-tz/formatInTimeZone';
-import setYear from 'date-fns/setYear';
 
 import { NOT_AVAILABLE_DATA_VALUE } from '@/shared/const';
 import { parseISOWithTimezoneCheck } from '@/shared/utils/parseISOWithTimezoneCheck';
@@ -35,7 +33,11 @@ const dateLevels = [
   'dateAndTime',
   'minutes',
 ] as const;
-/** @expandType */
+/**
+ * @expandType
+ *
+ * @public
+ */
 export type DateLevel = (typeof dateLevels)[number];
 export const YEARS: DateLevel = 'years';
 export const QUARTERS: DateLevel = 'quarters';
@@ -45,6 +47,7 @@ export const DAYS: DateLevel = 'days';
 export const DATE_AND_TIME: DateLevel = 'dateAndTime';
 export const MINUTES: DateLevel = 'minutes';
 
+/** @public */
 export type MonthOfYear = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
 export const JAN: MonthOfYear = 0;
 export const FEB: MonthOfYear = 1;
@@ -59,6 +62,7 @@ export const OCT: MonthOfYear = 9;
 export const NOV: MonthOfYear = 10;
 export const DEC: MonthOfYear = 11;
 
+/** @public */
 export type DayOfWeek = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 export const SUN: DayOfWeek = 0;
 export const MON: DayOfWeek = 1;
@@ -69,7 +73,9 @@ export const FRI: DayOfWeek = 5;
 export const SAT: DayOfWeek = 6;
 
 /**
- * Date configurations
+ * Date configurations.
+ *
+ * @public
  */
 export type DateConfig = {
   /** Boolean flag whether fiscal year is enabled */
@@ -79,17 +85,17 @@ export type DateConfig = {
   fiscalMonth: MonthOfYear;
 
   /**
-   * First day of the week
+   * First day of the week.
    */
   weekFirstDay: DayOfWeek;
 
   /**
-   * The selected date level for this particular column of data
+   * The selected date level for this particular column of data.
    */
   selectedDateLevel: DateLevel;
 
   /**
-   * The IANA time zone
+   * The IANA time zone.
    */
   timeZone: string;
 };
@@ -103,13 +109,13 @@ export const defaultDateConfig: DateConfig = Object.freeze({
 });
 
 /**
- * Safely formats a date value, handling special cases like 'N\A'
+ * Safely formats a date value, handling special cases like 'N\A'.
  *
- * @param value - The date value to format, can be a Date object, ISO string, or special value like 'N\A'
- * @param format - The date format to apply
- * @param locale - Optional locale for formatting
- * @param cfg - Optional date configuration
- * @returns Formatted date string or the original value for special cases
+ * @param value - The date value to format, can be a Date object, ISO string, or special value like 'N\A'.
+ * @param format - The date format to apply.
+ * @param locale - Optional locale for formatting.
+ * @param cfg - Optional date configuration.
+ * @returns Formatted date string or the original value for special cases.
  */
 export function formatDateValue(
   value: Date | string,
@@ -125,10 +131,28 @@ export function formatDateValue(
   return applyDateFormat(date, format, locale, cfg);
 }
 
+/** Year of the placeholder date that time-of-day values are returned on. */
+const PLACEHOLDER_YEAR = 1111;
+
 /**
- * Internal function that applies date formatting rules
- * Returns a formatted date, according to the provided date format string
- * @internal
+ * Returns a new date with the year replaced in UTC, keeping the UTC month, day and time.
+ *
+ * Replacing the year in the browser's local time instead would pick up the historical local mean
+ * time offset of old years (e.g. +02:20:40 in Asia/Jerusalem) and shift the time by minutes.
+ *
+ * @param date - The date to change.
+ * @param year - The year to set.
+ * @returns A new date with the year replaced.
+ */
+function withUtcYear(date: Date, year: number): Date {
+  const result = new Date(date.getTime());
+  result.setUTCFullYear(year);
+  return result;
+}
+
+/**
+ * Internal function that applies date formatting rules.
+ * Returns a formatted date, according to the provided date format string.
  */
 function applyDateFormat(
   date: Date,
@@ -136,12 +160,12 @@ function applyDateFormat(
   locale: Locale = getBaseDateFnsLocale(),
   cfg: DateConfig = defaultDateConfig,
 ): string {
-  if (date.getFullYear() < 100) {
-    date = setYear(date, 1900 + date.getFullYear());
+  if (date.getUTCFullYear() < 100) {
+    date = withUtcYear(date, 1900 + date.getUTCFullYear());
     // datetime values without a year are defaulted to the year 1111 for format unification
     // replace 1111 with 1970 — the earliest acceptable year for formatting
-  } else if (date.getFullYear() === 1111) {
-    date = setYear(date, 1970);
+  } else if (date.getUTCFullYear() === PLACEHOLDER_YEAR) {
+    date = withUtcYear(date, 1970);
   }
 
   if (!cfg.isFiscalOn) {

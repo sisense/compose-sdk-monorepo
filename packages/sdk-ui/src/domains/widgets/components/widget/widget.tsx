@@ -23,6 +23,7 @@ import { WidgetProps } from './types';
  * ```
  *
  * @group Dashboards
+ * @public
  */
 export const Widget: React.FC<WidgetProps> = (widgetProps) => {
   return <CommonWidget key={widgetProps.id} {...widgetProps} />;

@@ -10,8 +10,6 @@ const DEBOUNCE_MS = 500;
 /**
  * Returns a debounced function that persists the navigator scroller position
  * for the given widget via a PATCH to the dashboard API.
- *
- * @internal
  */
 export function useScrollerLocationSave(
   dashboardOid: string,

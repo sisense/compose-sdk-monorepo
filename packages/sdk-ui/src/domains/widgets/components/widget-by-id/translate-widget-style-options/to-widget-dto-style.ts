@@ -88,8 +88,6 @@ const DEFAULT_AXIS_STYLE: AxisStyle = {
 
 /**
  * Maps SDK legend options to Fusion DTO legend style.
- *
- * @internal
  */
 export function toLegendStyle(legend?: LegendOptions): CartesianWidgetStyle['legend'] {
   if (!legend) return DEFAULT_LEGEND;
@@ -107,8 +105,6 @@ export function toLegendStyle(legend?: LegendOptions): CartesianWidgetStyle['leg
  * Fields not stored in SDK (`inactive`, `ticks`, `labels.rotation`) use Fusion defaults; a
  * widget loaded from Fusion gets its original values back from the partial DTO snapshot
  * (see `applyPartialDtoStyle`).
- *
- * @internal
  */
 export function toAxisStyle(axisLabel?: AxisLabel): AxisStyle {
   if (!axisLabel) return { ...DEFAULT_AXIS_STYLE };
@@ -134,8 +130,6 @@ export function toAxisStyle(axisLabel?: AxisLabel): AxisStyle {
 /**
  * Maps SDK series labels to Fusion DTO labels style.
  * For line charts (non-stacked), only enabled and rotation are restored.
- *
- * @internal
  */
 export function toSeriesLabelsStyle(
   seriesLabels?: SeriesLabels,
@@ -152,8 +146,6 @@ export function toSeriesLabelsStyle(
 /**
  * Maps SDK navigator options to Fusion DTO navigator style.
  * scrollerLocation is not written back (stored in widget.options).
- *
- * @internal
  */
 export function toNavigatorStyle(navigator?: Navigator): CartesianWidgetStyle['navigator'] {
   if (!navigator) return DEFAULT_NAVIGATOR;
@@ -173,8 +165,6 @@ function isLineWidthToken(s: string): s is LineWidthToken {
 /**
  * Maps numeric line width to token using thresholds aligned with token semantics
  * (thin=1, bold=3, thick=5).
- *
- * @internal
  */
 function numericToLineWidthToken(n: number): LineWidthToken {
   if (n <= 2) return 'thin';
@@ -185,8 +175,6 @@ function numericToLineWidthToken(n: number): LineWidthToken {
 /**
  * Maps SDK line width options to Fusion DTO line width style.
  * Validates string tokens and maps numeric widths to 'thin' | 'bold' | 'thick'.
- *
- * @internal
  */
 export function toLineWidthStyle(
   lineWidth?: LineWidth | { width?: string | number },
@@ -205,8 +193,6 @@ export function toLineWidthStyle(
 
 /**
  * Maps CSDK line.width (px) to Fusion lineWidth.customWidth on DTO.
- *
- * @internal
  */
 export function toLineCustomWidthStyle(line?: LineOptions): number | undefined {
   const width = line?.width;
@@ -218,8 +204,6 @@ export function toLineCustomWidthStyle(line?: LineOptions): number | undefined {
 
 /**
  * Maps SDK line dash options to Fusion DTO line style.
- *
- * @internal
  */
 export function toLineDashStyle(line?: LineOptions): CartesianWidgetStyle['line'] {
   if (!line?.dashStyle) return undefined;
@@ -228,8 +212,6 @@ export function toLineDashStyle(line?: LineOptions): CartesianWidgetStyle['line'
 
 /**
  * Maps SDK markers options to Fusion DTO markers style.
- *
- * @internal
  */
 export function toMarkersStyle(markers?: Markers): CartesianWidgetStyle['markers'] {
   if (!markers) return undefined;
@@ -242,8 +224,6 @@ export function toMarkersStyle(markers?: Markers): CartesianWidgetStyle['markers
 
 /**
  * Maps SDK data limits to Fusion DTO data limits.
- *
- * @internal
  */
 export function toDataLimitsStyle(dataLimits?: DataLimits): CartesianWidgetStyle['dataLimits'] {
   if (!dataLimits) return undefined;
@@ -393,8 +373,6 @@ const ALIGNMENT_TO_DTO: Record<AlignmentTypes, LegacyDesignKey> = {
 /**
  * Returns true when {@link WidgetModel.styleOptions} carries any widget container / design
  * field that was produced by {@link getFlattenWidgetDesign} (and should be written back).
- *
- * @internal
  */
 export function hasWidgetContainerStyleFields(styleOptions: WidgetStyleOptions): boolean {
   if (
@@ -424,8 +402,6 @@ export function hasWidgetContainerStyleFields(styleOptions: WidgetStyleOptions):
  *
  * Missing fields default to the corresponding values from `themeSettings.widget` so that
  * the resulting {@link WidgetDesign} is always fully populated which is critical for the widget design feature in Fusion.
- *
- * @internal
  */
 export function toWidgetDesign(
   styleOptions: WidgetStyleOptions,
@@ -485,7 +461,6 @@ export function withWidgetDesign(
  *
  * @param styleOptions - Pie style options from WidgetModel.styleOptions
  * @returns Fusion PieWidgetStyle for the widget DTO
- * @internal
  */
 export function toPieWidgetStyle(styleOptions: PieStyleOptions): WidgetStyle {
   const legend = toLegendStyle(styleOptions.legend);
@@ -511,7 +486,6 @@ export function toPieWidgetStyle(styleOptions: PieStyleOptions): WidgetStyle {
  *
  * @param styleOptions - Indicator style options from WidgetModel.styleOptions
  * @returns Fusion IndicatorWidgetStyle for the widget DTO
- * @internal
  */
 export function toIndicatorWidgetStyle(styleOptions: IndicatorStyleOptions): WidgetStyle {
   let dtoSubtype: 'simple' | 'bar' | 'round';
@@ -559,7 +533,6 @@ export function toIndicatorWidgetStyle(styleOptions: IndicatorStyleOptions): Wid
  *
  * @param styleOptions - Extracted line chart style options from WidgetModel.styleOptions
  * @returns Fusion CartesianWidgetStyle for the widget DTO
- * @internal
  */
 export function toLineWidgetStyle(styleOptions: LineStyleOptions): CartesianWidgetStyle {
   const line = toLineDashStyle(styleOptions.line);
@@ -609,7 +582,6 @@ function toStackedCartesianWidgetStyle(
  *
  * @param styleOptions - Funnel style options from WidgetModel.styleOptions
  * @returns Fusion FunnelWidgetStyle for the widget DTO
- * @internal
  */
 export function toFunnelWidgetStyle(styleOptions: FunnelStyleOptions): FunnelWidgetStyle {
   return {
@@ -631,7 +603,6 @@ export function toFunnelWidgetStyle(styleOptions: FunnelStyleOptions): FunnelWid
  *
  * @param styleOptions - Sankey style options from WidgetModel.styleOptions
  * @returns Fusion SankeyWidgetStyle for the widget DTO
- * @internal
  */
 export function toSankeyWidgetStyle(styleOptions: SankeyStyleOptions): SankeyWidgetStyle {
   return {
@@ -658,7 +629,6 @@ export function toSankeyWidgetStyle(styleOptions: SankeyStyleOptions): SankeyWid
  * @param styleOptions - Kpi style options from WidgetModel.styleOptions
  * @param valueMode - Headline value mode from WidgetModel.dataOptions.valueMode
  * @returns Fusion KpiWidgetStyle for the widget DTO
- * @internal
  */
 export function toKpiWidgetStyle(
   styleOptions: KpiStyleOptions,
@@ -684,7 +654,6 @@ export function toKpiWidgetStyle(
  *
  * @param styleOptions - Treemap style options from WidgetModel.styleOptions
  * @returns Fusion TreemapWidgetStyle for the widget DTO
- * @internal
  */
 export function toTreemapWidgetStyle(styleOptions: TreemapStyleOptions): TreemapWidgetStyle {
   const isValueMode = styleOptions.tooltip?.mode !== 'contribution';
@@ -703,7 +672,6 @@ export function toTreemapWidgetStyle(styleOptions: TreemapStyleOptions): Treemap
  *
  * @param styleOptions - Sunburst style options from WidgetModel.styleOptions
  * @returns Fusion SunburstWidgetStyle for the widget DTO
- * @internal
  */
 export function toSunburstWidgetStyle(styleOptions: SunburstStyleOptions): SunburstWidgetStyle {
   const isValueMode = styleOptions.tooltip?.mode !== 'contribution';
@@ -722,7 +690,6 @@ export function toSunburstWidgetStyle(styleOptions: SunburstStyleOptions): Sunbu
  * @param styleOptions - Bar/stackable style options from WidgetModel.styleOptions
  * @param widgetSubtype - Resolved Fusion widget subtype (e.g. 'bar/classic', 'bar/stacked', 'bar/stacked100')
  * @returns Fusion CartesianWidgetStyle for the widget DTO
- * @internal
  */
 export function toBarWidgetStyle(
   styleOptions: StackableStyleOptions,
@@ -738,7 +705,6 @@ export function toBarWidgetStyle(
  * @param styleOptions - Column/stackable style options from WidgetModel.styleOptions
  * @param widgetSubtype - Resolved Fusion widget subtype (e.g. 'column/classic', 'column/stackedcolumn', 'column/stackedcolumn100')
  * @returns Fusion CartesianWidgetStyle for the widget DTO
- * @internal
  */
 export const toColumnWidgetStyle = toBarWidgetStyle;
 
@@ -749,7 +715,6 @@ export const toColumnWidgetStyle = toBarWidgetStyle;
  *
  * @param styleOptions - Polar style options from WidgetModel.styleOptions
  * @returns Fusion PolarWidgetStyle for the widget DTO
- * @internal
  */
 export function toPolarWidgetStyle(styleOptions: PolarStyleOptions): PolarWidgetStyle {
   const dataLimits = toDataLimitsStyle(styleOptions.dataLimits);
@@ -766,8 +731,6 @@ export function toPolarWidgetStyle(styleOptions: PolarStyleOptions): PolarWidget
 /**
  * Maps SDK scatter marker size to Fusion DTO marker size style.
  * Inverse of the extraction performed by `extractScatterChartStyleOptions`.
- *
- * @internal
  */
 export function toScatterMarkerSizeStyle(
   markerSize?: ScatterStyleOptions['markerSize'],
@@ -786,7 +749,6 @@ export function toScatterMarkerSizeStyle(
  *
  * @param styleOptions - Scatter style options from WidgetModel.styleOptions
  * @returns Fusion ScatterWidgetStyle for the widget DTO
- * @internal
  */
 export function toScatterWidgetStyle(styleOptions: ScatterStyleOptions): ScatterWidgetStyle {
   const dataLimits = toDataLimitsStyle(styleOptions.dataLimits);
@@ -816,7 +778,6 @@ const DEFAULT_SCATTERMAP_MARKERS: ScattermapWidgetStyle['markers'] = {
  *
  * @param styleOptions - Scattermap style options from WidgetModel.styleOptions
  * @returns Fusion ScattermapWidgetStyle for the widget DTO
- * @internal
  */
 export function toScattermapWidgetStyle(
   styleOptions: ScattermapStyleOptions,
@@ -845,8 +806,6 @@ export function toScattermapWidgetStyle(
  * `subtype` field. Inverse of the `subtype → mapType` mapping performed by
  * {@link extractAreamapChartStyleOptions}. Defaults to `areamap/world` when
  * `mapType` is unset or unrecognized — matching Fusion default.
- *
- * @internal
  */
 export function toAreamapSubtype(mapType?: AreamapType): 'areamap/world' | 'areamap/usa' {
   return mapType === 'usa' ? 'areamap/usa' : 'areamap/world';
@@ -878,7 +837,6 @@ function toBoxplotWhiskerStyle(boxType: BoxWhiskerType): BoxplotWidgetStyle['whi
  * @param boxType - Whisker algorithm from WidgetModel.dataOptions.boxType
  * @param outliersEnabled - Whether to render boxplot outliers
  * @returns Fusion BoxplotWidgetStyle for the widget DTO
- * @internal
  */
 export function toBoxplotWidgetStyle(
   styleOptions: BoxplotStyleOptions,
@@ -921,7 +879,6 @@ export function toBoxplotWidgetStyle(
  *
  * @param styleOptions - Calendar heatmap style options from WidgetModel.styleOptions
  * @returns Fusion CalendarHeatmapWidgetStyle for the widget DTO
- * @internal
  */
 export function toCalendarHeatmapWidgetStyle(
   styleOptions: CalendarHeatmapStyleOptions,
@@ -958,7 +915,6 @@ export function toCalendarHeatmapWidgetStyle(
  *
  * @param styleOptions - Table style options from WidgetModel.styleOptions
  * @returns Fusion TableWidgetStyle for the widget DTO
- * @internal
  */
 export function toTableWidgetStyle(styleOptions: TableStyleOptions): TableWidgetStyle {
   const columnsWidth = styleOptions.columns?.width;
@@ -983,7 +939,6 @@ export function toTableWidgetStyle(styleOptions: TableStyleOptions): TableWidget
  * @param styleOptions - Pivot table style options from WidgetModel.styleOptions
  * @param grandTotals - Grand totals config from WidgetModel.dataOptions.grandTotals
  * @returns Fusion PivotWidgetStyle for the widget DTO
- * @internal
  */
 export function toPivotTableWidgetStyle(
   styleOptions: PivotTableWidgetStyleOptions,

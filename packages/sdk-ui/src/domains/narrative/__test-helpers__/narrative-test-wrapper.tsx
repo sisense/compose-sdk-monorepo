@@ -8,8 +8,6 @@ import { SisenseContextProvider } from '@/infra/contexts/sisense-context/sisense
 /**
  * Wraps narrative hooks with Sisense app context and a TanStack Query client (retry disabled).
  * Does not mount `modules/ai` providers.
- *
- * @internal
  */
 export const NarrativeTestWrapper = ({ children }: { children: ReactNode }) => (
   <SisenseContextProvider

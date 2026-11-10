@@ -1,12 +1,14 @@
-import { CascadingFilter, Filter, filterFactory, isCascadingFilter } from '@sisense/sdk-data';
+import type { CascadingFilter, Filter, MembersFilter } from '@sisense/sdk-data';
+import { createFilterFromJaql, filterFactory, isCascadingFilter } from '@sisense/sdk-data';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setTimeout } from 'timers/promises';
 
 import * as jaqlAgeRange from '@/__mocks__/data/mock-jaql-age-range.json';
 import { mockToken, mockUrl, server } from '@/__mocks__/msw';
 import * as DM from '@/__test-helpers__/sample-ecommerce';
-import { SisenseContextProviderProps } from '@/index';
+import type { SisenseContextProviderProps } from '@/index';
 import { SisenseContextProvider } from '@/infra/contexts/sisense-context/sisense-context-provider';
 
 import { CascadingFilterTile } from './cascading-filter-tile.js';
@@ -114,9 +116,70 @@ describe('CascadingFilterTile', () => {
     toggle.click();
     // check if cascading filter and all internal filters are disabled
     expect(updatedFilter && updatedFilter.config.disabled).toBe(true);
-    updatedFilter!.filters.forEach((filter) => {
+    updatedFilter?.filters.forEach((filter) => {
       expect(filter.config.disabled).toBe(true);
     });
+  });
+
+  it('keeps the lower levels when a level is expanded', async () => {
+    const fusionLevel = (column: string, member: string) =>
+      createFilterFromJaql(
+        {
+          table: 'Commerce',
+          column,
+          dim: `[Commerce.${column}]`,
+          datatype: 'text',
+          title: column,
+          filter: { members: [member] },
+          collapsed: true,
+        },
+        column,
+      );
+    const fusionCascadingFilter = filterFactory.cascading([
+      fusionLevel('Gender', 'Unspecified'),
+      fusionLevel('Age Range', '0-18'),
+    ]);
+    let updatedFilter: CascadingFilter | undefined;
+    render(
+      <SisenseContextProvider {...contextProviderProps}>
+        <CascadingFilterTile
+          filter={fusionCascadingFilter}
+          onChange={(newCascadingFilter) => {
+            updatedFilter = newCascadingFilter as CascadingFilter;
+          }}
+        />
+      </SisenseContextProvider>,
+    );
+
+    const [topExpandButton] = await screen.findAllByTestId('expand-collapse-button');
+    await userEvent.click(topExpandButton);
+
+    const [topLevel, bottomLevel] = (updatedFilter?.filters ?? []) as MembersFilter[];
+    expect(topLevel.config.collapsed).toBe(false);
+    expect(bottomLevel.members).toEqual(['0-18']);
+  });
+
+  it('queries the members of a level once that level is expanded', async () => {
+    let jaqlRequestCount = 0;
+    server.use(
+      http.post('*/api/datasources/:dataSource/jaql', () => {
+        jaqlRequestCount += 1;
+        return HttpResponse.json(jaqlAgeRange);
+      }),
+    );
+    render(
+      <SisenseContextProvider {...contextProviderProps}>
+        <CascadingFilterTile filter={cascadingFilter} onChange={() => {}} />
+      </SisenseContextProvider>,
+    );
+
+    const [topExpandButton] = await screen.findAllByTestId('expand-collapse-button');
+    await setTimeout(100);
+    expect(jaqlRequestCount).toBe(0);
+
+    await userEvent.click(topExpandButton);
+    expect(await screen.findByText('19-24')).toBeInTheDocument();
+    expect(jaqlRequestCount).toBe(1);
   });
 
   it('shows menu in tile when lock action is enabled in config', async () => {

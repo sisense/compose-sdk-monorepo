@@ -1,4 +1,4 @@
-import { Attribute, createAttribute, Filter, filterFactory } from '@sisense/sdk-data';
+import { type Attribute, createAttribute, type Filter, filterFactory } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
@@ -42,6 +42,37 @@ describe('withExcludedDateLevels', () => {
 
     expect(result).not.toBe(widget);
     expect(result).toMatchObject({ excludedDateLevels: ['Years', 'Months'] });
+  });
+
+  // An empty Calendar has no dashboard filter, yet it owns Days.
+  it('excludes the level of another FilterWidget that has no linked filter', () => {
+    const calendar: WidgetProps = { ...filterWidget(DM.Commerce.Date.Days), id: 'calendar' };
+    const widget = filterWidget(DM.Commerce.Date.Years);
+
+    const result = withExcludedDateLevels([], [calendar, widget])(widget);
+
+    expect(result).toMatchObject({ excludedDateLevels: ['Days'] });
+  });
+
+  it('claims the linked filter level, not a stale attribute level, of another FilterWidget', () => {
+    const monthsFilter = filterFactory.members(DM.Commerce.Date.Months, []);
+    // The host moved the linked filter to Months but has not updated the attribute yet.
+    const relevelled: WidgetProps = {
+      ...filterWidget(DM.Commerce.Date.Days, monthsFilter),
+      id: 'relevelled',
+    };
+    const widget = filterWidget(DM.Commerce.Date.Years);
+
+    const result = withExcludedDateLevels([monthsFilter], [relevelled, widget])(widget);
+
+    expect(result).toMatchObject({ excludedDateLevels: ['Months'] });
+  });
+
+  it('ignores FilterWidgets on another dimension and the widget itself', () => {
+    const otherDim: WidgetProps = { ...filterWidget(textAttr), id: 'country' };
+    const widget = filterWidget(DM.Commerce.Date.Years);
+
+    expect(withExcludedDateLevels([], [otherDim, widget])(widget)).toBe(widget);
   });
 
   it('does not exclude the granularity of the widget’s own linked filter', () => {

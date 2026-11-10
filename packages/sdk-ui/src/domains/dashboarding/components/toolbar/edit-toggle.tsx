@@ -12,8 +12,6 @@ const EDIT_TOGGLE_ICON_FONT_SIZE = 20;
 
 /**
  * Props for the EditToggle component
- *
- * @internal
  */
 export interface EditToggleProps {
   /**

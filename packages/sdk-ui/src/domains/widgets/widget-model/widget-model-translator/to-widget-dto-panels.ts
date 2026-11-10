@@ -110,7 +110,6 @@ function toCartesianPanels(
  *
  * @param dataOptions - Cartesian chart data options from the WidgetModel.
  * @returns Fusion panels: x-axis, values, break by.
- * @internal
  */
 export function toLinePanels(dataOptions: CartesianChartDataOptions): Panel[] {
   return toCartesianPanels(dataOptions, 'x-axis');
@@ -122,7 +121,6 @@ export function toLinePanels(dataOptions: CartesianChartDataOptions): Panel[] {
  *
  * @param dataOptions - Cartesian chart data options from the WidgetModel.
  * @returns Fusion panels: x-axis, values, break by.
- * @internal
  */
 export function toAreaPanels(dataOptions: CartesianChartDataOptions): Panel[] {
   return toCartesianPanels(dataOptions, 'x-axis');
@@ -133,7 +131,6 @@ export function toAreaPanels(dataOptions: CartesianChartDataOptions): Panel[] {
  *
  * @param dataOptions - Cartesian chart data options from the WidgetModel.
  * @returns Fusion panels: categories, values, break by.
- * @internal
  */
 export function toBarPanels(dataOptions: CartesianChartDataOptions): Panel[] {
   return toCartesianPanels(dataOptions, 'categories');
@@ -144,7 +141,6 @@ export function toBarPanels(dataOptions: CartesianChartDataOptions): Panel[] {
  *
  * @param dataOptions - Cartesian chart data options from the WidgetModel.
  * @returns Fusion panels: categories, values, break by.
- * @internal
  */
 export function toColumnPanels(dataOptions: CartesianChartDataOptions): Panel[] {
   return toCartesianPanels(dataOptions, 'categories');
@@ -155,7 +151,6 @@ export function toColumnPanels(dataOptions: CartesianChartDataOptions): Panel[] 
  *
  * @param dataOptions - Cartesian chart data options from the WidgetModel.
  * @returns Fusion panels: categories, values, break by.
- * @internal
  */
 export function toPolarPanels(dataOptions: CartesianChartDataOptions): Panel[] {
   return toCartesianPanels(dataOptions, 'categories');
@@ -171,7 +166,6 @@ export function toPolarPanels(dataOptions: CartesianChartDataOptions): Panel[] {
  *
  * @param dataOptions - Internal table data options from the WidgetModel.
  * @returns Single-element array with the `columns` panel.
- * @internal
  */
 export function toTablePanels(dataOptions: TableDataOptionsInternal): Panel[] {
   const items: PanelItem[] = dataOptions.columns
@@ -187,7 +181,6 @@ export function toTablePanels(dataOptions: TableDataOptionsInternal): Panel[] {
  *
  * @param dataOptions - Indicator chart data options from the WidgetModel.
  * @returns Fusion panels: value, min, max, secondary.
- * @internal
  */
 export function toIndicatorPanels(dataOptions: IndicatorChartDataOptions): Panel[] {
   return (['value', 'min', 'max', 'secondary'] as const).map((panelName) => ({
@@ -297,7 +290,6 @@ function toTreemapColorPanel(dataOptions: CategoricalChartDataOptions): Panel {
  *
  * @param dataOptions - Categorical chart data options from the WidgetModel.
  * @returns Fusion panels: categories, values.
- * @internal
  */
 export function toPiePanels(dataOptions: CategoricalChartDataOptions): Panel[] {
   return [
@@ -312,7 +304,6 @@ export function toPiePanels(dataOptions: CategoricalChartDataOptions): Panel[] {
  *
  * @param dataOptions - Categorical chart data options from the WidgetModel.
  * @returns Fusion panels: categories, values.
- * @internal
  */
 export function toFunnelPanels(dataOptions: CategoricalChartDataOptions): Panel[] {
   return [
@@ -327,7 +318,6 @@ export function toFunnelPanels(dataOptions: CategoricalChartDataOptions): Panel[
  *
  * @param dataOptions - Categorical chart data options from the WidgetModel.
  * @returns Fusion panels: categories, values.
- * @internal
  */
 export function toSunburstPanels(dataOptions: CategoricalChartDataOptions): Panel[] {
   return [
@@ -343,7 +333,6 @@ export function toSunburstPanels(dataOptions: CategoricalChartDataOptions): Pane
  *
  * @param dataOptions - Categorical chart data options from the WidgetModel.
  * @returns Fusion panels: categories, size, color.
- * @internal
  */
 export function toTreemapPanels(dataOptions: CategoricalChartDataOptions): Panel[] {
   return [
@@ -369,7 +358,6 @@ export function toTreemapPanels(dataOptions: CategoricalChartDataOptions): Panel
  *
  * @param dataOptions - Scatter chart data options from the WidgetModel.
  * @returns Fusion panels in fixed order; every declared panel is always present.
- * @internal
  */
 export function toScatterPanels(dataOptions: ScatterChartDataOptions): Panel[] {
   const { seriesToColorMap } = dataOptions;
@@ -422,7 +410,6 @@ export function toScatterPanels(dataOptions: ScatterChartDataOptions): Panel[] {
  *
  * @param dataOptions - Pivot table data options from the WidgetModel.
  * @returns Fusion panels: rows, columns, values.
- * @internal
  */
 export function toPivotTablePanels(dataOptions: PivotTableDataOptions): Panel[] {
   const rowItems: PanelItem[] = (dataOptions.rows ?? []).map((column) =>
@@ -549,7 +536,6 @@ function applyPivotRowsSorting(params: {
  * @param dataOptions - Scattermap chart data options from the WidgetModel.
  * @param markerSize - Optional marker-size options from WidgetModel.styleOptions.markers.size.
  * @returns Fusion panels in fixed order; every declared panel is always present.
- * @internal
  */
 export function toScattermapPanels(
   dataOptions: ScattermapChartDataOptions,
@@ -604,7 +590,6 @@ export function toScattermapPanels(
  *
  * @param dataOptions - Areamap chart data options from the WidgetModel.
  * @returns Fusion panels in fixed order; every declared panel is always present.
- * @internal
  */
 export function toAreamapPanels(dataOptions: AreamapChartDataOptions): Panel[] {
   const [geoColumn] = dataOptions.geo ?? [];
@@ -628,7 +613,6 @@ export function toAreamapPanels(dataOptions: AreamapChartDataOptions): Panel[] {
  *
  * @param dataOptions - Boxplot chart data options from the WidgetModel.
  * @returns Fusion panels in fixed order: category, value.
- * @internal
  */
 export function toBoxplotPanels(dataOptions: BoxplotChartDataOptions): Panel[] {
   const [categoryColumn] = dataOptions.category ?? [];
@@ -679,7 +663,6 @@ function toSankeyCategoryItems(dataOptions: SankeyChartDataOptions): PanelItem[]
  *
  * @param dataOptions - Sankey chart data options from the WidgetModel.
  * @returns Fusion panels in fixed order: category, value.
- * @internal
  */
 export function toSankeyPanels(dataOptions: SankeyChartDataOptions): Panel[] {
   const valueItems: PanelItem[] = dataOptions.value
@@ -702,7 +685,6 @@ export function toSankeyPanels(dataOptions: SankeyChartDataOptions): Panel[] {
  *
  * @param comparison - The kpi comparison from the widget model's data options.
  * @returns True when a `target` panel should be emitted.
- * @internal
  */
 export function isSerializableKpiTarget(
   comparison: KpiChartDataOptions['comparison'],
@@ -725,7 +707,6 @@ export function isSerializableKpiTarget(
  *
  * @param target - Fixed target value from `comparison.target`.
  * @returns Fusion panel item holding the value as a constant formula.
- * @internal
  */
 function toFixedTargetPanelItem(target: number): PanelItem {
   const formula = `${target}`;
@@ -744,7 +725,6 @@ function toFixedTargetPanelItem(target: number): PanelItem {
  *
  * @param comparison - The kpi comparison from the widget model's data options.
  * @returns The items of the `target` and `comparisonValue` panels, empty when unused.
- * @internal
  */
 function toKpiComparisonItems(comparison: KpiChartDataOptions['comparison']): {
   readonly target: PanelItem[];
@@ -787,7 +767,6 @@ function toKpiComparisonItems(comparison: KpiChartDataOptions['comparison']): {
  *
  * @param dataOptions - Kpi chart data options from the WidgetModel.
  * @returns Fusion panels in manifest order: value, category, target, comparisonValue.
- * @internal
  */
 export function toKpiPanels(dataOptions: KpiChartDataOptions): Panel[] {
   const categoryItems: PanelItem[] = dataOptions.category
@@ -815,7 +794,6 @@ export function toKpiPanels(dataOptions: KpiChartDataOptions): Panel[] {
  *
  * @param dataOptions - Calendar heatmap chart data options from the WidgetModel.
  * @returns Fusion panels: date, color.
- * @internal
  */
 export function toCalendarHeatmapPanels(dataOptions: CalendarHeatmapChartDataOptions): Panel[] {
   const dateItems: PanelItem[] = dataOptions.date
@@ -839,7 +817,6 @@ export function toCalendarHeatmapPanels(dataOptions: CalendarHeatmapChartDataOpt
  *
  * @param dataOptions - Generic data options keyed by the plugin's input names.
  * @returns One Fusion panel per declared input.
- * @internal
  */
 export function toCustomWidgetPanels(dataOptions: GenericDataOptions | undefined): Panel[] {
   if (!dataOptions) return [];

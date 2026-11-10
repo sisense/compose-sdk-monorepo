@@ -2,7 +2,9 @@ import type { CascadingFilter, DataSource, Filter } from '@sisense/sdk-data';
 import { filterFactory, isCascadingFilter } from '@sisense/sdk-data';
 
 import { useSynchronizedFilter } from '@/domains/filters/hooks/use-synchronized-filter.js';
-import { clearMembersFilter, cloneFilterAndToggleDisabled } from '@/shared/utils/filters.js';
+import { withLevelsBelowCleared } from '@/domains/filters/shared/cascading-levels.js';
+import { areFiltersEqual } from '@/shared/utils/filters-comparator.js';
+import { cloneFilterAndToggleDisabled } from '@/shared/utils/filters.js';
 
 import { asSisenseComponent } from '../../../../infra/decorators/component-decorators/as-sisense-component.js';
 import type { FilterVariant } from '../common/filter-utils.js';
@@ -81,19 +83,19 @@ export const CascadingFilterTile = asSisenseComponent({ componentName: 'Cascadin
       changedLevelFilter: Filter,
       changedLevelFilterIndex: number,
     ) => {
-      const newLevelFilters = filter.filters.map((levelFilter, index) => {
-        if (index === changedLevelFilterIndex) {
-          return changedLevelFilter;
-        }
-        if (index > changedLevelFilterIndex) {
-          return clearMembersFilter(levelFilter);
-        }
-        return levelFilter;
-      });
+      // Expanding or collapsing a level leaves its value as is, so the levels below are kept
+      const isValueChanged = !areFiltersEqual(
+        filter.filters[changedLevelFilterIndex],
+        changedLevelFilter,
+      );
+      const levelFilters = filter.filters.map((levelFilter, index) =>
+        index === changedLevelFilterIndex ? changedLevelFilter : levelFilter,
+      );
+      const newLevelFilters = isValueChanged
+        ? withLevelsBelowCleared(changedLevelFilterIndex)(levelFilters)
+        : levelFilters;
 
-      const { guid, disabled } = filter.config;
-
-      const newCascadingFilter = filterFactory.cascading(newLevelFilters, { guid, disabled });
+      const newCascadingFilter = filterFactory.cascading(newLevelFilters, filter.config);
 
       if (isCascadingFilter(newCascadingFilter)) {
         updateFilter(newCascadingFilter);

@@ -489,17 +489,35 @@ export interface BaseFilterConfig {
    * @category Base Configurations
    */
   locked?: boolean;
+
+  /**
+   * Boolean flag whether the filter tile is collapsed.
+   *
+   * Applies to filter tiles that can be expanded and collapsed, for example the tiles of a
+   * filters panel. The tile updates this flag when the user expands or collapses it and reports
+   * the change through its `onChange` callback, so the expand state is kept with the filter.
+   * The flag is UI state only: it changes neither the filter query nor the filter `name`.
+   *
+   * If not specified, the tile is collapsed.
+   *
+   * @category Base Configurations
+   * @internal
+   */
+  collapsed?: boolean;
 }
 
 /**
  * Complete configuration for base filter
  *
- * All properties are required except for originalFilterJaql
+ * All properties are required except for originalFilterJaql and collapsed
  *
  * @internal
  */
-export type CompleteBaseFilterConfig = Required<Omit<BaseFilterConfig, 'originalFilterJaql'>> & {
+export type CompleteBaseFilterConfig = Required<
+  Omit<BaseFilterConfig, 'originalFilterJaql' | 'collapsed'>
+> & {
   originalFilterJaql?: FilterJaql;
+  collapsed?: boolean;
 };
 
 /**
@@ -542,15 +560,16 @@ export interface MembersFilterConfig extends BaseFilterConfig {
 /**
  * Complete configuration for members filter
  *
- * All properties are required except for originalFilterJaql and backgroundFilter
+ * All properties are required except for originalFilterJaql, backgroundFilter and collapsed
  *
  * @internal
  */
 export type CompleteMembersFilterConfig = Required<
-  Omit<MembersFilterConfig, 'originalFilterJaql' | 'backgroundFilter'>
+  Omit<MembersFilterConfig, 'originalFilterJaql' | 'backgroundFilter' | 'collapsed'>
 > & {
   originalFilterJaql?: FilterJaql;
   backgroundFilter?: Filter;
+  collapsed?: boolean;
 };
 
 /**

@@ -12,13 +12,13 @@ Pivot table with pagination.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`PivotTableProps`](../interfaces/interface.PivotTableProps.md) | Pivot Table properties |
+| `props` | [`PivotTableProps`](../interfaces/interface.PivotTableProps.md) | Pivot Table properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Pivot Table component
+Pivot Table component.
 
 ## Example
 

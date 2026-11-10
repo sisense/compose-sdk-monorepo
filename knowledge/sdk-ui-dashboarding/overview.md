@@ -19,13 +19,13 @@ features (common filters, edit-mode layout, jump-to-dashboard, tabber, header, p
 | What        | Where                                                                                                                                   |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | Barrel      | `packages/sdk-ui/src/domains/dashboarding/index.ts` — components, composed hook, persistence manager, hooks, types                      |
-| Components  | `Dashboard` — `dashboard.tsx:71`; `DashboardById` — `dashboard-by-id.tsx:47` (both wrapped in `asSisenseComponent`)                     |
-| Composition | `useComposedDashboard` — `use-composed-dashboard.tsx:586`; `useComposedDashboardInternal` — `:168`                                      |
+| Components  | `Dashboard` — `dashboard.tsx:73`; `DashboardById` — `dashboard-by-id.tsx:48` (both wrapped in `asSisenseComponent`)                     |
+| Composition | `useComposedDashboard` — `use-composed-dashboard.tsx:628`; `useComposedDashboardInternal` — `:187`                                      |
 | Model       | sub-barrel `dashboard-model/index.ts`; reducer under `dashboard-model/use-dashboard-model/`                                             |
-| Persistence | `DashboardPersistenceManager` — `persistence/types.ts:17`; `useWidgetUpdatesPersistence` — `hooks/use-widget-updates-persistence.ts:77` |
+| Persistence | `DashboardPersistenceManager` — `persistence/types.ts:18`; `useWidgetUpdatesPersistence` — `hooks/use-widget-updates-persistence.ts:44` |
 | Module      | `DASHBOARD_MODULE_NAME = 'dashboard'` — `dashboard-module/dashboard-module.ts:6`                                                        |
 | Defaults    | `DEFAULT_DASHBOARD_CONFIG`, `DEFAULT_DASHBOARD_BY_ID_CONFIG` — `constants.ts`                                                           |
-| Theme       | `useDashboardTheme` (@alpha) — `use-dashboard-theme.tsx:60`                                                                             |
+| Theme       | `useDashboardTheme` (@alpha) — `use-dashboard-theme.tsx:57`                                                                             |
 
 Public-API level is decided per symbol by which barrel re-exports it: `public.ts`, `beta.ts` or
 `alpha.ts` under `packages/sdk-ui/src/public-api/`, or the barrel of a non-public entry point
@@ -37,24 +37,25 @@ and `dashboardHelpers` are **public**; `DashboardWidgetDateLevelChangedEvent` is
 `getDashboardModel(s)` are **@internal** (consumed by the Vue composable and the Angular
 service through `@sisense/sdk-ui-preact/internal`), and `getDashboardModel` and
 `useDashboardModel` are also **@sisenseInternal**; the `dashboard` module, `withHeaderItem`,
-`createDashboardPersistenceManager`, `useDashboardPersistence` and the reducer action enum are
-**@sisenseInternal**. Each concept doc lists the level of every symbol it names.
+`createDashboardPersistenceManager`, `useDashboardPersistence`, the reducer action enum and
+`revealWidget` are **@sisenseInternal**. Each concept doc lists the level of every symbol it names.
 
 ## Module map
 
-| Concept doc                                                 | Source                                                            | What it covers                                                                 |
-| ----------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| [Dashboard and DashboardById](./dashboard-components.md)    | `dashboard.tsx`, `dashboard-by-id.tsx`, `components/`, `types.ts` | Component tree, `DashboardConfig` family with defaults, `onChange` event union |
-| [useComposedDashboard](./composed-dashboard.md)             | `use-composed-dashboard.tsx`                                      | The 12-step widget-props pipeline, options and result contract                 |
-| [Dashboard header](./dashboard-header.md)                   | `components/dashboard-header/`, `dashboard-helpers.ts`            | Header targets, item resolution order, `dashboardHelpers`, `withHeaderItem`    |
-| [Dashboard module](./dashboard-module.md)                   | `dashboard-module/`                                               | `customizations` middleware registry and how `Dashboard` applies it            |
-| [Dashboard model and DTO translation](./dashboard-model.md) | `dashboard-model/` (except `use-dashboard-model/`)                | `DashboardModel`, REST fetch helpers, translator, permission-derived config    |
-| [Dashboard model reducer](./dashboard-model-reducer.md)     | `dashboard-model/use-dashboard-model/`                            | Action enum, persist middleware, `useDashboardPersistence`                     |
-| [Dashboard persistence manager](./persistence-manager.md)   | `persistence/`                                                    | `addWidget` / `updateWidget` contract, update kinds, `deepMerge` semantics     |
-| [Common filters and cross-filtering](./common-filters.md)   | `common-filters/`                                                 | Dashboard filters to widget props, selection to filter, cascading, relations   |
-| [Editable layout](./editable-layout.md)                     | `components/editable-layout/`, layout and edit-mode hooks         | dnd-kit drop model, resize, edit mode with undo history                        |
-| [Jump to dashboard](./jump-to-dashboard.md)                 | `hooks/jtd/`, `use-jtd*.ts`, `components/jtd-dashboard.tsx`       | Config normalization, filter transfer rules, handlers, modal                   |
-| [Widget actions](./widget-actions.md)                       | `hooks/` (tabber, duplicate, rename, downloads, updates)          | Menu-item hooks, tabber visibility rule, download and persistence paths        |
+| Concept doc                                                      | Source                                                            | What it covers                                                                 |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| [Dashboard and DashboardById](./dashboard-components.md)         | `dashboard.tsx`, `dashboard-by-id.tsx`, `components/`, `types.ts` | Component tree, `DashboardConfig` family with defaults, `onChange` event union |
+| [useComposedDashboard](./composed-dashboard.md)                  | `use-composed-dashboard.tsx`                                      | The 12-step widget-props pipeline, options and result contract                 |
+| [Dashboard header](./dashboard-header.md)                        | `components/dashboard-header/`, `dashboard-helpers.ts`            | Header targets, item resolution order, `dashboardHelpers`, `withHeaderItem`    |
+| [Dashboard module](./dashboard-module.md)                        | `dashboard-module/`                                               | `customizations` middleware registry and how `Dashboard` applies it            |
+| [Dashboard model and DTO translation](./dashboard-model.md)      | `dashboard-model/` (except `use-dashboard-model/`)                | `DashboardModel`, REST fetch helpers, translator, permission-derived config    |
+| [Dashboard model reducer](./dashboard-model-reducer.md)          | `dashboard-model/use-dashboard-model/`                            | Action enum, persist middleware, `useDashboardPersistence`                     |
+| [Dashboard persistence manager](./persistence-manager.md)        | `persistence/`                                                    | `addWidget` / `updateWidget` contract, update kinds, `deepMerge` semantics     |
+| [Common filters and cross-filtering](./common-filters.md)        | `common-filters/`                                                 | Dashboard filters to widget props, selection to filter, cascading, relations   |
+| [Editable layout](./editable-layout.md)                          | `components/editable-layout/`, layout and edit-mode hooks         | dnd-kit drop model, resize, edit mode with undo history                        |
+| [Jump to dashboard](./jump-to-dashboard.md)                      | `hooks/jtd/`, `use-jtd*.ts`, `components/jtd-dashboard.tsx`       | Config normalization, filter transfer rules, handlers, modal                   |
+| [Linked narrative figures and widget reveal](./widget-reveal.md) | `reveal-widget/`, `hooks/use-dashboard-widget-links.ts`           | Answers to a narrative's widget links, scroll-and-highlight, `data-widget-id`  |
+| [Widget actions](./widget-actions.md)                            | `hooks/` (tabber, duplicate, rename, downloads, updates)          | Menu-item hooks, tabber visibility rule, download and persistence paths        |
 
 ## Cross-cutting invariants
 
@@ -67,7 +68,7 @@ service through `@sisense/sdk-ui-preact/internal`), and `getDashboardModel` and
    so their output is what `Dashboard` renders but never feeds back into the hook's gating.
    See [composed-dashboard](./composed-dashboard.md) and [dashboard-module](./dashboard-module.md).
 2. **Config defaults are applied in `Dashboard`, not in the hook.** `useDefaults` runs twice in
-   `dashboard.tsx:88` and `:291`; the hook receives the raw prop config and gates
+   `dashboard.tsx:90` and `:294`; the hook receives the raw prop config and gates
    duplicate/rename/download on it. `header` and `tabbers` are deliberately outside
    `DEFAULT_DASHBOARD_CONFIG` (`constants.ts:11`). For `DashboardById` precedence is
    `code defaults → asPermissionDerivedConfig(userAuth) → props`
@@ -79,10 +80,10 @@ service through `@sisense/sdk-ui-preact/internal`), and `getDashboardModel` and
    See [editable-layout](./editable-layout.md) and [widget-actions](./widget-actions.md).
 4. **Two persistence paths, chosen by event kind.** Of the `DashboardChangeEvent` types,
    `DashboardById` routes only `'filters/updated'` and `'widgetsPanel/layout/updated'` through
-   the reducer (`use-dashboard-model-utils.ts:16`), and a layout update that drops widgets also deletes them on the server; per-widget writes (duplicate, rename,
+   the reducer (`use-dashboard-model-utils.ts:15`), and a layout update that drops widgets also deletes them on the server; per-widget writes (duplicate, rename,
    scroller, column widths, custom options) go through `DashboardPersistenceManager`,
    fire-and-forget with `console.error`. The reducer path runs the persist middleware
-   **before** dispatch (`use-dashboard-persistence.ts:172`), so REST bodies are built from the
+   **before** dispatch (`use-dashboard-persistence.ts:177`), so REST bodies are built from the
    pre-reducer snapshot and there is no reducer-level optimistic insert. See
    [dashboard-model-reducer](./dashboard-model-reducer.md) and
    [persistence-manager](./persistence-manager.md).
@@ -97,14 +98,17 @@ service through `@sisense/sdk-ui-preact/internal`), and `getDashboardModel` and
    guids on purpose because they target another dashboard. Continues
    [sdk-data filter relations](../sdk-data/filter-relations.md). See
    [common-filters](./common-filters.md) and [jump-to-dashboard](./jump-to-dashboard.md).
-7. **WAT authentication disables persistence** (`use-dashboard-model-utils.ts:43`) and forces
+7. **WAT authentication disables persistence** (`use-dashboard-model-utils.ts:41`) and forces
    per-widget GETs on load. See [dashboard-model](./dashboard-model.md).
 8. **Persistence identity churn can drop pending widget updates.** `DashboardById` memoises the
-   manager on `dispatchChanges` (`dashboard-by-id.tsx:71-73`), and `dispatchChanges` depends on
-   the local dashboard (`use-dashboard-persistence.ts:188-197`). A model update that changes the
+   manager on `dispatchChanges` (`dashboard-by-id.tsx:72-74`), and `dispatchChanges` depends on
+   the local dashboard (`use-dashboard-persistence.ts:194-204`). A model update that changes the
    local dashboard therefore yields a new manager, and `useWidgetUpdatesPersistence` cancels its
    500 ms debouncers and discards pending updates on that change. An update scheduled inside the
-   window is lost only when such a model update lands first, not on every dispatch. Read from
+   window is lost only when such a model update lands first, not on every dispatch. A registry
+   change does not re-create it: `useDashboardPersistence` takes the stable registry root
+   (`useWidgetDefinitionRegistryRoot`, `:156`), never the view; the root changes only when new
+   definitions or plugins re-create the registry. Read from
    code, not yet confirmed by a reproduction.
    See [persistence-manager](./persistence-manager.md).
 
@@ -116,7 +120,6 @@ Recorded so nobody copies them; each concept doc carries the `file:line`.
   `MenuIds` entry.
 - `applyRightClickNavigation` and `useJtdWidget` mutate spread copies in place; the same
   registration pattern in `useCommonFilters` is safe only because it operates on a `cloneDeep`.
-- `useFiltersPanelCollapsedState` reads `localStorage` synchronously during render.
 - The dev docs under `persistence/__dev-docs__/` describe a `patchWidget` method and a
   `PATCH_WIDGET` action that do not exist; the manager has only `addWidget` and `updateWidget`.
 - The `hooks/index.ts` comment says `applyJtdToWidget` and `normalizeToJtdConfig` are used by

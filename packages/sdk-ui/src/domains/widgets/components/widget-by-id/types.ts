@@ -25,6 +25,8 @@ import type { FilterWidgetControlStyleOptions } from '../filter-widget/types';
 
 /**
  * The type of a widget on a dashboard that is a variant of Cartesian widget.
+ *
+ * @public
  */
 export type CartesianWidgetType =
   | 'chart/line'
@@ -35,28 +37,38 @@ export type CartesianWidgetType =
 
 /**
  * The type of a widget on a dashboard that is a variant of Categorical widget.
+ *
+ * @public
  */
 export type CategoricalWidgetType = 'chart/pie' | 'chart/funnel' | 'treemap' | 'sunburst';
 
 /**
  * The type of a widget on a dashboard that is a variant of tabular widget.
+ *
+ * @public
  */
 export type TabularWidgetType = 'tablewidget' | 'tablewidgetagg' | 'pivot' | 'pivot2';
 
 /**
  * The type of a widget on a dashboard that is a variant of text widget.
+ *
+ * @public
  */
 export type TextWidgetType = 'richtexteditor';
 
 /**
  * The type of a widget on a dashboard that is the AI dashboard narrative widget.
  * Maps to the `'narrative'` widget type in Compose SDK.
+ *
+ * @sisenseInternal
  */
 export type NarrativeWidgetType = 'dashboardnarrative';
 
 /**
- * The type of a widget on a dashboard that is a variant of plugin widget.
- * This represents the widget type in Fusion/DTO layer.
+ * The `type` of a plugin widget on a dashboard that Compose SDK renders itself, such as the tabber
+ * (`'WidgetsTabber'`).
+ *
+ * @sisenseInternal
  */
 export type FusionPluginWidgetType = 'WidgetsTabber';
 
@@ -66,7 +78,9 @@ export type FusionPluginWidgetType = 'WidgetsTabber';
  */
 export type CsdkPluginWidgetType = 'tabber-buttons';
 /**
- * The type of a widget on a dashboard.
+ * The type of a widget on a dashboard: a string such as `'chart/line'`.
+ *
+ * @sisenseInternal
  */
 export type FusionWidgetType =
   | CartesianWidgetType
@@ -205,8 +219,6 @@ export interface WidgetDto {
  *
  * This is the (not-comprehensive) structure of the response from the
  * `/api/elasticubes/hierarchies` endpoint.
- *
- * @internal
  */
 export interface HierarchyDto {
   _id: string;
@@ -218,15 +230,14 @@ export interface HierarchyDto {
 
 /**
  * The scroll location of the navigator scroller / auto zoom feature.
+ *
+ * @public
  */
 export type AutoZoomNavigatorScrollerLocation = {
   min: number;
   max: number;
 };
 
-/**
- * @internal
- */
 type EmptyAutoZoomNavigatorScrollerLocation = {
   min: null;
   max: null;
@@ -382,6 +393,8 @@ export type PanelItem = {
   };
   panel?: string;
   hierarchies?: HierarchyId[];
+  /** Fusion item handlers; the SDK does not read them, and keeps them on a rebuilt widget. */
+  handlers?: unknown[];
 };
 
 type WidgetJaql = Jaql | SharedFormulaJaql;
@@ -520,9 +533,6 @@ type LabelsStyle = {
   xOffset?: number | null;
   /** Vertical offset of value labels in pixels. */
   yOffset?: number | null;
-  /**
-   * @internal
-   */
   labels?: {
     enabled?: boolean;
     stacked?: boolean;
@@ -909,8 +919,6 @@ export type CalendarHeatmapWidgetStyle = {
 
 /**
  * Fusion `style.narration` payload (chart widgets and others that support narration).
- *
- * @internal
  */
 export type WidgetDtoNarration = {
   enabled?: boolean;
@@ -964,8 +972,6 @@ export type WidgetStyle = {
 
 /**
  * The DTO style of a filter widget (`type: 'filter'`).
- *
- * @internal
  */
 export type FilterWidgetDtoStyle = {
   /**
@@ -998,6 +1004,11 @@ export type FilterWidgetDtoStyle = {
    * prop accepts.
    */
   timeFrames?: string[];
+  /**
+   * Time Frame — whether the frames show as chips instead of a dropdown. Missing reads as
+   * `false`. Only meaningful when `filterType` is `'period'`.
+   */
+  showAsChips?: boolean;
   /**
    * Rank — the JAQL of the measure the filter ranks by (an aggregated column or a formula), as
    * stored by the host. Only meaningful when `filterType` is `'rank'`.

@@ -19,6 +19,13 @@ vi.mock('./use-date-mask', () => ({
   useDateMask: () => ({ mask: DEFAULT_DATE_MASK, locale: 'en-US' }),
 }));
 
+/*
+ * Each test drives a large, heavily styled tree through several user interactions, a few hundred
+ * ms locally but several times that on a busy CI runner. The tests are kept cheap; this is the
+ * backstop against the default 5s limit.
+ */
+vi.setConfig({ testTimeout: 15_000 });
+
 const years = new DimensionalLevelAttribute(
   'Years',
   '[Commerce.Date (Calendar)]',
@@ -73,7 +80,7 @@ describe('DateRangePickerFilter — fields as the trigger (no separate closed su
   });
 
   it('clicking either field opens the shared panel, activated on that end', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     setup();
 
     await openPanel(user, 'to');
@@ -86,7 +93,7 @@ describe('DateRangePickerFilter — fields as the trigger (no separate closed su
 
   describe('typed hand-off (CodeRabbit review finding)', () => {
     it('hands off to To once a full, valid date is typed into From — caret follows', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ delay: null });
       setup();
 
       await openPanel(user, 'from');
@@ -107,7 +114,7 @@ describe('DateRangePickerFilter — fields as the trigger (no separate closed su
     // A full part hops the caret over the separator on its own, so the `/` a reader types
     // next must not jump again — `03/06/2026` used to land as `03/DD/0620`.
     it('keeps both ends intact when the dates are typed with separators', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ delay: null });
       setup();
 
       await openPanel(user, 'from');
@@ -120,7 +127,7 @@ describe('DateRangePickerFilter — fields as the trigger (no separate closed su
     });
 
     it('does not hand back to From once a full, valid date is typed into To (one-directional)', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ delay: null });
       setup();
 
       await openPanel(user, 'to');
@@ -131,7 +138,7 @@ describe('DateRangePickerFilter — fields as the trigger (no separate closed su
     });
 
     it('does not hand off completing From when To already holds a value', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ delay: null });
       const filter = filterFactory.dateRange(years, undefined, '2026-04-10');
       setup({ filter });
 
@@ -149,7 +156,7 @@ describe('DateRangePickerFilter — fields as the trigger (no separate closed su
     // its own month into view once the mask is full, so the grid and the field never
     // disagree about which month is being talked about.
     it('scrolls the two-month grid to a typed date outside the current window', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ delay: null });
       setup();
 
       await openPanel(user, 'from');
@@ -168,7 +175,7 @@ describe('DateRangePickerFilter — fields as the trigger (no separate closed su
     });
 
     it('does not move the window for a typed date already inside it', async () => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ delay: null });
       setup();
 
       await openPanel(user, 'from');
@@ -201,7 +208,7 @@ describe('DateRangePickerFilter — Apply / Cancel', () => {
   /* Cancel and Apply are separate tests: one test typing both ends twice (32 keystrokes, a
      two-month calendar re-rendered on each) ran past the 5s limit on a slow CI runner. */
   it('does not publish a typed range on Cancel', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { onFilterUpdate } = setup();
 
     await openPanel(user);
@@ -215,7 +222,7 @@ describe('DateRangePickerFilter — Apply / Cancel', () => {
   });
 
   it('publishes an inclusive both-bounds range on Apply', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { onFilterUpdate } = setup();
 
     await openPanel(user);
@@ -231,7 +238,7 @@ describe('DateRangePickerFilter — Apply / Cancel', () => {
   });
 
   it('applies an open-ended From-only range', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { onFilterUpdate } = setup();
 
     await openPanel(user);
@@ -242,7 +249,7 @@ describe('DateRangePickerFilter — Apply / Cancel', () => {
   });
 
   it('clears to include-all when both ends are empty on Apply', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const filter = filterFactory.dateRange(years, '2026-01-14', '2026-04-10');
     const { onFilterUpdate } = setup({ filter });
 
@@ -256,7 +263,7 @@ describe('DateRangePickerFilter — Apply / Cancel', () => {
 
 describe('DateRangePickerFilter — typed inversion is refused, not applied', () => {
   it('closes on Apply without publishing, and keeps the rejected pair under the closed fields', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { onFilterUpdate } = setup();
 
     await openPanel(user);
@@ -276,7 +283,7 @@ describe('DateRangePickerFilter — typed inversion is refused, not applied', ()
   });
 
   it('attaches the inverted flag to From instead when From is the field just edited', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { onFilterUpdate } = setup();
 
     await openPanel(user, 'to');
@@ -291,7 +298,7 @@ describe('DateRangePickerFilter — typed inversion is refused, not applied', ()
   });
 
   it('reopening reseeds the draft from the rejected pair, not the last-applied value', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     setup();
 
     await openPanel(user);
@@ -307,7 +314,7 @@ describe('DateRangePickerFilter — typed inversion is refused, not applied', ()
 
 describe('DateRangePickerFilter — panel Clear', () => {
   it('empties both fields and keeps the panel open, without applying', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { onFilterUpdate } = setup();
 
     await openPanel(user);
@@ -328,7 +335,7 @@ describe('DateRangePickerFilter — per-field ✕ (review finding: closed ✕ mu
      already follows (changeEnd) — so the reader still has to Apply to actually clear the
      committed filter. */
   it('opens the panel with the clicked end blanked, rather than publishing directly, when the fields are closed', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const filter = filterFactory.dateRange(years, '2026-01-14', '2026-04-10');
     const { onFilterUpdate } = setup({ filter });
 
@@ -347,7 +354,7 @@ describe('DateRangePickerFilter — per-field ✕ (review finding: closed ✕ mu
   });
 
   it('clears just the active draft end while the panel stays open', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const filter = filterFactory.dateRange(years, '2026-01-14', '2026-04-10');
     const { onFilterUpdate } = setup({ filter });
 
@@ -361,7 +368,7 @@ describe('DateRangePickerFilter — per-field ✕ (review finding: closed ✕ mu
   });
 
   it("opens the panel preserving the other end's fault when clearing one end of a rejected pair", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { onFilterUpdate } = setup();
 
     await openPanel(user);
@@ -384,7 +391,7 @@ describe('DateRangePickerFilter — per-field ✕ (review finding: closed ✕ mu
 
 describe('DateRangePickerFilter — idle empty-state word (prototype parity)', () => {
   it('shows the idle From/To word for an empty, unfocused end, and the mask guide once it is focused', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     setup({ earliestData: EARLIEST, latestData: LATEST });
 
     expect(screen.getByText('filterWidget.dateRange.from')).toBeInTheDocument();
@@ -409,7 +416,7 @@ describe('DateRangePickerFilter — panel readout falls back once typed text sto
      edited back down to something that no longer parses, the readout drops the formatted
      date and falls back to the data bound, exactly as it does for a still-empty end. */
   it('shows the bound fallback the moment a complete, valid From stops parsing', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     setup({ earliestData: EARLIEST, latestData: LATEST });
 
     await openPanel(user, 'from');
@@ -434,7 +441,7 @@ describe('DateRangePickerFilter — disabled', () => {
   // disabled and never dispatches its own click) reached that field's Box onClick
   // unguarded and opened the panel anyway.
   it('does not open the panel on a click that lands on a field box padding, not either input', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     setup({ disabled: true });
 
     await user.click(screen.getByTestId('filter-widget-date-range-from-trigger'));

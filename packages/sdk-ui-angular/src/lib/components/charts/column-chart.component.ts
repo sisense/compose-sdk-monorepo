@@ -10,6 +10,8 @@ import { DataPointEvent, DataPointsEvent } from '../../types/data-point';
 
 /**
  * Props of the {@link ColumnChartComponent}.
+ *
+ * @public
  */
 export interface ColumnChartProps
   extends WithoutPreactChartEventProps<ColumnChartPropsPreact>,
@@ -42,6 +44,7 @@ export interface ColumnChartProps
  * ```
  * <img src="media://column-chart-example-1.png" width="700px" />
  * @group Charts
+ * @public
  */
 @Component({
   standalone: false,

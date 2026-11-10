@@ -5,7 +5,6 @@
  * Panel chrome: {@link ConditionFilterShell}; navigation state:
  * {@link useConditionFilterPanel}. This file owns text draft mapping, validation,
  * and value fields.
- * @internal
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { KeyboardEvent } from 'react';
@@ -59,7 +58,7 @@ import { PanelTextInput } from './panel-text-input.js';
 import { Selector } from './selector';
 import { useConditionFilterPanel } from './use-condition-filter-panel.js';
 
-/** @internal */
+/** Props of the text condition filter. */
 export type ConditionFilterTextProps = FieldOwnProps & {
   attribute: Attribute;
   /** Linked dashboard filter — text conditions are read in; anything else seeds empty. */
@@ -125,7 +124,6 @@ const HINT_MATCH_BY_OP: Partial<
  * move the highlight; Enter commits it; Escape clears the highlight.
  * @param props - Entry key, value handlers, member catalogue, and field chrome
  * @returns The text field and, while typing, the matching member hint list
- * @internal
  */
 function ConditionTextEntry({
   entryKey,
@@ -265,7 +263,6 @@ function ConditionTextEntry({
 /**
  * @param props - Attribute, linked filter, and publish callback
  * @returns The Condition trigger and its drill-in panel
- * @internal
  */
 export function ConditionFilterText({
   attribute,

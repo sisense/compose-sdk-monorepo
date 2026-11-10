@@ -17,8 +17,6 @@ const Zone = styled.div<{ highlighted: boolean }>`
 
 /**
  * Props for the DroppableZone component
- *
- * @internal
  */
 type DroppableZoneProps = {
   /**
@@ -33,8 +31,6 @@ type DroppableZoneProps = {
 
 /**
  * Renders a droppable zone component that allows drop operations.
- *
- * @internal
  */
 export const DroppableZone = ({ id, data }: DroppableZoneProps) => {
   const { isOver, setNodeRef } = useDroppable({

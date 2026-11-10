@@ -68,7 +68,7 @@ type FilterEditorDatetimeProps = {
   showMultiselectToggle?: boolean;
 };
 
-/** @internal */
+/** Filter editor for datetime attributes. */
 export const FilterEditorDatetime = ({
   filter,
   onChange,

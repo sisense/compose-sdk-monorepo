@@ -11,7 +11,7 @@ import {
   type MembersFilter,
   Sort,
 } from '@sisense/sdk-data';
-import { act, fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -24,6 +24,7 @@ import {
   FilterWidgetDropdown,
   getEffectiveMultiselect,
 } from './filter-widget-dropdown.js';
+import { timeFrameToFilter } from './time-frame';
 
 describe('asSingleSelectionMembers', () => {
   it('keeps the alphabetically-first member when more than one is selected', () => {
@@ -1390,6 +1391,61 @@ describe('FilterWidgetDropdown', () => {
     expect(offered).not.toContain(DateLevels.Years);
   });
 
+  it('does not offer a Time Frame preset on a level another filter already claims', () => {
+    const { getByTestId } = render(
+      <FilterWidgetDropdown
+        attribute={DM.Commerce.Date.Quarters}
+        filterType="period"
+        onFilterUpdate={vi.fn()}
+        excludedDateLevels={[DateLevels.Years, DateLevels.Days]}
+      />,
+    );
+
+    fireEvent.click(getByTestId('filter-widget-time-frame-trigger'));
+    const keys = within(getByTestId('filter-widget-time-frame-list'))
+      .getAllByRole('option')
+      .map((row) =>
+        (row.getAttribute('data-testid') ?? '').replace('filter-widget-time-frame-row-', ''),
+      );
+    expect(keys.some((key) => key.endsWith(':Year'))).toBe(false);
+    expect(keys.some((key) => key.endsWith(':Day'))).toBe(false);
+    expect(keys).toContain('this:1:Quarter');
+  });
+
+  it('does not offer presets on its own level while another filter claims it and nothing is picked', () => {
+    // A fresh widget has no linked filter yet, so a dashboard filter on its level is not its own.
+    const { getByTestId } = render(
+      <FilterWidgetDropdown
+        attribute={DM.Commerce.Date.Years}
+        filterType="period"
+        onFilterUpdate={vi.fn()}
+        excludedDateLevels={[DateLevels.Years]}
+      />,
+    );
+
+    fireEvent.click(getByTestId('filter-widget-time-frame-trigger'));
+    const keys = within(getByTestId('filter-widget-time-frame-list'))
+      .getAllByRole('option')
+      .map((row) =>
+        (row.getAttribute('data-testid') ?? '').replace('filter-widget-time-frame-row-', ''),
+      );
+    expect(keys.some((key) => key.endsWith(':Year'))).toBe(false);
+  });
+
+  it('disables Time Frame when every offered preset sits on a claimed level', () => {
+    const { getByTestId } = render(
+      <FilterWidgetDropdown
+        attribute={DM.Commerce.Date.Quarters}
+        filterType="period"
+        onFilterUpdate={vi.fn()}
+        timeFrames={['this:1:Year', 'last:1:Year']}
+        excludedDateLevels={[DateLevels.Years]}
+      />,
+    );
+
+    expect(getByTestId('filter-widget-time-frame-trigger')).toBeDisabled();
+  });
+
   it('offers every level the widget supports when nothing is claimed', () => {
     const { getByTestId } = render(
       <FilterWidgetDropdown
@@ -2745,5 +2801,181 @@ describe('FilterWidgetDropdown — range', () => {
     expect(onFilterUpdate).toHaveBeenCalledWith(
       expect.objectContaining({ __serializable: 'DateRangeFilter' }),
     );
+  });
+});
+
+describe('FilterWidgetDropdown — Time Frame as chips', () => {
+  const chipKeys = (container: HTMLElement) =>
+    Array.from(
+      container.querySelectorAll('[data-testid="filter-widget-time-frame-chips"] [data-chip-key]'),
+    ).map((chip) => chip.getAttribute('data-chip-key'));
+
+  it('draws the frames as chips instead of the dropdown when showAsChips is on', () => {
+    const { getByTestId, queryByTestId } = render(
+      <FilterWidgetDropdown
+        attribute={DM.Commerce.Date.Years}
+        filterType="period"
+        showAsChips
+        onFilterUpdate={vi.fn()}
+      />,
+    );
+    expect(getByTestId('filter-widget-time-frame-chips')).toBeTruthy();
+    expect(queryByTestId('filter-widget-time-frame-trigger')).toBeNull();
+  });
+
+  it('keeps the dropdown when showAsChips is off', () => {
+    const { getByTestId, queryByTestId } = render(
+      <FilterWidgetDropdown
+        attribute={DM.Commerce.Date.Years}
+        filterType="period"
+        onFilterUpdate={vi.fn()}
+      />,
+    );
+    expect(getByTestId('filter-widget-time-frame-trigger')).toBeTruthy();
+    expect(queryByTestId('filter-widget-time-frame-chips')).toBeNull();
+  });
+
+  it('ignores showAsChips for every type other than Time Frame', () => {
+    const { queryByTestId } = render(
+      <FilterWidgetDropdown
+        attribute={DM.Commerce.Date.Years}
+        filterType="calendar"
+        showAsChips
+        onFilterUpdate={vi.fn()}
+      />,
+    );
+    expect(queryByTestId('filter-widget-time-frame-chips')).toBeNull();
+  });
+
+  it('offers the same curated set the dropdown would', () => {
+    const { container } = render(
+      <FilterWidgetDropdown
+        attribute={DM.Commerce.Date.Years}
+        filterType="period"
+        showAsChips
+        timeFrames={['this:1:Year', 'last:7:Day', 'last:1:Month']}
+        onFilterUpdate={vi.fn()}
+      />,
+    );
+    expect(chipKeys(container)).toEqual(['last:7:Day', 'last:1:Month', 'this:1:Year']);
+  });
+
+  it('does not draw chips for frames on a level another filter claims', () => {
+    const { container } = render(
+      <FilterWidgetDropdown
+        attribute={DM.Commerce.Date.Quarters}
+        filterType="period"
+        showAsChips
+        onFilterUpdate={vi.fn()}
+        excludedDateLevels={[DateLevels.Years, DateLevels.Days]}
+      />,
+    );
+    const keys = chipKeys(container);
+    expect(keys.some((key) => key?.endsWith(':Year'))).toBe(false);
+    expect(keys.some((key) => key?.endsWith(':Day'))).toBe(false);
+    expect(keys).toContain('this:1:Quarter');
+  });
+
+  it('says no frames are available, in place of the chips, when every level is claimed', () => {
+    const { getByTestId, queryByTestId } = render(
+      <FilterWidgetDropdown
+        attribute={DM.Commerce.Date.Quarters}
+        filterType="period"
+        showAsChips
+        timeFrames={['this:1:Year', 'last:1:Year']}
+        excludedDateLevels={[DateLevels.Years]}
+        onFilterUpdate={vi.fn()}
+      />,
+    );
+    expect(getByTestId('filter-widget-time-frame-chips-empty')).toBeTruthy();
+    expect(queryByTestId('filter-widget-time-frame-chips')).toBeNull();
+  });
+
+  it('places the chips by Filter Style Align Horizontally', () => {
+    const { getByTestId } = render(
+      <FilterWidgetDropdown
+        attribute={DM.Commerce.Date.Years}
+        filterType="period"
+        showAsChips
+        controlStyleOptions={{ alignHorizontal: 'right' }}
+        onFilterUpdate={vi.fn()}
+      />,
+    );
+    expect(getByTestId('filter-widget-time-frame-chips')).toHaveAttribute('data-align', 'right');
+    expect(getByTestId('filter-widget-time-frame-chips-row')).toHaveStyle({
+      justifyContent: 'flex-end',
+    });
+  });
+
+  it('reports the height the control needs, so a host can grow the widget to fit the chips', () => {
+    const offsetHeight = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(96);
+    try {
+      const onContentHeightChange = vi.fn();
+      render(
+        <FilterWidgetDropdown
+          attribute={DM.Commerce.Date.Years}
+          filterType="period"
+          showAsChips
+          onContentHeightChange={onContentHeightChange}
+          onFilterUpdate={vi.fn()}
+        />,
+      );
+      expect(onContentHeightChange).toHaveBeenCalledWith(96);
+    } finally {
+      offsetHeight.mockRestore();
+    }
+  });
+
+  it('keeps taller chips inside the body — overflowing at the bottom, never over the header', () => {
+    const { getByTestId } = render(
+      <FilterWidgetDropdown
+        attribute={DM.Commerce.Date.Years}
+        filterType="period"
+        showAsChips
+        controlStyleOptions={{ alignVertical: 'middle' }}
+        onFilterUpdate={vi.fn()}
+      />,
+    );
+    const container = getByTestId('filter-widget-dropdown');
+    expect(container).toHaveStyle({ alignItems: 'flex-start', overflowY: 'auto' });
+    const content = container.firstElementChild;
+    expect(content).toBeInstanceOf(HTMLElement);
+    expect(content).toHaveStyle({ marginTop: 'auto', marginBottom: 'auto' });
+  });
+
+  it('publishes a clicked chip as the same relative filter the dropdown publishes', () => {
+    const onFilterUpdate = vi.fn();
+    const { getByTestId } = render(
+      <FilterWidgetDropdown
+        attribute={DM.Commerce.Date.Years}
+        filterType="period"
+        showAsChips
+        onFilterUpdate={onFilterUpdate}
+      />,
+    );
+    fireEvent.click(getByTestId('filter-widget-time-frame-chip-this:1:Year'));
+    expect(onFilterUpdate).toHaveBeenCalledTimes(1);
+    expect(onFilterUpdate.mock.calls[0][0].filterJaql()).toEqual({ last: { count: 1, offset: 0 } });
+  });
+
+  it('clears the filter when the selected chip is clicked again', () => {
+    const onFilterUpdate = vi.fn();
+    const selected = timeFrameToFilter(
+      { tense: 'this', count: 1, grain: 'Year' },
+      DM.Commerce.Date.Years,
+    );
+    const { getByTestId } = render(
+      <FilterWidgetDropdown
+        attribute={DM.Commerce.Date.Years}
+        filterType="period"
+        showAsChips
+        filter={selected}
+        onFilterUpdate={onFilterUpdate}
+      />,
+    );
+    const chip = getByTestId('filter-widget-time-frame-chip-this:1:Year');
+    expect(chip).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(chip);
+    expect(onFilterUpdate).toHaveBeenCalledWith(null);
   });
 });

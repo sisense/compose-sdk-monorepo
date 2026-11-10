@@ -13,13 +13,13 @@ but with filled in areas under each line and an option to display them as stacke
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`AreaChartProps`](../interfaces/interface.AreaChartProps.md) | Area chart properties |
+| `props` | [`AreaChartProps`](../interfaces/interface.AreaChartProps.md) | Area chart properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Area Chart component
+Area Chart component.
 
 ## Example
 

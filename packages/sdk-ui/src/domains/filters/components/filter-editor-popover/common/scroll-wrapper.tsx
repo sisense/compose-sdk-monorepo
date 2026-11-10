@@ -3,6 +3,7 @@ import { CSSProperties, ReactNode, useCallback, useEffect, useMemo, useRef } fro
 import styled from '@emotion/styled';
 import throttle from 'lodash-es/throttle';
 
+/** Scroll event data reported by the scroll wrapper. */
 export type ScrollWrapperOnScrollEvent = {
   top: number;
   direction: 'down' | 'up';
@@ -15,9 +16,7 @@ const Wrapper = styled.div`
   overflow: auto;
 `;
 
-/**
- * @internal
- */
+/** Scrollable container that reports scroll position and direction. */
 export const ScrollWrapper = (props: {
   onScroll?: (event: ScrollWrapperOnScrollEvent) => void;
   style?: CSSProperties;

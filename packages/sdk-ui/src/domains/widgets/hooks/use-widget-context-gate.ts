@@ -6,7 +6,6 @@ import { TranslatableError } from '@/infra/translation/translatable-error';
  * set `shouldSkipSisenseContextWaiting`. Like the decorator, it throws outside a
  * `SisenseContextProvider`.
  * @returns Whether the Sisense app is ready.
- * @internal
  */
 export function useWidgetContextGate(): { isContextReady: boolean } {
   const { app, isInitialized } = useSisenseContext();

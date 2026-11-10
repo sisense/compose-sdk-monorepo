@@ -369,6 +369,22 @@ describe('filter-widget-rank.unit:count-input', () => {
     expect(onFilterUpdate).toHaveBeenCalledWith(null);
     expect(screen.queryByTestId(PANEL)).not.toBeInTheDocument();
   });
+
+  it('publishes include-all when every date level is claimed by another filter', async () => {
+    const user = userEvent.setup();
+    const { onFilterUpdate } = renderRankFilter({
+      attribute: dateAttribute,
+      excludedDateLevels: ['Years', 'Quarters', 'Months', 'Weeks', 'Days'],
+    });
+    await openPanel(user);
+    expect(screen.getByTestId('filter-widget-rank-grain')).toHaveValue('');
+
+    await user.click(screen.getByTestId('filter-widget-panel-apply'));
+
+    expect(onFilterUpdate).toHaveBeenCalledTimes(1);
+    expect(onFilterUpdate).toHaveBeenCalledWith(null);
+    expect(screen.queryByTestId(PANEL)).not.toBeInTheDocument();
+  });
 });
 
 describe('filter-widget-rank.unit:panel-transaction', () => {

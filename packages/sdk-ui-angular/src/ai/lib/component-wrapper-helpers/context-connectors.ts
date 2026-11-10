@@ -7,7 +7,6 @@ import { AiService } from '../services/ai.service';
  * Creates AI context connector
  *
  * @param aiService - The AI service
- * @internal
  */
 export const createAiContextConnector = (
   aiService: AiService,

@@ -8,8 +8,6 @@ import type { ChatContextDetails, NlqResponseData } from './api/types';
 
 /**
  * Parameters for the useFinalNlqResponse hook.
- *
- * @internal
  */
 export interface UseFinalNlqResponseParams {
   /** The title of the data model or perspective */

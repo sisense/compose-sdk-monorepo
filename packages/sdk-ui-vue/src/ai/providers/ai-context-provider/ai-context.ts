@@ -10,7 +10,6 @@ export const aiContextKey = Symbol('aiContextKey') as InjectionKey<Ref<CustomAiC
 
 /**
  * Gets AI context
- * @internal
  */
 export const getAiContext = () => {
   const treatDefaultAsFactory = true;

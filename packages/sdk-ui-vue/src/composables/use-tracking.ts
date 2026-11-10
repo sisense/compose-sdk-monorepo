@@ -37,8 +37,6 @@ import { getSisenseContext } from '../providers/sisense-context-provider';
  * This internal utility composable is essential for maintaining insights into the usage of custom composables
  * within applications leveraging the Sisense SDK, enabling developers and analysts to understand and optimize
  * composable interactions and performance.
- *
- * @internal
  */
 export const useTracking = (composableName: string) => {
   const hasTrackedRef = ref(false);

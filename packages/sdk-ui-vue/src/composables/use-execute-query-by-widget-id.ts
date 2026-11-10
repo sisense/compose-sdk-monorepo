@@ -53,6 +53,7 @@ import { useTracking } from './use-tracking';
  *
  * @group Fusion Assets
  * @fusionEmbed
+ * @public
  */
 export const useExecuteQueryByWidgetId = (
   params: MaybeRefOrWithRefs<ExecuteQueryByWidgetIdParams>,
@@ -97,7 +98,7 @@ export const useExecuteQueryByWidgetId = (
   };
 
   watch(
-    [...collectRefs(params), context],
+    [...collectRefs(params), () => context.value.app],
     () => {
       const { app } = context.value;
       const { enabled } = toPlainObject(params);

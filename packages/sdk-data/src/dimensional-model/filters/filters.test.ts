@@ -1,10 +1,5 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import { DimensionalAttribute, DimensionalLevelAttribute } from '../attributes/attributes.js';
-import { Filter } from '../interfaces.js';
+import type { Filter } from '../interfaces.js';
 import { DimensionalBaseMeasure } from '../measures/measures.js';
 import { DateLevels } from '../types.js';
 import {
@@ -49,6 +44,26 @@ describe('General Filter', () => {
     expect(filter.filterType).toBeDefined();
     expect(filter.config).toBeDefined();
     expect(filter.isScope).toBeTruthy();
+  });
+});
+
+describe('MembersFilter name', () => {
+  const attribute = new DimensionalAttribute('[Commerce.Gender]', '[Commerce.Gender]');
+  const nameOf = (config: ConstructorParameters<typeof MembersFilter>[2]) =>
+    new MembersFilter(attribute, ['Female'], config).name;
+
+  it('changes with config that tiles show, such as multi-selection', () => {
+    expect(nameOf({ enableMultiSelection: false })).not.toBe(
+      nameOf({ enableMultiSelection: true }),
+    );
+  });
+
+  it('ignores the guid and the tile expand state', () => {
+    const name = nameOf({ guid: 'a' });
+
+    expect(nameOf({ guid: 'b' })).toBe(name);
+    expect(nameOf({ guid: 'a', collapsed: false })).toBe(name);
+    expect(nameOf({ guid: 'a', collapsed: true })).toBe(name);
   });
 });
 

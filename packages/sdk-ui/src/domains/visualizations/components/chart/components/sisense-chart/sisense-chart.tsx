@@ -30,7 +30,10 @@ import { SisenseChartProps, SisenseChartType } from './types.js';
 const defaultOnBeforeRender = (options: HighchartsOptions) => options;
 
 /**
- * @internal
+ * Component that renders charts drawn by the Sisense chart engine.
+ *
+ * @param root0 - The component props.
+ * @returns The rendered chart element.
  */
 export const SisenseChart = ({
   chartType,
@@ -149,10 +152,22 @@ const ALL_CHARTS_RENDERED_BY_SISENSE_CHART: ChartType[] = [
   ...RANGE_CHART_TYPES,
 ];
 
+/**
+ * Type guard that checks whether a chart type is rendered by the Sisense chart.
+ *
+ * @param chartType - The chart type to check.
+ * @returns True if the chart type is rendered by the Sisense chart.
+ */
 export const isSisenseChartType = (chartType: ChartType): chartType is SisenseChartType => {
   return ALL_CHARTS_RENDERED_BY_SISENSE_CHART.includes(chartType);
 };
 
+/**
+ * Type guard that checks whether chart renderer props are Sisense chart props.
+ *
+ * @param props - The chart renderer props.
+ * @returns True if the props are Sisense chart props.
+ */
 export const isSisenseChartProps = (props: ChartRendererProps): props is SisenseChartProps => {
   return !!props.chartType && isSisenseChartType(props.chartType) && !!props.chartData;
 };

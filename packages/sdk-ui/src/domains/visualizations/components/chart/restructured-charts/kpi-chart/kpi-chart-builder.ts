@@ -24,7 +24,6 @@ import { isKpiChartRendererProps, KpiChartRenderer } from './renderer/index.js';
  * `onReady` (Fusion `domready` / PDF): the renderer reports its own paint via
  * `KpiChartRendererProps.onReady` once the card is committed to the DOM (sparkline
  * included), so readiness follows the shared chart-render contract below.
- * @internal
  */
 export const kpiChartBuilder: ChartBuilder<'kpi'> = {
   dataOptions: {

@@ -10,6 +10,8 @@ import { type WidgetHeaderConfig } from './widget-header-config';
 
 /**
  * Configuration of a chart widget.
+ *
+ * @public
  */
 export interface ChartWidgetConfig extends Omit<ChartWidgetConfigPreact, 'header'> {
   /**
@@ -20,6 +22,8 @@ export interface ChartWidgetConfig extends Omit<ChartWidgetConfigPreact, 'header
 
 /**
  * Configuration of a pivot table widget.
+ *
+ * @public
  */
 export interface PivotTableWidgetConfig extends Omit<PivotTableWidgetConfigPreact, 'header'> {
   /**
@@ -30,6 +34,8 @@ export interface PivotTableWidgetConfig extends Omit<PivotTableWidgetConfigPreac
 
 /**
  * Configuration of a custom widget.
+ *
+ * @public
  */
 export interface CustomWidgetConfig extends Omit<CustomWidgetConfigPreact, 'header'> {
   /**
@@ -40,6 +46,8 @@ export interface CustomWidgetConfig extends Omit<CustomWidgetConfigPreact, 'head
 
 /**
  * Configuration of a text widget.
+ *
+ * @public
  */
 export interface TextWidgetConfig extends Omit<TextWidgetConfigPreact, 'header'> {
   /**
@@ -66,6 +74,8 @@ export interface FilterWidgetConfig extends Omit<FilterWidgetConfigPreact, 'head
  * Used where the widget type is not known statically, for example {@link WidgetModel.config}. When
  * the widget type is known, prefer that widget's own configuration type, which lists only the
  * options the widget supports.
+ *
+ * @public
  */
 export type WidgetConfig =
   | ChartWidgetConfig

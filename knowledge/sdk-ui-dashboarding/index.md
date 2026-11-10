@@ -26,6 +26,8 @@ start with the overview.
 ## Features
 
 - [Common filters and cross-filtering](common-filters.md) - Dashboard filters to widget props, selection to filter, cascading, filter relations.
+- [Convert a filter into a widget](convert-filter-to-widget.md) - Classifier and planner that convert a dashboard filter into filter widgets, per-clause mapping, reasons, cascading references.
 - [Editable layout](editable-layout.md) - dnd-kit layout editing, resize, edit mode with undo history.
 - [Jump to dashboard](jump-to-dashboard.md) - JTD config normalization, filter transfer rules, handlers, modal.
+- [Linked narrative figures and widget reveal](widget-reveal.md) - The dashboard's answers to a narrative's widget links, `revealWidget` scroll-and-highlight, the `data-widget-id` cell contract.
 - [Widget actions](widget-actions.md) - Tabber, duplicate, rename, CSV/Excel download, widget-updates persistence.

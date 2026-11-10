@@ -12,7 +12,7 @@ type ButtonProps = {
   'aria-label'?: string;
 };
 
-/** @internal */
+/** Themed radio button component. */
 export const Radio = (props: ButtonProps) => {
   const { checked, value, disabled, onChange } = props;
   return (

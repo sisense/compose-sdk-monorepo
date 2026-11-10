@@ -305,6 +305,13 @@ const translation: TranslationDictionary = {
     timeFrame: {
       /** Accessible name for the row-list popover — read to a screen reader on open. */
       listboxLabel: '时间范围选项',
+      /** Accessible name of the chips' `+N` chip — how many frames are behind it. */
+      moreFrames_one: '另外 {{count}} 个时间范围',
+      moreFrames_few: '另外 {{count}} 个时间范围',
+      moreFrames_many: '另外 {{count}} 个时间范围',
+      moreFrames_other: '另外 {{count}} 个时间范围',
+      /** Shown instead of the chips when every frame sits on a level another filter uses. */
+      noFramesAvailable: '没有可用的时间范围。其他筛选器已在使用这些日期级别。',
       /**
        * Row labels. Two shapes carry a `{{count}}`, which i18next resolves to the
        * `_one` (singular) or `_other` (plural) key by CLDR plural rules. Locales
@@ -463,6 +470,7 @@ const translation: TranslationDictionary = {
     noDataDescription: '仪表板数据可用后，您可以生成叙述。',
     failedTitle: '无法生成叙述',
     failedDescription: '请稍后重试。如果问题仍然存在，请联系您的管理员。',
+    widgetUnavailable: '该小部件已不可用。',
   },
   ai: {
     analyticsChatbot: '分析聊天机器人',
@@ -682,6 +690,27 @@ const translation: TranslationDictionary = {
       label: '已关联到筛选器小部件',
       tooltip: '此筛选器无法从筛选器面板进行编辑。请直接在仪表板中更改其值。',
       infoAriaLabel: '关联筛选器小部件的信息',
+    },
+    convertToWidget: {
+      menuItem: '添加到仪表板',
+      dialog: {
+        title: '添加到仪表板',
+        confirm: '添加',
+        question: '是否仍要添加？',
+        stem: '无法配置具有相同设置的筛选器小部件。将此筛选器添加到仪表板会：',
+        single: {
+          unlock: '无法配置具有相同设置的筛选器小部件。将此筛选器添加到仪表板会解锁该筛选器。',
+          makeRegular:
+            '无法配置具有相同设置的筛选器小部件。将此筛选器添加到仪表板会将其转换为常规筛选器。',
+          includeAll:
+            '无法配置具有相同设置的筛选器小部件。将此筛选器添加到仪表板会将其转换为“全部包括”筛选器。',
+        },
+        changes: {
+          unlock: '解锁该筛选器',
+          makeRegular: '将其转换为常规筛选器',
+          includeAll: '将其转换为“全部包括”筛选器',
+        },
+      },
     },
   },
   chart: {

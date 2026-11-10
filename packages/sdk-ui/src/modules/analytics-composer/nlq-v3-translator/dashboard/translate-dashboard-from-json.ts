@@ -19,7 +19,6 @@ import { translateWidgetFromJSON } from '../widget/translate-widget-from-json.js
  * single-element array each filter tile is translated as) to `filters[<filterIndex>]...` (the
  * tile's actual position in the dashboard's top-level `filters` array).
  *
- * @internal
  * @param filterIndex - Position of the filter tile in the dashboard's top-level `filters` array
  * @returns A function that remaps a translation error's path to that position
  */
@@ -71,7 +70,7 @@ function resolveDataSchemaContext(
  *
  * @param input - DashboardInput containing dashboardJSON and the multi-data-source schema context
  * @returns NlqTranslationResult with DashboardProps or errors
- * @internal
+ * @sisenseInternal
  */
 export const translateDashboardFromJSON = (
   input: DashboardInput,

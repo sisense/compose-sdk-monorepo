@@ -4,7 +4,7 @@ title: FiltersPanelProps
 
 # Interface FiltersPanelProps
 
-Props of the [FiltersPanel](../filter-tiles/function.FiltersPanel.md) component
+Props of the [FiltersPanel](../filter-tiles/function.FiltersPanel.md) component.
 
 ## Properties
 

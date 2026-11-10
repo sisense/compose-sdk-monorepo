@@ -30,8 +30,6 @@ type WidgetEnvelopeJSON = {
 /**
  * Strips widget envelope fields and delegates to a chart/pivot sub-translator,
  * then maps component props to widget props with metadata.
- *
- * @internal
  */
 export const translateEnvelopeWidgetFromJSON = <
   TWidgetJSON extends WidgetEnvelopeJSON,

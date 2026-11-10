@@ -7,6 +7,8 @@ import { setupHelper } from '../../helpers/setup-helper';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!DateRangeFilterTile | `DateRangeFilterTile`} component.
+ *
+ * @public
  */
 export interface DateRangeFilterTileProps extends DateRangeFilterTilePropsPreact {}
 
@@ -48,6 +50,7 @@ export interface DateRangeFilterTileProps extends DateRangeFilterTilePropsPreact
  * @param props - DateRangeFilterTile props
  * @returns DateRangeFilterTile component
  * @group Filter Tiles
+ * @public
  */
 export const DateRangeFilterTile = defineComponent({
   props: {

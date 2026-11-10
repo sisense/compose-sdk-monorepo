@@ -220,11 +220,6 @@
       "count": 9
     }
   },
-  "src/dimensional-model/filters/filters.test.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    }
-  },
   "src/dimensional-model/filters/filters.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 8
@@ -387,7 +382,7 @@
       "count": 2
     },
     "jsdoc/require-jsdoc": {
-      "count": 29
+      "count": 28
     }
   },
   "src/dimensional-model/interfaces.ts": {

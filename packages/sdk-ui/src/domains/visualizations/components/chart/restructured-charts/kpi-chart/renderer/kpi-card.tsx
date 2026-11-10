@@ -8,7 +8,6 @@ import { KpiSizeTier } from './use-size-tier.js';
 
 /**
  * Defines the props of {@link KpiCard}.
- * @internal
  */
 export type KpiCardProps = {
   layout: KpiChartDesignOptions['layout'];
@@ -58,7 +57,6 @@ function comparisonOrderFor(layout: KpiChartDesignOptions['layout']): number {
  * for, via `element.click()`, so both paths share one code path and one correctly-typed
  * `MouseEvent`). Groups `value`/`comparison` into a single {@link BodyArea} (see its TSDoc for
  * why), ordered per `layout` via {@link valueOrderFor}/{@link comparisonOrderFor}.
- * @internal
  */
 export const KpiCard = forwardRef<HTMLElement, KpiCardProps>(function KpiCard(
   {

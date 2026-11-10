@@ -7,6 +7,8 @@ import { setupHelper } from '../../helpers/setup-helper';
 
 /**
  * Props of the {@link @sisense/sdk-ui-vue!BoxplotChart | `BoxplotChart`} component.
+ *
+ * @public
  */
 export interface BoxplotChartProps extends BoxplotChartPropsPreact {}
 
@@ -44,6 +46,7 @@ export interface BoxplotChartProps extends BoxplotChartPropsPreact {}
  * @param props - Boxplot chart properties
  * @returns Boxplot Chart component
  * @group Charts
+ * @public
  */
 export const BoxplotChart = defineComponent({
   props: {

@@ -11,7 +11,6 @@ export const SUGGESTION_THRESHOLD = 3;
  * @param candidates - Array of valid candidates to match against
  * @param getLabel - Function to extract the label string from each candidate
  * @returns The best match and its distance, or undefined if candidates is empty
- * @internal
  */
 export function findBestMatch<T>(
   input: string,

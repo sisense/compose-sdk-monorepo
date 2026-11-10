@@ -1,6 +1,9 @@
 import { useMemo } from 'react';
 
 import type { WidgetProps } from '@/domains/widgets/components/widget/types.js';
+import { useWidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
+
+import { isDownloadableWidget } from './download-actions-config.js';
 
 export type UseWidgetCsvDownloadParams = {
   widgets: WidgetProps[];
@@ -15,24 +18,21 @@ export type UseWidgetCsvDownloadParams = {
  * Applies dashboard-level CSV download settings to each widget's `config`.
  *
  * Reads `config.widgetsPanel.actions.downloadCsv.enabled` and merges it into
- * `widget.config.actions.downloadCsv` for every widget that supports data export.
+ * `widget.config.actions.downloadCsv` for every widget whose abilities declare `data: 'query'`
+ * (plugins resolve theirs through the widget definition registry).
  * Widget-level `config.actions.downloadCsv.enabled` takes precedence when defined, so the dashboard-level config acts as a
  * default rather than replacing explicit widget configuration.
  *
  * @param params - Widgets and panel-level CSV toggle
  * @returns Widgets with resolved `config.actions.downloadCsv.enabled`
- * @internal
  */
 export function useWidgetCsvDownload({ widgets, enabled }: UseWidgetCsvDownloadParams): {
   widgets: WidgetProps[];
 } {
+  const registry = useWidgetDefinitionRegistry();
   return useMemo(() => {
     const widgetsWithDownloadCsv = widgets.map((widget): WidgetProps => {
-      if (
-        widget.widgetType !== 'chart' &&
-        widget.widgetType !== 'pivot' &&
-        widget.widgetType !== 'custom'
-      ) {
+      if (!isDownloadableWidget(widget, registry)) {
         return widget;
       }
 
@@ -56,5 +56,5 @@ export function useWidgetCsvDownload({ widgets, enabled }: UseWidgetCsvDownloadP
     });
 
     return { widgets: widgetsWithDownloadCsv };
-  }, [widgets, enabled]);
+  }, [widgets, enabled, registry]);
 }

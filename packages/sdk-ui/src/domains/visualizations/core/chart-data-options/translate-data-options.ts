@@ -159,8 +159,6 @@ function getChartDataOptionValuesForKey<T>(
 
 /**
  * Styled dimension columns used by charts for the same axes as {@link getAttributes}.
- *
- * @internal
  */
 export function getStyledDimensionColumns(
   dataOptions: ChartDataOptionsInternal,
@@ -185,8 +183,6 @@ export function getStyledDimensionColumns(
 
 /**
  * Styled measure columns used by charts for the same axes as {@link getMeasures}.
- *
- * @internal
  */
 export function getStyledMeasureColumns(
   dataOptions: ChartDataOptionsInternal,

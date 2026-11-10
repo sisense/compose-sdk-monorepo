@@ -1,9 +1,10 @@
-import { filterFactory, measureFactory, MembersFilter } from '@sisense/sdk-data';
+import type { FilterJaql, MembersFilter } from '@sisense/sdk-data';
+import { createFilterFromJaql, filterFactory, measureFactory } from '@sisense/sdk-data';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import { filterToFilterDto } from '@/domains/dashboarding/dashboard-model/translate-dashboard-dto-utils';
 import { layoutToLayoutDto } from '@/domains/dashboarding/dashboard-model/translate-dashboard-dto-utils';
-import { CascadingFilterDto, FilterDto } from '@/infra/api/types/dashboard-dto';
+import type { CascadingFilterDto, FilterDto } from '@/infra/api/types/dashboard-dto';
 
 describe('baseFilterToFilterDto', () => {
   it('should return correctly translated simple filter', () => {
@@ -35,6 +36,25 @@ describe('baseFilterToFilterDto', () => {
     const result = filterToFilterDto(filter) as FilterDto;
 
     expect(result.jaql.filter).toMatchSnapshot();
+  });
+
+  it('should keep the tile expand state saved in the original filter JAQL', () => {
+    const jaql: FilterJaql = {
+      dim: '[Commerce.Gender]',
+      table: 'Commerce',
+      column: 'Gender',
+      datatype: 'text',
+      title: 'Gender',
+      filter: { members: ['Male'] },
+    };
+
+    const expanded = filterToFilterDto(
+      createFilterFromJaql({ ...jaql, collapsed: false }, 'f1'),
+    ) as FilterDto;
+    const unsaved = filterToFilterDto(createFilterFromJaql(jaql, 'f1')) as FilterDto;
+
+    expect(expanded.jaql.collapsed).toBe(false);
+    expect(unsaved.jaql).not.toHaveProperty('collapsed');
   });
 
   it('should round-trip select-all (empty exclusions) as Fusion all:true', () => {

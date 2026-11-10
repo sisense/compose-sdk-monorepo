@@ -11,6 +11,7 @@ import { HighchartsDataPointContext } from './tooltip-utils.js';
 import { DataLabelsSettings, getRotationType } from './value-label-section.js';
 
 // TODO write API docs
+/** @public */
 export type ScatterMarkerSize = {
   scatterDefaultSize: number;
   scatterBubbleMinSize: number;

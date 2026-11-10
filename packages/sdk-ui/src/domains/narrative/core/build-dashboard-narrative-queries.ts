@@ -98,7 +98,16 @@ function toDashboardNarrativeQuery(
 }
 
 /**
- * Builds the queries of a dashboard narrative request from the widgets on the dashboard.
+ * A query of a dashboard narrative request and the widget it is built from.
+ */
+export type DashboardNarrativeSource = {
+  query: DashboardNarrativeQuery;
+  widgetId: string;
+};
+
+/**
+ * Builds the queries of a dashboard narrative request from the widgets on the dashboard, each with
+ * the id of its widget, so that a figure linked to query index `i` can be traced to its widget.
  *
  * Chart and pivot widgets become one query each, in the order given; every other widget type is
  * left out, as is a chart or pivot whose data source cannot be resolved or whose query cannot be
@@ -107,15 +116,28 @@ function toDashboardNarrativeQuery(
  * measure it queries, since the JAQL itself carries none.
  * @param widgets - Widgets in layout order.
  * @param defaultDataSource - Used when a widget's `dataSource` is undefined.
+ * @returns Queries for `getDashboardNarrative` with their widget ids, not yet capped.
+ */
+export function buildDashboardNarrativeSources(
+  widgets: readonly WidgetProps[],
+  defaultDataSource?: DataSource,
+): DashboardNarrativeSource[] {
+  return widgets.flatMap((props) => {
+    const query = toDashboardNarrativeQuery(props, defaultDataSource);
+    return query ? [{ query, widgetId: props.id }] : [];
+  });
+}
+
+/**
+ * Builds the queries of a dashboard narrative request from the widgets on the dashboard, as
+ * {@link buildDashboardNarrativeSources} does, without the widget ids.
+ * @param widgets - Widgets in layout order.
+ * @param defaultDataSource - Used when a widget's `dataSource` is undefined.
  * @returns Queries for `getDashboardNarrative`, not yet capped.
- * @internal
  */
 export function buildDashboardNarrativeQueries(
   widgets: readonly WidgetProps[],
   defaultDataSource?: DataSource,
 ): DashboardNarrativeQuery[] {
-  return widgets.flatMap((props) => {
-    const query = toDashboardNarrativeQuery(props, defaultDataSource);
-    return query ? [query] : [];
-  });
+  return buildDashboardNarrativeSources(widgets, defaultDataSource).map(({ query }) => query);
 }

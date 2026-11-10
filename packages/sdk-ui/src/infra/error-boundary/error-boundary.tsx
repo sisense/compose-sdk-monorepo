@@ -5,9 +5,6 @@ import isEqual from 'lodash-es/isEqual';
 
 import ErrorBoundaryBox from './error-boundary-box';
 
-/**
- * @internal
- */
 interface ErrorBoundaryProps {
   showErrorBox?: boolean;
   error?: AbstractTranslatableError | Error | string;
@@ -30,7 +27,6 @@ type ErrorBoundaryState = {
  * @param props - component properties
  * @param props.children - The chart to render
  * @returns A ErrorBoundaryBox component with specific error message
- * @internal
  */
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   showErrorBox = true;

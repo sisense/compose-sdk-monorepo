@@ -1,6 +1,6 @@
 import { PropsWithChildren, useEffect, useRef } from 'react';
 
-import { useWidgetDefinitionRegistry } from '@/infra/plugins/use-widget-definition-registry';
+import { useWidgetDefinitionRegistryRoot } from '@/domains/widgets/widget-definitions';
 import type { CustomVisualization } from '@/infra/plugins/widget-plugins/types';
 
 import { CustomContextProviderProps } from '../../../types';
@@ -29,23 +29,19 @@ interface LegacyWidgetRegistry {
  * Reconciles the registry with the current customWidgetsMap:
  * - Registers new or changed widgets (unregister first if component reference changed)
  * - Unregisters widgets that were removed from the map
- *
- * @returns Set of widget type names currently registered — used for cleanup on unmount
+ * - Leaves a key whose component is unchanged untouched
  */
 function reconcileLegacyWidgets(
   registry: LegacyWidgetRegistry,
   current: Map<string, CustomWidgetComponent<CustomWidgetComponentProps>>,
   prev: Map<string, CustomWidgetComponent<CustomWidgetComponentProps>>,
-): Set<string> {
-  const keysToCleanup = new Set<string>();
-
+): void {
   current.forEach((component, widgetTypeName) => {
     const prevComponent = prev.get(widgetTypeName);
     if (prevComponent !== component) {
       registry.unregisterComponent(widgetTypeName, 'legacy');
       registry.registerComponent(widgetTypeName, component as CustomVisualization, 'legacy');
     }
-    keysToCleanup.add(widgetTypeName);
   });
 
   prev.forEach((_, widgetTypeName) => {
@@ -53,18 +49,6 @@ function reconcileLegacyWidgets(
       registry.unregisterComponent(widgetTypeName, 'legacy');
     }
   });
-
-  return keysToCleanup;
-}
-
-/**
- * Creates a cleanup function that unregisters all given keys from the registry.
- * Called on effect unmount or before re-run to ensure removed keys don't persist.
- */
-function createLegacyCleanup(registry: LegacyWidgetRegistry, keys: Set<string>): () => void {
-  return () => {
-    keys.forEach((widgetTypeName) => registry.unregisterComponent(widgetTypeName, 'legacy'));
-  };
 }
 
 /**
@@ -82,16 +66,29 @@ export const CustomWidgetsProviderAdapter: React.FC<
   if (error) {
     throw error;
   }
-  const widgetRegistry = useWidgetDefinitionRegistry();
+  // The stable root, from its own context: a registration neither re-renders this adapter nor
+  // re-runs the effects below.
+  const widgetRegistry = useWidgetDefinitionRegistryRoot();
   const { customWidgetsMap } = context;
   const prevRef = useRef<Map<string, CustomWidgetComponent<CustomWidgetComponentProps>>>(new Map());
 
+  // One rule: the legacy tier equals the current map. A map change touches only the keys it changes.
   useEffect(() => {
-    const keysToCleanup = reconcileLegacyWidgets(widgetRegistry, customWidgetsMap, prevRef.current);
+    reconcileLegacyWidgets(widgetRegistry, customWidgetsMap, prevRef.current);
     prevRef.current = new Map(customWidgetsMap);
-
-    return createLegacyCleanup(widgetRegistry, keysToCleanup);
   }, [customWidgetsMap, widgetRegistry]);
+
+  // Everything is cleared only on unmount. Resetting `prevRef` lets a remount (StrictMode runs
+  // mount, cleanup, mount) register the whole map again.
+  useEffect(
+    () => () => {
+      prevRef.current.forEach((_, widgetTypeName) =>
+        widgetRegistry.unregisterComponent(widgetTypeName, 'legacy'),
+      );
+      prevRef.current = new Map();
+    },
+    [widgetRegistry],
+  );
 
   return <>{children}</>;
 };
