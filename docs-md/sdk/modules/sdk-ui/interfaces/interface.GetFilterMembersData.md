@@ -12,7 +12,7 @@ Result data of retrieving filter members.
 
 > **allMembers**: [`Member`](interface.Member.md)[]
 
-Array of all available members
+Array of all available members.
 
 ***
 
@@ -20,7 +20,7 @@ Array of all available members
 
 > **enableMultiSelection**: `boolean`
 
-Flag indicating if multiple selection is enabled
+Flag indicating if multiple selection is enabled.
 
 ***
 
@@ -28,7 +28,7 @@ Flag indicating if multiple selection is enabled
 
 > **excludeMembers**: `boolean`
 
-Flag indicating whether members are excluded
+Flag indicating whether members are excluded.
 
 ***
 
@@ -36,7 +36,7 @@ Flag indicating whether members are excluded
 
 > **hasBackgroundFilter**: `boolean`
 
-Flag indicating if there is a background filter applied
+Flag indicating if there is a background filter applied.
 
 ***
 
@@ -44,4 +44,4 @@ Flag indicating if there is a background filter applied
 
 > **selectedMembers**: [`SelectedMember`](interface.SelectedMember.md)[]
 
-Array of members that are currently selected
+Array of members that are currently selected.

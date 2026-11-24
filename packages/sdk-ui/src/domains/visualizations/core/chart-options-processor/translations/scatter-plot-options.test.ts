@@ -1,4 +1,4 @@
-import { ScatterChartDesignOptions } from './design-options.js';
+import type { ScatterChartDesignOptions } from './design-options.js';
 import {
   getScatterPlotOptions,
   type ScatterChartHighchartsDataPointContext,

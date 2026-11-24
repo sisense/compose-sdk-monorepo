@@ -1,4 +1,5 @@
-import { FunctionComponent, type MouseEvent, useMemo } from 'react';
+import type { FunctionComponent } from 'react';
+import { type MouseEvent, useMemo } from 'react';
 
 import styled from '@emotion/styled';
 import DOMPurify from 'dompurify';
@@ -7,7 +8,7 @@ import get from 'lodash-es/get';
 import { HeaderItemsRenderer } from '@/domains/shared/header';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
-import {
+import type {
   CompleteThemeSettingsInternal,
   TextWidgetDataPoint,
   TextWidgetStyleOptions,
@@ -23,7 +24,7 @@ import {
 import { useWidgetHeaderMenu } from '../../shared/widget-header/features/use-widget-header-menu';
 import { useResolvedWidgetHeaderItems } from '../../shared/widget-header/use-resolved-widget-header-items';
 import { WidgetSpaceAround } from '../../shared/widget-style-utils';
-import { TextWidgetProps } from './types';
+import type { TextWidgetProps } from './types';
 
 export function isTextWidgetProps(props: any): props is TextWidgetProps {
   return (

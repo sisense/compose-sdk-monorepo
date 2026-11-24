@@ -80,15 +80,14 @@ describe('createDataCellValueFormatter', () => {
     // partial on purpose: the formatter reads only field.index and jaql
     const datetimePanelItem = (level: string) =>
       ({ field: { index: 0 }, jaql: { datatype: 'datetime', level } } as JaqlPanel);
-    const dateOptions = (dateFormat?: string): PivotTableDataOptions =>
-      ({
-        values: [
-          {
-            column: measureFactory.max(levelAttribute(DateLevels.Days), 'Max Date'),
-            ...(dateFormat ? { dateFormat } : {}),
-          },
-        ],
-      } as PivotTableDataOptions);
+    const dateOptions = (dateFormat?: string): PivotTableDataOptions => ({
+      values: [
+        {
+          column: measureFactory.max(levelAttribute(DateLevels.Days), 'Max Date'),
+          ...(dateFormat ? { dateFormat } : {}),
+        },
+      ],
+    });
 
     it('masks a datetime leaf cell instead of running it through the number formatter', () => {
       const cell = { value: '2012-07-11T00:00:00.000', content: null };
@@ -159,7 +158,7 @@ describe('createDataCellValueFormatter', () => {
 
     it('still formats a numeric measure as a number, the control', () => {
       const cell = { value: 123.456, content: null };
-      const formatter = createDataCellValueFormatter({} as PivotTableDataOptions, dateFormatter);
+      const formatter = createDataCellValueFormatter({}, dateFormatter);
 
       formatter(cell, {}, {}, { field: { index: 0 }, jaql: { datatype: 'numeric' } } as JaqlPanel);
 

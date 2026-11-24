@@ -1,17 +1,16 @@
 /* eslint-disable @typescript-eslint/unbound-method */
 
 /** @vitest-environment jsdom */
-import {
+import type {
   ClientApplication,
   CompleteThemeSettingsInternal,
-  getDefaultThemeSettings,
-  getThemeSettingsByOid,
 } from '@sisense/sdk-ui-preact/internal';
+import { getDefaultThemeSettings, getThemeSettingsByOid } from '@sisense/sdk-ui-preact/internal';
 import { BehaviorSubject, firstValueFrom, take, toArray } from 'rxjs';
-import { Mock, Mocked, MockInstance } from 'vitest';
+import type { Mock, Mocked, MockInstance } from 'vitest';
 
 import { ThemeService } from '.';
-import { SisenseContextService } from './sisense-context.service';
+import type { SisenseContextService } from './sisense-context.service';
 
 vi.mock('../decorators/trackable.decorator', () => ({
   TrackableService: (_target: any, _key: string, descriptor: PropertyDescriptor) => descriptor,

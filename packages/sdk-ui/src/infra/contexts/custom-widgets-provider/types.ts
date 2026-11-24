@@ -1,9 +1,9 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
-import { DataSource, Filter, FilterRelations } from '@sisense/sdk-data';
+import type { DataSource, Filter, FilterRelations } from '@sisense/sdk-data';
 
-import { AbstractDataPointWithEntries } from '@/domains/dashboarding/common-filters/types';
-import { CustomWidgetEventProps, CustomWidgetStyleOptions, GenericDataOptions } from '@/types';
+import type { AbstractDataPointWithEntries } from '@/domains/dashboarding/common-filters/types';
+import type { CustomWidgetEventProps, CustomWidgetStyleOptions, GenericDataOptions } from '@/types';
 
 /**
  * Props passed to a user-defined custom widget component.
@@ -44,17 +44,17 @@ export interface CustomWidgetComponentProps<
   StyleOptions = CustomWidgetStyleOptions,
   DataPoint extends AbstractDataPointWithEntries = AbstractDataPointWithEntries,
 > extends CustomWidgetEventProps<DataPoint> {
-  /** Data source for the custom widget */
+  /** Data source for the custom widget. */
   dataSource?: DataSource;
-  /** Data options defining what data to display */
+  /** Data options defining what data to display. */
   dataOptions: DataOptions;
-  /** Style options for customizing appearance */
+  /** Style options for customizing appearance. */
   styleOptions?: StyleOptions;
-  /** Filters to apply to the data */
+  /** Filters to apply to the data. */
   filters?: Filter[] | FilterRelations;
-  /** Highlight filters for interactive highlighting */
+  /** Highlight filters for interactive highlighting. */
   highlights?: Filter[];
-  /** Description of the widget */
+  /** Description of the widget. */
   description?: string;
 }
 

@@ -4,7 +4,7 @@ title: ContextMenuComponent
 
 # Class ContextMenuComponent
 
-Context Menu Component
+Context Menu Component.
 
 ## Implements
 
@@ -24,8 +24,8 @@ Constructor for the `ContextMenuComponent`.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service |
-| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service |
+| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service. |
+| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service. |
 
 #### Returns
 
@@ -39,7 +39,7 @@ Constructor for the `ContextMenuComponent`.
 
 > **sisenseContextService**: [`SisenseContextService`](../contexts/class.SisenseContextService.md)
 
-Sisense context service
+Sisense context service.
 
 ***
 
@@ -47,7 +47,7 @@ Sisense context service
 
 > **themeService**: [`ThemeService`](../contexts/class.ThemeService.md)
 
-Theme service
+Theme service.
 
 ### Other
 
@@ -55,7 +55,7 @@ Theme service
 
 > **contextMenuClose**: `EventEmitter`\< `ArgumentsAsObject`\< () => `void`, [] \> \>
 
-Callback function that is evaluated when the context menu is closed
+Callback function that is evaluated when the context menu is closed.
 
 ***
 
@@ -63,7 +63,7 @@ Callback function that is evaluated when the context menu is closed
 
 > **itemSections**: [`MenuItemSection`](../type-aliases/type-alias.MenuItemSection.md)[] \| `undefined`
 
-Menu item sections
+Menu item sections.
 
 ***
 
@@ -71,4 +71,4 @@ Menu item sections
 
 > **position**: [`MenuPosition`](../type-aliases/type-alias.MenuPosition.md) \| `null` \| `undefined`
 
-Context menu position
+Context menu position.

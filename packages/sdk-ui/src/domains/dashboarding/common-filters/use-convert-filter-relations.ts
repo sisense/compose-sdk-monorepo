@@ -1,11 +1,9 @@
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import type { Filter, FilterRelations } from '@sisense/sdk-data';
 import { filterFactory, isCascadingFilter, isFilterRelations } from '@sisense/sdk-data';
-import isEqual from 'lodash-es/isEqual';
 
 import { getFilterCompareId, mergeFilters } from '@/domains/widgets/components/widget-by-id/utils';
-import { useSyncedState } from '@/shared/hooks/use-synced-state';
 import type { FilterRelationsRules } from '@/shared/utils/filter-relations';
 import {
   calculateNewRelations,
@@ -31,11 +29,8 @@ type UseFilterRelationsConversionResult = {
   setFilters: (filters: Filter[]) => void;
   /** Calculates relations for some other filters based on current relations and applies them. */
   applyRelationsToOtherFilters: (otherFilters: Filter[]) => Filter[] | FilterRelations;
-  /** Connects the dashboard filters a widget applies to its own filters — see {@link connectWidgetFilters}. */
-  connectWidgetFilters: (
-    sliceFilters: Filter[],
-    widgetFilters: Filter[] | FilterRelations | undefined,
-  ) => Filter[] | FilterRelations;
+  /** The relations among the current regular filters, if any. */
+  relations: FilterRelationsRules | null;
 };
 
 // Combination of filters and relation rules
@@ -136,82 +131,64 @@ export function connectWidgetFilters(
 }
 
 /**
- * Hook for handling conversion between regular filters and filter relations.
+ * Hook for handling conversion between regular filters and filter relations. Controlled: the value
+ * comes from the caller and every setter computes the next value and reports it through `onChange`.
  *
- * @param initialFiltersOrFilterRelations - Initial filters or filter relations.
- * @param onFiltersChange - Called when the filters or their relations change.
+ * @param filtersOrFilterRelations - The current filters or filter relations.
+ * @param onChange - Receives the next filters or filter relations.
  * @returns The result of the conversion. See {@link UseFilterRelationsConversionResult}.
  */
 export function useConvertFilterRelations(
-  initialFiltersOrFilterRelations: Filter[] | FilterRelations,
-  onFiltersChange?: (filters: Filter[] | FilterRelations) => void,
+  filtersOrFilterRelations: Filter[] | FilterRelations,
+  onChange?: (filters: Filter[] | FilterRelations) => void,
 ): UseFilterRelationsConversionResult {
-  // Track the last notified value to prevent double-firing
-  const lastNotifiedValueRef = useRef<Filter[] | FilterRelations | undefined>(undefined);
-
-  // keep single state for filters and relations
-  const [filtersAndRelations, setFiltersAndRelations] = useSyncedState<FiltersAndRelations>(
-    useMemo(
-      () => splitFiltersAndRelations(initialFiltersOrFilterRelations),
-      [initialFiltersOrFilterRelations],
-    ),
-    {
-      onLocalStateChange: useCallback(
-        (newFiltersAndFilterRelations: FiltersAndRelations) => {
-          const { filters, relations } = newFiltersAndFilterRelations;
-          if (onFiltersChange) {
-            const newValue = combineFiltersAndRelations(filters, relations);
-            // Only call onFiltersChange if the value has actually changed
-            // This prevents double-firing when React batches state updates
-            if (!isEqual(lastNotifiedValueRef.current, newValue)) {
-              lastNotifiedValueRef.current = newValue;
-              onFiltersChange(newValue);
-            }
-          }
-        },
-        [onFiltersChange],
-      ),
-    },
+  const { filters, relations } = useMemo<FiltersAndRelations>(
+    () => splitFiltersAndRelations(filtersOrFilterRelations),
+    [filtersOrFilterRelations],
   );
 
-  const { filters, relations } = filtersAndRelations;
-
-  const filtersOrFilterRelations = useMemo(
+  const filtersOrFilterRelationsOut = useMemo(
     () => combineFiltersAndRelations(filters, relations),
     [filters, relations],
+  );
+
+  const report = useCallback(
+    (next: FiltersAndRelations) =>
+      onChange?.(combineFiltersAndRelations(next.filters, next.relations)),
+    [onChange],
   );
 
   const setFiltersOrFilterRelations = useCallback(
     (newFiltersOrFilterRelations: Filter[] | FilterRelations) => {
       if (isFilterRelations(newFiltersOrFilterRelations)) {
-        const { filters, relations } = splitFiltersAndRelations(newFiltersOrFilterRelations);
-        setFiltersAndRelations({ filters: filters || [], relations: relations || null });
+        const split = splitFiltersAndRelations(newFiltersOrFilterRelations);
+        report({ filters: split.filters || [], relations: split.relations || null });
       } else {
-        setFiltersAndRelations({ filters: newFiltersOrFilterRelations, relations: null });
+        report({ filters: newFiltersOrFilterRelations, relations: null });
       }
     },
-    [setFiltersAndRelations],
+    [report],
   );
 
   const addFilter = useCallback(
     (newFilter: Filter) => {
       const newFilters = mergeFilters(filters, [newFilter]);
-      setFiltersAndRelations({
+      report({
         filters: newFilters,
         relations: calculateNewRelations(filters, relations, newFilters),
       });
     },
-    [filters, relations, setFiltersAndRelations],
+    [filters, relations, report],
   );
 
   const setFiltersExternal = useCallback(
     (newFilters: Filter[]) => {
-      setFiltersAndRelations({
+      report({
         filters: newFilters,
         relations: calculateNewRelations(filters, relations, newFilters),
       });
     },
-    [filters, relations, setFiltersAndRelations],
+    [filters, relations, report],
   );
 
   const applyRelationsToOtherFilters = useCallback(
@@ -219,19 +196,14 @@ export function useConvertFilterRelations(
       applyFilterRelationsToOtherFilters(filters, relations, otherFilters),
     [filters, relations],
   );
-  const connectWidgetFiltersToCommon = useCallback(
-    (sliceFilters: Filter[], widgetFilters: Filter[] | FilterRelations | undefined) =>
-      connectWidgetFilters(filters, relations, sliceFilters, widgetFilters),
-    [filters, relations],
-  );
 
   return {
     regularFilters: filters,
     addFilter,
-    filtersOrFilterRelations,
+    filtersOrFilterRelations: filtersOrFilterRelationsOut,
     setFiltersOrFilterRelations,
     setFilters: setFiltersExternal,
     applyRelationsToOtherFilters,
-    connectWidgetFilters: connectWidgetFiltersToCommon,
+    relations,
   };
 }

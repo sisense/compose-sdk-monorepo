@@ -1,7 +1,7 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { SisenseContextProvider } from '@/infra/contexts/sisense-context/sisense-context-provider';
-import { SisenseContextProviderProps } from '@/props';
+import type { SisenseContextProviderProps } from '@/props';
 
 import AiContextProvider from '../ai-context-provider.js';
 import { Chatbot } from '../chatbot.js';

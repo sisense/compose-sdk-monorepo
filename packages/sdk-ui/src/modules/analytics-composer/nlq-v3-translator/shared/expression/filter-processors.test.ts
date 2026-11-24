@@ -1,7 +1,7 @@
-import { Attribute, Filter } from '@sisense/sdk-data';
+import type { Attribute, Filter } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
-import { FunctionContext } from '../../types.js';
+import type { FunctionContext } from '../../types.js';
 import { createSchemaIndex } from '../utils/schema-index.js';
 import {
   processExcludeFilter,

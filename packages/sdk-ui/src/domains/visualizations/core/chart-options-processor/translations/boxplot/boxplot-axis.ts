@@ -3,10 +3,10 @@ import isNumber from 'lodash-es/isNumber';
 
 import { isMeasureColumn } from '@/domains/visualizations/core/chart-data-options/utils';
 
-import { StyledColumn, StyledMeasureColumn } from '../../../chart-data-options/types';
-import { BoxplotChartData } from '../../../chart-data/types';
+import type { StyledColumn, StyledMeasureColumn } from '../../../chart-data-options/types';
+import type { BoxplotChartData } from '../../../chart-data/types';
 import { fontStyleDefault } from '../../defaults/cartesian.js';
-import { Axis, AxisLabelsFormatterContextObject, AxisSettings } from '../axis-section.js';
+import type { Axis, AxisLabelsFormatterContextObject, AxisSettings } from '../axis-section.js';
 import { applyFormatPlainText, getCompleteNumberFormatConfig } from '../number-format-config.js';
 
 export const commonColor = '#d1d1d7';

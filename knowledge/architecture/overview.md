@@ -41,7 +41,7 @@ Internal dependencies use the `workspace:*` protocol in each `package.json`.
    from `@sisense/sdk-ui-preact/internal`.
 4. Imports of `lodash`, `lodash-es`, `@mui/material`, and `@mui/icons-material` must use
    direct subpaths (`lodash-es/debounce`, `@mui/material/Button`) — enforced by the
-   `no-restricted-imports` ESLint rule at [eslint.config.mjs:305](../../eslint.config.mjs:305).
+   `no-restricted-imports` ESLint rule, whose paths are `BARREL_IMPORT_PATHS` at [eslint.config.mjs:284](../../eslint.config.mjs#L284).
 5. Source code must not reference Sisense-internal systems; the repo is mirrored to public
    GitHub. Jira tickets belong in commit messages only ([CLAUDE.md](../../CLAUDE.md);
    enforced by review intent).
@@ -60,13 +60,15 @@ Internal dependencies use the `workspace:*` protocol in each `package.json`.
    ([CLAUDE.md](../../CLAUDE.md); enforced by review intent).
 9. Every `sdk-ui` entry export carries the tags of the entries exporting it: one of `@public`,
    `@beta`, `@alpha` from `.`, `./query`, `./ai`; `@internal` from `@sisense/sdk-ui/internal`;
-   `@sisenseInternal` from `@sisense/sdk-ui/sisense-internal` and `./analytics-composer(/node)`
+   `@sisenseInternal` from `@sisense/sdk-ui/sisense-internal`, `./analytics-composer(/node)` and
+   `./widget-schemas`
    (tiers in `PACKAGE_ENTRIES`, `packages/sdk-ui/scripts/public-api-check/index.cjs`);
    `yarn public-api-check` fails on any mismatch. The internal entry also re-exports the
    `query` module's internal tier; that is interim, and long term a module serves its internals from
    a sub-entry of its own (e.g. `@sisense/sdk-ui/query/internal`). The package root exports neither
    level. `sdk-ui` ships no UMD bundle: a host that loads Compose SDK as a script builds its own
-   bundle from the root, the module entries it uses and `./sisense-internal`. `./internal` stays
+   bundle from the root, the module entries it uses, `./sisense-internal` and, where it needs the
+   generated widget schemas, `./widget-schemas`. `./internal` stays
    within this repository's packages. Rules for these entries:
    [structure guideline](../../packages/sdk-ui/__dev-docs__/PACKAGE_CODEBASE_STRUCTURE_GUIDELINE.md),
    §9.

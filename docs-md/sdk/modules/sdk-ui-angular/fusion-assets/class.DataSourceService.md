@@ -49,7 +49,7 @@ try {
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `params` | [`GetDataSourceDimensionsParams`](../interfaces/interface.GetDataSourceDimensionsParams.md) | Parameters for getting the dimensions |
+| `params` | [`GetDataSourceDimensionsParams`](../interfaces/interface.GetDataSourceDimensionsParams.md) | Parameters for getting the dimensions. |
 
 #### Returns
 
@@ -57,4 +57,4 @@ try {
   `dimensions`: [`Dimension`](../../sdk-data/interfaces/interface.Dimension.md)[];
  } \>
 
-Promise that resolves to the data source dimensions
+Promise that resolves to the data source dimensions.

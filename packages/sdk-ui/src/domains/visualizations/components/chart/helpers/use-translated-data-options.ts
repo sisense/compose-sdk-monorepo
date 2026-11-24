@@ -2,10 +2,10 @@ import { useMemo } from 'react';
 
 import { getTranslatedDataOptions as legacyGetTranslatedDataOptions } from '@/domains/visualizations/core/chart-data-options/get-translated-data-options.js';
 import { generateUniqueDataColumnsNames } from '@/domains/visualizations/core/chart-data-options/validate-data-options/index.js';
-import { ChartDataOptions, ChartType } from '@/types';
+import type { ChartDataOptions, ChartType } from '@/types';
 
 import { getChartBuilder } from '../restructured-charts/chart-builder-factory.js';
-import {
+import type {
   ChartBuilder,
   SupportedChartType,
   TypedChartDataOptions,
@@ -29,9 +29,9 @@ export function getTranslatedDataOptions(
   chartDataOptions: ChartDataOptions,
   chartType: ChartType,
   options?: {
-    /** Indicates if the chart is a forecast or trend chart for temporal routing between legacy and restructured charts processing */
+    /** Indicates if the chart is a forecast or trend chart for temporal routing between legacy and restructured charts processing. */
     isForecastOrTrendChart?: boolean;
-    /** Indicates if the data column names should be generated uniquely */
+    /** Indicates if the data column names should be generated uniquely. */
     shouldHaveUniqueDataColumnNames?: boolean;
   },
 ) {
@@ -50,7 +50,7 @@ function newTranslateDataOptions<CT extends SupportedChartType>(
   chartBuilder: ChartBuilder<CT>,
   chartDataOptions: TypedChartDataOptions<CT>,
   options?: {
-    /** Indicates if the data column names should be generated uniquely */
+    /** Indicates if the data column names should be generated uniquely. */
     shouldHaveUniqueDataColumnNames?: boolean;
   },
 ) {
@@ -68,7 +68,7 @@ function legacyTranslateDataOptions(
   chartDataOptions: ChartDataOptions,
   chartType: ChartType,
   options?: {
-    /** Indicates if the data column names should be generated uniquely */
+    /** Indicates if the data column names should be generated uniquely. */
     shouldHaveUniqueDataColumnNames?: boolean;
   },
 ) {

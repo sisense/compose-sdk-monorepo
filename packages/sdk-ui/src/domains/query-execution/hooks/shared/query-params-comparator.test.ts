@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 
-import { BaseQueryParams } from '../../types.js';
+import type { BaseQueryParams } from '../../types.js';
 import { haveQueryParamsChanged } from './query-params-comparator.js';
 
 describe('haveQueryParamsChanged', () => {

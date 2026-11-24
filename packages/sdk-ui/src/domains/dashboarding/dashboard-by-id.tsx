@@ -14,7 +14,7 @@ import { DEFAULT_DASHBOARD_BY_ID_CONFIG } from './constants.js';
 import { Dashboard } from './dashboard.js';
 import { createDashboardPersistenceManager } from './persistence/persistence-manager.js';
 import type { DashboardPersistenceManager } from './persistence/types.js';
-import { DashboardByIdProps, DashboardChangeEvent, DashboardConfig } from './types.js';
+import type { DashboardByIdProps, DashboardChangeEvent, DashboardConfig } from './types.js';
 
 /**
  * React component that renders a dashboard created in Sisense Fusion by its ID.
@@ -47,7 +47,7 @@ import { DashboardByIdProps, DashboardChangeEvent, DashboardConfig } from './typ
  */
 export const DashboardById = asSisenseComponent({
   componentName: 'DashboardById',
-})(({ dashboardOid, config: propConfig }: DashboardByIdProps) => {
+})(({ dashboardOid, config: propConfig, onControllerReady }: DashboardByIdProps) => {
   const config = useDefaults(propConfig, DEFAULT_DASHBOARD_BY_ID_CONFIG);
 
   const { dashboard, isLoading, isError, error, dispatchChanges } = useDashboardModelInternal({
@@ -109,6 +109,10 @@ export const DashboardById = asSisenseComponent({
           persistence={config.persist ? persistence : undefined}
           onChange={handleChange}
           config={dashboardConfig}
+          onControllerReady={onControllerReady}
+          // `toDashboardProps` derives config from the user's rights and drops them; the controller
+          // state carries them.
+          userAuth={dashboard?.userAuth}
         />
       )}
     </LoadingOverlay>

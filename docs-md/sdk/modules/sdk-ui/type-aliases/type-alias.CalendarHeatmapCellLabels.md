@@ -6,7 +6,7 @@ title: CalendarHeatmapCellLabels
 
 > **CalendarHeatmapCellLabels**: `object`
 
-Configuration for day numbers (1-31) labels in calendar-heatmap cells
+Configuration for day numbers (1-31) labels in calendar-heatmap cells.
 
 ## Type declaration
 
@@ -14,7 +14,7 @@ Configuration for day numbers (1-31) labels in calendar-heatmap cells
 
 **enabled**?: `boolean`
 
-Boolean flag that defines if calendar day numbers should be shown in cells
+Boolean flag that defines if calendar day numbers should be shown in cells.
 
 #### Default
 
@@ -30,19 +30,19 @@ true
   `color?`: `"contrast"` \| `string`;
  }
 
-Style configuration for calendar day numbers in cells
+Style configuration for calendar day numbers in cells.
 
 ::: warning Deprecated
-Please use `textStyle` instead
+Please use `textStyle` instead.
 :::
 
 > #### `style.color`
 >
 > **color**?: `"contrast"` \| `string`
 >
-> Color of the labels text
+> Color of the labels text.
 >
-> The "contrast" color applies the maximum contrast between the background and the text
+> The "contrast" color applies the maximum contrast between the background and the text.
 >
 >
 
@@ -54,14 +54,14 @@ Please use `textStyle` instead
   `color?`: `"contrast"` \| `string`;
  }
 
-Style configuration for calendar day numbers in cells
+Style configuration for calendar day numbers in cells.
 
 > #### `textStyle.color`
 >
 > **color**?: `"contrast"` \| `string`
 >
-> Color of the labels text
+> Color of the labels text.
 >
-> The "contrast" color applies the maximum contrast between the background and the text
+> The "contrast" color applies the maximum contrast between the background and the text.
 >
 >

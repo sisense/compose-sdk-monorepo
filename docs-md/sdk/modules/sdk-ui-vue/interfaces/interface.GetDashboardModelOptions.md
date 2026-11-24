@@ -10,9 +10,9 @@ title: GetDashboardModelOptions
 
 > **includeFilters**?: `boolean`
 
-Boolean flag whether to include filters in the dashboard model
+Boolean flag whether to include filters in the dashboard model.
 
-If not specified, the default value is `false`
+If not specified, the default value is `false`.
 
 ***
 
@@ -20,6 +20,6 @@ If not specified, the default value is `false`
 
 > **includeWidgets**?: `boolean`
 
-Boolean flag whether to include widgets in the dashboard model
+Boolean flag whether to include widgets in the dashboard model.
 
-If not specified, the default value is `false`
+If not specified, the default value is `false`.

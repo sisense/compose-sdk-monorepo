@@ -4,7 +4,7 @@ title: PivotAttribute
 
 # Interface PivotAttribute
 
-Wrapped attribute with additional options for pivot table
+Wrapped attribute with additional options for pivot table.
 
 ## Properties
 

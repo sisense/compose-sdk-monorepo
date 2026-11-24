@@ -1,10 +1,10 @@
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 
 import { ErrorBoundary } from '../../error-boundary/error-boundary';
-import { ComponentDecorator } from './as-sisense-component';
+import type { ComponentDecorator } from './as-sisense-component';
 
 /**
- * Adds error boundary to the component
+ * Adds error boundary to the component.
  */
 export const withErrorBoundary: ComponentDecorator<{
   componentName: string;

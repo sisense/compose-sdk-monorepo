@@ -8,15 +8,15 @@ import { Popover } from '@/shared/components/popover';
 
 import { DateRangeFieldButton, TriangleIndicator } from '../../common/index.js';
 import { DEFAULT_FORMAT } from '../consts.js';
-import { DateFilterRange } from '../types.js';
-import { SelectorMode } from './calendar-date-selector.js';
+import type { DateFilterRange } from '../types.js';
+import type { SelectorMode } from './calendar-date-selector.js';
 import { CalendarDateSelector } from './calendar-date-selector.js';
 
 const DATE_RANGE = 'date-range';
 
 export type { DateFilterRange };
 /**
- * Props for {@link DateFilter}
+ * Props for {@link DateFilter}.
  *
  * @internal
  */
@@ -24,7 +24,7 @@ export type DateRangeFilterProps = {
   /**
    * Callback function that is called when the date range is changed.
    *
-   * @param filter - Date range filter
+   * @param filter - Date range filter.
    */
   onChange: (filter: DateFilterRange) => void;
   /**
@@ -91,8 +91,8 @@ export type DateRangeFilterProps = {
  * ```
  *
  * <img src="media://date-filter-example-1.png" width="800px" />
- * @param props - Date Filter Props
- * @returns Date Filter component
+ * @param props - Date Filter Props.
+ * @returns Date Filter component.
  * @internal
  */
 export function DateFilter(props: DateRangeFilterProps) {
@@ -105,8 +105,8 @@ export function DateFilter(props: DateRangeFilterProps) {
 
   const id = isDateRangeSelectorOpen ? 'simple-popover' : undefined;
   const { from, to } = props.value;
-  const fromVal = dayjs((from || props.limit?.minDate) as string);
-  const toVal = dayjs((to || props.limit?.maxDate) as string);
+  const fromVal = dayjs(from || props.limit?.minDate);
+  const toVal = dayjs(to || props.limit?.maxDate);
   const dateRangeLimits = {
     maxDate: dayjs(props.limit?.maxDate),
     minDate: dayjs(props.limit?.minDate),

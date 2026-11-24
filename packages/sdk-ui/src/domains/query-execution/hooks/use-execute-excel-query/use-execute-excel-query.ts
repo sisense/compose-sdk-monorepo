@@ -7,13 +7,13 @@ import { RestApi } from '@/infra/api/rest-api.js';
 
 import { useSisenseContext } from '../../../../infra/contexts/sisense-context/sisense-context.js';
 import { TranslatableError } from '../../../../infra/translation/translatable-error.js';
+import { dataLoadStateReducer } from '../../../../shared/hooks/data-load-state-reducer.js';
 import type { ExcelQueryAction, ExcelQueryState, ExecuteExcelQueryParams } from '../../types.js';
 import { buildJaqlForExcelExport } from './excel-export/build-jaql-excel-export.js';
 import {
   buildXlsxExportPayload,
   type XlsxExportRequestPayload,
 } from './excel-export/build-xlsx-export-payload.js';
-import { downloadExcelQueryStateReducer } from './excel-query-state-reducer.js';
 import { useExcelQueryParamsChanged } from './use-excel-query-params-changed.js';
 
 function buildExcelExportPayloadFromParams(
@@ -118,11 +118,11 @@ function runExcelJaqlExportWhenInputsReady(
 /**
  * Runs JAQL XLSX export without tracking to be used inside other hooks or components in Compose SDK.
  *
- * @param params - Parameters of the export query
+ * @param params - Parameters of the export query.
  */
 export function useExecuteExcelQueryInternal(params: ExecuteExcelQueryParams): ExcelQueryState {
   const isQueryParamsChanged = useExcelQueryParamsChanged(params);
-  const [queryState, dispatch] = useReducer(downloadExcelQueryStateReducer, {
+  const [queryState, dispatch] = useReducer(dataLoadStateReducer<Blob>, {
     isLoading: true,
     isError: false,
     isSuccess: false,
@@ -170,7 +170,7 @@ export function useExecuteExcelQueryInternal(params: ExecuteExcelQueryParams): E
   }, [app, isInitialized, params]);
 
   if (queryState.data && isQueryParamsChanged) {
-    return downloadExcelQueryStateReducer(queryState, { type: 'loading' });
+    return dataLoadStateReducer<Blob>(queryState, { type: 'loading' });
   }
 
   return queryState;

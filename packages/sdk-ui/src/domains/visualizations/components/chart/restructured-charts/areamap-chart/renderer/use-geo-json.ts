@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 
-import { FeatureCollection as GeoJsonFeatureCollection } from 'geojson';
+import type { FeatureCollection as GeoJsonFeatureCollection } from 'geojson';
 import cloneDeep from 'lodash-es/cloneDeep';
 
 import { type RestApi, useRestApi } from '@/infra/api/rest-api.js';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context.js';
 import { TranslatableError } from '@/infra/translation/translatable-error';
-import { AreamapType } from '@/types.js';
+import type { AreamapType } from '@/types.js';
 
 /**
  * GeoJSON per cache key for this session, checked before LocalStorage: one request per key

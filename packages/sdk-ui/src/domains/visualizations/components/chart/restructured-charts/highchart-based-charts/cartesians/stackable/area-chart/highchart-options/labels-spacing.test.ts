@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { StackableChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
+import type { StackableChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
 
 import { getAreaChartSpacingForTotalLabels } from './labels-spacing.js';
 

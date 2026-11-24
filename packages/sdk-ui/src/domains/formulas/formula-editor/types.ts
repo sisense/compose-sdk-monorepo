@@ -1,4 +1,11 @@
-import type { Attribute, CalculatedMeasure, DataSource, Filter, Measure } from '@sisense/sdk-data';
+import type {
+  Attribute,
+  CalculatedMeasure,
+  DataSource,
+  DataSourceInfo,
+  Filter,
+  Measure,
+} from '@sisense/sdk-data';
 
 import type { AggregationOption } from './core/column-aggregations';
 
@@ -17,6 +24,11 @@ export interface FunctionSignature {
   params: string;
   /** What this form does, when the forms differ enough to need saying. */
   description?: string;
+  /**
+   * A formula that calls this form, when the function's own example calls another: `MIN([Date])`
+   * for the earliest date.
+   */
+  example?: string;
 }
 
 /**
@@ -35,15 +47,24 @@ export interface FunctionEntry {
   note?: string;
   example?: string;
   /**
-   * Whether the function survives on a Live model. A third of the catalogue does not, and today
-   * that is invisible until the formula fails.
+   * Whether Fusion offers the function on a Live model: `false` never, `'newTranslation'` only when
+   * the deployment translates queries with the new translator. Absent means it does.
    */
-  live?: boolean;
+  live?: boolean | 'newTranslation';
   /**
    * Availability in calculated-dimension mode: `yes` also, `only` exclusively. Absent means the
    * function is measure-only.
    */
   calculatedDimension?: 'yes' | 'only';
+  /**
+   * What the entry says instead in calculated-dimension mode, where Fusion words it differently:
+   * `IF` takes any expression there, not only a number.
+   */
+  calculatedDimensionOverride?: Partial<
+    Pick<FunctionEntry, 'signatures' | 'description' | 'example' | 'insertAsIs'>
+  >;
+  /** A click inserts the keyword and a space instead of `name()`, as `CASE` needs. */
+  insertAsIs?: boolean;
   /** Meaningful only inside a scope — `Prev`, `Next`, `Now`. */
   scopeOnly?: boolean;
 }
@@ -111,13 +132,18 @@ export interface SharedFormula {
   aiContext?: string;
   /** ISO timestamp of the last change, shown in the row tooltip when the instance reports one. */
   lastUpdated?: string;
-  /** Display name of whoever owns it, resolved by the host; shown in the row tooltip. */
-  ownerName?: string;
   /**
    * Server id. Present for formulas loaded from an instance, and what makes a formula editable and
    * deletable — an entry without one has never been saved.
    */
   oid?: string;
+  /**
+   * What the instance stores it as. The editor lists a formula only where it can be used, as
+   * Fusion's list does: `measure` in a measure, `calculated_dimension` (or `dimension`, a column
+   * saved as a formula) in a calculated dimension. Formulas saved before instances recorded it have
+   * none, and count as measures.
+   */
+  kind?: 'measure' | 'dimension' | 'calculated_dimension';
   /**
    * The fully-resolved calculated measure (with its own context) for a real shared formula loaded
    * from a Sisense instance. When present, selecting the entry loads the full definition into the
@@ -140,8 +166,17 @@ export interface SharedFormulaDetails {
    * The resolved measure for `expression`, supplied by the editor. A shared formula is stored with
    * its own JAQL context, and this is what carries the elements each `[token]` refers to — without
    * it a host can persist the text but not what it points at.
+   *
+   * An update without it — Edit details — changes only the name, description and AI context, and
+   * leaves the stored definition as it is.
    */
   measure?: CalculatedMeasure;
+  /**
+   * What the formula is, as the editor's `outputType`; the editor sets it when it saves a new shared
+   * formula. A calculated dimension is created with `type: 'calculated_dimension'`, so the instance
+   * stores it as one and the editor lists it among them; left out, the instance stores a measure.
+   */
+  outputType?: 'measure' | 'calculatedDimension';
 }
 
 /**
@@ -221,6 +256,12 @@ export interface FormulaDraft {
   /** Embedded filters keyed by the column name they scope (P2). */
   columnFilters?: Record<string, Filter>;
   format?: string;
+  /**
+   * The type the server reads the formula as (`numeric`, `text`, `datetime`), from its check of the
+   * formula as submitted, for the host to store as the item's type. Only on the draft `onSubmit`
+   * receives, and only when the server was asked and named a type.
+   */
+  dataType?: string;
 }
 
 /**
@@ -257,6 +298,16 @@ export interface FormulaEditorConfig {
    * gateway. Turning one on here does not make it appear without one.
    */
   ai?: FormulaEditorAiConfig;
+  /**
+   * Whether to offer shared formulas: the Formulas tab, their suggestions, Save as shared, Manage
+   * and Used in.
+   *
+   * By default the connected instance's Shared Formulas setting decides. `false` turns shared
+   * formulas off where the instance has them on; `true` cannot turn them on where the instance has
+   * them off. With shared formulas off, references a formula already holds are kept as they are,
+   * and the shared formula dialogs say so and offer only Close.
+   */
+  sharedFormulas?: boolean;
 }
 
 /**
@@ -344,18 +395,26 @@ export interface FormulaEditorProps {
    */
   backdropColor?: string;
   /**
-   * Text in the dialog's title bar. Hosts use it to name the task rather than the component — Fusion
-   * shows "Edit Formula" when changing an existing formula and "Create New Formula" when authoring
-   * one from the data picker. Defaults to `Edit formula`.
+   * Text in the dialog's title bar. Hosts use it to name the task rather than the component — for
+   * example "Create new formula" when authoring one from a data picker. Defaults to `Edit formula`
+   * when `defaultExpression` holds a formula, else `Formula`.
    */
   heading?: string;
   /**
    * Shows a back arrow in the title bar and calls this when it is pressed. Set it when the editor
    * was opened FROM somewhere the user should be able to return to — Fusion's data picker, which
    * stays open behind the dialog — so back returns there instead of discarding the whole flow.
-   * Omitted (the default) renders no back arrow.
+   * Omitted (the default) renders no back arrow. `Escape` at the editor's own level calls it too,
+   * as it goes one level up everywhere else.
    */
   onBack?: () => void;
+  /**
+   * Where the editor was opened from: the popup `onBack` returns to, by the name the user saw it
+   * under — Fusion's *Add Filter* or *Add a Field*. It leads the title bar's path at every level
+   * (`← Add Filter › Create new formula`) and names Back's target; pressing it is `onBack`. Ignored
+   * without `onBack`.
+   */
+  origin?: string;
   /** Whether the modal is open. */
   open?: boolean;
   /**
@@ -367,7 +426,11 @@ export interface FormulaEditorProps {
   loading?: boolean;
   /** Function catalog. Defaults to the built-in catalog. */
   catalog?: FunctionEntry[];
-  /** Reusable/shared formulas listed in the right panel and insertable into the editor (P2). */
+  /**
+   * Reusable/shared formulas listed in the right panel and insertable into the editor (P2). Only
+   * those of the editor's own kind are listed (see `SharedFormula.kind`): a formula with no `kind`
+   * counts as a measure, so a calculated dimension lists none of them.
+   */
   savedFormulas?: SharedFormula[];
   /** Whether to render the results-preview panel. Defaults to true. */
   showResultsPreview?: boolean;
@@ -385,11 +448,13 @@ export interface FormulaEditorProps {
    */
   outputType?: 'measure' | 'calculatedDimension';
   /**
-   * Configuration for the editor's optional features — currently its AI assistance.
+   * Configuration for the editor's optional features: its AI assistance and its shared formulas.
    *
    * ```ts
    * // a formula editor with no AI at all
    * config={{ ai: { generateFormula: false, explainFormula: false } }}
+   * // and one with no shared formulas, whatever the instance's setting
+   * config={{ sharedFormulas: false }}
    * ```
    */
   config?: FormulaEditorConfig;
@@ -411,26 +476,189 @@ export interface FormulaEditorProps {
   ) => Promise<AiFormulaResult>;
   /** Host-supplied backend for the "explain this formula" action (see `onRequestAiFormula`). */
   onExplainFormula?: (request: AiExplainRequest, signal?: AbortSignal) => Promise<string>;
-  /** Called on every change with the current draft. */
+  /**
+   * Called on every change with the current draft: the user's own formula. Not called while Edit
+   * formula works on a shared formula; it is called again with the user's formula when that ends.
+   */
   onChange?: (draft: FormulaDraft) => void;
-  /** Called when the user submits a valid formula. */
+  /**
+   * Called when the user submits a valid formula. With server validation on, OK waits for the
+   * server's check, and the draft carries the type the server read the formula as (`dataType`).
+   */
   onSubmit?: (measure: CalculatedMeasure, draft: FormulaDraft) => void;
   /**
-   * Persists a NEW shared formula, with the details collected by the save dialog. Supplying it is
-   * what puts "Save to shared formulas" to work; reject to show the reason in the dialog and keep
-   * the user's input.
+   * Persists a NEW shared formula: the one Save as shared collects details for, or a copy Manage's
+   * Duplicate makes under the name `Copy of <name>`. Supplying it is what puts both to work; reject
+   * to show the reason and keep the user's input. Resolve with the new formula's server id (`oid`)
+   * and Save as shared puts the shared formula in place of the formula it was saved from, as a
+   * token: the formula uses it from then on, as with Fusion's own editor, and Undo takes it back.
    */
-  onSaveSharedFormula?: (details: SharedFormulaDetails) => void | Promise<void>;
+  onSaveSharedFormula?: (
+    details: SharedFormulaDetails,
+  ) => void | Promise<void | Pick<SharedFormula, 'oid'>>;
   /**
-   * Persists an edit to an existing shared formula. Supplying it also enables the Edit action on
-   * the Shared Formulas list; omit to keep that list read-only.
+   * Persists an edit to an existing shared formula: a new definition from Edit shared formula, with
+   * `details.measure`, or new details from Edit details, without it. Supplying it enables both
+   * pencils in Manage; omit to keep Manage read-only.
    */
   onUpdateSharedFormula?: (oid: string, details: SharedFormulaDetails) => void | Promise<void>;
   /**
-   * Permanently removes a shared formula. Supplying it enables the Delete action on the Shared
-   * Formulas list (the editor confirms with the user first); omit to hide it.
+   * Permanently removes a shared formula. Supplying it enables Delete formula in Manage (the editor
+   * confirms with the user first); omit to hide it.
    */
   onDeleteSharedFormula?: (formula: SharedFormula) => void | Promise<void>;
   /** Called when the user cancels (mainly in modal mode). */
   onCancel?: () => void;
+}
+
+/**
+ * What a user may do with one shared formula: `view` reads it; `edit` also changes its formula and
+ * details, and deletes it.
+ * @sisenseInternal
+ */
+export type SharedFormulaAccess = 'view' | 'edit';
+
+/**
+ * Props for the shared formula Delete dialog: the confirmation before one shared formula is deleted.
+ * @sisenseInternal
+ */
+export interface SharedFormulaDeleteDialogProps {
+  /** The shared formula to delete: its server id, and the name the confirmation shows. */
+  formula: { oid: string; name: string };
+  /**
+   * Deletes the formula once the user has confirmed. While it runs, the dialog reads Deleting… and
+   * nothing closes it. Resolve to close it; reject to show the reason in it, with Delete to try
+   * again. A rejection from a Compose SDK request shows the server's own reason.
+   */
+  onDelete: (formula: { oid: string; name: string }) => void | Promise<void>;
+  /** Closes the dialog: Cancel, ×, Escape, a press on the grey, and once `onDelete` resolves. */
+  onClose: () => void;
+}
+
+/**
+ * Props for the shared formula Manage dialog: one shared formula, opened on its overview.
+ * @sisenseInternal
+ */
+export interface SharedFormulaManageDialogProps {
+  /**
+   * The shared formula to open, as the host lists it — the one `useSharedFormulas` returns. The
+   * dialog loads the data source's shared formulas itself and shows its list's copy of this one,
+   * reloaded after each save, so a save shows without passing the formula again.
+   */
+  formula: SharedFormula;
+  /** Its data source: the preview, the columns and the validation run against it. */
+  dataSource: DataSource;
+  /**
+   * What the user may do. `view` shows the overview alone, with no footer. `edit` adds the pencils
+   * for Edit shared formula and Edit details, and the footer: Delete formula, Duplicate (with
+   * `onCreate`) and Edit, which goes through the formula, then its details.
+   */
+  access: SharedFormulaAccess;
+  /**
+   * Closes the dialog: × and Escape on the overview, once a delete has gone through, and once a
+   * Duplicate's copy is saved.
+   */
+  onClose: () => void;
+  /**
+   * Saves an edit: a new definition from Edit shared formula, with `details.measure`, or new details from
+   * Edit details, without it. Needed for `edit`; reject to show the reason above the footer and keep
+   * the edit open.
+   */
+  onUpdate?: (oid: string, details: SharedFormulaDetails) => void | Promise<void>;
+  /**
+   * Deletes the formula once the user has confirmed; the dialog closes when it resolves. Needed for
+   * `edit`; reject to show the reason in the confirmation.
+   */
+  onDelete?: (formula: SharedFormula) => void | Promise<void>;
+  /**
+   * Saves a copy of the formula as a new shared one, under `Copy of <name>`, when the user presses
+   * Duplicate. Supplying it adds Duplicate to the footer for `edit`; the dialog closes when it
+   * resolves, and a rejection shows its reason above the footer.
+   */
+  onCreate?: (details: SharedFormulaDetails) => void | Promise<void>;
+  /**
+   * The size it opens at. `large` (the default) fills the viewport to `inset`; `small` is the
+   * editor's compact box, with the Details panel narrowed to fit. It has no size button unless
+   * `onSizeChange` is passed.
+   */
+  size?: FormulaEditorSize;
+  /**
+   * Shows the title bar's Expand / Collapse button and is called with the size it asks for; a host
+   * that passes `size` passes that size back, and without `size` the dialog switches by itself.
+   * Without this callback the dialog keeps the size it opened at.
+   */
+  onSizeChange?: (size: FormulaEditorSize) => void;
+  /** Function catalog. Defaults to the built-in catalog. */
+  catalog?: FunctionEntry[];
+  /** The dialog's distances from the viewport's edges. Defaults to 40 px on every side. */
+  inset?: FormulaEditorInset;
+  /** Color of the backdrop behind the dialog. */
+  backdropColor?: string;
+  /**
+   * Feature toggles, as for the formula editor: AI generation and explanation in Edit formula, and
+   * shared formulas, which `sharedFormulas: false` turns off here too.
+   */
+  config?: FormulaEditorConfig;
+  /** Host-supplied backend for "Explain" in Edit shared formula (see `FormulaEditorProps.onExplainFormula`). */
+  onExplainFormula?: FormulaEditorProps['onExplainFormula'];
+  /** Host-supplied backend for AI generation in Edit shared formula (see `FormulaEditorProps.onRequestAiFormula`). */
+  onRequestAiFormula?: FormulaEditorProps['onRequestAiFormula'];
+}
+
+/**
+ * A new shared formula, as `SharedFormulaCreateDialog` hands it to the host on Save: the details
+ * from its Details step, the data source it was built on and what it is.
+ * @sisenseInternal
+ */
+export interface SharedFormulaCreateDetails extends SharedFormulaDetails {
+  /** The data source picked on Create formula; the formula is scoped to it. */
+  dataSource: DataSourceInfo;
+  /**
+   * The type picked on Create formula. A `calculatedDimension` is stored with
+   * `type: 'calculated_dimension'`; a `measure` without a type.
+   */
+  outputType: 'measure' | 'calculatedDimension';
+}
+
+/**
+ * Props for the dialog that creates a shared formula from a host page that lists them.
+ * @sisenseInternal
+ */
+export interface SharedFormulaCreateDialogProps {
+  /**
+   * The data sources the user may build on. Loaded from the instance — the ones shared with the
+   * user to read or edit — when left out.
+   */
+  dataSources?: DataSourceInfo[];
+  /**
+   * Picked when the dialog opens — the page's filter when it holds exactly one data source. One the
+   * list does not have, once it loads, is no pick.
+   */
+  defaultDataSource?: DataSourceInfo;
+  /** The type picked when the dialog opens — the page's filter's, likewise. Defaults to `measure`. */
+  defaultType?: 'measure' | 'calculatedDimension';
+  /**
+   * Saves the new formula on Save. The dialog closes when it resolves. A rejection keeps the save
+   * step open and says why above its footer — under Name when it carries `status: 409`, the API's
+   * answer for a name another formula of the data source has. What it resolves with is not read,
+   * so `useSharedFormulas`' `create` can be passed as it is.
+   */
+  onCreate: (details: SharedFormulaCreateDetails) => Promise<void | Pick<SharedFormula, 'oid'>>;
+  /** Closes the dialog: × at any level, Cancel and `Escape` on Create formula, and after a save. */
+  onClose: () => void;
+  /** Function catalog. Defaults to the built-in catalog. */
+  catalog?: FunctionEntry[];
+  /** The dialog's distances from the viewport's edges. Defaults to 40 px on every side. */
+  inset?: FormulaEditorInset;
+  /** Color of the backdrop behind the dialog. */
+  backdropColor?: string;
+  /**
+   * Feature toggles, as for the formula editor: AI generation and explanation, and shared formulas,
+   * which `sharedFormulas: false` turns off here too.
+   */
+  config?: FormulaEditorConfig;
+  /** Host-supplied backend for "Explain" (see `FormulaEditorProps.onExplainFormula`). */
+  onExplainFormula?: FormulaEditorProps['onExplainFormula'];
+  /** Host-supplied backend for AI generation (see `FormulaEditorProps.onRequestAiFormula`). */
+  onRequestAiFormula?: FormulaEditorProps['onRequestAiFormula'];
 }

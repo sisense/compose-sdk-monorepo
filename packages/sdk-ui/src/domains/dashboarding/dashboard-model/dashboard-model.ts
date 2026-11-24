@@ -1,11 +1,11 @@
-import { DataSource, Filter, FilterRelations } from '@sisense/sdk-data';
+import type { DataSource, Filter, FilterRelations } from '@sisense/sdk-data';
 
-import { DashboardLayoutOptions } from '@/domains/dashboarding';
-import { DashboardStyleOptions } from '@/domains/dashboarding/dashboard-model';
-import { TabbersConfig } from '@/domains/dashboarding/hooks/use-tabber';
-import { WidgetModel } from '@/domains/widgets/widget-model';
-import { DashboardSettings } from '@/infra/api/types/dashboard-dto';
-import { DashboardUserAuth } from '@/infra/app/settings/types/role-manifest';
+import type { DashboardLayoutOptions } from '@/domains/dashboarding';
+import type { DashboardStyleOptions } from '@/domains/dashboarding/dashboard-model';
+import type { TabbersConfig } from '@/domains/dashboarding/hooks/use-tabber';
+import type { WidgetModel } from '@/domains/widgets/widget-model';
+import type { DashboardSettings } from '@/infra/api/types/dashboard-dto';
+import type { DashboardUserAuth } from '@/infra/app/settings/types/role-manifest';
 
 import { type WidgetsOptions } from './types';
 

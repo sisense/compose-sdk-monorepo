@@ -5,7 +5,7 @@ import { setup } from '@/__test-helpers__';
 
 import { ChatApiContext } from '../api/chat-api-provider';
 import { ChatRestApi } from '../api/chat-rest-api';
-import { SendFeedbackRequest } from '../api/types';
+import type { SendFeedbackRequest } from '../api/types';
 import FeedbackWrapper from './feedback-wrapper';
 
 vi.mock('@sisense/sdk-rest-client', async (importOriginal) => {

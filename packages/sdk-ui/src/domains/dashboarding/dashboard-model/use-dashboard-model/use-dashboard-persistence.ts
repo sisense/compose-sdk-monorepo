@@ -4,30 +4,32 @@ import {
   deleteWidgetsFromLayout,
   findDeletedWidgetsFromLayout,
 } from '@/domains/dashboarding/components/editable-layout/helpers';
-import { DashboardModel } from '@/domains/dashboarding/dashboard-model';
+import type { DashboardModel } from '@/domains/dashboarding/dashboard-model';
 import { useWidgetDefinitionRegistryRoot } from '@/domains/widgets/widget-definitions';
 import { RestApiNotReadyError, useRestApi } from '@/infra/api/rest-api';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 import { usePrevious } from '@/shared/hooks/use-previous';
 
+import type {
+  UseDashboardModelAction,
+  UseDashboardModelInternalAction,
+} from './dashboard-model-reducer';
 import {
   dashboardReducer,
   persistDashboardModelMiddleware,
-  UseDashboardModelAction,
   UseDashboardModelActionType,
   UseDashboardModelActionTypeInternal,
-  UseDashboardModelInternalAction,
 } from './dashboard-model-reducer';
 import { checkPersistenceSupport } from './use-dashboard-model-utils';
 
 export interface UseDashboardPersistenceParams {
   /**
-   * The dashboard model to manage persistence for
+   * The dashboard model to manage persistence for.
    */
   dashboard: DashboardModel | null;
   /**
-   * Boolean flag indicating whether changes to the dashboard state should be saved to the dashboard in Fusion
+   * Boolean flag indicating whether changes to the dashboard state should be saved to the dashboard in Fusion.
    *
    * @default true
    */
@@ -42,7 +44,7 @@ export interface UseDashboardPersistenceParams {
 
 export interface UseDashboardPersistenceResult {
   /**
-   * The current dashboard model with local state
+   * The current dashboard model with local state.
    */
   dashboard: DashboardModel | null;
   /**
@@ -56,9 +58,9 @@ export interface UseDashboardPersistenceResult {
  * Transforms a WIDGETS_DELETE action to UPDATE_WIDGETS_PANEL_LAYOUT_AND_WIDGETS_DELETE
  * when widgetsPanel exists in the dashboard.
  *
- * @param action - The action to potentially transform
- * @param dashboard - The current dashboard model
- * @returns The transformed action or the original action
+ * @param action - The action to potentially transform.
+ * @param dashboard - The current dashboard model.
+ * @returns The transformed action or the original action.
  */
 const transformWidgetsDeleteAction = (
   action: UseDashboardModelInternalAction,
@@ -86,11 +88,13 @@ const transformWidgetsDeleteAction = (
 
 /**
  * Transforms a WIDGETS_PANEL_LAYOUT_UPDATE action to UPDATE_WIDGETS_PANEL_LAYOUT_AND_WIDGETS_DELETE
- * when widgets need to be deleted as a result of the layout update.
+ * when widgets need to be deleted as a result of the layout update. Only widgets the model still
+ * has are deleted: a cell can outlive its widget when an add saved while a removal was in flight
+ * writes back the layout it started with, and deleting that widget again would fail.
  *
- * @param action - The action to potentially transform
- * @param dashboard - The current dashboard model
- * @returns The transformed action or the original action
+ * @param action - The action to potentially transform.
+ * @param dashboard - The current dashboard model.
+ * @returns The transformed action or the original action.
  */
 const transformLayoutUpdateAction = (
   action: UseDashboardModelInternalAction,
@@ -104,7 +108,7 @@ const transformLayoutUpdateAction = (
     const widgetsToDelete = findDeletedWidgetsFromLayout(
       dashboard.layoutOptions.widgetsPanel,
       action.payload,
-    );
+    ).filter((widgetOid) => dashboard.widgets.some(({ oid }) => oid === widgetOid));
     if (widgetsToDelete.length > 0) {
       return {
         type: UseDashboardModelActionTypeInternal.UPDATE_WIDGETS_PANEL_LAYOUT_AND_WIDGETS_DELETE,
@@ -121,9 +125,9 @@ const transformLayoutUpdateAction = (
 /**
  * Applies action transformations in a pipeline.
  *
- * @param action - The initial action
- * @param dashboard - The current dashboard model
- * @returns The final transformed action
+ * @param action - The initial action.
+ * @param dashboard - The current dashboard model.
+ * @returns The final transformed action.
  */
 const transformAction = (
   action: UseDashboardModelInternalAction,
@@ -136,8 +140,8 @@ const transformAction = (
  * Hook that provides persistence capabilities for an already loaded dashboard model.
  * This hook manages local state changes and optionally persists them to the server.
  *
- * @param params - Parameters for dashboard persistence
- * @returns Dashboard persistence state and dispatch function
+ * @param params - Parameters for dashboard persistence.
+ * @returns Dashboard persistence state and dispatch function.
  *
  * @sisenseInternal
  */
@@ -149,10 +153,10 @@ export function useDashboardPersistence({
   const { restApi: api, isReady: apiIsReady } = useRestApi();
   const { app } = useSisenseContext();
   const { themeSettings } = useThemeContext();
-  // The stable root, which changes only when new definitions or plugins re-create the registry: the
+  // The stable root — the one registry of its mount point, kept for the provider's lifetime: the
   // middleware reads it when an action runs, against the live contents. The view would change
-  // `persistentDispatch` on every registry change, re-create the persistence manager and cancel its
-  // pending widget saves.
+  // `persistentDispatch` on every registration and re-create the persistence manager; a pending
+  // save survives that (the port reads the manager at flush time), but the churn buys nothing.
   const widgetRegistry = useWidgetDefinitionRegistryRoot();
   const previousDashboard = usePrevious(dashboard);
 

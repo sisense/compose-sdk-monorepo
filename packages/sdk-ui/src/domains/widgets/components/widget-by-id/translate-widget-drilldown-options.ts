@@ -1,22 +1,16 @@
-import {
-  Attribute,
-  BaseJaql,
-  DateLevels,
-  DimensionalLevelAttribute,
-  IncludeMembersFilterJaql,
-  isDatetime,
-} from '@sisense/sdk-data';
+import type { Attribute, BaseJaql, IncludeMembersFilterJaql } from '@sisense/sdk-data';
+import { DateLevels, DimensionalLevelAttribute, isDatetime } from '@sisense/sdk-data';
 import partition from 'lodash-es/partition';
 import uniqBy from 'lodash-es/uniqBy';
 
 import { formatDateValue } from '@/domains/query-execution/core/date-formats/apply-date-format.js';
-import { Column } from '@/domains/visualizations/core/chart-data/types.js';
+import type { Column } from '@/domains/visualizations/core/chart-data/types.js';
 import { sliceFromMatched } from '@/shared/utils/array-utils';
 
-import { Hierarchy, HierarchyId } from '../../../../domains/drilldown/hierarchy-model/index';
-import { DataPoint, DrilldownOptions, PivotTableDrilldownOptions } from '../../../../types.js';
-import { createDataColumn } from './translate-widget-data-options.js';
-import { FusionWidgetType, Panel, PanelItem } from './types.js';
+import type { Hierarchy, HierarchyId } from '../../../../domains/drilldown/hierarchy-model/index';
+import type { DataPoint, DrilldownOptions, PivotTableDrilldownOptions } from '../../../../types.js';
+import { createDataColumn, datetimeLevelKey } from './translate-widget-data-options.js';
+import type { FusionWidgetType, Panel, PanelItem } from './types.js';
 import {
   getEnabledPanelItems,
   getRootPanelItem,
@@ -52,10 +46,12 @@ const getDrilldownSelections = (
   if (item?.parent && item.through && 'filter' in item.through.jaql) {
     const nextDimension = createDataColumn(item).column as Attribute;
     const { jaql, format: { mask } = {} } = item.parent;
-    const jl = jaql as { level?: string; dateTimeLevel?: string };
-    const datetimeLevelKey = jl.dateTimeLevel || jl.level;
-    const dateFormat =
-      datetimeLevelKey && mask && (mask as Record<string, string>)[datetimeLevelKey];
+    // the same resolution the data reader applies (`extractDatetimeFormat`): the shared level key,
+    // then `dateAndTime` as the fallback, since a sub-day item's saved mask is keyed there and may
+    // carry no entry under the granularity at all
+    const levelKey = datetimeLevelKey(jaql);
+    const maskByKey = mask as Record<string, string> | undefined;
+    const dateFormat = (levelKey && maskByKey?.[levelKey]) || maskByKey?.dateAndTime;
 
     const points =
       (item.through.jaql.filter as IncludeMembersFilterJaql)?.members?.map(
@@ -157,7 +153,7 @@ const withPredefinedDateHierarchies = (
 ): (HierarchyId | Hierarchy)[] => {
   const [predefinedDateHierarchyIds = [], otherHierarchyIds] = partition(hierarchyIds, (h) =>
     [DATE_CALENDAR_HIERARCHY_ID, DATE_WEEK_HIERARCHY_ID].includes(h),
-  ) as [predefinedDateHierarchyIds: HierarchyId[], otherHierarchyIds: HierarchyId[]];
+  );
   const applicableGranularities = sliceFromMatched(
     getPredefinedDateHierarchyGranularities(predefinedDateHierarchyIds),
     attribute.granularity,

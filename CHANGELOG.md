@@ -1,5 +1,29 @@
 # Changelog
 
+## [2.41.0] - 2026-11-24
+
+### Added
+- Add `borders` style option to `Table` to show or hide its outer, row and column borders
+- Add `header.wordWrap` and `rows.wordWrap` style options to `Table` to wrap long titles and values
+- Support `treatNullDataAsZeros` on the `KpiChart` value to draw missing sparkline values as zero
+- Add `widgets/added` and `widget/updated` events (beta) to `Dashboard` `onChange` to detect widget duplication and renaming
+- Add formula editor component (internal testing)
+
+### Changed
+- Filter fixes:
+  - Fix a widget filter on a calculated dimension not overriding the dashboard filter on the same calculated dimension
+  - Fix `useGetFilterMembers` failing on a `NULL` member from a live data source, which is now listed as `N\A`
+  - Fix dashboard filter tiles collapsing again when expanded right after they first render
+- Fix datetime calculated dimensions losing their date level and format
+- Fix pivot widgets failing to render after their first refresh
+- Fix sorted pivot widgets losing their sort when saved to a Fusion dashboard
+- Fix duplicated widgets losing the date formats of other date levels when saved to a Fusion dashboard
+- Fix chart clicks that select nothing opening the cross-filter menu and firing `Dashboard` `onChange`
+- Fix failed trend and forecast chart queries bypassing `onError` and `showRuntimeErrors`
+- Fix error messages showing HTML entities such as `&#39;` instead of quotes
+- Fix the `KpiChart` sparkline adding hidden stops to the keyboard Tab order
+
+
 ## [2.40.0] - 2026-11-10
 
 ### Added

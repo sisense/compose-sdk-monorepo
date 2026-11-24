@@ -1,7 +1,7 @@
-import { Measure } from '@sisense/sdk-data';
+import type { Measure } from '@sisense/sdk-data';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
-import { ConditionalDataColorOptions, StyledMeasureColumn } from '@/types';
+import type { ConditionalDataColorOptions, StyledMeasureColumn } from '@/types';
 
 import { resolveComparisonColor, resolveSeriesColor, resolveValueColor } from './value-colors';
 

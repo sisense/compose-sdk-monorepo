@@ -1,5 +1,5 @@
-import { CompleteThemeSettingsInternal } from '../../../types.js';
-import { LegacyDesignSettings, LegacyPalette } from '../legacy-design-settings.js';
+import type { CompleteThemeSettingsInternal } from '../../../types.js';
+import type { LegacyDesignSettings, LegacyPalette } from '../legacy-design-settings.js';
 
 export const redLegacyDesignSettings: LegacyDesignSettings = {
   oid: '64a408e0affe66003378c8d7',

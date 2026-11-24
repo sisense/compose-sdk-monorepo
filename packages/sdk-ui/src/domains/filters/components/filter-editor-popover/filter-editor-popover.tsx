@@ -3,18 +3,20 @@ import { useTranslation } from 'react-i18next';
 
 import styled from '@emotion/styled';
 import Stack from '@mui/material/Stack';
-import { DataSource, type Filter } from '@sisense/sdk-data';
+import type { DataSource } from '@sisense/sdk-data';
+import { type Filter } from '@sisense/sdk-data';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 import { Button } from '@/shared/components/button';
-import { Popover, PopoverAnchorPosition } from '@/shared/components/popover';
+import type { PopoverAnchorPosition } from '@/shared/components/popover';
+import { Popover } from '@/shared/components/popover';
 import { useDataSourceLabelResolver } from '@/shared/hooks/use-data-source-label-resolver.js';
 import type { LabelableDataSource } from '@/shared/utils/data-sources-utils.js';
 
 import { CubeIcon } from '../icons/index.js';
 import { FilterEditor } from './filter-editor.js';
-import { FilterEditorConfig } from './types.js';
+import type { FilterEditorConfig } from './types.js';
 
 type FilterEditorPopoverPosition = Pick<PopoverAnchorPosition, 'anchorEl'>;
 
@@ -24,7 +26,7 @@ type FilterEditorPopoverProps = {
   position?: FilterEditorPopoverPosition;
   onChange?: (filter: Filter) => void;
   onClose?: () => void;
-  /** Default data source used for filter attribute */
+  /** Default data source used for filter attribute. */
   defaultDataSource?: DataSource;
   dataSources?: DataSource[];
   config?: FilterEditorConfig;

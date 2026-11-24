@@ -1,8 +1,8 @@
 import { describe, expect, test, vi } from 'vitest';
 
-import { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
-import { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor.js';
-import { CartesianChartData } from '@/domains/visualizations/core/chart-data/types.js';
+import type { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor.js';
+import type { CartesianChartData } from '@/domains/visualizations/core/chart-data/types.js';
 
 import { getCartesianChartData } from '../../../helpers/data.js';
 import { getStreamgraphChartData } from './chart-data.js';

@@ -1,5 +1,5 @@
 import { type JaqlPanel, UserType } from '@sisense/sdk-pivot-query-client';
-import { InputStyles, PivotDataNode, PivotTreeNode } from '@sisense/sdk-pivot-ui';
+import type { InputStyles, PivotDataNode, PivotTreeNode } from '@sisense/sdk-pivot-ui';
 
 import { getColoringServiceByColorOptions } from '@/domains/visualizations/core/chart-data-options/coloring';
 import { getInterpolatorFn } from '@/domains/visualizations/core/chart-data-options/coloring/range-coloring';
@@ -7,9 +7,9 @@ import type {
   PivotTableDataOptions,
   StyledMeasureColumn,
 } from '@/domains/visualizations/core/chart-data-options/types';
-import { RangeDataColorOptions } from '@/domains/visualizations/core/chart-data/data-coloring';
+import type { RangeDataColorOptions } from '@/domains/visualizations/core/chart-data/data-coloring';
 import { scaleBrightness, toGray } from '@/shared/utils/color';
-import { CompleteThemeSettingsInternal } from '@/types';
+import type { CompleteThemeSettingsInternal } from '@/types';
 
 import { getPivotDataOptionByJaqlIndex } from '../utils';
 

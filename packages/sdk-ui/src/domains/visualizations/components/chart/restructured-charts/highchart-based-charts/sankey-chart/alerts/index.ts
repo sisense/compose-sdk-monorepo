@@ -1,4 +1,4 @@
-import { BuildContext } from '../../types';
+import type { BuildContext } from '../../types';
 import { SANKEY_LINKS_LIMIT } from '../data/index';
 
 /** Beyond this many stages, labels and links usually become unreadable without stronger filtering. */

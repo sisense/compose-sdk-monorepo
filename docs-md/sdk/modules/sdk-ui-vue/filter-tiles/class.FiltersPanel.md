@@ -46,7 +46,7 @@ FiltersPanel props
 
 > **`readonly`** **config**?: [`FiltersPanelConfig`](../interfaces/interface.FiltersPanelConfig.md)
 
-The configuration for the filters panel
+The configuration for the filters panel.
 
 ***
 
@@ -54,7 +54,7 @@ The configuration for the filters panel
 
 > **`readonly`** **defaultDataSource**?: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-Default data source used for filter tiles
+Default data source used for filter tiles.
 
 ***
 
@@ -62,7 +62,7 @@ Default data source used for filter tiles
 
 > **`readonly`** **filters**: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Array of filters to display
+Array of filters to display.
 
 ***
 
@@ -70,7 +70,7 @@ Array of filters to display
 
 > **`readonly`** **onFiltersChange**: (`filters`) => `void`
 
-Callback to handle changes in filters
+Callback to handle changes in filters.
 
 #### Parameters
 

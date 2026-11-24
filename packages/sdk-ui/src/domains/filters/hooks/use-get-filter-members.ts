@@ -1,14 +1,7 @@
 import { useCallback, useMemo } from 'react';
 
-import {
-  convertDataSource,
-  DataSource,
-  DimensionalLevelAttribute,
-  Filter,
-  isDatetime,
-  isMembersFilter,
-  isNumber,
-} from '@sisense/sdk-data';
+import type { DataSource, DimensionalLevelAttribute, Filter } from '@sisense/sdk-data';
+import { convertDataSource, isDatetime, isMembersFilter, isNumber } from '@sisense/sdk-data';
 
 import {
   formatDateValue,
@@ -18,10 +11,10 @@ import { useExecuteQueryInternal } from '@/domains/query-execution/hooks/use-exe
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 import { withTracking } from '@/infra/decorators/hook-decorators';
 import { TranslatableError } from '@/infra/translation/translatable-error';
-import { HookEnableParam } from '@/shared/hooks/types';
+import type { HookEnableParam } from '@/shared/hooks/types';
 import { parseISOWithTimezoneCheck } from '@/shared/utils/parseISOWithTimezoneCheck';
 
-import { Member, SelectedMember } from '../components/member-filter-tile/index.js';
+import type { Member, SelectedMember } from '../components/member-filter-tile/index.js';
 
 /**
  * Returns new `members` array with members transformed to required type.
@@ -39,34 +32,55 @@ function castMembersToType(members: any[], type: string) {
 }
 
 /**
- * Params for {@link useGetFilterMembers}
+ * The platform's "not available" member: what a cube returns for a missing value, and the
+ * member Fusion translates back to NULL before a query is sent.
+ */
+const NOT_AVAILABLE_MEMBER = 'N\\A';
+
+/**
+ * Returns the member a queried value stands for.
+ *
+ * A live source such as Snowflake returns a NULL member as `{ data: null, text: null }`, and
+ * the member query reaches this hook through `sdk-query-client` with no missing-value
+ * normalisation. A members filter cannot hold `null`, so the null member becomes `N\A`:
+ * the same member a cube returns, which can be listed, selected and matched like any other.
+ *
+ * @param value - The `data` of a member-query cell.
+ * @returns The value itself, or `N\A` when it is `null` or `undefined`.
+ */
+function toQueriedMember<T>(value: T | null | undefined): T | string {
+  return value === null || value === undefined ? NOT_AVAILABLE_MEMBER : value;
+}
+
+/**
+ * Params for {@link useGetFilterMembers}.
  *
  * @public
  */
 export interface GetFilterMembersParams extends HookEnableParam {
-  /** Provided members filter */
+  /** Provided members filter. */
   filter: Filter;
-  /** Default data source to use if filter does not have one */
+  /** Default data source to use if filter does not have one. */
   defaultDataSource?: DataSource;
-  /** List of filters this filter is dependent on */
+  /** List of filters this filter is dependent on. */
   parentFilters?: Filter[];
   /**
-   * Number of requested members to return in the query result
+   * Number of requested members to return in the query result.
    *
-   * If not specified, the default value is `20000`
+   * If not specified, the default value is `20000`.
    *
    * @internal
    */
   count?: number;
   /**
-   * Whether to allow original filter members to be included in the result even if they are not present in the loaded data
+   * Whether to allow original filter members to be included in the result even if they are not present in the loaded data.
    *
    * When enabled, filter members that are not found in the queried results will still be included
    * in the `selectedMembers` and `allMembers` arrays.
    *
-   * Example case: there's no value for a specific date, but user still have to be able to select it in the filter
+   * Example case: there's no value for a specific date, but user still have to be able to select it in the filter.
    *
-   * If not specified, the default value is `false`
+   * If not specified, the default value is `false`.
    *
    * @internal
    */
@@ -75,7 +89,7 @@ export interface GetFilterMembersParams extends HookEnableParam {
    * When true, also fetches the total member count (via query `includeRowCount`)
    * without loading every page. Exposed as {@link GetFilterMembersResult.totalMembersCount}.
    *
-   * If not specified, the default value is `false`
+   * If not specified, the default value is `false`.
    *
    * @internal
    */
@@ -88,15 +102,15 @@ export interface GetFilterMembersParams extends HookEnableParam {
  * @public
  */
 export interface GetFilterMembersData {
-  /** Array of members that are currently selected */
+  /** Array of members that are currently selected. */
   selectedMembers: SelectedMember[];
-  /** Array of all available members */
+  /** Array of all available members. */
   allMembers: Member[];
-  /** Flag indicating whether members are excluded */
+  /** Flag indicating whether members are excluded. */
   excludeMembers: boolean;
-  /** Flag indicating if multiple selection is enabled */
+  /** Flag indicating if multiple selection is enabled. */
   enableMultiSelection: boolean;
-  /** Flag indicating if there is a background filter applied */
+  /** Flag indicating if there is a background filter applied. */
   hasBackgroundFilter: boolean;
 }
 
@@ -106,17 +120,17 @@ export interface GetFilterMembersData {
  * @public
  */
 export interface FilterMembersSuccessState {
-  /** Whether the data fetching is loading */
+  /** Whether the data fetching is loading. */
   isLoading: false;
-  /** Whether the data fetching has failed */
+  /** Whether the data fetching has failed. */
   isError: false;
-  /** Whether the data fetching has succeeded */
+  /** Whether the data fetching has succeeded. */
   isSuccess: true;
-  /** The status of the data fetching execution */
+  /** The status of the data fetching execution. */
   status: 'success';
-  /** The error if any occurred */
+  /** The error if any occurred. */
   error: undefined;
-  /** The result data */
+  /** The result data. */
   data: GetFilterMembersData;
 }
 
@@ -126,17 +140,17 @@ export interface FilterMembersSuccessState {
  * @public
  */
 export interface FilterMembersLoadingState {
-  /** Whether the data fetching is loading */
+  /** Whether the data fetching is loading. */
   isLoading: true;
-  /** Whether the data fetching has failed */
+  /** Whether the data fetching has failed. */
   isError: false;
-  /** Whether the data fetching has succeeded */
+  /** Whether the data fetching has succeeded. */
   isSuccess: false;
-  /** The status of the data fetching execution */
+  /** The status of the data fetching execution. */
   status: 'loading';
-  /** The error if any occurred */
+  /** The error if any occurred. */
   error: undefined;
-  /** The result data */
+  /** The result data. */
   data: GetFilterMembersData;
 }
 
@@ -146,17 +160,17 @@ export interface FilterMembersLoadingState {
  * @public
  */
 export interface FilterMembersErrorState {
-  /** Whether the data fetching is loading */
+  /** Whether the data fetching is loading. */
   isLoading: false;
-  /** Whether the data fetching has failed */
+  /** Whether the data fetching has failed. */
   isError: true;
-  /** Whether the data fetching has succeeded */
+  /** Whether the data fetching has succeeded. */
   isSuccess: false;
-  /** The status of the data fetching execution */
+  /** The status of the data fetching execution. */
   status: 'error';
-  /** The error if any occurred */
+  /** The error if any occurred. */
   error: Error;
-  /** The result data */
+  /** The result data. */
   data: undefined;
 }
 
@@ -177,13 +191,13 @@ export type FilterMembersState =
  */
 export type GetFilterMembersResult = FilterMembersState & {
   /**
-   * Function to load more data rows
+   * Function to load more data rows.
    *
    * @internal
    */
   loadMore: (count: number) => void;
   /**
-   * Flag indicating whether all items have been loaded
+   * Flag indicating whether all items have been loaded.
    *
    * @internal
    */
@@ -202,7 +216,7 @@ export type GetFilterMembersResult = FilterMembersState & {
 /**
  * {@link useGetFilterMembers} without tracking to be used inside other hooks or components in Compose SDK.
  *
- * @param params - Parameters of the query
+ * @param params - Parameters of the query.
  */
 export const useGetFilterMembersInternal = ({
   filter,
@@ -277,10 +291,13 @@ export const useGetFilterMembersInternal = ({
   // Queried members with missing members when allowMissingMembers is enabled
   const availableMembers = useMemo(() => {
     // Queried members with applied date formatting
-    const queriedMembers = (data?.rows || []).map((row) => ({
-      data: row[0].data,
-      text: isDatetime(filterAttribute.type) ? formatDate(row[0].data) : row[0].data.toString(),
-    }));
+    const queriedMembers = (data?.rows || []).map((row) => {
+      const member = toQueriedMember(row[0].data);
+      return {
+        data: member,
+        text: isDatetime(filterAttribute.type) ? formatDate(member) : member.toString(),
+      };
+    });
 
     if (!allowMissingMembers) {
       return queriedMembers;
@@ -360,7 +377,7 @@ export const useGetFilterMembersInternal = ({
 };
 
 /**
- * Hook that fetches members of the provided filter
+ * Hook that fetches members of the provided filter.
  *
  * Those members can be used to display a list of members in a third-party filter component such as Material UI Select.
  *
@@ -379,7 +396,7 @@ export const useGetFilterMembersInternal = ({
  * console.log('selectedMembers', selectedMembers);
  * ```
  *
- * @returns Results that contains the status of the filter query execution, the result data, or the error if any occurred
+ * @returns Results that contains the status of the filter query execution, the result data, or the error if any occurred.
  * @shortDescription Hook to fetch members of a filter
  * @group Filter Tiles
  * @public

@@ -73,7 +73,7 @@ export class CodeExample {
 
 > **dataOptions**: [`TableDataOptions`](../interfaces/interface.TableDataOptions.md)
 
-Configurations for how to interpret and present the data passed to the component
+Configurations for how to interpret and present the data passed to the component.
 
 ***
 
@@ -94,7 +94,7 @@ connects to the data source, executes a query, and loads the data as specified i
 To learn more about using data from a Sisense data source, see the
 [Compose SDK Charts Guide](/guides/sdk/guides/charts/guide-compose-sdk-charts.html#sisense-data).
 
-OR
+OR.
 
 (2) Explicit [`Data`](../../sdk-data/interfaces/interface.Data.md), which is made up of an array of
 [`Column`](../../sdk-data/interfaces/interface.Column.md) objects and a two-dimensional array of row data. This approach
@@ -103,7 +103,7 @@ allows the chart component to be used with any data you provide.
 To learn more about using data from an external data source, see the
 [Compose SDK Charts Guide](/guides/sdk/guides/charts/guide-compose-sdk-charts.html#explicit-data).
 
-Example data in the proper format:
+The example below shows data in the proper format.
 
 ```ts
 const sampleData = {
@@ -128,7 +128,7 @@ const sampleData = {
 
 > **filters**: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[] \| `undefined`
 
-Filters that will slice query results
+Filters that will slice query results.
 
 ### Callbacks
 

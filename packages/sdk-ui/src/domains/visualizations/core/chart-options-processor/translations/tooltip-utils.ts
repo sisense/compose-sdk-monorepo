@@ -1,10 +1,10 @@
 import { isNumber } from '@sisense/sdk-data';
-import { CSSObject, TooltipFormatterContextObject } from '@sisense/sisense-charts';
+import type { CSSObject, TooltipFormatterContextObject } from '@sisense/sisense-charts';
 
 import { isMeasureColumn } from '@/domains/visualizations/core/chart-data-options/utils.js';
 import type { SeriesChartType } from '@/types';
 
-import { StyledColumn, StyledMeasureColumn } from '../../chart-data-options/types.js';
+import type { StyledColumn, StyledMeasureColumn } from '../../chart-data-options/types.js';
 import { applyFormat, getCompleteNumberFormatConfig } from './number-format-config.js';
 
 export const isValueNumeric = (value: StyledMeasureColumn | StyledColumn | undefined) =>

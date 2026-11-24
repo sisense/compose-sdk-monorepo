@@ -1,8 +1,16 @@
 /**
  * Kinds of token the formula language colours. Everything else — whitespace, bare words such as
- * `CASE` or `DESC`, anything unrecognised — reads in the text colour.
+ * `DESC`, anything unrecognised — reads in the text colour.
  */
-export type FormulaTokenKind = 'fn' | 'field' | 'number' | 'string' | 'operator' | 'paren';
+export type FormulaTokenKind =
+  | 'fn'
+  | 'keyword'
+  | 'field'
+  | 'number'
+  | 'boolean'
+  | 'string'
+  | 'operator'
+  | 'paren';
 
 /**
  * One run of a formula and how it is coloured.
@@ -20,6 +28,9 @@ const INTEGER = /^-?\d+/;
 const FRACTION = /^\.\d+/;
 const FUNCTION_NAME = /^[A-Za-z_][A-Za-z0-9_]*(?=\s*\()/;
 const WORD = /^[A-Za-z_][A-Za-z0-9_]*/;
+const BOOLEAN = /^(?:true|false)$/i;
+/** The words of CASE and of conditions: `CASE WHEN … THEN … ELSE … END`, `AND`, `OR`, `NOT`. */
+const KEYWORD = /^(?:case|when|then|else|end|and|or|not)$/i;
 const OPERATOR = /^[-+*/%<>=!^&|]+/;
 
 /**
@@ -93,11 +104,24 @@ export function readFormulaToken(
   const fn = run(FUNCTION_NAME.exec(rest));
   if (fn > 0) return { kind: 'fn', end: fn };
   const word = run(WORD.exec(rest));
-  if (word > 0) return { kind: null, end: word };
+  if (word > 0) return { kind: wordKind(text.slice(pos, word)), end: word };
   const operator = run(OPERATOR.exec(rest));
   if (operator > 0) return { kind: 'operator', end: operator };
   if (ch === '(' || ch === ')' || ch === ',') return { kind: 'paren', end: pos + 1 };
   return { kind: null, end: pos + 1 };
+}
+
+/**
+ * How a bare word reads: TRUE and FALSE are values, in a colour of their own; CASE's words and the
+ * logical operators are keywords; any other word is text.
+ *
+ * @param word - The word.
+ * @returns Its kind, or `null` for text.
+ */
+function wordKind(word: string): FormulaTokenKind | null {
+  if (BOOLEAN.test(word)) return 'boolean';
+  if (KEYWORD.test(word)) return 'keyword';
+  return null;
 }
 
 /**
@@ -136,4 +160,36 @@ export function fieldParts(run: string): { open: string; name: string; close: st
   const open = run.startsWith('[') ? '[' : '';
   const close = run.length > open.length && run.endsWith(']') ? ']' : '';
   return { open, name: run.slice(open.length, run.length - close.length), close };
+}
+
+/**
+ * One `[…]` token of a formula.
+ */
+export interface FieldToken {
+  /** The name between the brackets: empty for `[]`, the rest of the line for an unclosed token. */
+  name: string;
+  /** Offset of the token's `[`. */
+  from: number;
+  /** Offset just past the token: past its `]`, or the end of its line when it has none. */
+  to: number;
+  /** Whether the token has its `]`. */
+  closed: boolean;
+}
+
+/**
+ * The `[…]` tokens of a formula, read as the editor colours it: a bracket inside a text value is the
+ * text's own and makes no token. This is the one reading of what a token is: everything that reads a
+ * formula's tokens goes through it, so none can drift from what the editor shows.
+ *
+ * @param text - The formula text.
+ * @returns Its tokens, in order.
+ */
+export function fieldTokens(text: string): FieldToken[] {
+  const tokens: FieldToken[] = [];
+  for (const run of tokenizeFormula(text)) {
+    if (run.kind !== 'field') continue;
+    const { name, close } = fieldParts(run.text);
+    tokens.push({ name, from: run.from, to: run.from + run.text.length, closed: close !== '' });
+  }
+  return tokens;
 }

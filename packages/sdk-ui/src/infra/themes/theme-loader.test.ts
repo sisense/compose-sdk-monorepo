@@ -1,13 +1,13 @@
 import type { HttpClient } from '@sisense/sdk-rest-client';
-import { Mocked } from 'vitest';
+import type { Mocked } from 'vitest';
 
-import { ThemeOid, ThemeSettings } from '../../types';
+import type { ThemeOid, ThemeSettings } from '../../types';
 import {
   corporatePalette,
   redLegacyDesignSettings,
   redThemeSettings,
 } from './__mocks__/legacy-design-settings.mock.js';
-import { LegacyDesignSettings, LegacyPalette } from './legacy-design-settings';
+import type { LegacyDesignSettings, LegacyPalette } from './legacy-design-settings';
 import { getThemeSettingsByOid } from './theme-loader';
 
 describe('getThemeSettingsByOid', () => {

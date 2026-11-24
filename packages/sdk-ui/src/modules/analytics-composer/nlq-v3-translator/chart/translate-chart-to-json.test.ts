@@ -151,7 +151,7 @@ const context = {
 const REVENUE = { function: 'measureFactory.sum', args: ['DM.Commerce.Revenue', 'Total Revenue'] };
 const COST = { function: 'measureFactory.sum', args: ['DM.Commerce.Cost', 'Total Cost'] };
 
-/** JSON → props → JSON; returns the props and the regenerated JSON */
+/** JSON → props → JSON; returns the props and the regenerated JSON. */
 const roundTripFromJSON = (chartJSON: ChartJSON) => {
   const chartProps = getSuccessData(translateChartFromJSON({ data: chartJSON, context }));
   const reverseJSON = getSuccessData(translateChartToJSON(chartProps));
@@ -329,9 +329,18 @@ describe('translateChartToJSON — formula-driven color conditions', () => {
       ],
     },
   });
-  const getConditions = (dataOptions: unknown) =>
-    (dataOptions as { value: { color: { conditions: { valueMeasure?: unknown }[] } }[] }).value[0]
-      .color.conditions;
+  /**
+   * The conditions of the first `value` item. The KPI holds one value, the indicator a list
+   * (`KpiChartDataOptions.value` against `IndicatorChartDataOptions.value`), and the JSON mirrors
+   * the shape of the props, so both are read here.
+   */
+  const firstValue = (dataOptions: unknown) => {
+    const { value } = dataOptions as { value: unknown };
+    return (Array.isArray(value) ? value[0] : value) as {
+      color: { conditions: { valueMeasure?: unknown }[] };
+    };
+  };
+  const getConditions = (dataOptions: unknown) => firstValue(dataOptions).color.conditions;
 
   it.each(['kpi', 'indicator'] as const)(
     'translates valueMeasure to a measure and back to a function call: %s',
@@ -341,6 +350,10 @@ describe('translateChartToJSON — formula-driven color conditions', () => {
         dataOptions: { value: [conditionalValue(AVG_COST)] },
       });
 
+      // A KPI value is one measure column, not a list of them.
+      expect(Array.isArray((chartProps.dataOptions as { value: unknown }).value)).toBe(
+        chartType === 'indicator',
+      );
       const [measureCondition, literalCondition] = getConditions(chartProps.dataOptions);
       expect(measureCondition.valueMeasure).toMatchObject({ name: 'Avg Cost' });
       expect(typeof (measureCondition.valueMeasure as { jaql?: unknown }).jaql).toBe('function');
@@ -406,7 +419,7 @@ describe('translateChartToJSON — formula-driven color conditions', () => {
       chartType: 'kpi',
       dataOptions: { value: [conditionalValue(AVG_COST)] },
     });
-    const [styledValue] = (chartProps.dataOptions as { value: { color: object }[] }).value;
+    const styledValue = firstValue(chartProps.dataOptions);
     const [measureCondition] = getConditions(chartProps.dataOptions);
 
     const result = translateChartToJSON({
@@ -429,7 +442,7 @@ describe('translateChartToJSON — formula-driven color conditions', () => {
       chartType: 'kpi',
       dataOptions: { value: [conditionalValue(AVG_COST)] },
     });
-    const [styledValue] = (chartProps.dataOptions as { value: { color: object }[] }).value;
+    const styledValue = firstValue(chartProps.dataOptions);
     const [measureCondition, literalCondition] = getConditions(chartProps.dataOptions);
 
     const result = translateChartToJSON({

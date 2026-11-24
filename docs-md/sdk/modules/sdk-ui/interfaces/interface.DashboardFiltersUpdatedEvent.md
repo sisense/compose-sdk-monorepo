@@ -12,7 +12,7 @@ Event triggered when dashboard filters are updated.
 
 > **payload**: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-New filters or filter relations after the update
+New filters or filter relations after the update.
 
 ***
 
@@ -20,4 +20,4 @@ New filters or filter relations after the update
 
 > **type**: `"filters/updated"`
 
-Event type
+Event type.

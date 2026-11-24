@@ -1,4 +1,4 @@
-import { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
 import { withYAxisNormalizationForPolar } from '@/domains/visualizations/core/chart-options-processor/cartesian/utils/axis/axis-builders.js';
 import { getDefaultStyleOptions } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
 import {
@@ -6,7 +6,7 @@ import {
   getDesignOptionsPerSeries,
 } from '@/domains/visualizations/core/chart-options-processor/style-to-design-options-translator/prepare-design-options.js';
 import { getCartesianChartStyle } from '@/domains/visualizations/core/chart-options-processor/style-to-design-options-translator/translate-to-highcharts-options.js';
-import { ChartStyleOptions, PolarStyleOptions } from '@/types';
+import type { ChartStyleOptions, PolarStyleOptions } from '@/types';
 
 import {
   designOptionsTranslators,

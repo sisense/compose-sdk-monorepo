@@ -23,7 +23,7 @@ const createSequentialIdGenerator = (): (() => string) => {
 
 /**
  * Normalizes the configured cap: non-finite values fall back to the default, fractions are floored, and the minimum is 1.
- * @param maxItems - Configured cap, possibly invalid
+ * @param maxItems - Configured cap, possibly invalid.
  * @returns A positive integer cap.
  */
 const asMaxItems = (maxItems: number | undefined): number =>
@@ -36,7 +36,7 @@ const asMaxItems = (maxItems: number | undefined): number =>
  *
  * State lives in a closure and is only replaced through the pure reducers in
  * `notifications-state.ts`; listeners run once per actual state change.
- * @param options - Cap, clock and id source
+ * @param options - Cap, clock and id source.
  * @returns A new {@link NotificationsCenter}.
  * @internal
  */

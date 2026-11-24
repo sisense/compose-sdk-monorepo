@@ -14,7 +14,7 @@ Props of the [`ContextMenu`](../drilldown/class.ContextMenu.md) component.
 
 > **closeContextMenu**: () => `void`
 
-Callback function that is evaluated when the context menu is closed
+Callback function that is evaluated when the context menu is closed.
 
 ##### Returns
 
@@ -26,7 +26,7 @@ Callback function that is evaluated when the context menu is closed
 
 > **itemSections**?: [`MenuItemSection`](../type-aliases/type-alias.MenuItemSection.md)[]
 
-Menu item sections
+Menu item sections.
 
 ***
 
@@ -34,4 +34,4 @@ Menu item sections
 
 > **position**?: [`MenuPosition`](../type-aliases/type-alias.MenuPosition.md) \| `null`
 
-Context menu position
+Context menu position.

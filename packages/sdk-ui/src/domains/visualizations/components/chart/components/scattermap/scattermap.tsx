@@ -1,25 +1,21 @@
 import { useEffect, useMemo, useRef } from 'react';
 
-import {
-  DataSource,
-  Filter,
-  FilterRelations,
-  getFilterListAndRelationsJaql,
-} from '@sisense/sdk-data';
+import type { DataSource, Filter, FilterRelations } from '@sisense/sdk-data';
+import { getFilterListAndRelationsJaql } from '@sisense/sdk-data';
 import leaflet from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
-import { ChartRendererProps } from '@/domains/visualizations/components/chart/types.js';
-import { DesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
+import type { ChartRendererProps } from '@/domains/visualizations/components/chart/types.js';
+import type { DesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 
-import { ScattermapDataPointEventHandler } from '../../../../../../props.js';
-import {
+import type { ScattermapDataPointEventHandler } from '../../../../../../props.js';
+import type {
   ChartDataOptionsInternal,
   ScattermapChartDataOptionsInternal,
 } from '../../../../core/chart-data-options/types.js';
-import { ChartData, ScattermapChartData } from '../../../../core/chart-data/types.js';
-import { ScattermapChartDesignOptions } from '../../../../core/chart-options-processor/translations/design-options.js';
+import type { ChartData, ScattermapChartData } from '../../../../core/chart-data/types.js';
+import type { ScattermapChartDesignOptions } from '../../../../core/chart-options-processor/translations/design-options.js';
 import '../../map-charts.scss';
 import { useLocations } from './hooks/use-locations.js';
 import { useGeoSettings } from './hooks/use-settings.js';

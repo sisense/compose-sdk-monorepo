@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react';
 
 import cloneDeep from 'lodash-es/cloneDeep';
 
-import { AnyObject } from '@/shared/utils/utility-types';
+import type { AnyObject } from '@/shared/utils/utility-types';
 
 // A default merger function that merges a delta object into an existing object.
 export const defaultMerger = <P extends AnyObject>(existingValue: P, delta: Partial<P>) => {

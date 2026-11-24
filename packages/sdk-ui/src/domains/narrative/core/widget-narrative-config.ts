@@ -1,9 +1,9 @@
 /**
  * Location where the narrative is displayed in the widget.
  *
- * - `above`: displayed above the widget
- * - `below`: displayed below the widget
- * - `alone`: displayed alone, without any other widget content
+ * - `above`: displayed above the widget.
+ * - `below`: displayed below the widget.
+ * - `alone`: displayed alone, without any other widget content.
  *
  * @public
  * @default 'above'
@@ -136,8 +136,8 @@ function normalizeNarrativeHeight(value: number | undefined): number | undefined
 /**
  * Returns {@link WidgetNarrativeConfig} with defaults applied for runtime.
  *
- * @param narrative - Optional narrative configuration to apply defaults to
- * @returns Complete narrative configuration with defaults applied
+ * @param narrative - Optional narrative configuration to apply defaults to.
+ * @returns Complete narrative configuration with defaults applied.
  */
 export function getCompleteWidgetNarrativeConfig(
   narrative?: WidgetNarrativeConfig,

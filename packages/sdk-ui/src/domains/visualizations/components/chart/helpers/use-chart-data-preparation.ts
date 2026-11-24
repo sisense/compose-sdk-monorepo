@@ -1,17 +1,18 @@
 import { useMemo } from 'react';
 
-import { Attribute, Data, DataSource, isDataSource, Measure } from '@sisense/sdk-data';
+import type { Attribute, Data, DataSource, Measure } from '@sisense/sdk-data';
+import { isDataSource } from '@sisense/sdk-data';
 
-import { ChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
-import { DataColumnNamesMapping } from '@/domains/visualizations/core/chart-data-options/validate-data-options/index.js';
+import type { ChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { DataColumnNamesMapping } from '@/domains/visualizations/core/chart-data-options/validate-data-options/index.js';
 import { createDataTableFromData } from '@/domains/visualizations/core/chart-data-processor/table-creators.js';
-import { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor.js';
+import type { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor.js';
 import { chartDataService as legacyChartDataService } from '@/domains/visualizations/core/chart-data/chart-data-service.js';
 import { filterAndAggregateChartData } from '@/domains/visualizations/core/chart-data/filter-and-aggregate-chart-data.js';
-import { ChartData } from '@/domains/visualizations/core/chart-data/types.js';
+import type { ChartData } from '@/domains/visualizations/core/chart-data/types.js';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context.js';
 import { TranslatableError } from '@/infra/translation/translatable-error';
-import { ChartType } from '@/types';
+import type { ChartType } from '@/types';
 
 import { isData } from '../components/regular-chart/regular-chart.js';
 import { getChartBuilder } from '../restructured-charts/chart-builder-factory.js';
@@ -22,7 +23,7 @@ type UseChartDataPreparationProps = {
   data: Data;
   chartDataOptions: ChartDataOptionsInternal;
   chartType: ChartType;
-  /** Indicates if the chart is a forecast or trend chart for temporal routing between legacy and restructured charts processing */
+  /** Indicates if the chart is a forecast or trend chart for temporal routing between legacy and restructured charts processing. */
   isForecastOrTrendChart: boolean;
   attributes: Attribute[];
   measures: Measure[];

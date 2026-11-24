@@ -6,7 +6,7 @@ title: useGetFilterMembers
 
 > **useGetFilterMembers**(...`args`): [`GetFilterMembersResult`](../type-aliases/type-alias.GetFilterMembersResult.md)
 
-Hook that fetches members of the provided filter
+Hook that fetches members of the provided filter.
 
 Those members can be used to display a list of members in a third-party filter component such as Material UI Select.
 
@@ -20,7 +20,7 @@ Those members can be used to display a list of members in a third-party filter c
 
 [`GetFilterMembersResult`](../type-aliases/type-alias.GetFilterMembersResult.md)
 
-Results that contains the status of the filter query execution, the result data, or the error if any occurred
+Results that contains the status of the filter query execution, the result data, or the error if any occurred.
 
 ## Example
 

@@ -1,12 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
-/* eslint-disable max-params */
 import { createNotificationsCenter, normalizeUrl } from '@sisense/sdk-common';
 import { PivotQueryClient } from '@sisense/sdk-pivot-query-client';
 import { DimensionalQueryClient } from '@sisense/sdk-query-client';

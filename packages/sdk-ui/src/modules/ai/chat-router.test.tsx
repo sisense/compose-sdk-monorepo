@@ -6,7 +6,7 @@ import { setup } from '@/__test-helpers__';
 
 import { contexts } from './__mocks__/data.js';
 import { AiTestWrapper } from './__mocks__/index.js';
-import { Chat, ChatContext } from './api/types.js';
+import type { Chat, ChatContext } from './api/types.js';
 import { ChatConfigProvider } from './chat-config.js';
 import ChatRouter from './chat-router.js';
 

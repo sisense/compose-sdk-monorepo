@@ -2,7 +2,7 @@ import { Component, Input } from '@angular/core';
 import { type IndicatorChartProps as IndicatorChartPropsPreact } from '@sisense/sdk-ui-preact';
 
 import { type ChartType } from '../../sdk-ui-core-exports';
-import {
+import type {
   IndicatorChartEventProps,
   WithoutPreactChartEventProps,
 } from '../../types/chart-event-props';

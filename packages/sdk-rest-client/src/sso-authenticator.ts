@@ -4,14 +4,14 @@ import { mergeUrlsWithParams, normalizeUrl } from '@sisense/sdk-common';
 import { BaseAuthenticator } from './base-authenticator.js';
 import { addQueryParamsToUrl } from './helpers.js';
 import { getErrorInterceptor } from './interceptors.js';
-import { Authenticator } from './interfaces.js';
+import type { Authenticator } from './interfaces.js';
 import { TranslatableError } from './translation/translatable-error.js';
 
 const SSO_REDIRECT_COUNT_KEY_PREFIX = 'sisense_sso_redirect_attempts_';
 const SSO_REDIRECT_LAST_AT_KEY_PREFIX = 'sisense_sso_redirect_last_at_';
-/** Maximum number of SSO redirects before stopping */
+/** Maximum number of SSO redirects before stopping. */
 const DEFAULT_MAX_AUTH_REDIRECT_ATTEMPTS = 3;
-/** Milliseconds after the latest stored redirect timestamp before the counter resets */
+/** Milliseconds after the latest stored redirect timestamp before the counter resets. */
 const DEFAULT_REDIRECT_ATTEMPTS_TTL_MS = 10000;
 
 interface IsAuthResponse {
@@ -119,8 +119,8 @@ export class SsoAuthenticator extends BaseAuthenticator {
   /**
    * Attempts to authenticate the user via SSO.
    * If silent mode is enabled and supported, tries silent authentication first.
-   * @param silent - Whether to attempt silent authentication first
-   * @returns Promise resolving to authentication result
+   * @param silent - Whether to attempt silent authentication first.
+   * @returns Promise resolving to authentication result.
    */
   async authenticate(silent = true): Promise<boolean> {
     try {
@@ -182,8 +182,8 @@ export class SsoAuthenticator extends BaseAuthenticator {
   }
 
   /**
-   * Attempts silent authentication using an invisible iframe
-   * @param loginUrl - The URL to load in the iframe
+   * Attempts silent authentication using an invisible iframe.
+   * @param loginUrl - The URL to load in the iframe.
    */
   private async authenticateSilent(loginUrl: string): Promise<void> {
     const iframe = document.createElement('iframe');
@@ -201,9 +201,9 @@ export class SsoAuthenticator extends BaseAuthenticator {
   }
 
   /**
-   * Checks the current authentication status with the server
-   * @returns Promise with authentication status and login URL if needed
-   * @throws {TranslatableError} If authentication check fails
+   * Checks the current authentication status with the server.
+   * @returns Promise with authentication status and login URL if needed.
+   * @throws {TranslatableError} If authentication check fails.
    */
   private async checkAuthentication(): Promise<{ isAuthenticated: boolean; loginUrl: string }> {
     const fetchUrl = mergeUrlsWithParams(this.url, 'api/auth/isauth');
@@ -242,9 +242,9 @@ export class SsoAuthenticator extends BaseAuthenticator {
 }
 
 /**
- * Type guard to check if an authenticator is an SSO authenticator
- * @param authenticator - The authenticator to check
- * @returns boolean indicating if the authenticator is an SSO authenticator
+ * Type guard to check if an authenticator is an SSO authenticator.
+ * @param authenticator - The authenticator to check.
+ * @returns Boolean indicating if the authenticator is an SSO authenticator.
  * @internal
  */
 export function isSsoAuthenticator(

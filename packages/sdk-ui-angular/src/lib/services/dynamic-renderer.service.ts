@@ -1,12 +1,6 @@
-import {
-  ApplicationRef,
-  ComponentRef,
-  createComponent,
-  EnvironmentInjector,
-  Injectable,
-  Injector,
-  Type,
-} from '@angular/core';
+import type { ComponentRef, Type } from '@angular/core';
+import { ApplicationRef, EnvironmentInjector, Injector } from '@angular/core';
+import { createComponent, Injectable } from '@angular/core';
 import { ComponentAdapter } from '@sisense/sdk-ui-preact/internal';
 
 import {
@@ -19,14 +13,14 @@ import { SisenseContextService } from './sisense-context.service';
 import { ThemeService } from './theme.service';
 
 /**
- * Result of rendering a dynamic component
+ * Result of rendering a dynamic component.
  */
 export interface RenderedComponent<Props> {
-  /** The DOM element containing the rendered component */
+  /** The DOM element containing the rendered component. */
   element: HTMLElement;
-  /** Function to properly destroy the component and clean up resources */
+  /** Function to properly destroy the component and clean up resources. */
   destroy: () => void;
-  /** Applies new props to the rendered component */
+  /** Applies new props to the rendered component. */
   update: (props: Props) => void;
   /**
    * Reference to the Angular component instance.

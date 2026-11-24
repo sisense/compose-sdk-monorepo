@@ -1,12 +1,13 @@
 import React from 'react';
 
 import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, Mock, vi } from 'vitest';
+import type { Mock } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import { DimensionsBrowser } from '@/domains/data-browser/dimensions-browser/dimensions-browser';
 
-import {
+import type {
   AttributeActionConfig,
   AttributeSecondaryActionConfig,
   DimensionSecondaryActionConfig,

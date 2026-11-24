@@ -1,11 +1,10 @@
-/* eslint-disable max-params */
-import { Attribute, Data, Filter, Measure } from '@sisense/sdk-data';
+import type { Attribute, Data, Filter, Measure } from '@sisense/sdk-data';
 import { merge } from 'ts-deepmerge';
 
 import { TranslatableError } from '../../../../../infra/translation/translatable-error';
-import { ChartType } from '../../../../../types';
-import { DataTable } from '../../chart-data-processor/table-processor';
-import {
+import type { ChartType } from '../../../../../types';
+import type { DataTable } from '../../chart-data-processor/table-processor';
+import type {
   CategoricalChartDataOptions,
   CategoricalChartDataOptionsInternal,
   ChartDataOptions,
@@ -84,7 +83,6 @@ export const applyDefaultChartDataOptions = (
 /**
  * Validates attributes, measures, filters, and highlights against the columns in data.
  */
-// eslint-disable-next-line max-lines-per-function
 export const validateDataOptionsAgainstData = (
   data: Data | DataTable,
   attributes: Attribute[],

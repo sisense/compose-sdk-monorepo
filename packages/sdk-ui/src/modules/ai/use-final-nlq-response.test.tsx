@@ -1,11 +1,12 @@
 /** @vitest-environment jsdom */
 import { renderHook } from '@testing-library/react';
-import { describe, expect, it, Mock } from 'vitest';
+import type { Mock } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { useGetChat as originalUseGetChat } from '@/modules/ai/use-get-chat';
 
 import { useChatHistory as originalUseChatHistory } from './api/chat-history';
-import { ChatMessage } from './api/types';
+import type { ChatMessage } from './api/types';
 import { useFinalNlqResponse } from './use-final-nlq-response';
 
 vi.mock('./api/chat-history', () => ({

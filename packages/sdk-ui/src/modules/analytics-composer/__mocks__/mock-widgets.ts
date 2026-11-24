@@ -1,4 +1,4 @@
-import { WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
+import type { WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
 
 export const MOCK_WIDGET_DTO_LINE_CHART = {
   _id: '6560ce3b6f1df500326a06b7',

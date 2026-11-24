@@ -1,11 +1,12 @@
-import { act } from 'react';
+import { act, useState } from 'react';
 
-import type { MembersFilter } from '@sisense/sdk-data';
+import type { Filter, FilterRelations, MembersFilter } from '@sisense/sdk-data';
 import { attributeFactory, filterFactory, MetadataTypes } from '@sisense/sdk-data';
 import { fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import type { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
+import type { FilterWidgetProps } from '@/domains/widgets/components/filter-widget/types';
 import {
   isChartWidgetProps,
   isFilterWidgetProps,
@@ -33,8 +34,23 @@ import type { CartesianChartDataOptions, DataPoint } from '@/types';
 
 import { useCommonFilters } from './use-common-filters.js';
 
-const renderUseCommonFilters = (props?: Parameters<typeof useCommonFilters>[0]) =>
-  renderHook(() => useCommonFilters(props), {
+/**
+ * Holds the filters the controlled hook reports, as the dashboard store does, so a change is
+ * visible on the next render.
+ */
+function useControlledCommonFilters({
+  initialFilters = [],
+  openMenu,
+  onBeforeMenuOpen,
+}: {
+  initialFilters?: Filter[] | FilterRelations;
+} & Omit<Parameters<typeof useCommonFilters>[0] & object, 'filters' | 'setFilters'> = {}) {
+  const [filters, setFilters] = useState(initialFilters);
+  return useCommonFilters({ filters, setFilters, openMenu, onBeforeMenuOpen });
+}
+
+const renderUseCommonFilters = (props?: Parameters<typeof useControlledCommonFilters>[0]) =>
+  renderHook(() => useControlledCommonFilters(props), {
     wrapper: withWidgetRegistry(createTestWidgetRegistry()),
   });
 
@@ -184,7 +200,7 @@ describe('useCommonFilters', () => {
         dataOptions: {
           columns: [DM.Commerce.AgeRange],
         },
-      } as unknown as WidgetProps);
+      } as WidgetProps);
 
       expect(getProperty(connectedWidget, 'highlights')).toEqual(
         getProperty(widgetPropsMock, 'highlights'),
@@ -242,7 +258,7 @@ describe('useCommonFilters', () => {
       );
       const { result } = renderUseCommonFilters({ initialFilters: [conditionFilter] });
       const connectedWidget = result.current.connectToWidgetProps(
-        { ...tableWidgetProps, filters: widgetRelations } as WidgetProps,
+        { ...tableWidgetProps, filters: widgetRelations },
         { applyMode: 'filter' },
       );
 
@@ -369,7 +385,7 @@ describe('useCommonFilters', () => {
               category: [{ dataOption: cdAgeRange, attribute: cdAgeRange, value: '65' }],
               value: [],
             },
-          } as DataPoint,
+          },
           {} as PointerEvent,
         );
       });
@@ -433,7 +449,7 @@ describe('useCommonFilters', () => {
               },
             },
           ] as DataPoint[],
-          {} as PointerEvent,
+          {} as MouseEvent,
         );
       });
       connectedWidget = result.current.connectToWidgetProps(widgetPropsMock, {
@@ -735,6 +751,9 @@ describe('useCommonFilters', () => {
         value: [],
       },
     });
+    // A point with no entry in the plugin's selection slot (`category`): the widget is a selection
+    // source, but the point selects nothing.
+    const pointWithNoSelection: DataPoint = { entries: { category: [], value: [] } };
     // The handlers under test never read the native event.
     const nativeEvent = <T,>(): T => ({} as T);
 
@@ -815,6 +834,39 @@ describe('useCommonFilters', () => {
       act(() => onDataPointClick(pointOn('65+'), nativeEvent<PointerEvent>()));
       const reconnected = result.current.connectToWidgetProps(widget);
       expect((read(reconnected, 'highlights') as MembersFilter[])[0].members).toEqual(['65+']);
+    });
+
+    it('opens no menu for a multi-selection that selects nothing', () => {
+      const openMenu = vi.fn();
+      const { result } = renderUseCommonFilters({ initialFilters: [selection], openMenu });
+
+      const connected = result.current.connectToWidgetProps(plugin(DEFAULT_PLUGIN));
+
+      const onDataPointsSelected = read(
+        connected,
+        'onDataPointsSelected',
+      ) as DataPointsEventHandler;
+      act(() => onDataPointsSelected([pointWithNoSelection], nativeEvent<MouseEvent>()));
+      expect(openMenu).not.toHaveBeenCalled();
+      // The same widget still opens the menu for a selection that selects something.
+      act(() => onDataPointsSelected([pointOn('65+')], nativeEvent<MouseEvent>()));
+      expect(openMenu).toHaveBeenCalledTimes(1);
+    });
+
+    it('reports no filter change for a click that selects nothing', () => {
+      const setFilters = vi.fn();
+      const { result } = renderHook(() => useCommonFilters({ filters: [selection], setFilters }), {
+        wrapper: withWidgetRegistry(createTestWidgetRegistry()),
+      });
+
+      const connected = result.current.connectToWidgetProps(plugin(CLICK_ONLY_PLUGIN));
+
+      const onDataPointClick = read(connected, 'onDataPointClick') as DataPointEventHandler;
+      act(() => onDataPointClick(pointWithNoSelection, nativeEvent<PointerEvent>()));
+      expect(setFilters).not.toHaveBeenCalled();
+      // The same widget still reports a click that selects something.
+      act(() => onDataPointClick(pointOn('65+'), nativeEvent<PointerEvent>()));
+      expect(setFilters).toHaveBeenCalledTimes(1);
     });
 
     it('makes a plugin declaring no interactions no selection source, keeping its highlights', () => {
@@ -960,6 +1012,82 @@ describe('useCommonFilters', () => {
       });
 
       expect(originalOnChange).toHaveBeenCalledWith(titleEvent);
+    });
+
+    describe('with several dimensions', () => {
+      const genderFilter = filterFactory.members(DM.Commerce.Gender, ['Male'], {
+        guid: 'f-gender',
+      });
+      const ageFilter = filterFactory.members(DM.Commerce.AgeRange, ['0-18'], { guid: 'f-age' });
+      const conditionFilter = filterFactory.contains(DM.Commerce.Condition, 'New', {
+        guid: 'f-condition',
+      });
+      const twoDimensionWidget: WidgetProps = {
+        id: 'fw-2',
+        widgetType: 'filter',
+        attribute: DM.Commerce.Gender,
+        dimensions: [{ attribute: DM.Commerce.Gender }, { attribute: DM.Commerce.AgeRange }],
+      };
+
+      type Connected = FilterWidgetProps & {
+        dimensions: NonNullable<FilterWidgetProps['dimensions']>;
+      };
+      type ConnectOptions = Parameters<
+        ReturnType<typeof useCommonFilters>['connectToWidgetProps']
+      >[1];
+
+      const connectWith = (initialFilters: Filter[], options?: ConnectOptions) => {
+        const view = renderUseCommonFilters({ initialFilters });
+        const connected = (): Connected => {
+          const props = view.result.current.connectToWidgetProps(twoDimensionWidget, options);
+          if (!isFilterWidgetProps(props) || !props.dimensions) {
+            throw new Error('expected a filter widget with dimensions');
+          }
+          return { ...props, dimensions: props.dimensions };
+        };
+        return { ...view, connected };
+      };
+
+      it('hands each dimension its own dashboard filter', () => {
+        const { connected } = connectWith([genderFilter, ageFilter]);
+
+        expect(connected().dimensions[0].filter).toBe(genderFilter);
+        expect(connected().dimensions[1].filter).toBe(ageFilter);
+      });
+
+      it('writes the second dimension’s selection into its own filter, and links it at its place', async () => {
+        const setFilterWidgetOptions = vi.fn();
+        const { result, connected } = connectWith([genderFilter], {
+          filterWidgetOptions: { filterId: 'f-gender' },
+          setFilterWidgetOptions,
+        });
+        const agePick = filterFactory.members(DM.Commerce.AgeRange, ['19-24']);
+
+        act(() => {
+          connected().onChange?.({
+            type: 'filter/changed',
+            payload: { filter: agePick, index: 1 },
+          });
+        });
+
+        await waitFor(() => {
+          expect(result.current.filters).toContainEqual(agePick);
+        });
+        // The first dimension's filter is left as it was.
+        expect(result.current.filters).toContainEqual(genderFilter);
+        expect(setFilterWidgetOptions).toHaveBeenCalledWith({
+          filterId: 'f-gender',
+          filterIds: ['f-gender', agePick.config.guid],
+        });
+      });
+
+      it('keeps every dimension’s own filter out of the dashboard filters it is narrowed by', () => {
+        const { connected } = connectWith([genderFilter, ageFilter, conditionFilter], {
+          ignoreFilters: { all: false, ids: [] },
+        });
+
+        expect(connected().parentFilters?.map((f) => f.config.guid)).toEqual(['f-condition']);
+      });
     });
 
     describe('dashboard filters as parentFilters', () => {

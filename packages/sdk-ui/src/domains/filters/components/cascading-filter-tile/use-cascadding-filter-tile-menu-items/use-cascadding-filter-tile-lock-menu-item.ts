@@ -8,9 +8,9 @@ import { FilterTileMenuTargets } from '../../filter-tile/filter-tile-menu-target
 /**
  * Builds the lock menu item for the cascading filter tile.
  *
- * @param locked - Current lock state
- * @param onLockToggle - Handler for lock toggle
- * @returns Filter tile lock menu item
+ * @param locked - Current lock state.
+ * @param onLockToggle - Handler for lock toggle.
+ * @returns Filter tile lock menu item.
  */
 export function useCascadingFilterTileLockMenuItem({
   locked,

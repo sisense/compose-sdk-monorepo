@@ -1,7 +1,8 @@
-import { Attribute, isDatetime, Measure } from '@sisense/sdk-data';
+import type { Attribute, Measure } from '@sisense/sdk-data';
+import { isDatetime } from '@sisense/sdk-data';
 
 import { getColorConditionMeasures } from '@/domains/visualizations/core/chart-data-options/coloring/conditional-coloring.js';
-import {
+import type {
   ChartDataOptionsInternal,
   KpiChartDataOptions,
   KpiChartDataOptionsInternal,
@@ -15,7 +16,7 @@ import {
   normalizeColumn,
   normalizeMeasureColumn,
 } from '@/domains/visualizations/core/chart-data-options/utils.js';
-import { ChartDataOptions } from '@/types';
+import type { ChartDataOptions } from '@/types';
 
 import { isAttributeColumn } from '../../highchart-based-charts/cartesians/helpers/data-options.js';
 
@@ -64,8 +65,8 @@ export function translateKpiChartDataOptions(
 /**
  * Extracts the attribute(s) a KPI chart's query needs, from its `category` column when present.
  *
- * @param dataOptions - Internal KPI data options to read the `category` column from
- * @returns The category attribute as a single-element array, or an empty array when none is set
+ * @param dataOptions - Internal KPI data options to read the `category` column from.
+ * @returns The category attribute as a single-element array, or an empty array when none is set.
  */
 export function getKpiAttributes(dataOptions: KpiChartDataOptionsInternal): Attribute[] {
   if (dataOptions.category && isAttributeColumn(dataOptions.category.column)) {
@@ -90,8 +91,8 @@ export function getKpiAttributes(dataOptions: KpiChartDataOptionsInternal): Attr
  * Typed as a predicate so a `true` branch also narrows away the `undefined` case, letting callers
  * read the column itself without a non-null assertion.
  *
- * @param category - Internal category column of the KPI data options, if any
- * @returns `true` when a category is set and its column holds datetime values
+ * @param category - Internal category column of the KPI data options, if any.
+ * @returns `true` when a category is set and its column holds datetime values.
  */
 export function isDateCategory(category: StyledColumn | undefined): category is StyledColumn {
   return !!category && isDatetime(category.column.type);

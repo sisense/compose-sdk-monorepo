@@ -12,15 +12,9 @@ import {
   wrapIfNeedsNormalization,
 } from '../base.js';
 import { DATA_MODEL_MODULE_NAME } from '../consts.js';
-import { Attribute, DateDimension, Dimension, LevelAttribute } from '../interfaces.js';
-import {
-  AnyObject,
-  DateLevels,
-  JaqlDataSource,
-  JSONObject,
-  MetadataTypes,
-  Sort,
-} from '../types.js';
+import type { Attribute, DateDimension, Dimension, LevelAttribute } from '../interfaces.js';
+import type { AnyObject, JaqlDataSource, JSONObject } from '../types.js';
+import { DateLevels, MetadataTypes, Sort } from '../types.js';
 
 /**
  * Checks whether a property is defined anywhere on an object's prototype chain
@@ -45,7 +39,7 @@ const isDefinedOnPrototypeChain = (obj: object, propName: string): boolean => {
 };
 
 /**
- * Represents a Dimension in a Dimensional Model
+ * Represents a Dimension in a Dimensional Model.
  *
  * @internal
  */
@@ -172,21 +166,21 @@ export class DimensionalDimension extends DimensionalElement implements Dimensio
   }
 
   /**
-   * gets the element's ID
+   * Gets the element's ID.
    */
   get id(): string {
     return this._expression;
   }
 
   /**
-   * Gets the child attributes
+   * Gets the child attributes.
    */
   get attributes(): Attribute[] {
     return this._attributes;
   }
 
   /**
-   * Gets the child dimensions
+   * Gets the child dimensions.
    */
   get dimensions(): Dimension[] {
     return this._dimensions;
@@ -197,19 +191,19 @@ export class DimensionalDimension extends DimensionalElement implements Dimensio
   }
 
   /**
-   * Gets the sort definition of this instance
+   * Gets the sort definition of this instance.
    *
-   * @returns The Sort definition of this instance
+   * @returns The Sort definition of this instance.
    */
   getSort(): Sort {
     return this._sort;
   }
 
   /**
-   * Gets a sorted {@link Dimension} with the given definition
+   * Gets a sorted {@link Dimension} with the given definition.
    *
-   * @param sort - Sort definition
-   * @returns An instance representing the sorted {@link Dimension} of this instance
+   * @param sort - Sort definition.
+   * @returns An instance representing the sorted {@link Dimension} of this instance.
    */
   sort(sort: Sort): Attribute {
     return new DimensionalDimension(
@@ -228,7 +222,7 @@ export class DimensionalDimension extends DimensionalElement implements Dimensio
   }
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -250,9 +244,9 @@ export class DimensionalDimension extends DimensionalElement implements Dimensio
   }
 
   /**
-   * Gets the JAQL representation of this instance
+   * Gets the JAQL representation of this instance.
    *
-   * @param nested - defines whether the JAQL is nested within parent JAQL statement or a root JAQL element
+   * @param nested - Defines whether the JAQL is nested within parent JAQL statement or a root JAQL element.
    */
   jaql(nested?: boolean): any {
     if (this.defaultAttribute) {
@@ -263,13 +257,13 @@ export class DimensionalDimension extends DimensionalElement implements Dimensio
       return this.dimensions[0].jaql(nested);
     }
 
-    const result = <any>{
+    const result = {
       jaql: {
         title: this.title,
         dim: this.expression,
         datatype: jaqlSimpleColumnType(this.type),
       },
-    };
+    } as any;
 
     if (this._sort != Sort.None) {
       result.jaql.sort = this._sort == Sort.Ascending ? 'asc' : 'desc';
@@ -287,7 +281,7 @@ export const isDimensionalDimension = (v: AnyObject): v is DimensionalDimension 
 };
 
 /**
- * Represents a Date Dimension in a Dimensional Model
+ * Represents a Date Dimension in a Dimensional Model.
  *
  * @internal
  */
@@ -450,79 +444,79 @@ export class DimensionalDateDimension extends DimensionalDimension implements Da
   }
 
   /**
-   * Years level
+   * Years level.
    */
   readonly Years: LevelAttribute;
 
   /**
-   * Quarters level
+   * Quarters level.
    */
   readonly Quarters: LevelAttribute;
 
   /**
-   * Months level
+   * Months level.
    */
   readonly Months: LevelAttribute;
 
   /**
-   * Weeks level
+   * Weeks level.
    */
   readonly Weeks: LevelAttribute;
 
   /**
-   * Days level
+   * Days level.
    */
   readonly Days: LevelAttribute;
 
   /**
-   * Hours level
+   * Hours level.
    */
   readonly Hours: LevelAttribute;
 
   /**
-   * Minutes (round to 30) level
+   * Minutes (round to 30) level.
    */
   readonly MinutesRoundTo30: LevelAttribute;
 
   /**
-   * Minutes (round to 15) level
+   * Minutes (round to 15) level.
    */
   readonly MinutesRoundTo15: LevelAttribute;
 
   /**
-   * Minutes level (for Live Models)
+   * Minutes level (for Live Models).
    */
   readonly Minutes: LevelAttribute;
 
   /**
-   * Seconds level (for Live Models)
+   * Seconds level (for Live Models).
    */
   readonly Seconds: LevelAttribute;
 
   /**
-   * Aggregated Hours  level
+   * Aggregated Hours  level.
    */
   readonly AggHours: LevelAttribute;
 
   /**
-   * Aggregated Minutes (round to 30) level
+   * Aggregated Minutes (round to 30) level.
    */
   readonly AggMinutesRoundTo30: LevelAttribute;
 
   /**
-   * Aggregated Minutes (round to 15) level
+   * Aggregated Minutes (round to 15) level.
    */
   readonly AggMinutesRoundTo15: LevelAttribute;
 
   /**
-   * Aggregated Minutes (every minute) level
+   * Aggregated Minutes (every minute) level.
    */
   readonly AggMinutesRoundTo1: LevelAttribute;
 
   defaultLevel: string;
 
   /**
-   * gets the element's ID
+   * Gets the element's ID.
    */
   get id(): string {
     return this.expression;
@@ -537,19 +531,19 @@ export class DimensionalDateDimension extends DimensionalDimension implements Da
   }
 
   /**
-   * Gets the sort definition of this instance
+   * Gets the sort definition of this instance.
    *
-   * @returns The Sort definition of this instance
+   * @returns The Sort definition of this instance.
    */
   getSort(): Sort {
     return this._sort;
   }
 
   /**
-   * Gets a sorted {@link Dimension} with the given definition
+   * Gets a sorted {@link Dimension} with the given definition.
    *
-   * @param sort - Sort definition
-   * @returns An instance representing the sorted {@link Dimension} of this instance
+   * @param sort - Sort definition.
+   * @returns An instance representing the sorted {@link Dimension} of this instance.
    */
   sort(sort: Sort): Attribute {
     return new DimensionalDateDimension(
@@ -566,16 +560,16 @@ export class DimensionalDateDimension extends DimensionalDimension implements Da
   }
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     return super.serialize();
   }
 
   /**
-   * Gets the JAQL representation of this instance
+   * Gets the JAQL representation of this instance.
    *
-   * @param nested - defines whether the JAQL is nested within parent JAQL statement or a root JAQL element
+   * @param nested - Defines whether the JAQL is nested within parent JAQL statement or a root JAQL element.
    */
   jaql(nested?: boolean): any {
     const result = this[this.defaultLevel].jaql();
@@ -617,8 +611,8 @@ export const isDimensionalDateDimension = (v: AnyObject): v is DimensionalDateDi
  * });
  * ```
  *
- * @param json - JSON object representing the Dimension
- * @returns A new Dimension instance
+ * @param json - JSON object representing the Dimension.
+ * @returns A new Dimension instance.
  * @group Data Model Utilities
  */
 export function createDimension(json: any): Dimension {
@@ -745,8 +739,8 @@ export function createDimension(json: any): Dimension {
  * const years = Date.Years;
  * ```
  *
- * @param json - JSON object representing the Date Dimension
- * @returns A new Date Dimension instance
+ * @param json - JSON object representing the Date Dimension.
+ * @returns A new Date Dimension instance.
  * @group Data Model Utilities
  */
 export function createDateDimension(json: any): DateDimension {

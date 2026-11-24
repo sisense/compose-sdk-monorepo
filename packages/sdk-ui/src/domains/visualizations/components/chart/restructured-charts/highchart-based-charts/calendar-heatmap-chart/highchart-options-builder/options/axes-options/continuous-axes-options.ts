@@ -1,16 +1,16 @@
-import { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
+import type { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
 
-import { BuildContext } from '../../../../types.js';
+import type { BuildContext } from '../../../../types.js';
 import { CALENDAR_HEATMAP_DEFAULTS, THREE_LETTER_DAY_DATE_FORMAT } from '../../../constants.js';
 import { ViewType } from '../../../types.js';
 import { CalendarDayOfWeekEnum, getWeekdayLabels } from '../../../utils/index.js';
 import { calculateAxisFontSize, generateContinuousMonthLabels } from './helpers.js';
 
 /**
- * Prepares the Highcharts's axes options for continuous calendar heatmap
+ * Prepares the Highcharts's axes options for continuous calendar heatmap.
  *
- * @param ctx - The highcharts options builder context
- * @returns Axes configuration object with xAxis and yAxis
+ * @param ctx - The highcharts options builder context.
+ * @returns Axes configuration object with xAxis and yAxis.
  */
 export function getContinuousAxesOptions(ctx: BuildContext<'calendar-heatmap'>): {
   xAxis: HighchartsOptionsInternal['xAxis'];

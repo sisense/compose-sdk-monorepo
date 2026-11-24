@@ -24,7 +24,7 @@ If not specified, the component will use the `defaultDataSource` specified in th
 
 > **filters**?: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Filters that will slice query results
+Filters that will slice query results.
 
 ***
 
@@ -43,7 +43,7 @@ query. To clear a highlight, remove it from the array.
 
 > **onDataPointClick**?: [`PivotTableDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.PivotTableDataPointEventHandler.md)
 
-Callback function that is called when the pivot table cell is clicked
+Callback function that is called when the pivot table cell is clicked.
 
 ***
 
@@ -51,7 +51,7 @@ Callback function that is called when the pivot table cell is clicked
 
 > **onDataPointContextMenu**?: [`PivotTableDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.PivotTableDataPointEventHandler.md)
 
-Callback function that is called when the pivot table cell is right-clicked
+Callback function that is called when the pivot table cell is right-clicked.
 
 ### Representation
 
@@ -59,7 +59,7 @@ Callback function that is called when the pivot table cell is right-clicked
 
 > **dataOptions**: [`PivotTableDataOptions`](interface.PivotTableDataOptions.md)
 
-Configurations for how to interpret and present the data passed to the component
+Configurations for how to interpret and present the data passed to the component.
 
 ***
 

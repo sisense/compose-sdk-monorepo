@@ -18,9 +18,9 @@ const openOverlays: object[] = [];
  * A pointer-down needs no such care. The outer overlay contains the inner one, so a
  * click inside the inner is inside both, and a click in the panel but outside the
  * screen is outside only the screen — containment already says which to close.
- * @param active - Whether the overlay is open and should listen
- * @param onDismiss - Called when the overlay should close
- * @returns `anchorRef` for the control, and `overlayRef` for the panel it opens
+ * @param active - Whether the overlay is open and should listen.
+ * @param onDismiss - Called when the overlay should close.
+ * @returns `anchorRef` for the control, and `overlayRef` for the panel it opens.
  */
 export function useDismiss<T extends HTMLElement>(active: boolean, onDismiss: () => void) {
   const anchorRef = useRef<T>(null);

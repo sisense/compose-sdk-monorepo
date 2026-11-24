@@ -1,4 +1,4 @@
-import { PointLabelObject } from '@sisense/sisense-charts';
+import type { PointLabelObject } from '@sisense/sisense-charts';
 
 import { prepareTreemapLabelFormatter } from './treemap-labels.js';
 

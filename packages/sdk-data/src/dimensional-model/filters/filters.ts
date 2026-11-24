@@ -1,4 +1,3 @@
-/* eslint-disable max-lines */
 import hash from 'hash-it';
 import merge from 'lodash-es/merge.js';
 import omit from 'lodash-es/omit.js';
@@ -6,7 +5,7 @@ import omit from 'lodash-es/omit.js';
 import { TranslatableError } from '../../translation/translatable-error.js';
 import { DimensionalElement } from '../base.js';
 import { create } from '../factory.js';
-import {
+import type {
   Attribute,
   BaseFilterConfig,
   BaseMeasure,
@@ -25,14 +24,15 @@ import {
   isDimensionalBaseMeasure,
   isDimensionalCalculatedMeasure,
 } from '../measures/measures.js';
-import { AnyObject, DateLevels, JSONObject, JSONValue, MetadataTypes } from '../types.js';
+import type { AnyObject, JSONObject, JSONValue } from '../types.js';
+import { DateLevels, MetadataTypes } from '../types.js';
 import {
   getDefaultBaseFilterConfig,
   getDefaultMembersFilterConfig,
 } from './filter-config-utils.js';
 
 /**
- * Different text operators that can be used with text filters
+ * Different text operators that can be used with text filters.
  *
  * @internal
  */
@@ -49,7 +49,7 @@ export const TextOperators = {
 } as const;
 
 /**
- * Different numeric operators that can be used with numeric filters
+ * Different numeric operators that can be used with numeric filters.
  */
 export const NumericOperators = {
   Equals: 'equals',
@@ -61,7 +61,7 @@ export const NumericOperators = {
 } as const;
 
 /**
- * Different date operators that can be used with date filters
+ * Different date operators that can be used with date filters.
  *
  * @internal
  */
@@ -76,7 +76,7 @@ export const DateOperators = {
 } as const;
 
 /**
- * Different logical operators that can be used with logical filters
+ * Different logical operators that can be used with logical filters.
  *
  * @internal
  */
@@ -87,7 +87,7 @@ export const LogicalOperators = {
 };
 
 /**
- * Different ranking operators that can be used with ranking filter
+ * Different ranking operators that can be used with ranking filter.
  *
  * @internal
  */
@@ -97,7 +97,7 @@ export const RankingOperators = {
 } as const;
 
 /**
- * Different filter types
+ * Different filter types.
  *
  * @internal
  */
@@ -122,7 +122,7 @@ export const FilterTypes = {
 // CLASSES
 
 /**
- * base implementation for filter classes
+ * Base implementation for filter classes.
  *
  * @internal
  */
@@ -133,17 +133,17 @@ abstract class AbstractFilter extends DimensionalElement implements Filter {
   readonly __serializable: string = 'AbstractFilter';
 
   /**
-   * Attribute this filter instance is filtering
+   * Attribute this filter instance is filtering.
    */
   readonly attribute: Attribute;
 
   /**
-   * Filter type
+   * Filter type.
    */
   readonly filterType: string;
 
   /**
-   * Filter configuration
+   * Filter configuration.
    */
   config: CompleteBaseFilterConfig;
 
@@ -167,22 +167,22 @@ abstract class AbstractFilter extends DimensionalElement implements Filter {
   }
 
   /**
-   * Gets JAQL representing this Filter instance
+   * Gets JAQL representing this Filter instance.
    */
   abstract filterJaql(): any;
 
   /**
-   * gets the element's ID
+   * Gets the element's ID.
    */
   abstract get id(): string;
 
   /**
-   * Defines whether the filter is a scope filters
+   * Defines whether the filter is a scope filters.
    */
   isScope: boolean;
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -198,9 +198,9 @@ abstract class AbstractFilter extends DimensionalElement implements Filter {
   }
 
   /**
-   * Gets the JAQL representation of this instance
+   * Gets the JAQL representation of this instance.
    *
-   * @param nested - defines whether the JAQL is nested within parent JAQL statement or a root JAQL element
+   * @param nested - Defines whether the JAQL is nested within parent JAQL statement or a root JAQL element.
    */
   jaql(nested?: boolean): any {
     if (this.config.disabled) {
@@ -283,14 +283,14 @@ export class LogicalAttributeFilter extends AbstractFilter {
   }
 
   /**
-   * gets the element's ID
+   * Gets the element's ID.
    */
   get id(): string {
     return `${this.operator}_${this.filters.map((f) => f.id).join()}`;
   }
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -301,10 +301,10 @@ export class LogicalAttributeFilter extends AbstractFilter {
   }
 
   /**
-   * Gets JAQL representing this Filter instance
+   * Gets JAQL representing this Filter instance.
    */
   filterJaql(): any {
-    const result = <any>{};
+    const result = {} as any;
     result[this.operator] = this.filters.map((f) => f.filterJaql());
 
     return result;
@@ -346,7 +346,7 @@ export class MembersFilter extends AbstractFilter {
   }
 
   /**
-   * gets the element's ID
+   * Gets the element's ID.
    */
   get id(): string {
     return `${this.attribute.id}_${this.members.map((m) => m.toString()).join()}`;
@@ -362,7 +362,7 @@ export class MembersFilter extends AbstractFilter {
   }
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -378,7 +378,7 @@ export class MembersFilter extends AbstractFilter {
   }
 
   /**
-   * Gets JAQL representing this Filter instance
+   * Gets JAQL representing this Filter instance.
    */
   filterJaql(): any {
     const membersFilterJaql = {
@@ -429,14 +429,14 @@ export class CascadingFilter extends AbstractFilter {
   }
 
   /**
-   * gets the element's ID
+   * Gets the element's ID.
    */
   get id(): string {
     return `${this.filterType}_${this._filters.map((f) => f.id).join()}`;
   }
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -445,7 +445,7 @@ export class CascadingFilter extends AbstractFilter {
   }
 
   /**
-   * Gets JAQL representing this Filter instance
+   * Gets JAQL representing this Filter instance.
    */
   filterJaql(): any {
     // return empty object as jaql is handled by jaql() method
@@ -486,7 +486,7 @@ export class ExcludeFilter extends AbstractFilter {
   }
 
   /**
-   * gets the element's ID
+   * Gets the element's ID.
    */
   get id(): string {
     let result = `exclude_${this.filter.id}`;
@@ -499,7 +499,7 @@ export class ExcludeFilter extends AbstractFilter {
   }
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -514,10 +514,10 @@ export class ExcludeFilter extends AbstractFilter {
   }
 
   /**
-   * Gets JAQL representing this Filter instance
+   * Gets JAQL representing this Filter instance.
    */
   filterJaql(): any {
-    const result = <any>{};
+    const result = {} as any;
 
     const exclusion = this.filter.filterJaql();
 
@@ -573,7 +573,7 @@ export class DoubleOperatorFilter<Type> extends AbstractFilter {
   }
 
   /**
-   * gets the element's ID
+   * Gets the element's ID.
    */
   get id(): string {
     let result = `${this.attribute.id}`;
@@ -590,7 +590,7 @@ export class DoubleOperatorFilter<Type> extends AbstractFilter {
   }
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -614,10 +614,10 @@ export class DoubleOperatorFilter<Type> extends AbstractFilter {
   }
 
   /**
-   * Gets JAQL representing this Filter instance
+   * Gets JAQL representing this Filter instance.
    */
   filterJaql(): any {
-    const result = <any>{};
+    const result = {} as any;
 
     if (this.operatorA && this.valueA !== undefined) {
       result[this.operatorA] = this.valueA;
@@ -724,7 +724,7 @@ export class MeasureFilter extends DoubleOperatorFilter<number | string | Date> 
   }
 
   /**
-   * gets the element's ID
+   * Gets the element's ID.
    */
   get id(): string {
     let result = `${this.attribute.id}_${this.measure.id}`;
@@ -741,7 +741,7 @@ export class MeasureFilter extends DoubleOperatorFilter<number | string | Date> 
   }
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -795,14 +795,14 @@ export class RankingFilter extends AbstractFilter {
   }
 
   /**
-   * gets the element's ID
+   * Gets the element's ID.
    */
   get id(): string {
     return `${this.operator}_${this.count}_${this.attribute.id}_by_${this.measure.id}`;
   }
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -815,10 +815,10 @@ export class RankingFilter extends AbstractFilter {
   }
 
   /**
-   * Gets JAQL representing this Filter instance
+   * Gets JAQL representing this Filter instance.
    */
   filterJaql(): any {
-    const result = <any>{};
+    const result = {} as any;
 
     result[this.operator] = this.count;
     result.by = this.measure.jaql(true);
@@ -857,14 +857,14 @@ export class MeasureRankingFilter extends AbstractFilter {
   }
 
   /**
-   * gets the element's ID
+   * Gets the element's ID.
    */
   get id(): string {
     return `${this.operator}_${this.count}_measure_${this.measure.id}`;
   }
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -876,10 +876,10 @@ export class MeasureRankingFilter extends AbstractFilter {
   }
 
   /**
-   * Gets JAQL representing this Filter instance
+   * Gets JAQL representing this Filter instance.
    */
   filterJaql(): any {
-    const result = <any>{};
+    const result = {} as any;
 
     result[this.operator] = this.count;
 
@@ -924,7 +924,7 @@ export class NumericFilter extends DoubleOperatorFilter<number> {
   }
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     return super.serialize();
@@ -951,7 +951,7 @@ export class TextFilter extends DoubleOperatorFilter<string> {
   }
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     return super.serialize();
@@ -963,7 +963,7 @@ export class TextFilter extends DoubleOperatorFilter<string> {
  *
  * Emits the JAQL the backend expects for emptiness checks:
  * - empty: `{ equals: '', isEmpty: true }`
- * - not empty: `{ doesntEqual: '', isEmpty: true }`
+ * - not empty: `{ doesntEqual: '', isEmpty: true }`.
  *
  * @internal
  */
@@ -981,14 +981,14 @@ export class EmptyFilter extends AbstractFilter {
   }
 
   /**
-   * gets the element's ID
+   * Gets the element's ID.
    */
   get id(): string {
     return `${this.attribute.id}_${this.not ? 'isNotEmpty' : 'isEmpty'}`;
   }
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -997,7 +997,7 @@ export class EmptyFilter extends AbstractFilter {
   }
 
   /**
-   * Gets JAQL representing this Filter instance
+   * Gets JAQL representing this Filter instance.
    */
   filterJaql(): any {
     return this.not ? { doesntEqual: '', isEmpty: true } : { equals: '', isEmpty: true };
@@ -1007,8 +1007,8 @@ export class EmptyFilter extends AbstractFilter {
 /**
  * Strips clock and offset tail from an ISO-like bound at the first `T`, leaving the calendar prefix.
  *
- * @param bound - Serialized date or datetime string
- * @returns `bound` unchanged when there is no `T` separator
+ * @param bound - Serialized date or datetime string.
+ * @returns `bound` unchanged when there is no `T` separator.
  * @internal
  */
 function stripClockTimeFromIsoDateTime(bound: string): string {
@@ -1022,9 +1022,9 @@ function stripClockTimeFromIsoDateTime(bound: string): string {
  * Exported, unlike its neighbour, so the upcoming member and relative-period filters on a date
  * measure emit the same wire format instead of writing a fourth serializer.
  *
- * @param value - Date to serialize
- * @returns Local date and clock time, with no timezone suffix
- * @throws TranslatableError when `value` is an invalid `Date`
+ * @param value - Date to serialize.
+ * @returns Local date and clock time, with no timezone suffix.
+ * @throws TranslatableError when `value` is an invalid `Date`.
  * @internal
  */
 export function toLocalIsoDateTime(value: Date): string {
@@ -1101,7 +1101,7 @@ export class DateRangeFilter extends DoubleOperatorFilter<Date | string> {
   }
 
   get level(): LevelAttribute {
-    return <LevelAttribute>this.attribute;
+    return this.attribute as LevelAttribute;
   }
 
   get from(): string {
@@ -1113,7 +1113,7 @@ export class DateRangeFilter extends DoubleOperatorFilter<Date | string> {
   }
 
   /**
-   * Gets JAQL representing this Filter instance
+   * Gets JAQL representing this Filter instance.
    *
    * @remarks
    * Exclusive bounds (`fromNotEqual` / `toNotEqual`) publish `isAdvanced: true` and
@@ -1132,7 +1132,7 @@ export class DateRangeFilter extends DoubleOperatorFilter<Date | string> {
   }
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     return super.serialize();
@@ -1179,11 +1179,11 @@ export class RelativeDateFilter extends AbstractFilter {
   }
 
   get level(): LevelAttribute {
-    return <LevelAttribute>this.attribute;
+    return this.attribute as LevelAttribute;
   }
 
   /**
-   * gets the element's ID
+   * Gets the element's ID.
    */
   get id(): string {
     let result = `${this.level.id}_${this.operator}_${this.offset}_${this.count}`;
@@ -1200,7 +1200,7 @@ export class RelativeDateFilter extends AbstractFilter {
   }
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -1216,11 +1216,11 @@ export class RelativeDateFilter extends AbstractFilter {
   }
 
   /**
-   * Gets JAQL representing this Filter instance
+   * Gets JAQL representing this Filter instance.
    *
    */
   filterJaql(): any {
-    const result = <any>{};
+    const result = {} as any;
 
     result[this.operator] = {
       offset: this.offset,
@@ -1548,7 +1548,7 @@ export class CustomFilter extends AbstractFilter {
   }
 
   /**
-   * Gets JAQL representing this Filter instance
+   * Gets JAQL representing this Filter instance.
    *
    */
   filterJaql(): any {
@@ -1556,7 +1556,7 @@ export class CustomFilter extends AbstractFilter {
   }
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -1752,7 +1752,7 @@ function withRebuiltBackgroundFilter(config: AnyObject | undefined): AnyObject |
 }
 
 /**
- * @param json - Filter JSON representation
+ * @param json - Filter JSON representation.
  * @internal
  */
 export function createFilter(json: any): Filter {

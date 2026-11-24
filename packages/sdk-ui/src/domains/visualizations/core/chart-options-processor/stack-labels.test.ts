@@ -1,4 +1,4 @@
-import { TotalLabels } from '../../../../types';
+import type { TotalLabels } from '../../../../types';
 import { prepareStackLabels } from './stack-labels';
 
 describe('prepareStackLabels', () => {

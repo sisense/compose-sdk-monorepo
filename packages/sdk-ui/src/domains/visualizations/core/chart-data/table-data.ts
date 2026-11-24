@@ -1,11 +1,11 @@
-import {
+import type {
   Attribute,
   CalculatedMeasureColumn,
   Column,
   MeasureColumn,
-  Sort,
   SortDirection,
 } from '@sisense/sdk-data';
+import { Sort } from '@sisense/sdk-data';
 import { convertSortDirectionToSort } from '@sisense/sdk-data';
 
 import {
@@ -13,15 +13,14 @@ import {
   isMeasureColumn,
 } from '@/domains/visualizations/core/chart-data-options/utils';
 
-import {
+import type {
   DerivedResultColumn,
   StyledColumn,
   StyledMeasureColumn,
   TableDataOptionsInternal,
 } from '../chart-data-options/types';
+import type { DataTable, Column as DataTableColumn } from '../chart-data-processor/table-processor';
 import {
-  DataTable,
-  Column as DataTableColumn,
   emptyTable,
   getColumnByName,
   getColumnsByName,
@@ -79,10 +78,10 @@ export const syncDataTableWithDataOptionsSort = (
 /**
  * Updates the sort type of a styled column for table
  * This is needed because sorting for Table is done at the JAQL level (backend)
- * while sorting for other charts is done on the client side in CSDK. I am working on a fix for this
+ * while sorting for other charts is done on the client side in CSDK. I am working on a fix for this.
  *
- * @param styledColumn - The styled column to update
- * @returns The updated styled column
+ * @param styledColumn - The styled column to update.
+ * @returns The updated styled column.
  */
 export const updateStyledColumnSortForTable = (
   styledColumn: StyledColumn | StyledMeasureColumn,
@@ -103,7 +102,7 @@ export const updateStyledColumnSortForTable = (
 
 /**
  * Returns the sorted column based on the sort type
- * If the column is not sortable, it returns the column as is
+ * If the column is not sortable, it returns the column as is.
  */
 function getSortedColumn(
   column: Column | MeasureColumn | CalculatedMeasureColumn,
@@ -113,7 +112,7 @@ function getSortedColumn(
 }
 
 /**
- * Sorts the column based on the sort type
+ * Sorts the column based on the sort type.
  */
 function sortColumn(column: SortableColumn, sortType: Sort): SortableColumn {
   const sortedColumn: SortableColumn = column.sort(sortType);
@@ -124,14 +123,14 @@ function sortColumn(column: SortableColumn, sortType: Sort): SortableColumn {
 }
 
 /**
- * Column that inherits sort function from Attribute
+ * Column that inherits sort function from Attribute.
  */
 type SortableColumn = (Column | MeasureColumn | CalculatedMeasureColumn) & {
   sort: Attribute['sort'];
 };
 
 /**
- * Type guard to check if the column is sortable
+ * Type guard to check if the column is sortable.
  */
 function isSortableColumn(
   column: Column | MeasureColumn | CalculatedMeasureColumn,

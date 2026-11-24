@@ -1,4 +1,4 @@
-import { CodeTemplates } from '../types.js';
+import type { CodeTemplates } from '../types.js';
 
 /**
  * Code templates for different UI frameworks.

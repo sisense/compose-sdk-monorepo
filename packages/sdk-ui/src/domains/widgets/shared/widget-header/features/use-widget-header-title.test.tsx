@@ -3,7 +3,8 @@ import { act } from 'react';
 
 import { render, renderHook } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, Mock, vi } from 'vitest';
+import type { Mock } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { HeaderItem } from '@/domains/shared/header';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
@@ -12,7 +13,8 @@ import { findMenuActionByPath } from '@/shared/types/__test-helpers__/find-menu-
 import type { WidgetHeaderConfig } from '../types';
 import { WidgetHeaderMenuTargets } from '../widget-header-menu-targets';
 import { WidgetHeaderTargets } from '../widget-header-targets';
-import { useWidgetHeaderTitle, UseWidgetHeaderTitleParams } from './use-widget-header-title';
+import type { UseWidgetHeaderTitleParams } from './use-widget-header-title';
+import { useWidgetHeaderTitle } from './use-widget-header-title';
 
 vi.mock('@/infra/contexts/theme-provider', () => ({
   useThemeContext: vi.fn(),
@@ -42,9 +44,7 @@ const renderTitleHook = (
 
 /** The title item the hook contributed to `config.items`. */
 const titleItemOf = (headerConfig: WidgetHeaderConfig): HeaderItem | undefined =>
-  (headerConfig.items as HeaderItem[] | undefined)?.find(
-    (item) => item.id === WidgetHeaderTargets.Title,
-  );
+  headerConfig.items?.find((item) => item.id === WidgetHeaderTargets.Title);
 
 /**
  * Renders the contributed title item the way the header's item cell would. Queries are scoped to this

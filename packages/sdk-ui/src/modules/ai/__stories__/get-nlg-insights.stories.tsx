@@ -1,10 +1,10 @@
 import { measureFactory } from '@sisense/sdk-data';
-import { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 
 import { SisenseContextProvider } from '../../../infra/contexts/sisense-context/sisense-context-provider';
-import { SisenseContextProviderProps } from '../../../props';
+import type { SisenseContextProviderProps } from '../../../props';
 import AiContextProvider from '../ai-context-provider';
 import GetNlgInsights from '../get-nlg-insights';
 

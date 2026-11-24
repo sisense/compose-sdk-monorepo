@@ -7,6 +7,7 @@ import {
   WidgetDefinitionRegistryRootContext,
 } from '@/domains/widgets/widget-definitions';
 import { BUILT_IN_WIDGET_DEFINITIONS } from '@/domains/widgets/widget-definitions/built-in-definitions';
+import { customWidgetKey } from '@/domains/widgets/widget-identity';
 import { PLUGIN_ABILITY_DEFAULTS } from '@/domains/widgets/widget-identity/ability-defaults';
 
 import { CustomWidgetsProviderAdapter } from './custom-widgets-provider-adapter';
@@ -39,8 +40,8 @@ describe('CustomWidgetsProviderAdapter', () => {
     );
 
     await waitFor(() => {
-      expect(widgetRegistry.hasComponent('example')).toBe(true);
-      expect(widgetRegistry.getComponent('example')).toBe(widget);
+      expect(widgetRegistry.has(customWidgetKey('example'))).toBe(true);
+      expect(widgetRegistry.get(customWidgetKey('example'))?.visualization.Component).toBe(widget);
     });
   });
 
@@ -70,7 +71,9 @@ describe('CustomWidgetsProviderAdapter', () => {
       name: string,
       component: CustomWidgetComponent,
     ) => {
-      expect(registry.getComponent(name, 'legacy')).toBe(component);
+      expect(registry.get(customWidgetKey(name), 'legacy')?.visualization.Component).toBe(
+        component,
+      );
       expect(registry.get(`custom:${name}`)?.abilities).toBe(PLUGIN_ABILITY_DEFAULTS);
     };
 
@@ -136,7 +139,7 @@ describe('CustomWidgetsProviderAdapter', () => {
 
       rerender(new Map([['b', widgetB]]));
 
-      expect(registry.hasComponent('a')).toBe(false);
+      expect(registry.has(customWidgetKey('a'))).toBe(false);
       expectRegistered(registry, 'b', widgetB);
     });
 

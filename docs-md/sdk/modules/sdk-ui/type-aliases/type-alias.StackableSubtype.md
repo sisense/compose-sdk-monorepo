@@ -6,9 +6,9 @@ title: StackableSubtype
 
 > **StackableSubtype**: `"bar/classic"` \| `"bar/stacked"` \| `"bar/stacked100"` \| `"column/classic"` \| `"column/stackedcolumn"` \| `"column/stackedcolumn100"`
 
-Property of [StackableSubtype](type-alias.StackableSubtype.md)
+Property of [StackableSubtype](type-alias.StackableSubtype.md).
 
-Subtype of BarChart
+Subtype of BarChart.
 
  **Values**
 - `bar/classic` - y axis values displayed vertically.

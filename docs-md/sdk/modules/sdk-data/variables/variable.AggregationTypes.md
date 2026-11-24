@@ -6,7 +6,7 @@ title: AggregationTypes
 
 > **`const`** **AggregationTypes**: `object`
 
-Different aggregation types
+Different aggregation types.
 
 ## Type declaration
 
@@ -14,7 +14,7 @@ Different aggregation types
 
 **`readonly`** **Average**: `"avg"` = `'avg'`
 
-Average aggregation type
+Average aggregation type.
 
 ***
 
@@ -22,7 +22,7 @@ Average aggregation type
 
 **`readonly`** **Count**: `"count"` = `'count'`
 
-Count aggregation type
+Count aggregation type.
 
 ***
 
@@ -30,7 +30,7 @@ Count aggregation type
 
 **`readonly`** **CountDistinct**: `"countDistinct"` = `'countDistinct'`
 
-Count distinct aggregation type
+Count distinct aggregation type.
 
 ***
 
@@ -38,7 +38,7 @@ Count distinct aggregation type
 
 **`readonly`** **Max**: `"max"` = `'max'`
 
-Max aggregation type
+Max aggregation type.
 
 ***
 
@@ -46,7 +46,7 @@ Max aggregation type
 
 **`readonly`** **Median**: `"median"` = `'median'`
 
-Median aggregation type
+Median aggregation type.
 
 ***
 
@@ -54,7 +54,7 @@ Median aggregation type
 
 **`readonly`** **Min**: `"min"` = `'min'`
 
-Min aggregation type
+Min aggregation type.
 
 ***
 
@@ -62,7 +62,7 @@ Min aggregation type
 
 **`readonly`** **Mode**: `"mode"` = `'mode'`
 
-Mode (most frequent value) aggregation type
+Mode (most frequent value) aggregation type.
 
 ***
 
@@ -70,7 +70,7 @@ Mode (most frequent value) aggregation type
 
 **`readonly`** **StandardDeviation**: `"stdev"` = `'stdev'`
 
-Standard deviation aggregation type
+Standard deviation aggregation type.
 
 ***
 
@@ -78,7 +78,7 @@ Standard deviation aggregation type
 
 **`readonly`** **StandardDeviationPop**: `"stdevp"` = `'stdevp'`
 
-Population standard deviation aggregation type
+Population standard deviation aggregation type.
 
 ***
 
@@ -86,7 +86,7 @@ Population standard deviation aggregation type
 
 **`readonly`** **Sum**: `"sum"` = `'sum'`
 
-Sum aggregation type
+Sum aggregation type.
 
 ***
 
@@ -94,7 +94,7 @@ Sum aggregation type
 
 **`readonly`** **Variance**: `"var"` = `'var'`
 
-Variance aggregation type
+Variance aggregation type.
 
 ***
 
@@ -102,4 +102,4 @@ Variance aggregation type
 
 **`readonly`** **VariancePop**: `"varp"` = `'varp'`
 
-Population variance aggregation type
+Population variance aggregation type.

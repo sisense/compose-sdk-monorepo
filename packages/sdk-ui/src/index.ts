@@ -1,7 +1,7 @@
 /**
  * GLOBAL INITIALIZATION / SIDE EFFECTS
  * The following imports are executed immediately when the package is loaded.
- * They do not export members but are required for the SDK to function
+ * They do not export members but are required for the SDK to function.
  */
 
 /** Sets up the internationalization engine and locales. */
@@ -12,7 +12,7 @@ import './styles';
 
 /**
  * Main entry point for @sisense/sdk-ui package.
- * All exports flow through the public-api gateway which organizes exports by stability level
+ * All exports flow through the public-api gateway which organizes exports by stability level.
  */
 export * from './public-api';
 

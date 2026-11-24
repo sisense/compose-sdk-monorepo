@@ -6,7 +6,7 @@ title: TranslationConfig
 
 > **TranslationConfig**: `object`
 
-Translation Configuration
+Translation Configuration.
 
 ## Type declaration
 

@@ -1,19 +1,10 @@
-/* eslint-disable max-lines */
-
-/* eslint-disable @typescript-eslint/restrict-template-expressions */
-
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-import { Attribute, Measure } from '@sisense/sdk-data';
+import type { Attribute, Measure } from '@sisense/sdk-data';
 
 import { translateCartesianChartDataOptions } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/cartesians/helpers/data-options';
 import { updateStyledColumnSortForTable } from '@/domains/visualizations/core/chart-data/table-data';
 import { TranslatableError } from '@/infra/translation/translatable-error';
 
-import { ChartType } from '../../../../types';
+import type { ChartType } from '../../../../types';
 import {
   isBoxplot,
   isCartesian,
@@ -24,12 +15,12 @@ import {
 } from '../chart-options-processor/translations/types';
 import { isRange } from './../chart-options-processor/translations/types';
 import { withTrendForecastColumns } from './advanced-analytics-table-columns';
-import { AdaptMeasuresForQueryOptions } from './apply-styled-options-to-query';
+import type { AdaptMeasuresForQueryOptions } from './apply-styled-options-to-query';
 import { getColorConditionMeasures } from './coloring/conditional-coloring';
 import { translateBoxplotDataOptions } from './translate-boxplot-data-options';
 import { translateRangeChartDataOptions } from './translate-range-data-options';
 import { translateScattermapChartDataOptions } from './translate-scattermap-data-options';
-import {
+import type {
   BoxplotChartCustomDataOptions,
   BoxplotChartDataOptions,
   CartesianChartDataOptions,
@@ -59,7 +50,8 @@ import {
   safeMerge,
   translateColumnToMeasure,
 } from './utils';
-import { applyUniqueDataColumnsNames, DataColumnNamesMapping } from './validate-data-options';
+import type { DataColumnNamesMapping } from './validate-data-options';
+import { applyUniqueDataColumnsNames } from './validate-data-options';
 
 export function translateChartDataOptions(
   chartType: ChartType,
@@ -116,7 +108,7 @@ const translateIndicatorChartDataOptions = (
 /**
  * Returns a function that applies the default aggregation to the passed value.
  *
- * @param defaultAggregation - The name of the aggregate function to use as the default. For example, 'sum', 'count', etc. *
+ * @param defaultAggregation - The name of the aggregate function to use as the default. For example, 'sum', 'count', etc. *.
  * @returns A function that applies the default aggregation to the passed value if the aggregation is not specified.
  */
 const withDefaultAggregation =
@@ -126,7 +118,7 @@ const withDefaultAggregation =
     return {
       ...targetColumn,
       column: safeMerge(column, { aggregation }),
-    } as StyledMeasureColumn;
+    };
   };
 
 // TODO: review Styled*Column types for x and y

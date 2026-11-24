@@ -63,8 +63,8 @@ export type ConditionFilterNumericProps = FieldOwnProps & {
 };
 
 /**
- * @param props - Attribute, linked filter, and publish callback
- * @returns The numeric Condition trigger and its drill-in panel
+ * @param props - Attribute, linked filter, and publish callback.
+ * @returns The numeric Condition trigger and its drill-in panel.
  */
 export function ConditionFilterNumeric({
   attribute,

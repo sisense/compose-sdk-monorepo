@@ -1,12 +1,12 @@
 import { createDateDimension, type Data, measureFactory } from '@sisense/sdk-data';
 
-import { IndicatorChartDataOptionsInternal } from '../chart-data-options/types';
+import type { IndicatorChartDataOptionsInternal } from '../chart-data-options/types';
 import { normalizeMeasureColumn } from '../chart-data-options/utils';
 import { createDataTableFromData } from '../chart-data-processor/table-creators';
-import { DataTable } from '../chart-data-processor/table-processor';
+import type { DataTable } from '../chart-data-processor/table-processor';
 import { filterAndAggregateChartData } from './filter-and-aggregate-chart-data';
 import { indicatorData } from './indicator-data.js';
-import { IndicatorChartData } from './types.js';
+import type { IndicatorChartData } from './types.js';
 
 describe('indicatorData', () => {
   const dataTable: DataTable = {

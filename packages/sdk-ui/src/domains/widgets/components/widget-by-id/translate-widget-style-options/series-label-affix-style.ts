@@ -53,8 +53,8 @@ const assignPublicField = <T extends keyof PublicSeriesLabelAffix>(
  * Maps internal affix fields (which may carry explicit `null` clears) to public
  * StyleOptions fields. Cleared values are omitted from the public shape.
  *
- * @param affix - Internal affix fragment, possibly containing explicit clears
- * @returns Public series label affix fields safe for StyleOptions
+ * @param affix - Internal affix fragment, possibly containing explicit clears.
+ * @returns Public series label affix fields safe for StyleOptions.
  */
 export function toPublicSeriesLabelAffixFields(
   affix: Partial<InternalSeriesLabelAffix>,
@@ -83,8 +83,8 @@ export type InternalSeriesLabelTextStyle = SeriesLabelsTextStyle | null;
 /**
  * Maps Fusion value label text color to internal CSDK textStyle props.
  *
- * @param labels - Fusion series label fragment containing optional `color`
- * @returns Internal text style; `null` means explicit clear, `undefined` means unset
+ * @param labels - Fusion series label fragment containing optional `color`.
+ * @returns Internal text style; `null` means explicit clear, `undefined` means unset.
  */
 export function extractSeriesLabelTextStyleFromFusion(
   labels: Pick<FusionSeriesLabelAffix, 'color' | 'fontSize' | 'fontStyle'>,
@@ -122,8 +122,8 @@ export function extractSeriesLabelTextStyleFromFusion(
 /**
  * Maps CSDK series label color to Fusion string color; gradients and `auto` are not supported.
  *
- * @param color - CSDK series label color value
- * @returns Fusion-compatible color string, or `undefined` when not representable
+ * @param color - CSDK series label color value.
+ * @returns Fusion-compatible color string, or `undefined` when not representable.
  */
 export const toFusionSeriesLabelColor = (
   color: SeriesLabelColor | string | null | undefined,
@@ -144,8 +144,8 @@ const parseFusionSeriesLabelFontSize = (
 /**
  * Maps CSDK series label text style to Fusion DTO fields.
  *
- * @param seriesLabels - CSDK series label options
- * @returns Fusion text style fragment
+ * @param seriesLabels - CSDK series label options.
+ * @returns Fusion text style fragment.
  */
 export function toFusionSeriesLabelTextStyleFromSdk(
   seriesLabels: Pick<SeriesLabelsBase, 'textStyle'> | undefined,
@@ -180,8 +180,8 @@ export function toFusionSeriesLabelTextStyleFromSdk(
  * Maps Fusion series label affix fields to internal CSDK affix props.
  * Each field is mapped independently so pie/funnel and cartesian charts share the same rules.
  *
- * @param labels - Fusion series label affix fragment
- * @returns Partial internal affix props; may include explicit `null` clears
+ * @param labels - Fusion series label affix fragment.
+ * @returns Partial internal affix props; may include explicit `null` clears.
  */
 export function extractSeriesLabelAffixFromFusion(
   labels: FusionSeriesLabelAffix,
@@ -235,8 +235,8 @@ export function extractSeriesLabelAffixFromFusion(
 /**
  * Maps CSDK seriesLabels affix fields to a Fusion DTO fragment.
  *
- * @param seriesLabels - CSDK series label affix fields
- * @returns Fusion series label affix fragment
+ * @param seriesLabels - CSDK series label affix fields.
+ * @returns Fusion series label affix fragment.
  */
 export function toFusionSeriesLabelAffixFromSdk(
   seriesLabels: Partial<PublicSeriesLabelAffix> | undefined,

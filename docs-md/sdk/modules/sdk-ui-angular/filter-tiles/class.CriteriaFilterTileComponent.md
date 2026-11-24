@@ -4,7 +4,7 @@ title: CriteriaFilterTileComponent
 
 # Class CriteriaFilterTileComponent
 
-Criteria Filter Tile Component
+Criteria Filter Tile Component.
 
 ## Example
 
@@ -57,8 +57,8 @@ Constructor for the `CriteriaFilterTileComponent`.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service |
-| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service |
+| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service. |
+| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service. |
 
 #### Returns
 
@@ -72,7 +72,7 @@ Constructor for the `CriteriaFilterTileComponent`.
 
 > **sisenseContextService**: [`SisenseContextService`](../contexts/class.SisenseContextService.md)
 
-Sisense context service
+Sisense context service.
 
 ***
 
@@ -80,7 +80,7 @@ Sisense context service
 
 > **themeService**: [`ThemeService`](../contexts/class.ThemeService.md)
 
-Theme service
+Theme service.
 
 ### Other
 
@@ -88,7 +88,7 @@ Theme service
 
 > **arrangement**: [`FilterVariant`](../type-aliases/type-alias.FilterVariant.md) \| `undefined`
 
-Arrangement of the filter inputs. Use vertical for standard filter tiles and horizontal for toolbars
+Arrangement of the filter inputs. Use vertical for standard filter tiles and horizontal for toolbars.
 
 ***
 
@@ -104,7 +104,7 @@ Configuration for the filter tile.
 
 > **filter**: [`Filter`](../../sdk-data/interfaces/interface.Filter.md)
 
-Text or numeric filter object to initialize filter type and default values
+Text or numeric filter object to initialize filter type and default values.
 
 ***
 
@@ -112,7 +112,7 @@ Text or numeric filter object to initialize filter type and default values
 
 > **filterChange**: `EventEmitter`\< `ArgumentsAsObject`\< (`filter`) => `void`, [`"filter"`] \> \>
 
-Callback returning updated filter object
+Callback called with the updated filter object.
 
 ***
 
@@ -128,4 +128,4 @@ List of available measures to rank by. Required only for ranking filters.
 
 > **title**: `string`
 
-Title for the filter tile, which is rendered into the header
+Title for the filter tile, which is rendered into the header.

@@ -6,7 +6,7 @@ title: ChartDataPointsEventHandler
 
 > **ChartDataPointsEventHandler**: (`points`, `nativeEvent`) => `void`
 
-Click handler for when an abstract data point (data point of any chart) is clicked
+Click handler for when an abstract data point (data point of any chart) is clicked.
 
 ## Parameters
 

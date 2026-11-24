@@ -15,15 +15,15 @@ Creates a filter to isolate attribute values strictly greater than a specified n
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `attribute` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Numeric attribute to filter on |
-| `value` | `number` | Value to filter by |
-| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter |
+| `attribute` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Numeric attribute to filter on. |
+| `value` | `number` | Value to filter by. |
+| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter. |
 
 ## Returns
 
 [`Filter`](../../../interfaces/interface.Filter.md)
 
-A filter instance
+A filter instance.
 
 ## Example
 

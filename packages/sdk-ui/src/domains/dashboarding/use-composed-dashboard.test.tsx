@@ -8,7 +8,6 @@ import { http, HttpResponse } from 'msw';
 import { mockToken, mockUrl, server } from '@/__mocks__/msw';
 import { chartMocksManager } from '@/__test-helpers__/mock-chart-component';
 import * as DM from '@/__test-helpers__/sample-ecommerce';
-import { DashboardModule } from '@/domains/dashboarding/dashboard-module';
 import { FilterTile } from '@/domains/filters/index.js';
 import type { CustomWidgetChangeEvent } from '@/domains/widgets/change-events';
 import type { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
@@ -21,15 +20,10 @@ import {
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { Widget } from '@/domains/widgets/components/widget/widget';
 import { WidgetHeaderMenuTargets } from '@/domains/widgets/shared/widget-header/widget-header-menu-targets';
-import { WidgetDefinitionRegistryProvider } from '@/domains/widgets/widget-definitions';
-import { BUILT_IN_WIDGET_DEFINITIONS } from '@/domains/widgets/widget-definitions/built-in-definitions';
 import type { ErasedWidgetDefinition } from '@/domains/widgets/widget-definitions/types';
-import { MenuProvider } from '@/infra/contexts/menu-provider/menu-provider';
-import { ModalProvider } from '@/infra/contexts/modal-provider/modal-provider.js';
 import { SisenseContextProvider } from '@/infra/contexts/sisense-context/sisense-context-provider.js';
 import { ThemeProvider } from '@/infra/contexts/theme-provider';
 import { getDefaultThemeSettings } from '@/infra/contexts/theme-provider/default-theme-settings';
-import { ModuleProvider } from '@/infra/modules';
 import { customWidgetOf } from '@/infra/plugins/__test-helpers__/widget-abilities-registry';
 import { toWidgetDefinition } from '@/infra/plugins/widget-plugins/to-widget-definition';
 import type { SisenseContextProviderProps } from '@/props';
@@ -37,6 +31,10 @@ import { getFiltersArray } from '@/shared/utils/filter-relations';
 import type { CartesianChartDataOptions, DataPoint } from '@/types.js';
 
 import { totalCostByAgeRangeJaqlResult } from './__mocks__/jaql-responce-mock.js';
+import {
+  createComposedDashboardWrapper,
+  renderComposedDashboard,
+} from './__test-helpers__/render-composed-dashboard.js';
 import type { WidgetsPanelLayout } from './dashboard-model';
 import type { DashboardProps } from './types.js';
 import type {
@@ -53,9 +51,8 @@ const getProperty = (widget: WidgetProps, key: keyof WidgetProps | keyof ChartWi
     ? key === 'dataOptions'
       ? {}
       : []
-    : // Dynamic property access across a widget-props union in a test helper; `any` mirrors the
-      // previous (implicit-any) behavior so call sites can spread/index the result freely.
-      (widget as any)[key];
+    : // Dynamic property access across a widget-props union in a test helper.
+      (widget as unknown as Record<string, unknown>)[key];
 };
 
 /** The plugin definition of `my-plugin`, declaring no abilities (the plugin defaults). */
@@ -70,20 +67,7 @@ const MY_PLUGIN_DEFINITIONS: readonly ErasedWidgetDefinition[] = [
  * @returns The wrapper component.
  */
 const providersWith = (definitions?: readonly ErasedWidgetDefinition[]) =>
-  function Providers({ children }: { children: React.ReactNode }) {
-    return (
-      <ModuleProvider modules={[DashboardModule]}>
-        <WidgetDefinitionRegistryProvider
-          internalDefinitions={BUILT_IN_WIDGET_DEFINITIONS}
-          definitions={definitions}
-        >
-          <MenuProvider>
-            <ModalProvider>{children}</ModalProvider>
-          </MenuProvider>
-        </WidgetDefinitionRegistryProvider>
-      </ModuleProvider>
-    );
-  };
+  createComposedDashboardWrapper([], definitions);
 
 const CombinedProvider = providersWith(MY_PLUGIN_DEFINITIONS);
 
@@ -139,12 +123,7 @@ describe('useComposedDashboard', () => {
 
   it('should initialize with widgets and filters', () => {
     const filters = [filterFactory.members(DM.Commerce.AgeRange, ['35-44', '45-54', '55-64'])];
-    const { result } = renderHook(
-      () => useComposedDashboard({ widgets: [widgetPropsMock], filters }),
-      {
-        wrapper: CombinedProvider,
-      },
-    );
+    const { result } = renderComposedDashboard({ widgets: [widgetPropsMock], filters });
 
     expect(result.current.dashboard.filters).toEqual(filters);
 
@@ -180,10 +159,10 @@ describe('useComposedDashboard', () => {
   it('hands a narrative widget the connected sibling widgets, in layout order', () => {
     const narrativeWidget: WidgetProps = { id: 'narrative-1', widgetType: 'narrative' };
     const filters = [filterFactory.members(DM.Commerce.AgeRange, ['35-44'])];
-    const { result } = renderHook(
-      () => useComposedDashboard({ widgets: [narrativeWidget, widgetPropsMock], filters }),
-      { wrapper: CombinedProvider },
-    );
+    const { result } = renderComposedDashboard({
+      widgets: [narrativeWidget, widgetPropsMock],
+      filters,
+    });
 
     const connectedNarrative = result.current.dashboard.widgets[0];
     if (!isNarrativeWidgetProps(connectedNarrative)) throw new Error('expected a narrative widget');
@@ -195,9 +174,7 @@ describe('useComposedDashboard', () => {
   describe('returned dashboard config (tabbers wiring)', () => {
     it('omits `config` from the returned dashboard when none was provided', () => {
       const props: ComposableDashboardProps = { widgets: [widgetPropsMock] };
-      const { result } = renderHook(() => useComposedDashboard(props), {
-        wrapper: CombinedProvider,
-      });
+      const { result } = renderComposedDashboard(props);
 
       // A dashboard that never had a config must not materialize an empty one.
       expect(result.current.dashboard.config).toBeUndefined();
@@ -206,9 +183,7 @@ describe('useComposedDashboard', () => {
     it('surfaces the config (with its tabbers slice) on the returned dashboard from state', () => {
       const tabbers = { 'some-tabber': { tabs: [{ displayWidgetIds: ['widget-1'] }] } };
       const props: ComposableDashboardProps = { widgets: [widgetPropsMock], config: { tabbers } };
-      const { result } = renderHook(() => useComposedDashboard(props), {
-        wrapper: CombinedProvider,
-      });
+      const { result } = renderComposedDashboard(props);
 
       // `config` comes from the internal (mutable-on-duplication) state, so a tabber's
       // show/hide mapping survives into the returned model.
@@ -233,9 +208,8 @@ describe('useComposedDashboard', () => {
     });
 
     const composeWith = (config: ComposableDashboardProps['config']) =>
-      renderHook(() => useComposedDashboard({ widgets: [widgetPropsMock], config }), {
-        wrapper: CombinedProvider,
-      }).result.current.dashboard.widgets[0];
+      renderComposedDashboard({ widgets: [widgetPropsMock], config }).result.current.dashboard
+        .widgets[0];
 
     const menuItemIds = (widget: WidgetProps) =>
       (widget.config?.header?.menu?.items ?? []).map(({ id }) => id);
@@ -300,13 +274,9 @@ describe('useComposedDashboard', () => {
           dataOptions: {},
           title: 'Old Title',
         } as WidgetProps;
-        const { result } = renderHook(
-          () =>
-            useComposedDashboard(
-              { widgets: [customWidget], config: editModeConfig(true) },
-              { persistence },
-            ),
-          { wrapper: CombinedProvider },
+        const { result } = renderComposedDashboard(
+          { widgets: [customWidget], config: editModeConfig(true) },
+          { persistence, definitions: MY_PLUGIN_DEFINITIONS },
         );
         /** Fires an event through the fully composed custom widget `onChange`. */
         const emit = (event: CustomWidgetChangeEvent) => {
@@ -405,13 +375,10 @@ describe('useComposedDashboard', () => {
 
     // imitate opening context menu on some data point on the chart
     act(() => {
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- tsc needs this cast; lint's type info disagrees
-      chartMocksManager.renderedCharts[0].emitDataPointContextMenuOpen(dataPoint, {
-        preventDefault: vi.fn(),
-        stopPropagation: vi.fn(),
-        clientX: 927,
-        clientY: 433,
-      } as unknown as PointerEvent);
+      chartMocksManager.renderedCharts[0].emitDataPointContextMenuOpen(
+        dataPoint,
+        new MouseEvent('contextmenu', { clientX: 927, clientY: 433 }),
+      );
     });
 
     const menu = await result.findByRole('menu');
@@ -472,8 +439,8 @@ describe('useComposedDashboard', () => {
               <FilterTile
                 key={filter.name}
                 filter={filter}
-                onChange={(newFilter_) => {
-                  const newFilter = newFilter_!;
+                onChange={(newFilter) => {
+                  if (!newFilter) return;
                   const newFilters = dashboard.filters
                     .filter((f) => f.config.guid !== newFilter.config.guid)
                     .concat(newFilter);
@@ -569,6 +536,10 @@ describe('useComposedDashboard', () => {
         dashboardFilters: Filter[];
         widgetHighlights: Filter[];
       } | null = null;
+      const readCapturedRefs = () => {
+        if (!capturedRefs) throw new Error('TestComponent has not rendered');
+        return capturedRefs;
+      };
 
       const TestComponent = () => {
         const { dashboard } = useComposedDashboard({
@@ -621,7 +592,7 @@ describe('useComposedDashboard', () => {
         expect(capturedRefs).not.toBeNull();
       });
 
-      const initialRefs = capturedRefs!;
+      const initialRefs = readCapturedRefs();
 
       // Change themeSettings (this affects connectToWidgetPropsJtd but NOT connectToWidgetProps)
       // The fix separates filter calculation (widgetsWithCommonFilters) from JTD application (widgetsWithFilterAndJtd)
@@ -649,7 +620,7 @@ describe('useComposedDashboard', () => {
         expect(capturedRefs).not.toBeNull();
       });
 
-      const afterThemeChangeRefs = capturedRefs!;
+      const afterThemeChangeRefs = readCapturedRefs();
 
       // KEY ASSERTIONS:
       // Filters should maintain the SAME REFERENCE (not just equal content)
@@ -684,9 +655,9 @@ describe('useComposedDashboard', () => {
         updateWidget: vi.fn().mockResolvedValue(undefined),
       };
 
-      const { result } = renderHook(
-        () => useComposedDashboard({ widgets: [widgetWithNavigator] }, { persistence }),
-        { wrapper: CombinedProvider },
+      const { result } = renderComposedDashboard(
+        { widgets: [widgetWithNavigator] },
+        { persistence },
       );
 
       const widget = result.current.dashboard.widgets[0] as {
@@ -696,10 +667,7 @@ describe('useComposedDashboard', () => {
     });
 
     it('injects onScrollerChange even when persistence is not provided (optimistic apply only)', () => {
-      const { result } = renderHook(
-        () => useComposedDashboard({ widgets: [widgetWithNavigator] }),
-        { wrapper: CombinedProvider },
-      );
+      const { result } = renderComposedDashboard({ widgets: [widgetWithNavigator] });
 
       const widget = result.current.dashboard.widgets[0] as {
         styleOptions?: { navigator?: { onScrollerChange?: unknown } };
@@ -717,10 +685,9 @@ describe('useComposedDashboard', () => {
         updateWidget: vi.fn().mockResolvedValue(undefined),
       };
 
-      const { result } = renderHook(
-        () =>
-          useComposedDashboard({ widgets: [widgetWithNavigator, secondWidget] }, { persistence }),
-        { wrapper: CombinedProvider },
+      const { result } = renderComposedDashboard(
+        { widgets: [widgetWithNavigator, secondWidget] },
+        { persistence },
       );
 
       const [w1, w2] = result.current.dashboard.widgets as Array<{
@@ -751,10 +718,7 @@ describe('useComposedDashboard', () => {
         styleOptions: { navigator: { enabled: true, onScrollerChange } },
       };
 
-      const { result } = renderHook(
-        () => useComposedDashboard({ widgets: [widget] }, { persistence }),
-        { wrapper: CombinedProvider },
-      );
+      const { result } = renderComposedDashboard({ widgets: [widget] }, { persistence });
 
       act(() => {
         (
@@ -783,10 +747,7 @@ describe('useComposedDashboard', () => {
         styleOptions: { columns: { onColumnsResize } },
       };
 
-      const { result } = renderHook(
-        () => useComposedDashboard({ widgets: [widget] }, { persistence }),
-        { wrapper: CombinedProvider },
-      );
+      const { result } = renderComposedDashboard({ widgets: [widget] }, { persistence });
 
       act(() => {
         (
@@ -821,9 +782,9 @@ describe('useComposedDashboard', () => {
         payload: update,
       };
 
-      const { result } = renderHook(
-        () => useComposedDashboard({ widgets: [widget] }, { persistence, onWidgetChangeEvent }),
-        { wrapper: CombinedProvider },
+      const { result } = renderComposedDashboard(
+        { widgets: [widget] },
+        { persistence, onWidgetChangeEvent, definitions: MY_PLUGIN_DEFINITIONS },
       );
 
       act(() => {
@@ -846,13 +807,9 @@ describe('useComposedDashboard', () => {
       const onWidgetChangeEvent = vi.fn();
       const event = { type: 'title/changed', payload: { title: 'Renamed' } } as const;
 
-      const { result } = renderHook(
-        () =>
-          useComposedDashboard(
-            { widgets: [{ ...widgetPropsMock, onChange }] },
-            { onWidgetChangeEvent },
-          ),
-        { wrapper: CombinedProvider },
+      const { result } = renderComposedDashboard(
+        { widgets: [{ ...widgetPropsMock, onChange }] },
+        { onWidgetChangeEvent },
       );
 
       act(() => {
@@ -1043,13 +1000,7 @@ describe('useComposedDashboard', () => {
         layoutOptions: { widgetsPanel: layout },
       });
 
-      const { result, rerender } = renderHook(
-        (p: ComposableDashboardProps) => useComposedDashboard(p),
-        {
-          wrapper: CombinedProvider,
-          initialProps: props(layoutWith(['fw1', 'chart1'])),
-        },
-      );
+      const { result, rerender } = renderComposedDashboard(props(layoutWith(['fw1', 'chart1'])));
 
       // On mount the filter is present (deletion effect must not fire on first render).
       expect(getFilters(result).some((f) => f.config.guid === linkedFilter.config.guid)).toBe(true);
@@ -1062,6 +1013,45 @@ describe('useComposedDashboard', () => {
         expect(getFilters(result).some((f) => f.config.guid === linkedFilter.config.guid)).toBe(
           false,
         );
+      });
+      expect(result.current.filterWidgetLinkedIds).toEqual([]);
+    });
+
+    it('reports and drops the filter of every dimension of a FilterWidget with several', async () => {
+      const genderFilter = filterFactory.members(DM.Commerce.Gender, ['Female']);
+      const ageFilter = filterFactory.members(DM.Commerce.AgeRange, ['35-44']);
+      const fw: WidgetProps = {
+        id: 'fw2',
+        widgetType: 'filter',
+        attribute: DM.Commerce.Gender,
+        dimensions: [{ attribute: DM.Commerce.Gender }, { attribute: DM.Commerce.AgeRange }],
+      };
+      const chart = { ...widgetPropsMock, id: 'chart1' };
+      const props = (layout: WidgetsPanelLayout): ComposableDashboardProps => ({
+        widgets: [fw, chart],
+        filters: [genderFilter, ageFilter],
+        widgetsOptions: {
+          fw2: {
+            filterWidgetOptions: {
+              filterId: genderFilter.config.guid,
+              filterIds: [genderFilter.config.guid, ageFilter.config.guid],
+            },
+          },
+        },
+        layoutOptions: { widgetsPanel: layout },
+      });
+
+      const { result, rerender } = renderComposedDashboard(props(layoutWith(['fw2', 'chart1'])));
+
+      expect(result.current.filterWidgetLinkedIds).toEqual([
+        genderFilter.config.guid,
+        ageFilter.config.guid,
+      ]);
+
+      rerender(props(layoutWith(['chart1'])));
+
+      await waitFor(() => {
+        expect(getFilters(result)).toEqual([]);
       });
       expect(result.current.filterWidgetLinkedIds).toEqual([]);
     });
@@ -1095,13 +1085,7 @@ describe('useComposedDashboard', () => {
         layoutOptions: { widgetsPanel: layoutWith(['fw-date']) },
       });
 
-      const { result, rerender } = renderHook(
-        (p: ComposableDashboardProps) => useComposedDashboard(p),
-        {
-          wrapper: CombinedProvider,
-          initialProps: props([quartersFilter]),
-        },
-      );
+      const { result, rerender } = renderComposedDashboard(props([quartersFilter]));
 
       const widgetOf = (r: typeof result) =>
         r.current.dashboard.widgets[0] as unknown as {
@@ -1150,13 +1134,7 @@ describe('useComposedDashboard', () => {
         layoutOptions: { widgetsPanel: layout },
       });
 
-      const { result, rerender } = renderHook(
-        (p: ComposableDashboardProps) => useComposedDashboard(p),
-        {
-          wrapper: CombinedProvider,
-          initialProps: props(layoutWith(['fw1'])),
-        },
-      );
+      const { result, rerender } = renderComposedDashboard(props(layoutWith(['fw1'])));
 
       // A layout re-emit that still contains the widget must not drop the filter.
       rerender(props(layoutWith(['fw1'])));

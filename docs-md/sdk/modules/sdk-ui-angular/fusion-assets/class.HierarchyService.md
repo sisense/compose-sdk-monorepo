@@ -34,10 +34,10 @@ Retrieves existing hierarchy models from the Sisense instance.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `params` | [`GetHierarchyModelsParams`](../interfaces/interface.GetHierarchyModelsParams.md) | Parameters to identify the target hierarchy models |
+| `params` | [`GetHierarchyModelsParams`](../interfaces/interface.GetHierarchyModelsParams.md) | Parameters to identify the target hierarchy models. |
 
 #### Returns
 
 `Promise`\< [`HierarchyModel`](../interfaces/interface.HierarchyModel.md)[] \>
 
-Hierarchy models array
+Hierarchy models array.

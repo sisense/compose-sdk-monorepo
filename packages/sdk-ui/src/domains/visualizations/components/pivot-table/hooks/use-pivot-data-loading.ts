@@ -1,12 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import type { InitPageData, JaqlRequest } from '@sisense/sdk-pivot-query-client';
-import {
-  EVENT_QUERY_END,
-  EVENT_QUERY_ERROR,
-  EVENT_QUERY_START,
-  PivotBuilder,
-} from '@sisense/sdk-pivot-ui';
+import type { PivotBuilder } from '@sisense/sdk-pivot-ui';
+import { EVENT_QUERY_END, EVENT_QUERY_ERROR, EVENT_QUERY_START } from '@sisense/sdk-pivot-ui';
 
 import { useHasChanged } from '@/shared/hooks/use-has-changed';
 

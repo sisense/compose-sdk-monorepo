@@ -33,7 +33,11 @@ const PKG_ENTRY = {
  * non-public sdk-ui levels have entry points of their own and are not reachable from the root.
  */
 const PKG_EXTRA_ENTRIES = {
-  'sdk-ui': ['modules/internal/index.ts', 'modules/sisense-internal/index.ts'],
+  'sdk-ui': [
+    'modules/internal/index.ts',
+    'modules/sisense-internal/index.ts',
+    'modules/widget-schemas/index.ts',
+  ],
 };
 
 // ── Module resolution ─────────────────────────────────────────────────────────

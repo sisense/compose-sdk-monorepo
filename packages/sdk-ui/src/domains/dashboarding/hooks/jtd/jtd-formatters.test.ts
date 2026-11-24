@@ -3,8 +3,8 @@ import type { JaqlPanel } from '@sisense/sdk-pivot-query-client';
 import type { PivotDataNode, PivotTreeNode } from '@sisense/sdk-pivot-ui';
 import { describe, expect, it } from 'vitest';
 
-import { AnyColumn } from '@/domains/visualizations/core/chart-data-options/types';
-import { PivotTableDataPoint } from '@/types';
+import type { AnyColumn } from '@/domains/visualizations/core/chart-data-options/types';
+import type { PivotTableDataPoint } from '@/types';
 
 import {
   createJtdHyperlinkDataCellFormatter,
@@ -13,7 +13,8 @@ import {
   getPivotTargetActionability,
   isPivotClickHandlerActionable,
 } from './jtd-formatters.js';
-import { isJumpTargetWithId, JtdConfig, JtdTarget, PivotDimId } from './jtd-types.js';
+import type { JtdConfig, JtdTarget, PivotDimId } from './jtd-types.js';
+import { isJumpTargetWithId } from './jtd-types.js';
 
 describe('jtd-formatters', () => {
   const customHyperlinkColor = '#FF0000';
@@ -75,26 +76,26 @@ describe('jtd-formatters', () => {
   const mockPivotDataNode: PivotDataNode = {
     value: 'Electronics',
     content: 'Electronics',
-  } as PivotDataNode;
+  };
 
   const mockPivotTreeNode: PivotTreeNode = {
     content: 'Electronics',
-  } as PivotTreeNode;
+  };
 
   const mockSubTotalNode: PivotTreeNode = {
     content: 'Sub Total',
     userType: UserType.SUB_TOTAL,
-  } as PivotTreeNode;
+  };
 
   const mockGrandTotalNode: PivotTreeNode = {
     content: 'Grand Total',
     userType: UserType.GRAND_TOTAL,
-  } as PivotTreeNode;
+  };
 
   const mockCornerNode: PivotTreeNode = {
     content: '',
     userType: UserType.CORNER,
-  } as PivotTreeNode;
+  };
 
   describe('createJtdHyperlinkDataCellFormatter', () => {
     it('should create a data cell formatter with custom hyperlink color', () => {
@@ -385,13 +386,12 @@ describe('jtd-formatters', () => {
       rows: Array<{ dataOption: any; value: any }> = [],
       columns: Array<{ dataOption: any; value: any }> = [],
       values: Array<{ dataOption: any; value: any }> = [],
-    ): PivotTableDataPoint =>
-      ({
-        isDataCell: values.length > 0,
-        isCaptionCell: values.length === 0,
-        isTotalCell: false,
-        entries: { rows, columns, values },
-      } as PivotTableDataPoint);
+    ): PivotTableDataPoint => ({
+      isDataCell: values.length > 0,
+      isCaptionCell: values.length === 0,
+      isTotalCell: false,
+      entries: { rows, columns, values },
+    });
 
     // Helper function to safely get target id
     const getTargetId = (target: any): string | undefined => {

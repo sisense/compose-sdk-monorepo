@@ -12,13 +12,13 @@ React component that wraps all generative AI components and hooks.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`AiContextProviderProps`](../interfaces/interface.AiContextProviderProps.md) | AI Context Provider Props |
+| `props` | [`AiContextProviderProps`](../interfaces/interface.AiContextProviderProps.md) | AI Context Provider Props. |
 
 ## Returns
 
 `Element`
 
-An AI Context Provider Component
+An AI Context Provider Component.
 
 ## Example
 

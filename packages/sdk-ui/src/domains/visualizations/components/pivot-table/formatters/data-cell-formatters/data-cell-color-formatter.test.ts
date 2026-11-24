@@ -1,12 +1,10 @@
 import { type JaqlPanel, UserType } from '@sisense/sdk-pivot-query-client';
-import { PivotDataNode, PivotTreeNode } from '@sisense/sdk-pivot-ui';
+import type { PivotDataNode, PivotTreeNode } from '@sisense/sdk-pivot-ui';
 import { beforeEach } from 'vitest';
 
-import {
-  PivotTableDataOptions,
-  type StyledMeasureColumn,
-} from '@/domains/visualizations/core/chart-data-options/types';
-import { CompleteThemeSettingsInternal } from '@/types';
+import type { PivotTableDataOptions } from '@/domains/visualizations/core/chart-data-options/types';
+import { type StyledMeasureColumn } from '@/domains/visualizations/core/chart-data-options/types';
+import type { CompleteThemeSettingsInternal } from '@/types';
 
 import { createDataCellColorFormatter } from './data-cell-color-formatter';
 

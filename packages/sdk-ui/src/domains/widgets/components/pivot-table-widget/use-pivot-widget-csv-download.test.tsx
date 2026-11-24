@@ -40,7 +40,7 @@ function findCsvOnClick(header: WidgetHeaderConfig): (() => void) | undefined {
 }
 
 const baseParams: UsePivotWidgetCsvDownloadParams = {
-  dataOptions: {} as UsePivotWidgetCsvDownloadParams['dataOptions'],
+  dataOptions: {},
   title: 'Pivot',
   filters: undefined,
   highlights: undefined,
@@ -56,7 +56,7 @@ describe('usePivotWidgetCsvDownload', () => {
       rows: [],
       columns: [],
       values: [],
-    } as ReturnType<typeof translatePivotTableDataOptions>);
+    });
   });
 
   it('does not add CSV menu when pivot has no rows, columns, or values', () => {
@@ -70,7 +70,7 @@ describe('usePivotWidgetCsvDownload', () => {
       rows: [{ id: 'r1' } as never],
       columns: [{ id: 'c1' } as never],
       values: [{ id: 'v1' } as never],
-    } as ReturnType<typeof translatePivotTableDataOptions>);
+    });
 
     const { result } = renderHook(() => usePivotWidgetCsvDownload(baseParams));
 

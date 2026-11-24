@@ -10,17 +10,17 @@ import { useBlurOnPointerDownOutside } from './use-blur-on-pointer-down-outside.
  * Props for the InlineTextEditor component.
  */
 export interface InlineTextEditorProps {
-  /** Current text value */
+  /** Current text value. */
   value: string;
-  /** Whether the editor is in editing mode */
+  /** Whether the editor is in editing mode. */
   isEditing: boolean;
-  /** Called when text is committed (on blur / Enter) */
+  /** Called when text is committed (on blur / Enter). */
   onCommit: (newValue: string) => void;
-  /** Called to request entering/leaving edit mode */
+  /** Called to request entering/leaving edit mode. */
   onEditingChange: (editing: boolean) => void;
   /** Called when editing is cancelled (on Escape). May be undefined if onEditingChange handles it. */
   onCancel?: () => void;
-  /** Placeholder text when value is empty */
+  /** Placeholder text when value is empty. */
   placeholder?: string;
 }
 

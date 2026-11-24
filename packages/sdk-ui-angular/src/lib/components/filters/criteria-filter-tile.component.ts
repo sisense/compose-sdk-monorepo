@@ -1,14 +1,5 @@
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnDestroy,
-  Output,
-  ViewChild,
-} from '@angular/core';
+import type { AfterViewInit, ElementRef, OnChanges, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import {
   CriteriaFilterTile as CriteriaFilterTilePreact,
   type CriteriaFilterTileProps as CriteriaFilterTilePropsPreact,
@@ -37,7 +28,7 @@ export interface CriteriaFilterTileProps extends Omit<CriteriaFilterTilePropsPre
 }
 
 /**
- * Criteria Filter Tile Component
+ * Criteria Filter Tile Component.
  *
  * @example
  * ```html
@@ -133,18 +124,18 @@ export class CriteriaFilterTileComponent implements AfterViewInit, OnChanges, On
   /**
    * Constructor for the `CriteriaFilterTileComponent`.
    *
-   * @param sisenseContextService - Sisense context service
-   * @param themeService - Theme service
+   * @param sisenseContextService - Sisense context service.
+   * @param themeService - Theme service.
    */
   constructor(
     /**
-     * Sisense context service
+     * Sisense context service.
      *
      * @category Constructor
      */
     public sisenseContextService: SisenseContextService,
     /**
-     * Theme service
+     * Theme service.
      *
      * @category Constructor
      */

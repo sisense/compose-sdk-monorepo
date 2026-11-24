@@ -1,18 +1,19 @@
 /* eslint-disable sonarjs/no-duplicate-string */
-import { ContainerSize } from '@/shared/components/dynamic-size-container/dynamic-size-container';
-import { CalendarHeatmapSubtype, CalendarHeatmapViewType } from '@/types.js';
+import type { ContainerSize } from '@/shared/components/dynamic-size-container/dynamic-size-container';
+import type { CalendarHeatmapSubtype, CalendarHeatmapViewType } from '@/types.js';
 
 import { CALENDAR_HEATMAP_DEFAULTS, CALENDAR_HEATMAP_SIZING } from '../../constants.js';
-import { CalendarHeatmapChartData } from '../../data.js';
+import type { CalendarHeatmapChartData } from '../../data.js';
 import { ViewType } from '../../types.js';
-import { CalendarDayOfWeek, getDayOfWeekIndex } from '../../utils/index.js';
+import type { CalendarDayOfWeek } from '../../utils/index.js';
+import { getDayOfWeekIndex } from '../../utils/index.js';
 
 export interface CalendarSize extends ContainerSize {
   cellSize: number;
 }
 
 /**
- * Grid dimensions for calendar layout
+ * Grid dimensions for calendar layout.
  */
 interface GridDimensions {
   rows: number;
@@ -20,11 +21,11 @@ interface GridDimensions {
 }
 
 /**
- * Calculate grid dimensions based on subtype and view type
+ * Calculate grid dimensions based on subtype and view type.
  *
- * @param subtype - Calendar heatmap subtype
- * @param viewType - View type that determines layout
- * @returns Grid dimensions (rows and columns)
+ * @param subtype - Calendar heatmap subtype.
+ * @param viewType - View type that determines layout.
+ * @returns Grid dimensions (rows and columns).
  */
 function getCalendarGridDimensions(
   subtype: CalendarHeatmapSubtype,
@@ -122,7 +123,7 @@ export function getViewGridInfo(
 
 /**
  * Calculate optimal calendar size based on available container space
- * Ensures calendar cells are perfectly square (width = height)
+ * Ensures calendar cells are perfectly square (width = height).
  */
 export function calculateCalendarSize(
   containerSize: ContainerSize,
@@ -196,7 +197,7 @@ export function calculateCalendarSize(
 }
 
 /**
- * Calculates available space for a single chart within the layout
+ * Calculates available space for a single chart within the layout.
  */
 function calculateChartSpace(
   containerSize: ContainerSize,
@@ -229,7 +230,7 @@ function calculateChartSpace(
 }
 
 /**
- * Calculates grid dimensions for continuous subtype based on chart data
+ * Calculates grid dimensions for continuous subtype based on chart data.
  */
 function calculateContinuousGridDimensions(
   chartData: CalendarHeatmapChartData,
@@ -264,7 +265,7 @@ function calculateContinuousGridDimensions(
 }
 
 /**
- * Calculates internal margins for chart content
+ * Calculates internal margins for chart content.
  */
 function calculateInternalMargins(
   subtype: CalendarHeatmapSubtype,
@@ -284,7 +285,7 @@ function calculateInternalMargins(
 }
 
 /**
- * Calculates optimal cell size within constraints
+ * Calculates optimal cell size within constraints.
  */
 function calculateOptimalCellSize(
   availableWidth: number,
@@ -303,14 +304,14 @@ function calculateOptimalCellSize(
 }
 
 /**
- * Calculates chart size for a specific chart instance based on its data
+ * Calculates chart size for a specific chart instance based on its data.
  *
- * @param containerSize - Available container size
- * @param subtype - Calendar heatmap subtype
- * @param viewType - View type that determines layout
- * @param chartData - Chart data for this specific instance
- * @param startOfWeek - Week start preference (CalendarDayOfWeek)
- * @returns Calculated chart size with optimal cell dimensions
+ * @param containerSize - Available container size.
+ * @param subtype - Calendar heatmap subtype.
+ * @param viewType - View type that determines layout.
+ * @param chartData - Chart data for this specific instance.
+ * @param startOfWeek - Week start preference (CalendarDayOfWeek).
+ * @returns Calculated chart size with optimal cell dimensions.
  */
 export function calculateChartInstanceSize(
   containerSize: ContainerSize,

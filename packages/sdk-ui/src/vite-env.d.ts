@@ -13,7 +13,6 @@ interface ImportMeta {
   env: ImportMetaEnv;
 }
 
-/* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/naming-convention */
 /**
  * Vite will provide this global constant during development but will

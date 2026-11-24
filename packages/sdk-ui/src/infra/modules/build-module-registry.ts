@@ -19,7 +19,7 @@ export interface ModulesApiRegistry {
 
 /** Result of building a module registry from a set of user-provided modules. */
 export interface ModulesRegistry {
-  /** Registered modules array (in topological order) */
+  /** Registered modules array (in topological order). */
   modules: Module[];
   /** Modules api registry. */
   apiRegistry: ModulesApiRegistry;

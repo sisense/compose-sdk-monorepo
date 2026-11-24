@@ -1,14 +1,5 @@
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnDestroy,
-  Output,
-  ViewChild,
-} from '@angular/core';
+import type { AfterViewInit, ElementRef, OnChanges, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import {
   DrilldownBreadcrumbs as DrilldownBreadcrumbsPreact,
   type DrilldownBreadcrumbsProps as DrilldownBreadcrumbsPropsPreact,
@@ -41,7 +32,7 @@ export interface DrilldownBreadcrumbsProps
 }
 
 /**
- * Drilldown Breadcrumbs Component
+ * Drilldown Breadcrumbs Component.
  *
  * @group Drilldown
  * @public
@@ -100,18 +91,18 @@ export class DrilldownBreadcrumbsComponent implements AfterViewInit, OnChanges, 
   /**
    * Constructor for the `DrilldownBreadcrumbsComponent`.
    *
-   * @param sisenseContextService - Sisense context service
-   * @param themeService - Theme service
+   * @param sisenseContextService - Sisense context service.
+   * @param themeService - Theme service.
    */
   constructor(
     /**
-     * Sisense context service
+     * Sisense context service.
      *
      * @category Constructor
      */
     public sisenseContextService: SisenseContextService,
     /**
-     * Theme service
+     * Theme service.
      *
      * @category Constructor
      */

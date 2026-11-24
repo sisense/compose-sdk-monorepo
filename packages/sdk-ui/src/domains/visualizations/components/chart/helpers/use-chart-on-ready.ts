@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 
-import { ChartData } from '@/domains/visualizations/core/chart-data/types';
-import { ChartType } from '@/types';
+import type { ChartData } from '@/domains/visualizations/core/chart-data/types';
+import type { ChartType } from '@/types';
 
 import { getChartBuilder } from '../restructured-charts/chart-builder-factory.js';
 import { isRestructuredChartType } from '../restructured-charts/utils.js';

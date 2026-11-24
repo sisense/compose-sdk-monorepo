@@ -15,7 +15,7 @@ import {
   getDefaultThemeSettings,
 } from '@/infra/contexts/theme-provider/default-theme-settings';
 
-import {
+import type {
   AlignmentTypes,
   CompleteThemeSettingsInternal,
   RadiusSizes,
@@ -103,7 +103,7 @@ export type LegacyPaletteError = {
 };
 
 /**
- * Mapping of legacy design properties types to theme setting types
+ * Mapping of legacy design properties types to theme setting types.
  */
 export const LEGACY_DESIGN_TYPES = {
   none: 'None',
@@ -122,8 +122,8 @@ export const LEGACY_DESIGN_TYPES = {
 /**
  * Converts legacy (used in Sisense UI) design settings and its palette object to CompleteThemeSettingsInternal.
  *
- * @param legacyDesignSettings - legacy design settings.
- * @param legacyPalette - legacy palette object.
+ * @param legacyDesignSettings - Legacy design settings.
+ * @param legacyPalette - Legacy palette object.
  * @returns
  */
 export function convertToThemeSettings(

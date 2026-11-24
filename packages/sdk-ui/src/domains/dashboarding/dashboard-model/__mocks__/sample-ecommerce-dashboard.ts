@@ -1,4 +1,4 @@
-import { DashboardDto } from '@/infra/api/types/dashboard-dto';
+import type { DashboardDto } from '@/infra/api/types/dashboard-dto';
 
 /**
  * 'Sample - Ecommerce' dashboard from Analytics tab in Sisense.

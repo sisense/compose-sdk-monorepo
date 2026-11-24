@@ -1,4 +1,4 @@
-import { PieChartStyleOptions } from '../types.js';
+import type { PieChartStyleOptions } from '../types.js';
 import { translateStyleOptionsToDesignOptions } from './index.js';
 
 describe('Pie Chart Design Options', () => {

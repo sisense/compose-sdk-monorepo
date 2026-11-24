@@ -2,12 +2,12 @@ import { type ComponentPropsWithoutRef, forwardRef } from 'react';
 
 import styled from '@emotion/styled';
 
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 import { getElementStateColor } from '@/infra/contexts/theme-provider/utils';
 import { DEFAULT_TEXT_COLOR } from '@/shared/const';
 import { ElementStates } from '@/types';
 
-import { Focusable } from './types.js';
+import type { Focusable } from './types.js';
 
 const StyledSelectField = styled.div<Focusable & Themable>`
   width: 100%;

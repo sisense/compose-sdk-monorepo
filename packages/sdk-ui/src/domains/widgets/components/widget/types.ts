@@ -32,12 +32,12 @@ export type WidgetType = 'chart' | 'pivot' | 'text' | 'custom' | 'filter' | 'nar
  */
 export type WithCommonWidgetProps<BaseWidget, Type extends WidgetType> = BaseWidget & {
   /**
-   * Unique identifier of the widget within the container component (dashboard)
+   * Unique identifier of the widget within the container component (dashboard).
    *
    */
   readonly id: string;
   /**
-   * Widget type
+   * Widget type.
    */
   widgetType: Type;
   /**

@@ -1,13 +1,14 @@
-import { FORECAST_PREFIX, Measure, measureFactory, TREND_PREFIX } from '@sisense/sdk-data';
+import type { Measure } from '@sisense/sdk-data';
+import { FORECAST_PREFIX, measureFactory, TREND_PREFIX } from '@sisense/sdk-data';
 
 import {
   isCategoryStyle,
   isStyledColumn,
 } from '@/domains/visualizations/core/chart-data-options/utils';
 
-import { CartesianChartDataOptions, StyledMeasureColumn } from '../../../..';
-import { SeriesType } from './chart-options-service';
-import { AxisPlotBand, AxisSettings } from './translations/axis-section';
+import type { CartesianChartDataOptions, StyledMeasureColumn } from '../../../..';
+import type { SeriesType } from './chart-options-service';
+import type { AxisPlotBand, AxisSettings } from './translations/axis-section';
 
 export const isForecastSeries = (name: string) => name.startsWith(FORECAST_PREFIX);
 export const isTrendSeries = (name: string) => name.startsWith(TREND_PREFIX);

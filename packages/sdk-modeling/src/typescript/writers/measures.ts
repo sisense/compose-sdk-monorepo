@@ -1,11 +1,6 @@
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-
 /* eslint-disable @typescript-eslint/no-useless-constructor */
-
-/* eslint-disable sonarjs/no-nested-template-literals */
-import { BaseMeasure, MeasureTemplate, normalizeName } from '@sisense/sdk-data';
+import type { BaseMeasure, MeasureTemplate } from '@sisense/sdk-data';
+import { normalizeName } from '@sisense/sdk-data';
 
 import { prepareDescription } from '../utils/prepare-description.js';
 import { ElementWriter, escapeSpecialChars, NEWLINE, rnt, writeIndented } from './base.js';
@@ -14,7 +9,7 @@ export abstract class MeasureWriter<T> extends ElementWriter<T> {
   readonly isNested: boolean;
 
   constructor(measure: T, isNested: boolean) {
-    super(measure, normalizeName((<any>measure).name));
+    super(measure, normalizeName((measure as any).name));
 
     this.isNested = isNested;
   }
@@ -44,21 +39,20 @@ export class BaseMeasureWriter extends MeasureWriter<BaseMeasure> {
       this.element.title && this.element.title !== this.element.name
         ? `${rnt(idnt + 1)}title: "${escapeSpecialChars(this.element.title)}", `
         : '';
+    const { aggregation } = this.element;
+    const formatProperty = this.element.getFormat()
+      ? `,${rnt(idnt + 1)}format:"${this.element.getFormat()}"`
+      : '';
+    const descriptionProperty = this.element.description
+      ? `,${rnt(idnt + 1)}description: ${prepareDescription(this.element.description)}`
+      : '';
 
     writeIndented(
       stream,
       `<BaseMeasure>createMeasure({\
                 ${rnt(idnt + 1)}name: "${escapeSpecialChars(this.element.name)}", ${titleProperty}\
                 ${rnt(idnt + 1)}expression: "${this.element.attribute.expression}", \
-                ${rnt(idnt + 1)}agg: "${this.element.aggregation}"${
-                  this.element.getFormat()
-                    ? `,${rnt(idnt + 1)}format:"${this.element.getFormat()}"`
-                    : ''
-                }${
-                  this.element.description
-                    ? `,${rnt(idnt + 1)}description: ${prepareDescription(this.element.description)}`
-                    : ''
-                }})`,
+                ${rnt(idnt + 1)}agg: "${aggregation}"${formatProperty}${descriptionProperty}})`,
       idnt,
     );
   }
@@ -85,21 +79,19 @@ export class MeasureTemplateWriter extends MeasureWriter<MeasureTemplate> {
       this.element.title && this.element.title !== this.element.name
         ? `${rnt(ident + 1)}title: "${escapeSpecialChars(this.element.title)}", `
         : '';
+    const formatProperty = this.element.getFormat()
+      ? `,${rnt(ident + 1)}format:"${this.element.getFormat()}"`
+      : '';
+    const descriptionProperty = this.element.description
+      ? `,${rnt(ident + 1)}description: ${prepareDescription(this.element.description)}`
+      : '';
 
     writeIndented(
       stream,
       `<MeasureTemplate>createMeasure({\
                 ${rnt(ident + 1)}name: "${escapeSpecialChars(this.element.name)}", ${titleProperty}\
                 ${rnt(ident + 1)}expression: "${this.element.attribute.expression}", \
-                ${rnt(ident + 1)}agg: "*"${
-                  this.element.getFormat()
-                    ? `,${rnt(ident + 1)}format:"${this.element.getFormat()}"`
-                    : ''
-                }${
-                  this.element.description
-                    ? `,${rnt(ident + 1)}description: ${prepareDescription(this.element.description)}`
-                    : ''
-                }})`,
+                ${rnt(ident + 1)}agg: "*"${formatProperty}${descriptionProperty}})`,
       ident,
     );
   }

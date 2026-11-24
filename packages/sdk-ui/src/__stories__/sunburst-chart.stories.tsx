@@ -1,6 +1,6 @@
 import { Chart } from '../domains/visualizations/components/chart';
-import { SunburstChartProps } from '../props';
-import { SunburstStyleOptions } from '../types';
+import type { SunburstChartProps } from '../props';
+import type { SunburstStyleOptions } from '../types';
 import { templateForComponent } from './template';
 
 const template = templateForComponent(Chart);

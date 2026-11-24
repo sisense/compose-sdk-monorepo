@@ -1,14 +1,14 @@
-import { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
+import type { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
 
-import { BuildContext } from '../../../types.js';
+import type { BuildContext } from '../../../types.js';
 import { CALENDAR_HEATMAP_DEFAULTS } from '../../constants.js';
 
 /**
- * Creates base chart options with common configuration
+ * Creates base chart options with common configuration.
  *
- * @param ctx - The highcharts options builder context
- * @param margins - Margin configuration for the chart
- * @returns Highchart's chart options object
+ * @param ctx - The highcharts options builder context.
+ * @param margins - Margin configuration for the chart.
+ * @returns Highchart's chart options object.
  */
 function createBaseChartOptions(
   ctx: BuildContext<'calendar-heatmap'>,
@@ -32,10 +32,10 @@ function createBaseChartOptions(
 }
 
 /**
- * Prepares the Highcharts's chart options for split calendar heatmap
+ * Prepares the Highcharts's chart options for split calendar heatmap.
  *
- * @param ctx - The highcharts options builder context
- * @returns Highchart's chart options object
+ * @param ctx - The highcharts options builder context.
+ * @returns Highchart's chart options object.
  */
 export function getSplitChartOptions(
   ctx: BuildContext<'calendar-heatmap'>,
@@ -52,10 +52,10 @@ export function getSplitChartOptions(
 }
 
 /**
- * Prepares the Highcharts's chart options for continuous calendar heatmap
+ * Prepares the Highcharts's chart options for continuous calendar heatmap.
  *
- * @param ctx - The highcharts options builder context
- * @returns Highchart's chart options object
+ * @param ctx - The highcharts options builder context.
+ * @returns Highchart's chart options object.
  */
 export function getContinuousChartOptions(
   ctx: BuildContext<'calendar-heatmap'>,

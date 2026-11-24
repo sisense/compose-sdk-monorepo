@@ -20,12 +20,12 @@ A collection of data point entries that represents values for all related `dataO
 >
 > **date**: [`DataPointEntry`](../../sdk-ui/type-aliases/type-alias.DataPointEntry.md)
 >
-> Data point entry for the `date` data options
+> Data point entry for the `date` data options.
 >
 > #### `entries.value`
 >
 > **value**?: [`DataPointEntry`](../../sdk-ui/type-aliases/type-alias.DataPointEntry.md)
 >
-> Data point entry for the `value` data options
+> Data point entry for the `value` data options.
 >
 >

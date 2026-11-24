@@ -4,9 +4,9 @@ import { render } from '@testing-library/react';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import { executeQueryMock } from '@/domains/query-execution/core/__mocks__/execute-query';
-import { QueryDescription } from '@/domains/query-execution/core/execute-query';
+import type { QueryDescription } from '@/domains/query-execution/core/execute-query';
 import { useSisenseContextMock } from '@/infra/contexts/sisense-context/__mocks__/sisense-context';
-import { SisenseContextPayload } from '@/infra/contexts/sisense-context/sisense-context';
+import type { SisenseContextPayload } from '@/infra/contexts/sisense-context/sisense-context';
 
 import { KPI_ROW_TYPE_COLUMN } from './chart/restructured-charts/kpi-chart/data/load-data';
 import { KpiChart } from './kpi-chart';

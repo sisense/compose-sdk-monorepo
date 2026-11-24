@@ -1,6 +1,6 @@
 import { DimensionalDateDimension } from '../dimensions/dimensions.js';
 import { create } from '../factory.js';
-import { Attribute } from '../interfaces.js';
+import type { Attribute } from '../interfaces.js';
 import * as measureFactory from '../measures/factory.js';
 import { CALCULATED_DIMENSION_JAQL_TYPE, DateLevels, MetadataTypes, Sort } from '../types.js';
 import {

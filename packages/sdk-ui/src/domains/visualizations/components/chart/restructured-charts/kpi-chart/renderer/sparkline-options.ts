@@ -1,4 +1,4 @@
-import Highcharts from '@sisense/sisense-charts';
+import type Highcharts from '@sisense/sisense-charts';
 
 import {
   colorChineseSilver,
@@ -191,6 +191,12 @@ export function buildSparklineOptions(
     subtitle: { text: undefined },
     credits: { enabled: false },
     exporting: { enabled: false },
+    // The sparkline is decorative: `KpiSparkline` hides it from assistive tech (`aria-hidden`),
+    // since the card's headline value and comparison readout already say what it shows. Highcharts'
+    // accessibility module would still make it a Tab stop (the container and its exit anchor get
+    // `tabindex="0"`), so a keyboard user would land twice on a nameless, hidden chart (WCAG 2.4.3,
+    // 4.1.2; axe `aria-hidden-focus`). Mouse tracking and the tooltip don't depend on the module.
+    accessibility: { enabled: false },
     xAxis: { visible: false, labels: { enabled: false } },
     yAxis: { visible: false, labels: { enabled: false } },
     legend: { enabled: false },

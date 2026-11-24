@@ -53,9 +53,11 @@ TypeScript interfaces for components and hooks listed above
 - [DashboardLayoutOptions](interface.DashboardLayoutOptions.md)
 - [DashboardProps](interface.DashboardProps.md)
 - [DashboardWidgetDateLevelChangedEvent](interface.DashboardWidgetDateLevelChangedEvent.md) <Badge type="beta" text="Beta" />
+- [DashboardWidgetsAddedEvent](interface.DashboardWidgetsAddedEvent.md) <Badge type="beta" text="Beta" />
 - [DashboardWidgetsDeletedEvent](interface.DashboardWidgetsDeletedEvent.md)
 - [DashboardWidgetsPanelIsEditingChangedEvent](interface.DashboardWidgetsPanelIsEditingChangedEvent.md)
 - [DashboardWidgetsPanelLayoutUpdatedEvent](interface.DashboardWidgetsPanelLayoutUpdatedEvent.md)
+- [DashboardWidgetUpdatedEvent](interface.DashboardWidgetUpdatedEvent.md) <Badge type="beta" text="Beta" />
 - [DataLimits](interface.DataLimits.md)
 - [DateRangeFilterTileProps](interface.DateRangeFilterTileProps.md)
 - [DrilldownBreadcrumbsProps](interface.DrilldownBreadcrumbsProps.md)

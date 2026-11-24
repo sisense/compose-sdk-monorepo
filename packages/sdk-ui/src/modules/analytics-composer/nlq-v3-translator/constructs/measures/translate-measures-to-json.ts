@@ -1,20 +1,14 @@
-import {
-  convertSortDirectionToSort,
-  convertSortToSortDirection,
-  JSONValue,
-  Measure,
-  Sort,
-} from '@sisense/sdk-data';
-import type { SortDirection } from '@sisense/sdk-data';
+import { convertSortDirectionToSort, convertSortToSortDirection, Sort } from '@sisense/sdk-data';
+import type { JSONValue, Measure, SortDirection } from '@sisense/sdk-data';
 import { parseComposeCodeToFunctionCall } from '@sisense/sdk-data';
 import omit from 'lodash-es/omit';
 
-import { NlqTranslationError, NlqTranslationResult } from '../../../types.js';
+import type { NlqTranslationError, NlqTranslationResult } from '../../../types.js';
 import { isConditionalColor } from '../../shared/utils/conditional-color.js';
 import { toNlqErrorInput } from '../../shared/utils/translation-helpers.js';
 import type { MeasureItemJSON, StyledMeasureColumnJSON } from '../../types.js';
 
-/** Runtime StyledMeasureColumn: wrapper with column and optional style (from chart dataOptions) */
+/** Runtime StyledMeasureColumn: wrapper with column and optional style (from chart dataOptions). */
 type StyledMeasureColumn = { column: Measure; sortType?: SortDirection; [key: string]: unknown };
 
 /**
@@ -80,8 +74,8 @@ function isStyledMeasureColumn(item: unknown): item is StyledMeasureColumn {
  * has other style props (trend, forecast, numberFormatConfig, etc.), outputs StyledMeasureColumnJSON;
  * otherwise outputs the parsed FunctionCall.
  *
- * @param measures - Array of CSDK Measure or StyledMeasureColumn objects
- * @returns NlqTranslationResult with measure items in NLQ JSON format
+ * @param measures - Array of CSDK Measure or StyledMeasureColumn objects.
+ * @returns NlqTranslationResult with measure items in NLQ JSON format.
  */
 export function translateMeasuresToJSON(
   measures: (Measure | StyledMeasureColumn)[],

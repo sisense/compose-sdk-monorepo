@@ -43,7 +43,7 @@ export class FormulaService {
    *
    * ## Example
    *
-   * Retrieve a shared formula by oid:
+   * Retrieve a shared formula by `oid`.
    *
    * ```ts
    * try {
@@ -83,7 +83,7 @@ export class FormulaService {
    * ```
    *
    * @param params - Parameters for retrieving the shared formula. Must include either `oid` or both `name` and `dataSource`.
-   * @returns Promise that resolves to the shared formula, or `null` if not found
+   * @returns Promise that resolves to the shared formula, or `null` if not found.
    */
   async getSharedFormula(params: GetSharedFormulaParams): Promise<CalculatedMeasure | null> {
     const hookAdapter = new HookAdapter(useGetSharedFormulaInternal, [

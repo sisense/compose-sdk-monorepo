@@ -29,8 +29,8 @@ export type UsePivotWidgetCsvDownloadResult = {
  * - Adds the "Download > CSV File" header menu item.
  * - Executes the CSV query and downloads the result as a CSV file.
  *
- * @param props - Pivot widget props and base header config
- * @returns Header config for {@link WidgetContainer}
+ * @param props - Pivot widget props and base header config.
+ * @returns Header config for {@link WidgetContainer}.
  */
 export function usePivotWidgetCsvDownload(
   props: UsePivotWidgetCsvDownloadParams,

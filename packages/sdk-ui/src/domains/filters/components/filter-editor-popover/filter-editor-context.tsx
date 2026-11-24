@@ -1,6 +1,9 @@
-import React, { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
-import { DataSource, Filter } from '@sisense/sdk-data';
+import type { DataSource, Filter } from '@sisense/sdk-data';
+
+import type { RankingMeasureHost } from './types.js';
 
 type FilterEditorContextValue = {
   defaultDataSource: DataSource | null;
@@ -8,6 +11,8 @@ type FilterEditorContextValue = {
   parentFilters: Filter[];
   membersOnlyMode: boolean;
   rankingVisible: boolean;
+  /** Picks what a ranking ranks by in place of the Add Measure popover, when a host sets it. */
+  rankingMeasureHost?: RankingMeasureHost;
 };
 
 const FilterEditorContext = createContext<FilterEditorContextValue>({
@@ -47,7 +52,14 @@ export const FilterEditorContextProvider = ({
 
   return (
     <FilterEditorContext.Provider
-      value={{ defaultDataSource, dataSources, parentFilters, membersOnlyMode, rankingVisible }}
+      value={{
+        defaultDataSource,
+        dataSources,
+        parentFilters,
+        membersOnlyMode,
+        rankingVisible,
+        rankingMeasureHost: value.rankingMeasureHost,
+      }}
     >
       {children}
     </FilterEditorContext.Provider>

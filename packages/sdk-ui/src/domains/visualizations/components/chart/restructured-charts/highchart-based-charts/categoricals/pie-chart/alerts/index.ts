@@ -1,6 +1,6 @@
 import { getPieAlerts } from '@/domains/visualizations/core/chart-options-processor/translations/pie-series.js';
 
-import { BuildContext } from '../../../types.js';
+import type { BuildContext } from '../../../types.js';
 
 /**
  * Pie-specific alerts function that uses the specialized pie alerts logic.

@@ -269,7 +269,6 @@ class Menu extends Component<MenuProps, State> {
         </Popover>
       );
     } else if (item.actionableComponent) {
-      // eslint-disable-next-line
       const { componentProps } = item.actionableComponent;
       const Component: any = item.actionableComponent.component;
       const actionableComponentVisible = this.state.activeSubMenu === item.id;

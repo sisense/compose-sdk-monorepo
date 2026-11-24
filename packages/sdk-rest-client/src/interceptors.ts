@@ -1,16 +1,17 @@
 import { isBearerAuthenticator } from './bearer-authenticator.js';
 import { asHttpErrorKind, emitHttpError, type HttpRequestContext } from './http-error-event.js';
-import { Authenticator } from './interfaces.js';
+import type { Authenticator } from './interfaces.js';
 import { isPasswordAuthenticator } from './password-authenticator.js';
 import { isSsoAuthenticator } from './sso-authenticator.js';
 import { TranslatableError } from './translation/translatable-error.js';
 import { isWatAuthenticator } from './wat-authenticator.js';
 
 /**
- * Shape of the JSON error body Sisense servers may return alongside a non-OK response.
+ * Shape of the JSON error body Sisense servers may return alongside a non-OK response: the reason in
+ * `error.message`, or in a top-level `message`, as `{ statusCode, message, error }` bodies have it.
  * @internal
  */
-type ErrorResponseBody = { error?: { code?: string; message?: string } } | null;
+type ErrorResponseBody = { error?: { code?: string; message?: string }; message?: unknown } | null;
 
 async function handleErrorResponse(
   response: Response,
@@ -28,7 +29,7 @@ async function handleErrorResponse(
       status: response.status.toString(),
       statusText: response.statusText,
       errorCode: data?.error?.code ?? '',
-      errorMessage: data?.error?.message ?? '',
+      errorMessage: data?.error?.message ?? (typeof data?.message === 'string' ? data.message : ''),
       context: response.statusText ? 'withStatusText' : 'onlyStatus',
     };
     const error =
@@ -93,7 +94,8 @@ function handleUnauthorizedResponse(
  *
  * It is impossible to distinguish between a CORS error and other network errors, such as
  * 'net::ERR_SSL_PROTOCOL_ERROR' and 'net::ERR_EMPTY_RESPONSE'. This information is hidden by the browser.
- * @param responseError - The error object received from the failed response
+ * @param responseError - The error object received from the failed response.
+ * @returns Whether the error is the browser's network failure.
  */
 function isNetworkError(responseError: Error): boolean {
   return !!(responseError.message === 'Failed to fetch' && responseError.name === 'TypeError');
@@ -101,6 +103,7 @@ function isNetworkError(responseError: Error): boolean {
 
 /**
  * Handles a Network error.
+ * @param error - The translated network error.
  * @returns A promise that rejects with the translated network error.
  */
 function handleNetworkError(error: TranslatableError): Promise<never> {
@@ -113,8 +116,8 @@ function handleNetworkError(error: TranslatableError): Promise<never> {
 /**
  * Creates the response interceptor for one request: classifies failures, emits `onError`, then
  * throws (or, for SSO 401, returns the response after triggering re-authentication).
- * @param auth - Authenticator used for the request, consulted to classify and handle 401s
- * @param context - Per-request context carrying the URL, method and optional `onError` listener
+ * @param auth - Authenticator used for the request, consulted to classify and handle 401s.
+ * @param context - Per-request context carrying the URL, method and optional `onError` listener.
  * @returns A function that takes the raw `fetch` response and resolves to the response to use,
  * or rejects with a {@link TranslatableError}.
  * @internal
@@ -132,8 +135,8 @@ export const getResponseInterceptor =
 
 /**
  * Creates the fetch-rejection interceptor for one request: translates network failures and emits `onError`.
- * @param auth - Authenticator used for the request, included in the emitted error event
- * @param context - Per-request context carrying the URL, method and optional `onError` listener
+ * @param auth - Authenticator used for the request, included in the emitted error event.
+ * @param context - Per-request context carrying the URL, method and optional `onError` listener.
  * @returns A function that takes the `fetch` rejection error and rejects with the translated
  * error (or the original error when it is not a recognized network failure).
  * @internal

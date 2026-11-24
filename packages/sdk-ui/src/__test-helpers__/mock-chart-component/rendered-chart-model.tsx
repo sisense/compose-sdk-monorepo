@@ -1,10 +1,10 @@
-import { ChartProps } from '@/props';
+import type { ChartProps } from '@/props';
 
 /** All possible data point types that can be emitted by the chart. */
 type AbstractDataPoint = Parameters<NonNullable<ChartProps['onDataPointClick']>>[0];
 
 /** Handler for a single data point. */
-type AbstractDataPointHandler = (dataPoint: AbstractDataPoint, event: PointerEvent | null) => void;
+type AbstractDataPointHandler = (dataPoint: AbstractDataPoint, event: MouseEvent | null) => void;
 
 /** Handler for multiple data points. */
 type AbstractDataPointsHandler = (
@@ -37,7 +37,7 @@ export class RenderedChartModel {
     onDataPointClickHandler?.(dataPoint, event);
   }
 
-  emitDataPointContextMenuOpen(dataPoint: AbstractDataPoint, event: PointerEvent | null = null) {
+  emitDataPointContextMenuOpen(dataPoint: AbstractDataPoint, event: MouseEvent | null = null) {
     const onDataPointContextMenuHandler = this.props.onDataPointContextMenu as
       | AbstractDataPointHandler
       | undefined;

@@ -19,27 +19,31 @@ rather than an aggregated number.
 
 Use square brackets (`[]`) within the `formula` to reference attributes. Each unique reference
 must be defined using a `property:value` pair in the `context` parameter. Supported functions
-include string functions (for example `Concat`, `Left`, `Right`) and conditional expressions
-(`IF`, `CASE`).
+include string functions (for example `Concat`, `Left`, `Right`, `ReplaceAll`), number
+functions (`Length`, `ABS`, `ROUND`, `FLOOR`, `CEILING`), arithmetic (`+`, `-`, `*`, `/` and a
+leading minus, as in `-[cost]`) and conditional expressions (`IF`, `CASE`).
 See full list of supported [dashboard functions](https://docs.sisense.com/main/SisenseLinux/dashboard-functions-reference.htm#String) for calculated attributes.
 
-Pass `dataType` when the result type is known, for example a `CASE` that returns numbers, so
-filters on the attribute compare values correctly.
+Pass `dataType` whenever the formula returns numbers (for example `Length`, `ABS`, arithmetic, or
+a `CASE` that returns numbers). A query resolves a missing type from the server only for a
+filter or highlight on the attribute; the filter editor and value formatting do not: without
+`dataType`, the attribute is treated as text, so its filter editor offers text conditions and its
+numbers may be shown unformatted.
 
 ## Parameters
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `title` | `string` | Title of the calculated attribute to be displayed |
-| `formula` | `string` | Formula used to compute the attribute's values |
-| `context` | [`CustomFormulaContext`](../../../interfaces/interface.CustomFormulaContext.md) | Formula context as a map of names to attributes (and, in advanced cases, measures or filters) |
-| `dataType`? | [`CalculatedAttributeDataType`](../../../type-aliases/type-alias.CalculatedAttributeDataType.md) | Optional JAQL data type of the formula's result (`text`, `numeric` or `datetime`); when omitted, the query client resolves it at query time |
+| `title` | `string` | Title of the calculated attribute to be displayed. |
+| `formula` | `string` | Formula used to compute the attribute's values. |
+| `context` | [`CustomFormulaContext`](../../../interfaces/interface.CustomFormulaContext.md) | Formula context as a map of names to attributes (and, in advanced cases, measures or filters). |
+| `dataType`? | [`CalculatedAttributeDataType`](../../../type-aliases/type-alias.CalculatedAttributeDataType.md) | Optional JAQL data type of the formula's result (`text`, `numeric` or `datetime`); when omitted, the query client resolves it at query time. |
 
 ## Returns
 
 [`Attribute`](../../../interfaces/interface.Attribute.md)
 
-A calculated attribute instance
+A calculated attribute instance.
 
 ## Example
 
@@ -61,5 +65,15 @@ const ageGroup = attributeFactory.customFormula(
   'Age Group',
   "CASE WHEN [ageRange] = '0-18' THEN 'Minor' WHEN [ageRange] = '65+' THEN 'Senior' ELSE 'Adult' END",
   { ageRange: DM.Commerce.AgeRange },
+);
+```
+
+Compute a number per row, with `dataType` so its filter editor offers numeric conditions.
+```ts
+const categoryLength = attributeFactory.customFormula(
+  'Category Length',
+  'Length([category])',
+  { category: DM.Category.Category },
+  'numeric',
 );
 ```

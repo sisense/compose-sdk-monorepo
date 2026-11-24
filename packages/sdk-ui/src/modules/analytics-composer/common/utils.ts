@@ -1,13 +1,14 @@
-import { ExecutePivotQueryParams, ExecuteQueryParams } from '@/domains/query-execution/index.js';
-import {
-  ALL_CHART_TYPES,
-  DynamicChartType,
-} from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
-import { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
-import { PivotTableWidgetProps } from '@/domains/widgets/components/pivot-table-widget/types';
+import type {
+  ExecutePivotQueryParams,
+  ExecuteQueryParams,
+} from '@/domains/query-execution/index.js';
+import type { DynamicChartType } from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
+import { ALL_CHART_TYPES } from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
+import type { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
+import type { PivotTableWidgetProps } from '@/domains/widgets/components/pivot-table-widget/types';
 import { TranslatableError } from '@/infra/translation/translatable-error';
 
-import { ExpandedQueryModel, SimpleQueryModel } from '../types.js';
+import type { ExpandedQueryModel, SimpleQueryModel } from '../types.js';
 
 export function toKebabCase(str: string): string {
   return str
@@ -21,10 +22,10 @@ export function capitalizeFirstLetter(str: string) {
 }
 
 /**
- * Sanitize ID of a dimension
+ * Sanitize ID of a dimension.
  *
- * @param str - input string
- * @return sanitized ID
+ * @param str - Input string.
+ * @return Sanitized ID.
  */
 export function sanitizeDimensionId(str: string) {
   // Regular expression pattern to match [table.column (Calendar)]
@@ -142,7 +143,7 @@ export function isNonEmptyArray<T>(array: T[]): boolean {
  * if it is replaced with an empty string, our tests may break.
  * This function ensures that such invalid empty lines before imports are removed to maintain proper formatting.
  *
- * @param input - the populated template
+ * @param input - The populated template.
  * @returns The modified string with the first empty line removed if the next line contains "import *" or "import {". If no such condition is met, the input remains unchanged.
  */
 export function removeEmptyLineBeforeImport(input: string) {
@@ -172,9 +173,9 @@ export function removeEmptyLineBeforeImport(input: string) {
  *
  * Safe keys (valid JS identifiers) are left unchanged.
  *
- * @param obj - The input object with arbitrary string keys
+ * @param obj - The input object with arbitrary string keys.
  * @returns A new object with the same values, but with unsafe keys wrapped in quotes,
- *          unless the object has a `composeCode` field
+ *          unless the object has a `composeCode` field.
  *
  * @example
  * quoteUnsafeKeys({ "user-id": true, normalKey: 42 })

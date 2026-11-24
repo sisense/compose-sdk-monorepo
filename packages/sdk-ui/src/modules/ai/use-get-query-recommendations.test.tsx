@@ -2,17 +2,15 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 
 import { server } from '@/__mocks__/msw';
-import { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
+import type { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
 
 import { AiTestWrapper } from './__mocks__/index.js';
 import {
   MOCK_QUERY_REC_PARAMS,
   MOCK_QUERY_REC_RESPONSE,
 } from './__mocks__/query-reccomendation-mock.js';
-import {
-  useGetQueryRecommendations,
-  UseGetQueryRecommendationsParams,
-} from './use-get-query-recommendations.js';
+import type { UseGetQueryRecommendationsParams } from './use-get-query-recommendations.js';
+import { useGetQueryRecommendations } from './use-get-query-recommendations.js';
 
 const renderHookWithWrapper = (params: UseGetQueryRecommendationsParams) => {
   return renderHook(() => useGetQueryRecommendations(params), { wrapper: AiTestWrapper });

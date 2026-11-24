@@ -1,4 +1,3 @@
-/* eslint-disable sonarjs/no-identical-functions */
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,7 +8,7 @@ import {
   createMockDataOptions,
   createMockTreeNode,
 } from './__test-helpers__/pivot-cell-payload-mock';
-import { ColumnDataNode, PivotTableCellPayload, RowDataNode, ValueDataNode } from './types';
+import type { ColumnDataNode, PivotTableCellPayload, RowDataNode, ValueDataNode } from './types';
 import { useApplyPivotTableCellEvents } from './use-apply-pivot-table-cell-events';
 
 // Mock the getDataPointMetadata function

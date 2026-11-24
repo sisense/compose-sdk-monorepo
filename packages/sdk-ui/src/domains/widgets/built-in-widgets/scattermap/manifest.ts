@@ -17,7 +17,11 @@ export const scattermap = defineBuiltInWidget({
   widgetType: 'chart',
   chartType: 'scattermap',
   fusionType: 'map/scatter',
-  abilities: withAbilityOverrides(CHART_ABILITIES, { interactions: CLICK_ONLY_INTERACTIONS }),
+  abilities: withAbilityOverrides(CHART_ABILITIES, {
+    interactions: CLICK_ONLY_INTERACTIONS,
+    // No chart builder: the renderer reports no paint, so the chart's `onReady` never fires.
+    signalsReady: false,
+  }),
   dataPanel: {
     config: {
       // In the order of the Fusion scatter map data panel. `colorBy` is the data options key of
@@ -42,6 +46,8 @@ export const scattermap = defineBuiltInWidget({
           cardinality: 'single',
         },
       ] as const),
+      // Fusion selects by location only: `details` does not drive selection.
+      selection: ['geo'],
     },
   },
   loadingSkeleton: 'scattermap',

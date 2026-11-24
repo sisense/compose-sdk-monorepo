@@ -856,3 +856,44 @@ describe('filter-widget-rank.unit:connector-adoption', () => {
     expect(setFilters).not.toHaveBeenCalled();
   });
 });
+
+describe('connectFilterWidgetToProps — Chips adoption (AC-15)', () => {
+  const connect = (filters: Filter[]) =>
+    connectFilterWidgetToProps({ filters, setFilters: vi.fn(), link: undefined, setLink: vi.fn() })(
+      { attribute: attr, filterType: 'chips' },
+    );
+
+  it('adopts a one-value members filter', () => {
+    const one = filterFactory.members(attr, ['France']);
+    expect(connect([one]).filter).toBe(one);
+  });
+
+  it('adopts a members filter with several values, as the List does', () => {
+    expect(connect([memberFilter]).filter).toBe(memberFilter);
+  });
+
+  it('adopts an exclude members filter, as the List does', () => {
+    const exclude = filterFactory.members(attr, ['France'], { excludeMembers: true });
+    expect(connect([exclude]).filter).toBe(exclude);
+  });
+
+  it('does not adopt a Condition expression', () => {
+    expect(connect([filterFactory.contains(attr, 'Fr')]).filter).toBeNull();
+  });
+
+  it('claims the adopted filter guid on a pick', () => {
+    const setFilters = vi.fn();
+    const setLink = vi.fn();
+    const { onChange } = connectFilterWidgetToProps({
+      filters: [memberFilter],
+      setFilters,
+      link: undefined,
+      setLink,
+    })({ attribute: attr, filterType: 'chips' });
+    onChange(filterFactory.members(attr, ['Italy']));
+    expect(setLink).toHaveBeenCalledWith({ filterId: memberFilter.config.guid });
+    const updated = setFilters.mock.calls[0][0] as Filter[];
+    expect(updated).toHaveLength(1);
+    expect(updated[0].config.guid).toBe(memberFilter.config.guid);
+  });
+});

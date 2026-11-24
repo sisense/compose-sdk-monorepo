@@ -1,11 +1,10 @@
-import {
+import type {
   Attribute,
   DimensionalLevelAttribute,
   Filter,
-  filterFactory,
-  isMembersFilter,
   MembersFilterConfig,
 } from '@sisense/sdk-data';
+import { filterFactory, isMembersFilter } from '@sisense/sdk-data';
 
 import { CRITERIA_FILTER_MAP } from '../../criteria-filter-tile/criteria-filter-operations.js';
 
@@ -67,10 +66,10 @@ export function getConfigWithUpdatedDeactivated(filter: Filter, selectedMembers:
 }
 
 /**
- * Returns the granularities that are restricted by the parent filters (previous cascading levels)
- * @param datetimeAttribute - The datetime attribute
- * @param parentFilters - The parent filters
- * @returns The restricted granularities
+ * Returns the granularities that are restricted by the parent filters (previous cascading levels).
+ * @param datetimeAttribute - The datetime attribute.
+ * @param parentFilters - The parent filters.
+ * @returns The restricted granularities.
  */
 export function getRestrictedGranularities(
   datetimeAttribute: Attribute,

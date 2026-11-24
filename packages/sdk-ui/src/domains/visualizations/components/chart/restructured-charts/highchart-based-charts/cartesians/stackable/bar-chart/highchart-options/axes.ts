@@ -4,9 +4,9 @@ import {
   withXAxisLabelPositioning,
   withYAxisLabelPositioning,
 } from '@/domains/visualizations/core/chart-options-processor/cartesian/utils/chart-configuration.js';
-import { AxisSettings } from '@/domains/visualizations/core/chart-options-processor/translations/axis-section.js';
+import type { AxisSettings } from '@/domains/visualizations/core/chart-options-processor/translations/axis-section.js';
 
-import { BuildContext } from '../../../../types.js';
+import type { BuildContext } from '../../../../types.js';
 import { getCartesianXAxis } from '../../../helpers/highchart-options/axis.js';
 import { getBasicYAxisSettings } from '../../../helpers/highchart-options/y-axis.js';
 import { withStacking } from '../../helpers/highchart-options/stacking.js';

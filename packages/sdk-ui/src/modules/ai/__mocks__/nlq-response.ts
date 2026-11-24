@@ -1,4 +1,4 @@
-import { NlqResponseData } from '../api/types.js';
+import type { NlqResponseData } from '../api/types.js';
 
 const MOCK_NLQ_RESPONSE = {
   nlqPrompt: 'revenue per year in column chart',

@@ -22,8 +22,8 @@ export type UseCustomWidgetCsvDownloadResult = {
  * - Adds the "Download > CSV File" header menu item.
  * - Executes the CSV query and downloads the result as a CSV file.
  *
- * @param widgetProps - Custom widget props needed for CSV
- * @returns Header config for {@link WidgetContainer}
+ * @param widgetProps - Custom widget props needed for CSV.
+ * @returns Header config for {@link WidgetContainer}.
  */
 export function useCustomWidgetCsvDownload(
   widgetProps: UseCustomWidgetCsvDownloadParams,

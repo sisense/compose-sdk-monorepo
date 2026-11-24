@@ -1,4 +1,4 @@
-import {
+import type {
   CalculatedColumn,
   CalculatedMeasureColumn,
   Column,
@@ -20,14 +20,14 @@ import type {
   SortDirection,
   ValueToColorMap,
 } from '../../../../types';
-import {
+import type {
   ConditionalDataColorOptions,
   DataColorOptions,
   UniformDataColorOptions,
 } from '../chart-data/data-coloring';
 
 /**
- * Styles for a category/column when visualized in a chart
+ * Styles for a category/column when visualized in a chart.
  */
 export interface CategoryStyle {
   /** {@inheritDoc NumberFormatConfig} */
@@ -56,7 +56,7 @@ export interface CategoryStyle {
    */
   enabled?: boolean;
   /**
-   * Sorting configuration that represents either {@link SortDirection} or {@link PivotRowsSort} for the pivot table
+   * Sorting configuration that represents either {@link SortDirection} or {@link PivotRowsSort} for the pivot table.
    */
   sortType?: SortDirection | PivotRowsSort;
   isColored?: boolean;
@@ -124,7 +124,7 @@ export interface CategoryStyle {
  * @public
  */
 export interface StyledColumn extends CategoryStyle {
-  /** Wrapped Column or CalculatedColumn (calculated dimension) */
+  /** Wrapped Column or CalculatedColumn (calculated dimension). */
   column: Column | CalculatedColumn;
 }
 
@@ -162,9 +162,15 @@ export type ValueStyle = {
    * @internal
    */
   enabled?: boolean;
-  /** Boolean flag whether null values are treated as zeros in the chart */
+  /**
+   * Boolean flag whether null values are treated as zeros in the chart.
+   *
+   * On the `value` of a KPI chart, it applies to the sparkline only: a null value is drawn as zero
+   * and, for a date `category`, so is every date bucket between the first and the last one that
+   * the query returned no row for. The headline value and its comparison are unaffected.
+   */
   treatNullDataAsZeros?: boolean;
-  /** Boolean flag whether to connect a graph line across null points or render a gap */
+  /** Boolean flag whether to connect a graph line across null points or render a gap. */
   connectNulls?: boolean;
   /**
    * Calculation for the totals of this measure in the pivot table.
@@ -175,17 +181,17 @@ export type ValueStyle = {
    */
   dataBars?: boolean;
   /**
-   * Color options for data bars for this measure in the pivot table
+   * Color options for data bars for this measure in the pivot table.
    */
   dataBarsColor?: string | UniformDataColorOptions | ConditionalDataColorOptions;
   /**
-   * Options to add forecast to this measure
+   * Options to add forecast to this measure.
    *
    * @internal
    */
   forecast?: ForecastFormulaOptions;
   /**
-   * Options to add trend to this measure
+   * Options to add trend to this measure.
    *
    * @internal
    */
@@ -271,7 +277,7 @@ export type SeriesStyleOptions = {
  * @public
  */
 export interface StyledMeasureColumn extends ValueStyle, SeriesStyle {
-  /** Wrapped MeasureColumn or CalculatedMeasureColumn */
+  /** Wrapped MeasureColumn or CalculatedMeasureColumn. */
   column: MeasureColumn | CalculatedMeasureColumn;
 }
 
@@ -342,7 +348,7 @@ export interface CategoricalChartDataOptions {
   category: (Column | CalculatedColumn | StyledColumn)[];
   /**
    * Optional mapping of each of the series to colors.
-   * ({@link MultiColumnValueToColorMap} used only for the Sunburst Chart component)
+   * ({@link MultiColumnValueToColorMap} used only for the Sunburst Chart component).
    */
   seriesToColorMap?: ValueToColorMap | MultiColumnValueToColorMap;
 }
@@ -415,9 +421,7 @@ export interface ScatterChartDataOptions {
    * then the points in the chart are grouped into the members of the column.
    * Each member is represented by a different color.
    *
-   * OR
-   *
-   * Select a column by which to color the columns in the chart.
+   * Alternatively, select a column by which to color the columns in the chart.
    * This must be a numeric column. If you select numeric data,
    * then the point color is a gradient where the highest value is
    * the darkest color and the lowest value is the lightest color.
@@ -476,7 +480,7 @@ export interface CalendarHeatmapChartDataOptions {
  */
 export interface TableDataOptions {
   /**
-   * Columns (or attributes) whose values represent data columns in table
+   * Columns (or attributes) whose values represent data columns in table.
    */
   columns: (
     | Column
@@ -502,28 +506,28 @@ export type TabularChartDataOptions = TableDataOptions;
  */
 export interface PivotTableDataOptions {
   /**
-   * Dimensions for the rows of the pivot table
+   * Dimensions for the rows of the pivot table.
    *
    * @category Data Options
    */
   rows?: (Column | CalculatedColumn | StyledColumn)[];
 
   /**
-   * Dimensions for the columns of the pivot table
+   * Dimensions for the columns of the pivot table.
    *
    * @category Data Options
    */
   columns?: (Column | CalculatedColumn | StyledColumn)[];
 
   /**
-   * Measures for the values of the pivot table
+   * Measures for the values of the pivot table.
    *
    * @category Data Options
    */
   values?: (MeasureColumn | CalculatedMeasureColumn | StyledMeasureColumn)[];
 
   /**
-   * Options for grand totals
+   * Options for grand totals.
    *
    * @category Data Options
    */
@@ -597,7 +601,7 @@ export type BoxplotChartDataOptions = {
    */
   category: [(Column | CalculatedColumn | StyledColumn)?];
   /**
-   * Columns (or attributes) whose values represent the target numeric value column for computing boxplot metrics according to the selected `boxType`
+   * Columns (or attributes) whose values represent the target numeric value column for computing boxplot metrics according to the selected `boxType`.
    */
   value: [Column | StyledColumn];
   /**
@@ -697,7 +701,7 @@ export interface RangeChartDataOptions {
 export type ChartDataOptions = RegularChartDataOptions | TabularChartDataOptions;
 
 /**
- * Union of data options for all supported CSDK visualization (chart) types
+ * Union of data options for all supported CSDK visualization (chart) types.
  *
  * @public
  */
@@ -769,7 +773,7 @@ export type RangeChartDataOptionsInternal = {
 /**
  * A table column addressed directly by a named column in the query result, with no dimensional
  * Attribute or Measure of its own — for a result column the query itself doesn't request, but
- * that the backend derives from and returns alongside one that was (e.g. the confidence bounds
+ * that the backend derives from and returns alongside one that was (such as the confidence bounds
  * returned alongside a `forecast` measure).
  *
  * @example
@@ -796,28 +800,28 @@ export type TableDataOptionsInternal = {
 /** Normalized data options of pivot tables. */
 export interface PivotTableDataOptionsInternal {
   /**
-   * Dimensions for the rows of the pivot table
+   * Dimensions for the rows of the pivot table.
    *
    * @category Data Options
    */
   rows?: StyledColumn[];
 
   /**
-   * Dimensions for the columns of the pivot table
+   * Dimensions for the columns of the pivot table.
    *
    * @category Data Options
    */
   columns?: StyledColumn[];
 
   /**
-   * Measures for the values of the pivot table
+   * Measures for the values of the pivot table.
    *
    * @category Data Options
    */
   values?: StyledMeasureColumn[];
 
   /**
-   * Options for grand totals
+   * Options for grand totals.
    *
    * @category Data Options
    */
@@ -1005,7 +1009,19 @@ export type KpiComparison =
  * @public
  */
 export interface KpiChartDataOptions {
-  /** Primary measure — the headline KPI value. Conditional coloring via `color` on the styled measure. */
+  /**
+   * Primary measure — the headline KPI value. Conditional coloring via `color` on the styled measure.
+   *
+   * Setting `treatNullDataAsZeros` on the styled measure draws the sparkline's missing values as
+   * zero: a null value, and for a date `category` every date bucket between the first and the last
+   * one with no row. The line and area then run without gaps. The headline and its comparison are
+   * unaffected.
+   *
+   * @example
+   * ```ts
+   * value: { column: measureFactory.sum(DM.Commerce.Revenue), treatNullDataAsZeros: true }
+   * ```
+   */
   value: MeasureColumn | CalculatedMeasureColumn | StyledMeasureColumn;
   /**
    * Sets the card's category (typically a date dimension): enables the sparkline, the

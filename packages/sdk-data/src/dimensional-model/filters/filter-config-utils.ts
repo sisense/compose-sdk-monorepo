@@ -1,7 +1,7 @@
 import isEqual from 'lodash-es/isEqual.js';
 
 import { guidFast } from '../../utils.js';
-import {
+import type {
   BaseFilterConfig,
   CompleteBaseFilterConfig,
   CompleteMembersFilterConfig,

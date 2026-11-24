@@ -1,7 +1,5 @@
-import {
-  createInMemoryDuplexStream,
-  InMemoryDuplexStream,
-} from './create-in-memory-duplex-stream.js';
+import type { InMemoryDuplexStream } from './create-in-memory-duplex-stream.js';
+import { createInMemoryDuplexStream } from './create-in-memory-duplex-stream.js';
 
 describe('createInMemoryDuplexStream', () => {
   let duplexStream: InMemoryDuplexStream;

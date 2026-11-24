@@ -151,6 +151,8 @@ export interface WidgetPlugin<
      * ```ts
      * // A static widget: no query and no events.
      * { data: 'none', interactions: [] }
+     * // A widget that calls `onReady` when it has finished rendering.
+     * { signalsReady: true }
      * ```
      * @internal
      */
@@ -246,6 +248,33 @@ export interface CustomVisualizationProps<
    * @beta
    */
   onChange?: (update: VisualizationStateUpdate<StyleOptions, CustomOptions>) => void;
+  /**
+   * Call this once the visualization has finished rendering, so a host waiting for its widgets
+   * (for a screenshot or an export) stops waiting for this one. Call it whenever it reaches a
+   * final rendered state — on the first paint and again after each change that produces a new
+   * one, the "no data" and error states included — and not on every render. A host that never
+   * gets the call waits until it times out.
+   *
+   * An error the visualization throws instead of rendering is not drawn: it reaches the host's
+   * error boundary and becomes its `onError`, so do not call this for one. The host waits for
+   * whichever of the two comes first.
+   *
+   * The visualization receives it only when the plugin declares `abilities.signalsReady: true`
+   * and the host passes a callback, so always call it with optional chaining.
+   *
+   * @example
+   * ```tsx
+   * // The dependencies are the values that decide the rendered state is final, so the effect
+   * // runs again when the widget reaches a new one, not on every render.
+   * useEffect(() => {
+   *   if (isLoading) return;
+   *   onReady?.();
+   * }, [onReady, isLoading, data, error]);
+   * ```
+   *
+   * @sisenseInternal
+   */
+  onReady?: () => void;
 }
 
 /**

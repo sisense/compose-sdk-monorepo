@@ -6,7 +6,7 @@ title: DrilldownWidgetConfig
 
 > **DrilldownWidgetConfig**: `object`
 
-An object that allows users to pass advanced configuration options as a prop for the [DrilldownWidget](../drilldown/function.DrilldownWidget.md) component
+An object that allows users to pass advanced configuration options as a prop for the [DrilldownWidget](../drilldown/function.DrilldownWidget.md) component.
 
 ## Type declaration
 
@@ -14,9 +14,9 @@ An object that allows users to pass advanced configuration options as a prop for
 
 **breadcrumbsComponent**?: `ComponentType`\< [`DrilldownBreadcrumbsProps`](../interfaces/interface.DrilldownBreadcrumbsProps.md) \>
 
-React component to be rendered as breadcrumbs
+React component to be rendered as breadcrumbs.
 
-[DrilldownBreadcrumbs](../drilldown/function.DrilldownBreadcrumbs.md) will be used if not provided
+[DrilldownBreadcrumbs](../drilldown/function.DrilldownBreadcrumbs.md) will be used if not provided.
 
 ***
 
@@ -24,9 +24,9 @@ React component to be rendered as breadcrumbs
 
 **contextMenuComponent**?: (`contextMenuProps`) => `JSX.Element`
 
-React component to be rendered as context menu
+React component to be rendered as context menu.
 
-[ContextMenu](../drilldown/function.ContextMenu.md) will be used if not provided
+[ContextMenu](../drilldown/function.ContextMenu.md) will be used if not provided.
 
 #### Parameters
 
@@ -44,4 +44,4 @@ React component to be rendered as context menu
 
 **isBreadcrumbsDetached**?: `boolean`
 
-Boolean to override default breadcrumbs location and instead only return them as a property of the 'children' function
+Boolean to override default breadcrumbs location and instead only return them as a property of the 'children' function.

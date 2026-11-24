@@ -22,7 +22,7 @@ If not specified, default value, `sum`, will be used.
 
 > **name**: `string`
 
-Column name
+Column name.
 
 ***
 

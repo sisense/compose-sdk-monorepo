@@ -71,7 +71,7 @@ export type {
   DashboardResolvedHeaderItem,
 } from '../domains/dashboarding/components/dashboard-header/dashboard-header-config';
 /**
- * Jump To Dashboard (JTD) configuration types
+ * Jump To Dashboard (JTD) configuration types.
  *
  * @group Dashboards
  * @shortDescription Configuration types for Jump To Dashboard functionality
@@ -307,12 +307,12 @@ export { LoadingOverlay, type LoadingOverlayProps } from '../shared/components/l
 export { ContextMenu } from '../shared/components/menu/context-menu/context-menu';
 
 /**
- * Utilities
+ * Utilities.
  */
 export { boxWhiskerProcessResult } from '../domains/visualizations/components/boxplot-chart/boxplot-utils';
 
 /**
- * Utility functions to translate a Fusion widget model from and to other widget data structures
+ * Utility functions to translate a Fusion widget model from and to other widget data structures.
  *
  * @group Fusion Assets
  * @fusionEmbed
@@ -322,7 +322,7 @@ export { boxWhiskerProcessResult } from '../domains/visualizations/components/bo
 export * as widgetModelTranslator from '../domains/widgets/widget-model/widget-model-translator';
 
 /**
- * Utility functions to translate a Fusion dashboard model from and to other dashboard data structures
+ * Utility functions to translate a Fusion dashboard model from and to other dashboard data structures.
  *
  * @group Fusion Assets
  * @fusionEmbed
@@ -332,7 +332,7 @@ export * as widgetModelTranslator from '../domains/widgets/widget-model/widget-m
 export * as dashboardModelTranslator from '../domains/dashboarding/dashboard-model/dashboard-model-translator';
 
 /**
- * Utility functions to manipulate `DashboardProps`
+ * Utility functions to manipulate `DashboardProps`.
  *
  * @group Dashboards
  * @shortDescription Utility functions to manipulate dashboard elements

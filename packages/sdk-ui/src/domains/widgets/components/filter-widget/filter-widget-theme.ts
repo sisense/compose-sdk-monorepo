@@ -87,8 +87,8 @@ export type FilterWidgetThemeColors = {
 
 /**
  * A themed background is either one colour for every state, or one per state.
- * @param background - The theme's value for a background role
- * @returns The resting and hovered colours
+ * @param background - The theme's value for a background role.
+ * @returns The resting and hovered colours.
  */
 function statefulBackground(background: string | ElementStateColors): {
   background: string;
@@ -106,8 +106,8 @@ function statefulBackground(background: string | ElementStateColors): {
  * The widget colours come from the `chart` group because that is where a dashboard theme
  * carries "the colours a widget's body is drawn in" — the same values the widget container
  * paints its own background from.
- * @param theme - The resolved theme settings
- * @returns The roles a control draws from
+ * @param theme - The resolved theme settings.
+ * @returns The roles a control draws from.
  */
 export function filterWidgetThemeColors(
   theme: CompleteThemeSettingsInternal,
@@ -152,8 +152,8 @@ export type FilterWidgetDesignSettingsLike = {
  * The counterpart to {@link filterWidgetThemeColors} for a caller that holds the
  * dashboard's design settings rather than a resolved theme — a design panel, for
  * instance, deciding what to show for a control nobody has restyled.
- * @param designSettings - The host's design settings
- * @returns The colour roles a control draws from
+ * @param designSettings - The host's design settings.
+ * @returns The colour roles a control draws from.
  * @sisenseInternal
  */
 export function filterWidgetThemeColorsFromDesignSettings(
@@ -187,8 +187,8 @@ export type FilterWidgetControlColorDefaults = Required<
  * A design panel needs exactly this — to show the reader where each control starts, and to
  * recognise the moment a control is back at that starting point and its stored style can be
  * dropped so the control follows the theme again.
- * @param colors - The control's colour roles, from the theme or the host's design settings
- * @returns Every colour token filled in from the theme
+ * @param colors - The control's colour roles, from the theme or the host's design settings.
+ * @returns Every colour token filled in from the theme.
  * @example
  * ```ts
  * getFilterWidgetControlDefaults(
@@ -253,9 +253,9 @@ export type FilterWidgetPalette = {
  *
  * Both tints are taken from the *resolved* primary ink rather than the theme's, so a
  * control whose text colour was overridden keeps a border and a hover that belong to it.
- * @param colors - The control's colour roles, read from the theme
- * @param overrides - The control's own style, if it has one
- * @returns Every colour role, filled in
+ * @param colors - The control's colour roles, read from the theme.
+ * @param overrides - The control's own style, if it has one.
+ * @returns Every colour role, filled in.
  */
 export function resolveFilterWidgetPalette(
   colors: FilterWidgetThemeColors,

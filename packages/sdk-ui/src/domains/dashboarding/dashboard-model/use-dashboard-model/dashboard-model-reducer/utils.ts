@@ -1,20 +1,20 @@
-import { Filter, FilterRelations } from '@sisense/sdk-data';
+import type { Filter, FilterRelations } from '@sisense/sdk-data';
 
-import {
+import type {
   SpecificWidgetOptions,
   WidgetsPanelColumn,
   WidgetsPanelLayout,
   WidgetsPanelRow,
 } from '@/domains/dashboarding/dashboard-model';
-import { TabberConfig } from '@/domains/dashboarding/hooks/use-tabber';
-import { WidgetModel } from '@/domains/widgets/widget-model';
+import type { TabberConfig } from '@/domains/dashboarding/hooks/use-tabber';
+import type { WidgetModel } from '@/domains/widgets/widget-model';
 import {
   filterRelationRulesToFilterRelationsModel,
   splitFiltersAndRelations,
 } from '@/shared/utils/filter-relations';
 
 import { filterToFilterDto } from '../../translate-dashboard-dto-utils.js';
-import { AddWidgetPayload } from './types.js';
+import type { AddWidgetPayload } from './types.js';
 
 /**
  * Translates filters and relations to DTOs.
@@ -23,7 +23,7 @@ import { AddWidgetPayload } from './types.js';
  * does not break. The value is derived from `filter.dataSource` / `filter.attribute.dataSource`
  * when present; otherwise `''`.
  *
- * @param filtersOrFilterRelations - Flat filters or a filter-relations tree
+ * @param filtersOrFilterRelations - Flat filters or a filter-relations tree.
  *
  * @sisenseInternal
  */

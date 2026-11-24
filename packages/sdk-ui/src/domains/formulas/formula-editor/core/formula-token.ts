@@ -22,6 +22,7 @@ import {
   optionByKey,
   optionKey,
 } from './column-aggregations';
+import { fieldTokens } from './formula-highlight';
 
 /**
  * Which family a token reference belongs to.
@@ -210,6 +211,89 @@ export function flattenToken(
 }
 
 /**
+ * Renames field tokens — `[Total]` to `[Total 1]` — and nothing else. The formula is read as the
+ * editor reads it, so a bracket inside a text value stays the text's own.
+ *
+ * @param text - A formula.
+ * @param renames - New names by old name.
+ * @returns The formula with those tokens renamed.
+ */
+export function renameTokens(text: string, renames: ReadonlyMap<string, string>): string {
+  if (renames.size === 0) return text;
+  let renamedText = '';
+  let at = 0;
+  for (const { name, closed, from, to } of fieldTokens(text)) {
+    const renamed = closed ? renames.get(name) : undefined;
+    if (renamed === undefined) continue;
+    renamedText += `${text.slice(at, from)}[${renamed}]`;
+    at = to;
+  }
+  return renamedText + text.slice(at);
+}
+
+/** What {@link detachToken} needs beyond the formula and the definition. */
+export interface DetachOptions<T> {
+  /**
+   * Whether two entries read the same thing, so the definition can share the formula's own entry of
+   * that name. Defaults to `Object.is`.
+   */
+  same?: (a: T, b: T) => boolean;
+  /** Every name a token of the formula holds, beyond `context`, so a new name never repeats one. */
+  taken?: Iterable<string>;
+  /**
+   * What a name the formula reads stands for when `context` has no entry of it — a column of the
+   * data source, or one the user inserted. Undefined when the formula does not read the name.
+   */
+  resolve?: (name: string) => T | undefined;
+}
+
+/**
+ * Detach: the token at `from` replaced by its definition, and the definition's context merged into
+ * the formula's, so its inner tokens still resolve. An entry the formula already holds is never
+ * replaced, so Undo, which brings back the formula's text alone, finds the token as it was. An inner
+ * name the formula already reads as something else — through its context or a column, and the
+ * detached token's own name too, when the definition reuses it (`Total Cost = SUM([Total Cost])`) —
+ * reads under a free name in the inlined definition instead; one that reads the same thing shares
+ * the formula's entry.
+ *
+ * @param expression - The whole formula the token sits in.
+ * @param from - Offset of the token's opening bracket within `expression`.
+ * @param name - The token's name, without the surrounding brackets.
+ * @param definition - The expression the token stands for.
+ * @param context - The formula's tokens, by name.
+ * @param inner - The definition's tokens, by name.
+ * @param options - How to compare two entries, and the names already in use.
+ * @returns The formula and its context once the token is detached.
+ */
+export function detachToken<T>(
+  expression: string,
+  from: number,
+  name: string,
+  definition: string,
+  context: Readonly<Record<string, T>>,
+  inner: Readonly<Record<string, T>>,
+  options: DetachOptions<T> = {},
+): { expression: string; context: Record<string, T> } {
+  const { same = Object.is, taken = [], resolve = () => undefined } = options;
+  const used = new Set([...taken, ...Object.keys(context), ...Object.keys(inner)]);
+  const renames = new Map<string, string>();
+  Object.entries(inner).forEach(([innerName, entry]) => {
+    const current = innerName in context ? context[innerName] : resolve(innerName);
+    if (current === undefined || same(current, entry)) return;
+    const alias = uniqueName(innerName, used);
+    used.add(alias);
+    renames.set(innerName, alias);
+  });
+  const next: Record<string, T> = { ...context };
+  Object.entries(inner).forEach(([innerName, entry]) => {
+    const key = renames.get(innerName) ?? innerName;
+    if (!(key in next)) next[key] = entry;
+  });
+  const innerText = renameTokens(definition, renames);
+  return { expression: flattenToken(expression, from, name, innerText), context: next };
+}
+
+/**
  * Reads the aggregation back off an element, for tokens the editor did not itself insert — an
  * existing formula loaded for editing arrives as `[Total Cost]` plus a context entry, and the card
  * has to show what that entry aggregates.
@@ -285,7 +369,7 @@ function attributeForLevel(
 ): Attribute | undefined {
   // Rebind from what the column was BEFORE an aggregation or a level was applied, so switching a
   // date token from Years to Months reads the dimension again rather than the years attribute.
-  const element = (source.sourceElement ?? source.element) as Attribute | Measure;
+  const element = source.sourceElement ?? source.element;
   if (!level) return isAttribute(element) ? element : undefined;
   const fromDimension = (element as unknown as Partial<Record<DateLevel, Attribute>>)[level];
   if (fromDimension) return fromDimension;

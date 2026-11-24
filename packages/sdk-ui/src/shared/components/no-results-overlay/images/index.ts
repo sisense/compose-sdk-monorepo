@@ -1,4 +1,4 @@
-import { ChartType, TableType } from '../../../../types';
+import type { ChartType, TableType } from '../../../../types';
 import areaChartNoResultsImage from './area-no-results-small.svg';
 import barChartNoResultsImage from './bar-no-results-small.svg';
 import boxplotChartNoResultsImage from './boxplot-no-results-small.svg';

@@ -1,5 +1,10 @@
 import { TranslatableError } from '../../translation/translatable-error.js';
-import { DimensionalAttribute, DimensionalLevelAttribute } from '../attributes/attributes.js';
+import {
+  DimensionalAttribute,
+  DimensionalCalculatedAttribute,
+  DimensionalLevelAttribute,
+} from '../attributes/attributes.js';
+import * as attributeFactory from '../attributes/factory.js';
 import { createDateDimension } from '../dimensions/index.js';
 import type { FilterRelations, FilterRelationsJaql, FilterRelationsModel } from '../interfaces.js';
 import * as measureFactory from '../measures/factory.js';
@@ -26,6 +31,13 @@ import {
 import { CascadingFilter, isRankingFilter, MembersFilter } from './filters.js';
 import { createFilterFromJaqlInternal } from './utils/filter-from-jaql-util.js';
 import type { FilterJaqlInternal } from './utils/types.js';
+
+const categoryAttribute = new DimensionalAttribute(
+  'Category',
+  '[Category.Category]',
+  'text-attribute',
+);
+const genderAttribute = new DimensionalAttribute('Gender', '[Commerce.Gender]', 'text-attribute');
 
 // Two distinct calculated-dimension (formula) filters. They become generic pass-through filters
 // with no attribute expression and no `dim`, so they must be told apart by their formula.
@@ -783,9 +795,218 @@ describe('filter-relations', () => {
       );
     });
 
-    it('should use the formula as the ID for a calculated-dimension filter', () => {
+    it('should use the formula, with context keys resolved, as the ID for a calculated-dimension filter', () => {
       const result = getFilterCompareId(containsCalcDimFilter);
-      expect(result).toBe("contains([abc-1], '2011')");
+      expect(result).toBe("contains({[Rooms.Start and End Time]}, '2011')");
+    });
+
+    describe('calculated dimensions with different context keys', () => {
+      const lengthCdFilterJaql = (key: string, members: number[]) =>
+        ({
+          type: 'calculated_dimension',
+          title: 'Length([Category])',
+          formula: `Length([${key}])`,
+          context: {
+            [`[${key}]`]: {
+              dim: '[Category.Category]',
+              datatype: 'text',
+              title: 'Category',
+              table: 'Category',
+            },
+          },
+          datatype: 'numeric',
+          filter: { explicit: true, multiSelection: true, members },
+        } as unknown as FilterJaqlInternal);
+
+      // The same calculated dimension as Fusion stores it in a dashboard filter and in a widget
+      // filter: each copy gets its own random context key.
+      const dashboardFilter = createFilterFromJaqlInternal(
+        lengthCdFilterJaql('98300-A00', [14, 15, 17, 18]),
+        'dashboard-guid',
+      );
+      const widgetFilter = createFilterFromJaqlInternal(
+        lengthCdFilterJaql('A48D2-DD1', [12, 14, 15, 17]),
+        'widget-guid',
+      );
+
+      it('should give the same ID to copies of one calculated dimension', () => {
+        expect(getFilterCompareId(widgetFilter)).toBe(getFilterCompareId(dashboardFilter));
+        expect(getFilterCompareId(widgetFilter)).toBe('Length({[Category.Category]})');
+      });
+
+      it('should let the target filter override the source one in mergeFilters', () => {
+        expect(mergeFilters([dashboardFilter], [widgetFilter])).toEqual([widgetFilter]);
+      });
+
+      it('should give the same ID to code-built copies whose context keys differ', () => {
+        const a = filterFactory.members(
+          attributeFactory.customFormula('A', 'Length([c])', { c: categoryAttribute }),
+          ['5'],
+        );
+        const b = filterFactory.members(
+          attributeFactory.customFormula('B', 'Length([cat])', { cat: categoryAttribute }),
+          ['7'],
+        );
+        expect(getFilterCompareId(a)).toBe(getFilterCompareId(b));
+      });
+
+      it('should keep different formulas on the same column apart', () => {
+        const length = filterFactory.members(
+          attributeFactory.customFormula('L', 'Length([c])', { c: categoryAttribute }),
+          ['5'],
+        );
+        const left = filterFactory.members(
+          attributeFactory.customFormula('L', 'Left([c], 2)', { c: categoryAttribute }),
+          ['Ca'],
+        );
+        expect(getFilterCompareId(length)).not.toBe(getFilterCompareId(left));
+      });
+
+      it('should keep the same formula on different columns apart', () => {
+        const onCategory = filterFactory.members(
+          attributeFactory.customFormula('L', 'Length([c])', { c: categoryAttribute }),
+          ['5'],
+        );
+        const onGender = filterFactory.members(
+          attributeFactory.customFormula('L', 'Length([c])', { c: genderAttribute }),
+          ['5'],
+        );
+        expect(getFilterCompareId(onCategory)).not.toBe(getFilterCompareId(onGender));
+      });
+
+      it('should ignore the date level of a context column, which the query drops', () => {
+        const date = createDateDimension({ name: 'Date', expression: '[Commerce.Date]' });
+        const byYear = filterFactory.members(
+          attributeFactory.customFormula('Y', 'GetYear([d])', { d: date.Years }),
+          ['2012'],
+        );
+        const byMonth = filterFactory.members(
+          attributeFactory.customFormula('Y', 'GetYear([x])', { x: date.Months }),
+          ['2012'],
+        );
+        expect(getFilterCompareId(byYear)).toBe(getFilterCompareId(byMonth));
+      });
+
+      it('should keep a date-part extraction of a context column, which the query keeps', () => {
+        const date = createDateDimension({ name: 'Date', expression: '[Commerce.Date]' });
+        const byYear = filterFactory.members(
+          attributeFactory.customFormula('W', 'ToString([d])', { d: date.Years }),
+          ['1'],
+        );
+        const byWeekOfYear = filterFactory.members(
+          attributeFactory.customFormula('W', 'ToString([d])', {
+            d: new DimensionalLevelAttribute('Date', '[Commerce.Date]', DateLevels.WeekOfYear),
+          }),
+          ['1'],
+        );
+        expect(getFilterCompareId(byYear)).not.toBe(getFilterCompareId(byWeekOfYear));
+      });
+
+      it('should not replace a context key inside a quoted string literal', () => {
+        const a = filterFactory.members(
+          attributeFactory.customFormula('Q', "Contains([c], '[c]')", { c: categoryAttribute }),
+          ['true'],
+        );
+        const b = filterFactory.members(
+          attributeFactory.customFormula('Q', "Contains([x], '[x]')", { x: categoryAttribute }),
+          ['true'],
+        );
+        const escaped = filterFactory.members(
+          attributeFactory.customFormula('Q', "Contains([c], 'it\\'s [c]')", {
+            c: categoryAttribute,
+          }),
+          ['true'],
+        );
+        expect(getFilterCompareId(a)).toBe("Contains({[Category.Category]}, '[c]')");
+        expect(getFilterCompareId(b)).not.toBe(getFilterCompareId(a));
+        expect(getFilterCompareId(escaped)).toBe("Contains({[Category.Category]}, 'it\\'s [c]')");
+      });
+
+      it('should resolve a raw JAQL nested calculated dimension by its formula', () => {
+        const outer = (inner: object) =>
+          getFilterCompareId(
+            filterFactory.members(
+              new DimensionalCalculatedAttribute('O', 'Length([n])', { '[n]': inner }),
+              ['1'],
+            ),
+          );
+        const raw = (formula: string, context: object) => ({
+          type: 'calculated_dimension',
+          formula,
+          context,
+        });
+        const rawColumn = (dim: string) => ({ dim, datatype: 'text' });
+        // Raw context entries resolve by column.
+        expect(outer(raw('Left([k], 2)', { '[k]': rawColumn('[Category.Category]') }))).toBe(
+          'Length({Left({[Category.Category]}, 2)})',
+        );
+        // Different formulas on one column stay apart.
+        expect(outer(raw('Left([k], 2)', { '[k]': rawColumn('[Category.Category]') }))).not.toBe(
+          outer(raw('Right([k], 2)', { '[k]': rawColumn('[Category.Category]') })),
+        );
+        // The same formula on different columns stays apart.
+        expect(outer(raw('Left([k], 2)', { '[k]': rawColumn('[Category.Category]') }))).not.toBe(
+          outer(raw('Left([k], 2)', { '[k]': rawColumn('[Commerce.Gender]') })),
+        );
+        // Different keys on the same column compare equal, also across raw and SDK entries.
+        expect(outer(raw('Left([k], 2)', { '[k]': rawColumn('[Category.Category]') }))).toBe(
+          outer(raw('Left([z], 2)', { '[z]': { jaql: rawColumn('[Category.Category]') } })),
+        );
+        expect(outer(raw('Left([k], 2)', { '[k]': categoryAttribute }))).toBe(
+          'Length({Left({[Category.Category]}, 2)})',
+        );
+      });
+
+      it('should resolve a raw JAQL measure in the context by column and aggregation', () => {
+        const id = (dim: string, agg: string) =>
+          getFilterCompareId(
+            filterFactory.members(
+              new DimensionalCalculatedAttribute('M', 'ABS([m])', { '[m]': { dim, agg } }),
+              ['1'],
+            ),
+          );
+        expect(id('[Commerce.Cost]', 'sum')).toBe('ABS({[Commerce.Cost]_sum})');
+        expect(id('[Commerce.Cost]', 'sum')).not.toBe(id('[Commerce.Revenue]', 'sum'));
+        expect(id('[Commerce.Cost]', 'sum')).not.toBe(id('[Commerce.Cost]', 'avg'));
+      });
+
+      it('should keep the key of a raw operand that carries a filter', () => {
+        const calculated = new DimensionalCalculatedAttribute('F', 'Length([f])', {
+          '[f]': { dim: '[Category.Category]', filter: { members: ['Cameras'] } },
+        });
+        expect(getFilterCompareId(filterFactory.members(calculated, ['1']))).toBe('Length([f])');
+      });
+
+      it('should not re-match a context key inside an identity already written in', () => {
+        // `[c]` resolves to `[Category.Category]`, which is also the other entry's key.
+        const filter = filterFactory.members(
+          attributeFactory.customFormula('C', 'Concat([c], [Category.Category])', {
+            c: categoryAttribute,
+            'Category.Category': genderAttribute,
+          }),
+          ['x'],
+        );
+        expect(getFilterCompareId(filter)).toBe(
+          'Concat({[Category.Category]}, {[Commerce.Gender]})',
+        );
+      });
+
+      it('should resolve a nested calculated dimension in the context', () => {
+        const inner = (key: string) =>
+          attributeFactory.customFormula('Inner', `Left([${key}], 3)`, {
+            [key]: categoryAttribute,
+          });
+        const a = filterFactory.members(
+          attributeFactory.customFormula('Outer', 'Length([n1])', { n1: inner('p') }),
+          ['3'],
+        );
+        const b = filterFactory.members(
+          attributeFactory.customFormula('Outer', 'Length([n2])', { n2: inner('q') }),
+          ['3'],
+        );
+        expect(getFilterCompareId(a)).toBe(getFilterCompareId(b));
+        expect(getFilterCompareId(a)).toBe('Length({Left({[Category.Category]}, 3)})');
+      });
     });
 
     it('should generate distinct IDs for two different calculated-dimension filters', () => {

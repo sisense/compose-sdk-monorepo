@@ -1,22 +1,11 @@
-/* eslint-disable security/detect-object-injection */
-
 /* eslint-disable @typescript-eslint/no-use-before-define */
-
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-
-/* eslint-disable sonarjs/no-identical-functions */
-import { Cell, Data, isDatetime } from '@sisense/sdk-data';
+import type { Cell, Data } from '@sisense/sdk-data';
+import { isDatetime } from '@sisense/sdk-data';
 
 import { NOT_AVAILABLE_DATA_VALUE } from '@/shared/const.js';
 
 import { createCompareValue } from './row-comparator.js';
-import { ComparableData, DataTable } from './table-processor.js';
+import type { ComparableData, DataTable } from './table-processor.js';
 
 // for item table, index of original source of data is stored
 // in a column, and it is not changed by filtering or sorting
@@ -93,7 +82,6 @@ export const isDataTableEmpty = (dataTable: DataTable): boolean => {
 
 export const rownumColumnName = '$rownum';
 
-// eslint-disable-next-line max-lines-per-function
 export const createDataTableFromData = (data: Data): DataTable => {
   let rownum = 0;
   const sortableRows = data.rows.map((row) => {

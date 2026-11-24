@@ -6,19 +6,19 @@ export {
 } from './jtd/index.js';
 
 /**
- * Internal JTD hook for dashboard composition
+ * Internal JTD hook for dashboard composition.
  */
 export { useJtdInternal } from './use-jtd.js';
 
 /**
  * Internal function to apply JTD functionality to widget props
- * Used by framework adapters (Vue, Angular)
+ * Used by framework adapters (Vue, Angular).
  */
 export { applyJtdToWidget } from './use-jtd.js';
 
 /**
  * Internal function to normalize JTD config
- * Used by framework adapters (Vue, Angular)
+ * Used by framework adapters (Vue, Angular).
  */
 export { normalizeToJtdConfig } from './jtd/jtd-config-transformers.js';
 

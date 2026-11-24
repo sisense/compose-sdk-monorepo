@@ -4,7 +4,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import styled from '@emotion/styled';
 import classNames from 'classnames';
 
-import { Themable } from '@/infra/contexts/theme-provider/types.js';
+import type { Themable } from '@/infra/contexts/theme-provider/types.js';
 import { getElementStateColor } from '@/infra/contexts/theme-provider/utils';
 import { applyOpacity, getSlightlyDifferentColor } from '@/shared/utils/color/index.js';
 import { ElementStates } from '@/types';

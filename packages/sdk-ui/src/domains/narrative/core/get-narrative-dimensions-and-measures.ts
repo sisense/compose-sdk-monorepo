@@ -1,4 +1,4 @@
-import { Attribute, Measure } from '@sisense/sdk-data';
+import type { Attribute, Measure } from '@sisense/sdk-data';
 
 import { getTranslatedDataOptions } from '@/domains/visualizations/components/chart/helpers/use-translated-data-options.js';
 import { getChartBuilder } from '@/domains/visualizations/components/chart/restructured-charts/chart-builder-factory.js';
@@ -25,7 +25,7 @@ import {
   isStyledColumn,
 } from '@/domains/visualizations/core/chart-data-options/utils.js';
 import { applyDefaultChartDataOptions } from '@/domains/visualizations/core/chart-data-options/validate-data-options';
-import { ChartDataOptions, ChartType } from '@/types';
+import type { ChartDataOptions, ChartType } from '@/types';
 
 /**
  * Shared narrative/JAQL pipeline: styled dimension columns + styled measure columns → adapt sort / trend / forecast.

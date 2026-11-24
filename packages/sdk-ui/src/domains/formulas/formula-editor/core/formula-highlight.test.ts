@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { fieldParts, tokenizeFormula } from './formula-highlight';
+import { fieldParts, fieldTokens, tokenizeFormula } from './formula-highlight';
 
 const runs = (text: string, notation?: boolean) =>
   tokenizeFormula(text, notation).map(({ kind, text: run }) => [kind, run]);
@@ -26,9 +26,12 @@ describe('tokenizeFormula', () => {
     ]);
   });
 
-  it('leaves bare words plain and counts a name as a function only when ( follows it', () => {
+  it('reads CASE’s words as keywords, other bare words plain, and a name followed by ( as a function', () => {
     expect(runs('CASE WHEN Sum (Sales) < 100 THEN 1 END')).toEqual([
-      [null, 'CASE WHEN '],
+      ['keyword', 'CASE'],
+      [null, ' '],
+      ['keyword', 'WHEN'],
+      [null, ' '],
       ['fn', 'Sum'],
       [null, ' '],
       ['paren', '('],
@@ -38,9 +41,12 @@ describe('tokenizeFormula', () => {
       ['operator', '<'],
       [null, ' '],
       ['number', '100'],
-      [null, ' THEN '],
+      [null, ' '],
+      ['keyword', 'THEN'],
+      [null, ' '],
       ['number', '1'],
-      [null, ' END'],
+      [null, ' '],
+      ['keyword', 'END'],
     ]);
   });
 
@@ -73,5 +79,30 @@ describe('fieldParts', () => {
 
   it('leaves out a bracket the token does not have yet', () => {
     expect(fieldParts('[Co')).toEqual({ open: '[', name: 'Co', close: '' });
+  });
+});
+
+describe('TRUE and FALSE', () => {
+  it('read as values of their own colour, in any case', () => {
+    expect(tokenizeFormula('TDIST(SUM([Revenue]), 3, TRUE) + false')).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ kind: 'boolean', text: 'TRUE' }),
+        expect.objectContaining({ kind: 'boolean', text: 'false' }),
+      ]),
+    );
+  });
+
+  it('leave a longer word that starts with them alone', () => {
+    expect(tokenizeFormula('TRUEVALUE').map((segment) => segment.kind)).toEqual([null]);
+  });
+});
+
+describe('fieldTokens', () => {
+  it('reads each token with its name, offsets and bracket, and none inside a text value', () => {
+    expect(fieldTokens("IF([Region] = '[', [Cost], [Rev")).toEqual([
+      { name: 'Region', from: 3, to: 11, closed: true },
+      { name: 'Cost', from: 19, to: 25, closed: true },
+      { name: 'Rev', from: 27, to: 31, closed: false },
+    ]);
   });
 });

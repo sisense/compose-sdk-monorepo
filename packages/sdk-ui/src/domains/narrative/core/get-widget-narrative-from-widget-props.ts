@@ -11,8 +11,8 @@ type WidgetPropsWithNarrativeSupport =
 /**
  * Returns narrative config from chart or pivot widget props (`config.narrative`).
  *
- * @param props - Chart or pivot widget props (standalone or {@link WidgetProps} chart/pivot branches)
- * @returns `WidgetNarrativeConfig` when present
+ * @param props - Chart or pivot widget props (standalone or {@link WidgetProps} chart/pivot branches).
+ * @returns `WidgetNarrativeConfig` when present.
  */
 export function getWidgetNarrativeConfigFromWidgetProps(
   props: WidgetPropsWithNarrativeSupport,

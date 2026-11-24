@@ -6,7 +6,7 @@ title: TableColorOptions
 
 > **TableColorOptions**: `object`
 
-Configuration for Table color options
+Configuration for Table color options.
 
 ## Type declaration
 
@@ -14,7 +14,7 @@ Configuration for Table color options
 
 **backgroundColor**?: `string`
 
-Color used for background fill
+Color used for background fill.
 
 ***
 
@@ -22,7 +22,7 @@ Color used for background fill
 
 **enabled**: `boolean`
 
-Boolean flag whether to fill with color
+Boolean flag whether to fill with color.
 
 ***
 
@@ -30,4 +30,4 @@ Boolean flag whether to fill with color
 
 **textColor**?: `string`
 
-Color used for text
+Color used for text.

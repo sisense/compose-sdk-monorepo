@@ -1,24 +1,23 @@
-/* eslint-disable @typescript-eslint/no-shadow */
-
 /* eslint-disable @typescript-eslint/no-use-before-define */
-
-/* eslint-disable max-params */
 
 /* eslint-disable sonarjs/no-ignored-return */
 import { isNumber } from '@sisense/sdk-data';
 
 import { type SortDirection } from '../../../../types';
-import {
+import type {
   CartesianChartDataOptionsInternal,
   StyledColumn,
   StyledMeasureColumn,
 } from '../chart-data-options/types';
 import { getDataOptionTitle } from '../chart-data-options/utils';
 import { rownumColumnName } from '../chart-data-processor/table-creators';
-import {
+import type {
   Column,
   ColumnMeasure,
   DataTable,
+  Row,
+} from '../chart-data-processor/table-processor';
+import {
   getColumnByName,
   getColumnsByName,
   getIndexedRows,
@@ -27,7 +26,6 @@ import {
   groupBy,
   isBlurred,
   orderBy,
-  Row,
   selectColumns,
   separateBy,
 } from '../chart-data-processor/table-processor';
@@ -36,7 +34,7 @@ import {
   getCompleteNumberFormatConfig,
 } from '../chart-options-processor/translations/number-format-config';
 import { seriesDataColoringFunction } from './data-coloring';
-import { CartesianChartData, CategoricalXValues, SeriesValueData } from './types';
+import type { CartesianChartData, CategoricalXValues, SeriesValueData } from './types';
 import { isEnabled } from './utils';
 
 export const validateCartesianChartDataOptions = (
@@ -57,11 +55,11 @@ export const validateCartesianChartDataOptions = (
 };
 
 /**
- * Creates cartesian data for chart like line/area/bar and others given table of data and options
+ * Creates cartesian data for chart like line/area/bar and others given table of data and options.
  *
- * @param chartDataOptions - Internal cartesian chart data options
- * @param dataTable - Data table
- * @returns Cartesian chart data
+ * @param chartDataOptions - Internal cartesian chart data options.
+ * @param dataTable - Data table.
+ * @returns Cartesian chart data.
  */
 export const cartesianData = (
   dataOptions: CartesianChartDataOptionsInternal,
@@ -229,7 +227,7 @@ export const getOrderedXValues = (
 
 /**
  * Get single series value for a row
- * taking into account whether the y-axis column is specified
+ * taking into account whether the y-axis column is specified.
  */
 const getSingleSeriesValue = (
   row: Row,
@@ -257,11 +255,11 @@ const getSingleSeriesValue = (
  * Builds series data for multiple measures without break by.
  * If there is no measure specified, returns series of 0 values.
  *
- * @param dataTable - Data table
- * @param xValuesOrdered - Ordered x-axis values
- * @param xColumns - x-axis columns
- * @param yColumnNames - y-axis column names
- * @returns series data
+ * @param dataTable - Data table.
+ * @param xValuesOrdered - Ordered x-axis values.
+ * @param xColumns - X-axis columns.
+ * @param yColumnNames - Y-axis column names.
+ * @returns Series data.
  */
 const withMultipleValues = (
   dataTable: DataTable,
@@ -334,13 +332,13 @@ const getSeriesValues = (row: Row, columns: readonly Column[]) => {
  * Builds series data for a single measure taking into break by.
  * If there is no measure specified, returns series of 0 values.
  *
- * @param dataTable - Data table
- * @param xValuesOrdered - Ordered x-axis values
- * @param xColumns - x-axis columns
- * @param yColumnName - y-axis column name
- * @param seriesColumns - series columns
- * @param breakBy - break by category
- * @returns series data
+ * @param dataTable - Data table.
+ * @param xValuesOrdered - Ordered x-axis values.
+ * @param xColumns - X-axis columns.
+ * @param yColumnName - Y-axis column name.
+ * @param seriesColumns - Series columns.
+ * @param breakBy - Break by category.
+ * @returns Series data.
  */
 const withBreakBy = (
   dataTable: DataTable,

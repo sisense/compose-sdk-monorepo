@@ -78,10 +78,10 @@ export const SAT: DayOfWeek = 6;
  * @public
  */
 export type DateConfig = {
-  /** Boolean flag whether fiscal year is enabled */
+  /** Boolean flag whether fiscal year is enabled. */
   isFiscalOn: boolean;
 
-  /** First month of the fiscal year that is configured */
+  /** First month of the fiscal year that is configured. */
   fiscalMonth: MonthOfYear;
 
   /**

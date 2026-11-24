@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { CompleteThemeSettingsInternal } from '../../types.js';
+import type { CompleteThemeSettingsInternal } from '../../types.js';
 import { LoadingDots } from './loading-dots.js';
 
 /**

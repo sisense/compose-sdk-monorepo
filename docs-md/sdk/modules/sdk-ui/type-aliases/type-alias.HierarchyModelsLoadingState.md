@@ -14,7 +14,7 @@ State of hierarchy models that is loading.
 
 **error**: `undefined`
 
-Error, if one occurred
+Error, if one occurred.
 
 ***
 
@@ -22,7 +22,7 @@ Error, if one occurred
 
 **hierarchies**: [`HierarchyModel`](../interfaces/interface.HierarchyModel.md)[] \| `undefined`
 
-Hierarchy models, if the load succeeded
+Hierarchy models, if the load succeeded.
 
 ***
 
@@ -30,7 +30,7 @@ Hierarchy models, if the load succeeded
 
 **isError**: `false`
 
-Whether the hierarchy models load has failed
+Whether the hierarchy models load has failed.
 
 ***
 
@@ -38,7 +38,7 @@ Whether the hierarchy models load has failed
 
 **isLoading**: `true`
 
-Whether the hierarchy models is loading
+Whether the hierarchy models is loading.
 
 ***
 
@@ -46,7 +46,7 @@ Whether the hierarchy models is loading
 
 **isSuccess**: `false`
 
-Whether the hierarchy models load has succeeded
+Whether the hierarchy models load has succeeded.
 
 ***
 
@@ -54,4 +54,4 @@ Whether the hierarchy models load has succeeded
 
 **status**: `"loading"`
 
-Loading status
+Loading status.

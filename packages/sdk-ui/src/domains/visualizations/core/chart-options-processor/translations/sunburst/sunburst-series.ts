@@ -1,15 +1,15 @@
 import { getDataOptionTitle } from '@/domains/visualizations/core/chart-data-options/utils';
 import { getExplicitColorSteps, scaleBrightness } from '@/shared/utils/color';
 
-import {
+import type {
   CompleteThemeSettingsInternal,
   UniformDataColorOptions,
   ValueToColorMap,
 } from '../../../../../../types';
 import { getPaletteColor } from '../../../chart-data-options/coloring/utils';
-import { CategoricalChartDataOptionsInternal } from '../../../chart-data-options/types';
-import { CategoricalChartData } from '../../../chart-data/types';
-import { SeriesPointStructure } from '../translations-to-highcharts';
+import type { CategoricalChartDataOptionsInternal } from '../../../chart-data-options/types';
+import type { CategoricalChartData } from '../../../chart-data/types';
+import type { SeriesPointStructure } from '../translations-to-highcharts';
 import { prepareTreemapDataItems } from '../treemap/treemap-series';
 
 export const SUNBURST_ROOT_PARENT_ID = 'SUNBURST_ROOT_PARENT_ID';
@@ -111,12 +111,12 @@ function handleSunburstSeriesColor(
 }
 
 function prepareColorMapByLevels(dataOptions: CategoricalChartDataOptionsInternal) {
-  return dataOptions.breakBy.reduce((map, { column }, index) => {
+  return dataOptions.breakBy.reduce<Record<number, ValueToColorMap>>((map, { column }, index) => {
     if (dataOptions?.seriesToColorMap?.[column.name]) {
       map[index + 1] = dataOptions.seriesToColorMap[column.name] as ValueToColorMap;
     }
     return map;
-  }, {} as Record<number, ValueToColorMap>);
+  }, {});
 }
 
 function sortSunburstDataItems(items: SeriesPointStructure[]): SeriesPointStructure[] {

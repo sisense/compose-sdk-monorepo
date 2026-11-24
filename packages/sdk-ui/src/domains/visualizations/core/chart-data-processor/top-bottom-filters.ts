@@ -1,13 +1,7 @@
-/* eslint-disable max-params */
-import { ExtendedDatePeriod, toPeriodCompareValue } from './data-table-date-period.js';
-import {
-  ComparableData,
-  DataTable,
-  getColumnByName,
-  getColumnValues,
-  groupBy,
-  orderBy,
-} from './table-processor.js';
+import type { ExtendedDatePeriod } from './data-table-date-period.js';
+import { toPeriodCompareValue } from './data-table-date-period.js';
+import type { ComparableData, DataTable } from './table-processor.js';
+import { getColumnByName, getColumnValues, groupBy, orderBy } from './table-processor.js';
 
 export const filtersTopBottomValues = (
   dataTable: DataTable,
@@ -60,10 +54,10 @@ export const transformDateColumn = (
         valueIsNaN: isNaN(value),
         valueUndefined: !data.displayValue,
       },
-    } as ComparableData;
+    };
   };
   const rows = dataTable.rows.map((row) =>
     row.map((c, cindex) => (column.index === cindex ? transformDate(c) : c)),
   );
-  return { columns: [...dataTable.columns], rows } as DataTable;
+  return { columns: [...dataTable.columns], rows };
 };

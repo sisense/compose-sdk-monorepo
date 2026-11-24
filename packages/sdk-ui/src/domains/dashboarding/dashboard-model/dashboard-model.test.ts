@@ -1,7 +1,6 @@
 import { DataType } from '@sisense/sdk-data';
 
 import { dashboardModelTranslator } from '@/domains/dashboarding/dashboard-model';
-import { WidgetStyle } from '@/domains/widgets/components/widget-by-id/types';
 
 describe('DashboardModel', () => {
   it('should create a new dashboard model with minimum of arguments', async () => {
@@ -32,7 +31,7 @@ describe('DashboardModel', () => {
             metadata: {
               panels: [],
             },
-            style: {} as WidgetStyle,
+            style: {},
             title: 'test',
             desc: null,
           },

@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type { DragEndEvent } from '@dnd-kit/core';
 import {
   DndContext,
-  DragEndEvent,
   KeyboardSensor,
   pointerWithin,
   rectIntersection,
@@ -19,10 +19,10 @@ import {
   DRAG_ACTIVATION_DISTANCE_PX,
   WIDGET_HEADER_HEIGHT,
 } from '@/domains/dashboarding/components/editable-layout/const';
-import { WidgetsPanelLayout } from '@/domains/dashboarding/dashboard-model';
+import type { WidgetsPanelLayout } from '@/domains/dashboarding/dashboard-model';
 import { withOptionallyDisabledAutoHeight } from '@/domains/dashboarding/utils';
 import { Widget } from '@/domains/widgets/components/widget';
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import {
   withHeaderItems,
   withHeaderItemsTransform,
@@ -52,6 +52,7 @@ import {
   updateRowHeight,
 } from './helpers';
 import { SmartPointerSensor } from './smart-pointer-sensor';
+import { useChipsHeightFit } from './use-chips-height-fit';
 import { getDraggingWidgetId, isEditableLayoutDragData, isEditableLayoutDropData } from './utils';
 
 /**
@@ -109,8 +110,8 @@ type WidgetPropsTransformer = (widget: WidgetProps) => WidgetProps;
  * Lets a caller keep one transformer per line and gate a line with `flag && transformer`, instead of
  * threading conditionals through the composition itself.
  *
- * @param transformers - The transformers to compose, in application order, `false` when switched off
- * @returns A transformer applying every enabled transformer in order
+ * @param transformers - The transformers to compose, in application order, `false` when switched off.
+ * @returns A transformer applying every enabled transformer in order.
  */
 const composeWidgetTransformers = (
   ...transformers: readonly (WidgetPropsTransformer | false)[]
@@ -185,7 +186,7 @@ export interface EditableLayoutProps {
 /**
  * A React used to render a layout of widgets that can resize and rearrange their positions using drag-and-drop.
  *
- * @param props - {@link EditableLayoutProps}
+ * @param props - {@link EditableLayoutProps}.
  */
 export const EditableLayout = ({
   layout,
@@ -259,6 +260,8 @@ export const EditableLayout = ({
     },
     [internalLayout, setInternalLayout, onLayoutChange],
   );
+
+  const withChipsHeightFit = useChipsHeightFit(internalLayout, widgets, onRowHeightChange);
 
   const onCellWidthChange = useCallback(
     (widths: number[], columnIndex: number, rowIndex: number) => {
@@ -348,13 +351,17 @@ export const EditableLayout = ({
                               return null;
                             }
 
-                            const widgetProps = !isAutoHeightRow
-                              ? withOptionallyDisabledAutoHeight(
-                                  foundWidgetProps,
-                                  true,
-                                  widgetRegistry,
-                                )
-                              : foundWidgetProps;
+                            const widgetProps = withChipsHeightFit(
+                              !isAutoHeightRow
+                                ? withOptionallyDisabledAutoHeight(
+                                    foundWidgetProps,
+                                    true,
+                                    widgetRegistry,
+                                  )
+                                : foundWidgetProps,
+                              columnIndex,
+                              rowIndex,
+                            );
 
                             return (
                               <DraggableWidgetWrapper

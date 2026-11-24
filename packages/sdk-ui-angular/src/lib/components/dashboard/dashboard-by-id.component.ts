@@ -1,12 +1,5 @@
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  Input,
-  OnChanges,
-  OnDestroy,
-  ViewChild,
-} from '@angular/core';
+import type { AfterViewInit, ElementRef, OnChanges, OnDestroy } from '@angular/core';
+import { Component, Input, ViewChild } from '@angular/core';
 import {
   type DashboardByIdConfig as DashboardByIdConfigPreact,
   DashboardById as DashboardByIdPreact,
@@ -111,31 +104,31 @@ export class DashboardByIdComponent implements AfterViewInit, OnChanges, OnDestr
   /**
    * Constructor for the `DashboardById` component.
    *
-   * @param sisenseContextService - Sisense context service
-   * @param themeService - Theme service
+   * @param sisenseContextService - Sisense context service.
+   * @param themeService - Theme service.
    */
   constructor(
     /**
-     * Sisense context service
+     * Sisense context service.
      *
      * @category Constructor
      */
     public sisenseContextService: SisenseContextService,
     /**
-     * Theme service
+     * Theme service.
      *
      * @category Constructor
      */
     public themeService: ThemeService,
     /**
-     * Custom widgets service
+     * Custom widgets service.
      *
      * @internal
      * @category Constructor
      */
     public customWidgetsService: CustomWidgetsService,
     /**
-     * Angular <-> preact component translator
+     * Angular <-> preact component translator.
      *
      * @internal
      * @category Constructor

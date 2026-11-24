@@ -1,9 +1,9 @@
 /** @vitest-environment jsdom */
 import { describe, expect, it } from 'vitest';
 
-import { CartesianChartDataOptionsInternal } from '../chart-data-options/types';
+import type { CartesianChartDataOptionsInternal } from '../chart-data-options/types';
 import { getCategoryTooltipSettings } from './tooltip';
-import { HighchartsDataPointContext } from './translations/tooltip-utils';
+import type { HighchartsDataPointContext } from './translations/tooltip-utils';
 
 const createChartDataOptions = (
   overrides: Partial<CartesianChartDataOptionsInternal> = {},

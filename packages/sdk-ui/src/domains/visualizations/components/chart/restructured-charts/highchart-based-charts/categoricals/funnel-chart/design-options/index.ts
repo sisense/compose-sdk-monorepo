@@ -1,5 +1,5 @@
 import cloneDeep from 'lodash-es/cloneDeep';
-import { DeepPartial } from 'ts-essentials';
+import type { DeepPartial } from 'ts-essentials';
 
 import { BaseDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/base-design-options.js';
 import {
@@ -10,9 +10,9 @@ import {
 } from '@/domains/visualizations/core/chart-options-processor/translations/funnel-plot-options.js';
 import { FUNNEL_STYLE_DEFAULTS } from '@/domains/widgets/built-in-widgets/funnel/style-defaults';
 import { omitUndefinedAndEmpty } from '@/shared/utils/omit-undefined';
-import { ChartStyleOptions } from '@/types';
+import type { ChartStyleOptions } from '@/types';
 
-import { FunnelChartDesignOptions, FunnelChartStyleOptions } from '../types.js';
+import type { FunnelChartDesignOptions, FunnelChartStyleOptions } from '../types.js';
 
 /**
  * Gets data limits for funnel charts.
@@ -80,8 +80,8 @@ export function getDefaultStyleOptions(): FunnelChartStyleOptions {
 /**
  * Translates legacy style options (with deprecated labels property) to modern style options (with seriesLabels).
  *
- * @param legacyStyleOptions - The legacy style options containing the deprecated properties
- * @returns The modern style options without deprecated properties
+ * @param legacyStyleOptions - The legacy style options containing the deprecated properties.
+ * @returns The modern style options without deprecated properties.
  */
 export function translateLegacyStyleOptionsToModern(
   legacyStyleOptions: DeepPartial<FunnelChartStyleOptions> = {},

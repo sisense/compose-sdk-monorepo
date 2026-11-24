@@ -1,10 +1,10 @@
-import { DataColorOptions } from '../../../../../types';
-import {
+import type { DataColorOptions } from '../../../../../types';
+import type {
   AbsoluteColoringFunction,
-  getColoringServiceByColorOptions,
   RelativeColoringFunction,
   StaticColoringFunction,
 } from './coloring-service';
+import { getColoringServiceByColorOptions } from './coloring-service';
 
 describe('getColoringServiceByColorOptions', () => {
   it('should return a coloring service for uniform color options', () => {

@@ -4,56 +4,27 @@ import groupBy from 'lodash-es/groupBy';
 import partition from 'lodash-es/partition';
 import uniq from 'lodash-es/uniq';
 
-import type {
-  PivotTableDataOptions,
-  SankeyChartDataOptions,
-  ScattermapChartDataOptions,
-} from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { PivotTableDataOptions } from '@/domains/visualizations/core/chart-data-options/types.js';
 import {
   isMeasureColumn,
   translateColumnToAttribute,
 } from '@/domains/visualizations/core/chart-data-options/utils.js';
 import {
-  isAreamap,
-  isBoxplot,
-  isCalendarHeatmap,
-  isCartesian,
-  isCategorical,
-  isRange,
-  isSankey,
-  isScatter,
-  isScattermap,
-} from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
-import {
-  type BuiltInWidgetKey,
-  type CustomWidgetKey,
-  familyOfKey,
-  isBuiltInWidgetKey,
-  isCustomWidgetKey,
-  type WidgetKey,
+  type WidgetMetadataLookup,
+  widgetMetadataOfAnyKey,
 } from '@/domains/widgets/widget-identity';
+import type { DataPanelConfig, WidgetMetadata } from '@/domains/widgets/widget-metadata/types';
 import { MenuSectionIds } from '@/infra/contexts/menu-provider/menu-ids';
 import { haveSameAttribute } from '@/shared/utils/filters-comparator.js';
 import { clearMembersFilter, isIncludeAllFilter } from '@/shared/utils/filters.js';
 import type {
-  AreamapDataPoint,
   AttributeDataPointEntry,
-  BoxplotDataPoint,
-  CalendarHeatmapChartDataOptions,
-  CalendarHeatmapDataPoint,
-  CartesianChartDataOptions,
-  CategoricalChartDataOptions,
   ChartDataOptions,
   ChartDataPoint,
-  ChartType,
-  DataPoint,
   DataPointEntry,
   GenericDataOptions,
   MenuItemSection,
   PivotTableDataPoint,
-  ScatterChartDataOptions,
-  ScatterDataPoint,
-  ScattermapDataPoint,
   StyledColumn,
 } from '@/types.js';
 
@@ -67,6 +38,65 @@ type DataSelection = {
   values: (string | number)[];
   displayValues: string[];
 };
+
+/** Data options of any widget type: a chart's, a pivot table's, or a custom widget's. */
+type AnyDataOptions = ChartDataOptions | PivotTableDataOptions | GenericDataOptions;
+
+/** A data point of any widget type: a chart point, a pivot cell, or a custom widget's point. */
+type AnyDataPoint = ChartDataPoint | PivotTableDataPoint | AbstractDataPointWithEntries;
+
+/** How a clicked point's entries in the selection slots become selections. */
+type SelectionMode = NonNullable<DataPanelConfig['selectionMode']>;
+
+/**
+ * The resolved selection configuration of a widget type: what a clicked point of it selects.
+ *
+ * Resolved from the widget type's metadata, never from its key: every rule below is stated over
+ * this configuration, the data options and the points, so built-in types and plugins follow one
+ * rule.
+ */
+export type WidgetSelection = {
+  /**
+   * The slots whose items drive selection, in the order they are read, or `undefined` when the
+   * widget type declares none: every data options key holding a non-measure column drives
+   * selection then.
+   */
+  readonly slots?: readonly string[];
+  /** How the entries of the selection slots become selections. */
+  readonly mode: SelectionMode;
+};
+
+/** A widget type with no metadata (an unregistered plugin, an unknown type) selects nothing. */
+const NO_SELECTION: WidgetSelection = { slots: [], mode: 'items' };
+
+/**
+ * Reads the selection configuration a widget type declares in its data panel configuration.
+ *
+ * @param metadata - The metadata of the widget type, or `undefined` when it is unknown.
+ * @returns The resolved selection configuration.
+ */
+export function widgetSelectionOfMetadata(metadata: WidgetMetadata | undefined): WidgetSelection {
+  if (!metadata) {
+    return NO_SELECTION;
+  }
+  const config = metadata.dataPanel?.config;
+  return { slots: config?.selection, mode: config?.selectionMode ?? 'items' };
+}
+
+/**
+ * Resolves the selection configuration of a widget type through the one metadata lookup: a
+ * built-in key from its manifest, a `custom:` key from the registry.
+ *
+ * @param key - The widget key, chart type or widget type, possibly unknown or missing.
+ * @param registry - The registry holding the plugin and legacy custom widget definitions.
+ * @returns The resolved selection configuration.
+ */
+export function widgetSelectionOfKey(
+  key: string | undefined,
+  registry?: WidgetMetadataLookup,
+): WidgetSelection {
+  return widgetSelectionOfMetadata(widgetMetadataOfAnyKey(key, registry));
+}
 
 /**
  * Extracts entries from a data point's entries object for a specific path.
@@ -99,7 +129,7 @@ function extractEntriesFromPath(
  */
 function getSelectionsFromPoints(
   points: AbstractDataPointWithEntries[],
-  selectablePaths: string[],
+  selectablePaths: readonly string[],
 ): DataSelection[] {
   // Early return for empty inputs
   if (!points.length || !selectablePaths.length) {
@@ -110,6 +140,8 @@ function getSelectionsFromPoints(
   const selectableEntriesArray = points.flatMap(({ entries = {} }) =>
     selectablePaths
       .flatMap((selectablePath) => extractEntriesFromPath(entries, selectablePath))
+      // A selection slot contributes only its non-measure items: a measure entry carries a
+      // `measure` and no `attribute`, so it never selects.
       .filter(
         (entry): entry is AttributeDataPointEntry => 'attribute' in entry && !!entry.attribute,
       ),
@@ -154,278 +186,235 @@ function getSelectionsFromPoints(
     });
 }
 
-function getCartesianChartSelections(points: DataPoint[]): DataSelection[] {
-  return getSelectionsFromPoints(points, ['category']);
-}
-
-function getBoxplotChartSelections(points: Array<DataPoint | ScatterDataPoint>): DataSelection[] {
-  return getSelectionsFromPoints(points, ['category']);
+/**
+ * Whether a data point can select at all, whatever its widget type: a point outside a data grid
+ * (`isDataCell: false`) and a total cell (`isTotalCell: true`) contribute nothing. A point builder
+ * that sets neither flag is always selectable.
+ *
+ * @param point - The data point.
+ * @returns `true` when the point can contribute selections.
+ */
+function isSelectablePoint(point: AnyDataPoint): boolean {
+  const isOutsideGrid = 'isDataCell' in point && !point.isDataCell;
+  const isTotal = 'isTotalCell' in point && !!point.isTotalCell;
+  return !isOutsideGrid && !isTotal;
 }
 
 /**
- * Note: treemap selection works differently to other widgets,
- * it selects only the currently clicked level while deselects all other levels.
+ * Whether a value held by a data options key is a column: a measure column is one, a setting
+ * (for example the pivot table's `grandTotals`) is not.
+ *
+ * @param value - The value held by a data options key, or one item of it.
+ * @returns `true` when the value can be read as a column.
  */
-function getTreemapChartSelections(
-  points: DataPoint[],
-  dataOptions: CategoricalChartDataOptions,
-): DataSelection[] {
-  const selections = getSelectionsFromPoints(points, ['category']);
-  const pointLevelIndex = selections.length - 1;
-  const pointLevelAttribute = translateColumnToAttribute(dataOptions.category[pointLevelIndex]);
-
-  // if the target (point level) is a calculated attribute, return empty selections
-  if (MetadataTypes.isCalculatedAttribute(pointLevelAttribute)) {
-    return [];
+function isColumnLike(value: unknown): value is Column | StyledColumn {
+  if (typeof value !== 'object' || value === null) {
+    return false;
   }
-
-  return dataOptions.category
-    .map((dataOption, index) => {
-      const isPointLevel = pointLevelIndex === index;
-      const attribute = translateColumnToAttribute(dataOption);
-      const isCalculatedAttribute = MetadataTypes.isCalculatedAttribute(attribute);
-
-      // skip calculated attributes from deselection logic
-      if (isCalculatedAttribute) {
-        return undefined;
-      }
-
-      if (isPointLevel) {
-        return selections[index];
-      }
-
-      // deselect all other levels
-      return {
-        attribute,
-        values: [],
-        displayValues: [],
-      };
-    })
-    .filter((selection): selection is DataSelection => selection !== undefined);
+  // A styled column wraps its column, and `isMeasureColumn` unwraps it before reading
+  // `'aggregation' in column` — a read that throws on a non-object. A setting shaped like
+  // `{ column: null }` is an object, so the unwrapped value is checked too.
+  const column: unknown = 'column' in value ? value.column : value;
+  return typeof column === 'object' && column !== null;
 }
 
-function getScatterChartSelections(points: ScatterDataPoint[]): DataSelection[] {
-  return getSelectionsFromPoints(points, ['x', 'y', 'breakByPoint', 'breakByColor']);
-}
-
-function getScattermapChartSelections(points: ScattermapDataPoint[]): DataSelection[] {
-  return getSelectionsFromPoints(points, ['geo']);
-}
-
-function getAreamapChartSelections(points: AreamapDataPoint[]): DataSelection[] {
-  return getSelectionsFromPoints(points, ['geo']);
-}
-
-function getCalendarHeatmapChartSelections(points: CalendarHeatmapDataPoint[]): DataSelection[] {
-  return getSelectionsFromPoints(points, ['date']);
-}
-
-function getSankeyChartSelections(points: DataPoint[]): DataSelection[] {
-  return getSelectionsFromPoints(points, ['category']);
-}
-
-function getPivotTableSelections(points: PivotTableDataPoint[]): DataSelection[] {
-  const selectablePoints = points.filter((point) => point.isDataCell && !point.isTotalCell);
-  return getSelectionsFromPoints(
-    selectablePoints.map((point) => {
-      // if values available, pivot pick all entries
-      if (point.entries?.values?.length) {
-        return point;
-      }
-      // if no values available, pivot pick only row or column that was selected
-      return {
-        ...point,
-        entries: {
-          rows: point.entries.rows?.slice(-1) ?? [],
-          columns: point.entries.columns?.slice(-1) ?? [],
-          values: [],
-        },
-      };
-    }),
-    ['rows', 'columns', 'values'],
+/**
+ * The non-measure columns a data options key holds, in order. A key holding a single column
+ * (scatter's `x`, the calendar heatmap's `date`) gives a one-column list.
+ *
+ * @param dataOptions - The widget's data options.
+ * @param key - The data options key.
+ * @returns The non-measure columns of the key.
+ */
+function selectableColumnsOfKey(
+  dataOptions: AnyDataOptions,
+  key: string,
+): (Column | StyledColumn)[] {
+  const value: unknown = (dataOptions as Record<string, unknown>)[key];
+  const items = Array.isArray(value) ? (value as unknown[]) : [value];
+  return items.filter(
+    (item): item is Column | StyledColumn => isColumnLike(item) && !isMeasureColumn(item),
   );
 }
 
 /**
- * Gets selections from custom widget data points.
- * Custom widgets can have arbitrary data option keys, so we extract all
- * non-measure column keys and use them as selectable paths.
+ * The slots that drive selection: the declared ones, or — for a widget type that declares none —
+ * every data options key holding a non-measure column, in data options order. A key holds its
+ * columns in a list, or holds one column alone, as the key of a `cardinality: 'single'` slot does;
+ * a key holding a setting rather than a column (the pivot table's `grandTotals`) holds none, so it
+ * never drives selection.
  *
- * @param points - Array of custom widget data points with entries.
- * @param dataOptions - The GenericDataOptions defining the data structure.
- * @returns Array of data selections.
+ * @param selection - The widget type's selection configuration.
+ * @param dataOptions - The widget's data options.
+ * @returns The slot names to read from a point's entries, in order.
  */
-function getCustomWidgetSelections(
-  points: AbstractDataPointWithEntries[],
-  dataOptions: GenericDataOptions,
-): DataSelection[] {
-  // Get all keys from dataOptions that contain non-measure columns (attributes).
-  // Values must be arrays (pivot-style options may include non-array fields such as `grandTotals`).
-  const selectablePaths = Object.entries(dataOptions)
-    .filter(
-      ([, columns]) => Array.isArray(columns) && columns.some((column) => !isMeasureColumn(column)),
-    )
-    .map(([key]) => key);
-
-  return getSelectionsFromPoints(points, selectablePaths);
+function selectionSlotsOf(
+  selection: WidgetSelection,
+  dataOptions: AnyDataOptions,
+): readonly string[] {
+  if (selection.slots) {
+    return selection.slots;
+  }
+  return Object.keys(dataOptions).filter(
+    (key) => selectableColumnsOfKey(dataOptions, key).length > 0,
+  );
 }
 
 /**
- * Checks whether a widget key belongs to a custom widget type. Props from untyped callers
- * (JavaScript, Angular, Vue) may have no key at all, for example a chart widget without a chart
- * type; such a widget gets no selection strategy.
+ * Selections of a widget type whose selection slot holds the levels of one hierarchy (treemap,
+ * sunburst): the clicked level selects and every other level is cleared (include-all). A
+ * calculated dimension cannot back a level selection: at the clicked level the point selects
+ * nothing, at another level it is skipped.
  *
- * @param key - The widget key, possibly missing at run time.
- * @returns `true` for a `custom:` key.
+ * @param points - The selectable data points.
+ * @param dataOptions - The widget's data options.
+ * @param slots - The selection slots.
+ * @returns The selections.
  */
-const isCustomKey = (key: WidgetKey): key is CustomWidgetKey =>
-  typeof key === 'string' && isCustomWidgetKey(key);
+function getHierarchyLevelSelections(
+  points: AnyDataPoint[],
+  dataOptions: AnyDataOptions,
+  slots: readonly string[],
+): DataSelection[] {
+  const selections = getSelectionsFromPoints(points, slots);
+  const levels = slots.flatMap((slot) => selectableColumnsOfKey(dataOptions, slot));
+  const clickedLevelIndex = selections.length - 1;
+  const clickedLevel = levels[clickedLevelIndex];
+
+  // A point with no entry in a selection slot contributes nothing.
+  if (!clickedLevel) {
+    return [];
+  }
+
+  // If the clicked level is a calculated attribute, return empty selections.
+  if (MetadataTypes.isCalculatedAttribute(translateColumnToAttribute(clickedLevel))) {
+    return [];
+  }
+
+  return levels
+    .map((level, index) => {
+      const attribute = translateColumnToAttribute(level);
+
+      // Skip calculated attributes from the deselection logic.
+      if (MetadataTypes.isCalculatedAttribute(attribute)) {
+        return undefined;
+      }
+
+      if (index === clickedLevelIndex) {
+        return selections[index];
+      }
+
+      // Deselect all other levels.
+      return { attribute, values: [], displayValues: [] };
+    })
+    .filter((selection): selection is DataSelection => selection !== undefined);
+}
+
+/** Whether any entry of a point carries a measure. */
+function hasMeasureEntry(point: AnyDataPoint): boolean {
+  const entries: Record<string, DataPointEntry | DataPointEntry[]> =
+    ('entries' in point && point.entries) || {};
+  return Object.values(entries)
+    .flat()
+    .some((entry) => !!entry && 'measure' in entry && !!entry.measure);
+}
 
 /**
- * Narrows a built-in widget key to a chart type. A chart type without a manifest (for example
- * `'image'`) passes too: no selection strategy matches it, so it gets none.
+ * Selections of a widget type whose points are identified by a path (the pivot table): a point
+ * carrying a measure entry is identified by every entry of its selection slots, a point carrying
+ * none (a header cell inside the grid, which carries the path from the root) by the deepest entry
+ * of each selection slot.
  *
- * @param key - The built-in widget key.
- * @returns `true` unless the key is a non-chart built-in widget type.
+ * @param points - The selectable data points.
+ * @param slots - The selection slots.
+ * @returns The selections.
  */
-const isChartTypeKey = (key: BuiltInWidgetKey): key is ChartType =>
-  !isBuiltInWidgetKey(key) || familyOfKey(key) === 'chart';
+function getIdentifyingPathSelections(
+  points: AnyDataPoint[],
+  slots: readonly string[],
+): DataSelection[] {
+  const identifyingPoints = points.map((point) => {
+    if (hasMeasureEntry(point)) {
+      return point;
+    }
+    const entries: Record<string, DataPointEntry | DataPointEntry[]> =
+      ('entries' in point && point.entries) || {};
+    return {
+      ...point,
+      entries: Object.fromEntries(
+        slots.map((slot) => [slot, extractEntriesFromPath(entries, slot).slice(-1)]),
+      ),
+    };
+  });
+  return getSelectionsFromPoints(identifyingPoints, slots);
+}
 
 /**
- * Returns the selections that data points of a widget make: the per-type selection strategy.
+ * Returns the selections that data points of a widget make, from the selection configuration its
+ * type declares: one rule for built-in types and plugins alike.
  *
- * The strategies are chosen by widget key in this one place, a known exception to the
- * modularity principle (one per-type table, kept here and nowhere else). Every custom widget type
- * (plugins, the tabber) uses the generic strategy over its data options; a built-in type without
- * a strategy makes no selections.
+ * The slots the configuration names are read from each point's entries, in their order, and only
+ * their non-measure items select. A point that is not selectable at all (a total cell, a point
+ * outside a data grid) and a point with no entry in a selection slot contribute nothing. The
+ * declared mode decides how the entries become selections; a mode this version does not know is
+ * read as `'items'`.
  *
- * @param widgetKey - The registry key of the widget type.
+ * @param selection - The selection configuration of the widget type.
  * @param dataOptions - The widget's data options.
  * @param points - The data points.
  * @returns The selections.
  */
 export function getWidgetSelections(
-  widgetKey: WidgetKey,
-  dataOptions: ChartDataOptions | PivotTableDataOptions | GenericDataOptions,
-  points: Array<ChartDataPoint | PivotTableDataPoint | AbstractDataPointWithEntries>,
+  selection: WidgetSelection,
+  dataOptions: AnyDataOptions,
+  points: AnyDataPoint[],
 ): DataSelection[] {
-  if (isCustomKey(widgetKey)) {
-    return getCustomWidgetSelections(
-      points as AbstractDataPointWithEntries[],
-      dataOptions as GenericDataOptions,
-    );
-  } else if (widgetKey === 'pivot') {
-    return getPivotTableSelections(points as PivotTableDataPoint[]);
-  } else if (!isChartTypeKey(widgetKey)) {
-    return [];
-  } else if (widgetKey === 'treemap' || widgetKey === 'sunburst') {
-    return getTreemapChartSelections(
-      points as DataPoint[],
-      dataOptions as CategoricalChartDataOptions,
-    );
-  } else if (isCartesian(widgetKey) || widgetKey === 'pie' || widgetKey === 'funnel') {
-    return getCartesianChartSelections(points as DataPoint[]);
-  } else if (isBoxplot(widgetKey)) {
-    return getBoxplotChartSelections(points as BoxplotDataPoint[]);
-  } else if (isScatter(widgetKey)) {
-    return getScatterChartSelections(points as ScatterDataPoint[]);
-  } else if (isScattermap(widgetKey)) {
-    return getScattermapChartSelections(points as ScattermapDataPoint[]);
-  } else if (isAreamap(widgetKey)) {
-    return getAreamapChartSelections(points as AreamapDataPoint[]);
-  } else if (isCalendarHeatmap(widgetKey)) {
-    return getCalendarHeatmapChartSelections(points as CalendarHeatmapDataPoint[]);
-  } else if (isSankey(widgetKey)) {
-    return getSankeyChartSelections(points as DataPoint[]);
-  }
+  const selectablePoints = points.filter(isSelectablePoint);
+  const slots = selectionSlotsOf(selection, dataOptions);
 
-  return [];
+  switch (selection.mode) {
+    case 'hierarchyLevel':
+      return getHierarchyLevelSelections(selectablePoints, dataOptions, slots);
+    case 'identifyingPath':
+      return getIdentifyingPathSelections(selectablePoints, slots);
+    case 'items':
+    default:
+      return getSelectionsFromPoints(selectablePoints, slots);
+  }
 }
 
 /**
- * Returns the attributes of a widget that can drive an interaction (cross-filtering or drilldown).
+ * Returns the attributes of a widget that can drive an interaction (cross-filtering or drilldown):
+ * the non-measure items of its selection slots, in slot order.
  *
  * Calculated dimensions are excluded by default, which is what drilldown needs (a calculated
  * dimension cannot be a drilldown target). Cross-filtering opts in via `includeCalculatedAttributes`
- * so a calculated-dimension-backed widget can create a filter — except on treemap/sunburst, whose
- * level-based selection cannot represent a calculated dimension, so they always exclude it (this
- * avoids registering a cross-filter affordance that cannot produce a filter).
+ * so a calculated-dimension-backed widget can create a filter — except with `'hierarchyLevel'`
+ * selection (treemap, sunburst), whose level-based selection cannot represent a calculated
+ * dimension, so it always excludes it (this avoids registering a cross-filter affordance that
+ * cannot produce a filter).
  *
- * Chosen by widget key like {@link getWidgetSelections}: custom widget types use every
- * non-measure column, a built-in type without a strategy has none.
- *
- * @param widgetKey - The registry key of the widget type.
+ * @param selection - The selection configuration of the widget type.
  * @param dataOptions - The widget's data options.
  * @param includeCalculatedAttributes - Opt in to treating calculated dimensions as selectable (for
  * cross-filtering); defaults to `false` (drilldown behavior).
  * @returns The attributes eligible for the requested interaction.
  */
 export function getSelectableWidgetAttributes(
-  widgetKey: WidgetKey,
-  dataOptions: ChartDataOptions | PivotTableDataOptions | GenericDataOptions,
+  selection: WidgetSelection,
+  dataOptions: AnyDataOptions,
   includeCalculatedAttributes = false,
-) {
-  let targetDataOptions: (Column | StyledColumn)[] = [];
-
-  if (isCustomKey(widgetKey)) {
-    targetDataOptions = getAllSelectableColumnsForCustomWidget(dataOptions as GenericDataOptions);
-  } else if (widgetKey === 'pivot') {
-    targetDataOptions = [
-      ...((dataOptions as PivotTableDataOptions).rows || []),
-      ...((dataOptions as PivotTableDataOptions).columns || []),
-    ];
-  } else if (!isChartTypeKey(widgetKey)) {
-    targetDataOptions = [];
-  } else if (
-    isCartesian(widgetKey) ||
-    isCategorical(widgetKey) ||
-    isBoxplot(widgetKey) ||
-    isRange(widgetKey)
-  ) {
-    targetDataOptions = [...(dataOptions as CartesianChartDataOptions).category];
-  } else if (isScatter(widgetKey)) {
-    targetDataOptions = [
-      (dataOptions as ScatterChartDataOptions).x,
-      (dataOptions as ScatterChartDataOptions).y,
-      (dataOptions as ScatterChartDataOptions).breakByPoint,
-      (dataOptions as ScatterChartDataOptions).breakByColor,
-    ].filter((a): a is Column | StyledColumn => !!(a && !isMeasureColumn(a)));
-  } else if (isScattermap(widgetKey) || isAreamap(widgetKey)) {
-    targetDataOptions = [...(dataOptions as ScattermapChartDataOptions).geo];
-  } else if (isCalendarHeatmap(widgetKey)) {
-    targetDataOptions = [(dataOptions as CalendarHeatmapChartDataOptions).date];
-  } else if (isSankey(widgetKey)) {
-    targetDataOptions = [...(dataOptions as SankeyChartDataOptions).category];
-  }
-
-  // Treemap/sunburst selection is level-based and cannot represent a calculated dimension, so a CD
-  // is never selectable there even when opted in — otherwise the widget would register a
-  // cross-filter affordance that can never produce a filter (see getTreemapChartSelections).
+): Attribute[] {
   const canSelectCalculatedAttributes =
-    includeCalculatedAttributes && widgetKey !== 'treemap' && widgetKey !== 'sunburst';
+    includeCalculatedAttributes && selection.mode !== 'hierarchyLevel';
 
-  return targetDataOptions
+  return selectionSlotsOf(selection, dataOptions)
+    .flatMap((slot) => selectableColumnsOfKey(dataOptions, slot))
     .map(translateColumnToAttribute)
     .filter(
       (attribute) =>
         canSelectCalculatedAttributes || !MetadataTypes.isCalculatedAttribute(attribute),
     );
-}
-
-/**
- * Returns all selectable columns for a custom widget.
- *
- * @param dataOptions - The data options for the custom widget.
- * @returns All selectable columns for the custom widget.
- */
-function getAllSelectableColumnsForCustomWidget(
-  dataOptions: GenericDataOptions,
-): (Column | StyledColumn)[] {
-  return Object.values(dataOptions).flatMap((columns) =>
-    Array.isArray(columns)
-      ? columns.filter((column): column is StyledColumn => !isMeasureColumn(column))
-      : [],
-  );
 }
 
 /**
@@ -536,38 +525,38 @@ function removeLockedFilters(existingFilters: Filter[], filtersToRemoveFrom: Fil
 }
 
 function getWidgetSelectionsTitle(
-  widgetKey: WidgetKey,
+  selection: WidgetSelection,
   dataOptions: ChartDataOptions | PivotTableDataOptions,
   points: Array<ChartDataPoint>,
 ) {
-  const selections = getWidgetSelections(widgetKey, dataOptions, points)
+  const selections = getWidgetSelections(selection, dataOptions, points)
     // Note: leave selections that only contain values to display
     .filter(({ displayValues }) => displayValues.length);
 
   if (selections.length === 0) return '';
 
-  const [selection] = selections;
+  const [firstSelection] = selections;
   const isSinglePoint = points.length === 1;
-  const hasExcessValues = selection.displayValues.length > SELECTION_TITLE_MAXIMUM_ITEMS;
+  const hasExcessValues = firstSelection.displayValues.length > SELECTION_TITLE_MAXIMUM_ITEMS;
 
   // For multiple selections
   if (selections.length > 1) {
     if (isSinglePoint) {
       return selections.map((s) => s.displayValues[0]).join(', ');
     }
-    return hasExcessValues ? '' : selection.displayValues.join(', ');
+    return hasExcessValues ? '' : firstSelection.displayValues.join(', ');
   }
 
   // For single selection
-  return hasExcessValues ? selection.attribute.title : selection.displayValues.join(', ');
+  return hasExcessValues ? firstSelection.attribute.title : firstSelection.displayValues.join(', ');
 }
 
 export function getWidgetSelectionsTitleMenuItem(
-  widgetKey: WidgetKey,
+  selection: WidgetSelection,
   dataOptions: ChartDataOptions | PivotTableDataOptions,
   points: Array<ChartDataPoint>,
 ): MenuItemSection | null {
-  const sectionTitle = getWidgetSelectionsTitle(widgetKey, dataOptions, points);
+  const sectionTitle = getWidgetSelectionsTitle(selection, dataOptions, points);
   if (!sectionTitle) {
     return null;
   }

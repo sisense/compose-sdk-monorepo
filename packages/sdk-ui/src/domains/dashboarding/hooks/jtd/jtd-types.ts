@@ -1,13 +1,14 @@
-import { Attribute, type Filter, Measure } from '@sisense/sdk-data';
+import type { Attribute, Measure } from '@sisense/sdk-data';
+import { type Filter } from '@sisense/sdk-data';
 
-import { DashboardConfig, DashboardProps } from '@/domains/dashboarding/types';
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
-import { OpenMenuFn } from '@/infra/contexts/menu-provider/types.js';
-import { OpenModalFn } from '@/infra/contexts/modal-provider/modal-context';
-import { DataPoint } from '@/types';
+import type { DashboardConfig, DashboardProps } from '@/domains/dashboarding/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { OpenMenuFn } from '@/infra/contexts/menu-provider/types.js';
+import type { OpenModalFn } from '@/infra/contexts/modal-provider/modal-context';
+import type { DataPoint } from '@/types';
 
 /**
- * Menu item structure for JTD navigation
+ * Menu item structure for JTD navigation.
  */
 export type JtdMenuItem = {
   caption: string;
@@ -21,72 +22,72 @@ export type JtdMenuItem = {
 } | null;
 
 /**
- * Base interface for core JTD data used across all JTD functions
+ * Base interface for core JTD data used across all JTD functions.
  */
 export interface JtdCoreData {
-  /** The JTD config */
+  /** The JTD config. */
   jtdConfig: JtdConfig;
-  /** The widget props */
+  /** The widget props. */
   widgetProps: WidgetProps;
-  /** The data point (single point) */
+  /** The data point (single point). */
   point?: DataPoint;
-  /** The data points (multiple points) */
+  /** The data points (multiple points). */
   points?: DataPoint[];
 }
 
 /**
- * Base interface for JTD context data (filters) used across all JTD functions
+ * Base interface for JTD context data (filters) used across all JTD functions.
  */
 export interface JtdContext {
-  /** The dashboard filters */
+  /** The dashboard filters. */
   dashboardFilters: Filter[];
-  /** The original widget filters */
+  /** The original widget filters. */
   originalWidgetFilters: Filter[];
-  /** Extra filters to be applied with highest priority */
+  /** Extra filters to be applied with highest priority. */
   extraFilters?: Filter[];
 }
 
 /**
- * Base interface for JTD action functions
+ * Base interface for JTD action functions.
  */
 export interface JtdActions {
-  /** The open modal function */
+  /** The open modal function. */
   openModal: OpenModalFn;
-  /** The open menu function (optional) */
+  /** The open menu function (optional). */
   openMenu?: OpenMenuFn;
-  /** The translation function (optional) */
+  /** The translation function (optional). */
   translate?: (key: string) => string;
 }
 
 /**
- * Extended core data for JTD click handlers that includes jump target
+ * Extended core data for JTD click handlers that includes jump target.
  */
 export interface JtdClickHandlerData extends JtdCoreData {
-  /** The jump target */
+  /** The jump target. */
   jumpTarget: JtdTarget;
 }
 
 /**
- * Configuration for widget transforms, combining config and context
+ * Configuration for widget transforms, combining config and context.
  */
 export interface JtdWidgetTransformConfig {
-  /** The JTD config */
+  /** The JTD config. */
   jtdConfig: JtdConfig;
-  /** The dashboard filters */
+  /** The dashboard filters. */
   dashboardFilters: Filter[];
-  /** The original widget filters */
+  /** The original widget filters. */
   originalWidgetFilters: Filter[];
-  /** Extra filters to be applied with highest priority */
+  /** Extra filters to be applied with highest priority. */
   extraFilters?: Filter[];
 }
 
 /**
- * Event-related data for handling data point clicks
+ * Event-related data for handling data point clicks.
  */
 export interface JtdDataPointClickEvent {
-  /** The native event */
+  /** The native event. */
   nativeEvent: PointerEvent;
-  /** Function to get menu item */
+  /** Function to get menu item. */
   getJumpToDashboardMenuItem: (
     coreData: JtdCoreData,
     context: JtdContext,
@@ -102,35 +103,35 @@ export interface JtdDataPointClickEvent {
  */
 export interface JumpToDashboardConfig {
   /**
-   * Whether Jump To Dashboard functionality is enabled
+   * Whether Jump To Dashboard functionality is enabled.
    * @default true
    */
   enabled?: boolean;
-  /** List of target dashboards that can be navigated to */
+  /** List of target dashboards that can be navigated to. */
   targets: JtdTarget[];
-  /** Configuration for user interaction behavior */
+  /** Configuration for user interaction behavior. */
   interaction?: {
     /**
      * How users trigger the jump action
-     * Note that not all widgets support both trigger methods
+     * Note that not all widgets support both trigger methods.
      *
      * @default 'rightclick'
-     **/
+     */
     triggerMethod?: TriggerMethod;
     /**
-     * Caption prefix for jumping action (i.e in context menu)
+     * Caption prefix for jumping action (i.e in context menu).
      * @default 'Jump to'
      */
     captionPrefix?: string;
     /**
-     * Whether to show the Jump To Dashboard icon in the toolbar of the source widget
+     * Whether to show the Jump To Dashboard icon in the toolbar of the source widget.
      * @default true
      */
     showIcon?: boolean;
   };
   /**
    * Configuration for the target dashboard display.
-   * This configuration will be merged with target dashboard config, having higher priority
+   * This configuration will be merged with target dashboard config, having higher priority.
    *
    * Opts a target referenced by `id` into edit mode, which is disabled by default for
    * such targets — see {@link JtdTarget}.
@@ -138,10 +139,10 @@ export interface JumpToDashboardConfig {
    * @default {}
    */
   targetDashboardConfig?: DashboardConfig;
-  /** Configuration for filter handling between source and target dashboards */
+  /** Configuration for filter handling between source and target dashboards. */
   filtering?: {
     /**
-     * Additional filters to apply to the target dashboard
+     * Additional filters to apply to the target dashboard.
      *
      * @example
      * const extraFilters = [dashboardProps.filters[0], dashboardProps.widgets[0].filters[0]]
@@ -150,47 +151,47 @@ export interface JumpToDashboardConfig {
      */
     extraFilters?: Filter[];
     /**
-     * Dashboard-level filter dimensions to pass through
+     * Dashboard-level filter dimensions to pass through.
      *
-     * undefined - include all
-     * [] - include nothing
-     * [string] - include specific dimensions
+     * - `undefined`: include all.
+     * - `[]`: include nothing.
+     * - `[string]`: include specific dimensions.
      *
-     * example: ["[ER.Date (Calendar)]", "[Doctors.Specialty]"]
+     * Example: ["[ER.Date (Calendar)]", "[Doctors.Specialty]"].
      * @default undefined
      */
     includeDashboardFilters?: string[];
     /**
-     * Widget-level filter dimensions to pass through
+     * Widget-level filter dimensions to pass through.
      *
-     * undefined - include all
-     * [] - include nothing
-     * [string] - include specific dimensions
+     * - `undefined`: include all.
+     * - `[]`: include nothing.
+     * - `[string]`: include specific dimensions.
      *
-     * example: ["[ER.Date (Calendar)]", "[Doctors.Specialty]"]
+     * Example: ["[ER.Date (Calendar)]", "[Doctors.Specialty]"].
      * @default undefined
      */
     includeWidgetFilters?: string[];
     /**
-     * Whether to merge filters with existing target dashboard filters or replace them
+     * Whether to merge filters with existing target dashboard filters or replace them.
      * @default false
      */
     mergeWithTargetFilters?: boolean;
   };
-  /** Configuration for the modal window that will display the target dashboard */
+  /** Configuration for the modal window that will display the target dashboard. */
   modal?: {
     /**
-     * Width of the modal window
+     * Width of the modal window.
      * @default 85 (when measurementUnit is '%') or 1200 (when measurementUnit is 'px')
      */
     width?: number;
     /**
-     * Height of the modal window
+     * Height of the modal window.
      * @default 85 (when measurementUnit is '%') or 800 (when measurementUnit is 'px')
      */
     height?: number;
     /**
-     * Unit of measurement for width/height
+     * Unit of measurement for width/height.
      * @default 'px'
      */
     measurementUnit?: '%' | 'px';
@@ -199,13 +200,13 @@ export interface JumpToDashboardConfig {
 
 /**
  * Configuration for Jump To Dashboard functionality for pivot widgets.
- * Used for pivot widgets, allowing to configure jumping to different dashboard from different dimensions
+ * Used for pivot widgets, allowing to configure jumping to different dashboard from different dimensions.
  * @see {@link JumpToDashboardConfig}
  * @public
  */
 export interface JumpToDashboardConfigForPivot extends Omit<JumpToDashboardConfig, 'targets'> {
   /**
-   * Map of target dashboards for different dimensions/measures
+   * Map of target dashboards for different dimensions/measures.
    *
    * @beta
    * @example
@@ -255,7 +256,7 @@ export type JtdTarget =
     };
 
 /**
- * Type guard to check if a jump target contains dashboard props
+ * Type guard to check if a jump target contains dashboard props.
  */
 export const isJumpTargetWithDashboardProps = (
   target: JtdTarget,
@@ -264,7 +265,7 @@ export const isJumpTargetWithDashboardProps = (
 };
 
 /**
- * Type guard to check if a jump target contains dashboard ID
+ * Type guard to check if a jump target contains dashboard ID.
  */
 export const isJumpTargetWithId = (
   target: JtdTarget,
@@ -297,7 +298,7 @@ export type JtdPivotTargetDto = JtdTargetDto & {
 };
 
 /**
- * Legacy representation of JTD config from Fusion
+ * Legacy representation of JTD config from Fusion.
  */
 export type JtdConfigDto = {
   drilledDashboardPrefix: string;
@@ -338,9 +339,9 @@ export type JtdConfigDto = {
 };
 
 /**
- * Jump To Dashboard action trigger method type
- * click - when user clicks on the widget
- * rightclick - when user right clicks on the widget, opening the context menu
+ * Jump To Dashboard action trigger method type:
+ * - `click` - when user clicks on the widget.
+ * - `rightclick` - when user right clicks on the widget, opening the context menu.
  * @see {@link JumpToDashboardConfig}
  * @public
  */

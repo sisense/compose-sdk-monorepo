@@ -14,6 +14,12 @@ export { translateFiltersToJSON } from './constructs/filters/translate-filters-t
 // JAQL translation functionality
 export * from './query/translate-query-to-jaql.js';
 
+// Chart dataOptions axis classification (dimension vs measure)
+export { isDimensionAxisType } from './chart/helpers/axis-type-detection.js';
+// The axis value type that guard takes: an entry that exports the guard exports its parameter
+// type too, or a caller cannot name the value it passes.
+export type { AxisValueJSON } from './shared/data-options/value-shape.js';
+
 // Query element display names (NLQ query JSON)
 export { getQueryElementSummary } from './constructs/get-query-element-summary.js';
 export type { GetQueryElementSummaryOptions } from './constructs/get-query-element-summary.js';

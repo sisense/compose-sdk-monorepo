@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Filter, Measure } from '@sisense/sdk-data';
+import type { Filter, Measure } from '@sisense/sdk-data';
 
 import { usePrevious } from '@/shared/hooks/use-previous.js';
 
@@ -12,7 +12,7 @@ import {
   filterToOption,
 } from '../../criteria-filter-tile/criteria-filter-operations.js';
 import { Input, SingleSelect } from '../common/index.js';
-import { ScrollWrapperOnScrollEvent } from '../common/scroll-wrapper.js';
+import type { ScrollWrapperOnScrollEvent } from '../common/scroll-wrapper.js';
 import { MembersListSelect } from '../common/select/members-list-select.js';
 import { SelectableSection } from '../common/selectable-section.js';
 import { useFilterEditorContext } from '../filter-editor-context.js';
@@ -405,6 +405,7 @@ export const TextConditionSection = ({
           measure={rankingMeasure}
           onCountChange={handleRankingCountChange}
           onMeasureChange={handleRankingMeasureChange}
+          active={selected}
         />
       )}
       {condition === TextCondition.EXCLUDE && (

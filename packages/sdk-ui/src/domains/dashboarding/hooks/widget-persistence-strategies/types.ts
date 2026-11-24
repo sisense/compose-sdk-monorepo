@@ -10,9 +10,25 @@ import type { WidgetProps, WidgetType } from '@/domains/widgets/components/widge
 export type WidgetPropsOfFamily<F extends WidgetType> = Extract<WidgetProps, { widgetType: F }>;
 
 /**
- * Persistence of one widget family: which runtime-state callbacks emit persistable updates, and
- * how an emitted update applies to local widget state. The checks inside a strategy read props,
- * never a list of widget types.
+ * A loose view of a widget delta: a partial of the widget props union, read through one shape so
+ * that a family's own keys need no cast per key. Only the keys a strategy may persist are named.
+ */
+export type LooseWidgetDelta = {
+  readonly title?: unknown;
+  readonly styleOptions?: {
+    readonly navigator?: { readonly scrollerLocation?: { min: number; max: number } } & Record<
+      string,
+      unknown
+    >;
+    readonly columns?: { readonly widths?: ReadonlyArray<number> } & Record<string, unknown>;
+  } & Record<string, unknown>;
+  readonly customOptions?: Record<string, unknown>;
+};
+
+/**
+ * Persistence of one widget family: which runtime-state callbacks emit persistable updates, which
+ * fields of a widget delta the family persists, and how an emitted update applies to local widget
+ * state. The checks inside a strategy read props, never a list of widget types.
  */
 export interface WidgetPersistenceStrategy<P extends WidgetProps = WidgetProps> {
   /**
@@ -26,6 +42,16 @@ export interface WidgetPersistenceStrategy<P extends WidgetProps = WidgetProps> 
    */
   readonly wire: (widget: P, emit: OnWidgetUpdate) => P;
   /**
+   * Picks the subset of a widget delta that this family persists through
+   * `DashboardPersistenceManager.updateWidget`, beyond the family-independent title. The single
+   * place that says what a family's update writes.
+   *
+   * @param delta - The widget delta.
+   * @returns The persistable update, or `undefined` when the delta carries nothing this family
+   * persists.
+   */
+  readonly persistable: (delta: LooseWidgetDelta) => WidgetPropsUpdate | undefined;
+  /**
    * Applies an emitted update to local widget state (the optimistic apply). Returns the same
    * object when the update carries nothing for this widget.
    *
@@ -38,7 +64,7 @@ export interface WidgetPersistenceStrategy<P extends WidgetProps = WidgetProps> 
 
 /**
  * Persistence strategies keyed by widget family. The map is partial: a family without a strategy
- * persists nothing, and its widgets are returned as they are.
+ * persists nothing beyond its title, and its widgets are returned as they are.
  */
 export type WidgetPersistenceStrategies = {
   readonly [F in WidgetType]?: WidgetPersistenceStrategy<WidgetPropsOfFamily<F>>;

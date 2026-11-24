@@ -46,8 +46,8 @@ type UseConditionFilterPanelArgs<Draft> = {
  * @typeParam Op - Primary / chain operator id
  * @typeParam Row - Chained row type (must include `id` and `op`)
  * @typeParam Draft - Full draft including domain value fields
- * @param args - Filter → draft adapters and operator catalogues
- * @returns Panel navigation, draft setters, and drill-list builder
+ * @param args - Filter → draft adapters and operator catalogues.
+ * @returns Panel navigation, draft setters, and drill-list builder.
  */
 export function useConditionFilterPanel<
   Op extends string,

@@ -1,6 +1,9 @@
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 
+import type { TFunction } from '@sisense/sdk-common';
+
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
+import { i18nextInstance } from '@/infra/translation/initialize-i18n';
 
 import {
   aiRequestHeaders,
@@ -66,11 +69,13 @@ function httpStatusOf(error: unknown): number | undefined {
  *
  * @param httpClient - The client of the connected instance.
  * @param signal - Aborts the capture along with the request it opens the window for.
+ * @param t - Translates the exhausted-quota error.
  * @returns The consumption window's id, or `undefined` when no window could be opened.
  */
 async function captureQuota(
   httpClient: AiHttpClient,
   signal?: AbortSignal,
+  t: TFunction = i18nextInstance.t,
 ): Promise<string | undefined> {
   try {
     const captured = await httpClient.post<{ captureUuid?: string }>(
@@ -82,7 +87,7 @@ async function captureQuota(
     return captured?.captureUuid;
   } catch (error) {
     if (httpStatusOf(error) === 429) {
-      throw new Error('The AI usage quota for this instance has been exhausted.');
+      throw new Error(t('formulaEditor.ai.errors.quotaExhausted'));
     }
     return undefined;
   }
@@ -155,7 +160,7 @@ export function useFormulaAi(params: FormulaAiParams): FormulaAiClient {
   const complete = useCallback(
     async (systemPrompt: string, userPrompt: string, signal?: AbortSignal): Promise<string> => {
       const httpClient: AiHttpClient | undefined = app?.httpClient;
-      if (!httpClient) throw new Error('Not connected to a Sisense instance.');
+      if (!httpClient) throw new Error(i18nextInstance.t('formulaEditor.ai.errors.notConnected'));
 
       const quotaId = await captureQuota(httpClient, signal);
       try {

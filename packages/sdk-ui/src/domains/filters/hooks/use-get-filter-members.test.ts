@@ -1,5 +1,8 @@
 /* eslint-disable vitest/no-conditional-expect */
-import { filterFactory, QueryResultData } from '@sisense/sdk-data';
+import { Component, type ReactNode } from 'react';
+
+import type { QueryResultData } from '@sisense/sdk-data';
+import { filterFactory } from '@sisense/sdk-data';
 import { renderHook, waitFor } from '@testing-library/react';
 
 import * as DM from '../../../__test-helpers__/sample-ecommerce';
@@ -7,7 +10,8 @@ import { type ClientApplication } from '../../../infra/app/types.js';
 import { useSisenseContextMock } from '../../../infra/contexts/sisense-context/__mocks__/sisense-context.js';
 import { translation } from '../../../infra/translation/resources/en.js';
 import { executeQueryMock } from '../../query-execution/core/__mocks__/execute-query';
-import { GetFilterMembersData, useGetFilterMembers } from './use-get-filter-members';
+import type { GetFilterMembersData } from './use-get-filter-members';
+import { useGetFilterMembers } from './use-get-filter-members';
 
 vi.mock('@/domains/query-execution/core/execute-query');
 vi.mock('@/infra/contexts/sisense-context/sisense-context');
@@ -463,6 +467,87 @@ describe('useGetFilterMembers', () => {
         { key: '10', title: '10' },
         { key: '20', title: '20' },
       ]);
+    });
+  });
+
+  // A live source (Snowflake) returns a NULL member as `{ data: null }`; the member query
+  // reaches this hook with no missing-value normalisation, and `.toString()` on it crashed
+  // the whole Filter Widget.
+  describe('null member from a live source', () => {
+    const mockData: QueryResultData = {
+      columns: [{ name: 'Gender', type: 'string' }],
+      rows: [[{ data: null }], [{ data: 'Female' }], [{ data: 'Male' }]],
+    };
+
+    // The Filter Widget renders under an error boundary, so a throw while building the
+    // members replaces the whole widget with an error box. Catch what would reach that
+    // boundary and assert on it, the way the widget experiences it.
+    const renderCatchingErrors = <T>(hook: () => T) => {
+      const caught: unknown[] = [];
+      class Boundary extends Component<{ children?: ReactNode }, { failed: boolean }> {
+        state = { failed: false };
+
+        static getDerivedStateFromError() {
+          return { failed: true };
+        }
+
+        componentDidCatch(error: unknown) {
+          caught.push(error);
+        }
+
+        render() {
+          return this.state.failed ? null : this.props.children;
+        }
+      }
+      return { ...renderHook(hook, { wrapper: Boundary }), caught };
+    };
+
+    it('lists the null member as N\\A instead of crashing the widget', async () => {
+      executeQueryMock.mockResolvedValue(mockData);
+
+      const { result, caught } = renderCatchingErrors(() =>
+        useGetFilterMembers({ filter: filterFactory.members(DM.Commerce.Gender, []) }),
+      );
+
+      await waitFor(() => expect(caught.length > 0 || result.current.isSuccess).toBe(true));
+      expect(caught).toStrictEqual([]);
+      expect(result.current.data?.allMembers).toStrictEqual([
+        { key: 'N\\A', title: 'N\\A' },
+        { key: 'Female', title: 'Female' },
+        { key: 'Male', title: 'Male' },
+      ]);
+    });
+
+    it('keeps the null member selectable through its N\\A key', async () => {
+      executeQueryMock.mockResolvedValue(mockData);
+
+      const { result, caught } = renderCatchingErrors(() =>
+        useGetFilterMembers({
+          filter: filterFactory.members(DM.Commerce.Gender, ['N\\A']),
+          allowMissingMembers: true,
+        }),
+      );
+
+      await waitFor(() => expect(caught.length > 0 || result.current.isSuccess).toBe(true));
+      expect(caught).toStrictEqual([]);
+      expect(result.current.data?.selectedMembers).toStrictEqual([
+        { key: 'N\\A', title: 'N\\A', inactive: false },
+      ]);
+    });
+
+    it('lists a null date-level member as N\\A instead of formatting it as a date', async () => {
+      executeQueryMock.mockResolvedValue({
+        columns: [{ name: 'Years', type: 'datetime' }],
+        rows: [[{ data: null }], [{ data: '2010-01-01T00:00:00' }]],
+      });
+
+      const { result, caught } = renderCatchingErrors(() =>
+        useGetFilterMembers({ filter: filterFactory.members(DM.Commerce.Date.Years, []) }),
+      );
+
+      await waitFor(() => expect(caught.length > 0 || result.current.isSuccess).toBe(true));
+      expect(caught).toStrictEqual([]);
+      expect(result.current.data?.allMembers[0]).toStrictEqual({ key: 'N\\A', title: 'N\\A' });
     });
   });
 

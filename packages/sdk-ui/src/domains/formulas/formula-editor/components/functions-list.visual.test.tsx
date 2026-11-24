@@ -82,7 +82,7 @@ describe('Functions list — visual', () => {
       // Hover cards wait for the pointer to rest before they open.
       const host = view.container;
       const card = await waitFor(() => {
-        const found = host.querySelector('[role="tooltip"]');
+        const found = host.querySelector('[role="dialog"]');
         expect(found).not.toBeNull();
         return found;
       });

@@ -51,7 +51,7 @@ const widgetProps: WidgetProps = {
 
 > **`readonly`** **dataSource**?: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-Data source the query is run against - e.g. `Sample ECommerce`
+Data source the query is run against - e.g. `Sample ECommerce`.
 
 If not specified, the query will use the `defaultDataSource` specified in the parent Sisense Context.
 
@@ -61,7 +61,7 @@ If not specified, the query will use the `defaultDataSource` specified in the pa
 
 > **`readonly`** **filters**?: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Filters that will slice query results
+Filters that will slice query results.
 
 ***
 
@@ -69,7 +69,7 @@ Filters that will slice query results
 
 > **`readonly`** **highlights**?: [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Highlight filters that will highlight results that pass filter criteria
+Highlight filters that will highlight results that pass filter criteria.
 
 ### Chart
 
@@ -77,7 +77,7 @@ Highlight filters that will highlight results that pass filter criteria
 
 > **`readonly`** **chartType**?: [`ChartType`](../type-aliases/type-alias.ChartType.md)
 
-Default chart type of each series
+Default chart type of each series.
 
 ***
 
@@ -85,7 +85,7 @@ Default chart type of each series
 
 > **`readonly`** **dataOptions**?: [`ChartDataOptions`](../type-aliases/type-alias.ChartDataOptions.md) \| [`GenericDataOptions`](../type-aliases/type-alias.GenericDataOptions.md) \| [`PivotTableDataOptions`](../interfaces/interface.PivotTableDataOptions.md)
 
-Configurations for how to interpret and present the data passed to the chart
+Configurations for how to interpret and present the data passed to the chart.
 
 ### Widget
 
@@ -93,7 +93,7 @@ Configurations for how to interpret and present the data passed to the chart
 
 > **`readonly`** **config**?: [`ChartWidgetConfig`](../interfaces/interface.ChartWidgetConfig.md) \| [`CustomWidgetConfig`](../interfaces/interface.CustomWidgetConfig.md) \| [`FilterWidgetConfig`](../interfaces/interface.FilterWidgetConfig.md) \| [`NarrativeWidgetConfig`](../../sdk-ui/interfaces/interface.NarrativeWidgetConfig.md) \| [`PivotTableWidgetConfig`](../interfaces/interface.PivotTableWidgetConfig.md) \| [`TextWidgetConfig`](../interfaces/interface.TextWidgetConfig.md)
 
-Configuration of the widget
+Configuration of the widget.
 
 ***
 
@@ -109,7 +109,7 @@ Custom widget type. This is typically the name/ID of the custom widget.
 
 > **`readonly`** **description**?: `string`
 
-Description of the widget
+Description of the widget.
 
 ***
 
@@ -117,7 +117,7 @@ Description of the widget
 
 > **`readonly`** **drilldownOptions**?: [`DrilldownOptions`](../type-aliases/type-alias.DrilldownOptions.md) \| [`PivotTableDrilldownOptions`](../type-aliases/type-alias.PivotTableDrilldownOptions.md)
 
-List of categories to allow drilldowns on
+List of categories to allow drilldowns on.
 
 ***
 
@@ -133,7 +133,7 @@ Unique identifier of the widget
 
 > **`readonly`** **styleOptions**?: [`ChartWidgetStyleOptions`](../type-aliases/type-alias.ChartWidgetStyleOptions.md) \| [`CustomWidgetStyleOptions`](../../sdk-ui/type-aliases/type-alias.CustomWidgetStyleOptions.md) \| [`FilterWidgetStyleOptions`](../../sdk-ui/type-aliases/type-alias.FilterWidgetStyleOptions.md) \| [`NarrativeWidgetStyleOptions`](../../sdk-ui/type-aliases/type-alias.NarrativeWidgetStyleOptions.md) \| [`PivotTableWidgetStyleOptions`](../../sdk-ui/type-aliases/type-alias.PivotTableWidgetStyleOptions.md) \| [`TextWidgetStyleOptions`](../../sdk-ui/type-aliases/type-alias.TextWidgetStyleOptions.md)
 
-Style options for both the chart and widget including the widget header
+Style options for both the chart and widget including the widget header.
 
 ***
 
@@ -141,7 +141,7 @@ Style options for both the chart and widget including the widget header
 
 > **`readonly`** **title**?: `string`
 
-Title of the widget
+Title of the widget.
 
 ***
 
@@ -167,7 +167,7 @@ This callback is not supported for Areamap Chart, Scattermap Chart, Table, and P
 
 > **`readonly`** **onDataPointClick**?: [`AreamapDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.AreamapDataPointEventHandler.md) \| [`BoxplotDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.BoxplotDataPointEventHandler.md) \| [`CalendarHeatmapDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.CalendarHeatmapDataPointEventHandler.md) \| [`CustomWidgetDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.CustomWidgetDataPointEventHandler.md)\< [`AbstractDataPointWithEntries`](../../sdk-ui/type-aliases/type-alias.AbstractDataPointWithEntries.md) \> \| [`DataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.DataPointEventHandler.md) \| [`IndicatorDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.IndicatorDataPointEventHandler.md) \| [`KpiDataPointEventHandler`](../type-aliases/type-alias.KpiDataPointEventHandler.md) \| [`PivotTableDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.PivotTableDataPointEventHandler.md) \| [`ScatterDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.ScatterDataPointEventHandler.md) \| [`ScattermapDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.ScattermapDataPointEventHandler.md) \| `TextWidgetDataPointEventHandler`
 
-Click handler callback for a data point
+Click handler callback for a data point.
 
 ***
 
@@ -175,7 +175,7 @@ Click handler callback for a data point
 
 > **`readonly`** **onDataPointContextMenu**?: [`BoxplotDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.BoxplotDataPointEventHandler.md) \| [`CalendarHeatmapDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.CalendarHeatmapDataPointEventHandler.md) \| [`CustomWidgetDataPointContextMenuHandler`](../../sdk-ui/type-aliases/type-alias.CustomWidgetDataPointContextMenuHandler.md)\< [`AbstractDataPointWithEntries`](../../sdk-ui/type-aliases/type-alias.AbstractDataPointWithEntries.md) \> \| [`DataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.DataPointEventHandler.md) \| [`KpiDataPointEventHandler`](../type-aliases/type-alias.KpiDataPointEventHandler.md) \| [`PivotTableDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.PivotTableDataPointEventHandler.md) \| [`ScatterDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.ScatterDataPointEventHandler.md)
 
-Context menu handler callback for a data point
+Context menu handler callback for a data point.
 
 ***
 
@@ -183,7 +183,7 @@ Context menu handler callback for a data point
 
 > **`readonly`** **onDataPointsSelected**?: [`CalendarHeatmapDataPointsEventHandler`](../../sdk-ui/type-aliases/type-alias.CalendarHeatmapDataPointsEventHandler.md) \| [`CustomWidgetDataPointsEventHandler`](../../sdk-ui/type-aliases/type-alias.CustomWidgetDataPointsEventHandler.md)\< [`AbstractDataPointWithEntries`](../../sdk-ui/type-aliases/type-alias.AbstractDataPointWithEntries.md) \> \| [`DataPointsEventHandler`](../../sdk-ui/type-aliases/type-alias.DataPointsEventHandler.md) \| [`ScatterDataPointsEventHandler`](../../sdk-ui/type-aliases/type-alias.ScatterDataPointsEventHandler.md)
 
-Handler callback for selection of multiple data points
+Handler callback for selection of multiple data points.
 
 ***
 

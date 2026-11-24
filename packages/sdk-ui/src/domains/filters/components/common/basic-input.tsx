@@ -1,7 +1,6 @@
-/* eslint-disable @typescript-eslint/restrict-plus-operands */
+import type { CSSProperties } from 'react';
 import {
   createRef,
-  CSSProperties,
   type FunctionComponent,
   type InputHTMLAttributes,
   useCallback,

@@ -1,28 +1,36 @@
-import { filterFactory } from '@sisense/sdk-data';
+import { filterFactory, measureFactory } from '@sisense/sdk-data';
 import cloneDeep from 'lodash-es/cloneDeep';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import { dashboardModelTranslator } from '@/domains/dashboarding/dashboard-model';
 import type { SpecificWidgetOptions } from '@/domains/dashboarding/dashboard-model/types.js';
-import { WidgetsPanelColumnLayout } from '@/domains/dashboarding/types.js';
+import type { WidgetsPanelColumnLayout } from '@/domains/dashboarding/types.js';
 import { narrativeWidgetDto } from '@/domains/widgets/components/widget-by-id/__mocks__/narrative-widget-dto.js';
-import type { TableWidgetStyle, WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
+import type {
+  PanelItem,
+  TableWidgetStyle,
+  WidgetDto,
+} from '@/domains/widgets/components/widget-by-id/types';
 import { WidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
 import { BUILT_IN_WIDGET_DEFINITIONS } from '@/domains/widgets/widget-definitions/built-in-definitions';
+import type { DataPanelInput, JsonSchema } from '@/domains/widgets/widget-metadata/types';
 import { widgetModelTranslator } from '@/domains/widgets/widget-model';
 import type { WidgetModel } from '@/domains/widgets/widget-model';
-import { RestApi } from '@/infra/api/rest-api';
-import { AppSettings } from '@/infra/app/settings/settings';
+import type { RestApi } from '@/infra/api/rest-api';
+import type { AppSettings } from '@/infra/app/settings/settings';
 import { getDefaultThemeSettings } from '@/infra/contexts/theme-provider/default-theme-settings';
 import {
   createTestWidgetRegistry,
+  customWidgetOf,
   customWidgetProps,
   DEFAULT_PLUGIN,
   STATIC_PLUGIN,
   TABBER,
 } from '@/infra/plugins/__test-helpers__/widget-abilities-registry';
+import { toWidgetDefinition } from '@/infra/plugins/widget-plugins/to-widget-definition';
 import { toDashboardCode } from '@/modules/analytics-composer/dashboard/dashboard-composer.js';
 import { translateWidgetsOptionsToJSON } from '@/modules/analytics-composer/nlq-v3-translator/shared/utils/translation-helpers.js';
+import type { GenericDataOptions } from '@/types.js';
 
 import { sampleEcommerceDashboard } from '../../__mocks__/sample-ecommerce-dashboard.js';
 import { samplePivotDashboard } from '../../__mocks__/sample-pivot-dashboard.js';
@@ -96,7 +104,7 @@ describe('persistDashboardModelMiddleware', () => {
 
   it('should include partialDtoOptions in the WidgetDto sent to the server on ADD_WIDGET', async () => {
     const serverWidget = {
-      ...sampleEcommerceDashboard.widgets![0]!,
+      ...sampleEcommerceDashboard.widgets![0],
       oid: 'server-assigned-oid',
     };
     const restApi = {
@@ -104,7 +112,7 @@ describe('persistDashboardModelMiddleware', () => {
       addWidgetToDashboard: vi.fn().mockResolvedValue(serverWidget),
       deleteWidgetFromDashboard: vi.fn(),
     };
-    const newWidget = widgetModelTranslator.fromWidgetDto(sampleEcommerceDashboard.widgets![0]!);
+    const newWidget = widgetModelTranslator.fromWidgetDto(sampleEcommerceDashboard.widgets![0]);
 
     await persistDashboardModelMiddleware({
       dashboardOid,
@@ -194,7 +202,7 @@ describe('persistDashboardModelMiddleware', () => {
   });
 
   it('projects the dashboard-level tabber config onto the WidgetDto sent to the server on ADD_WIDGET', async () => {
-    const baseWidget = sampleEcommerceDashboard.widgets![0]!;
+    const baseWidget = sampleEcommerceDashboard.widgets![0];
     const tabberDto = {
       ...baseWidget,
       oid: 'tabber-1',
@@ -267,8 +275,8 @@ describe('persistDashboardModelMiddleware', () => {
 
   it('persists pivot (Map) JTD on ADD_WIDGET, end-to-end through toWidgetDto-rebuilt panels', async () => {
     // Real pivot widget (rows: Brand, values: Cost, columns: Gender) with instanceids.
-    const pivotWidget = samplePivotDashboard.widgets![0]! as unknown as WidgetDto;
-    const rowsInstanceId = pivotWidget.metadata.panels.find((p) => p.name === 'rows')!.items[0]!
+    const pivotWidget = samplePivotDashboard.widgets![0];
+    const rowsInstanceId = pivotWidget.metadata.panels.find((p) => p.name === 'rows')!.items[0]
       .instanceid!;
 
     // Attach a per-dimension (pivot) JTD target referencing the rows dimension.
@@ -336,7 +344,7 @@ describe('persistDashboardModelMiddleware', () => {
   });
 
   it('overlays its own panels when a copy of a pivot with JTD is copied again', async () => {
-    const pivotSource = samplePivotDashboard.widgets?.[0] as unknown as WidgetDto | undefined;
+    const pivotSource = samplePivotDashboard.widgets?.[0];
     if (!pivotSource) throw new Error('No pivot widget in the sample pivot dashboard');
     const rows = pivotSource.metadata.panels.find((p) => p.name === 'rows');
     const rowsInstanceId = rows?.items[0]?.instanceid;
@@ -481,7 +489,7 @@ describe('persistDashboardModelMiddleware', () => {
 
   it('should add widget and return transformed payload for ADD_WIDGET', async () => {
     const serverWidget = {
-      ...sampleEcommerceDashboard.widgets![0]!,
+      ...sampleEcommerceDashboard.widgets![0],
       oid: 'server-assigned-oid',
     };
     const restApi = {
@@ -489,7 +497,7 @@ describe('persistDashboardModelMiddleware', () => {
       addWidgetToDashboard: vi.fn().mockResolvedValue(serverWidget),
       deleteWidgetFromDashboard: vi.fn(),
     };
-    const newWidget = widgetModelTranslator.fromWidgetDto(sampleEcommerceDashboard.widgets![0]!);
+    const newWidget = widgetModelTranslator.fromWidgetDto(sampleEcommerceDashboard.widgets![0]);
 
     const result = await persistDashboardModelMiddleware({
       dashboardOid,
@@ -614,7 +622,7 @@ describe('persistDashboardModelMiddleware', () => {
       addWidgetToDashboard: vi.fn().mockResolvedValue(null),
       deleteWidgetFromDashboard: vi.fn(),
     };
-    const newWidget = widgetModelTranslator.fromWidgetDto(sampleEcommerceDashboard.widgets![0]!);
+    const newWidget = widgetModelTranslator.fromWidgetDto(sampleEcommerceDashboard.widgets![0]);
 
     await expect(
       persistDashboardModelMiddleware({
@@ -633,7 +641,7 @@ describe('persistDashboardModelMiddleware', () => {
     const tempOid = 'temp-duplicate-123';
     const serverOid = 'server-assigned-oid';
     const serverWidgetDto = {
-      ...sampleEcommerceDashboard.widgets![0]!,
+      ...sampleEcommerceDashboard.widgets![0],
       oid: serverOid,
     };
     const restApi = {
@@ -812,6 +820,292 @@ describe('persistDashboardModelMiddleware', () => {
     });
   });
 
+  describe('ADD_WIDGET writes the declared slots of a plugin widget', () => {
+    const SLOTTED_PLUGIN = 'slotted-plugin';
+    const SLOTS: DataPanelInput[] = [
+      { name: 'category', type: 'dimension' },
+      { name: 'breakBy', type: 'dimension' },
+      { name: 'value', type: 'measure' },
+    ];
+    const revenue = { column: measureFactory.sum(DM.Commerce.Revenue) };
+    const ageRange = { column: DM.Commerce.AgeRange };
+    const { dataSource } = widgetModelTranslator.fromWidgetDto(
+      (sampleEcommerceDashboard.widgets ?? [])[0],
+    );
+
+    /** A registry holding one plugin that declares the given data slots and settings. */
+    const registryWithSlots = (
+      inputs: DataPanelInput[],
+      name = SLOTTED_PLUGIN,
+      settings?: JsonSchema,
+    ): WidgetDefinitionRegistry => {
+      const registry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
+      const definition = toWidgetDefinition(
+        { ...customWidgetOf(name), dataPanel: { config: { inputs } } },
+        `${name}-manifest`,
+      );
+      registry.register(
+        // The plugin-facing declaration types only `inputs`; a registered definition carries the
+        // whole data panel config (`DataPanelConfig`), the `settings` schema included.
+        settings ? { ...definition, dataPanel: { config: { inputs, settings } } } : definition,
+        'plugin',
+      );
+      return registry;
+    };
+
+    const echoingRestApi = () => ({
+      patchDashboard: vi.fn(),
+      addWidgetToDashboard: vi
+        .fn()
+        .mockImplementation((_oid: string, dto: WidgetDto) =>
+          Promise.resolve({ ...dto, oid: 'server-assigned-oid' }),
+        ),
+      deleteWidgetFromDashboard: vi.fn(),
+    });
+
+    /** Adds a custom widget through the middleware and returns the posted DTO and the action. */
+    const addCustomWidget = async (params: {
+      registry: WidgetDefinitionRegistry;
+      customWidgetType?: string;
+      dataOptions?: GenericDataOptions;
+      widgetOptions?: SpecificWidgetOptions;
+    }) => {
+      const restApi = echoingRestApi();
+      const widget = widgetModelTranslator.fromWidgetProps(
+        customWidgetProps(params.customWidgetType ?? SLOTTED_PLUGIN, {
+          dataSource,
+          dataOptions: params.dataOptions ?? {},
+        }),
+      );
+      const result = await persistDashboardModelMiddleware({
+        dashboardOid,
+        action: {
+          type: UseDashboardModelActionType.ADD_WIDGET,
+          payload: { widget, widgetOptions: params.widgetOptions },
+        },
+        restApi: restApi as never,
+        sharedMode: false,
+        appSettings: testAppSettings,
+        themeSettings: testThemeSettings,
+        widgetRegistry: params.registry,
+      });
+      return {
+        result,
+        sentDto: restApi.addWidgetToDashboard.mock.calls[0][1] as WidgetDto,
+      };
+    };
+
+    const panelsOf = (dto: WidgetDto) =>
+      dto.metadata.panels.map((panel) => [panel.name, panel.items.length]);
+
+    it('posts every declared slot, in declared order, empty when the caller gave it no items', async () => {
+      const { sentDto } = await addCustomWidget({
+        registry: registryWithSlots(SLOTS),
+        dataOptions: { value: [revenue] },
+      });
+
+      expect(panelsOf(sentDto)).toEqual([
+        ['category', 0],
+        ['breakBy', 0],
+        ['value', 1],
+        ['filters', 0],
+      ]);
+    });
+
+    it('posts the declared order, not the caller order', async () => {
+      const { sentDto } = await addCustomWidget({
+        registry: registryWithSlots(SLOTS),
+        dataOptions: { value: [revenue], category: [ageRange] },
+      });
+
+      expect(panelsOf(sentDto)).toEqual([
+        ['category', 1],
+        ['breakBy', 0],
+        ['value', 1],
+        ['filters', 0],
+      ]);
+    });
+
+    it('posts an undeclared data options key after the declared slots', async () => {
+      const { sentDto } = await addCustomWidget({
+        registry: registryWithSlots(SLOTS),
+        dataOptions: { extra: [ageRange], value: [revenue] },
+      });
+
+      expect(panelsOf(sentDto)).toEqual([
+        ['category', 0],
+        ['breakBy', 0],
+        ['value', 1],
+        ['extra', 1],
+        ['filters', 0],
+      ]);
+    });
+
+    it('posts a declared slot name that is no data options key under its declared name', async () => {
+      const { sentDto } = await addCustomWidget({
+        registry: registryWithSlots([{ name: 'break by', type: 'dimension' }]),
+        dataOptions: {},
+      });
+
+      expect(panelsOf(sentDto)).toEqual([
+        ['break by', 0],
+        ['filters', 0],
+      ]);
+    });
+
+    it('posts one panel for a slot whose literal name the caller used as the data options key', async () => {
+      const { sentDto } = await addCustomWidget({
+        registry: registryWithSlots([{ name: 'break by', type: 'dimension' }]),
+        dataOptions: { 'break by': [ageRange] },
+      });
+
+      expect(panelsOf(sentDto)).toEqual([
+        ['break by', 1],
+        ['filters', 0],
+      ]);
+    });
+
+    it('posts a slot of cardinality single in declared order, like a loaded widget', async () => {
+      const { sentDto } = await addCustomWidget({
+        registry: registryWithSlots([
+          { name: 'value', type: 'measure', cardinality: 'single' },
+          { name: 'category', type: 'dimension' },
+        ]),
+        dataOptions: { category: [ageRange] },
+      });
+
+      expect(panelsOf(sentDto)).toEqual([
+        ['value', 0],
+        ['category', 1],
+        ['filters', 0],
+      ]);
+    });
+
+    it('returns the posted panels as the new widget saved panels snapshot', async () => {
+      const { result, sentDto } = await addCustomWidget({
+        registry: registryWithSlots(SLOTS),
+        dataOptions: { value: [revenue] },
+      });
+
+      const payload = result?.type === UseDashboardModelActionType.ADD_WIDGET && result.payload;
+      expect(
+        payload && 'widgetOptions' in payload && payload.widgetOptions?.partialDtoOptions?.panels,
+      ).toEqual(sentDto.metadata.panels.filter((panel) => panel.name !== 'filters'));
+    });
+
+    it('keeps the saved panels of a widget that already carries a snapshot (the duplicate path)', async () => {
+      // A disabled item the model does not hold: it survives only through the snapshot, so the
+      // assertion fails both when the declared slots are completed and when the snapshot is lost.
+      const savedDisabledItem: PanelItem = {
+        jaql: {
+          dim: '[Commerce.Cost]',
+          table: 'Commerce',
+          column: 'Cost',
+          datatype: 'numeric',
+          title: 'Cost',
+        },
+        disabled: true,
+        instanceid: 'saved-disabled-item',
+      };
+      const { sentDto } = await addCustomWidget({
+        registry: registryWithSlots(SLOTS),
+        dataOptions: { value: [revenue] },
+        widgetOptions: {
+          partialDtoOptions: {
+            panels: [{ name: 'value', items: [savedDisabledItem] }],
+            type: SLOTTED_PLUGIN,
+          },
+        },
+      });
+
+      expect(panelsOf(sentDto)).toEqual([
+        ['value', 2],
+        ['filters', 0],
+      ]);
+      expect(sentDto.metadata.panels[0].items[0]).toEqual(savedDisabledItem);
+    });
+
+    it('posts a registered plugin whose data panel declares no slot with the caller keys', async () => {
+      // The mapping of a type that declares no slot still owns the keys of its `settings` schema,
+      // so completing the declared slots would hoist `mode` ahead of the caller's `value`.
+      const { sentDto } = await addCustomWidget({
+        registry: registryWithSlots([], SLOTTED_PLUGIN, {
+          type: 'object',
+          properties: { mode: { type: 'array' } },
+        }),
+        dataOptions: { value: [revenue], mode: [ageRange] },
+      });
+
+      expect(panelsOf(sentDto)).toEqual([
+        ['value', 1],
+        ['mode', 1],
+        ['filters', 0],
+      ]);
+    });
+
+    it('posts an unregistered plugin widget with the caller keys, in the caller order', async () => {
+      const { sentDto } = await addCustomWidget({
+        registry: registryWithSlots(SLOTS),
+        customWidgetType: 'unregistered-plugin',
+        dataOptions: { value: [revenue], category: [ageRange] },
+      });
+
+      expect(panelsOf(sentDto)).toEqual([
+        ['value', 1],
+        ['category', 1],
+        ['filters', 0],
+      ]);
+    });
+
+    it('posts a registered plugin that declares no data panel with the caller keys', async () => {
+      const { sentDto } = await addCustomWidget({
+        registry: createTestWidgetRegistry(),
+        customWidgetType: DEFAULT_PLUGIN,
+        dataOptions: { value: [revenue], category: [ageRange] },
+      });
+
+      expect(panelsOf(sentDto)).toEqual([
+        ['value', 1],
+        ['category', 1],
+        ['filters', 0],
+      ]);
+    });
+
+    it('posts a chart widget with the panels its writer built', async () => {
+      // A cartesian chart: its writer names the panels as Fusion does (`categories`, `values`,
+      // `break by`), while its manifest declares the data options keys (`category`, `value`,
+      // `breakBy`), so writing the declared slots for it would post six panels.
+      const chartDto = (sampleEcommerceDashboard.widgets ?? []).find(
+        (widget) => widget.oid === '6560ce3b6f1df500326a06a5',
+      );
+      if (!chartDto) throw new Error('No bar widget in the sample dashboard');
+      const chartModel = widgetModelTranslator.fromWidgetDto(cloneDeep(chartDto));
+      const restApi = echoingRestApi();
+
+      await persistDashboardModelMiddleware({
+        dashboardOid,
+        action: {
+          type: UseDashboardModelActionType.ADD_WIDGET,
+          payload: { widget: chartModel },
+        },
+        restApi: restApi as never,
+        sharedMode: false,
+        appSettings: testAppSettings,
+        themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
+      });
+
+      const sentDto = restApi.addWidgetToDashboard.mock.calls[0][1] as WidgetDto;
+      const writtenByTranslator = widgetModelTranslator.toWidgetDto(
+        chartModel,
+        undefined,
+        testThemeSettings,
+        testAppSettings,
+      );
+      expect(sentDto.metadata.panels).toEqual(writtenByTranslator.metadata.panels);
+    });
+  });
+
   describe('UPDATE_WIDGET', () => {
     it('maps a title update to a title PATCH body', async () => {
       const restApi = {
@@ -950,7 +1244,7 @@ describe('persistDashboardModelMiddleware', () => {
 
     it('roundtrip: patch emitted by middleware restores scrollerLocation via fromWidgetDto → toWidgetProps', async () => {
       // Widget at index 7 (chart/line) has navigator enabled in its style
-      const baseWidgetDto = sampleEcommerceDashboard.widgets![7]!;
+      const baseWidgetDto = sampleEcommerceDashboard.widgets![7];
       const restApi = {
         patchDashboard: vi.fn(),
         addWidgetToDashboard: vi.fn(),
@@ -1151,7 +1445,7 @@ describe('persistDashboardModelMiddleware', () => {
       ];
 
       const patchedDto = { ...baseWidgetDto, style: sentPatch.style };
-      const model = widgetModelTranslator.fromWidgetDto(patchedDto as never);
+      const model = widgetModelTranslator.fromWidgetDto(patchedDto);
       const props = widgetModelTranslator.toTableProps(model);
 
       expect((props.dataOptions.columns[0] as { width?: number }).width).toBe(120);
@@ -1236,7 +1530,7 @@ describe('persistDashboardModelMiddleware', () => {
       // (3) mismatch the widget's enabled column count (2), causing
       // `extractTableColumnWidths` to discard all widths instead of just the stale one.
       const patchedDto = { ...baseWidgetDto, style: sentPatch.style };
-      const model = widgetModelTranslator.fromWidgetDto(patchedDto as never);
+      const model = widgetModelTranslator.fromWidgetDto(patchedDto);
       const props = widgetModelTranslator.toTableProps(model);
 
       expect(props.dataOptions.columns).toHaveLength(2);
@@ -1343,7 +1637,7 @@ describe('persistDashboardModelMiddleware', () => {
     });
 
     it('roundtrip: customOptions PATCH restores via fromWidgetDto → toWidgetProps', async () => {
-      const baseDto = sampleEcommerceDashboard.widgets![0]!;
+      const baseDto = sampleEcommerceDashboard.widgets![0];
       const customWidgetDto = {
         ...baseDto,
         oid: 'cw-1',
@@ -1382,7 +1676,7 @@ describe('persistDashboardModelMiddleware', () => {
       ];
 
       const patchedDto = { ...customWidgetDto, customOptions: sentPatch.customOptions };
-      const model = widgetModelTranslator.fromWidgetDto(patchedDto as never);
+      const model = widgetModelTranslator.fromWidgetDto(patchedDto);
       const props = widgetModelTranslator.toWidgetProps(model);
 
       expect((props as { customOptions?: Record<string, unknown> }).customOptions).toEqual({
@@ -1502,7 +1796,7 @@ describe('persistDashboardModelMiddleware', () => {
     });
 
     it('roundtrip: styleOptions PATCH restores via fromWidgetDto → toWidgetProps', async () => {
-      const baseDto = sampleEcommerceDashboard.widgets![0]!;
+      const baseDto = sampleEcommerceDashboard.widgets![0];
       const customWidgetDto = {
         ...baseDto,
         oid: 'cw-1',
@@ -1540,7 +1834,7 @@ describe('persistDashboardModelMiddleware', () => {
       ];
 
       const patchedDto = { ...customWidgetDto, style: sentPatch.style };
-      const model = widgetModelTranslator.fromWidgetDto(patchedDto as never);
+      const model = widgetModelTranslator.fromWidgetDto(patchedDto);
       const props = widgetModelTranslator.toWidgetProps(model);
 
       expect((props as { styleOptions?: Record<string, unknown> }).styleOptions).toMatchObject({

@@ -1,4 +1,4 @@
-import { ScattermapChartLocation } from '../../../../../core/chart-data/types.js';
+import type { ScattermapChartLocation } from '../../../../../core/chart-data/types.js';
 import { getValuesMinMax } from './values.js';
 
 export function getLocationsMarkerSizes(

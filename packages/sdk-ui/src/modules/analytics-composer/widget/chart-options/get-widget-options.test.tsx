@@ -1,11 +1,8 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-import { MetadataItem } from '@sisense/sdk-data';
+import type { MetadataItem } from '@sisense/sdk-data';
 
 import { getDefaultStyleOptions } from '@/domains/visualizations/core/chart-options-processor/chart-options-service';
-import { ChartRecommendations } from '@/modules/analytics-composer/types';
-import { IndicatorStyleOptions } from '@/types';
+import type { ChartRecommendations } from '@/modules/analytics-composer/types';
+import type { IndicatorStyleOptions } from '@/types';
 
 import {
   getChartOptions,

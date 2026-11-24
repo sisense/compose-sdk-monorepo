@@ -1,9 +1,9 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-import { BaseMeasure, Cell, DataCell, Element, QueryResultData } from '@sisense/sdk-data';
-import { isDateMeasure, simpleColumnType, SimpleColumnType } from '@sisense/sdk-data';
+import type { BaseMeasure, Cell, DataCell, Element, QueryResultData } from '@sisense/sdk-data';
+import type { SimpleColumnType } from '@sisense/sdk-data';
+import { isDateMeasure, simpleColumnType } from '@sisense/sdk-data';
 import numeral from 'numeral';
 
-import { JaqlResponse } from '../types.js';
+import type { JaqlResponse } from '../types.js';
 
 /**
  * The subset of an {@link Element} needed to describe a result column.

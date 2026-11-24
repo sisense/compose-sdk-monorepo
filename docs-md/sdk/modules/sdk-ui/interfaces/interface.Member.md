@@ -10,7 +10,7 @@ title: Member
 
 > **key**: `string`
 
-Key of the member
+Key of the member.
 
 ***
 
@@ -18,4 +18,4 @@ Key of the member
 
 > **title**: `string`
 
-Title of the member
+Title of the member.

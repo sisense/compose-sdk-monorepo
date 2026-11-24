@@ -1,6 +1,6 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
-import { WidgetHeaderTarget } from './widget-header-targets.js';
+import type { WidgetHeaderTarget } from './widget-header-targets.js';
 
 /**
  * Fields shared by every widget header menu item, whichever kind it is.

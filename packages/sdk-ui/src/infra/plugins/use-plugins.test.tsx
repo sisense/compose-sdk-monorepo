@@ -1,10 +1,10 @@
-import { PropsWithChildren } from 'react';
+import type { PropsWithChildren } from 'react';
 
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PluginProvider } from './plugin-provider.js';
-import { Plugin } from './types.js';
+import type { Plugin } from './types.js';
 import { usePlugins } from './use-plugins.js';
 import { useValidatedPlugins } from './use-validated-plugins.js';
 

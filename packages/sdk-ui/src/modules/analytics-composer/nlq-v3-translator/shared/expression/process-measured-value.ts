@@ -1,9 +1,5 @@
-import {
-  FunctionContext,
-  isFilterRelationsElement,
-  ProcessedArg,
-  QueryElement,
-} from '../../types.js';
+import type { FunctionContext, ProcessedArg, QueryElement } from '../../types.js';
+import { isFilterRelationsElement } from '../../types.js';
 
 const MEASURED_VALUE_FILTER_RELATIONS_ERROR =
   'FilterRelations (filterFactory.logic.or / filterFactory.logic.and) is not supported inside measureFactory.measuredValue filters. Use plain filters only, or apply logical relations at the query filter level.';
@@ -13,10 +9,10 @@ const MEASURED_VALUE_FILTER_RELATIONS_ERROR =
  * FilterRelations (logic.or / logic.and) are rejected because the JAQL engine
  * does not support them inside measured-value formulas.
  *
- * @param processedArgs - [measure, filters, name?, format?]
- * @param context - Processing context with error prefix
- * @returns Same `processedArgs` when validation succeeds
- * @throws Error when any filter entry is a FilterRelations object
+ * @param processedArgs - [measure, filters, name?, format?].
+ * @param context - Processing context with error prefix.
+ * @returns Same `processedArgs` when validation succeeds.
+ * @throws Error when any filter entry is a FilterRelations object.
  */
 export function processMeasuredValue(
   processedArgs: ProcessedArg[],

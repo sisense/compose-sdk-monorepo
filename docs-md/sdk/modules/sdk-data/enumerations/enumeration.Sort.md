@@ -12,7 +12,7 @@ Different sort types.
 
 > **Ascending**: `1`
 
-Sort Ascending
+Sort Ascending.
 
 ***
 
@@ -20,7 +20,7 @@ Sort Ascending
 
 > **Descending**: `2`
 
-Sort Descending
+Sort Descending.
 
 ***
 
@@ -28,4 +28,4 @@ Sort Descending
 
 > **None**: `0`
 
-No sort definition
+No sort definition.

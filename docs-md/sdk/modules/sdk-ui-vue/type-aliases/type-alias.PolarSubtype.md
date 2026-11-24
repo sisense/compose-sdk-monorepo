@@ -6,9 +6,9 @@ title: PolarSubtype
 
 > **PolarSubtype**: `"polar/area"` \| `"polar/column"` \| `"polar/line"`
 
-Property of [PolarStyleOptions](../interfaces/interface.PolarStyleOptions.md)
+Property of [PolarStyleOptions](../interfaces/interface.PolarStyleOptions.md).
 
-Subtype of PolarChart
+Subtype of PolarChart.
 
 **Values**
 

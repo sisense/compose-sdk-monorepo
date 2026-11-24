@@ -12,4 +12,4 @@ title: FilterChangeEvent
 
 **filter**: [`Filter`](../../sdk-data/interfaces/interface.Filter.md) \| `null`
 
-Filter that was changed
+Filter that was changed.

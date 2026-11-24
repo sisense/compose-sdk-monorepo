@@ -18,7 +18,7 @@ usage example.
 >
 > **refetch**: () => `void`
 >
-> Function to refetch the query
+> Function to refetch the query.
 >
 > ### Returns
 >

@@ -1,14 +1,14 @@
+import type { Measure } from '@sisense/sdk-data';
 import {
   isDatetime as isDatetimeType,
   isNumber as isNumberType,
-  Measure,
   MetadataTypes,
 } from '@sisense/sdk-data';
 import isDate from 'lodash-es/isDate';
 
 import { formatDateValue } from '@/domains/query-execution/core/date-formats/index.js';
-import { SisenseChartDataPoint } from '@/domains/visualizations/components/chart/components/sisense-chart/types';
-import {
+import type { SisenseChartDataPoint } from '@/domains/visualizations/components/chart/components/sisense-chart/types';
+import type {
   BoxplotChartDataOptionsInternal,
   CalendarHeatmapChartDataOptionsInternal,
   CartesianChartDataOptionsInternal,
@@ -20,7 +20,7 @@ import {
 } from '@/domains/visualizations/core/chart-data-options/types';
 import { getDataOptionGranularity } from '@/domains/visualizations/core/chart-data-options/utils';
 import { formatDatetimeString } from '@/shared/formatters/format-datetime-string';
-import {
+import type {
   BoxplotDataPoint,
   CalendarHeatmapDataPoint,
   DataOptionLocation,
@@ -267,7 +267,7 @@ const getFunnelDataPoint = (
       ...getDataPointMetadata(item),
       value,
       displayValue: createFormatter(item)(value),
-    } as DataPointEntry;
+    };
   });
 
   const entries = {
@@ -305,7 +305,7 @@ const getPieDataPoint = (
         ...getDataPointMetadata(item),
         value,
         displayValue: createFormatter(item)(value),
-      } as DataPointEntry;
+      };
     });
 
   const entries = {
@@ -511,7 +511,7 @@ const getSankeyDataPoint = (
         ...getDataPointMetadata(matchingCategory),
         value: rawValue,
         displayValue: nodeName,
-      } as DataPointEntry,
+      },
     ];
     const normalizedSum = p.sum ?? 0;
     const valueEntry: DataPointEntry = {

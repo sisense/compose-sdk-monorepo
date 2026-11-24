@@ -1,16 +1,13 @@
-import {
-  type Arg,
-  type ArgValue,
+import type {
   Attribute,
   Filter,
   FilterRelations,
-  type FunctionCall,
   JaqlDataSourceForDto,
   JSONArray,
   Measure,
-  MetadataTypes,
   PivotGrandTotals,
 } from '@sisense/sdk-data';
+import { type Arg, type ArgValue, type FunctionCall, MetadataTypes } from '@sisense/sdk-data';
 
 import type { CommonFiltersOptions } from '@/domains/dashboarding/common-filters/types.js';
 import type {
@@ -18,11 +15,14 @@ import type {
   DashboardLayoutOptions,
   DashboardStyleOptions,
 } from '@/domains/dashboarding/types.js';
-import {
+import type {
   CategoryStyle,
-  type KpiValueMode,
   SeriesStyle,
   ValueStyle,
+} from '@/domains/visualizations/core/chart-data-options/types.js';
+import {
+  type BoxWhiskerType,
+  type KpiValueMode,
 } from '@/domains/visualizations/core/chart-data-options/types.js';
 import type {
   ConditionalDataColorOptions,
@@ -37,22 +37,24 @@ import type {
 } from '@/domains/widgets/shared/widget-header/types.js';
 import type {
   CustomWidgetStyleOptions,
+  MultiColumnValueToColorMap,
   PivotTableStyleOptions,
   TextWidgetStyleOptions,
+  ValueToColorMap,
 } from '@/types.js';
 
-import { DataSchemaContext, MultiDataSchemaContext, NlqTranslationInput } from '../types.js';
+import type { DataSchemaContext, MultiDataSchemaContext, NlqTranslationInput } from '../types.js';
 import type { SchemaIndex } from './shared/utils/schema-index.js';
 
 /**
- * Internal context type that uses schemaIndex for efficient lookups
+ * Internal context type that uses schemaIndex for efficient lookups.
  */
 export interface InternalDataSchemaContext {
-  /** The data source being used for the query */
+  /** The data source being used for the query. */
   dataSource: JaqlDataSourceForDto;
-  /** Schema index for efficient table/column lookups */
+  /** Schema index for efficient table/column lookups. */
   schemaIndex: SchemaIndex;
-  /** Chart type for axis-specific translation (e.g., pivot columns, boxplot value) */
+  /** Chart type for axis-specific translation (e.g., pivot columns, boxplot value). */
   chartType?: string;
 }
 
@@ -112,7 +114,7 @@ export type FactoryFunction = (...args: unknown[]) => QueryElement;
  * needed for processing.
  */
 export interface FunctionContext extends InternalDataSchemaContext {
-  /** Path prefix for error messages (e.g., 'args[0].function') */
+  /** Path prefix for error messages (e.g., 'args[0].function'). */
   pathPrefix: string;
 }
 
@@ -178,8 +180,8 @@ export function isFilterRelationsElement(arg: QueryElement): arg is FilterRelati
 /**
  * Checks whether the query element is a calculated attribute (a calculated dimension).
  *
- * @param arg - The query element to test
- * @returns True when the element is a calculated attribute
+ * @param arg - The query element to test.
+ * @returns True when the element is a calculated attribute.
  */
 export function isAttributeElement(arg: QueryElement): arg is Attribute {
   return MetadataTypes.isCalculatedAttribute(arg);
@@ -228,7 +230,7 @@ export interface StyledColumnJSON extends CategoryStyle {
  * Reusable for query JSON and future chart JSON (translateChartFromJSON).
  */
 export interface StyledMeasureColumnJSON extends Omit<ValueStyle, 'color'>, SeriesStyle {
-  /** Measure definition (function/args), e.g. { function: "measureFactory.sum", args: [...] } */
+  /** Measure definition (function/args), e.g. { function: "measureFactory.sum", args: [...] }. */
   column: FunctionCall;
   /** Color options, where a conditional rule's threshold measure is a function call. */
   color?: DataColorOptionsJSON;
@@ -325,8 +327,8 @@ export type QueryElementItemJSON = DimensionItemJSON | MeasureItemJSON | Functio
  * A calculated dimension and a calculated measure are both `{ function, args }` with the same
  * argument shape, so the factory prefix is the only discriminator between them.
  *
- * @param value - The value to test
- * @returns True when the value is an `attributeFactory` function call
+ * @param value - The value to test.
+ * @returns True when the value is an `attributeFactory` function call.
  */
 export function isCalculatedDimensionFunctionCall(value: unknown): value is FunctionCall {
   return isFunctionCall(value) && value.function.startsWith('attributeFactory.');
@@ -363,8 +365,11 @@ export interface DataOptionsJSON {
   // Cartesian charts (column, line, bar, area, polar)
   /** Array for most charts; single for KPI. */
   category?: DimensionItemJSON[] | DimensionItemJSON;
-  /** Array for cartesian/categorical; single for calendar-heatmap, KPI and Sankey. */
-  value?: MeasureItemJSON[] | MeasureItemJSON;
+  /**
+   * Array for cartesian/categorical; single for calendar-heatmap, KPI and Sankey. The box plot's
+   * value is a numeric column, not a measure, so dimension items are accepted too.
+   */
+  value?: MeasureItemJSON[] | MeasureItemJSON | DimensionItemJSON[] | DimensionItemJSON;
   breakBy?: DimensionItemJSON[];
 
   // Scatter charts
@@ -376,8 +381,11 @@ export interface DataOptionsJSON {
 
   // Categorical charts (pie, funnel, treemap, sunburst) - use category/value
 
-  // Boxplot
-  boxType?: MeasureItemJSON;
+  // Boxplot settings and the precomputed box plot's outliers column
+  /** Which box metrics are drawn; derived from `styleOptions.subtype` when absent. */
+  boxType?: BoxWhiskerType;
+  /** Whether outliers are drawn; derived from `boxType` when absent. */
+  outliersEnabled?: boolean;
   outliers?: MeasureItemJSON[];
 
   // Scattermap
@@ -404,6 +412,9 @@ export interface DataOptionsJSON {
   // KPI (uses category/value too)
   valueMode?: KpiValueMode;
   comparison?: KpiComparisonJSON;
+
+  /** Member colors, accepted by every chart type whose slots offer them. */
+  seriesToColorMap?: ValueToColorMap | MultiColumnValueToColorMap;
 }
 
 /**
@@ -424,19 +435,19 @@ export type KpiComparisonJSON =
  * @sisenseInternal
  */
 export interface ChartJSON {
-  /** Chart type (e.g., 'column', 'line', 'bar', 'pie', 'scatter') */
+  /** Chart type (e.g., 'column', 'line', 'bar', 'pie', 'scatter'). */
   chartType: string;
 
-  /** Data options mapping chart axes to dimensions/measures */
+  /** Data options mapping chart axes to dimensions/measures. */
   dataOptions: DataOptionsJSON;
 
-  /** Optional style options for chart appearance (colors, legend, axes, etc.) */
+  /** Optional style options for chart appearance (colors, legend, axes, etc.). */
   styleOptions?: Record<string, unknown>;
 
-  /** Optional filters to apply to the chart data */
+  /** Optional filters to apply to the chart data. */
   filters?: FunctionCall[];
 
-  /** Optional highlights (filter criteria) to apply to the chart */
+  /** Optional highlights (filter criteria) to apply to the chart. */
   highlights?: FunctionCall[];
 }
 
@@ -482,7 +493,7 @@ export type PivotTableInput = NlqTranslationInput<PivotTableJSON, DataSchemaCont
 // ─── Widget JSON utility types ────────────────────────────────────────────────
 
 /**
- * Mirrors `WithCommonWidgetProps` for the JSON layer
+ * Mirrors `WithCommonWidgetProps` for the JSON layer.
  */
 type WithCommonWidgetJSON<Base, Type extends WidgetType> = Base & {
   widgetType: Type;
@@ -513,7 +524,7 @@ export type WidgetConfigJSON = Pick<ChartWidgetConfig, 'actions'> & {
 export type DataSourceJSON = string;
 
 /**
- * JSON representation of a chart widget
+ * JSON representation of a chart widget.
  *
  * @sisenseInternal
  */
@@ -538,7 +549,7 @@ export type PivotTableWidgetJSON = PivotTableJSON & {
 };
 
 /**
- * JSON representation of a text widget
+ * JSON representation of a text widget.
  *
  * @sisenseInternal
  */
@@ -568,8 +579,11 @@ export type NarrativeWidgetJSON = {
 
 /**
  * JSON representation of a custom/plugin widget payload.
- * `dataOptions` is passed through as opaque JSON — `GenericDataOptions` cannot be reliably
- * round-tripped without custom-widget-specific schema knowledge.
+ * `dataOptions` holds item JSON per slot key when the caller supplies the widget type's metadata
+ * (`NlqTranslationOptions.widgetMetadata`, the translators' second argument in both directions)
+ * and that metadata declares the type's data slots; without it the translators have no schema to
+ * read the keys by, so it is passed through as opaque JSON. A key the type does not declare is
+ * copied through either way, after the declared ones.
  * Only `filters` and `highlights` are translated; all other fields are pass-through.
  * `widgetType` and `id` are added on `WidgetJSON` via `WithCommonWidgetJSON`.
  *
@@ -583,7 +597,23 @@ export type CustomWidgetJSON = {
   config?: WidgetConfigJSON;
   filters?: FunctionCall[];
   highlights?: FunctionCall[];
-  /** Opaque pass-through — GenericDataOptions serialized as plain JSON */
+  /**
+   * Item JSON per declared slot key when the caller supplies the widget type's metadata, followed
+   * by the keys it does not declare, copied through; otherwise an opaque pass-through —
+   * `GenericDataOptions` serialized as plain JSON.
+   *
+   * An undeclared key round-trips as JSON, not as props: writing serializes whatever the props
+   * hold under it and reading copies that blob back, so a CSDK element saved under such a key
+   * returns as its serialized JSON rather than as the element. A declared slot's items do
+   * round-trip as props, through the item translators both directions share.
+   *
+   * The two shapes are not interchangeable where they differ: data options written without the
+   * metadata hold the serialized props (`{ column: <serialized attribute> }` per item), which a
+   * metadata-aware read rejects as it rejects any other non-item JSON. A read that passes no
+   * metadata still reads them exactly as before. Re-exporting is therefore needed for a widget
+   * whose stored data options carry such an item, not for every widget that opts in: one written
+   * with no item the two shapes disagree on reads back with the metadata unchanged.
+   */
   dataOptions?: Record<string, unknown>;
   styleOptions?: CustomWidgetStyleOptions;
   customOptions?: Record<string, unknown>;

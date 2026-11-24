@@ -1,13 +1,5 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-import {
-  FusionAuthenticator,
-  FusionWindow,
-  isFusionAuthenticator,
-} from './fusion-authenticator.js';
+import type { FusionWindow } from './fusion-authenticator.js';
+import { FusionAuthenticator, isFusionAuthenticator } from './fusion-authenticator.js';
 
 describe('FusionAuthenticator', () => {
   let auth: FusionAuthenticator;

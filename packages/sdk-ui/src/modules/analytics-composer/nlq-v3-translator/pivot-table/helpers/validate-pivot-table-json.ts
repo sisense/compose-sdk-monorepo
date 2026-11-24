@@ -2,10 +2,10 @@
  * Validates top-level PivotTableJSON structure.
  * Detects typos in prop names and invalid dataOptions structure.
  */
-import { NlqTranslationError } from '../../../types.js';
+import type { NlqTranslationError } from '../../../types.js';
 import { dataOptionsPath } from '../../shared/utils/error-path.js';
 import { findBestMatch, SUGGESTION_THRESHOLD } from '../../shared/utils/fuzzy-match.js';
-import type { PivotTableDataOptionsJSON, PivotTableJSON } from '../../types.js';
+import type { PivotTableJSON } from '../../types.js';
 import { isRecordStringUnknown } from '../../types.js';
 
 const PIVOT_DATA_OPTIONS_KEYS = ['rows', 'columns', 'values', 'grandTotals'] as const;
@@ -23,8 +23,8 @@ function isValidGrandTotals(value: unknown): boolean {
  * Validates top-level PivotTableJSON structure.
  * Returns normalized PivotTableJSON and any structural errors.
  *
- * @param rawInput - Raw input (object) to validate
- * @returns Normalized PivotTableJSON and array of validation errors
+ * @param rawInput - Raw input (object) to validate.
+ * @returns Normalized PivotTableJSON and array of validation errors.
  */
 export function validatePivotTableJSONStructure(rawInput: unknown): {
   normalized: PivotTableJSON;
@@ -64,7 +64,7 @@ export function validatePivotTableJSONStructure(rawInput: unknown): {
     });
   } else if (isRecordStringUnknown(dataOptionsValue)) {
     const dataOptions = dataOptionsValue;
-    normalized.dataOptions = dataOptions as PivotTableDataOptionsJSON;
+    normalized.dataOptions = dataOptions;
 
     // Validate dataOptions keys (typo detection)
     for (const key of Object.keys(dataOptions)) {

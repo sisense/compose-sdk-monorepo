@@ -1,9 +1,9 @@
-import { Attribute, Data, Filter, Measure } from '@sisense/sdk-data';
+import type { Attribute, Data, Filter, Measure } from '@sisense/sdk-data';
 
-import { CategoricalChartDataOptionsInternal, ChartDataOptions } from '../types.js';
+import type { CategoricalChartDataOptionsInternal, ChartDataOptions } from '../types.js';
+import type { DataColumnNamesMapping } from './validate-data-options.js';
 import {
   applyDefaultChartDataOptions,
-  DataColumnNamesMapping,
   generateUniqueDataColumnsNames,
   validateDataOptions,
   validateDataOptionsAgainstData,

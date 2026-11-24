@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { asBuiltInHeaderItem, resolveHeaderMenuItems } from '@/domains/shared/header';
 
 import { withHeaderItemsInConfig } from '../../../helpers/header-items-utils.js';
-import { WidgetHeaderConfig } from '../types.js';
+import type { WidgetHeaderConfig } from '../types.js';
 import { WidgetHeaderMenu } from '../widget-header-menu.js';
 import { WidgetHeaderTargets } from '../widget-header-targets.js';
 

@@ -3,6 +3,15 @@ export const HEADER_HEIGHT = 26;
 export const ROW_HEIGHT = 26;
 export const DEFAULT_PADDING = 8;
 
+// Word-wrap metrics. A single wrapped line plus its vertical padding equals ROW_HEIGHT, so a
+// wrapped table whose values all fit on one line looks exactly like an unwrapped one.
+export const WRAPPED_LINE_HEIGHT = 18;
+export const WRAPPED_CELL_VERTICAL_PADDING = 4;
+// Horizontal space a cell's text can't use: the cell content padding (12px left, 24px right, see
+// fixed-data-table-custom.scss) and the two 1px right borders (fixed-data-table's cell and ours).
+export const CELL_CONTENT_HORIZONTAL_PADDING = 36;
+export const CELL_BORDERS_WIDTH = 2;
+
 // Height of the pagination footer rendered below the table body. Shared so that auto-height
 // arithmetic and the table layout cannot drift apart.
 export const PAGINATION_HEIGHT = 32;

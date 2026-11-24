@@ -1,15 +1,14 @@
-/* eslint-disable max-params */
 import type { DataLabelsOptions } from '@sisense/sisense-charts';
 
-import { HighchartsGradientColorObject } from '@/shared/utils/gradient';
-import { NumberFormatConfig, SeriesLabels } from '@/types';
+import type { HighchartsGradientColorObject } from '@/shared/utils/gradient';
+import type { NumberFormatConfig, SeriesLabels } from '@/types';
 
 import { prepareDataLabelsOptions } from '../series-labels.js';
-import { AxisOrientation } from './axis-section.js';
-import { PolarType } from './design-options.js';
+import type { AxisOrientation } from './axis-section.js';
+import type { PolarType } from './design-options.js';
 import { applyFormatPlainText, getCompleteNumberFormatConfig } from './number-format-config.js';
-import { HighchartsDataPointContext } from './tooltip-utils.js';
-import { TextStyle } from './types.js';
+import type { HighchartsDataPointContext } from './tooltip-utils.js';
+import type { TextStyle } from './types.js';
 
 export type ValueLabelOptions = {
   enabled?: boolean;

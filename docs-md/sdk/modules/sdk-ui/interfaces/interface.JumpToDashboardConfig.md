@@ -13,7 +13,7 @@ Allows users to navigate from a widget to another dashboard with contextual filt
 
 > **enabled**?: `boolean`
 
-Whether Jump To Dashboard functionality is enabled
+Whether Jump To Dashboard functionality is enabled.
 
 #### Default
 
@@ -27,7 +27,7 @@ true
 
 > **filtering**?: `object`
 
-Configuration for filter handling between source and target dashboards
+Configuration for filter handling between source and target dashboards.
 
 #### Type declaration
 
@@ -35,7 +35,7 @@ Configuration for filter handling between source and target dashboards
 >
 > **extraFilters**?: [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 >
-> Additional filters to apply to the target dashboard
+> Additional filters to apply to the target dashboard.
 >
 > ###### Example
 >
@@ -53,13 +53,13 @@ Configuration for filter handling between source and target dashboards
 >
 > **includeDashboardFilters**?: `string`[]
 >
-> Dashboard-level filter dimensions to pass through
+> Dashboard-level filter dimensions to pass through.
 >
-> undefined - include all
-> [] - include nothing
-> [string] - include specific dimensions
+> - `undefined`: include all.
+> - `[]`: include nothing.
+> - `[string]`: include specific dimensions.
 >
-> example: ["[ER.Date (Calendar)]", "[Doctors.Specialty]"]
+> Example: ["[ER.Date (Calendar)]", "[Doctors.Specialty]"].
 >
 > ###### Default
 >
@@ -71,13 +71,13 @@ Configuration for filter handling between source and target dashboards
 >
 > **includeWidgetFilters**?: `string`[]
 >
-> Widget-level filter dimensions to pass through
+> Widget-level filter dimensions to pass through.
 >
-> undefined - include all
-> [] - include nothing
-> [string] - include specific dimensions
+> - `undefined`: include all.
+> - `[]`: include nothing.
+> - `[string]`: include specific dimensions.
 >
-> example: ["[ER.Date (Calendar)]", "[Doctors.Specialty]"]
+> Example: ["[ER.Date (Calendar)]", "[Doctors.Specialty]"].
 >
 > ###### Default
 >
@@ -89,7 +89,7 @@ Configuration for filter handling between source and target dashboards
 >
 > **mergeWithTargetFilters**?: `boolean`
 >
-> Whether to merge filters with existing target dashboard filters or replace them
+> Whether to merge filters with existing target dashboard filters or replace them.
 >
 > ###### Default
 >
@@ -105,7 +105,7 @@ Configuration for filter handling between source and target dashboards
 
 > **interaction**?: `object`
 
-Configuration for user interaction behavior
+Configuration for user interaction behavior.
 
 #### Type declaration
 
@@ -113,7 +113,7 @@ Configuration for user interaction behavior
 >
 > **captionPrefix**?: `string`
 >
-> Caption prefix for jumping action (i.e in context menu)
+> Caption prefix for jumping action (i.e in context menu).
 >
 > ###### Default
 >
@@ -125,7 +125,7 @@ Configuration for user interaction behavior
 >
 > **showIcon**?: `boolean`
 >
-> Whether to show the Jump To Dashboard icon in the toolbar of the source widget
+> Whether to show the Jump To Dashboard icon in the toolbar of the source widget.
 >
 > ###### Default
 >
@@ -138,7 +138,7 @@ Configuration for user interaction behavior
 > **triggerMethod**?: [`TriggerMethod`](../type-aliases/type-alias.TriggerMethod.md)
 >
 > How users trigger the jump action
-> Note that not all widgets support both trigger methods
+> Note that not all widgets support both trigger methods.
 >
 > ###### Default
 >
@@ -154,7 +154,7 @@ Configuration for user interaction behavior
 
 > **modal**?: `object`
 
-Configuration for the modal window that will display the target dashboard
+Configuration for the modal window that will display the target dashboard.
 
 #### Type declaration
 
@@ -162,7 +162,7 @@ Configuration for the modal window that will display the target dashboard
 >
 > **height**?: `number`
 >
-> Height of the modal window
+> Height of the modal window.
 >
 > ###### Default
 >
@@ -174,7 +174,7 @@ Configuration for the modal window that will display the target dashboard
 >
 > **measurementUnit**?: `"%"` \| `"px"`
 >
-> Unit of measurement for width/height
+> Unit of measurement for width/height.
 >
 > ###### Default
 >
@@ -186,7 +186,7 @@ Configuration for the modal window that will display the target dashboard
 >
 > **width**?: `number`
 >
-> Width of the modal window
+> Width of the modal window.
 >
 > ###### Default
 >
@@ -203,7 +203,7 @@ Configuration for the modal window that will display the target dashboard
 > **targetDashboardConfig**?: [`DashboardConfig`](interface.DashboardConfig.md)
 
 Configuration for the target dashboard display.
-This configuration will be merged with target dashboard config, having higher priority
+This configuration will be merged with target dashboard config, having higher priority.
 
 Opts a target referenced by `id` into edit mode, which is disabled by default for
 such targets — see [JtdTarget](../type-aliases/type-alias.JtdTarget.md).
@@ -220,4 +220,4 @@ such targets — see [JtdTarget](../type-aliases/type-alias.JtdTarget.md).
 
 > **targets**: [`JtdTarget`](../type-aliases/type-alias.JtdTarget.md)[]
 
-List of target dashboards that can be navigated to
+List of target dashboards that can be navigated to.

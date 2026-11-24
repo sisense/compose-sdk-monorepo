@@ -1,4 +1,4 @@
-import { HeaderItem } from './types.js';
+import type { HeaderItem } from './types.js';
 
 /**
  * Marks a header item as built-in. A symbol so it cannot be spelled in a public config object: the

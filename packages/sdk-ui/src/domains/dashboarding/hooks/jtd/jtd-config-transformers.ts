@@ -7,12 +7,12 @@ import type {
   MeasureColumn,
 } from '@sisense/sdk-data';
 
-import { PivotTableDataOptions } from '@/domains/visualizations/core/chart-data-options/types';
+import type { PivotTableDataOptions } from '@/domains/visualizations/core/chart-data-options/types';
 import { createPanelItem } from '@/domains/widgets/components/widget-by-id/translate-widget-data-options';
 import type { Panel, PanelItem } from '@/domains/widgets/components/widget-by-id/types';
 import { isPivotTableWidgetProps } from '@/domains/widgets/components/widget-by-id/utils';
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
-import { StyledColumn, StyledMeasureColumn } from '@/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { StyledColumn, StyledMeasureColumn } from '@/types';
 
 import type {
   JtdConfig,
@@ -24,10 +24,10 @@ import type {
 } from './jtd-types.js';
 
 /**
- * Transform legacy JtdConfig to new JumpToDashboardConfig format
+ * Transform legacy JtdConfig to new JumpToDashboardConfig format.
  *
- * @param jtdConfig - The legacy JTD configuration
- * @returns Transformed Jump To Dashboard configuration
+ * @param jtdConfig - The legacy JTD configuration.
+ * @returns Transformed Jump To Dashboard configuration.
  */
 export const transformJtdConfigToJumpToDashboardConfig = (
   jtdConfig: JtdConfig,
@@ -70,10 +70,10 @@ export const isPivotJumpToDashboardConfig = (
 };
 
 /**
- * Transform common part of public JumpToDashboardConfig to inner JtdConfig format
+ * Transform common part of public JumpToDashboardConfig to inner JtdConfig format.
  *
- * @param jumpConfig - The new Jump To Dashboard configuration
- * @returns Transformed legacy JTD configuration
+ * @param jumpConfig - The new Jump To Dashboard configuration.
+ * @returns Transformed legacy JTD configuration.
  */
 export const transformJumpToDashboardConfigToJtdConfigCommon = (
   jumpConfig: JumpToDashboardConfig | JumpToDashboardConfigForPivot,
@@ -101,10 +101,10 @@ export const transformJumpToDashboardConfigToJtdConfigCommon = (
 };
 
 /**
- * Transform public JumpToDashboardConfig to inner JtdConfig format
+ * Transform public JumpToDashboardConfig to inner JtdConfig format.
  *
- * @param jumpConfig - The public Jump To Dashboard configuration
- * @returns Transformed legacy JTD configuration
+ * @param jumpConfig - The public Jump To Dashboard configuration.
+ * @returns Transformed legacy JTD configuration.
  */
 const transformJumpToDashboardConfigToJtdConfig = (
   jumpConfig: JumpToDashboardConfig,
@@ -150,10 +150,10 @@ export const transformJumpToDashboardConfigToJtdConfigForPivot = (
 };
 
 /**
- * Type guard to check if a config is a JumpToDashboardConfig
+ * Type guard to check if a config is a JumpToDashboardConfig.
  *
- * @param config - The configuration to check
- * @returns True if the config is a JumpToDashboardConfig
+ * @param config - The configuration to check.
+ * @returns True if the config is a JumpToDashboardConfig.
  */
 export const isJumpToDashboardConfig = (
   config: JtdConfig | JumpToDashboardConfig | JumpToDashboardConfigForPivot,
@@ -163,10 +163,10 @@ export const isJumpToDashboardConfig = (
 
 /**
  * Normalize configuration to JumpToDashboardConfig format
- * Accepts both legacy JtdConfig and new JumpToDashboardConfig
+ * Accepts both legacy JtdConfig and new JumpToDashboardConfig.
  *
- * @param config - Either JtdConfig or JumpToDashboardConfig
- * @returns Normalized JumpToDashboardConfig
+ * @param config - Either JtdConfig or JumpToDashboardConfig.
+ * @returns Normalized JumpToDashboardConfig.
  */
 export const normalizeToJumpToDashboardConfig = (
   config: JtdConfig | JumpToDashboardConfig,
@@ -179,10 +179,10 @@ export const normalizeToJumpToDashboardConfig = (
 
 /**
  * Normalize configuration to legacy JtdConfig format
- * Accepts both legacy JtdConfig and new JumpToDashboardConfig
+ * Accepts both legacy JtdConfig and new JumpToDashboardConfig.
  *
- * @param config - Either JtdConfig or JumpToDashboardConfig
- * @returns Normalized JtdConfig
+ * @param config - Either JtdConfig or JumpToDashboardConfig.
+ * @returns Normalized JtdConfig.
  */
 export const normalizeToJtdConfig = (
   config: JtdConfig | JumpToDashboardConfig | JumpToDashboardConfigForPivot,
@@ -224,9 +224,9 @@ export const normalizeToJtdConfig = (
  * An enabled panel item wins over a disabled one; a disabled item matches only when no enabled
  * item does (in the given location's panel, or in any panel when no location is given). The index
  * in the returned id counts all items.
- * @param dimension - The dimension or measure object
- * @param panels - Constructed panels with PanelItems
- * @returns PivotDimId like "columns.0", "rows.1", "values.0"
+ * @param dimension - The dimension or measure object.
+ * @param panels - Constructed panels with PanelItems.
+ * @returns PivotDimId like "columns.0", "rows.1", "values.0".
  */
 export const dimensionToPivotDimId = (
   dimension: Attribute | Measure | { dimension: Attribute; location: 'row' | 'column' | 'value' },
@@ -242,7 +242,7 @@ export const dimensionToPivotDimId = (
 };
 
 /**
- * Find dimension in a specific panel based on location
+ * Find dimension in a specific panel based on location.
  */
 const findDimensionInPanel = (
   dimension: Attribute | Measure,
@@ -260,7 +260,7 @@ const findDimensionInPanel = (
 
 /**
  * Search for dimension across all panels. An enabled item in any panel wins over a disabled one
- * in an earlier panel; a disabled item matches only when no panel has an enabled match
+ * in an earlier panel; a disabled item matches only when no panel has an enabled match.
  */
 const findDimensionInAllPanels = (
   dimension: Attribute | Measure,
@@ -283,12 +283,12 @@ const findDimensionInAllPanels = (
  * item kept at its saved place never wins over the enabled item the pivot shows. When no enabled
  * item matches, falls back to a disabled one, since loading reads JTD targets on disabled items
  * too and a copy made by Fusion keeps them.
- * Returns the item's index among all items (disabled ones included), or -1 if not found
+ * Returns the item's index among all items (disabled ones included), or -1 if not found.
  *
- * @param dimension - The dimension or measure to find
- * @param items - The panel items to search
- * @param enabledOnly - Skip the fallback to disabled items
- * @returns The item's index among all items, or -1 if not found
+ * @param dimension - The dimension or measure to find.
+ * @param items - The panel items to search.
+ * @param enabledOnly - Skip the fallback to disabled items.
+ * @returns The item's index among all items, or -1 if not found.
  */
 const findDimensionInItems = (
   dimension: Attribute | Measure,
@@ -301,7 +301,7 @@ const findDimensionInItems = (
 };
 
 /**
- * Check if a dimension corresponds to a specific panel item
+ * Check if a dimension corresponds to a specific panel item.
  */
 const isDimensionForPanelItem = (dimension: Attribute | Measure, panelItem: PanelItem): boolean => {
   const dim = dimension as (Attribute | Measure) & {
@@ -365,10 +365,10 @@ const isDimensionForPanelItem = (dimension: Attribute | Measure, panelItem: Pane
 };
 
 /**
- * Convert PivotDimId back to Dimension/Measure using widget structure
- * @param pivotDimId - PivotDimId like "columns.0", "rows.1", "values.0"
- * @param widgetStructure - Widget structure with rows/columns/values arrays
- * @returns The dimension or measure object, or null if not found
+ * Convert PivotDimId back to Dimension/Measure using widget structure.
+ * @param pivotDimId - PivotDimId like "columns.0", "rows.1", "values.0".
+ * @param widgetStructure - Widget structure with rows/columns/values arrays.
+ * @returns The dimension or measure object, or null if not found.
  */
 export const pivotDimIdToDimension = (
   pivotDimId: PivotDimId,
@@ -390,10 +390,10 @@ export const pivotDimIdToDimension = (
 };
 
 /**
- * Convert Map-based pivot targets to array-based pivot targets (for internal JtdConfig)
- * @param targetsMap - Map of dimensions/measures to targets
- * @param panels - Widget metadata panels (source of truth for dimension positions)
- * @returns Array of targets with pivotDimensions
+ * Convert Map-based pivot targets to array-based pivot targets (for internal JtdConfig).
+ * @param targetsMap - Map of dimensions/measures to targets.
+ * @param panels - Widget metadata panels (source of truth for dimension positions).
+ * @returns Array of targets with pivotDimensions.
  */
 export const mapTargetsToArrayTargets = (
   targetsMap: Map<

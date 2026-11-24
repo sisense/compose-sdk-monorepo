@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react';
-import { Mock } from 'vitest';
+import type { Mock } from 'vitest';
 
 import { useGetChat } from '@/modules/ai/use-get-chat';
 import { useLastNlqResponseFromHistory } from '@/modules/ai/use-last-nlq-response-from-history';

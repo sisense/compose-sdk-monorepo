@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { I18nextProvider } from 'react-i18next';
 
-import { CustomTranslationObject } from '../../types';
+import type { CustomTranslationObject } from '../../types';
 import { useInitializedI18n } from './use-initialized-i18n';
 
 type I18nProviderProps = {

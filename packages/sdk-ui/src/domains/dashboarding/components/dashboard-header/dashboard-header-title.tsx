@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 
 import { DashboardHeaderTargets } from '@/domains/dashboarding/components/dashboard-header/dashboard-header-targets';
-import { HeaderItem } from '@/domains/shared/header';
+import type { HeaderItem } from '@/domains/shared/header';
 
 const StyledDashboardHeaderTitle = styled.div`
   /* min-width:0 lets the title shrink within its flex cell so a long title ellipsizes instead of

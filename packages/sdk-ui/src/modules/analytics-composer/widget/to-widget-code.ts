@@ -3,9 +3,9 @@ import {
   isCustomWidgetProps,
   isPivotTableWidgetProps,
 } from '@/domains/widgets/components/widget-by-id/utils.js';
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { TranslatableError } from '@/infra/translation/translatable-error';
-import { ChartType } from '@/types';
+import type { ChartType } from '@/types';
 
 import { generateCode } from '../code/generate-code.js';
 import { stringifyFilters } from '../code/stringify-filters.js';
@@ -21,7 +21,7 @@ import {
 } from '../code/stringify-props.js';
 import { CODE_TEMPLATES_INDENT } from '../common/constants.js';
 import { checkIfMeasuresExist, validateChartType } from '../common/utils.js';
-import {
+import type {
   ByIdWidgetCodeParams,
   ChartWidgetCodeProps,
   ClientSideWidgetCodeParams,
@@ -30,7 +30,7 @@ import {
   TemplateKeyMapByWidgetType,
   UiFramework,
 } from '../types.js';
-import { CodeTemplateKey } from '../types.js';
+import type { CodeTemplateKey } from '../types.js';
 
 const widgetByIdTemplateKeys: CodeTemplateKey[] = ['executeQueryByWidgetIdTmpl', 'widgetByIdTmpl'];
 const widgetTemplateKey: CodeTemplateKey = 'chartWidgetTmpl';
@@ -38,7 +38,7 @@ const pivotTableWidgetTemplateKey: CodeTemplateKey = 'pivotTableWidgetTmpl';
 const customWidgetTemplateKey: CodeTemplateKey = 'customWidgetTmpl';
 
 const stringifyChartType = (chartType: ChartType): string => {
-  return chartType as string;
+  return chartType;
 };
 
 export const toWidgetCodeById = ({

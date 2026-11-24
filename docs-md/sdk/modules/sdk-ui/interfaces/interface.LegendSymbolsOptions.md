@@ -4,7 +4,7 @@ title: LegendSymbolsOptions
 
 # Interface LegendSymbolsOptions
 
-Configuration for legend symbols
+Configuration for legend symbols.
 
 ## Properties
 
@@ -12,7 +12,7 @@ Configuration for legend symbols
 
 > **height**?: `number`
 
-Height of the legend symbol in pixels
+Height of the legend symbol in pixels.
 
 ***
 
@@ -20,7 +20,7 @@ Height of the legend symbol in pixels
 
 > **padding**?: `number`
 
-Padding between the symbol and text of each legend item, in pixels
+Padding between the symbol and text of each legend item, in pixels.
 
 ***
 
@@ -28,7 +28,7 @@ Padding between the symbol and text of each legend item, in pixels
 
 > **radius**?: `number`
 
-Border radius applied to symbols. Set to half of the `height` value to create a circle
+Border radius applied to symbols. Set to half of the `height` value to create a circle.
 
 ***
 
@@ -50,4 +50,4 @@ true
 
 > **width**?: `number`
 
-Width of the legend symbol in pixels
+Width of the legend symbol in pixels.

@@ -1,15 +1,15 @@
 import { getJtdClickHandler, getJtdClickHandlerForMultiplePoints } from './jtd-handlers.js';
-import { JtdActions, JtdContext, JtdCoreData } from './jtd-types.js';
+import type { JtdActions, JtdContext, JtdCoreData } from './jtd-types.js';
 
 export const jumpToDashboardMenuId = 'jump-to-dashboard-menu';
 
 /**
- * Get the JTD menu item for a specific data point of the specific widget
+ * Get the JTD menu item for a specific data point of the specific widget.
  *
- * @param coreData - Core data (config, widget props, point)
- * @param context - Context data (filters)
- * @param actions - Action functions
- * @returns The JTD menu item
+ * @param coreData - Core data (config, widget props, point).
+ * @param context - Context data (filters).
+ * @param actions - Action functions.
+ * @returns The JTD menu item.
  */
 export const getJumpToDashboardMenuItem = (
   coreData: JtdCoreData,
@@ -66,12 +66,12 @@ export const getJumpToDashboardMenuItem = (
 };
 
 /**
- * Get the JTD menu item for multiple data points of the specific widget
+ * Get the JTD menu item for multiple data points of the specific widget.
  *
- * @param coreData - Core data (config, widget props, points)
- * @param context - Context data (filters)
- * @param actions - Action functions
- * @returns The JTD menu item
+ * @param coreData - Core data (config, widget props, points).
+ * @param context - Context data (filters).
+ * @param actions - Action functions.
+ * @returns The JTD menu item.
  */
 export const getJumpToDashboardMenuItemForMultiplePoints = (
   coreData: JtdCoreData,

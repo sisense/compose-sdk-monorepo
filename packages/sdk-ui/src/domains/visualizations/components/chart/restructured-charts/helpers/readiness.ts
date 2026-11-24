@@ -1,5 +1,5 @@
 import { hasNoResults } from '../../components/regular-chart/has-no-results.js';
-import { ChartReadinessState } from '../types.js';
+import type { ChartReadinessState } from '../types.js';
 
 /**
  * Whether the terminal empty overlay is what the chart settles on: no dimensions to

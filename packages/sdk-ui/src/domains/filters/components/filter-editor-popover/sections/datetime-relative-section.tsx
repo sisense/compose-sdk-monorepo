@@ -2,18 +2,12 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import styled from '@emotion/styled';
-import { TFunction } from '@sisense/sdk-common';
-import {
-  DateLevels,
-  DateOperators,
-  DimensionalLevelAttribute,
-  Filter,
-  FilterConfig,
-  filterFactory,
-} from '@sisense/sdk-data';
+import type { TFunction } from '@sisense/sdk-common';
+import type { DimensionalLevelAttribute, Filter, FilterConfig } from '@sisense/sdk-data';
+import { DateLevels, DateOperators, filterFactory } from '@sisense/sdk-data';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 import { createLevelAttribute } from '@/shared/utils/create-level-attribute';
 
 import { Checkbox } from '../../common/index.js';

@@ -1,16 +1,12 @@
-import type { Filter } from '@sisense/sdk-data';
 import type { HttpClient } from '@sisense/sdk-rest-client';
 
-import { prepareCommonFiltersConnectionProps } from '@/domains/dashboarding/common-filters/common-filters-connector.js';
-import { connectWidgetFilters } from '@/domains/dashboarding/common-filters/use-convert-filter-relations.js';
-import { getWidgetDataOptionsWithDrilldown } from '@/domains/dashboarding/common-filters/utils.js';
+import { withDashboardFilters } from '@/domains/dashboarding/common-filters/dashboard-widget-query.js';
 import type { DashboardProps } from '@/domains/dashboarding/types.js';
 import {
   isChartWidgetProps,
   isPivotTableWidgetProps,
 } from '@/domains/widgets/components/widget-by-id/utils.js';
-import type { WidgetProps } from '@/domains/widgets/components/widget/types';
-import { abilitiesOf, widgetKeyOf } from '@/domains/widgets/widget-identity';
+import type { WidgetMetadataLookup } from '@/domains/widgets/widget-identity/widget-metadata-lookup.js';
 import {
   DASHBOARD_NARRATIVE_MAX_QUERIES,
   type DashboardNarrativeByIdOptions,
@@ -21,11 +17,7 @@ import {
   getDashboardNarrativeByDashboardId,
   isRetryableDashboardNarrativeError,
 } from '@/infra/api/narrative/dashboard-narrative-endpoints.js';
-import { i18nextInstance } from '@/infra/translation/initialize-i18n.js';
-import {
-  type FilterRelationsRules,
-  splitFiltersAndRelations,
-} from '@/shared/utils/filter-relations.js';
+import { splitFiltersAndRelations } from '@/shared/utils/filter-relations.js';
 
 import type { NarrativeData } from '../components/narrative/types.js';
 import { buildDashboardNarrativeQueries } from './build-dashboard-narrative-queries.js';
@@ -53,6 +45,11 @@ export type GetNarrativeFromDashboardOptions = {
   includeFilters?: boolean;
   /** The control that asked for the narrative, for the service's usage tracking. */
   triggerType?: DashboardNarrativeTriggerType;
+  /**
+   * The registry holding plugin and custom widget definitions, so the dashboard filters reach
+   * each widget as on the rendered dashboard. Built-in widgets resolve without it.
+   */
+  widgetRegistry?: WidgetMetadataLookup;
 };
 
 /**
@@ -75,53 +72,19 @@ export function isNoDataNarrativeError(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === 'no-data';
 }
 
-// The filters are only read: a change they would request has nowhere to go.
-const noop = () => {};
-
-/**
- * Applies the dashboard filters to one widget the way the rendered dashboard does: the filters
- * the widget does not ignore become slice filters merged with its own, filters on an attribute the
- * widget itself selects by stay highlights and are not applied, and the relations among the
- * dashboard filters carry over, as do the widget's own relations.
- * @param widget - Chart or pivot widget.
- * @param filters - Dashboard filters.
- * @param relations - Relations among the dashboard filters, if any.
- * @param dashboard - Dashboard holding the per-widget filter options.
- * @returns The widget with the dashboard filters merged into its own.
- */
-function withDashboardFilters(
-  widget: WidgetProps,
-  filters: Filter[],
-  relations: FilterRelationsRules | null,
-  dashboard: Pick<DashboardForNarrative, 'widgetsOptions'>,
-): WidgetProps {
-  if (!isChartWidgetProps(widget) && !isPivotTableWidgetProps(widget)) return widget;
-  const { filters: sliceFilters } = prepareCommonFiltersConnectionProps(
-    filters,
-    noop,
-    // Only built-in chart and pivot widgets get here; built-in abilities need no registry.
-    { key: widgetKeyOf(widget), abilities: abilitiesOf(widget) },
-    getWidgetDataOptionsWithDrilldown(widget),
-    dashboard.widgetsOptions?.[widget.id]?.filtersOptions ?? {},
-    i18nextInstance.t,
-  );
-  return {
-    ...widget,
-    filters: connectWidgetFilters(filters, relations, sliceFilters, widget.filters),
-  };
-}
-
 /**
  * Builds the queries of a dashboard that is not saved — the same queries a narrative widget placed
  * on it sends: one per non-narrative widget visible in the layout, in layout order, or per
  * non-narrative widget, in list order, when there is no layout.
  * @param dashboard - Dashboard props.
  * @param includeFilters - Whether the dashboard filters apply.
+ * @param widgetRegistry - The registry holding plugin and custom widget definitions.
  * @returns Queries, not yet capped, and how many chart and pivot widgets yield none.
  */
 function buildQueries(
   dashboard: DashboardForNarrative,
   includeFilters: boolean,
+  widgetRegistry?: WidgetMetadataLookup,
 ): { queries: DashboardNarrativeQuery[]; omittedWidgetCount: number } {
   const described = getNarrativeSiblings(dashboard.widgets, dashboard.layoutOptions?.widgetsPanel);
 
@@ -130,7 +93,9 @@ function buildQueries(
       ? { filters: [], relations: null }
       : splitFiltersAndRelations(dashboard.filters);
   const connected = filters.length
-    ? described.map((widget) => withDashboardFilters(widget, filters, relations, dashboard))
+    ? described.map((widget) =>
+        withDashboardFilters(widget, filters, relations, dashboard, widgetRegistry),
+      )
     : described;
 
   const queries = buildDashboardNarrativeQueries(connected, dashboard.defaultDataSource);
@@ -173,11 +138,11 @@ export async function getNarrativeFromDashboard(
   source: { dashboardId: string } | { dashboard: DashboardForNarrative },
   options: GetNarrativeFromDashboardOptions = {},
 ): Promise<DashboardNarrativeResult> {
-  const { includeFilters = true, triggerType } = options;
+  const { includeFilters = true, triggerType, widgetRegistry } = options;
   const target =
     'dashboardId' in source
       ? { dashboardId: source.dashboardId, includeFilters }
-      : buildQueries(source.dashboard, includeFilters);
+      : buildQueries(source.dashboard, includeFilters, widgetRegistry);
   const result = await requestDashboardNarrative(httpClient, target, {
     subActionType: 'generate',
     triggerType,

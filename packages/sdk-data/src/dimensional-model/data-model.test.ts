@@ -1,12 +1,12 @@
 import { describe, expect, test, vi } from 'vitest';
 
-import { DataSourceInfo } from '../interfaces.js';
+import type { DataSourceInfo } from '../interfaces.js';
 import { TranslatableError } from '../translation/translatable-error.js';
 import { DimensionalAttribute } from './attributes/attributes.js';
 import { DimensionalElement } from './base.js';
 import { DimensionalDataModel } from './data-model.js';
 import { DimensionalDimension } from './dimensions/dimensions.js';
-import { Element } from './interfaces.js';
+import type { Element } from './interfaces.js';
 import { DimensionalBaseMeasure } from './measures/measures.js';
 
 describe('DimensionalDataModel', () => {

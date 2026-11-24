@@ -1,10 +1,8 @@
 import { type JaqlPanel, type JaqlRequest, UserType } from '@sisense/sdk-pivot-query-client';
 import { type PivotTreeNode } from '@sisense/sdk-pivot-ui';
 
-import {
-  type PivotTableDataOptions,
-  StyledColumn,
-} from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { StyledColumn } from '@/domains/visualizations/core/chart-data-options/types.js';
+import { type PivotTableDataOptions } from '@/domains/visualizations/core/chart-data-options/types.js';
 
 import { createHeaderCellValueFormatter } from './header-cell-value-formatter.js';
 
@@ -81,6 +79,64 @@ describe('createHeaderCellValueFormatter', () => {
     const [dateValue, format] = dateFormatterMock.mock.calls[0];
     expect(dateValue.toISOString()).toBe(cell.value);
     expect(format).toBe((dataOptions.rows?.[0] as StyledColumn).dateFormat);
+  });
+
+  describe('a datetime calculated dimension, which the engine sends as day-first text', () => {
+    const dataOptions = {
+      rows: [{ dateFormat: 'yyyy', column: { type: 'datelevel' } }],
+    } as PivotTableDataOptions;
+    const panelItem = (type?: string, level: string | null = 'years') =>
+      ({
+        jaql: { type, datatype: 'datetime', level: level ?? undefined },
+        field: { index: 0 },
+      } as JaqlPanel);
+
+    it('parses the text day first and formats it with the mask', () => {
+      const cell = { value: '21/7/2011 15:00:00 PM', content: null } as unknown as PivotTreeNode;
+      const formatter = createHeaderCellValueFormatter(dataOptions, dateFormatterMock);
+
+      formatter(cell, panelItem('calculated_dimension'), jaqlMock);
+
+      expect(cell.content).toBe('formatted date');
+      const [date, format] = dateFormatterMock.mock.calls[0];
+      expect(date.toISOString()).toBe('2011-07-21T15:00:00.000Z');
+      expect(format).toBe('yyyy');
+    });
+
+    it('parses the text for a calculated dimension stored at a time level', () => {
+      const cell = { value: '15/7/2011 03:00:00 AM', content: null } as unknown as PivotTreeNode;
+      const formatter = createHeaderCellValueFormatter(dataOptions, dateFormatterMock);
+      // Hours and minutes are stored as `dateTimeLevel` plus a bucket, with no `level`
+      const noLevelItem = panelItem('calculated_dimension', null);
+      const timeLevelItem = {
+        ...noLevelItem,
+        jaql: { ...noLevelItem.jaql, dateTimeLevel: 'minutes', bucket: '60' },
+      } as JaqlPanel;
+
+      formatter(cell, timeLevelItem, jaqlMock);
+
+      expect(dateFormatterMock.mock.calls[0][0].toISOString()).toBe('2011-07-15T03:00:00.000Z');
+    });
+
+    it('leaves the text alone for a calculated dimension with no stored level', () => {
+      const cell = { value: '1/1/2012 00:46:00 AM', content: null } as unknown as PivotTreeNode;
+      const formatter = createHeaderCellValueFormatter(dataOptions, dateFormatterMock);
+
+      formatter(cell, panelItem('calculated_dimension', null), jaqlMock);
+
+      expect(cell.content).toBe('1/1/2012 00:46:00 AM');
+      expect(dateFormatterMock).not.toHaveBeenCalled();
+    });
+
+    it('leaves the same text alone for an item that is not a calculated dimension', () => {
+      const cell = { value: '21/7/2011 15:00:00 PM', content: null } as unknown as PivotTreeNode;
+      const formatter = createHeaderCellValueFormatter(dataOptions, dateFormatterMock);
+
+      formatter(cell, panelItem(), jaqlMock);
+
+      expect(cell.content).toBe('21/7/2011 15:00:00 PM');
+      expect(dateFormatterMock).not.toHaveBeenCalled();
+    });
   });
 
   it("shouldn't format measures header cell value", () => {

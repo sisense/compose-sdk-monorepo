@@ -1,8 +1,8 @@
 import { measureFactory } from '@sisense/sdk-data';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
-import { AreamapChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
-import { AreamapChartDataOptions } from '@/index';
+import type { AreamapChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { AreamapChartDataOptions } from '@/index';
 
 import { dataOptionsTranslators } from './data-options.js';
 

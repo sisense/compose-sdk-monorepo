@@ -6,4 +6,4 @@ title: DecimalScale
 
 > **DecimalScale**: `"auto"` \| `number`
 
-The number of decimal places
+The number of decimal places.

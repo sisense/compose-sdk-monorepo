@@ -1,7 +1,8 @@
 import { PivotQueryClient } from '@sisense/sdk-pivot-query-client';
 import { DimensionalQueryClient } from '@sisense/sdk-query-client';
 import { getAuthenticator, HttpClient } from '@sisense/sdk-rest-client';
-import { beforeEach, describe, expect, it, Mock, vi } from 'vitest';
+import type { Mock } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TranslatableError } from '../translation/translatable-error';
 import { createClientApplication } from './client-application';

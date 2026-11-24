@@ -1,4 +1,5 @@
-import React, { forwardRef, MouseEventHandler } from 'react';
+import type { MouseEventHandler } from 'react';
+import React, { forwardRef } from 'react';
 
 import classNames from 'classnames';
 

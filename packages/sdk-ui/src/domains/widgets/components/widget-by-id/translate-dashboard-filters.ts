@@ -1,23 +1,14 @@
-import {
-  BackgroundFilterJaql,
-  BaseJaql,
-  createFilterFromJaql,
-  IncludeAllFilterJaql,
-} from '@sisense/sdk-data';
+import type { BackgroundFilterJaql, BaseJaql, IncludeAllFilterJaql } from '@sisense/sdk-data';
+import { createFilterFromJaql } from '@sisense/sdk-data';
 
-import {
+import type {
   CascadingFilterDto,
   DashboardDto,
   FilterDto,
 } from '../../../../infra/api/types/dashboard-dto.js';
 import { extractFilterModelFromJaql, extractWidgetFilters } from './translate-widget-filters.js';
-import {
-  FiltersIgnoringRules,
-  FusionWidgetType,
-  PanelItem,
-  WidgetDashboardFilterMode,
-  WidgetDto,
-} from './types.js';
+import type { FiltersIgnoringRules, FusionWidgetType, PanelItem, WidgetDto } from './types.js';
+import { WidgetDashboardFilterMode } from './types.js';
 import { getEnabledPanelItems, mergeFilters } from './utils.js';
 
 /**
@@ -78,9 +69,7 @@ function splitCascadingDashboardFilters(dashboardFilters: Array<FilterDto | Casc
     if (filter.isCascading) {
       const cascadingFilter = filter;
       const { disabled } = cascadingFilter;
-      const splittedFilters = cascadingFilter.levels.map(
-        (level) => ({ jaql: level, disabled } as FilterDto),
-      );
+      const splittedFilters = cascadingFilter.levels.map((level) => ({ jaql: level, disabled }));
       splitDashboardFilters.push(...splittedFilters);
     } else {
       splitDashboardFilters.push(filter);
@@ -93,7 +82,7 @@ function splitCascadingDashboardFilters(dashboardFilters: Array<FilterDto | Casc
 /**
  * Retrieves the dashboard filters with optional exclusion rules.
  *
- * @param dashboardFilters - The array of dashboard filters
+ * @param dashboardFilters - The array of dashboard filters.
  * @param filtersIgnoringRules - Optional rules for excluding filters.
  * @returns An array of filtered dashboard filters.
  */
@@ -125,7 +114,7 @@ export function getDashboardFilters(
 /**
  * Retrieves the dashboard background filters.
  *
- * @param dashboardFilters - The array of dashboard filters
+ * @param dashboardFilters - The array of dashboard filters.
  * @returns An array of background filters from the dashboard.
  */
 export function getDashboardBackgroundFilters(

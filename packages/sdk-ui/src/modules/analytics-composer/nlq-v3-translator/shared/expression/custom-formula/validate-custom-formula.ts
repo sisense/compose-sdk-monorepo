@@ -1,5 +1,5 @@
 /**
- * Custom Formula Validation Utilities
+ * Custom Formula Validation Utilities.
  *
  * This module provides validation functions specifically for measureFactory.customFormula
  * to ensure that bracket references in formulas match the provided context keys.
@@ -27,15 +27,15 @@ export interface FormulaValidationResult {
 }
 
 export interface FormulaValidationOptions {
-  /** Whether to warn about unused context keys (default: true) */
+  /** Whether to warn about unused context keys (default: true). */
   warnUnusedContext?: boolean;
-  /** Whether to treat unused context keys as errors instead of warnings (default: true) */
+  /** Whether to treat unused context keys as errors instead of warnings (default: true). */
   errorOnUnusedContext?: boolean;
-  /** Whether to allow empty formulas (default: false) */
+  /** Whether to allow empty formulas (default: false). */
   allowEmptyFormula?: boolean;
-  /** Custom error message prefix for better context */
+  /** Custom error message prefix for better context. */
   errorPrefix?: string;
-  /** When provided, xdiff args are validated as datetime dimensions and level-matched */
+  /** When provided, xdiff args are validated as datetime dimensions and level-matched. */
   schemaIndex?: SchemaIndex;
   /**
    * Whether a formula referencing raw attributes must wrap them in an aggregative function
@@ -566,9 +566,9 @@ function validateTimeDiffCalls(ctx: ValidatorCtx): void {
  * Extracts the raw argument strings from each call to the named function in a formula.
  * Skips calls inside quoted strings; unparseable calls (unbalanced parentheses) are omitted.
  *
- * @param formula - The formula string to scan for function calls
- * @param funcName - The function name to match (case-insensitive)
- * @returns An array of argument lists, one inner array per matched call, or an empty array when no calls are found
+ * @param formula - The formula string to scan for function calls.
+ * @param funcName - The function name to match (case-insensitive).
+ * @returns An array of argument lists, one inner array per matched call, or an empty array when no calls are found.
  */
 export function extractFunctionArgs(formula: string, funcName: string): string[][] {
   const escaped = funcName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -670,10 +670,10 @@ function validateBoundedNumericArgs(ctx: ValidatorCtx): void {
  * // result.isValid === true
  * ```
  *
- * @param formula - The formula string containing bracket references
- * @param context - The context object mapping keys to attributes/measures/filters
- * @param options - Additional validation options
- * @returns Validation result with errors, warnings, and analysis
+ * @param formula - The formula string containing bracket references.
+ * @param context - The context object mapping keys to attributes/measures/filters.
+ * @param options - Additional validation options.
+ * @returns Validation result with errors, warnings, and analysis.
  */
 export function validateFormulaReferences(
   formula: string,
@@ -725,10 +725,10 @@ export function validateFormulaReferences(
  * Wrapper validation function that throws on validation errors.
  * Useful for cases where you want to fail fast with clear error messages.
  *
- * @param formula - The formula string to validate
- * @param context - The context object to validate against
- * @param options - Validation options
- * @throws Error if validation fails
+ * @param formula - The formula string to validate.
+ * @param context - The context object to validate against.
+ * @param options - Validation options.
+ * @throws Error if validation fails.
  */
 export function validateCustomFormula(
   formula: string,

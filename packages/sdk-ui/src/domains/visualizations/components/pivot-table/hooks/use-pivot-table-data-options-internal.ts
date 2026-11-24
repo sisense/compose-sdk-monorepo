@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 
 import { translatePivotTableDataOptions } from '@/domains/visualizations/core/chart-data-options/translate-data-options.js';
-import {
+import type {
   PivotTableDataOptions,
   PivotTableDataOptionsInternal,
 } from '@/domains/visualizations/core/chart-data-options/types.js';
 import { safeCombine } from '@/domains/visualizations/core/chart-data-options/utils.js';
 
-import { PivotSortCriteria } from '../sorting-utils.js';
+import type { PivotSortCriteria } from '../sorting-utils.js';
 
 type UsePivotTableDataOptionsInternalResult = {
   dataOptionsInternal: PivotTableDataOptionsInternal;

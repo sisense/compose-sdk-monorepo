@@ -1,17 +1,17 @@
 import { BaseDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/base-design-options.js';
-import { DesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
-import { CalendarHeatmapStyleOptions, ChartStyleOptions } from '@/types';
+import type { DesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
+import type { CalendarHeatmapStyleOptions, ChartStyleOptions } from '@/types';
 
 import { CALENDAR_HEATMAP_DEFAULTS } from './constants.js';
 
 /**
- * Translates calendar heatmap style options to design options
+ * Translates calendar heatmap style options to design options.
  *
  * Converts user-provided style options to the internal design options format
  * used by the chart engine, applying default values where necessary.
  *
- * @param styleOptions - User-provided calendar heatmap style options
- * @returns Translated design options for internal use
+ * @param styleOptions - User-provided calendar heatmap style options.
+ * @returns Translated design options for internal use.
  */
 export function translateCalendarHeatmapStyleOptionsToDesignOptions(
   styleOptions: CalendarHeatmapStyleOptions,
@@ -51,13 +51,13 @@ export function translateCalendarHeatmapStyleOptionsToDesignOptions(
 }
 
 /**
- * Type guard to check if style options are valid for calendar heatmap charts
+ * Type guard to check if style options are valid for calendar heatmap charts.
  *
  * Validates that the provided style options are properly structured for calendar heatmap charts.
  * Since all style options are optional, this primarily checks for basic object structure.
  *
- * @param styleOptions - Style options to validate
- * @returns True if the style options are valid for calendar heatmap charts
+ * @param styleOptions - Style options to validate.
+ * @returns True if the style options are valid for calendar heatmap charts.
  */
 export function isCalendarHeatmapStyleOptions(
   styleOptions: ChartStyleOptions,

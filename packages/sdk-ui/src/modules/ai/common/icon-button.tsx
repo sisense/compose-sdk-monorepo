@@ -1,4 +1,5 @@
-import styled, { CreateStyled } from '@emotion/styled';
+import type { CreateStyled } from '@emotion/styled';
+import styled from '@emotion/styled';
 import MuiIconButton, {
   type IconButtonProps as MuiIconButtonProps,
 } from '@mui/material/IconButton';

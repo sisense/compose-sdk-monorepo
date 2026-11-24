@@ -1,4 +1,4 @@
-import { HttpClient } from '@sisense/sdk-rest-client';
+import type { HttpClient } from '@sisense/sdk-rest-client';
 
 import * as mockGlobals from '@/__mocks__/data/mock-globals.json';
 import * as mockSystemSettings from '@/__mocks__/data/mock-system-settings.json';

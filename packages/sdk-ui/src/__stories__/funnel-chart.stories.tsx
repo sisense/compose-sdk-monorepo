@@ -1,5 +1,5 @@
 import { Chart } from '../domains/visualizations/components/chart';
-import { FunnelStyleOptions } from '../types';
+import type { FunnelStyleOptions } from '../types';
 import { templateForComponent } from './template';
 
 const template = templateForComponent(Chart);

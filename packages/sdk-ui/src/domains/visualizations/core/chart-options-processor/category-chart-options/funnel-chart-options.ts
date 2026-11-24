@@ -1,10 +1,9 @@
-/* eslint-disable max-params */
-import { CompleteThemeSettingsInternal, OptionsWithAlerts } from '../../../../../types';
-import { CategoricalChartDataOptionsInternal } from '../../chart-data-options/types';
-import { CategoricalChartData } from '../../chart-data/types';
-import { HighchartsOptionsInternal } from '../chart-options-service';
+import type { CompleteThemeSettingsInternal, OptionsWithAlerts } from '../../../../../types';
+import type { CategoricalChartDataOptionsInternal } from '../../chart-data-options/types';
+import type { CategoricalChartData } from '../../chart-data/types';
+import type { HighchartsOptionsInternal } from '../chart-options-service';
 import { getCategoryTooltipSettings } from '../tooltip';
-import { FunnelChartDesignOptions } from '../translations/design-options';
+import type { FunnelChartDesignOptions } from '../translations/design-options';
 import { getFunnelPlotOptions } from '../translations/funnel-plot-options';
 import { formatFunnelChartData } from '../translations/funnel-series';
 import { getLegendSettings } from '../translations/legend-section';
@@ -14,10 +13,10 @@ import { determineHighchartsChartType } from '../translations/translations-to-hi
  * Convert intermediate chart data, data options, and design options
  * into pure highcharts config data for funnel charts.
  *
- * @param chartData - the data for the chart in an intermediate format
- * @param chartDesignOptions - funnel chart specific design options
- * @param dataOptions - chart data options
- * @param themeSettings - theme settings
+ * @param chartData - The data for the chart in an intermediate format.
+ * @param chartDesignOptions - Funnel chart specific design options.
+ * @param dataOptions - Chart data options.
+ * @param themeSettings - Theme settings.
  */
 export const getFunnelChartOptions = (
   chartData: CategoricalChartData,

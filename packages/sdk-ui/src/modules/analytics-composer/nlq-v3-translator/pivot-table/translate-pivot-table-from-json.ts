@@ -1,9 +1,10 @@
-import { convertDataSource, Filter, FilterRelations } from '@sisense/sdk-data';
+import type { Filter, FilterRelations } from '@sisense/sdk-data';
+import { convertDataSource } from '@sisense/sdk-data';
 
-import { PivotTableProps } from '@/props.js';
+import type { PivotTableProps } from '@/props.js';
 
 import type { NlqTranslationError } from '../../types.js';
-import { NlqTranslationResult } from '../../types.js';
+import type { NlqTranslationOptions, NlqTranslationResult } from '../../types.js';
 import { translateFiltersFromJSON } from '../constructs/filters/translate-filters-from-json.js';
 import { translateHighlightsFromJSON } from '../constructs/filters/translate-filters-from-json.js';
 import { createSchemaIndex } from '../shared/utils/schema-index.js';
@@ -16,14 +17,19 @@ import {
 
 /**
  * Translates NLQ PivotTableJSON format to CSDK pivot table props.
- * Direction: JSON → CSDK
+ * Direction: JSON → CSDK.
  *
- * @param input - PivotTableInput object containing pivotTableJSON and data schema context
- * @returns NlqTranslationResult with PivotTableProps or errors
+ * @param input - PivotTableInput object containing pivotTableJSON and data schema context.
+ * @param _options - The widget types the JSON is translated against. Accepted so that every
+ *   from-JSON translator takes the same optional second argument, and read by none of the pivot
+ *   table's own translation: its data options keys are fixed (`rows`, `columns`, `values`,
+ *   `grandTotals`), not projected from a widget type's slots.
+ * @returns NlqTranslationResult with PivotTableProps or errors.
  * @sisenseInternal
  */
 export const translatePivotTableFromJSON = (
   input: PivotTableInput,
+  _options?: NlqTranslationOptions,
 ): NlqTranslationResult<PivotTableProps> => {
   const { data: pivotTableJSON, context } = input;
   const { dataSource, tables } = context;

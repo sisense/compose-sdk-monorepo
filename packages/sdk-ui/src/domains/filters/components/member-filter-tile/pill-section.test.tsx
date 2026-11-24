@@ -4,7 +4,8 @@ import { screen } from '@testing-library/react';
 import { getDefaultThemeSettings } from '@/infra/contexts/theme-provider/default-theme-settings';
 
 import { setup } from '../../../../__test-helpers__';
-import { PillSection, PillSectionProps } from './pill-section';
+import type { PillSectionProps } from './pill-section';
+import { PillSection } from './pill-section';
 
 const props: PillSectionProps = {
   selectedMembers: [

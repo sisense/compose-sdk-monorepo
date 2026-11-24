@@ -7,7 +7,7 @@ title: MenuItemSection
 > **MenuItemSection**: `object`
 
 Context menu section
-Used in [`ContextMenuProps`](../../sdk-ui/interfaces/interface.ContextMenuProps.md)
+Used in [`ContextMenuProps`](../../sdk-ui/interfaces/interface.ContextMenuProps.md).
 
 ## Type declaration
 
@@ -19,7 +19,7 @@ Used in [`ContextMenuProps`](../../sdk-ui/interfaces/interface.ContextMenuProps.
   `onClick?`: () => `void`;
  }[]
 
-Optional list of menu items
+Optional list of menu items.
 
 ***
 
@@ -27,4 +27,4 @@ Optional list of menu items
 
 **sectionTitle**?: `string`
 
-Optional section title
+Optional section title.

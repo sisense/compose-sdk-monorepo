@@ -17,7 +17,7 @@ This configuration allows you to customize the appearance and positioning of the
 
 **align**?: `"center"` \| `"left"` \| `"right"`
 
-The horizontal alignment of the total label compared to the point
+The horizontal alignment of the total label compared to the point.
 
 ***
 
@@ -25,7 +25,7 @@ The horizontal alignment of the total label compared to the point
 
 **backgroundColor**?: `"auto"` \| [`GradientColor`](type-alias.GradientColor.md) \| `string`
 
-Background color of the labels. `auto` uses the same color as the data point
+Background color of the labels. `auto` uses the same color as the data point.
 
 ***
 
@@ -33,7 +33,7 @@ Background color of the labels. `auto` uses the same color as the data point
 
 **borderColor**?: [`GradientColor`](type-alias.GradientColor.md) \| `string`
 
-Color of the labels border
+Color of the labels border.
 
 ***
 
@@ -41,7 +41,7 @@ Color of the labels border
 
 **borderRadius**?: `number`
 
-Border radius in pixels applied to the labels border, if visible
+Border radius in pixels applied to the labels border, if visible.
 
 #### Default
 
@@ -55,7 +55,7 @@ Border radius in pixels applied to the labels border, if visible
 
 **borderWidth**?: `number`
 
-Border width of the series labels, in pixels
+Border width of the series labels, in pixels.
 
 ***
 
@@ -63,7 +63,7 @@ Border width of the series labels, in pixels
 
 **delay**?: `number`
 
-The animation delay time in milliseconds. Set to 0 to render the data labels immediately
+The animation delay time in milliseconds. Set to 0 to render the data labels immediately.
 
 ***
 
@@ -72,7 +72,7 @@ The animation delay time in milliseconds. Set to 0 to render the data labels imm
 **enabled**: `boolean`
 
 Boolean flag that defines if total labels should be shown on the chart
-Total labels are only supported for stacked chart subtypes (Column, Bar, Area)
+Total labels are only supported for stacked chart subtypes (Column, Bar, Area).
 
 ***
 
@@ -80,7 +80,7 @@ Total labels are only supported for stacked chart subtypes (Column, Bar, Area)
 
 **prefix**?: `string`
 
-Text to be shown before the total label
+Text to be shown before the total label.
 
 ***
 
@@ -88,7 +88,7 @@ Text to be shown before the total label
 
 **rotation**?: `number`
 
-Rotation of total labels (in degrees)
+Rotation of total labels (in degrees).
 
 ***
 
@@ -96,7 +96,7 @@ Rotation of total labels (in degrees)
 
 **suffix**?: `string`
 
-Text to be shown after the total label
+Text to be shown after the total label.
 
 ***
 
@@ -104,7 +104,7 @@ Text to be shown after the total label
 
 **textStyle**?: [`TotalLabelsTextStyle`](type-alias.TotalLabelsTextStyle.md)
 
-Styling for labels text
+Styling for labels text.
 
 ***
 
@@ -112,7 +112,7 @@ Styling for labels text
 
 **verticalAlign**?: `"bottom"` \| `"middle"` \| `"top"`
 
-The vertical alignment of the total label compared to the point
+The vertical alignment of the total label compared to the point.
 
 ***
 
@@ -120,7 +120,7 @@ The vertical alignment of the total label compared to the point
 
 **xOffset**?: `number`
 
-Horizontal offset of the total label in pixels, relative to its horizontal alignment specified via `align`
+Horizontal offset of the total label in pixels, relative to its horizontal alignment specified via `align`.
 
 ***
 
@@ -128,4 +128,4 @@ Horizontal offset of the total label in pixels, relative to its horizontal align
 
 **yOffset**?: `number`
 
-Vertical offset of the total label in pixels, relative to its vertical alignment specified via `verticalAlign`
+Vertical offset of the total label in pixels, relative to its vertical alignment specified via `verticalAlign`.

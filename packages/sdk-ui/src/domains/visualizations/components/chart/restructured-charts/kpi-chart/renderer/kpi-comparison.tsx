@@ -1,21 +1,21 @@
-import { RefObject, useRef } from 'react';
+import type { RefObject } from 'react';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { KpiTextStyleInternal } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
+import type { KpiTextStyleInternal } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
 import { useThemeContext } from '@/infra/contexts/theme-provider/index.js';
 import type { KpiIconCondition, NumberFormatConfig } from '@/types.js';
 
+import type { KpiComparisonDisplay, KpiTargetTextOverrides } from './helpers.js';
 import {
   applyTextTransform,
   buildDeltaCaption,
   buildTargetReadout,
   formatDelta,
   formatKpiValue,
-  KpiComparisonDisplay,
-  KpiTargetTextOverrides,
 } from './helpers.js';
+import type { CardTextAlign } from './kpi-card-styles.js';
 import {
-  CardTextAlign,
   COMPARISON_ARROW_EM,
   COMPARISON_PRIMARY_GAP_PX,
   ComparisonArea,

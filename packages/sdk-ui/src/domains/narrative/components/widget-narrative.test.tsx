@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { server } from '@/__mocks__/msw';
 import { setup } from '@/__test-helpers__';
 import * as DM from '@/__test-helpers__/sample-ecommerce';
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import type { GetNlgInsightsResponse } from '@/infra/api/narrative/narrative-api-types.js';
 import {
   LEGACY_NARRATIVE_ENDPOINT,

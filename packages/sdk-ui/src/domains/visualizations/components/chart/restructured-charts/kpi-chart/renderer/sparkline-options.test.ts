@@ -1,10 +1,7 @@
-import Highcharts from '@sisense/sisense-charts';
+import type Highcharts from '@sisense/sisense-charts';
 
-import {
-  buildSparklineOptions,
-  SparklinePoint,
-  withIsolatedPointMarkers,
-} from './sparkline-options.js';
+import type { SparklinePoint } from './sparkline-options.js';
+import { buildSparklineOptions, withIsolatedPointMarkers } from './sparkline-options.js';
 
 // Every point here is connected to at least one neighbor (the interior null only breaks the line
 // between two otherwise-connected runs), so none of them qualifies for an isolated-point marker --
@@ -44,6 +41,13 @@ describe('buildSparklineOptions', () => {
     expect(options.credits?.enabled).toBe(false);
     expect(options.xAxis).toMatchObject({ visible: false });
     expect(options.yAxis).toMatchObject({ visible: false });
+  });
+
+  it('sets accessibility.enabled to false for every sparkline chart type', () => {
+    (['line', 'spline', 'area', 'column'] as const).forEach((chartType) => {
+      const options = buildSparklineOptions(points, chartType, '#123456');
+      expect(options.accessibility).toEqual({ enabled: false });
+    });
   });
 
   it('applies a gradient fill for the area chart type only', () => {

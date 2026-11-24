@@ -4,16 +4,22 @@ import {
   createMeasureHelper,
   getGranularityFromJaql,
 } from '../../../utils.js';
-import { Attribute, BaseMeasure, CalculatedMeasure, LevelAttribute } from '../../interfaces.js';
+import type {
+  Attribute,
+  BaseMeasure,
+  CalculatedMeasure,
+  LevelAttribute,
+} from '../../interfaces.js';
 import { isDatetime } from '../../simple-column-types.js';
-import { FilterJaql, Sort } from '../../types.js';
-import { CustomFormulaJaql, FilterJaqlInternal, RankingFilterJaql } from './types.js';
+import type { FilterJaql } from '../../types.js';
+import { Sort } from '../../types.js';
+import type { CustomFormulaJaql, FilterJaqlInternal, RankingFilterJaql } from './types.js';
 
 /**
- * Creates an attribute or level attribute from the provided filter JAQL object
+ * Creates an attribute or level attribute from the provided filter JAQL object.
  *
- * @param jaql - Filter JAQL object
- * @returns attribute or level attribute
+ * @param jaql - Filter JAQL object.
+ * @returns Attribute or level attribute.
  */
 export const createAttributeFromFilterJaql = (
   jaql: FilterJaql | FilterJaqlInternal,
@@ -38,10 +44,10 @@ export const createAttributeFromFilterJaql = (
 };
 
 /**
- * Creates a measure from the provided filter JAQL object
+ * Creates a measure from the provided filter JAQL object.
  *
- * @param jaql - Filter JAQL object
- * @returns Measure
+ * @param jaql - Filter JAQL object.
+ * @returns Measure.
  */
 export const createMeasureFromFilterJaql = (jaql: FilterJaqlInternal): BaseMeasure | undefined => {
   const { dim, title, datatype: dataType, agg, datasource: dataSource } = jaql;
@@ -59,10 +65,10 @@ export const createMeasureFromFilterJaql = (jaql: FilterJaqlInternal): BaseMeasu
 };
 
 /**
- * Creates a measure from the provided ranking filter JAQL object
+ * Creates a measure from the provided ranking filter JAQL object.
  *
- * @param jaql - Ranking filter Jaql object
- * @returns Measure
+ * @param jaql - Ranking filter Jaql object.
+ * @returns Measure.
  */
 export const createMeasureFromRankingFilterJaql = (
   jaql: RankingFilterJaql | CustomFormulaJaql,

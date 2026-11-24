@@ -23,6 +23,9 @@ export default defineConfigWithVueTs(
       '**/*.config.{ts,js,mjs,cjs}',
     ],
   },
+  // An `eslint-disable` comment that suppresses nothing fails the lint;
+  // `eslint --fix --fix-type directive` removes it.
+  { linterOptions: { reportUnusedDisableDirectives: 'error' } },
   js.configs.recommended,
   pluginVue.configs['flat/essential'],
   vueTsConfigs.recommended,

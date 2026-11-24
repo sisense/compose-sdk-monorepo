@@ -1,4 +1,4 @@
-import { QueryInput } from '@/modules/analytics-composer/index-node.js';
+import type { QueryInput } from '@/modules/analytics-composer/index-node.js';
 
 import {
   BENCHMARK_SNOWFLAKE_DATA_SOURCE,

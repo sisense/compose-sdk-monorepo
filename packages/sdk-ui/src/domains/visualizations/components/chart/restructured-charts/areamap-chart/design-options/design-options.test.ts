@@ -1,6 +1,6 @@
 import * as DM from '@/__test-helpers__/sample-ecommerce';
-import { AreamapChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
-import { AreamapStyleOptions } from '@/types';
+import type { AreamapChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { AreamapStyleOptions } from '@/types';
 
 import { areamapDesignOptionsTranslators } from './design-options.js';
 

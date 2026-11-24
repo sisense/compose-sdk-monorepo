@@ -1,7 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react';
 
 import { mockPivotTableProps } from '../__mocks__/mocks';
-import { PivotSortCriteria } from '../sorting-utils';
+import type { PivotSortCriteria } from '../sorting-utils';
 import { usePivotTableDataOptionsInternal } from './use-pivot-table-data-options-internal';
 
 describe('usePivotTableDataOptionsInternal', () => {

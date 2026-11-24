@@ -4,7 +4,7 @@ title: SunburstStyleOptions
 
 # Interface SunburstStyleOptions
 
-Configuration options that define functional style of the various elements of the SunburstChart component
+Configuration options that define functional style of the various elements of the SunburstChart component.
 
 ## Properties
 
@@ -12,7 +12,7 @@ Configuration options that define functional style of the various elements of th
 
 > **dataLimits**?: [`DataLimits`](interface.DataLimits.md)
 
-Data limit for series or categories that will be plotted
+Data limit for series or categories that will be plotted.
 
 ***
 
@@ -23,7 +23,7 @@ Data limit for series or categories that will be plotted
 Total height of the component, which is considered in the following order of priority:
 
 1. Value passed to this property (in pixels).
-2. Height of the container wrapping this component
+2. Height of the container wrapping this component.
 3. Default value of 400px (for component without header) or 425px (for component with header).
 
 ***
@@ -32,10 +32,10 @@ Total height of the component, which is considered in the following order of pri
 
 > **labels**?: `object`
 
-Labels options object
+Labels options object.
 
 ::: warning Deprecated
-Please use `seriesLabels` instead
+Please use `seriesLabels` instead.
 :::
 
 #### Type declaration
@@ -46,7 +46,7 @@ Please use `seriesLabels` instead
 > `enabled?`: `boolean`;
 > }[]
 >
-> Array with single label options objects (order of items relative to dataOptions.category)
+> Array with single label options objects (order of items relative to dataOptions.category).
 >
 >
 
@@ -56,7 +56,7 @@ Please use `seriesLabels` instead
 
 > **legend**?: [`LegendOptions`](../type-aliases/type-alias.LegendOptions.md)
 
-Configuration for legend - a key that provides information about the data series or colors used in chart
+Configuration for legend - a key that provides information about the data series or colors used in chart.
 
 ***
 
@@ -101,7 +101,7 @@ Array of label options objects would disable labels for first level and enable l
 
 > **tooltip**?: `object`
 
-Tooltip options object
+Tooltip options object.
 
 #### Type declaration
 
@@ -109,7 +109,7 @@ Tooltip options object
 >
 > **mode**?: `"contribution"` \| `"value"`
 >
-> Define mode of data showing
+> Define mode of data showing.
 >
 >
 
@@ -121,6 +121,6 @@ Tooltip options object
 
 Total width of the component, which is considered in the following order of priority:
 
-1. Value passed to this property (in pixels)
-2. Width of the container wrapping this component
-3. Default value of 400px
+1. Value passed to this property (in pixels).
+2. Width of the container wrapping this component.
+3. Default value of 400px.

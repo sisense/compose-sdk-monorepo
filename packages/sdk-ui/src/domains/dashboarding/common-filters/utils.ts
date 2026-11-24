@@ -1,4 +1,5 @@
-import { Attribute, Filter, filterFactory, MembersFilter } from '@sisense/sdk-data';
+import type { Attribute, Filter, MembersFilter } from '@sisense/sdk-data';
+import { filterFactory } from '@sisense/sdk-data';
 import isEqual from 'lodash-es/isEqual';
 import last from 'lodash-es/last';
 
@@ -7,8 +8,8 @@ import {
   applyDrilldownDimensionToPivot,
   getInitialDimensionLocation,
 } from '@/domains/widgets/components/pivot-table-widget/utils.js';
-import { WidgetType } from '@/domains/widgets/components/widget/types';
-import {
+import type { WidgetType } from '@/domains/widgets/components/widget/types';
+import type {
   ChartDataOptions,
   ChartType,
   DrilldownOptions,
@@ -19,7 +20,7 @@ import {
 import { haveSameAttribute } from '@/shared/utils/filters-comparator.js';
 import { isSameAttribute } from '@/shared/utils/filters.js';
 
-import { FiltersIgnoringRules, PureFilter } from './types.js';
+import type { FiltersIgnoringRules, PureFilter } from './types.js';
 
 export function getAllowedFilters(
   filters: PureFilter[],
@@ -115,7 +116,7 @@ export function getWidgetDataOptionsWithDrilldown({
   }
 
   if (chartType) {
-    const chartWidgetDrilldownOptions = drilldownOptions as DrilldownOptions | undefined;
+    const chartWidgetDrilldownOptions = drilldownOptions;
     const chartWidgetDataOptions = dataOptions as ChartDataOptions;
     const drilldownSelections = chartWidgetDrilldownOptions?.drilldownSelections;
 

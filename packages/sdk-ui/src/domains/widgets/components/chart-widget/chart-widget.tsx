@@ -2,12 +2,16 @@ import { type FunctionComponent, useCallback, useMemo, useState } from 'react';
 
 import { getDataSourceName } from '@sisense/sdk-data';
 
-import { Chart } from '@/domains/visualizations/components/chart';
+import { UnsupportedWidgetBox } from '@/domains/widgets/shared/unsupported-widget-box';
 import { useWidgetHeaderInfoButton } from '@/domains/widgets/shared/widget-header/features/use-widget-header-info-button';
 import { useWidgetHeaderMenu } from '@/domains/widgets/shared/widget-header/features/use-widget-header-menu';
 import { useWidgetHeaderTitle } from '@/domains/widgets/shared/widget-header/features/use-widget-header-title';
-import { abilitiesOfAnyKey } from '@/domains/widgets/widget-identity';
-import { widgetMetadataOfAnyKey } from '@/domains/widgets/widget-identity';
+import { useBuiltInWidgetDefinition, widgetBodyAs } from '@/domains/widgets/widget-definitions';
+import {
+  abilitiesOfAnyKey,
+  isBuiltInChartKey,
+  widgetMetadataOfAnyKey,
+} from '@/domains/widgets/widget-identity';
 import { loadingSkeletonOf } from '@/domains/widgets/widget-metadata/loading-skeleton';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
@@ -28,7 +32,11 @@ import { getWidgetEntityId } from '../../hooks/widget-entity-id';
 import { getChartWidgetName, getWidgetTitle } from '../../hooks/widget-tracking-adapters';
 import { WidgetContainer } from '../../shared/widget-container';
 import { getWidgetOverheadHeight } from '../../shared/widget-style-utils';
-import { toChartBodyProps, withoutChartContainerSize } from './chart-body-props';
+import {
+  type ChartBodyProps,
+  toChartBodyProps,
+  withoutChartContainerSize,
+} from './chart-body-props';
 import type { ChartWidgetProps } from './types';
 import { useChartWidgetCsvDownload } from './use-chart-widget-csv-download.js';
 import { useChartWidgetExcelDownload } from './use-chart-widget-excel-download.js';
@@ -36,7 +44,8 @@ import { useChartWidgetNarrative } from './use-chart-widget-narrative.js';
 import { useWithChartWidgetDrilldown } from './use-with-chart-widget-drilldown';
 
 /**
- * The Chart Widget component extending the {@link Chart} component to support widget style options.
+ * The Chart Widget component rendering a chart of the type given by `chartType`, with the widget
+ * chrome around it: a header, a toolbar and widget style options.
  * It can be used along with the {@link DrilldownWidget} component to support advanced data drilldown.
  *
  * @example
@@ -91,6 +100,21 @@ export const ChartWidget: FunctionComponent<ChartWidgetProps> = asSisenseCompone
     description,
     onChange,
   } = props;
+  // The body comes from the chart type's own widget definition, as every family host takes its
+  // body. The host's key is the widget's `chartType`: every `ChartType` is a built-in widget key.
+  // An untyped caller can pass anything, and a built-in key of another family (`pivot`, `text`)
+  // holds a body taking different props, so only a chart-family key counts as resolved; every
+  // other chart type falls through to the unsupported box.
+  const definition = useBuiltInWidgetDefinition(chartType);
+  const isChartKey = isBuiltInChartKey(chartType);
+  // The body is read as a component of this family's body props, so the props this host builds
+  // are checked where they are passed. The cast gives back the same component, so the body
+  // changes only when the definition does and the chart is never remounted for it.
+  const ChartBody =
+    definition && isChartKey
+      ? widgetBodyAs<ChartBodyProps>(definition.visualization.Component)
+      : undefined;
+
   const { width, height } = styleOptions || {};
   const defaultSize = useMemo(
     () =>
@@ -294,7 +318,12 @@ export const ChartWidget: FunctionComponent<ChartWidgetProps> = asSisenseCompone
           </>
         }
       >
-        {narrativeAloneContent ?? <Chart {...chartProps} />}
+        {narrativeAloneContent ??
+          (ChartBody ? (
+            <ChartBody {...chartProps} />
+          ) : (
+            <UnsupportedWidgetBox widgetType={chartType} />
+          ))}
       </WidgetContainer>
     </DynamicSizeContainer>
   );

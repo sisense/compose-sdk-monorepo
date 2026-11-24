@@ -4,39 +4,39 @@ import { useQuery } from '@tanstack/react-query';
 
 import { withTracking } from '@/infra/decorators/hook-decorators';
 import { widgetComposer } from '@/modules/analytics-composer';
-import { HookEnableParam } from '@/shared/hooks/types';
+import type { HookEnableParam } from '@/shared/hooks/types';
 
 import { useChatApi } from './api/chat-api-provider.js';
-import { QueryRecommendation } from './api/types.js';
+import type { QueryRecommendation } from './api/types.js';
 
 /** @internal */
 export const DEFAULT_RECOMMENDATIONS_COUNT = 4;
 
 /** @public */
 export interface GetQueryRecommendationsParams {
-  /** Data model title or perspective title */
+  /** Data model title or perspective title. */
   contextTitle: string;
 
   /**
-   * Number of recommendations that should be returned
+   * Number of recommendations that should be returned.
    *
-   * If not specified, the default value is `4`
+   * If not specified, the default value is `4`.
    */
   count?: number;
 
   /**
-   * Enable suggested axis titles in generated widget
+   * Enable suggested axis titles in generated widget.
    *
-   * If not specified, the default value is `false`
+   * If not specified, the default value is `false`.
    *
    * @internal
    */
   enableAxisTitlesInWidgetProps?: boolean;
 
   /**
-   * Pass a custom prompt to AI when generating query recommendations
+   * Pass a custom prompt to AI when generating query recommendations.
    *
-   * e.g. "Focus on age range"
+   * e.g. "Focus on age range".
    *
    */
   customPrompt?: string;
@@ -57,22 +57,22 @@ export interface UseGetQueryRecommendationsParams
  * @public
  */
 export interface UseGetQueryRecommendationsState {
-  /** Whether the data fetching is loading */
+  /** Whether the data fetching is loading. */
   isLoading: boolean;
-  /** Whether the data fetching has failed */
+  /** Whether the data fetching has failed. */
   isError: boolean;
-  /** Whether the data fetching has succeeded */
+  /** Whether the data fetching has succeeded. */
   isSuccess: boolean;
-  /** The result data */
+  /** The result data. */
   data: QueryRecommendation[] | undefined;
-  /** The error if any occurred */
+  /** The error if any occurred. */
   error: unknown;
-  /** Callback to trigger a refetch of the data */
+  /** Callback to trigger a refetch of the data. */
   refetch: () => void;
 }
 
 /**
- * @param params - {@link UseGetQueryRecommendationsParams}
+ * @param params - {@link UseGetQueryRecommendationsParams}.
  */
 export const useGetQueryRecommendationsInternal = (
   params: UseGetQueryRecommendationsParams,
@@ -148,7 +148,7 @@ export const useGetQueryRecommendationsInternal = (
  *   </ul>
  * );
  * ```
- * @returns An array of objects, each containing recommended question text and its corresponding `widgetProps`
+ * @returns An array of objects, each containing recommended question text and its corresponding `widgetProps`.
  * @group Generative AI
  *
  * @beta

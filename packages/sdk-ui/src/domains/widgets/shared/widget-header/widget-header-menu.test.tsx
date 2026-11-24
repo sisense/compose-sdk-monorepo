@@ -2,7 +2,7 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { MenuItem } from '@/shared/types/menu-item';
+import type { MenuItem } from '@/shared/types/menu-item';
 
 import { WidgetHeaderMenu } from './widget-header-menu';
 

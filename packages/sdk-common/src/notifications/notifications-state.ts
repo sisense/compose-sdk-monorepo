@@ -29,7 +29,7 @@ export const initialNotificationsState: NotificationsState = { items: [], hostOw
  * Notifications with an action are sticky so the user can click the button; otherwise the
  * duration scales with severity: 8000ms for error, 6000ms for warning, and 5000ms for info
  * and success.
- * @param input - Raw notification input
+ * @param input - Raw notification input.
  * @returns Milliseconds until automatic dismissal, or `undefined` for a sticky notification.
  * @internal
  */
@@ -50,7 +50,7 @@ const defaultAutoHideMs = (input: NotificationInput): number | undefined => {
 
 /**
  * Copies a notification text so later mutations of the caller's object cannot alter the stored notification.
- * @param text - Plain string or translation reference
+ * @param text - Plain string or translation reference.
  * @returns The same string, or a shallow copy of the reference with a copied `params` record.
  * @internal
  */
@@ -61,9 +61,9 @@ const asStoredText = (text: NotificationText): NotificationText =>
 
 /**
  * Converts an input into a full notification by applying defaults.
- * @param input - Raw notification input
- * @param id - Id to assign to the notification
- * @param createdAt - Creation timestamp in milliseconds since epoch
+ * @param input - Raw notification input.
+ * @param id - Id to assign to the notification.
+ * @param createdAt - Creation timestamp in milliseconds since epoch.
  * @returns The notification with defaults applied.
  * @internal
  */
@@ -87,9 +87,9 @@ export function asNotification(
 
 /**
  * Appends a notification unless a live one shares its dedupe key; evicts the oldest beyond `maxItems`.
- * @param state - Current state
- * @param notification - Notification to append
- * @param maxItems - Maximum number of items to keep
+ * @param state - Current state.
+ * @param notification - Notification to append.
+ * @param maxItems - Maximum number of items to keep.
  * @returns The next state, or the same state when deduped.
  * @internal
  */
@@ -110,8 +110,8 @@ export function withNotification(
 
 /**
  * Removes the notification with the given id.
- * @param state - Current state
- * @param id - Id of the notification to remove
+ * @param state - Current state.
+ * @param id - Id of the notification to remove.
  * @returns The next state, or the same state when the id is absent.
  * @internal
  */
@@ -122,7 +122,7 @@ export function withoutNotification(state: NotificationsState, id: string): Noti
 
 /**
  * Removes all notifications.
- * @param state - Current state
+ * @param state - Current state.
  * @returns The next state, or the same state when already empty.
  * @internal
  */
@@ -132,9 +132,9 @@ export function withoutAllNotifications(state: NotificationsState): Notification
 
 /**
  * Grants the host claim to `owner` when unclaimed or when `priority` beats the current owner's.
- * @param state - Current state
- * @param owner - Owner requesting the claim
- * @param priority - Priority of the claim
+ * @param state - Current state.
+ * @param owner - Owner requesting the claim.
+ * @param priority - Priority of the claim.
  * @returns The next state, or the same state when the claim is not granted.
  * @internal
  */
@@ -155,8 +155,8 @@ export function withHostClaim(
 
 /**
  * Releases the host claim when `owner` is the current holder.
- * @param state - Current state
- * @param owner - Owner releasing the claim
+ * @param state - Current state.
+ * @param owner - Owner releasing the claim.
  * @returns The next state, or the same state when `owner` is not the current host.
  * @internal
  */

@@ -1,17 +1,17 @@
 import { useMemo } from 'react';
 
-import { Attribute, DataSource, Filter, FilterRelations, Measure } from '@sisense/sdk-data';
+import type { Attribute, DataSource, Filter, FilterRelations, Measure } from '@sisense/sdk-data';
 
 import { useExecuteQuery } from '@/domains/query-execution/hooks/use-execute-query';
-import { ExecuteQueryParams, QueryState } from '@/domains/query-execution/types';
+import type { ExecuteQueryParams, QueryState } from '@/domains/query-execution/types';
 import {
   isMeasureColumn,
   translateColumnToAttribute,
   translateColumnToMeasure,
 } from '@/domains/visualizations/core/chart-data-options/utils';
-import { HookEnableParam } from '@/shared/hooks/types';
+import type { HookEnableParam } from '@/shared/hooks/types';
 import { useAppSettings } from '@/shared/hooks/use-app-settings';
-import { GenericDataOptions } from '@/types';
+import type { GenericDataOptions } from '@/types';
 
 import { withTracking } from '../../decorators/hook-decorators';
 import { formatDataSet } from '../../formatting';
@@ -33,13 +33,13 @@ export type CustomWidgetQueryState = QueryState;
 export interface ExecuteCustomWidgetQueryParams
   extends HookEnableParam,
     Pick<ExecuteQueryParams, 'onBeforeQuery' | 'count' | 'offset' | 'ungroup'> {
-  /** Data source for the query */
+  /** Data source for the query. */
   dataSource?: DataSource;
-  /** Data options defining dimensions and measures */
+  /** Data options defining dimensions and measures. */
   dataOptions: GenericDataOptions;
-  /** Filters to apply to the query */
+  /** Filters to apply to the query. */
   filters?: Filter[] | FilterRelations;
-  /** Highlight filters */
+  /** Highlight filters. */
   highlights?: Filter[];
 }
 

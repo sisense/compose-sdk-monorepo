@@ -15,9 +15,9 @@ import { Icon } from './icons';
 /**
  * The select list's variants.
  *
- * - `multi` — checkbox per row, 30px rows, with the bulk-action header
- * - `single` — check glyph on the chosen row, 30px rows, no header
- * - `hint` — bare 18px suggestion rows (no check, no header) under a text entry
+ * - `multi` — checkbox per row, 30px rows, with the bulk-action header.
+ * - `single` — check glyph on the chosen row, 30px rows, no header.
+ * - `hint` — bare 18px suggestion rows (no check, no header) under a text entry.
  */
 export type DropdownMode = 'multi' | 'single' | 'hint';
 
@@ -258,8 +258,8 @@ const LoadingRow = styled.li`
 
 /**
  * The option list under a trigger.
- * @param props - The items, the selection, and the bulk actions the mode allows
- * @returns The panel, its header and its rows
+ * @param props - The items, the selection, and the bulk actions the mode allows.
+ * @returns The panel, its header and its rows.
  */
 export function Dropdown({
   mode = 'multi',

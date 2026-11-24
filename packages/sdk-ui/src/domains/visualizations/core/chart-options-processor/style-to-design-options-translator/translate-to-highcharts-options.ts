@@ -1,8 +1,7 @@
-/* eslint-disable @typescript-eslint/no-use-before-define */
 import { merge } from 'ts-deepmerge';
 
-import { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
-import {
+import type { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
+import type {
   AreaStyleOptions,
   AxisLabel,
   BaseAxisStyleOptions,
@@ -29,7 +28,7 @@ import {
 import { withYAxisNormalizationForPolar } from '../cartesian/utils/axis/axis-builders.js';
 import { getDefaultStyleOptions } from '../chart-options-service.js';
 import { chartSubtypeToDesignOptions } from '../subtype-to-design-options.js';
-import { Axis } from '../translations/axis-section.js';
+import type { Axis } from '../translations/axis-section.js';
 import {
   BaseDesignOptions,
   CATEGORIES_CAPACITY,
@@ -37,7 +36,7 @@ import {
   SCATTER_CATEGORIES_CAPACITY,
   SERIES_CAPACITY,
 } from '../translations/base-design-options.js';
-import {
+import type {
   AreaChartDesignOptions,
   BaseDesignOptionsType,
   BoxplotChartDesignOptions,
@@ -58,14 +57,12 @@ import {
   DefaultFunnelSize,
   DefaultFunnelType,
 } from '../translations/funnel-plot-options.js';
-import { Marker } from '../translations/marker-section.js';
-import { PieType } from '../translations/pie-plot-options.js';
-import {
-  defaultScatterMarkerSize,
-  ScatterMarkerSize,
-} from '../translations/scatter-plot-options.js';
-import { StackType } from '../translations/translations-to-highcharts.js';
-import { CartesianChartType, SeriesDesignOptions } from '../translations/types.js';
+import type { Marker } from '../translations/marker-section.js';
+import type { PieType } from '../translations/pie-plot-options.js';
+import type { ScatterMarkerSize } from '../translations/scatter-plot-options.js';
+import { defaultScatterMarkerSize } from '../translations/scatter-plot-options.js';
+import type { StackType } from '../translations/translations-to-highcharts.js';
+import type { CartesianChartType, SeriesDesignOptions } from '../translations/types.js';
 import {
   extendStyleOptionsWithDefaults,
   getDesignOptionsPerSeries,

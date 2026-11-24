@@ -11,7 +11,7 @@ import type {
   PivotTableDataOptionsInternal,
   StyledColumn,
 } from '@/domains/visualizations/core/chart-data-options/types';
-import { PivotTableDataPointEventHandler } from '@/props';
+import type { PivotTableDataPointEventHandler } from '@/props';
 import type { ContainerSize } from '@/shared/components/dynamic-size-container/dynamic-size-container';
 import { AlertIcon } from '@/shared/icons/alert-icon';
 import type { CompleteThemeSettingsInternal, PivotTableStyleOptions } from '@/types';
@@ -30,11 +30,11 @@ type PivotRenderOptions = {
   themeSettings: CompleteThemeSettingsInternal;
   /** The size of the pivot table container. */
   size: ContainerSize | null;
-  /** Allow html in pivot table cells */
+  /** Allow html in pivot table cells. */
   allowHtml?: boolean;
-  /** Sanitize html in pivot table cells */
+  /** Sanitize html in pivot table cells. */
   sanitizeHtml?: boolean;
-  /** Whether the pivot table should take the full width of its container */
+  /** Whether the pivot table should take the full width of its container. */
   isFullWidth?: boolean;
   /** Callback to handle total height change. */
   onTotalHeightChange?: (totalHeight: number) => void;
@@ -42,13 +42,13 @@ type PivotRenderOptions = {
   onDataPointClick?: PivotTableDataPointEventHandler;
   /** Callback to handle data point context menu. */
   onDataPointContextMenu?: PivotTableDataPointEventHandler;
-  /** The page size */
+  /** The page size. */
   pageSize: number;
   /** Callback to handle page size. */
   onPageSizeChange: (newPageSize: number) => void;
-  /** The list of image columns */
+  /** The list of image columns. */
   imageColumns?: number[];
-  /** Boolean flag whether to always show the results per page select */
+  /** Boolean flag whether to always show the results per page select. */
   alwaysShowResultsPerPage?: boolean;
 };
 
@@ -106,10 +106,7 @@ export function useRenderPivot({
           typeof columnNode.jaqlIndex !== 'undefined' &&
           typeof dataOptionsWidths[columnNode.jaqlIndex] !== 'undefined'
         ) {
-          predefinedColumnWidth.push([
-            columnIndex,
-            dataOptionsWidths[columnNode.jaqlIndex] as number,
-          ]);
+          predefinedColumnWidth.push([columnIndex, dataOptionsWidths[columnNode.jaqlIndex]]);
         }
       });
 

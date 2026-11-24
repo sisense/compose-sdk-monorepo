@@ -1,11 +1,8 @@
-/* eslint-disable sonarjs/no-identical-functions */
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CompleteThemeSettingsInternal, NumberFormatConfig } from '../../../../../../../types.js';
-import { CartesianChartDataOptionsInternal } from '../../../../chart-data-options/types.js';
-import { Axis, AxisMinMax } from '../../../translations/axis-section.js';
+import type { CompleteThemeSettingsInternal } from '../../../../../../../types.js';
+import type { CartesianChartDataOptionsInternal } from '../../../../chart-data-options/types.js';
+import type { Axis, AxisMinMax } from '../../../translations/axis-section.js';
 import {
   getDateFormatter,
   getXAxisDatetimeSettings,
@@ -61,12 +58,12 @@ describe('axis utils integration tests', () => {
       y: [
         {
           column: { name: 'Value1', aggregation: 'sum' },
-          numberFormatConfig: { decimalScale: 2 } as NumberFormatConfig,
+          numberFormatConfig: { decimalScale: 2 },
           showOnRightAxis: false,
         },
         {
           column: { name: 'Value2', aggregation: 'avg' },
-          numberFormatConfig: { decimalScale: 0 } as NumberFormatConfig,
+          numberFormatConfig: { decimalScale: 0 },
           showOnRightAxis: true,
         },
       ],

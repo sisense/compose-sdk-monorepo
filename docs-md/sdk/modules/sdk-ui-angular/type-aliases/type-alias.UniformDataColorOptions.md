@@ -33,4 +33,4 @@ Color name, e.g., `red`, or a hexadecimal value, e.g., `#ff0000`.
 
 **type**: `"uniform"`
 
-Color options type
+Color options type.

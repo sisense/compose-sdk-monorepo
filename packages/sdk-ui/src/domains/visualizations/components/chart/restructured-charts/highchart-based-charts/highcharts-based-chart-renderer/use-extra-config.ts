@@ -5,7 +5,7 @@ import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-cont
 import { useThemeContext } from '@/infra/contexts/theme-provider/theme-context';
 import { useDateFormatter } from '@/shared/hooks/useDateFormatter.js';
 
-import { BuildContext, HighchartBasedChartTypes } from '../types.js';
+import type { BuildContext, HighchartBasedChartTypes } from '../types.js';
 
 export function useExtraConfig(): BuildContext<HighchartBasedChartTypes>['extraConfig'] {
   const { app } = useSisenseContext();

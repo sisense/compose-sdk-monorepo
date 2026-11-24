@@ -2,7 +2,7 @@ import '@testing-library/jest-dom';
 import { act, fireEvent, render, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MenuItemSection } from '@/props';
+import type { MenuItemSection } from '@/props';
 
 import { DashboardHeaderTargets } from '../components/dashboard-header/dashboard-header-targets.js';
 import { useDashboardHeaderMenuItem } from './use-dashboard-header-menu-item.js';

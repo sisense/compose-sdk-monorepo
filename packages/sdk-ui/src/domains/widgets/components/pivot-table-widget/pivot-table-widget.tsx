@@ -7,17 +7,19 @@ import { createNarrativeToggleItem } from '@/domains/narrative/components/narrat
 import { WidgetNarrative } from '@/domains/narrative/components/widget-narrative';
 import { getWidgetNarrativeConfigFromWidgetProps } from '@/domains/narrative/core/get-widget-narrative-from-widget-props.js';
 import { getCompleteWidgetNarrativeConfig } from '@/domains/narrative/core/widget-narrative-config.js';
-import { PivotTable } from '@/domains/visualizations/components/pivot-table';
 import type { WithCommonWidgetProps } from '@/domains/widgets/components/widget/types';
+import { UnsupportedWidgetBox } from '@/domains/widgets/shared/unsupported-widget-box';
 import { useWidgetHeaderInfoButton } from '@/domains/widgets/shared/widget-header/features/use-widget-header-info-button';
 import { useWidgetHeaderMenu } from '@/domains/widgets/shared/widget-header/features/use-widget-header-menu';
 import { useWidgetHeaderTitle } from '@/domains/widgets/shared/widget-header/features/use-widget-header-title';
+import { useBuiltInWidgetDefinition, widgetBodyAs } from '@/domains/widgets/widget-definitions';
 import { widgetMetadataOfKey } from '@/domains/widgets/widget-identity';
 import { loadingSkeletonOf } from '@/domains/widgets/widget-metadata/loading-skeleton';
 import type { DataOptionLocation, DrilldownSelection } from '@/index';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
+import type { PivotTableProps } from '@/props';
 import {
   DynamicSizeContainer,
   getWidgetDefaultSize,
@@ -117,6 +119,14 @@ export const PivotTableWidget: FunctionComponent<PivotTableWidgetProps> = asSise
   const { ref: topSlotRef, height: topSlotHeight } = useElementHeight<HTMLDivElement>();
   const { app } = useSisenseContext();
   const { themeSettings } = useThemeContext();
+  // The body comes from the pivot widget's definition, as every family host takes its body.
+  const definition = useBuiltInWidgetDefinition('pivot');
+  // The body is read as a component of this family's body props, so the props this host builds
+  // are checked where they are passed. The cast gives back the same component, so the body
+  // changes only when the definition does and the pivot is never remounted for it.
+  const PivotBody = definition
+    ? widgetBodyAs<PivotTableProps>(definition.visualization.Component)
+    : undefined;
 
   const { styleOptions, dataSource = app?.defaultDataSource, dataOptions, onChange } = props;
 
@@ -323,8 +333,10 @@ export const PivotTableWidget: FunctionComponent<PivotTableWidgetProps> = asSise
       >
         {narrativeShouldShow && completeNarrativeConfig.displayLocation === 'alone' ? (
           <WidgetNarrative widgetProps={narrativeWidgetProps} />
+        ) : PivotBody ? (
+          <PivotBody {...pivotTableProps} />
         ) : (
-          <PivotTable {...pivotTableProps} />
+          <UnsupportedWidgetBox widgetType="pivot" />
         )}
       </WidgetContainer>
     </DynamicSizeContainer>

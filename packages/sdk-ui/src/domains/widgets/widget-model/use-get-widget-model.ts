@@ -4,13 +4,14 @@ import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-cont
 import { useThemeContext } from '@/infra/contexts/theme-provider/index';
 import { withTracking } from '@/infra/decorators/hook-decorators/index';
 import { TranslatableError } from '@/infra/translation/translatable-error';
-import { dataLoadStateReducer, DataState } from '@/shared/hooks/data-load-state-reducer';
-import { HookEnableParam } from '@/shared/hooks/types';
+import type { DataState } from '@/shared/hooks/data-load-state-reducer';
+import { dataLoadStateReducer } from '@/shared/hooks/data-load-state-reducer';
+import type { HookEnableParam } from '@/shared/hooks/types';
 import { useHasChanged } from '@/shared/hooks/use-has-changed';
 import { useShouldLoad } from '@/shared/hooks/use-should-load';
 
 import { getWidgetModel } from './get-widget-model';
-import { WidgetModel } from './widget-model';
+import type { WidgetModel } from './widget-model';
 
 /**
  * Parameters for {@link useGetWidgetModel} hook.
@@ -19,11 +20,11 @@ import { WidgetModel } from './widget-model';
  */
 export interface GetWidgetModelParams extends HookEnableParam {
   /**
-   * Identifier of the dashboard that contains the widget
+   * Identifier of the dashboard that contains the widget.
    */
   dashboardOid: string;
   /**
-   * Identifier of the widget to be retrieved
+   * Identifier of the widget to be retrieved.
    */
   widgetOid: string;
 }
@@ -44,17 +45,17 @@ export type WidgetModelState =
  * @public
  */
 export type WidgetModelLoadingState = {
-  /** Whether the widget model is loading */
+  /** Whether the widget model is loading. */
   isLoading: true;
-  /** Whether the widget model load has failed */
+  /** Whether the widget model load has failed. */
   isError: false;
-  /** Whether the widget model load has succeeded */
+  /** Whether the widget model load has succeeded. */
   isSuccess: false;
-  /** Error, if one occurred */
+  /** Error, if one occurred. */
   error: undefined;
-  /** Widget model, if the load succeeded */
+  /** Widget model, if the load succeeded. */
   widget: WidgetModel | undefined;
-  /** Loading status */
+  /** Loading status. */
   status: 'loading';
 };
 
@@ -64,17 +65,17 @@ export type WidgetModelLoadingState = {
  * @public
  */
 export type WidgetModelErrorState = {
-  /** Whether the widget model is loading */
+  /** Whether the widget model is loading. */
   isLoading: false;
-  /** Whether the widget model load has failed */
+  /** Whether the widget model load has failed. */
   isError: true;
-  /** Whether the widget model load has succeeded */
+  /** Whether the widget model load has succeeded. */
   isSuccess: false;
-  /** Error, if one occurred */
+  /** Error, if one occurred. */
   error: Error;
-  /** Widget model, if the load succeeded */
+  /** Widget model, if the load succeeded. */
   widget: undefined;
-  /** Loading status */
+  /** Loading status. */
   status: 'error';
 };
 
@@ -84,17 +85,17 @@ export type WidgetModelErrorState = {
  * @public
  */
 export type WidgetModelSuccessState = {
-  /** Whether the widget model is loading */
+  /** Whether the widget model is loading. */
   isLoading: false;
-  /** Whether the widget model load has failed */
+  /** Whether the widget model load has failed. */
   isError: false;
-  /** Whether the widget model load has succeeded */
+  /** Whether the widget model load has succeeded. */
   isSuccess: true;
-  /** Error, if one occurred */
+  /** Error, if one occurred. */
   error: undefined;
-  /** Widget model, if the load succeeded */
+  /** Widget model, if the load succeeded. */
   widget: WidgetModel;
-  /** Loading status */
+  /** Loading status. */
   status: 'success';
 };
 
@@ -215,7 +216,7 @@ export type WidgetModelSuccessState = {
  *
  * <img src="media://use-get-widget-model-example-2.png" width="700px" />
  *
- * @returns Widget load state that contains the status of the execution, the result widget model, or the error if one has occurred
+ * @returns Widget load state that contains the status of the execution, the result widget model, or the error if one has occurred.
  * @group Fusion Assets
  * @fusionEmbed
  * @public
@@ -225,7 +226,7 @@ export const useGetWidgetModel = withTracking('useGetWidgetModel')(useGetWidgetM
 /**
  * {@link useGetWidgetModel} without tracking to be used inside other hooks or components in Compose SDK.
  *
- * @param params - Parameters of the widget to be retrieved
+ * @param params - Parameters of the widget to be retrieved.
  */
 export function useGetWidgetModelInternal(params: GetWidgetModelParams): WidgetModelState {
   const isParamsChanged = useHasChanged(params, ['dashboardOid', 'widgetOid']);

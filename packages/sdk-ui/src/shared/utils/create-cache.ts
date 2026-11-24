@@ -3,7 +3,7 @@ import { TranslatableError } from '@/infra/translation/translatable-error';
 export type CacheKey = string;
 
 /**
- * Function to create cache key from params of the async function you want to cache
+ * Function to create cache key from params of the async function you want to cache.
  */
 export type CreateCacheKeyFn<AsyncFnToCache extends AsyncFn> = (
   ...params: Parameters<AsyncFnToCache>
@@ -46,11 +46,11 @@ type CacheOptions = {
 };
 
 /**
- * Universal cache creator for any async function
+ * Universal cache creator for any async function.
  *
- * @param createCacheKey - function to create cache key from params of the async function you want to cache
- * @param options - optional object with cache options
- * @returns - object with two methods: withCache and clearCache.
+ * @param createCacheKey - Function to create cache key from params of the async function you want to cache.
+ * @param options - Optional object with cache options.
+ * @returns - Object with two methods: withCache and clearCache.
  * "withCache" is a function that wraps the async function you want to cache.
  * "clearCache" is a function to clear the cache.
  * @example
@@ -105,9 +105,9 @@ export const createCache: CreateCacheFn = <AsyncFnToCache extends AsyncFn>(
 };
 
 /**
- * Function to clear the oldest cache value
+ * Function to clear the oldest cache value.
  *
- * @param cache - cache map
+ * @param cache - Cache map.
  */
 function clearOldestCacheValue(cache: CacheMap<any>) {
   const cacheKeys = Array.from(cache.keys());

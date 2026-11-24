@@ -1,9 +1,9 @@
 /**
  * Widget chrome sent with the XLSX JAQL export API (chart, pivot, custom widgets).
  *
- * - `widgetId` ← `ChartWidgetProps.id` when set (opaque string; Fusion `oid` when rendered via `Widget` / `toWidgetProps`)
- * - `widgetType` (request body) ← Compose `chartType` (e.g. `bar`, `line`)
- * - `language` ← resolved in {@link useExecuteExcelQueryInternal} from app settings
+ * - `widgetId` ← `ChartWidgetProps.id` when set (opaque string; Fusion `oid` when rendered via `Widget` / `toWidgetProps`).
+ * - `widgetType` (request body) ← Compose `chartType` (e.g. `bar`, `line`).
+ * - `language` ← resolved in {@link useExecuteExcelQueryInternal} from app settings.
  */
 export type XlsxExportWidgetContext = {
   widgetId: string;
@@ -32,10 +32,10 @@ export type XlsxExportRequestPayload = {
 /**
  * Builds the XLSX JAQL export request body shared by chart, pivot, and custom widgets.
  *
- * @param widget - Widget id, type, and locale for the export body
- * @param jaql - JAQL root for the export body (typically from `buildJaqlForExcelExport`)
- * @param mergeRows - Repeat rows vs merge rows
- * @returns Payload for {@link HttpClient.post}
+ * @param widget - Widget id, type, and locale for the export body.
+ * @param jaql - JAQL root for the export body (typically from `buildJaqlForExcelExport`).
+ * @param mergeRows - Repeat rows vs merge rows.
+ * @returns Payload for {@link HttpClient.post}.
  */
 export function buildXlsxExportPayload(
   widget: XlsxExportWidgetContext,

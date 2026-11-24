@@ -11,19 +11,21 @@ import ExclamationMarkIcon from '@/shared/icons/exclamation-mark-icon';
 import { TranslatableError } from '../translation/translatable-error';
 import styles from './error-boundary-box.module.scss';
 
+/** Props of {@link ErrorBoundaryBox}. */
+type ErrorBoundaryBoxProps = {
+  /** The error to translate and display. */
+  error: Error | AbstractTranslatableError | string;
+};
+
 /**
- * This component is used to display an error message when a component fails to render.
+ * Displays an error message in place of a component that fails to render.
  * It is used by the ErrorBoundary component.
  *
- * @param props - component properties
- * @param props.error - The error to translate and display
- * @returns A component which will replace the component when it fails to render
+ * @param props - Component properties.
+ * @returns A component which replaces the component that failed to render.
  */
-const ErrorBoundaryBox = ({
-  error = new TranslatableError('errors.componentRenderError'),
-}: {
-  error: Error | AbstractTranslatableError | string;
-}) => {
+const ErrorBoundaryBox = (props: ErrorBoundaryBoxProps) => {
+  const { error = new TranslatableError('errors.componentRenderError') } = props;
   const { themeSettings } = useThemeContext();
   const { app } = useSisenseContext();
   const { t } = useTranslation();
@@ -43,10 +45,12 @@ const ErrorBoundaryBox = ({
     </div>
   );
 
+  // React escapes rendered text, so i18next HTML escaping would show entities (`&#39;`) verbatim
   const errorMessage: string =
     error instanceof AbstractTranslatableError
       ? t(error.key, {
           ...error.interpolationOptions,
+          interpolation: { escapeValue: false },
         })
       : t(error instanceof Error ? error.message : error);
 

@@ -13,6 +13,9 @@
  * Pure: request building and response reading live here so they can be tested without a network or
  * a Sisense context; the `useFormulaAi` hook owns the transport.
  */
+import type { TFunction } from '@sisense/sdk-common';
+
+import { i18nextInstance } from '@/infra/translation/initialize-i18n';
 
 /**
  * Model id the gateway replaces with the instance-configured model before forwarding. The value is
@@ -202,14 +205,24 @@ export function aiRequestHeaders(quotaId?: string): Record<string, string> {
  * text, so the editor reports it instead of pasting it into the formula.
  *
  * @param result - The parsed Responses API result, or `undefined` when the call returned no body.
+ * @param t - Translates the errors the reader raises itself; the service's own messages pass as they
+ *   are.
  * @returns The assistant's reply text, which is never blank: an empty reply throws instead.
  */
-export function readResponseText(result: ResponsesResult | undefined): string {
+export function readResponseText(
+  result: ResponsesResult | undefined,
+  t: TFunction = i18nextInstance.t,
+): string {
   if (result?.error?.message) {
     throw new Error(result.error.message);
   }
   if (result?.status === 'failed' || result?.status === 'cancelled') {
-    throw new Error(`The AI service returned status "${result.status}".`);
+    throw new Error(
+      t('formulaEditor.ai.errors.serviceStatus', {
+        status: result.status,
+        interpolation: { escapeValue: false },
+      }),
+    );
   }
 
   if (typeof result?.output_text === 'string' && result.output_text.trim()) {
@@ -232,7 +245,7 @@ export function readResponseText(result: ResponsesResult | undefined): string {
 
   const text = parts.join('');
   if (!text.trim()) {
-    throw new Error('The AI service returned an empty response.');
+    throw new Error(t('formulaEditor.ai.errors.emptyResponse'));
   }
   return text;
 }

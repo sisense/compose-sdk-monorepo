@@ -6,4 +6,4 @@ title: PivotGrid
 
 > **PivotGrid**: ([`TreeNode`](type-alias.TreeNode.md) \| `string`)[][]
 
-Grid of tree nodes
+Grid of tree nodes.

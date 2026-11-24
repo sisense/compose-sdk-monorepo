@@ -12,7 +12,7 @@ Options that define series labels - titles/names identifying data series in a ch
 
 > **align**?: `"center"` \| `"left"` \| `"right"`
 
-The horizontal alignment of the data label compared to the point
+The horizontal alignment of the data label compared to the point.
 
 For some chart types, this will only apply when `alignInside` is `true`.
 
@@ -22,7 +22,7 @@ For some chart types, this will only apply when `alignInside` is `true`.
 
 > **alignInside**?: `boolean`
 
-If `true`, series labels appear inside bars/columns instead of at the datapoints. Not applicable for some chart types e.g. line, area
+If `true`, series labels appear inside bars/columns instead of at the datapoints. Not applicable for some chart types e.g. line, area.
 
 ***
 
@@ -30,7 +30,7 @@ If `true`, series labels appear inside bars/columns instead of at the datapoints
 
 > **backgroundColor**?: [`GradientColor`](../type-aliases/type-alias.GradientColor.md) \| `string`
 
-Background color of the labels. `auto` uses the same color as the data point
+Background color of the labels. `auto` uses the same color as the data point.
 
 ***
 
@@ -38,7 +38,7 @@ Background color of the labels. `auto` uses the same color as the data point
 
 > **borderColor**?: [`GradientColor`](../type-aliases/type-alias.GradientColor.md) \| `string`
 
-Color of the labels border
+Color of the labels border.
 
 ***
 
@@ -46,7 +46,7 @@ Color of the labels border
 
 > **borderRadius**?: `number`
 
-Border radius in pixels applied to the labels border, if visible
+Border radius in pixels applied to the labels border, if visible.
 
 #### Default
 
@@ -60,7 +60,7 @@ Border radius in pixels applied to the labels border, if visible
 
 > **borderWidth**?: `number`
 
-Border width of the series labels, in pixels
+Border width of the series labels, in pixels.
 
 ***
 
@@ -68,7 +68,7 @@ Border width of the series labels, in pixels
 
 > **enabled**: `boolean`
 
-Boolean flag that defines if series labels should be shown on the chart
+Boolean flag that defines if series labels should be shown on the chart.
 
 ***
 
@@ -76,7 +76,7 @@ Boolean flag that defines if series labels should be shown on the chart
 
 > **padding**?: `number`
 
-Padding of the series labels, in pixels
+Padding of the series labels, in pixels.
 
 ***
 
@@ -84,7 +84,7 @@ Padding of the series labels, in pixels
 
 > **prefix**?: `string`
 
-Text to be shown before the series labels
+Text to be shown before the series labels.
 
 ***
 
@@ -93,7 +93,7 @@ Text to be shown before the series labels
 > **rotation**?: `number`
 
 Rotation of series labels (in degrees)
-Note that due to a more complex structure, backgrounds, borders and padding will be lost on a rotated data label
+Note that due to a more complex structure, backgrounds, borders and padding will be lost on a rotated data label.
 
 ***
 
@@ -101,7 +101,7 @@ Note that due to a more complex structure, backgrounds, borders and padding will
 
 > **showCategory**?: `boolean`
 
-Boolean flag that defines if category names should be shown in series labels
+Boolean flag that defines if category names should be shown in series labels.
 
 ***
 
@@ -110,7 +110,7 @@ Boolean flag that defines if category names should be shown in series labels
 > **showPercentage**?: `boolean`
 
 Boolean flag that defines if percentage should be shown in series labels
-(only applicable for subtypes that support percentage, like "stacked100")
+(only applicable for subtypes that support percentage, like "stacked100").
 
 ***
 
@@ -119,7 +119,7 @@ Boolean flag that defines if percentage should be shown in series labels
 > **showPercentDecimals**?: `boolean`
 
 Boolean flag that defines if percentage should be shown with decimals
-(will work only if `showPercentage` is `true`)
+(will work only if `showPercentage` is `true`).
 
 ***
 
@@ -128,7 +128,7 @@ Boolean flag that defines if percentage should be shown with decimals
 > **showValue**?: `boolean`
 
 Boolean flag that defines if value should be shown in series labels
-(if not specified, default is determined by chart type)
+(if not specified, default is determined by chart type).
 
 ***
 
@@ -136,7 +136,7 @@ Boolean flag that defines if value should be shown in series labels
 
 > **suffix**?: `string`
 
-Text to be shown after the series labels
+Text to be shown after the series labels.
 
 ***
 
@@ -144,7 +144,7 @@ Text to be shown after the series labels
 
 > **textStyle**?: [`SeriesLabelsTextStyle`](../type-aliases/type-alias.SeriesLabelsTextStyle.md)
 
-Styling for labels text
+Styling for labels text.
 
 ***
 
@@ -152,7 +152,7 @@ Styling for labels text
 
 > **verticalAlign**?: `"bottom"` \| `"middle"` \| `"top"`
 
-The vertical alignment of the data label
+The vertical alignment of the data label.
 
 For some chart types, this will only apply when `alignInside` is `true`.
 
@@ -162,7 +162,7 @@ For some chart types, this will only apply when `alignInside` is `true`.
 
 > **xOffset**?: `number`
 
-Horizontal offset of the labels in pixels, relative to its horizontal alignment specified via `align`
+Horizontal offset of the labels in pixels, relative to its horizontal alignment specified via `align`.
 
 #### Default
 
@@ -176,7 +176,7 @@ Horizontal offset of the labels in pixels, relative to its horizontal alignment 
 
 > **yOffset**?: `number`
 
-Vertical offset of the labels in pixels, relative to its vertical alignment specified via `verticalAlign`
+Vertical offset of the labels in pixels, relative to its vertical alignment specified via `verticalAlign`.
 
 #### Default
 

@@ -1,12 +1,12 @@
-import { Attribute, Measure, QueryResultData } from '@sisense/sdk-data';
-import { QueryExecutionConfig } from '@sisense/sdk-query-client';
-import { DeepPartial } from 'ts-essentials';
+import type { Attribute, Measure, QueryResultData } from '@sisense/sdk-data';
+import type { QueryExecutionConfig } from '@sisense/sdk-query-client';
+import type { DeepPartial } from 'ts-essentials';
 
-import { QueryDescription } from '@/domains/query-execution/core/execute-query';
+import type { QueryDescription } from '@/domains/query-execution/core/execute-query';
 import type { ChartRendererProps } from '@/domains/visualizations/components/chart';
-import { ScattermapProps } from '@/domains/visualizations/components/chart/components/scattermap/scattermap';
-import { AreamapProps } from '@/domains/visualizations/components/chart/restructured-charts/areamap-chart/renderer';
-import {
+import type { ScattermapProps } from '@/domains/visualizations/components/chart/components/scattermap/scattermap';
+import type { AreamapProps } from '@/domains/visualizations/components/chart/restructured-charts/areamap-chart/renderer';
+import type {
   AreamapChartDataOptions,
   AreamapChartDataOptionsInternal,
   CalendarHeatmapChartDataOptions,
@@ -23,14 +23,14 @@ import {
   ScattermapChartDataOptions,
   ScattermapChartDataOptionsInternal,
 } from '@/domains/visualizations/core/chart-data-options/types';
-import { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor';
+import type { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor';
 import type {
   CartesianChartData,
   CategoricalChartData,
   ChartData,
   ScattermapChartData,
 } from '@/domains/visualizations/core/chart-data/types';
-import { DesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/types';
+import type { DesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/types';
 import { type ClientApplication } from '@/infra/app/types';
 import type {
   AreamapStyleOptions,
@@ -52,12 +52,12 @@ import type {
   TreemapStyleOptions,
 } from '@/types';
 
-import { AreamapData } from './areamap-chart/types';
-import { CalendarHeatmapChartData } from './highchart-based-charts/calendar-heatmap-chart/data';
-import { HighchartsBasedChartRendererProps } from './highchart-based-charts/highcharts-based-chart-renderer/highcharts-based-chart-renderer';
-import { SankeyChartData } from './highchart-based-charts/sankey-chart/types';
-import { KpiChartRendererProps } from './kpi-chart/renderer/index';
-import { KpiChartData } from './kpi-chart/types';
+import type { AreamapData } from './areamap-chart/types';
+import type { CalendarHeatmapChartData } from './highchart-based-charts/calendar-heatmap-chart/data';
+import type { HighchartsBasedChartRendererProps } from './highchart-based-charts/highcharts-based-chart-renderer/highcharts-based-chart-renderer';
+import type { SankeyChartData } from './highchart-based-charts/sankey-chart/types';
+import type { KpiChartRendererProps } from './kpi-chart/renderer/index';
+import type { KpiChartData } from './kpi-chart/types';
 
 export type SupportedChartType =
   | 'areamap'
@@ -297,7 +297,7 @@ export interface ChartBuilder<CT extends SupportedChartType = SupportedChartType
   };
 
   /**
-   * Chart renderer component and related utils
+   * Chart renderer component and related utils.
    */
   renderer: {
     /**

@@ -1,5 +1,12 @@
 import { type JaqlDataSourceForDto } from '@sisense/sdk-data';
 
+import type { DashboardProps } from '@/domains/dashboarding/types.js';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types.js';
+
+import {
+  MOCK_CUSTOM_WIDGET_TYPE,
+  MOCK_CUSTOM_WIDGET_VIEW,
+} from '../../__mocks__/mock-custom-widget-metadata.js';
 import {
   MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
   MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
@@ -10,7 +17,7 @@ import {
   getErrors,
   getSuccessData,
 } from '../shared/utils/translation-helpers.js';
-import type { DashboardJSON } from '../types.js';
+import type { DashboardJSON, WidgetJSON } from '../types.js';
 import { translateDashboardFromJSON } from './translate-dashboard-from-json.js';
 
 const ecommerceContext = {
@@ -518,5 +525,74 @@ describe('translateDashboardFromJSON', () => {
         result.errors.some((error) => error.message.includes("data source 'Sample ECommerce'")),
       ).toBe(true);
     });
+  });
+});
+
+describe('translateDashboardFromJSON — the metadata view of the options', () => {
+  const pluginWidget = (
+    id: string,
+    dataSource: string,
+    dataOptions: Record<string, unknown>,
+  ): Extract<WidgetJSON, { widgetType: 'custom' }> => ({
+    widgetType: 'custom',
+    id,
+    customWidgetType: MOCK_CUSTOM_WIDGET_TYPE,
+    dataSource,
+    dataOptions,
+  });
+
+  const dashboardOnTwoDataSources: DashboardJSON = {
+    id: 'dash-plugins',
+    title: 'Two sources, one plugin each',
+    widgets: [
+      pluginWidget('w-ecommerce', 'Sample ECommerce', {
+        category: ['DM.Commerce.Date.Years'],
+        value: [{ function: 'measureFactory.sum', args: ['DM.Commerce.Revenue', 'Total Revenue'] }],
+      }),
+      pluginWidget('w-retail', 'Sample Retail', {
+        category: ['DM.Store.Region'],
+        value: [{ function: 'measureFactory.sum', args: ['DM.Store.Sales', 'Total Sales'] }],
+      }),
+    ],
+  };
+
+  const dataOptionsOf = (props: DashboardProps, index: number) =>
+    (props.widgets[index] as Extract<WidgetProps, { widgetType: 'custom' }>).dataOptions ?? {};
+
+  it('translates the plugin widget of every data source by its slots, from one view', () => {
+    // The view is one set per application: it is given once, not once per data schema context,
+    // and every widget is translated against it whichever data source it resolves to.
+    const props = getSuccessData(
+      translateDashboardFromJSON(
+        { data: dashboardOnTwoDataSources, context: [ecommerceContext, retailContext] },
+        { widgetMetadata: MOCK_CUSTOM_WIDGET_VIEW },
+      ),
+    );
+
+    const ecommerce = dataOptionsOf(props, 0);
+    expect(Object.keys(ecommerce)).toEqual(['category', 'breakBy', 'value']);
+    expect(ecommerce.breakBy).toEqual([]);
+    expect(ecommerce.category).toMatchObject([{ expression: '[Commerce.Date]' }]);
+    expect(ecommerce.value).toMatchObject([{ name: 'Total Revenue' }]);
+
+    const retail = dataOptionsOf(props, 1);
+    expect(Object.keys(retail)).toEqual(['category', 'breakBy', 'value']);
+    expect(retail.breakBy).toEqual([]);
+    expect(retail.category).toMatchObject([{ expression: '[Store.Region]' }]);
+    expect(retail.value).toMatchObject([{ name: 'Total Sales' }]);
+  });
+
+  it('reads both as opaque JSON without the options', () => {
+    const props = getSuccessData(
+      translateDashboardFromJSON({
+        data: dashboardOnTwoDataSources,
+        context: [ecommerceContext, retailContext],
+      }),
+    );
+    const sentDataOptions = (index: number) =>
+      (dashboardOnTwoDataSources.widgets[index] as Extract<WidgetJSON, { widgetType: 'custom' }>)
+        .dataOptions;
+    expect(dataOptionsOf(props, 0)).toEqual(sentDataOptions(0));
+    expect(dataOptionsOf(props, 1)).toEqual(sentDataOptions(1));
   });
 });

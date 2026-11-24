@@ -12,7 +12,7 @@ title: AreamapDataPointEvent
 
 **nativeEvent**: `MouseEvent`
 
-Native MouseEvent
+Native MouseEvent.
 
 ***
 
@@ -20,4 +20,4 @@ Native MouseEvent
 
 **point**: [`AreamapDataPoint`](../../sdk-ui/type-aliases/type-alias.AreamapDataPoint.md)
 
-Data point that was clicked
+Data point that was clicked.

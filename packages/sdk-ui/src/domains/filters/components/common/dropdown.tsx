@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/restrict-plus-operands */
 import { type FunctionComponent, useRef, useState } from 'react';
 
 import Button from '@mui/material/Button';

@@ -14,7 +14,7 @@ Props for the text widget component.
 
 > **config**?: [`TextWidgetConfig`](interface.TextWidgetConfig.md)
 
-Configuration of the widget
+Configuration of the widget.
 
 ***
 

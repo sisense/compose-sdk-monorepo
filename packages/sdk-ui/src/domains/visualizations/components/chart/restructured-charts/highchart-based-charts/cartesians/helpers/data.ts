@@ -1,7 +1,7 @@
-import { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
-import { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor';
+import type { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
+import type { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor';
 import { cartesianData as legacyGetCartesianChartData } from '@/domains/visualizations/core/chart-data/cartesian-data.js';
-import { CartesianChartData } from '@/domains/visualizations/core/chart-data/types';
+import type { CartesianChartData } from '@/domains/visualizations/core/chart-data/types';
 
 export function getCartesianChartData(
   chartDataOptions: CartesianChartDataOptionsInternal,

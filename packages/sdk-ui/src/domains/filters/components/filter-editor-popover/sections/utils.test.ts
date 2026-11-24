@@ -1,4 +1,5 @@
-import { createFilterFromJaql, Filter } from '@sisense/sdk-data';
+import type { Filter } from '@sisense/sdk-data';
+import { createFilterFromJaql } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
 import {

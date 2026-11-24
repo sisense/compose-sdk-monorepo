@@ -16,13 +16,13 @@ To create 'or' filters using different attributes, use the [`or()`](../namespace
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
 | `filters` | [`Filter`](../../../interfaces/interface.Filter.md)[] | Filters to union. The filters must all be on the same attribute. |
-| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter |
+| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter. |
 
 ## Returns
 
 [`Filter`](../../../interfaces/interface.Filter.md)
 
-A filter instance
+A filter instance.
 
 ## Example
 

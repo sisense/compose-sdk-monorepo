@@ -3,25 +3,22 @@ import { isDatetime, isNumber } from '@sisense/sdk-data';
 
 import { parseISOWithTimezoneCheck } from '@/shared/utils/parseISOWithTimezoneCheck';
 
-import {
+import type {
   CartesianChartDataOptionsInternal,
   ChartDataOptionsInternal,
   StyledColumn,
 } from '../chart-data-options/types';
 import { getDataOptionGranularity, getDataOptionTitle } from '../chart-data-options/utils';
-import { CartesianChartData, CategoricalXValues, ChartData } from '../chart-data/types';
+import type { CartesianChartData, CategoricalXValues, ChartData } from '../chart-data/types';
 import { onlyY, onlyYAndSeries } from '../chart-data/utils';
-import {
-  getCategoricalCompareValue,
-  getDefaultDateFormat,
-  PlotBand,
-} from './translations/axis-section.js';
-import { StackableChartDesignOptions } from './translations/design-options.js';
+import type { PlotBand } from './translations/axis-section.js';
+import { getCategoricalCompareValue, getDefaultDateFormat } from './translations/axis-section.js';
+import type { StackableChartDesignOptions } from './translations/design-options.js';
 import {
   applyFormatPlainText,
   getCompleteNumberFormatConfig,
 } from './translations/number-format-config.js';
-import { DesignOptions } from './translations/types.js';
+import type { DesignOptions } from './translations/types.js';
 
 type CategoryIndexMapPlotBands = {
   categories: string[];
@@ -101,10 +98,10 @@ export const applyNumberFormatToPlotBands = (
 
 /**
  * When no X columns on a chart and it's not stacked the x-axis categories are taken from
- * Y column titles
+ * Y column titles.
  *
- * @param dataOptions -
- * @param designOptions -
+ * @param dataOptions -.
+ * @param designOptions -.
  */
 const takeCategoriesFromYColumns = (
   dataOptions: CartesianChartDataOptionsInternal,
@@ -119,9 +116,9 @@ const takeCategoriesFromYColumns = (
  * With one axis there is an xValue per tic and no plot bands
  * The tic index equals xValue index
  * For more than two xAxisCount is not allowed by UI
- * however code below treats this as single XAxis
+ * however code below treats this as single XAxis.
  *
- * @param data -
+ * @param data -.
  */
 const takeCategoriesFromXValues = (data: ChartData): boolean => {
   const { xValues, xAxisCount } = data as CartesianChartData;
@@ -144,13 +141,13 @@ const noPlotBandsSection = (
  * This method returns three arrays to create chart options
  * categories - values to display on the bottom X1 axis
  * indexMap - tic index to xValue index
- * plotBands - information to create plot bands for X2 axis
+ * plotBands - information to create plot bands for X2 axis.
  *
- * @param data -
- * @param dataOptions -
- * @param designOptions -
- * @param continuousDatetimeXAxis -
- * @param dateFormatter - When set, formats datetime x1/x2 labels from raw values (dual categorical axes)
+ * @param data -.
+ * @param dataOptions -.
+ * @param designOptions -.
+ * @param continuousDatetimeXAxis -.
+ * @param dateFormatter - When set, formats datetime x1/x2 labels from raw values (dual categorical axes).
  */
 export const getCategoriesIndexMapAndPlotBands = (
   data: ChartData,
@@ -158,7 +155,6 @@ export const getCategoriesIndexMapAndPlotBands = (
   designOptions: DesignOptions,
   continuousDatetimeXAxis: boolean,
   dateFormatter?: (date: Date, format: string) => string,
-  // eslint-disable-next-line max-params
 ): CategoryIndexMapPlotBands => {
   const x2PanelIndex = 0;
   const xAxisIndex = 1;

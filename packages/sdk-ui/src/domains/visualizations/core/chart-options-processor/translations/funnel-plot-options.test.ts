@@ -1,13 +1,12 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { createAttribute } from '@sisense/sdk-data';
 
-import {
+import type {
   CategoricalChartDataOptionsInternal,
   StyledMeasureColumn,
 } from '../../chart-data-options/types';
-import { PlotOptions } from '../chart-options-service.js';
+import type { PlotOptions } from '../chart-options-service.js';
 import { BaseDesignOptions } from './base-design-options.js';
-import { FunnelChartDesignOptions } from './design-options.js';
+import type { FunnelChartDesignOptions } from './design-options.js';
 import {
   DefaultFunnelDirection,
   DefaultFunnelSeriesLabels,

@@ -6,10 +6,10 @@ import ListItemText from '@mui/material/ListItemText';
 import Tooltip from '@mui/material/Tooltip';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 import { ArrowIcon } from '@/shared/icons/arrow-icon';
 
-import { GroupSecondaryActionConfig, ItemsGroup } from './types';
+import type { GroupSecondaryActionConfig, ItemsGroup } from './types';
 
 type GroupHeaderProps = {
   isOpen: boolean;

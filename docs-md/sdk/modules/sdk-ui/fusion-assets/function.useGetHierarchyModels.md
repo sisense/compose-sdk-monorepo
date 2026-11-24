@@ -18,7 +18,7 @@ React hook that retrieves existing hierarchy models from a Fusion instance.
 
 [`HierarchyModelsState`](../type-aliases/type-alias.HierarchyModelsState.md)
 
-Load state that contains the status of the execution, the result hierarchy models, or the error if one has occurred
+Load state that contains the status of the execution, the result hierarchy models, or the error if one has occurred.
 
 ## Example
 

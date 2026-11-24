@@ -1,6 +1,6 @@
 import { loadDataBySingleQuery } from '../../../../helpers/data-loading.js';
 import { isRendererReady } from '../../../../helpers/readiness.js';
-import { ChartBuilder } from '../../../../types.js';
+import type { ChartBuilder } from '../../../../types.js';
 import {
   createHighchartsBasedChartRenderer,
   isHighchartsBasedChartRendererProps,

@@ -1,10 +1,11 @@
-import { forwardRef, KeyboardEvent, MouseEvent, ReactNode, RefObject } from 'react';
+import type { KeyboardEvent, MouseEvent, ReactNode, RefObject } from 'react';
+import { forwardRef } from 'react';
 
-import { KpiChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
+import type { KpiChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
 import { useThemeContext } from '@/infra/contexts/theme-provider/index.js';
 
 import { BodyArea, BodySlot, CardRoot } from './kpi-card-styles.js';
-import { KpiSizeTier } from './use-size-tier.js';
+import type { KpiSizeTier } from './use-size-tier.js';
 
 /**
  * Defines the props of {@link KpiCard}.

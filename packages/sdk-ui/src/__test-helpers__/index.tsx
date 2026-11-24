@@ -1,15 +1,16 @@
 /**
  * Common test utilities
  */
-import { PropsWithChildren, ReactElement } from 'react';
-import { useTranslation } from 'react-i18next';
+import type { PropsWithChildren, ReactElement } from 'react';
+import type { useTranslation } from 'react-i18next';
 
 import type { Cell, Data } from '@sisense/sdk-data';
 import { BearerAuthenticator, HttpClient } from '@sisense/sdk-rest-client';
-import { render, RenderResult } from '@testing-library/react';
+import type { RenderResult } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import isObject from 'lodash-es/isObject';
-import { DeepPartial } from 'ts-essentials';
+import type { DeepPartial } from 'ts-essentials';
 
 import { DashboardModule } from '@/domains/dashboarding/dashboard-module';
 import { WidgetDefinitionRegistryProvider } from '@/domains/widgets/widget-definitions';
@@ -17,12 +18,9 @@ import { BUILT_IN_WIDGET_DEFINITIONS } from '@/domains/widgets/widget-definition
 import { MenuProvider } from '@/infra/contexts/menu-provider/menu-provider';
 import { type Module, ModuleProvider } from '@/infra/modules';
 
-import { ClientApplication } from '../infra/app/types';
-import { CustomWidgetsProvider } from '../infra/contexts/custom-widgets-provider';
-import {
-  SisenseContext,
-  SisenseContextPayload,
-} from '../infra/contexts/sisense-context/sisense-context';
+import type { ClientApplication } from '../infra/app/types';
+import type { SisenseContextPayload } from '../infra/contexts/sisense-context/sisense-context';
+import { SisenseContext } from '../infra/contexts/sisense-context/sisense-context';
 import { translation } from '../infra/translation/resources/en';
 
 type UserSetupFn = (typeof userEvent)['setup'];
@@ -91,9 +89,7 @@ export const MockedSisenseContextProvider = ({
     >
       <ModuleProvider modules={[DashboardModule, ...(modules ?? [])]}>
         <WidgetDefinitionRegistryProvider internalDefinitions={BUILT_IN_WIDGET_DEFINITIONS}>
-          <MenuProvider>
-            <CustomWidgetsProvider>{children}</CustomWidgetsProvider>
-          </MenuProvider>
+          <MenuProvider>{children}</MenuProvider>
         </WidgetDefinitionRegistryProvider>
       </ModuleProvider>
     </SisenseContext.Provider>

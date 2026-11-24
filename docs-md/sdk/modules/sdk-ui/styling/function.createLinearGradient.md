@@ -12,14 +12,14 @@ Helper function to create a linear gradient with common direction presets.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `direction` | [`LinearGradientDirection`](../interfaces/interface.LinearGradientDirection.md) | The gradient direction |
-| `stops` | *readonly* [`GradientStop`](../interfaces/interface.GradientStop.md)[] | The color stops |
+| `direction` | [`LinearGradientDirection`](../interfaces/interface.LinearGradientDirection.md) | The gradient direction. |
+| `stops` | *readonly* [`GradientStop`](../interfaces/interface.GradientStop.md)[] | The color stops. |
 
 ## Returns
 
 [`LinearGradientColor`](../interfaces/interface.LinearGradientColor.md)
 
-A linear gradient configuration
+A linear gradient configuration.
 
 ## Example
 

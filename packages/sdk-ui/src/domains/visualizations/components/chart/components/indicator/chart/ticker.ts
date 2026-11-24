@@ -1,16 +1,6 @@
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-
-/* eslint-disable @typescript-eslint/restrict-plus-operands */
-
-/* eslint-disable max-params */
-
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
 /* eslint-disable max-depth */
-import { IndicatorLegacyChartDataOptions } from '../indicator-legacy-chart-data-options.js';
-import { LegacyIndicatorChartOptions, TickerOptions } from '../types.js';
+import type { IndicatorLegacyChartDataOptions } from '../indicator-legacy-chart-data-options.js';
+import type { LegacyIndicatorChartOptions, TickerOptions } from '../types.js';
 import { IndicatorHelper } from './indicator-helper.js';
 
 const $indicatorHelper = new IndicatorHelper();

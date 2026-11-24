@@ -1,4 +1,5 @@
-import { Listener, Observable, Subscription } from './observable';
+import type { Listener, Subscription } from './observable';
+import { Observable } from './observable';
 
 /** @internal */
 export class DataObserver<T> {

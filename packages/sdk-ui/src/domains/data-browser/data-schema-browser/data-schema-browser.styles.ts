@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 
-import { Themable } from '@/infra/contexts/theme-provider/types.js';
+import type { Themable } from '@/infra/contexts/theme-provider/types.js';
 
 export const DimensionsBrowserContainer = styled.div<Themable>`
   height: 100%;

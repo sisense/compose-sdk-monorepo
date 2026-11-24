@@ -1,8 +1,9 @@
-import { Attribute, DimensionalAttribute, Sort } from '@sisense/sdk-data';
+import type { Attribute } from '@sisense/sdk-data';
+import { DimensionalAttribute, Sort } from '@sisense/sdk-data';
 
-import { StyledColumn, TableDataOptionsInternal } from '../chart-data-options/types';
-import { DataTable } from '../chart-data-processor/table-processor';
-import { Column as DataTableColumn } from '../chart-data-processor/table-processor';
+import type { StyledColumn, TableDataOptionsInternal } from '../chart-data-options/types';
+import type { DataTable } from '../chart-data-processor/table-processor';
+import type { Column as DataTableColumn } from '../chart-data-processor/table-processor';
 import {
   syncDataTableWithDataOptionsSort,
   tableData,
@@ -63,7 +64,7 @@ describe('Table data processing', () => {
           { column: { name: 'col_1', type: 'number' } },
           { column: { name: 'col_5', type: 'number' } },
         ],
-      } as TableDataOptionsInternal,
+      },
       mockData,
     );
 
@@ -177,7 +178,7 @@ describe('Table data processing', () => {
             { column: { name: 'col_1', type: 'number' } },
             { name: 'Revenue_upper', title: 'Revenue Upper Bound' },
           ],
-        } as TableDataOptionsInternal,
+        },
         mockData,
       );
 

@@ -1,16 +1,15 @@
-/* eslint-disable @typescript-eslint/default-param-last */
-import { CompleteThemeSettingsInternal, PieSeriesLabels } from '@/types';
+import type { CompleteThemeSettingsInternal, PieSeriesLabels } from '@/types';
 
-import {
+import type {
   CategoricalChartDataOptionsInternal,
   ChartDataOptionsInternal,
 } from '../../chart-data-options/types';
-import { PlotOptions } from '../chart-options-service.js';
+import type { PlotOptions } from '../chart-options-service.js';
 import { fontStyleDefault } from '../defaults/cartesian.js';
 import { prepareDataLabelsOptions } from '../series-labels.js';
 import { applyFormatPlainText, formatNumberWithFallback } from './number-format-config.js';
-import { HighchartsDataPointContext } from './tooltip-utils.js';
-import { DataLabelsSettings } from './value-label-section.js';
+import type { HighchartsDataPointContext } from './tooltip-utils.js';
+import type { DataLabelsSettings } from './value-label-section.js';
 
 export const DefaultPieSeriesLabels: PieSeriesLabels = {
   enabled: true,

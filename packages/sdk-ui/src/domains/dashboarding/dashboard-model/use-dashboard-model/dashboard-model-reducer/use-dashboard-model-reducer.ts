@@ -1,17 +1,13 @@
 import flow from 'lodash-es/flow';
 
-import { DashboardModel } from '@/domains/dashboarding/dashboard-model';
+import type { DashboardModel } from '@/domains/dashboarding/dashboard-model';
 import { deepMerge } from '@/domains/dashboarding/persistence/deep-merge.js';
 import type { WidgetPropsUpdate } from '@/domains/dashboarding/persistence/update-types.js';
-import { WidgetModel } from '@/domains/widgets/widget-model';
-import { ContextfulTransformer } from '@/shared/utils/utility-types/transformer';
+import type { WidgetModel } from '@/domains/widgets/widget-model';
+import type { ContextfulTransformer } from '@/shared/utils/utility-types/transformer';
 
-import {
-  UseDashboardModelActionType,
-  UseDashboardModelActionTypeInternal,
-  UseDashboardModelInternalAction,
-  UseDashboardModelState,
-} from './types.js';
+import type { UseDashboardModelInternalAction, UseDashboardModelState } from './types.js';
+import { UseDashboardModelActionType, UseDashboardModelActionTypeInternal } from './types.js';
 import { appendWidgetToFirstCell, parseAddWidgetPayload } from './utils.js';
 
 /**

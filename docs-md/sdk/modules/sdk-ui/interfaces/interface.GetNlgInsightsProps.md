@@ -22,7 +22,7 @@ to the narrative endpoint.
 
 > **dataSource**: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-The data source that the query targets - e.g. `Sample ECommerce`
+The data source that the query targets - e.g. `Sample ECommerce`.
 
 ***
 
@@ -30,7 +30,7 @@ The data source that the query targets - e.g. `Sample ECommerce`
 
 > **dimensions**?: [`Attribute`](../../sdk-data/interfaces/interface.Attribute.md)[]
 
-Dimensions of the query
+Dimensions of the query.
 
 ***
 
@@ -38,7 +38,7 @@ Dimensions of the query
 
 > **filters**?: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Filters of the query
+Filters of the query.
 
 ***
 
@@ -46,7 +46,7 @@ Filters of the query
 
 > **measures**?: [`Measure`](../../sdk-data/interfaces/interface.Measure.md)[]
 
-Measures of the query
+Measures of the query.
 
 ***
 
@@ -54,4 +54,4 @@ Measures of the query
 
 > **verbosity**?: `"High"` \| `"Low"`
 
-The verbosity of the NLG summarization
+The verbosity of the NLG summarization.

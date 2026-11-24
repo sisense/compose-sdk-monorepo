@@ -1,6 +1,6 @@
 import { isBoxplotChartData } from '@/domains/visualizations/core/chart-data/boxplot-data';
-import { ChartData } from '@/domains/visualizations/core/chart-data/types';
-import { ChartType } from '@/types';
+import type { ChartData } from '@/domains/visualizations/core/chart-data/types';
+import type { ChartType } from '@/types';
 
 import { isAreamapData } from '../../restructured-charts/areamap-chart/renderer/areamap';
 import { isCalendarHeatmapChartData } from '../../restructured-charts/highchart-based-charts/calendar-heatmap-chart/data';

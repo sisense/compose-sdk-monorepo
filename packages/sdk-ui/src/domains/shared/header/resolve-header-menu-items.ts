@@ -1,4 +1,5 @@
-import { isMenuSubmenuItem, MenuItem } from '@/shared/types/menu-item';
+import type { MenuItem } from '@/shared/types/menu-item';
+import { isMenuSubmenuItem } from '@/shared/types/menu-item';
 
 /**
  * Internal header-menu configuration consumed by the resolver. Components expose their own public

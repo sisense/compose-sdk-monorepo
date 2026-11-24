@@ -1,8 +1,8 @@
-import { ScatterChartData } from '../chart-data/types';
+import type { ScatterChartData } from '../chart-data/types';
 import { getScatterChartOptions, getScatterLegendSettings } from './scatter-chart-options.js';
 import { SERIES_CAPACITY } from './translations/base-design-options.js';
-import { ScatterCustomPointOptions } from './translations/scatter-tooltip.js';
-import { ChartDesignOptions } from './translations/types.js';
+import type { ScatterCustomPointOptions } from './translations/scatter-tooltip.js';
+import type { ChartDesignOptions } from './translations/types.js';
 
 const customCategoriesCapacity = 2;
 

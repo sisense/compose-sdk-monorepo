@@ -69,8 +69,8 @@ export type DatePickerFilterProps = FieldOwnProps & {
 
 /**
  * Renders the date picker filter control.
- * @param props - The chosen dates, the selection mode and the data bounds
- * @returns The field and, while open, its calendar panel
+ * @param props - The chosen dates, the selection mode and the data bounds.
+ * @returns The field and, while open, its calendar panel.
  */
 export function DatePickerFilter({
   value,

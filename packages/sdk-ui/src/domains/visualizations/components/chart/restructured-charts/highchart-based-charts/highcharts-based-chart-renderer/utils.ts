@@ -1,6 +1,6 @@
-import { ChartType } from '@/types';
+import type { ChartType } from '@/types';
 
-import { HighchartBasedChartTypes } from '../types.js';
+import type { HighchartBasedChartTypes } from '../types.js';
 
 export const isHighchartsBasedChart = (
   chartType: ChartType,

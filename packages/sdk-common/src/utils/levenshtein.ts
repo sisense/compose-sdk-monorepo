@@ -3,9 +3,9 @@
  * The distance is the minimum number of single-character edits (insertions, deletions, substitutions)
  * required to change one string into the other.
  *
- * @param a - First string
- * @param b - Second string
- * @returns The edit distance between the two strings
+ * @param a - First string.
+ * @param b - Second string.
+ * @returns The edit distance between the two strings.
  */
 export function levenshtein(a: string, b: string): number {
   const m = a.length;

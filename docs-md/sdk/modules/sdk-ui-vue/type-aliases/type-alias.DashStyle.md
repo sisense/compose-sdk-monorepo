@@ -6,4 +6,4 @@ title: DashStyle
 
 > **DashStyle**: `"Dash"` \| `"DashDot"` \| `"Dot"` \| `"LongDash"` \| `"LongDashDot"` \| `"LongDashDotDot"` \| `"ShortDash"` \| `"ShortDashDot"` \| `"ShortDashDotDot"` \| `"ShortDot"` \| `"Solid"`
 
-Configuration that defines line dash type
+Configuration that defines line dash type.

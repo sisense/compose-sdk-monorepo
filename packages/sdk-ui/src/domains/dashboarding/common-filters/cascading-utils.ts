@@ -1,11 +1,12 @@
-import { CascadingFilter, Filter, filterFactory, isCascadingFilter } from '@sisense/sdk-data';
+import type { CascadingFilter, Filter } from '@sisense/sdk-data';
+import { filterFactory, isCascadingFilter } from '@sisense/sdk-data';
 
 import { getFilterCompareId } from '@/domains/widgets/components/widget-by-id/utils';
 import { TranslatableError } from '@/infra/translation/translatable-error';
 import { clearMembersFilter } from '@/shared/utils/filters';
 import { haveSameAttribute } from '@/shared/utils/filters-comparator';
 
-import { FiltersIgnoringRules, PureFilter } from './types.js';
+import type { FiltersIgnoringRules, PureFilter } from './types.js';
 import { isEqualMembersFilters } from './utils.js';
 
 /**
@@ -44,7 +45,7 @@ type CascadingGroup = { groupId: string; filters: Filter[]; previousFilters: Fil
  *
  * @param updatedFilters - Updated pure filters to reassemble.
  * @param originalFilters - Original filters with maybe cascading filters.
- * @returns reassembled filters.
+ * @returns Reassembled filters.
  */
 export function reassembleCascadingFilters(
   updatedFilters: PureFilter[],
@@ -151,10 +152,10 @@ function calculateDisablingStatus(
 /**
  * Converts cascading filters to pure filters and vice versa.
  *
- * @param complexFilters - all filters, including cascading filters.
- * @param updateComplexFilters - a function to update complex filters.
- * @param complexFiltersIgnoringRules - filters ignoring rules for complex filters.
- * @returns converted pure filters and a decorated filters updater.
+ * @param complexFilters - All filters, including cascading filters.
+ * @param updateComplexFilters - A function to update complex filters.
+ * @param complexFiltersIgnoringRules - Filters ignoring rules for complex filters.
+ * @returns Converted pure filters and a decorated filters updater.
  */
 export function withCascadingFiltersConversion(
   complexFilters: (PureFilter | CascadingFilter)[],
@@ -190,9 +191,9 @@ export function withCascadingFiltersConversion(
  * After changing filters, that previously were cascading, we need to reset
  * all filters deeper than the deepest modified filter before reassambling them back to cascading filters.
  *
- * @param newLevelFilters - new level filters that possibly modified.
- * @param previousLevelFilters - previous level filters from cascading to compare.
- * @returns - filters with deeper filters reset.
+ * @param newLevelFilters - New level filters that possibly modified.
+ * @param previousLevelFilters - Previous level filters from cascading to compare.
+ * @returns - Filters with deeper filters reset.
  */
 function resetFiltersDeeperThanModified(
   newLevelFilters: PureFilter[],

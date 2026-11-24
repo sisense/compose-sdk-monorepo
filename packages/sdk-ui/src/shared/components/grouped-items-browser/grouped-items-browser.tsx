@@ -4,7 +4,7 @@ import styled from '@emotion/styled';
 import List from '@mui/material/List';
 
 import { Group } from './group.js';
-import { GroupedItemsBrowserProps } from './types.js';
+import type { GroupedItemsBrowserProps } from './types.js';
 
 const GroupedItemsBrowserList = styled(List)`
   padding: 0;

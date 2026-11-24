@@ -1,15 +1,15 @@
 import { NOT_AVAILABLE_DATA_VALUE } from '@/shared/const.js';
-import { DateFormatter } from '@/shared/formatters/create-date-formatter.js';
+import type { DateFormatter } from '@/shared/formatters/create-date-formatter.js';
 import { parseISOWithTimezoneCheck } from '@/shared/utils/parseISOWithTimezoneCheck';
 
 /**
  * Formats the date time string or Date object.
  * If the date is invalid, it returns the original value.
  *
- * @param value - The date to format, as an ISO string or a Date
- * @param dateFormatter - The formatter to render the date with
- * @param dateFormat - The format to render, or undefined to return the value unformatted
- * @returns The formatted date, or the original value when it cannot be formatted
+ * @param value - The date to format, as an ISO string or a Date.
+ * @param dateFormatter - The formatter to render the date with.
+ * @param dateFormat - The format to render, or undefined to return the value unformatted.
+ * @returns The formatted date, or the original value when it cannot be formatted.
  */
 export function formatDatetimeString(
   value: string | Date,

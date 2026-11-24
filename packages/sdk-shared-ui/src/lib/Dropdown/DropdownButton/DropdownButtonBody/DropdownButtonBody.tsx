@@ -1,4 +1,5 @@
-import React, { FC } from 'react';
+import type { FC } from 'react';
+import React from 'react';
 
 import { DEPRECATED_Icon } from '../../../DEPRECATED_Icon';
 import type { DropdownItem } from '../../types';

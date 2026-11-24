@@ -1,14 +1,18 @@
-import { JaqlDataSourceForDto, MetadataItem } from '@sisense/sdk-data';
+import type { JaqlDataSourceForDto, MetadataItem } from '@sisense/sdk-data';
 
 import type { DashboardByIdConfig } from '@/domains/dashboarding';
-import { DashboardProps } from '@/domains/dashboarding/types.js';
-import { ExecutePivotQueryParams, ExecuteQueryParams } from '@/domains/query-execution/index.js';
-import { AnyColumn } from '@/domains/visualizations/core/chart-data-options/types.js';
-import { DynamicChartType } from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
-import { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
-import { PivotTableWidgetProps } from '@/domains/widgets/components/pivot-table-widget/types';
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
-import { ChartDataOptions, ChartStyleOptions } from '@/types';
+import type { DashboardProps } from '@/domains/dashboarding/types.js';
+import type {
+  ExecutePivotQueryParams,
+  ExecuteQueryParams,
+} from '@/domains/query-execution/index.js';
+import type { AnyColumn } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { DynamicChartType } from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
+import type { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
+import type { PivotTableWidgetProps } from '@/domains/widgets/components/pivot-table-widget/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { WidgetMetadata } from '@/domains/widgets/widget-metadata/types';
+import type { ChartDataOptions, ChartStyleOptions } from '@/types';
 
 type Stringify<T> = {
   [K in keyof T as `${K & string}String`]: string;
@@ -61,9 +65,9 @@ export interface ExpandedQueryModel {
 }
 
 /**
- * Empty Expanded Query Model
+ * Empty Expanded Query Model.
  *
- * Used as a default value for ExpandedQueryModel
+ * Used as a default value for ExpandedQueryModel.
  *
  * @sisenseInternal
  */
@@ -74,7 +78,7 @@ export const EMPTY_EXPANDED_QUERY_MODEL: ExpandedQueryModel = {
 };
 
 /**
- * Simple Chart Recommendations
+ * Simple Chart Recommendations.
  *
  * @sisenseInternal
  */
@@ -104,15 +108,15 @@ export interface SimpleQueryModel {
   metadata: MetadataItem[];
   chart: SimpleChartRecommendations | {};
   /**
-   * Title of the query
+   * Title of the query.
    */
   queryTitle: string;
 }
 
 /**
- * Empty Simple Query Model
+ * Empty Simple Query Model.
  *
- * Used as a default value for SimpleQueryModel
+ * Used as a default value for SimpleQueryModel.
  *
  * @sisenseInternal
  */
@@ -124,14 +128,14 @@ export const EMPTY_SIMPLE_QUERY_MODEL: SimpleQueryModel = {
 };
 
 /**
- * UI Framework
+ * UI Framework.
  *
  * @sisenseInternal
  */
 export type UiFramework = 'react' | 'vue' | 'angular';
 
 /**
- * Code Template Key
+ * Code Template Key.
  *
  * @sisenseInternal
  */
@@ -151,7 +155,7 @@ export type CodeTemplateKey =
   | 'dashboardTmpl';
 
 /**
- * Code Templates
+ * Code Templates.
  *
  * @sisenseInternal
  */
@@ -160,30 +164,30 @@ export type CodeTemplates = {
 };
 
 /**
- * Code Placeholder Map
+ * Code Placeholder Map.
  *
  * @sisenseInternal
  */
 export type CodePlaceholderMap = Record<string, string>;
 
 /**
- * Base Code Config
+ * Base Code Config.
  *
  * @sisenseInternal
  */
 export type BaseCodeConfig = { uiFramework?: UiFramework };
 
-/** TYPES FOR WIDGET CODE */
+/** TYPES FOR WIDGET CODE. */
 
 /**
- * Widget Code Config
+ * Widget Code Config.
  *
  * @sisenseInternal
  */
 export type WidgetCodeConfig = BaseCodeConfig & { includeChart?: boolean };
 
 /**
- * Client-side Widget Code Params
+ * Client-side Widget Code Params.
  *
  * @sisenseInternal
  */
@@ -193,7 +197,7 @@ export type ClientSideWidgetCodeParams = BaseCodeConfig & {
 };
 
 /**
- * By ID Widget Code Params
+ * By ID Widget Code Params.
  *
  * @sisenseInternal
  */
@@ -204,14 +208,14 @@ export type ByIdWidgetCodeParams = WidgetCodeConfig & {
 };
 
 /**
- * Widget Code Params
+ * Widget Code Params.
  *
  * @sisenseInternal
  */
 export type WidgetCodeParams = ClientSideWidgetCodeParams | ByIdWidgetCodeParams;
 
 /**
- * Check if widget code params is for client-side code
+ * Check if widget code params is for client-side code.
  *
  * @sisenseInternal
  */
@@ -222,7 +226,7 @@ export const isClientSideWidgetCodeParams = (
 };
 
 /**
- * Check if widget code params is for by ID code
+ * Check if widget code params is for by ID code.
  *
  * @sisenseInternal
  */
@@ -233,14 +237,14 @@ export const isByIdWidgetCodeParams = (
 };
 
 /**
- * Widget Props Config
+ * Widget Props Config.
  *
  * @sisenseInternal
  */
 export type WidgetPropsConfig = { useCustomizedStyleOptions?: boolean };
 
 /**
- * Execute Query Code Params
+ * Execute Query Code Params.
  *
  * @sisenseInternal
  */
@@ -249,7 +253,7 @@ export type ExecuteQueryCodeParams = BaseCodeConfig & {
 };
 
 /**
- * Execute Pivot Query Code Params
+ * Execute Pivot Query Code Params.
  *
  * @sisenseInternal
  */
@@ -258,7 +262,7 @@ export type ExecutePivotQueryCodeParams = BaseCodeConfig & {
 };
 
 /**
- * Execute Query Code Props
+ * Execute Query Code Props.
  *
  * @sisenseInternal
  */
@@ -272,21 +276,21 @@ export type ExecutePivotQueryCodeProps = Stringify<ExecutePivotQueryParams> & {
 };
 
 /**
- * Chart Widget Code Props
+ * Chart Widget Code Props.
  *
  * @sisenseInternal
  */
 export type ChartWidgetCodeProps = Stringify<ChartWidgetProps> & ExtraWidgetCodeProps;
 
 /**
- * Pivot Table Widget Code Props
+ * Pivot Table Widget Code Props.
  *
  * @sisenseInternal
  */
 export type PivotTableWidgetCodeProps = Stringify<PivotTableWidgetProps> & ExtraWidgetCodeProps;
 
 /**
- * Custom Widget Code Props
+ * Custom Widget Code Props.
  *
  * @sisenseInternal
  */
@@ -302,7 +306,7 @@ export type CustomWidgetCodeProps = {
 };
 
 /**
- * Template Key by Widget Type
+ * Template Key by Widget Type.
  *
  * @sisenseInternal
  */
@@ -313,17 +317,17 @@ export type TemplateKeyMapByWidgetType = {
   custom?: CodeTemplateKey;
 };
 
-/** TYPE FOR DASHBOARD CODE */
+/** TYPE FOR DASHBOARD CODE. */
 
 /**
- * Dashboard Code Config
+ * Dashboard Code Config.
  *
  * @sisenseInternal
  */
 export type DashboardCodeConfig = BaseCodeConfig;
 
 /**
- * Client-side Dashboard Code Params
+ * Client-side Dashboard Code Params.
  *
  * @sisenseInternal
  */
@@ -332,7 +336,7 @@ export type ClientSideDashboardCodeParams = BaseCodeConfig & {
 };
 
 /**
- * By ID Dashboard Code Params
+ * By ID Dashboard Code Params.
  *
  * @sisenseInternal
  */
@@ -342,14 +346,14 @@ export type ByIdDashboardCodeParams = DashboardCodeConfig & {
 };
 
 /**
- * Dashboard Code Params
+ * Dashboard Code Params.
  *
  * @sisenseInternal
  */
 export type DashboardCodeParams = ClientSideDashboardCodeParams | ByIdDashboardCodeParams;
 
 /**
- * Check if dashboard code params is for client-side code
+ * Check if dashboard code params is for client-side code.
  *
  * @sisenseInternal
  */
@@ -360,7 +364,7 @@ export const isClientSideDashboardCodeParams = (
 };
 
 /**
- * Check if dashboard code params is for by ID code
+ * Check if dashboard code params is for by ID code.
  *
  * @sisenseInternal
  */
@@ -371,7 +375,7 @@ export const isByIdDashboardCodeParams = (
 };
 
 /**
- * Dashboard Code Props
+ * Dashboard Code Props.
  *
  * @sisenseInternal
  */
@@ -396,7 +400,7 @@ export type NormalizedTable = {
 };
 
 /**
- * NLQ generic input with context for translation
+ * NLQ generic input with context for translation.
  *
  * @sisenseInternal
  */
@@ -406,15 +410,53 @@ export type NlqTranslationInput<DataType, ContextType> = {
 };
 
 /**
- * Data schema context for translation
+ * Data schema context for translation.
  *
  * @sisenseInternal
  */
 export interface DataSchemaContext {
-  /** The data source being used for the query */
-  dataSource: JaqlDataSourceForDto;
-  /** Available tables for attribute resolution */
-  tables: NormalizedTable[];
+  /** The data source being used for the query. */
+  readonly dataSource: JaqlDataSourceForDto;
+  /** Available tables for attribute resolution. */
+  readonly tables: NormalizedTable[];
+}
+
+/**
+ * Options of the translators, in both directions: the widget types the JSON and the props are
+ * translated against.
+ *
+ * They are options rather than part of the {@link DataSchemaContext} because a context describes
+ * ONE data source while the widget types are one set per application: on the context, a
+ * translation spanning several data sources would have to repeat the same view on every entry of
+ * {@link MultiDataSchemaContext}, and an entry that left it out would pass its custom widgets
+ * through without an error.
+ *
+ * Left out altogether, every custom widget's `dataOptions` is read and written as opaque JSON,
+ * which is what every caller saw before these options existed.
+ *
+ * @sisenseInternal
+ */
+export interface NlqTranslationOptions {
+  /**
+   * The widget types the JSON and the props are translated against. Defaults to
+   * `getWidgetMetadata()`, the built-in types. A host that renders plugins passes the registered
+   * view, so a custom widget whose key the view holds with declared data slots is translated by
+   * those slots, exactly as a chart is by its; a custom widget type the view does not hold keeps
+   * the `dataOptions` pass-through.
+   *
+   * A view given here REPLACES the built-in one, it does not extend it: the registered view of a
+   * host that renders plugins holds the built-in types as well, and a view that holds none of them
+   * leaves every built-in chart type without valid `dataOptions` keys.
+   *
+   * A custom widget's `dataOptions` written WITHOUT this view is the opaque pass-through shape —
+   * the serialized props, `{ column: <serialized attribute> }` per item — which is not the item
+   * JSON a view-aware read accepts. Nothing already stored becomes unreadable by itself, since a
+   * caller that passes no view reads it exactly as before. What needs re-exporting before it can
+   * be read WITH a view is each widget whose stored data options actually carry such an item: one
+   * written empty, every declared slot optional and unfilled, reads back unchanged, because the
+   * reader supplies `[]` for an omitted slot.
+   */
+  readonly widgetMetadata?: readonly WidgetMetadata[];
 }
 
 /**
@@ -433,10 +475,10 @@ export type MultiDataSchemaContext = readonly DataSchemaContext[];
 export type NlqTranslationErrorContext = {
   /**
    * Structural location in the JSON being translated, using pathPrefix notation.
-   * e.g. "widgets[0].dataOptions.category[0]" or "filters[0]"
+   * e.g. "widgets[0].dataOptions.category[0]" or "filters[0]".
    */
   path: string;
-  /** The complete original input that caused the error */
+  /** The complete original input that caused the error. */
   input: unknown;
 };
 
@@ -446,7 +488,7 @@ export type NlqTranslationErrorContext = {
  * @sisenseInternal
  */
 export type NlqTranslationError = NlqTranslationErrorContext & {
-  /** Human-readable error message describing what went wrong */
+  /** Human-readable error message describing what went wrong. */
   message: string;
 };
 

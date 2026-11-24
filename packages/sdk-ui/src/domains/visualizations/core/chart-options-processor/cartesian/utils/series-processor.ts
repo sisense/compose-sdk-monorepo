@@ -1,30 +1,30 @@
 import { getDataOptionGranularity } from '@/domains/visualizations/core/chart-data-options/utils';
 import { prepareDataLabelsOptions } from '@/domains/visualizations/core/chart-options-processor/series-labels';
 
-import { ChartType, CompleteThemeSettingsInternal } from '../../../../../../types';
+import type { ChartType, CompleteThemeSettingsInternal } from '../../../../../../types';
 import { getPaletteColor } from '../../../chart-data-options/coloring/utils';
-import { CartesianChartDataOptionsInternal } from '../../../chart-data-options/types';
-import { CategoricalSeriesValues } from '../../../chart-data/types';
+import type { CartesianChartDataOptionsInternal } from '../../../chart-data-options/types';
+import type { CategoricalSeriesValues } from '../../../chart-data/types';
 import { onlyY } from '../../../chart-data/utils';
-import { AxisSettings } from '../../translations/axis-section';
-import {
+import type { AxisSettings } from '../../translations/axis-section';
+import type {
   CartesianChartDesignOptions,
   LineChartDesignOptions,
 } from '../../translations/design-options';
 import { getMarkerSettings } from '../../translations/marker-section';
-import { AxisClipped } from '../../translations/translations-to-highcharts';
+import type { AxisClipped } from '../../translations/translations-to-highcharts';
 import {
   formatSeries,
   formatSeriesContinuousXAxis,
   getColorSetting,
   indexMapWhenOnlyY,
 } from '../../translations/translations-to-highcharts';
-import { ChartDesignOptions, SeriesDesignOptions } from '../../translations/types';
+import type { ChartDesignOptions, SeriesDesignOptions } from '../../translations/types';
 import { createDataLabelsFormatter } from '../../translations/value-label-section';
 import { getDateFormatter } from './axis/axis-utils';
 
 /**
- * Configuration for series processing
+ * Configuration for series processing.
  */
 interface SeriesProcessingConfig {
   chartData: {
@@ -50,7 +50,7 @@ interface SeriesProcessingConfig {
 }
 
 /**
- * Process and format series data for the chart
+ * Process and format series data for the chart.
  */
 export function processSeries(config: SeriesProcessingConfig) {
   const {
@@ -151,7 +151,7 @@ export function processSeries(config: SeriesProcessingConfig) {
 }
 
 /**
- * Get data option for a specific series
+ * Get data option for a specific series.
  */
 function getDataOptionForSeries(
   dataOptions: CartesianChartDataOptionsInternal,
@@ -163,7 +163,7 @@ function getDataOptionForSeries(
 }
 
 /**
- * Get design options for a specific series
+ * Get design options for a specific series.
  */
 function getSeriesDesignOptions(
   chartDesignOptions: ChartDesignOptions,
@@ -177,7 +177,7 @@ function getSeriesDesignOptions(
 }
 
 /**
- * Get color for a series
+ * Get color for a series.
  */
 function getSeriesColor(
   dataOptions: CartesianChartDataOptionsInternal,
@@ -192,7 +192,7 @@ function getSeriesColor(
 }
 
 /**
- * Format series data based on chart configuration
+ * Format series data based on chart configuration.
  */
 interface FormatSeriesDataConfig {
   seriesValue: CategoricalSeriesValues;
@@ -255,7 +255,7 @@ function formatSeriesData(config: FormatSeriesDataConfig) {
 }
 
 /**
- * Apply additional series configuration based on chart type
+ * Apply additional series configuration based on chart type.
  */
 export function applySeriesTypeSpecificOptions(
   series: any[],

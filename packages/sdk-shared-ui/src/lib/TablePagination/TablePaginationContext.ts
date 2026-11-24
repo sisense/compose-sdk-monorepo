@@ -1,5 +1,5 @@
 import { createContext } from 'react';
 
-import { UsePaginationProps } from '@mui/material/usePagination/usePagination';
+import type { UsePaginationProps } from '@mui/material/usePagination/usePagination';
 
 export const TablePaginationContext = createContext<UsePaginationProps>({});

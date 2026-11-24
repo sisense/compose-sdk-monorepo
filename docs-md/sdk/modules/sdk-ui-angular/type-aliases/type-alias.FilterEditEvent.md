@@ -12,4 +12,4 @@ title: FilterEditEvent
 
 **levelIndex**?: `number`
 
-Index of the filter level that triggers the edit event (in the case of a cascading filter)
+Index of the filter level that triggers the edit event (in the case of a cascading filter).

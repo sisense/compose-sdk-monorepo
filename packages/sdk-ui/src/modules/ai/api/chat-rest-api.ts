@@ -1,10 +1,10 @@
-import { HttpClient } from '@sisense/sdk-rest-client';
+import type { HttpClient } from '@sisense/sdk-rest-client';
 
 import {
   getNarrative,
   type GetNarrativeOptions,
 } from '@/infra/api/narrative/narrative-endpoints.js';
-import { ChatContextDetails } from '@/modules/ai/api/types';
+import type { ChatContextDetails } from '@/modules/ai/api/types';
 
 import type {
   Chat,

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
 import { ExcludeFilter, MembersFilter } from '@sisense/sdk-data';
 import {
   DateLevels,

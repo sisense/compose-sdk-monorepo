@@ -77,8 +77,11 @@ export type PivotTableWidgetChangeEvent =
 export interface FilterWidgetDateLevelChangedEvent {
   /** Event type. */
   type: 'dateLevel/changed';
-  /** The attribute at the newly selected granularity (a LevelAttribute). */
-  payload: { attribute: Attribute };
+  /**
+   * The attribute at the newly selected granularity (a LevelAttribute), and — for a widget with
+   * several dimensions — the dimension's place in `dimensions`.
+   */
+  payload: { attribute: Attribute; index?: number };
 }
 
 /**
@@ -93,8 +96,11 @@ export interface FilterWidgetDateLevelChangedEvent {
 export interface FilterWidgetFilterChangedEvent {
   /** Event type. */
   type: 'filter/changed';
-  /** The new filter state (`null` when the selection is cleared). */
-  payload: { filter: Filter | null };
+  /**
+   * The new filter state (`null` when the selection is cleared), and — for a widget with several
+   * dimensions — the dimension's place in `dimensions`.
+   */
+  payload: { filter: Filter | null; index?: number };
 }
 
 /**

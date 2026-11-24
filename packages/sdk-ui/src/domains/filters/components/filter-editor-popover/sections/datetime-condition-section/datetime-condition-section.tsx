@@ -1,15 +1,9 @@
-/* eslint-disable max-lines-per-function */
 import React, { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import styled from '@emotion/styled';
-import {
-  DateLevels,
-  DimensionalLevelAttribute,
-  Filter,
-  isRankingFilter,
-  Measure,
-} from '@sisense/sdk-data';
+import type { DimensionalLevelAttribute, Filter, Measure } from '@sisense/sdk-data';
+import { DateLevels, isRankingFilter } from '@sisense/sdk-data';
 
 import { createLevelAttribute } from '@/shared/utils/create-level-attribute';
 
@@ -33,7 +27,7 @@ import {
   RankingConditionControls,
   withoutRankingConditions,
 } from '../ranking-condition/index.js';
-import { DatetimeLimits } from '../types.js';
+import type { DatetimeLimits } from '../types.js';
 import { DatetimeExcludeConditionForm } from './condition-forms/datetime-exclude-condition-form.js';
 import { DatetimeIsWithinConditionForm } from './condition-forms/datetime-is-within-condition-form.js';
 
@@ -303,6 +297,7 @@ export const DatetimeConditionSection = ({
           showDateLevel
           dateLevel={granularity}
           onDateLevelChange={handleDateLevelChange}
+          active={selected}
         />
       )}
     </SelectableSection>

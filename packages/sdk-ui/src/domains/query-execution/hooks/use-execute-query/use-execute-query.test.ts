@@ -1,11 +1,11 @@
 import { act } from 'react';
 
-import { QueryResultData } from '@sisense/sdk-data';
+import type { QueryResultData } from '@sisense/sdk-data';
 import { trackProductEvent } from '@sisense/sdk-tracking';
 import { renderHook, waitFor } from '@testing-library/react';
 import type { Mock } from 'vitest';
 
-import { SisenseContextPayload } from '@/infra/contexts/sisense-context/sisense-context';
+import type { SisenseContextPayload } from '@/infra/contexts/sisense-context/sisense-context';
 
 import { useExecuteQuery } from '.';
 import { type ClientApplication } from '../../../../infra/app/types';
@@ -18,7 +18,7 @@ import {
   executeQueryWithCacheMock,
   executeQueryWithRowCountMock,
 } from '../../core/__mocks__/execute-query';
-import { ExecuteQueryParams } from '../../types';
+import type { ExecuteQueryParams } from '../../types';
 
 vi.mock('../../core/execute-query');
 vi.mock('@/infra/contexts/sisense-context/sisense-context');

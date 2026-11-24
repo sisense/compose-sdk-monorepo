@@ -1,23 +1,19 @@
-/* eslint-disable sonarjs/no-duplicate-string */
-import React, { CSSProperties, useMemo } from 'react';
+import type { CSSProperties } from 'react';
+import React, { useMemo } from 'react';
 
 import styled from '@emotion/styled';
 
-import { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
+import type { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
 import { HighchartsRenderer } from '@/domains/visualizations/core/highcharts-renderer';
 import { useThemeContext } from '@/infra/contexts/theme-provider/theme-context';
-import { ContainerSize } from '@/shared/components/dynamic-size-container/dynamic-size-container';
-import { CalendarHeatmapSubtype, CalendarHeatmapViewType, TextStyle } from '@/types';
+import type { ContainerSize } from '@/shared/components/dynamic-size-container/dynamic-size-container';
+import type { CalendarHeatmapSubtype, CalendarHeatmapViewType, TextStyle } from '@/types';
 
 import { CALENDAR_HEATMAP_SIZING } from '../constants.js';
 import { ViewType } from '../types.js';
 import { getViewGridInfo } from './helpers/sizing-helpers.js';
-import {
-  getDisplayMonths,
-  MonthData,
-  MonthInfo,
-  shouldUseShortMonthNames,
-} from './helpers/view-helpers.js';
+import type { MonthData, MonthInfo } from './helpers/view-helpers.js';
+import { getDisplayMonths, shouldUseShortMonthNames } from './helpers/view-helpers.js';
 
 export const ChartsContainer = styled.div<{
   viewType: CalendarHeatmapViewType;

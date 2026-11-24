@@ -1,4 +1,4 @@
-import { CompleteThemeSettingsInternal, PivotTableStyleOptions } from '@/types';
+import type { CompleteThemeSettingsInternal, PivotTableStyleOptions } from '@/types';
 
 import { preparePivotStylingProps } from './prepare-pivot-styling-props';
 

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ArgInput, FunctionContext } from '../../types.js';
+import type { ArgInput, FunctionContext } from '../../types.js';
 import {
   createAttributeFromName,
   createDateDimensionFromName,
@@ -53,7 +53,7 @@ vi.mock('./process-node.js', () => ({
 
 // Mock context for testing
 const createMockContext = (pathPrefix = 'test'): FunctionContext => ({
-  dataSource: { id: 'test', title: 'Test', address: 'localhost' } as any,
+  dataSource: { id: 'test', title: 'Test', address: 'localhost' },
   schemaIndex: createSchemaIndex([]),
   pathPrefix,
 });
@@ -114,7 +114,7 @@ describe('processArg', () => {
 
     it('should process boolean type', () => {
       const input: ArgInput = {
-        data: true as any,
+        data: true,
         context: {
           argSchema: { type: 'boolean', required: true },
           ...createMockContext(),
@@ -126,7 +126,7 @@ describe('processArg', () => {
 
     it('should throw error for invalid boolean type', () => {
       const input: ArgInput = {
-        data: 'not a boolean' as any,
+        data: 'not a boolean',
         context: {
           argSchema: { type: 'boolean', required: true },
           ...createMockContext('testArg'),
@@ -166,7 +166,7 @@ describe('processArg', () => {
 
     it('should throw error for invalid string[] type - mixed types', () => {
       const input: ArgInput = {
-        data: ['string1', 123 as any, 'string2'],
+        data: ['string1', 123, 'string2'],
         context: {
           argSchema: { type: 'string[]', required: true },
           ...createMockContext('testArg'),
@@ -180,7 +180,7 @@ describe('processArg', () => {
 
     it('should process number[] type', () => {
       const input: ArgInput = {
-        data: [1, 2, 3] as any,
+        data: [1, 2, 3],
         context: {
           argSchema: { type: 'number[]', required: true },
           ...createMockContext(),
@@ -206,7 +206,7 @@ describe('processArg', () => {
 
     it('should throw error for invalid number[] type - mixed types', () => {
       const input: ArgInput = {
-        data: [1, 'string' as any, 3],
+        data: [1, 'string', 3],
         context: {
           argSchema: { type: 'number[]', required: true },
           ...createMockContext('testArg'),
@@ -246,7 +246,7 @@ describe('processArg', () => {
 
     it('should throw error for invalid string | number type', () => {
       const input: ArgInput = {
-        data: true as any,
+        data: true,
         context: {
           argSchema: { type: 'string | number', required: true },
           ...createMockContext('testArg'),
@@ -378,7 +378,7 @@ describe('processArg', () => {
 
     it('should process Attribute[] type', () => {
       const input: ArgInput = {
-        data: ['DM.Commerce.Revenue', 'DM.Commerce.Cost'] as any,
+        data: ['DM.Commerce.Revenue', 'DM.Commerce.Cost'],
         context: {
           argSchema: { type: 'Attribute[]', required: true },
           ...createMockContext(),
@@ -408,7 +408,7 @@ describe('processArg', () => {
 
     it('should throw error for Attribute[] type with non-string item', () => {
       const input: ArgInput = {
-        data: ['DM.Commerce.Revenue', 123 as any],
+        data: ['DM.Commerce.Revenue', 123],
         context: {
           argSchema: { type: 'Attribute[]', required: true },
           ...createMockContext('testArg'),
@@ -465,7 +465,7 @@ describe('processArg', () => {
         data: [
           { function: 'measureFactory.sum', args: ['DM.Commerce.Revenue'] },
           { function: 'measureFactory.avg', args: ['DM.Commerce.Cost'] },
-        ] as any,
+        ],
         context: {
           argSchema: { type: 'Measure[]', required: true },
           ...createMockContext(),
@@ -544,7 +544,7 @@ describe('processArg', () => {
         data: [
           { function: 'filterFactory.equals', args: ['DM.Brand.Brand', 'Apple'] },
           { function: 'filterFactory.contains', args: ['DM.Category.Category', 'Electronics'] },
-        ] as any,
+        ],
         context: {
           argSchema: { type: 'Filter[]', required: true },
           ...createMockContext(),
@@ -590,7 +590,7 @@ describe('processArg', () => {
         data: [
           { function: 'filterFactory.equals', args: ['DM.Brand.Brand', 'Apple'] },
           { function: 'filterFactory.contains', args: ['DM.Category.Category', 'Electronics'] },
-        ] as any,
+        ],
         context: {
           argSchema: { type: 'FilterRelationsNode', required: true },
           ...createMockContext(),
@@ -869,7 +869,7 @@ describe('processArg', () => {
     it('should process BaseFilterConfig type', () => {
       const config = { some: 'config' };
       const input: ArgInput = {
-        data: config as any,
+        data: config,
         context: {
           argSchema: { type: 'BaseFilterConfig', required: true },
           ...createMockContext(),
@@ -882,7 +882,7 @@ describe('processArg', () => {
     it('should process MembersFilterConfig type', () => {
       const config = { members: ['member1', 'member2'] };
       const input: ArgInput = {
-        data: config as any,
+        data: config,
         context: {
           argSchema: { type: 'MembersFilterConfig', required: true },
           ...createMockContext(),
@@ -895,7 +895,7 @@ describe('processArg', () => {
     it('should process CustomFormulaContext type', () => {
       const context = { formula: 'x + y' };
       const input: ArgInput = {
-        data: context as any,
+        data: context,
         context: {
           argSchema: { type: 'CustomFormulaContext', required: true },
           ...createMockContext(),
@@ -908,7 +908,7 @@ describe('processArg', () => {
     it('should process any type', () => {
       const anyValue = { complex: 'object', with: [1, 2, 3] };
       const input: ArgInput = {
-        data: anyValue as any,
+        data: anyValue,
         context: {
           argSchema: { type: 'any', required: true },
           ...createMockContext(),
@@ -920,7 +920,7 @@ describe('processArg', () => {
 
     it('should throw error for required config type with null', () => {
       const input: ArgInput = {
-        data: null as any,
+        data: null,
         context: {
           argSchema: { type: 'BaseFilterConfig', required: true },
           ...createMockContext('testArg'),
@@ -934,7 +934,7 @@ describe('processArg', () => {
   describe('Edge cases', () => {
     it('should handle undefined argument when not required', () => {
       const input: ArgInput = {
-        data: undefined as any,
+        data: undefined,
         context: {
           argSchema: { type: 'string', required: false },
           ...createMockContext(),
@@ -946,7 +946,7 @@ describe('processArg', () => {
 
     it('should accept null for optional string argument', () => {
       const input: ArgInput = {
-        data: null as any,
+        data: null,
         context: {
           argSchema: { type: 'string', required: false },
           ...createMockContext(),
@@ -957,7 +957,7 @@ describe('processArg', () => {
 
     it('should throw error for undefined argument when required', () => {
       const input: ArgInput = {
-        data: undefined as any,
+        data: undefined,
         context: {
           argSchema: { type: 'string', required: true },
           ...createMockContext('testArg'),

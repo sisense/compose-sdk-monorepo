@@ -3,8 +3,8 @@ import isString from 'lodash-es/isString';
 import { seriesSliceWarning } from '@/shared/utils/data-limit-warning';
 import { categoriesSliceWarning } from '@/shared/utils/data-limit-warning';
 
-import { BuildContext } from '../../types.js';
-import { CartesianChartTypes } from '../types.js';
+import type { BuildContext } from '../../types.js';
+import type { CartesianChartTypes } from '../types.js';
 
 export const getCommonCartesianAlerts = (ctx: BuildContext<CartesianChartTypes>): string[] => {
   const { chartData, designOptions } = ctx;

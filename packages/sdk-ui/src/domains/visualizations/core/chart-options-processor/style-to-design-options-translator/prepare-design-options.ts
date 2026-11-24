@@ -3,18 +3,22 @@ import { merge } from 'ts-deepmerge';
 
 import { getChartBuilder } from '@/domains/visualizations/components/chart/restructured-charts/chart-builder-factory';
 import { isRestructuredChartType } from '@/domains/visualizations/components/chart/restructured-charts/utils';
-import {
+import type {
   CartesianChartDataOptionsInternal,
   ChartDataOptionsInternal,
   SeriesStyleOptions,
   StyledMeasureColumn,
 } from '@/domains/visualizations/core/chart-data-options/types';
 import { TranslatableError } from '@/infra/translation/translatable-error';
-import { WithRequiredProp } from '@/shared/utils/utility-types';
-import { ChartStyleOptions, ChartType } from '@/types';
+import type { WithRequiredProp } from '@/shared/utils/utility-types';
+import type { ChartStyleOptions, ChartType } from '@/types';
 
 import { getDefaultStyleOptions } from '../chart-options-service.js';
-import { CartesianChartType, DesignOptions, SeriesDesignOptions } from '../translations/types.js';
+import type {
+  CartesianChartType,
+  DesignOptions,
+  SeriesDesignOptions,
+} from '../translations/types.js';
 import { translateStyleOptionsToDesignOptions as legacyTranslateStyleOptionsToDesignOptions } from './translate-style-to-design-options.js';
 import { getSeriesChartDesignOptions } from './translate-to-highcharts-options.js';
 
@@ -66,11 +70,11 @@ export function extendStyleOptionsWithDefaults(
     },
     defaults,
     styleOptions,
-  ) as ChartStyleOptions;
+  );
 }
 
 /**
- * Get design options per series for cartesian charts
+ * Get design options per series for cartesian charts.
  */
 export function getDesignOptionsPerSeries(
   dataOptionsInternal: CartesianChartDataOptionsInternal,

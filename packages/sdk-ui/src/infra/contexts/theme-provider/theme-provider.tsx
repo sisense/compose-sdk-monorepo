@@ -4,10 +4,9 @@ import { merge } from 'ts-deepmerge';
 
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
-import { ThemeProviderProps } from '@/props';
+import type { ThemeProviderProps } from '@/props';
 import { useTracking } from '@/shared/hooks/use-tracking';
 
-import { ThemeConfig } from '../../../types';
 import { EmotionCacheProvider } from '../emotion-cache-provider';
 import { FontsLoader } from './fonts-loader/fonts-loader';
 import { ThemeContext, useThemeContext } from './theme-context';
@@ -51,8 +50,8 @@ import { useThemeSettings } from './use-theme-settings';
  *
  * <img src="media://indicator-chart-example-1.png" width="400px" />
  * @see {@link ThemeSettings} and IndicatorChart
- * @param props - Theme provider props
- * @returns A Theme Provider component
+ * @param props - Theme provider props.
+ * @returns A Theme Provider component.
  * @group Contexts
  * @public
  */
@@ -74,11 +73,7 @@ export const ThemeProvider = asSisenseComponent({
   // Merges the user config with the parent config
   const config = useMemo(() => {
     if (userConfig && parentThemeConfig) {
-      return merge.withOptions(
-        { mergeArrays: false },
-        parentThemeConfig,
-        userConfig,
-      ) as ThemeConfig;
+      return merge.withOptions({ mergeArrays: false }, parentThemeConfig, userConfig);
     }
     if (userConfig) {
       return userConfig;

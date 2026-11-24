@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor.js';
+import type { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor.js';
 
-import { SunburstChartDataOptionsInternal } from '../types.js';
+import type { SunburstChartDataOptionsInternal } from '../types.js';
 import { dataTranslators } from './index.js';
 
 describe('Sunburst Data Translators', () => {
@@ -12,7 +12,7 @@ describe('Sunburst Data Translators', () => {
 
   it('should transform data table to chart data', () => {
     const mockDataOptions: SunburstChartDataOptionsInternal = {
-      y: [{ column: { name: 'Revenue' } } as any],
+      y: [{ column: { name: 'Revenue' } }],
       breakBy: [{ column: { name: 'Category', type: 'text' } }],
     };
 

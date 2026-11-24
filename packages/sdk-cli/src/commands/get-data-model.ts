@@ -1,8 +1,7 @@
-/* eslint-disable max-params */
-import { Arguments, Argv, CommandModule } from 'yargs';
+import type { Arguments, Argv, CommandModule } from 'yargs';
 
 import { trackExecution } from '../tracking.js';
-import { Command, GetDataModelOptions } from '../types.js';
+import type { Command, GetDataModelOptions } from '../types.js';
 import {
   createDataModel,
   getFilePathInfo,

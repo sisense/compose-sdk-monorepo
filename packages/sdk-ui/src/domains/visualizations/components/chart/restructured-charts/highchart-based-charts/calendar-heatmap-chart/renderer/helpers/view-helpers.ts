@@ -1,11 +1,11 @@
-import { CalendarHeatmapViewType } from '@/types';
+import type { CalendarHeatmapViewType } from '@/types';
 
 import {
   CALENDAR_HEATMAP_DEFAULTS,
   FULL_MONTH_DATE_FORMAT,
   SHORT_MONTH_DATE_FORMAT,
 } from '../../constants.js';
-import { CalendarHeatmapChartData } from '../../data.js';
+import type { CalendarHeatmapChartData } from '../../data.js';
 import { ViewType } from '../../types.js';
 
 export interface MonthData {
@@ -19,7 +19,7 @@ export interface MonthInfo extends MonthData {
 }
 
 /**
- * Creates a Date from MonthData
+ * Creates a Date from MonthData.
  */
 export function convertMonthDataToDate(monthData: MonthData): Date {
   // Use the 2nd day of the month to avoid issues with daylight saving time
@@ -28,7 +28,7 @@ export function convertMonthDataToDate(monthData: MonthData): Date {
 }
 
 /**
- * Creates a MonthData from a Date
+ * Creates a MonthData from a Date.
  */
 export function convertDateToMonthData(date: Date): MonthData {
   return {
@@ -38,8 +38,8 @@ export function convertDateToMonthData(date: Date): MonthData {
 }
 
 /**
- * Compares two MonthData objects chronologically
- * @returns negative if a < b, positive if a > b, zero if equal
+ * Compares two MonthData objects chronologically.
+ * @returns Negative if a < b, positive if a > b, zero if equal.
  */
 export function compareMonthData(a: MonthData, b: MonthData): number {
   if (a.year !== b.year) return a.year - b.year;
@@ -47,7 +47,7 @@ export function compareMonthData(a: MonthData, b: MonthData): number {
 }
 
 /**
- * Checks if a MonthData is within a range (inclusive)
+ * Checks if a MonthData is within a range (inclusive).
  */
 function isMonthInRange(target: MonthData, start: MonthData, end: MonthData): boolean {
   const isAfterStart = compareMonthData(target, start) >= 0;
@@ -57,7 +57,7 @@ function isMonthInRange(target: MonthData, start: MonthData, end: MonthData): bo
 
 /**
  * Adds/subtracts a specified number of months to a MonthData object
- * Use negative `monthsToAdd` number to subtract months
+ * Use negative `monthsToAdd` number to subtract months.
  */
 function addMonthsToMonthData(monthData: MonthData, monthsToAdd: number): MonthData {
   let { year, month } = monthData;
@@ -79,7 +79,7 @@ function addMonthsToMonthData(monthData: MonthData, monthsToAdd: number): MonthD
 }
 
 /**
- * Ensures there are at least the minimum required months for the viewType
+ * Ensures there are at least the minimum required months for the viewType.
  */
 function ensureMinimumMonths(
   months: MonthInfo[],
@@ -113,7 +113,7 @@ function ensureMinimumMonths(
 }
 
 /**
- * Generates a sequence of months between two MonthData objects (inclusive)
+ * Generates a sequence of months between two MonthData objects (inclusive).
  */
 function generateMonthSequence(
   start: MonthData,
@@ -143,7 +143,7 @@ function generateMonthSequence(
 }
 
 /**
- * Adds months before the existing range
+ * Adds months before the existing range.
  */
 function addMonthsBefore(
   existingMonths: MonthInfo[],
@@ -173,7 +173,7 @@ function addMonthsBefore(
 }
 
 /**
- * Adds months after the existing range
+ * Adds months after the existing range.
  */
 function addMonthsAfter(
   existingMonths: MonthInfo[],

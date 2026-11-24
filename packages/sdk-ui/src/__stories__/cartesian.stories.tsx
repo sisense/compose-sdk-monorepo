@@ -1,8 +1,8 @@
-import { Data } from '@sisense/sdk-data';
+import type { Data } from '@sisense/sdk-data';
 
-import { HighchartsOptions } from '..';
+import type { HighchartsOptions } from '..';
 import { Chart } from '../domains/visualizations/components/chart';
-import { ChartStyleOptions, NumberFormatConfig } from '../types';
+import type { ChartStyleOptions, NumberFormatConfig } from '../types';
 import { templateForComponent } from './template';
 
 const template = templateForComponent(Chart);

@@ -12,7 +12,7 @@ title: PivotTableDataPointEvent
 
 **nativeEvent**: `MouseEvent`
 
-Native MouseEvent
+Native MouseEvent.
 
 ***
 
@@ -20,4 +20,4 @@ Native MouseEvent
 
 **point**: [`PivotTableDataPoint`](../../sdk-ui/type-aliases/type-alias.PivotTableDataPoint.md)
 
-Data point that was clicked
+Data point that was clicked.

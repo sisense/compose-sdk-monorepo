@@ -1,8 +1,7 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import { MetadataTypes } from '@sisense/sdk-data';
 
 import { extractWidgetFilters } from './translate-widget-filters.js';
-import { Panel } from './types.js';
+import type { Panel } from './types.js';
 
 describe('extractFilters', () => {
   test('should extract filters from the widget panel', () => {

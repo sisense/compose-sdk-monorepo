@@ -35,7 +35,7 @@ import { WidgetById } from '@sisense/sdk-ui-vue';
 
 > **`readonly`** **filters**?: [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Filters that will slice query results
+Filters that will slice query results.
 
 Provided filters will be merged with the existing filters from the widget configuration.
 
@@ -70,7 +70,7 @@ query. To clear a highlight, remove it from the array.
 
 > **`readonly`** **includeDashboardFilters**?: `boolean`
 
-Boolean flag whether to include dashboard filters in the widget's `filters` and `highlights`
+Boolean flag whether to include dashboard filters in the widget's `filters` and `highlights`.
 
 If not specified, the default value is `false`.
 
@@ -80,7 +80,7 @@ If not specified, the default value is `false`.
 
 > **`readonly`** **config**?: [`WidgetConfig`](../type-aliases/type-alias.WidgetConfig.md)
 
-Configuration of the widget
+Configuration of the widget.
 
 ***
 
@@ -88,7 +88,7 @@ Configuration of the widget
 
 > **`readonly`** **dashboardOid**: `string`
 
-Identifier of the dashboard that contains the widget
+Identifier of the dashboard that contains the widget.
 
 ***
 
@@ -96,7 +96,7 @@ Identifier of the dashboard that contains the widget
 
 > **`readonly`** **description**?: `string`
 
-Description of the widget
+Description of the widget.
 
 If not specified, it takes the existing value from the widget configuration.
 
@@ -106,11 +106,11 @@ If not specified, it takes the existing value from the widget configuration.
 
 > **`readonly`** **highlightSelectionDisabled**?: `boolean`
 
-Boolean flag whether selecting data points triggers highlight filter of the selected data
+Boolean flag whether selecting data points triggers highlight filter of the selected data.
 
-Recommended to turn on when the Chart Widget component is enhanced with data drilldown by the Drilldown Widget component
+Recommended to turn on when the Chart Widget component is enhanced with data drilldown by the Drilldown Widget component.
 
-If not specified, the default value is `false`
+If not specified, the default value is `false`.
 
 ***
 
@@ -126,7 +126,7 @@ Style options for the widget including the widget container and the chart or tab
 
 > **`readonly`** **title**?: `string`
 
-Title of the widget
+Title of the widget.
 
 If not specified, it takes the existing value from the widget configuration.
 
@@ -136,7 +136,7 @@ If not specified, it takes the existing value from the widget configuration.
 
 > **`readonly`** **widgetOid**: `string`
 
-Identifier of the widget
+Identifier of the widget.
 
 ### Callbacks
 
@@ -154,7 +154,7 @@ This callback is not supported for Areamap Chart, Scattermap Chart, Table, and P
 
 > **`readonly`** **onDataPointClick**?: [`AreamapDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.AreamapDataPointEventHandler.md) \| [`BoxplotDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.BoxplotDataPointEventHandler.md) \| [`CalendarHeatmapDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.CalendarHeatmapDataPointEventHandler.md) \| [`DataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.DataPointEventHandler.md) \| [`IndicatorDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.IndicatorDataPointEventHandler.md) \| [`KpiDataPointEventHandler`](../type-aliases/type-alias.KpiDataPointEventHandler.md) \| [`ScatterDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.ScatterDataPointEventHandler.md) \| [`ScattermapDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.ScattermapDataPointEventHandler.md)
 
-Click handler callback for a data point
+Click handler callback for a data point.
 
 ***
 
@@ -162,7 +162,7 @@ Click handler callback for a data point
 
 > **`readonly`** **onDataPointContextMenu**?: [`BoxplotDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.BoxplotDataPointEventHandler.md) \| [`CalendarHeatmapDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.CalendarHeatmapDataPointEventHandler.md) \| [`DataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.DataPointEventHandler.md) \| [`KpiDataPointEventHandler`](../type-aliases/type-alias.KpiDataPointEventHandler.md) \| [`ScatterDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.ScatterDataPointEventHandler.md)
 
-Context menu handler callback for a data point
+Context menu handler callback for a data point.
 
 ***
 
@@ -170,7 +170,7 @@ Context menu handler callback for a data point
 
 > **`readonly`** **onDataPointsSelected**?: [`CalendarHeatmapDataPointsEventHandler`](../../sdk-ui/type-aliases/type-alias.CalendarHeatmapDataPointsEventHandler.md) \| [`DataPointsEventHandler`](../../sdk-ui/type-aliases/type-alias.DataPointsEventHandler.md) \| [`ScatterDataPointsEventHandler`](../../sdk-ui/type-aliases/type-alias.ScatterDataPointsEventHandler.md)
 
-Handler callback for selection of multiple data points
+Handler callback for selection of multiple data points.
 
 ***
 

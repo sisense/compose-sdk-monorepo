@@ -1,30 +1,28 @@
 import { useTranslation } from 'react-i18next';
 
-import { Filter } from '@sisense/sdk-data';
+import type { Filter } from '@sisense/sdk-data';
 
 import { FilterContentDisplay } from '@/domains/filters/components/common';
-import {
-  FilterTileContainer,
-  FilterTileDesignOptions,
-} from '@/domains/filters/components/filter-tile-container';
+import type { FilterTileDesignOptions } from '@/domains/filters/components/filter-tile-container';
+import { FilterTileContainer } from '@/domains/filters/components/filter-tile-container';
 import type { FilterTileConfig } from '@/domains/filters/components/filter-tile/types';
 import { useFilterTileMenuItems } from '@/domains/filters/shared/use-filter-tile-menu-items/use-filter-tile-menu-items';
 
 export type UnsupportedFilterTileProps = {
   filter: Filter;
   design?: FilterTileDesignOptions;
-  /** Filter delete callback */
+  /** Filter delete callback. */
   onDelete?: () => void;
-  /** Filter edit callback */
+  /** Filter edit callback. */
   onEdit?: () => void;
-  /** Callback to handle filter change (used for lock toggle) */
+  /** Callback to handle filter change (used for lock toggle). */
   onChange?: (filter: Filter) => void;
   /**
    * Configuration for the filter tile.
    */
   config?: FilterTileConfig;
   /**
-   * Render header title
+   * Render header title.
    */
   renderHeaderTitle?: (title: React.ReactNode) => React.ReactNode;
   /**
@@ -34,7 +32,7 @@ export type UnsupportedFilterTileProps = {
 };
 
 /**
- * Filter tile component that renders an unsupported filter (which is not recognized by the JAQL to Filter translation)
+ * Filter tile component that renders an unsupported filter (which is not recognized by the JAQL to Filter translation).
  */
 export const UnsupportedFilterTile = ({
   filter,

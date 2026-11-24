@@ -1,4 +1,4 @@
-import { QueryJSON } from '@/modules/analytics-composer/index-node.js';
+import type { QueryJSON } from '@/modules/analytics-composer/index-node.js';
 
 export const SAMPLE_ECOMMERCE_SIMPLE_QUERY: QueryJSON = {
   dimensions: ['DM.Commerce.Date.Years', 'DM.Commerce.Age Range'],

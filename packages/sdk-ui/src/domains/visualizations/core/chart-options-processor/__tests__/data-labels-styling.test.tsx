@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-import { Data } from '@sisense/sdk-data';
+import type { Data } from '@sisense/sdk-data';
 import { render } from '@testing-library/react';
 import { vi } from 'vitest';
 
@@ -18,7 +18,7 @@ import { ColumnChart } from '../../../components/column-chart';
 import { LineChart } from '../../../components/line-chart';
 import { PolarChart } from '../../../components/polar-chart';
 import { ScatterChart } from '../../../components/scatter-chart';
-import { HighchartsOptions } from '../chart-options-service';
+import type { HighchartsOptions } from '../chart-options-service';
 
 // Mock data for testing
 const mockData: Data = data;

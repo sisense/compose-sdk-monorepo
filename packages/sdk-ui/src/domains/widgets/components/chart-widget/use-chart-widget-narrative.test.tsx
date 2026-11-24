@@ -126,7 +126,7 @@ describe('useChartWidgetNarrative', () => {
       const { result } = renderHook(() =>
         useChartWidgetNarrative({
           propsWithDrilldown: makeProps({ enabled: true, autoShow: false }),
-          styleOptions: { header: { hidden: false } } as ChartWidgetProps['styleOptions'],
+          styleOptions: { header: { hidden: false } },
         }),
       );
       expect(result.current.narrativeToggleItem).toBeUndefined();

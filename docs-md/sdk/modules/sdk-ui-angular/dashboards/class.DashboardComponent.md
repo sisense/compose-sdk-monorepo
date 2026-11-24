@@ -70,8 +70,8 @@ Constructor for the `Dashboard` component.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service |
-| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service |
+| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service. |
+| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service. |
 
 #### Returns
 
@@ -85,7 +85,7 @@ Constructor for the `Dashboard` component.
 
 > **sisenseContextService**: [`SisenseContextService`](../contexts/class.SisenseContextService.md)
 
-Sisense context service
+Sisense context service.
 
 ***
 
@@ -93,7 +93,7 @@ Sisense context service
 
 > **themeService**: [`ThemeService`](../contexts/class.ThemeService.md)
 
-Theme service
+Theme service.
 
 ### Other
 
@@ -109,7 +109,7 @@ The configuration for the dashboard.
 
 > **defaultDataSource**: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md) \| `undefined`
 
-The default data source to use for the dashboard
+The default data source to use for the dashboard.
 
 ***
 
@@ -117,7 +117,7 @@ The default data source to use for the dashboard
 
 > **filters**: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[] \| `undefined`
 
-The dashboard filters to be applied to each of the widgets based on the widget filter options
+The dashboard filters to be applied to each of the widgets based on the widget filter options.
 
 ***
 
@@ -133,7 +133,7 @@ Dashboard layout options.
 
 > **styleOptions**: [`DashboardStyleOptions`](../../sdk-ui/type-aliases/type-alias.DashboardStyleOptions.md) \| `undefined`
 
-The style options for the dashboard
+The style options for the dashboard.
 
 ***
 
@@ -141,7 +141,7 @@ The style options for the dashboard
 
 > **title**: `string` \| `undefined`
 
-The title of the dashboard
+The title of the dashboard.
 
 ***
 
@@ -149,7 +149,7 @@ The title of the dashboard
 
 > **widgets**: [`WidgetProps`](../type-aliases/type-alias.WidgetProps.md)[]
 
-The widgets to render in the dashboard
+The widgets to render in the dashboard.
 
 ***
 
@@ -157,4 +157,4 @@ The widgets to render in the dashboard
 
 > **widgetsOptions**: [`WidgetsOptions`](../type-aliases/type-alias.WidgetsOptions.md) \| `undefined`
 
-The options for each of the widgets
+The options for each of the widgets.

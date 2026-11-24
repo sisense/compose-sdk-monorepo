@@ -1,7 +1,7 @@
-import { Filter, FilterRelations } from '@sisense/sdk-data';
+import type { Filter, FilterRelations } from '@sisense/sdk-data';
 import { dashboardHelpers as dashboardHelpersPreact } from '@sisense/sdk-ui-preact';
 
-import { DashboardProps } from '../components';
+import type { DashboardProps } from '../components';
 import {
   toDashboardProps,
   toPreactDashboardProps,

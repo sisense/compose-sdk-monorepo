@@ -4,7 +4,8 @@ import * as DM from '@/__test-helpers__/sample-ecommerce';
 import type { StyledMeasureColumn } from '@/domains/visualizations/core/chart-data-options/types.js';
 
 import { translateKpiChartDataOptions } from '../data-options/data-options.js';
-import { KpiChartData, KpiComparisonData } from '../types.js';
+import type { KpiChartData, KpiComparisonData } from '../types.js';
+import type { KpiTranslateFn } from './helpers.js';
 import {
   applyTextTransform,
   buildDeltaCaption,
@@ -19,7 +20,6 @@ import {
   formatPercentOfTarget,
   interpolateTemplate,
   isMeaningfulPercentDiff,
-  KpiTranslateFn,
   metricFor,
   resolveConditionalIcon,
   summarizeComparisonForAria,

@@ -1,10 +1,9 @@
 /** @vitest-environment jsdom */
+import type { Filter, LevelAttribute } from '@sisense/sdk-data';
 import {
   createAttribute,
   DateRangeFilter,
-  Filter,
   filterFactory,
-  LevelAttribute,
   measureFactory,
   RelativeDateFilter,
 } from '@sisense/sdk-data';

@@ -1,21 +1,22 @@
 import { memo, useEffect, useMemo, useState } from 'react';
 
-import { Data, Filter, FilterRelations, MetadataItem } from '@sisense/sdk-data';
+import type { Data, Filter, FilterRelations, MetadataItem } from '@sisense/sdk-data';
 import upperFirst from 'lodash-es/upperFirst';
 import { merge } from 'ts-deepmerge';
 
 import { useCommonFilters } from '@/domains/dashboarding/common-filters/use-common-filters';
 import { ChartWidget } from '@/domains/widgets/components/chart-widget';
-import { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
+import type { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
 import { isChartWidgetProps } from '@/domains/widgets/components/widget-by-id/utils';
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import type { GetNlgInsightsRequest, NlqResponseData } from '@/modules/ai';
 import { ChartInsights } from '@/modules/ai/chart/chart-insights';
 import LoadingDotsIcon from '@/modules/ai/icons/loading-dots-icon';
 import { useGetNlgInsightsInternal } from '@/modules/ai/use-get-nlg-insights.js';
 import { widgetComposer } from '@/modules/analytics-composer';
+import { useSyncedState } from '@/shared/hooks/use-synced-state';
 import { getFiltersArray } from '@/shared/utils/filter-relations';
-import { NlqChartWidgetStyleOptions } from '@/types';
+import type { NlqChartWidgetStyleOptions } from '@/types';
 
 /**
  * Props for {@link NlqChartWidget} component.
@@ -25,12 +26,12 @@ import { NlqChartWidgetStyleOptions } from '@/types';
  */
 export interface NlqChartWidgetProps {
   /**
-   * Chatbot NLQ Response
+   * Chatbot NLQ Response.
    */
   nlqResponse: NlqResponseData;
 
   /**
-   * The dashboard filters to be applied to the chart
+   * The dashboard filters to be applied to the chart.
    */
   filters?: Filter[] | FilterRelations;
 
@@ -41,9 +42,9 @@ export interface NlqChartWidgetProps {
   onDataReady?: (data: Data) => Data;
 
   /**
-   * Boolean flag to show or hide the widget header
+   * Boolean flag to show or hide the widget header.
    *
-   * Note: set to 'false' to hide the widget header
+   * Note: set to 'false' to hide the widget header.
    *
    * @default true
    */
@@ -52,7 +53,7 @@ export interface NlqChartWidgetProps {
 
   /**
    * Widget props if we have them in full, to ensure NlqChartWidget will be rendered
-   * the same way as ChartWidget
+   * the same way as ChartWidget.
    */
   widgetProps?: ChartWidgetProps;
 }
@@ -85,7 +86,7 @@ const arePropsEqual = (prevProps: NlqChartWidgetProps, nextProps: NlqChartWidget
  *    );
  * }
  * ```
- * @param props - {@link NlqChartWidgetProps}
+ * @param props - {@link NlqChartWidgetProps}.
  * @group Generative AI
  * @internal
  */
@@ -108,9 +109,9 @@ export const NlqChartWidget = memo(function NlqChartWidget({
     [timestamp],
   );
 
-  const { connectToWidgetProps } = useCommonFilters({
-    initialFilters: filters,
-  });
+  // Deep-equal filters keep their reference, so the connected widget is not rebuilt on every render.
+  const [stableFilters] = useSyncedState(filters);
+  const { connectToWidgetProps } = useCommonFilters({ filters: stableFilters });
   const [chartWidgetProps, setChartWidgetProps] = useState<WidgetProps | null>(null);
 
   useEffect(() => {

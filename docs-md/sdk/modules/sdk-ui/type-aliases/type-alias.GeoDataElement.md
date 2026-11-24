@@ -8,12 +8,12 @@ title: GeoDataElement
   `color?`: [`Color`](type-alias.Color.md);
  }
 
-GeoDataElement with color property, calculated from `originalValue`
+GeoDataElement with color property, calculated from `originalValue`.
 
 > ## `GeoDataElement.color`
 >
 > **color**?: [`Color`](type-alias.Color.md)
 >
-> Calculated color for this geo-element
+> Calculated color for this geo-element.
 >
 >

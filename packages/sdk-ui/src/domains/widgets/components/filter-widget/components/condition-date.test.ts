@@ -1,6 +1,7 @@
 import type { TFunction } from '@sisense/sdk-common';
 import {
   DateLevels,
+  DimensionalCalculatedLevelAttribute,
   DimensionalLevelAttribute,
   filterFactory,
   isCustomFilter,
@@ -18,6 +19,7 @@ import {
   forgetIncompleteDateDraft,
   isDateConditionComplete,
   isEditableDateConditionFilter,
+  levelAttributeAt,
   parseDateConditionCount,
   readIncompleteDateDraft,
   rememberIncompleteDateDraft,
@@ -452,5 +454,21 @@ describe('condition-date', () => {
     const on = resolveDateConditionRange('last', 3, DateLevels.Days, true, TODAY);
     expect(off).toEqual({ start: new Date(2026, 8, 8), end: new Date(2026, 8, 10) });
     expect(on).toEqual({ start: new Date(2026, 8, 9), end: new Date(2026, 8, 11) });
+  });
+});
+
+describe('levelAttributeAt on a leveled calculated dimension', () => {
+  it('re-levels it in place: its JAQL keeps the formula and context, with no dim', () => {
+    const cd = new DimensionalCalculatedLevelAttribute(
+      'Plus week',
+      'AddDays([A1],7)',
+      { '[A1]': new DimensionalLevelAttribute('Days in Date', '[Commerce.Date]', DateLevels.Days) },
+      DateLevels.Years,
+    );
+    const jaql = levelAttributeAt(cd, DateLevels.Months).jaql(true) as Record<string, unknown>;
+
+    expect(jaql).toMatchObject({ formula: 'AddDays([A1],7)', level: 'months' });
+    expect(jaql).toHaveProperty('context');
+    expect(jaql).not.toHaveProperty('dim');
   });
 });

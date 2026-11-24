@@ -1,17 +1,13 @@
-/* eslint-disable security/detect-object-injection */
-import { FunctionComponent } from 'react';
+import type { FunctionComponent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { FilterContentDisplay } from '@/domains/filters/components/common/index.js';
 
-import {
-  CRITERIA_FILTER_MAP,
-  CriteriaFilterValueType,
-  FilterOptionType,
-} from './criteria-filter-operations.js';
+import type { CriteriaFilterValueType, FilterOptionType } from './criteria-filter-operations.js';
+import { CRITERIA_FILTER_MAP } from './criteria-filter-operations.js';
 
 /**
- * Props for {@link CriteriaFilterDisplay}
+ * Props for {@link CriteriaFilterDisplay}.
  */
 export interface CriteriaFilterDisplayProps {
   /* Type of filter desired, e.g. BETWEEN, LESS_THAN, etc. */
@@ -32,8 +28,8 @@ export interface CriteriaFilterDisplayProps {
  *   />
  * );
  * ```
- * @param props - Criteria filter menu props
- * @returns Criteria filter menu component
+ * @param props - Criteria filter menu props.
+ * @returns Criteria filter menu component.
  */
 export const CriteriaFilterDisplay: FunctionComponent<CriteriaFilterDisplayProps> = ({
   filterType,

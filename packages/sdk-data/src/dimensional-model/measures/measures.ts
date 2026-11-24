@@ -1,16 +1,3 @@
-/* eslint-disable max-params */
-
-/* eslint-disable no-underscore-dangle */
-
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
 import { TranslatableError } from '../../translation/translatable-error.js';
 import {
   createAttribute,
@@ -20,26 +7,18 @@ import {
 import { DimensionalElement, resolveElementNames } from '../base.js';
 import { isDimensionalDateDimension } from '../dimensions/dimensions.js';
 import { create } from '../factory.js';
-import {
+import type {
   Attribute,
   BaseMeasure,
   CalculatedMeasure,
-  isLevelAttribute,
   Measure,
   MeasureContext,
   MeasureTemplate,
 } from '../interfaces.js';
+import { isLevelAttribute } from '../interfaces.js';
 import { isDatetime } from '../simple-column-types.js';
-import {
-  AggregationType,
-  AggregationTypes,
-  AnyObject,
-  DateLevels,
-  JaqlDataSource,
-  JSONObject,
-  MetadataTypes,
-  Sort,
-} from '../types.js';
+import type { AggregationType, AnyObject, JaqlDataSource, JSONObject } from '../types.js';
+import { AggregationTypes, DateLevels, MetadataTypes, Sort } from '../types.js';
 import * as m from './factory.js';
 
 /**
@@ -72,30 +51,30 @@ export abstract class AbstractMeasure extends DimensionalElement {
   }
 
   /**
-   * gets the element's ID
+   * Gets the element's ID.
    */
   abstract get id(): string;
 
   /**
-   * Gets the sort definition of this instance
+   * Gets the sort definition of this instance.
    *
-   * @returns The Sort definition of this instance
+   * @returns The Sort definition of this instance.
    */
   getSort(): Sort {
     return this._sort;
   }
 
   /**
-   * The string formatting of this instance
+   * The string formatting of this instance.
    *
-   * @returns string formatting
+   * @returns String formatting, or `undefined` if no format is set.
    */
   getFormat(): string | undefined {
     return this._format;
   }
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -112,18 +91,18 @@ export abstract class AbstractMeasure extends DimensionalElement {
   }
 
   /**
-   * Gets a sorted {@link Measure} with the given definition
+   * Gets a sorted {@link Measure} with the given definition.
    *
-   * @param sort - Sort definition
-   * @returns An instance representing the sorted  {@link Measure} of this instance
+   * @param sort - Sort definition.
+   * @returns An instance representing the sorted  {@link Measure} of this instance.
    */
   abstract sort(sort: Sort): Measure;
 
   /**
-   * Gets a formatted {@link Measure} with the given definition
+   * Gets a formatted {@link Measure} with the given definition.
    *
-   * @param format - Format string
-   * @returns An instance representing the formatted {@link Measure} of this instance
+   * @param format - Format string.
+   * @returns An instance representing the formatted {@link Measure} of this instance.
    */
   abstract format(format: string): Measure;
 }
@@ -141,7 +120,7 @@ const aggregationToFormulaFunction = (agg: string): string =>
   agg === 'countduplicates' ? 'DUPCOUNT' : agg.toUpperCase();
 
 /**
- * Stands for a Base measure - Aggregation over an Attribute
+ * Stands for a Base measure - Aggregation over an Attribute.
  *
  * @internal
  */
@@ -253,20 +232,20 @@ export class DimensionalBaseMeasure extends AbstractMeasure implements BaseMeasu
   }
 
   /**
-   * Aggregating attribute
+   * Aggregating attribute.
    */
   readonly attribute: Attribute;
 
   /**
-   * Aggregation type
+   * Aggregation type.
    */
   readonly aggregation: string;
 
   /**
-   * Gets a sorted {@link Measure} with the given definition
+   * Gets a sorted {@link Measure} with the given definition.
    *
-   * @param sort - Sort definition
-   * @returns An instance representing the sorted {@link Measure} of this instance
+   * @param sort - Sort definition.
+   * @returns An instance representing the sorted {@link Measure} of this instance.
    */
   sort(sort: Sort): Measure {
     return new DimensionalBaseMeasure(
@@ -283,12 +262,12 @@ export class DimensionalBaseMeasure extends AbstractMeasure implements BaseMeasu
   }
 
   /**
-   * Gets a formatted {@link Measure} with the given definition
+   * Gets a formatted {@link Measure} with the given definition.
    *
    * Input string is in Numeral format - @see http://numeraljs.com/
    *
-   * @param format - Format string
-   * @returns An instance representing the formatted {@link Measure} of this instance
+   * @param format - Format string.
+   * @returns An instance representing the formatted {@link Measure} of this instance.
    */
   format(format: string): Measure {
     return new DimensionalBaseMeasure(
@@ -305,14 +284,14 @@ export class DimensionalBaseMeasure extends AbstractMeasure implements BaseMeasu
   }
 
   /**
-   * gets the element's ID
+   * Gets the element's ID.
    */
   get id(): string {
     return `${this.attribute.expression}_${this.aggregation}`;
   }
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -325,7 +304,7 @@ export class DimensionalBaseMeasure extends AbstractMeasure implements BaseMeasu
   jaql(nested?: boolean): any {
     const attributeJaql = this.attribute.jaql(true);
     const agg = DimensionalBaseMeasure.aggregationToJAQL(this.aggregation);
-    const r = <any>{
+    const r = {
       // uses `name` (not `title`) so query-time identity aliasing (e.g. sdk-ui's
       // per-measure `$measureN_` uniqueness prefix) round-trips through the JAQL response
       jaql: MetadataTypes.isCalculatedAttribute(this.attribute)
@@ -341,7 +320,7 @@ export class DimensionalBaseMeasure extends AbstractMeasure implements BaseMeasu
               : {}),
           }
         : { ...attributeJaql, title: this.name, agg },
-    };
+    } as any;
 
     const levelName = r.jaql.dateTimeLevel || r.jaql.level;
     if (levelName && hasDateMeasureLevel(this)) {
@@ -422,8 +401,8 @@ const isDatePartAttribute = (attribute: Attribute): boolean => {
  * Returns the datetime attribute a `min`/`max` aggregation reads: the aggregation shape, what
  * the SDK builds.
  *
- * @param measure - The measure to read the aggregated attribute from
- * @returns The aggregated datetime attribute, or `undefined`
+ * @param measure - The measure to read the aggregated attribute from.
+ * @returns The aggregated datetime attribute, or `undefined`.
  */
 const getAggregatedDateAttribute = (measure: AnyObject): Attribute | undefined => {
   if (
@@ -498,8 +477,8 @@ export function getDateMeasureAttribute(measure: AnyObject): Attribute | undefin
  * A date PART is excluded: `max` of week-of-year answers an ordinal, and typing that as a date
  * would send it through the date mask and print a day in 1970.
  *
- * @param measure - The measure to check
- * @returns `true` when the measure answers with a date
+ * @param measure - The measure to check.
+ * @returns `true` when the measure answers with a date.
  * @internal
  */
 export const isDateMeasure = (measure: AnyObject): boolean => {
@@ -515,8 +494,8 @@ export const isDateMeasure = (measure: AnyObject): boolean => {
  * datetime attribute with no level carries neither, so both are false. `jaql()`, the CSV export
  * mapper and the Excel export mapper all call this, so they cannot disagree.
  *
- * @param measure - The measure to check
- * @returns `true` when the measure is a date measure whose jaql carries a level
+ * @param measure - The measure to check.
+ * @returns `true` when the measure is a date measure whose jaql carries a level.
  * @internal
  */
 export const hasDateMeasureLevel = (measure: AnyObject): boolean => {
@@ -589,8 +568,8 @@ const dateFormulaJaql = (measure: AnyObject): AnyObject | undefined => {
  * A date measure is displayed with the same format as a date column of the same granularity,
  * so that two columns of one widget can never disagree on how a date looks.
  *
- * @param measure - The date measure to resolve the format for
- * @returns A date format, never an empty one
+ * @param measure - The date measure to resolve the format for.
+ * @returns A date format, never an empty one.
  * @internal
  */
 export const getDefaultDateMeasureFormat = (measure: AnyObject): string => {
@@ -620,7 +599,7 @@ export const getDefaultDateMeasureFormat = (measure: AnyObject): string => {
 };
 
 /**
- * Stands for a Calculated Measure
+ * Stands for a Calculated Measure.
  *
  * @see {https://developer.sisense.com/guides/querying/useJaql/#step-7-adding-a-formula}
  * @internal
@@ -660,12 +639,12 @@ export class DimensionalCalculatedMeasure extends AbstractMeasure implements Cal
   }
 
   /**
-   * Defines the Calculated measure's expression
+   * Defines the Calculated measure's expression.
    */
   expression: string;
 
   /**
-   * Defines the Calculated measure's context
+   * Defines the Calculated measure's context.
    */
   context: MeasureContext;
 
@@ -677,10 +656,10 @@ export class DimensionalCalculatedMeasure extends AbstractMeasure implements Cal
   readonly datatype?: string;
 
   /**
-   * Gets a sorted {@link Measure} with the given definition
+   * Gets a sorted {@link Measure} with the given definition.
    *
-   * @param sort - Sort definition
-   * @returns An instance representing the sorted {@link Measure} of this instance
+   * @param sort - Sort definition.
+   * @returns An instance representing the sorted {@link Measure} of this instance.
    */
   sort(sort: Sort): Measure {
     return new DimensionalCalculatedMeasure(
@@ -698,12 +677,12 @@ export class DimensionalCalculatedMeasure extends AbstractMeasure implements Cal
   }
 
   /**
-   * Gets a formatted {@link Measure} with the given definition
+   * Gets a formatted {@link Measure} with the given definition.
    *
    * Input string is in Numeral format - @see http://numeraljs.com/
    *
-   * @param format - Format string
-   * @returns An instance representing the formatted {@link Measure} of this instance
+   * @param format - Format string.
+   * @returns An instance representing the formatted {@link Measure} of this instance.
    */
   format(format: string): Measure {
     return new DimensionalCalculatedMeasure(
@@ -744,14 +723,14 @@ export class DimensionalCalculatedMeasure extends AbstractMeasure implements Cal
   }
 
   /**
-   * gets the element's ID
+   * Gets the element's ID.
    */
   get id(): string {
     return this.expression;
   }
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -772,14 +751,14 @@ export class DimensionalCalculatedMeasure extends AbstractMeasure implements Cal
   }
 
   jaql(nested?: boolean): any {
-    const r = <any>{
+    const r = {
       jaql: {
         // uses `name` (not `title`) so query-time identity aliasing (e.g. sdk-ui's
         // per-measure `$measureN_` uniqueness prefix) round-trips through the JAQL response
         title: this.name,
         formula: this.expression,
       },
-    };
+    } as any;
 
     const context: Record<string, any> = {};
     const keys = Object.getOwnPropertyNames(this.context);
@@ -811,7 +790,7 @@ export class DimensionalCalculatedMeasure extends AbstractMeasure implements Cal
 }
 
 /**
- * Stands for a Measure template - generator for different aggregation over Attribute
+ * Stands for a Measure template - generator for different aggregation over Attribute.
  *
  * @internal
  */
@@ -837,19 +816,19 @@ export class DimensionalMeasureTemplate extends AbstractMeasure implements Measu
   }
 
   /**
-   * Aggregating attribute
+   * Aggregating attribute.
    */
   readonly attribute: Attribute;
 
   /**
-   * gets the element's ID
+   * Gets the element's ID.
    */
   get id(): string {
     return `${this.attribute.expression}_*`;
   }
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -860,10 +839,10 @@ export class DimensionalMeasureTemplate extends AbstractMeasure implements Measu
   }
 
   /**
-   * Gets a sorted {@link MeasureTemplate} with the given definition
+   * Gets a sorted {@link MeasureTemplate} with the given definition.
    *
-   * @param sort - Sort definition
-   * @returns An instance representing the sorted {@link MeasureTemplate} of this instance
+   * @param sort - Sort definition.
+   * @returns An instance representing the sorted {@link MeasureTemplate} of this instance.
    */
   sort(sort: Sort): MeasureTemplate {
     return new DimensionalMeasureTemplate(
@@ -879,10 +858,10 @@ export class DimensionalMeasureTemplate extends AbstractMeasure implements Measu
   }
 
   /**
-   * Gets a formatted {@link Measure} with the given definition
+   * Gets a formatted {@link Measure} with the given definition.
    *
-   * @param format - Format string
-   * @returns An instance representing the formatted {@link Measure} of this instance
+   * @param format - Format string.
+   * @returns An instance representing the formatted {@link Measure} of this instance.
    */
   format(format: string): Measure {
     return new DimensionalMeasureTemplate(
@@ -898,72 +877,72 @@ export class DimensionalMeasureTemplate extends AbstractMeasure implements Measu
   }
 
   /**
-   * Gets the JAQL representation of this instance
+   * Gets the JAQL representation of this instance.
    *
-   * @param nested - defines whether the JAQL is nested within parent JAQL statement or a root JAQL element
+   * @param nested - Defines whether the JAQL is nested within parent JAQL statement or a root JAQL element.
    */
   jaql(nested?: boolean): any {
     return this.sum(this._format).sort(this._sort).jaql(nested);
   }
 
   /**
-   * Gets an {@link Measure} defined with sum aggregation
+   * Gets an {@link Measure} defined with sum aggregation.
    *
-   * @param format - optional format to apply on the resulting {@link Measure}
+   * @param format - Optional format to apply on the resulting {@link Measure}.
    */
   sum(format?: string): Measure {
     return m.sum(this.attribute, undefined, format).sort(this._sort);
   }
 
   /**
-   * Gets an {@link Measure} defined with average aggregation
+   * Gets an {@link Measure} defined with average aggregation.
    *
-   * @param format - optional format to apply on the resulting {@link Measure}
+   * @param format - Optional format to apply on the resulting {@link Measure}.
    */
   average(format?: string): Measure {
     return m.average(this.attribute, undefined, format).sort(this._sort);
   }
 
   /**
-   * Gets an {@link Measure} defined with median aggregation
+   * Gets an {@link Measure} defined with median aggregation.
    *
-   * @param format - optional format to apply on the resulting {@link Measure}
+   * @param format - Optional format to apply on the resulting {@link Measure}.
    */
   median(format?: string): Measure {
     return m.median(this.attribute, undefined, format).sort(this._sort);
   }
 
   /**
-   * Gets an {@link Measure} defined with min aggregation
+   * Gets an {@link Measure} defined with min aggregation.
    *
-   * @param format - optional format to apply on the resulting {@link Measure}
+   * @param format - Optional format to apply on the resulting {@link Measure}.
    */
   min(format?: string): Measure {
     return m.min(this.attribute, undefined, format).sort(this._sort);
   }
 
   /**
-   * Gets an {@link Measure} defined with max aggregation
+   * Gets an {@link Measure} defined with max aggregation.
    *
-   * @param format - optional format to apply on the resulting {@link Measure}
+   * @param format - Optional format to apply on the resulting {@link Measure}.
    */
   max(format?: string): Measure {
     return m.max(this.attribute, undefined, format).sort(this._sort);
   }
 
   /**
-   * Gets an {@link Measure} defined with count aggregation
+   * Gets an {@link Measure} defined with count aggregation.
    *
-   * @param format - optional format to apply on the resulting {@link Measure}
+   * @param format - Optional format to apply on the resulting {@link Measure}.
    */
   count(format?: string): Measure {
     return m.count(this.attribute, undefined, format).sort(this._sort);
   }
 
   /**
-   * Gets an {@link Measure} defined with count distinct aggregation
+   * Gets an {@link Measure} defined with count distinct aggregation.
    *
-   * @param format - optional format to apply on the resulting {@link Measure}
+   * @param format - Optional format to apply on the resulting {@link Measure}.
    */
   countDistinct(format?: string): Measure {
     return m.countDistinct(this.attribute, undefined, format).sort(this._sort);
@@ -978,14 +957,14 @@ export const isDimensionalMeasureTemplate = (v: AnyObject): v is DimensionalMeas
 };
 
 /**
- * @param json - The JSON object to create a measure from
+ * @param json - The JSON object to create a measure from.
  * @internal
  */
 export function createMeasure(json: any): Measure | BaseMeasure {
   const { name, title } = resolveElementNames(json);
   const desc = json.desc || json.description;
   const format = json.format;
-  const sort = json.sort ?? <Sort>json.sort;
+  const sort = json.sort ?? (json.sort as Sort);
 
   let att: Attribute | undefined = undefined;
 

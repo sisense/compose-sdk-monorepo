@@ -1,4 +1,5 @@
-import React, { createContext, ReactNode, useContext, useMemo } from 'react';
+import type { ReactNode } from 'react';
+import React, { createContext, useContext, useMemo } from 'react';
 
 import createCache, { type EmotionCache } from '@emotion/cache';
 import { CacheProvider } from '@emotion/react';

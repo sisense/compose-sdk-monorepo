@@ -41,6 +41,6 @@ Optional for single-value locations (e.g., `x`, `y`, `date`).
 Data option location name that identifies the property containing the data option.
 
 Examples:
-- PivotTable: `'rows'` | `'columns'` | `'values'`
-- Cartesian charts: `'category'` | `'value'` | `'breakBy'`
-- Scatter charts: `'x'` | `'y'` | `'breakByPoint'` | `'breakByColor'` | `'size'`
+- PivotTable: `'rows'` | `'columns'` | `'values'`.
+- Cartesian charts: `'category'` | `'value'` | `'breakBy'`.
+- Scatter charts: `'x'` | `'y'` | `'breakByPoint'` | `'breakByColor'` | `'size'`.

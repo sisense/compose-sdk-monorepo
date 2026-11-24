@@ -4,7 +4,7 @@ title: GetWidgetModelParams
 
 # Interface GetWidgetModelParams
 
-Parameters for retrieving an existing widget model from the Sisense instance
+Parameters for retrieving an existing widget model from the Sisense instance.
 
 ## Properties
 
@@ -12,7 +12,7 @@ Parameters for retrieving an existing widget model from the Sisense instance
 
 > **dashboardOid**: `string`
 
-Identifier of the dashboard that contains the widget
+Identifier of the dashboard that contains the widget.
 
 ***
 
@@ -20,4 +20,4 @@ Identifier of the dashboard that contains the widget
 
 > **widgetOid**: `string`
 
-Identifier of the widget to be retrieved
+Identifier of the widget to be retrieved.

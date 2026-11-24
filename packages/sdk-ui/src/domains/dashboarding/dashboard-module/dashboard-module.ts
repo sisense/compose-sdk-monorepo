@@ -1,6 +1,6 @@
-import { ApiContract, ApiField, Module } from '@/infra/modules/types';
+import type { ApiContract, ApiField, Module } from '@/infra/modules/types';
 
-import { DashboardCustomization } from './types.js';
+import type { DashboardCustomization } from './types.js';
 
 /** Name of the `dashboard` module. */
 export const DASHBOARD_MODULE_NAME = 'dashboard';

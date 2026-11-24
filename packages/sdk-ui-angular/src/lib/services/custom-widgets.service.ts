@@ -1,4 +1,5 @@
-import { Injectable, Type } from '@angular/core';
+import type { Type } from '@angular/core';
+import { Injectable } from '@angular/core';
 import {
   type CustomWidgetComponent as CustomWidgetComponentPreact,
   type GenericDataOptions,
@@ -9,7 +10,7 @@ import { BehaviorSubject } from 'rxjs';
 import type { CustomWidgetComponentProps } from '../types';
 import { ComponentTranslator } from './component-translator.service';
 
-/** Re-export related types */
+/** Re-export related types. */
 export type { CustomWidgetComponentProps, GenericDataOptions };
 
 /**

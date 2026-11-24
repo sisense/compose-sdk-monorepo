@@ -6,18 +6,18 @@ title: DrilldownWidgetComponent
 
 An Angular component designed to add drilldown functionality to any type of chart.
 
-It acts as a wrapper around a given chart component, enhancing it with drilldown capabilities
+It acts as a wrapper around a given chart component, enhancing it with drilldown capabilities.
 
 The widget offers several features including:
 - A context menu for initiating drilldown actions (can be provided as a custom component)
 - Breadcrumbs that not only allow for drilldown selection slicing but also
 provide an option to clear the selection (can be provided as a custom component)
 - Filters specifically created for drilldown operation
-- An option to navigate to the next drilldown dimension
+- An option to navigate to the next drilldown dimension.
 
 When an `initialDimension` is specified, the `drilldownDimension` will automatically inherit its value,
 even before any points on the chart are selected.
-This allows for complete control over the chart's dimensions to be handed over to the DrilldownWidget
+This allows for complete control over the chart's dimensions to be handed over to the DrilldownWidget.
 
 ## Example
 
@@ -89,8 +89,8 @@ Constructor for the `DrilldownWidgetComponent`.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service |
-| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service |
+| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service. |
+| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service. |
 
 #### Returns
 
@@ -107,7 +107,7 @@ Constructor for the `DrilldownWidgetComponent`.
   `contextMenuComponent?`: (`contextMenuProps`) => `HTMLDivElement`;
  }
 
-An object that allows users to pass advanced configuration options as a prop for the `DrilldownWidget` component
+An object that allows users to pass advanced configuration options as a prop for the `DrilldownWidget` component.
 
 > ##### `config.breadcrumbsComponent`
 >
@@ -161,7 +161,7 @@ Dimensions and hierarchies available for drilldown on.
 
 > **initialDimension**: [`Attribute`](../../sdk-data/interfaces/interface.Attribute.md)
 
-Initial dimension to apply first set of filters to
+Initial dimension to apply first set of filters to.
 
 ### Callbacks
 
@@ -169,7 +169,7 @@ Initial dimension to apply first set of filters to
 
 > **drilldownResultChange**: `EventEmitter`\< [`CustomDrilldownResult`](../type-aliases/type-alias.CustomDrilldownResult.md) \>
 
-Drilldown result change handler callback
+Drilldown result change handler callback.
 
 ### Constructor
 
@@ -177,7 +177,7 @@ Drilldown result change handler callback
 
 > **sisenseContextService**: [`SisenseContextService`](../contexts/class.SisenseContextService.md)
 
-Sisense context service
+Sisense context service.
 
 ***
 
@@ -185,4 +185,4 @@ Sisense context service
 
 > **themeService**: [`ThemeService`](../contexts/class.ThemeService.md)
 
-Theme service
+Theme service.

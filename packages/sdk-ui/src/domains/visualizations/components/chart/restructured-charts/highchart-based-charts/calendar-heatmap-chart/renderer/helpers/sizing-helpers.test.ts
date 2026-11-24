@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CALENDAR_HEATMAP_SIZING } from '../../constants.js';
-import { CalendarHeatmapChartData } from '../../data.js';
+import type { CalendarHeatmapChartData } from '../../data.js';
 import { CalendarDayOfWeekEnum } from '../../utils/calendar-utils.js';
 import {
   calculateCalendarSize,

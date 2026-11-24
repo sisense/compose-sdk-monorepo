@@ -6,4 +6,4 @@ title: EmptyObject
 
 > **EmptyObject**: `Record`\< `string`, `never` \>
 
-Empty object with no properties
+Empty object with no properties.

@@ -1,8 +1,9 @@
-/* eslint-disable vitest/no-commented-out-tests */
 import { renderHook } from '@testing-library/react';
-import { beforeEach, describe, expect, it, Mock, vi } from 'vitest';
+import type { Mock } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CombineMenusFn, useCombinedMenu } from './use-combined-menu';
+import type { CombineMenusFn } from './use-combined-menu';
+import { useCombinedMenu } from './use-combined-menu';
 import { useMenu } from './use-menu';
 
 // Mock the useMenu hook so we can spy on its return value

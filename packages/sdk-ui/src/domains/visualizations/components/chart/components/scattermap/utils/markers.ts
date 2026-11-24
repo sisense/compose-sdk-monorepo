@@ -1,6 +1,6 @@
 import leaflet from 'leaflet';
 
-import { ScattermapMarkers } from '@/types';
+import type { ScattermapMarkers } from '@/types';
 
 type MarkerStyle = {
   color: string;

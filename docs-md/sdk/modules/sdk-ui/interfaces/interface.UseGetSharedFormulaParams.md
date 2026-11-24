@@ -4,9 +4,9 @@ title: UseGetSharedFormulaParams
 
 # Interface UseGetSharedFormulaParams
 
-Params of the [useGetSharedFormula](../fusion-assets/function.useGetSharedFormula.md) hook
+Params of the [useGetSharedFormula](../fusion-assets/function.useGetSharedFormula.md) hook.
 
-Can consist either of an oid or a name/dataSource pair
+Can consist either of an oid or a name/dataSource pair.
 
 ## Properties
 
@@ -14,7 +14,7 @@ Can consist either of an oid or a name/dataSource pair
 
 > **dataSource**?: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-Data source - e.g. `Sample ECommerce`
+Data source - e.g. `Sample ECommerce`.
 
 ***
 
@@ -22,9 +22,9 @@ Data source - e.g. `Sample ECommerce`
 
 > **enabled**?: `boolean`
 
-Boolean flag to control if the hook is executed
+Boolean flag to control if the hook is executed.
 
-If not specified, the default value is `true`
+If not specified, the default value is `true`.
 
 ***
 
@@ -32,7 +32,7 @@ If not specified, the default value is `true`
 
 > **name**?: `string`
 
-Formula name
+Formula name.
 
 ***
 
@@ -40,4 +40,4 @@ Formula name
 
 > **oid**?: `string`
 
-Formula identifier
+Formula identifier.

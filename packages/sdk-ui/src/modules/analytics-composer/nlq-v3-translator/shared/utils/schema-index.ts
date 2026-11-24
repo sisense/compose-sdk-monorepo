@@ -1,13 +1,12 @@
 /**
  * Schema index for efficient table/column lookups and dimensional name parsing.
  */
+import type { DateDimension, JaqlDataSourceForDto } from '@sisense/sdk-data';
 import {
   createAttributeHelper,
   createDateDimension,
-  DateDimension,
   DateLevels,
   isDatetime,
-  JaqlDataSourceForDto,
 } from '@sisense/sdk-data';
 
 import type { NormalizedColumn, NormalizedTable } from '../../../types.js';
@@ -31,24 +30,24 @@ function startsWithIgnoreCase(str: string, prefix: string): boolean {
 }
 
 /**
- * Schema index for efficient table/column lookups and greedy matching
+ * Schema index for efficient table/column lookups and greedy matching.
  */
 export interface SchemaIndex {
-  /** Tables sorted by name length (descending) for greedy matching */
+  /** Tables sorted by name length (descending) for greedy matching. */
   sortedTables: NormalizedTable[];
-  /** Columns sorted by name length (descending) per table for greedy matching */
+  /** Columns sorted by name length (descending) per table for greedy matching. */
   tableColumnMap: Map<string, NormalizedColumn[]>;
-  /** O(1) table lookup by exact name */
+  /** O(1) table lookup by exact name. */
   tableMap: Map<string, NormalizedTable>;
-  /** O(1) column lookup: table name → (column name → column) */
+  /** O(1) column lookup: table name → (column name → column). */
   columnMap: Map<string, Map<string, NormalizedColumn>>;
 }
 
 /**
- * Creates a schema index with pre-sorted arrays and Maps for efficient lookups
+ * Creates a schema index with pre-sorted arrays and Maps for efficient lookups.
  *
- * @param tables - Array of normalized tables
- * @returns SchemaIndex with sorted arrays and Maps
+ * @param tables - Array of normalized tables.
+ * @returns SchemaIndex with sorted arrays and Maps.
  */
 export function createSchemaIndex(tables: NormalizedTable[]): SchemaIndex {
   // Sort tables by name length (descending) for greedy matching
@@ -89,9 +88,9 @@ export function createSchemaIndex(tables: NormalizedTable[]): SchemaIndex {
  * objects keep canonical names and expressions. Date level suffixes are case-sensitive.
  * If two tables share the same name ignoring case, the first match in {@link SchemaIndex.sortedTables} wins.
  *
- * @param dimensionalName - The dimensional name (e.g., "DM.Brand.io.Brand" or "DM.Commerce.Date.Years")
- * @param schemaIndex - The schema index for efficient matching
- * @returns Parsed result with matched table, column, and optional level
+ * @param dimensionalName - The dimensional name (e.g., "DM.Brand.io.Brand" or "DM.Commerce.Date.Years").
+ * @param schemaIndex - The schema index for efficient matching.
+ * @returns Parsed result with matched table, column, and optional level.
  */
 export function parseDimensionalName(
   dimensionalName: string,

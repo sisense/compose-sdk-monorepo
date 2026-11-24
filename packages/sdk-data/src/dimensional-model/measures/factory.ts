@@ -1,16 +1,7 @@
-/* eslint-disable max-lines */
-
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
-/* eslint-disable max-params */
-
-/* eslint-disable @typescript-eslint/restrict-plus-operands */
-import { ForecastFormulaOptions, TrendFormulaOptions } from '../../interfaces.js';
+import type { ForecastFormulaOptions, TrendFormulaOptions } from '../../interfaces.js';
 import { normalizeName } from '../base.js';
 import { withComposeCodeForMeasure } from '../compose-code-utils.js';
-import {
+import type {
   Attribute,
   BaseMeasure,
   CalculatedMeasure,
@@ -24,7 +15,8 @@ import { AggregationTypes, MetadataTypes } from '../types.js';
 import { DimensionalBaseMeasure, DimensionalCalculatedMeasure, isDateMeasure } from './measures.js';
 
 /**
- * Defines the different numeric operators that can be used with numeric filters
+ * Defines the tie-handling policies supported by the rank measure, which decide how items that rank
+ * equally are numbered.
  *
  * @internal
  */
@@ -51,7 +43,7 @@ export const RankingTypes = {
 };
 
 /**
- * Defines the different ranking sorting types supported by rank measure
+ * Defines the different ranking sorting types supported by rank measure.
  *
  * @internal
  */
@@ -65,21 +57,21 @@ function addToFormula(builder: string[], context: MeasureContext, o: any) {
     builder.push(o.toString());
   } else if (o && MetadataTypes.isMeasureTemplate(o.type)) {
     // default to sum
-    o = (<MeasureTemplate>o).sum();
+    o = (o as MeasureTemplate).sum();
 
-    const name = `[${normalizeName((<Measure>o).name)}]`;
+    const name = `[${normalizeName((o as Measure).name)}]`;
     builder.push(name);
     context[name] = o;
   } else if (o && MetadataTypes.isMeasure(o.type)) {
-    const name = `[${normalizeName((<Measure>o).name)}]`;
+    const name = `[${normalizeName((o as Measure).name)}]`;
     builder.push(name);
     context[name] = o;
   } else if (o && MetadataTypes.isFilter(o.type)) {
-    const name = `[${normalizeName((<Filter>o).name)}]`;
+    const name = `[${normalizeName((o as Filter).name)}]`;
     builder.push(name);
     context[name] = o;
   } else if (o && MetadataTypes.isAttribute(o.type)) {
-    const name = `[${normalizeName((<Attribute>o).name)}]`;
+    const name = `[${normalizeName((o as Attribute).name)}]`;
     builder.push(name);
     context[name] = o;
   }
@@ -93,7 +85,7 @@ function measureFunction(
   // a shift such as PAST or a projection such as trend answers in the unit of its operand
   keepsDatatype = false,
 ): DimensionalCalculatedMeasure {
-  const context = <MeasureContext>{};
+  const context: MeasureContext = {};
 
   const builder = [func + '('];
   addToFormula(builder, context, measure);
@@ -156,12 +148,12 @@ function measureFunction(
  *   },
  * );
  * ```
- * @param title - Title of the measure to be displayed in legend
- * @param formula - Formula to be used for the measure
- * @param context - Optional formula context as a map of strings to attributes, measures, or filters
- * @param format - Optional format string for the measure
- * @param description - Optional description of the measure
- * @returns A calculated measure instance
+ * @param title - Title of the measure to be displayed in legend.
+ * @param formula - Formula to be used for the measure.
+ * @param context - Optional formula context as a map of strings to attributes, measures, or filters.
+ * @param format - Optional format string for the measure.
+ * @param description - Optional description of the measure.
+ * @returns A calculated measure instance.
  * @group Advanced Analytics
  */
 export const customFormula: (
@@ -193,7 +185,7 @@ function arithmetic(
   withParentheses?: boolean,
 ): CalculatedMeasure {
   const builder = [];
-  const context = <MeasureContext>{};
+  const context: MeasureContext = {};
 
   if (withParentheses === true) {
     builder.push('(');
@@ -226,11 +218,11 @@ function arithmetic(
  * ```ts
  * measureFactory.aggregate(DM.Commerce.Cost, 'sum'),
  * ```
- * @param attribute - Attribute to aggregate
- * @param aggregationType - Aggregation type. See {@link AggregationTypes}
- * @param name - Optional name for the new measure
+ * @param attribute - Attribute to aggregate.
+ * @param aggregationType - Aggregation type. See {@link AggregationTypes}.
+ * @param name - Optional name for the new measure.
  * @param format - Optional formatting to apply. A Numeral.js format string for a numeric result, or a date-fns format string when the result is a date, as a `min` or `max` over a date column is. A numeric format can only be used for explicit queries, not in charts, tables, etc. A date format is also sent with the query, so a CSV or Excel download uses it; to change what a chart or table shows, set `dateFormat` on the column.
- * @returns A measure instance
+ * @returns A measure instance.
  * @group Aggregation
  */
 export const aggregate: (
@@ -257,8 +249,8 @@ export const aggregate: (
  * ```ts
  * measureFactory.constant(42)
  * ```
- * @param value - Value to be returned as a measure
- * @returns A calculated measure instance
+ * @param value - Value to be returned as a measure.
+ * @returns A calculated measure instance.
  * @group Arithmetic
  */
 export const constant: (value: number) => CalculatedMeasure = withComposeCodeForMeasure(
@@ -278,10 +270,10 @@ export const constant: (value: number) => CalculatedMeasure = withComposeCodeFor
  * ```ts
  * measureFactory.sum(DM.Commerce.Cost)
  * ```
- * @param attribute - Attribute to aggregate
- * @param name - Optional name for the new measure
+ * @param attribute - Attribute to aggregate.
+ * @param name - Optional name for the new measure.
  * @param format - Optional numeric formatting to apply using a Numeral.js format string. Can only be used for explicit queries. Cannot be used in charts, tables, etc.
- * @returns A measure instance
+ * @returns A measure instance.
  * @group Aggregation
  */
 export const sum: (attribute: Attribute, name?: string, format?: string) => BaseMeasure =
@@ -302,10 +294,10 @@ export const sum: (attribute: Attribute, name?: string, format?: string) => Base
  * ```ts
  * measureFactory.average(DM.Commerce.Cost)
  * ```
- * @param attribute - Attribute to aggregate
- * @param name - Optional name for the new measure
+ * @param attribute - Attribute to aggregate.
+ * @param name - Optional name for the new measure.
  * @param format - Optional numeric formatting to apply using a Numeral.js format string. Can only be used for explicit queries. Cannot be used in charts, tables, etc.
- * @returns A measure instance
+ * @returns A measure instance.
  * @group Aggregation
  */
 export const average: (attribute: Attribute, name?: string, format?: string) => BaseMeasure =
@@ -322,10 +314,10 @@ export const average: (attribute: Attribute, name?: string, format?: string) => 
  * ```ts
  * measureFactory.avg(DM.Commerce.Cost)
  * ```
- * @param attribute - Attribute to aggregate
- * @param name - Optional name for the new measure
+ * @param attribute - Attribute to aggregate.
+ * @param name - Optional name for the new measure.
  * @param format - Optional numeric formatting to apply using a Numeral.js format string. Can only be used for explicit queries. Cannot be used in charts, tables, etc.
- * @returns A measure instance
+ * @returns A measure instance.
  * @group Aggregation
  */
 export const avg: (attribute: Attribute, name?: string, format?: string) => BaseMeasure =
@@ -345,10 +337,10 @@ export const avg: (attribute: Attribute, name?: string, format?: string) => Base
  * ```ts
  * measureFactory.min(DM.Commerce.Cost)
  * ```
- * @param attribute - Attribute to aggregate
- * @param name - Optional name for the new measure
+ * @param attribute - Attribute to aggregate.
+ * @param name - Optional name for the new measure.
  * @param format - Optional formatting to apply. A Numeral.js format string for a numeric result, or a date-fns format string when the result is a date, as a `min` or `max` over a date column is. A numeric format can only be used for explicit queries, not in charts, tables, etc. A date format is also sent with the query, so a CSV or Excel download uses it; to change what a chart or table shows, set `dateFormat` on the column.
- * @returns A measure instance
+ * @returns A measure instance.
  * @group Aggregation
  */
 export const min: (attribute: Attribute, name?: string, format?: string) => BaseMeasure =
@@ -368,10 +360,10 @@ export const min: (attribute: Attribute, name?: string, format?: string) => Base
  * ```ts
  * measureFactory.max(DM.Commerce.Cost)
  * ```
- * @param attribute - Attribute to aggregate
- * @param name - Optional name for the new measure
+ * @param attribute - Attribute to aggregate.
+ * @param name - Optional name for the new measure.
  * @param format - Optional formatting to apply. A Numeral.js format string for a numeric result, or a date-fns format string when the result is a date, as a `min` or `max` over a date column is. A numeric format can only be used for explicit queries, not in charts, tables, etc. A date format is also sent with the query, so a CSV or Excel download uses it; to change what a chart or table shows, set `dateFormat` on the column.
- * @returns A measure instance
+ * @returns A measure instance.
  * @group Aggregation
  */
 export const max: (attribute: Attribute, name?: string, format?: string) => BaseMeasure =
@@ -390,10 +382,10 @@ export const max: (attribute: Attribute, name?: string, format?: string) => Base
  * ```ts
  * measureFactory.median(DM.Commerce.Cost)
  * ```
- * @param attribute - Attribute to aggregate
- * @param name - Optional name for the new measure
+ * @param attribute - Attribute to aggregate.
+ * @param name - Optional name for the new measure.
  * @param format - Optional numeric formatting to apply using a Numeral.js format string. Can only be used for explicit queries. Cannot be used in charts, tables, etc.
- * @returns A measure instance
+ * @returns A measure instance.
  * @group Aggregation
  */
 export const median: (attribute: Attribute, name?: string, format?: string) => BaseMeasure =
@@ -412,10 +404,10 @@ export const median: (attribute: Attribute, name?: string, format?: string) => B
  * ```ts
  * measureFactory.stdev(DM.Commerce.Cost)
  * ```
- * @param attribute - Attribute to aggregate
- * @param name - Optional name for the new measure
+ * @param attribute - Attribute to aggregate.
+ * @param name - Optional name for the new measure.
  * @param format - Optional numeric formatting to apply using a Numeral.js format string. Format only applies to queries, visualizations (e.g charts) may apply their own formatting to query results.
- * @returns A measure instance
+ * @returns A measure instance.
  * @group Aggregation
  */
 export const stdev: (attribute: Attribute, name?: string, format?: string) => BaseMeasure =
@@ -435,10 +427,10 @@ export const stdev: (attribute: Attribute, name?: string, format?: string) => Ba
  * ```ts
  * measureFactory.stdevp(DM.Commerce.Cost)
  * ```
- * @param attribute - Attribute to aggregate
- * @param name - Optional name for the new measure
+ * @param attribute - Attribute to aggregate.
+ * @param name - Optional name for the new measure.
  * @param format - Optional numeric formatting to apply using a Numeral.js format string. Format only applies to queries, visualizations (e.g charts) may apply their own formatting to query results.
- * @returns A measure instance
+ * @returns A measure instance.
  * @group Aggregation
  */
 export const stdevp: (attribute: Attribute, name?: string, format?: string) => BaseMeasure =
@@ -458,10 +450,10 @@ export const stdevp: (attribute: Attribute, name?: string, format?: string) => B
  * ```ts
  * measureFactory.variance(DM.Commerce.Cost)
  * ```
- * @param attribute - Attribute to aggregate
- * @param name - Optional name for the new measure
+ * @param attribute - Attribute to aggregate.
+ * @param name - Optional name for the new measure.
  * @param format - Optional numeric formatting to apply using a Numeral.js format string. Format only applies to queries, visualizations (e.g charts) may apply their own formatting to query results.
- * @returns A measure instance
+ * @returns A measure instance.
  * @group Aggregation
  */
 export const variance: (attribute: Attribute, name?: string, format?: string) => BaseMeasure =
@@ -480,10 +472,10 @@ export const variance: (attribute: Attribute, name?: string, format?: string) =>
  * ```ts
  * measureFactory.varp(DM.Commerce.Cost)
  * ```
- * @param attribute - Attribute to aggregate
- * @param name - Optional name for the new measure
+ * @param attribute - Attribute to aggregate.
+ * @param name - Optional name for the new measure.
  * @param format - Optional numeric formatting to apply using a Numeral.js format string. Format only applies to queries, visualizations (e.g charts) may apply their own formatting to query results.
- * @returns A measure instance
+ * @returns A measure instance.
  * @group Aggregation
  */
 export const varp: (attribute: Attribute, name?: string, format?: string) => BaseMeasure =
@@ -502,10 +494,10 @@ export const varp: (attribute: Attribute, name?: string, format?: string) => Bas
  * ```ts
  * measureFactory.mode(DM.Commerce.Cost)
  * ```
- * @param attribute - Attribute to aggregate
- * @param name - Optional name for the new measure
+ * @param attribute - Attribute to aggregate.
+ * @param name - Optional name for the new measure.
  * @param format - Optional numeric formatting to apply using a Numeral.js format string. Format only applies to queries, visualizations (e.g charts) may apply their own formatting to query results.
- * @returns A measure instance
+ * @returns A measure instance.
  * @group Aggregation
  */
 export const mode: (attribute: Attribute, name?: string, format?: string) => BaseMeasure =
@@ -522,10 +514,10 @@ export const mode: (attribute: Attribute, name?: string, format?: string) => Bas
  * ```ts
  * measureFactory.percentile(DM.Commerce.Cost, 0.9)
  * ```
- * @param attribute - Attribute to aggregate
- * @param percentileValue - Percentile as a fraction between 0 and 1 (e.g. 0.9 for the 90th percentile)
- * @param name - Optional name for the new measure
- * @returns A measure instance
+ * @param attribute - Attribute to aggregate.
+ * @param percentileValue - Percentile as a fraction between 0 and 1 (e.g. 0.9 for the 90th percentile).
+ * @param name - Optional name for the new measure.
+ * @returns A measure instance.
  * @group Aggregation
  */
 export const percentile: (
@@ -539,7 +531,7 @@ export const percentile: (
     );
   }
   const builder: string[] = [];
-  const context: MeasureContext = <MeasureContext>{};
+  const context: MeasureContext = {};
   builder.push('PERCENTILE(');
   addToFormula(builder, context, attribute);
   builder.push(`,${percentileValue})`);
@@ -558,10 +550,10 @@ export const percentile: (
  * ```ts
  * measureFactory.quartile(DM.Commerce.Cost, 3)
  * ```
- * @param attribute - Attribute to aggregate
- * @param quartileValue - Quartile index: 0 (minimum), 1 (Q1), 2 (median), 3 (Q3), or 4 (maximum)
- * @param name - Optional name for the new measure
- * @returns A measure instance
+ * @param attribute - Attribute to aggregate.
+ * @param quartileValue - Quartile index: 0 (minimum), 1 (Q1), 2 (median), 3 (Q3), or 4 (maximum).
+ * @param name - Optional name for the new measure.
+ * @returns A measure instance.
  * @group Aggregation
  */
 export const quartile: (
@@ -575,7 +567,7 @@ export const quartile: (
     );
   }
   const builder: string[] = [];
-  const context: MeasureContext = <MeasureContext>{};
+  const context: MeasureContext = {};
   builder.push('QUARTILE(');
   addToFormula(builder, context, attribute);
   builder.push(`,${quartileValue})`);
@@ -599,10 +591,10 @@ const varPopExpr = (x: string) => `avg(${x}*${x}) - avg(${x})*avg(${x})`;
  * ```ts
  * measureFactory.covarp(DM.Commerce.Revenue, DM.Commerce.Cost)
  * ```
- * @param attributeA - First attribute
- * @param attributeB - Second attribute
- * @param name - Optional name for the new measure
- * @returns A measure instance
+ * @param attributeA - First attribute.
+ * @param attributeB - Second attribute.
+ * @param name - Optional name for the new measure.
+ * @returns A measure instance.
  * @group Statistical
  */
 export const covarp: (
@@ -610,7 +602,7 @@ export const covarp: (
   attributeB: Attribute,
   name?: string,
 ) => CalculatedMeasure = withComposeCodeForMeasure((attributeA, attributeB, name) => {
-  const context = <MeasureContext>{ '[x]': attributeA, '[y]': attributeB };
+  const context: MeasureContext = { '[x]': attributeA, '[y]': attributeB };
   return new DimensionalCalculatedMeasure(
     name ?? `covarp(${attributeA.name}, ${attributeB.name})`,
     covarPopExpr('[x]', '[y]'),
@@ -627,10 +619,10 @@ export const covarp: (
  * ```ts
  * measureFactory.correlation(DM.Commerce.Revenue, DM.Commerce.Cost)
  * ```
- * @param attributeA - First attribute
- * @param attributeB - Second attribute
- * @param name - Optional name for the new measure
- * @returns A measure instance
+ * @param attributeA - First attribute.
+ * @param attributeB - Second attribute.
+ * @param name - Optional name for the new measure.
+ * @returns A measure instance.
  * @group Statistical
  */
 export const correlation: (
@@ -638,7 +630,7 @@ export const correlation: (
   attributeB: Attribute,
   name?: string,
 ) => CalculatedMeasure = withComposeCodeForMeasure((attributeA, attributeB, name) => {
-  const context = <MeasureContext>{ '[x]': attributeA, '[y]': attributeB };
+  const context: MeasureContext = { '[x]': attributeA, '[y]': attributeB };
   const formula = `(${covarPopExpr('[x]', '[y]')}) / sqrt((${varPopExpr('[x]')})*(${varPopExpr(
     '[y]',
   )}))`;
@@ -659,10 +651,10 @@ export const correlation: (
  * ```ts
  * measureFactory.slope(DM.Commerce.Revenue, DM.Commerce.Cost)
  * ```
- * @param dependentY - Dependent-variable attribute (y)
- * @param independentX - Independent-variable attribute (x)
- * @param name - Optional name for the new measure
- * @returns A measure instance
+ * @param dependentY - Dependent-variable attribute (y).
+ * @param independentX - Independent-variable attribute (x).
+ * @param name - Optional name for the new measure.
+ * @returns A measure instance.
  * @group Statistical
  */
 export const slope: (
@@ -670,7 +662,7 @@ export const slope: (
   independentX: Attribute,
   name?: string,
 ) => CalculatedMeasure = withComposeCodeForMeasure((dependentY, independentX, name) => {
-  const context = <MeasureContext>{ '[x]': independentX, '[y]': dependentY };
+  const context: MeasureContext = { '[x]': independentX, '[y]': dependentY };
   const formula = `(${covarPopExpr('[x]', '[y]')}) / (${varPopExpr('[x]')})`;
   return new DimensionalCalculatedMeasure(
     name ?? `slope(${dependentY.name}, ${independentX.name})`,
@@ -689,10 +681,10 @@ export const slope: (
  * ```ts
  * measureFactory.intercept(DM.Commerce.Revenue, DM.Commerce.Cost)
  * ```
- * @param dependentY - Dependent-variable attribute (y)
- * @param independentX - Independent-variable attribute (x)
- * @param name - Optional name for the new measure
- * @returns A measure instance
+ * @param dependentY - Dependent-variable attribute (y).
+ * @param independentX - Independent-variable attribute (x).
+ * @param name - Optional name for the new measure.
+ * @returns A measure instance.
  * @group Statistical
  */
 export const intercept: (
@@ -700,7 +692,7 @@ export const intercept: (
   independentX: Attribute,
   name?: string,
 ) => CalculatedMeasure = withComposeCodeForMeasure((dependentY, independentX, name) => {
-  const context = <MeasureContext>{ '[x]': independentX, '[y]': dependentY };
+  const context: MeasureContext = { '[x]': independentX, '[y]': dependentY };
   const formula = `avg([y]) - ((${covarPopExpr('[x]', '[y]')}) / (${varPopExpr('[x]')}))*avg([x])`;
   return new DimensionalCalculatedMeasure(
     name ?? `intercept(${dependentY.name}, ${independentX.name})`,
@@ -719,10 +711,10 @@ export const intercept: (
  * ```ts
  * measureFactory.count(DM.Commerce.BrandID)
  * ```
- * @param attribute - Attribute to aggregate
- * @param name - Optional name for the new measure
+ * @param attribute - Attribute to aggregate.
+ * @param name - Optional name for the new measure.
  * @param format - Optional numeric formatting to apply using a Numeral.js format string. Can only be used for explicit queries. Cannot be used in charts, tables, etc.
- * @returns A measure instance
+ * @returns A measure instance.
  * @group Aggregation
  */
 export const count: (attribute: Attribute, name?: string, format?: string) => BaseMeasure =
@@ -741,10 +733,10 @@ export const count: (attribute: Attribute, name?: string, format?: string) => Ba
  * ```ts
  * measureFactory.countDistinct(DM.Brand.BrandID)
  * ```
- * @param attribute - Attribute to aggregate
- * @param name - Optional name for the new measure
+ * @param attribute - Attribute to aggregate.
+ * @param name - Optional name for the new measure.
  * @param format - Optional numeric formatting to apply using a Numeral.js format string. Can only be used for explicit queries. Cannot be used in charts, tables, etc.
- * @returns A measure instance
+ * @returns A measure instance.
  * @group Aggregation
  */
 export const countDistinct: (attribute: Attribute, name?: string, format?: string) => BaseMeasure =
@@ -773,11 +765,11 @@ export const countDistinct: (attribute: Attribute, name?: string, format?: strin
  *   'Cost Greater Than 100'
  * ),
  * ```
- * @param measure - Measure to filter
- * @param filters - Filters to apply to the measure
- * @param name - Optional name for the new measure
+ * @param measure - Measure to filter.
+ * @param filters - Filters to apply to the measure.
+ * @param name - Optional name for the new measure.
  * @param format - Optional formatting to apply. A Numeral.js format string for a numeric result, or a date-fns format string when `measure` is a date measure. A numeric format can only be used for explicit queries, not in charts, tables, etc. A date format is also sent with the query, so a CSV or Excel download uses it; to change what a chart or table shows, set `dateFormat` on the column.
- * @returns A calculated measure instance
+ * @returns A calculated measure instance.
  * @group Advanced Analytics
  */
 export const measuredValue: (
@@ -787,7 +779,7 @@ export const measuredValue: (
   format?: string,
 ) => CalculatedMeasure = withComposeCodeForMeasure((measure, filters, name, format) => {
   const builder: string[] = [];
-  const context: MeasureContext = <MeasureContext>{};
+  const context: MeasureContext = {};
 
   builder.push('(');
 
@@ -820,11 +812,11 @@ export const measuredValue: (
  * const measure2 = measureFactory.sum(DM.Dimension.Attribute2);
  * const measureSum = measureFactory.add(measure1, measure2);
  * ```
- * @param value1 - First value
- * @param value2 - Second value
- * @param name - Optional name for the new measure
- * @param withParentheses - Optional boolean flag whether to wrap the arithmetic operation with parentheses
- * @returns A calculated measure instance
+ * @param value1 - First value.
+ * @param value2 - Second value.
+ * @param name - Optional name for the new measure.
+ * @param withParentheses - Optional boolean flag whether to wrap the arithmetic operation with parentheses.
+ * @returns A calculated measure instance.
  * @group Arithmetic
  */
 export const add: (
@@ -848,11 +840,11 @@ export const add: (
  * const measure2 = measureFactory.sum(DM.Dimension.Attribute2);
  * const measureDifference = measureFactory.subtract(measure1, measure2);
  * ```
- * @param value1 - First value
- * @param value2 - Second value
- * @param name - Optional name for the new measure
- * @param withParentheses - Optional boolean flag whether to wrap the arithmetic operation with parentheses
- * @returns A calculated measure instance
+ * @param value1 - First value.
+ * @param value2 - Second value.
+ * @param name - Optional name for the new measure.
+ * @param withParentheses - Optional boolean flag whether to wrap the arithmetic operation with parentheses.
+ * @returns A calculated measure instance.
  * @group Arithmetic
  */
 export const subtract: (
@@ -876,11 +868,11 @@ export const subtract: (
  * const measure2 = measureFactory.sum(DM.Dimension.Attribute2);
  * const measureProduct = measureFactory.multiply(measure1, measure2);
  * ```
- * @param value1 - First value
- * @param value2 - Second value
- * @param name - Optional name for the new measure
- * @param withParentheses - Optional boolean flag whether to wrap the arithmetic operation with parentheses
- * @returns A calculated measure instance
+ * @param value1 - First value.
+ * @param value2 - Second value.
+ * @param name - Optional name for the new measure.
+ * @param withParentheses - Optional boolean flag whether to wrap the arithmetic operation with parentheses.
+ * @returns A calculated measure instance.
  * @group Arithmetic
  */
 export const multiply: (
@@ -904,11 +896,11 @@ export const multiply: (
  * const measure2 = measureFactory.sum(DM.Dimension.Attribute2);
  * const measureQuotient = measureFactory.divide(measure1, measure2);
  * ```
- * @param value1 - First value
- * @param value2 - Second value
- * @param name - Optional name for the new measure
- * @param withParentheses - Optional boolean flag whether to wrap the arithmetic operation with parentheses
- * @returns A calculated measure instance
+ * @param value1 - First value.
+ * @param value2 - Second value.
+ * @param name - Optional name for the new measure.
+ * @param withParentheses - Optional boolean flag whether to wrap the arithmetic operation with parentheses.
+ * @returns A calculated measure instance.
  * @group Arithmetic
  */
 export const divide: (
@@ -936,9 +928,9 @@ export const divide: (
  * ```ts
  * measureFactory.yearToDateSum(measureFactory.sum(DM.Commerce.Cost))
  * ```
- * @param measure - Measure to apply the YTD Sum to
- * @param name - Name for the new measure
- * @returns A calculated measure instance
+ * @param measure - Measure to apply the YTD Sum to.
+ * @param name - Name for the new measure.
+ * @returns A calculated measure instance.
  * @group Time-based
  */
 export const yearToDateSum: (measure: Measure, name?: string) => CalculatedMeasure =
@@ -962,9 +954,9 @@ export const yearToDateSum: (measure: Measure, name?: string) => CalculatedMeasu
  * ```ts
  * measureFactory.quarterToDateSum(measureFactory.sum(DM.Commerce.Cost))
  * ```
- * @param measure - Measure to apply the QTD Sum to
- * @param name - Name for the new measure
- * @returns A calculated measure instance
+ * @param measure - Measure to apply the QTD Sum to.
+ * @param name - Name for the new measure.
+ * @returns A calculated measure instance.
  * @group Time-based
  */
 export const quarterToDateSum: (measure: Measure, name?: string) => CalculatedMeasure =
@@ -988,9 +980,9 @@ export const quarterToDateSum: (measure: Measure, name?: string) => CalculatedMe
  * ```ts
  * measureFactory.monthToDateSum(measureFactory.sum(DM.Commerce.Cost))
  * ```
- * @param measure - Measure to apply the MTD Sum to
- * @param name - Name for the new measure
- * @returns A calculated measure instance
+ * @param measure - Measure to apply the MTD Sum to.
+ * @param name - Name for the new measure.
+ * @returns A calculated measure instance.
  * @group Time-based
  */
 export const monthToDateSum: (measure: Measure, name?: string) => CalculatedMeasure =
@@ -1014,9 +1006,9 @@ export const monthToDateSum: (measure: Measure, name?: string) => CalculatedMeas
  * ```ts
  * measureFactory.weekToDateSum(measureFactory.sum(DM.Commerce.Cost))
  * ```
- * @param measure - Measure to apply the WTD Sum to
- * @param name - Name for the new measure
- * @returns A calculated measure instance
+ * @param measure - Measure to apply the WTD Sum to.
+ * @param name - Name for the new measure.
+ * @returns A calculated measure instance.
  * @group Time-based
  */
 export const weekToDateSum: (measure: Measure, name?: string) => CalculatedMeasure =
@@ -1048,11 +1040,11 @@ export const weekToDateSum: (measure: Measure, name?: string) => CalculatedMeasu
  * | 45-54 | 20.39M | 78.19M |
  * | 55-64 | 11.82M | 90.01M |
  * | 65+ | 17.26M | 107.27M |
- * @param measure - Measure to apply the running sum to
+ * @param measure - Measure to apply the running sum to.
  * @param _continuous - Boolean flag whether to accumulate the sum continuously
  * when there are two or more dimensions. The default value is false.
- * @param name - Name for the new measure
- * @returns A calculated measure instance
+ * @param name - Name for the new measure.
+ * @returns A calculated measure instance.
  * @group Statistics
  */
 export const runningSum: (
@@ -1089,9 +1081,9 @@ export const runningSum: (
  * ```ts
  * measureFactory.growth(measureFactory.sum(DM.Commerce.Cost))
  * ```
- * @param measure - Measure to apply growth to
- * @param name - Name for the new measure
- * @returns A calculated measure instance
+ * @param measure - Measure to apply growth to.
+ * @param name - Name for the new measure.
+ * @returns A calculated measure instance.
  * @group Statistics
  */
 export const growth: (measure: Measure, name?: string) => CalculatedMeasure =
@@ -1124,9 +1116,9 @@ export const growth: (measure: Measure, name?: string) => CalculatedMeasure =
  * ```ts
  * measureFactory.growthRate(measureFactory.sum(DM.Commerce.Cost))
  * ```
- * @param measure - Measure to apply the Growth rate
- * @param name - Name for the new measure
- * @returns A calculated measure instance
+ * @param measure - Measure to apply the Growth rate.
+ * @param name - Name for the new measure.
+ * @returns A calculated measure instance.
  * @group Statistics
  */
 export const growthRate: (measure: Measure, name?: string) => CalculatedMeasure =
@@ -1158,9 +1150,9 @@ export const growthRate: (measure: Measure, name?: string) => CalculatedMeasure 
  * ```ts
  * measureFactory.growthPastWeek(measureFactory.sum(DM.Commerce.Cost))
  * ```
- * @param measure - Measure to apply growth to
- * @param name - Name for the new measure
- * @returns A calculated measure instance
+ * @param measure - Measure to apply growth to.
+ * @param name - Name for the new measure.
+ * @returns A calculated measure instance.
  * @group Statistics
  */
 export const growthPastWeek: (measure: Measure, name?: string) => CalculatedMeasure =
@@ -1193,9 +1185,9 @@ export const growthPastWeek: (measure: Measure, name?: string) => CalculatedMeas
  * ```ts
  * measureFactory.growthPastMonth(measureFactory.sum(DM.Commerce.Cost))
  * ```
- * @param measure - Measure to apply growth to
- * @param name - Name for the new measure
- * @returns A calculated measure instance
+ * @param measure - Measure to apply growth to.
+ * @param name - Name for the new measure.
+ * @returns A calculated measure instance.
  * @group Statistics
  */
 export const growthPastMonth: (measure: Measure, name?: string) => CalculatedMeasure =
@@ -1228,9 +1220,9 @@ export const growthPastMonth: (measure: Measure, name?: string) => CalculatedMea
  * ```ts
  * measureFactory.growthPastQuarter(measureFactory.sum(DM.Commerce.Cost))
  * ```
- * @param measure - Measure to apply growth to
- * @param name - Name for the new measure
- * @returns A calculated measure instance
+ * @param measure - Measure to apply growth to.
+ * @param name - Name for the new measure.
+ * @returns A calculated measure instance.
  * @group Statistics
  */
 export const growthPastQuarter: (measure: Measure, name?: string) => CalculatedMeasure =
@@ -1263,9 +1255,9 @@ export const growthPastQuarter: (measure: Measure, name?: string) => CalculatedM
  * ```ts
  * measureFactory.growthPastYear(measureFactory.sum(DM.Commerce.Cost))
  * ```
- * @param measure - Measure to apply growth to
- * @param name - Name for the new measure
- * @returns A calculated measure instance
+ * @param measure - Measure to apply growth to.
+ * @param name - Name for the new measure.
+ * @returns A calculated measure instance.
  * @group Statistics
  */
 export const growthPastYear: (measure: Measure, name?: string) => CalculatedMeasure =
@@ -1290,9 +1282,9 @@ export const growthPastYear: (measure: Measure, name?: string) => CalculatedMeas
  * ```ts
  * measureFactory.difference(measureFactory.sum(DM.Commerce.Cost))
  * ```
- * @param measure - Measure to apply difference to
- * @param name - Name for the new measure
- * @returns A calculated measure instance
+ * @param measure - Measure to apply difference to.
+ * @param name - Name for the new measure.
+ * @returns A calculated measure instance.
  * @group Time-based
  */
 export const difference: (measure: Measure, name?: string) => CalculatedMeasure =
@@ -1316,9 +1308,9 @@ export const difference: (measure: Measure, name?: string) => CalculatedMeasure 
  * ```ts
  * measureFactory.diffPastWeek(measureFactory.sum(DM.Commerce.Cost))
  * ```
- * @param measure - Measure to apply difference to
- * @param name - Name for the new measure
- * @returns A calculated measure instance
+ * @param measure - Measure to apply difference to.
+ * @param name - Name for the new measure.
+ * @returns A calculated measure instance.
  * @group Time-based
  */
 export const diffPastWeek: (measure: Measure, name?: string) => CalculatedMeasure =
@@ -1342,9 +1334,9 @@ export const diffPastWeek: (measure: Measure, name?: string) => CalculatedMeasur
  * ```ts
  * measureFactory.diffPastMonth(measureFactory.sum(DM.Commerce.Cost))
  * ```
- * @param measure - Measure to apply difference to
- * @param name - Name for the new measure
- * @returns A calculated measure instance
+ * @param measure - Measure to apply difference to.
+ * @param name - Name for the new measure.
+ * @returns A calculated measure instance.
  * @group Time-based
  */
 export const diffPastMonth: (measure: Measure, name?: string) => CalculatedMeasure =
@@ -1368,9 +1360,9 @@ export const diffPastMonth: (measure: Measure, name?: string) => CalculatedMeasu
  * ```ts
  * measureFactory.diffPastQuarter(measureFactory.sum(DM.Commerce.Cost))
  * ```
- * @param measure - Measure to apply difference to
- * @param name - Name for the new measure
- * @returns A calculated measure instance
+ * @param measure - Measure to apply difference to.
+ * @param name - Name for the new measure.
+ * @returns A calculated measure instance.
  * @group Time-based
  */
 export const diffPastQuarter: (measure: Measure, name?: string) => CalculatedMeasure =
@@ -1394,9 +1386,9 @@ export const diffPastQuarter: (measure: Measure, name?: string) => CalculatedMea
  * ```ts
  * measureFactory.diffPastYear(measureFactory.sum(DM.Commerce.Cost))
  * ```
- * @param measure - Measure to apply difference to
- * @param name - Name for the new measure
- * @returns A calculated measure instance
+ * @param measure - Measure to apply difference to.
+ * @param name - Name for the new measure.
+ * @returns A calculated measure instance.
  * @group Time-based
  */
 export const diffPastYear: (measure: Measure, name?: string) => CalculatedMeasure =
@@ -1416,9 +1408,9 @@ export const diffPastYear: (measure: Measure, name?: string) => CalculatedMeasur
  * ```ts
  * measureFactory.pastDay(measureFactory.sum(DM.Commerce.Cost))
  * ```
- * @param measure - Measure to apply past value to
- * @param name - Name for the new measure
- * @returns A calculated measure instance
+ * @param measure - Measure to apply past value to.
+ * @param name - Name for the new measure.
+ * @returns A calculated measure instance.
  * @group Time-based
  */
 export const pastDay: (measure: Measure, name?: string) => CalculatedMeasure =
@@ -1441,9 +1433,9 @@ export const pastDay: (measure: Measure, name?: string) => CalculatedMeasure =
  * ```ts
  * measureFactory.pastWeek(measureFactory.sum(DM.Commerce.Cost))
  * ```
- * @param measure - Measure to apply past value to
- * @param name - Name for the new measure
- * @returns A calculated measure instance
+ * @param measure - Measure to apply past value to.
+ * @param name - Name for the new measure.
+ * @returns A calculated measure instance.
  * @group Time-based
  */
 export const pastWeek: (measure: Measure, name?: string) => CalculatedMeasure =
@@ -1467,9 +1459,9 @@ export const pastWeek: (measure: Measure, name?: string) => CalculatedMeasure =
  * ```ts
  * measureFactory.pastMonth(measureFactory.sum(DM.Commerce.Cost))
  * ```
- * @param measure - Measure to apply past value to
- * @param name - Name for the new measure
- * @returns A calculated measure instance
+ * @param measure - Measure to apply past value to.
+ * @param name - Name for the new measure.
+ * @returns A calculated measure instance.
  * @group Time-based
  */
 export const pastMonth: (measure: Measure, name?: string) => CalculatedMeasure =
@@ -1493,9 +1485,9 @@ export const pastMonth: (measure: Measure, name?: string) => CalculatedMeasure =
  * ```ts
  * measureFactory.pastQuarter(measureFactory.sum(DM.Commerce.Cost))
  * ```
- * @param measure - Measure to apply past value to
- * @param name - Name for the new measure
- * @returns A calculated measure instance
+ * @param measure - Measure to apply past value to.
+ * @param name - Name for the new measure.
+ * @returns A calculated measure instance.
  * @group Time-based
  */
 export const pastQuarter: (measure: Measure, name?: string) => CalculatedMeasure =
@@ -1525,9 +1517,9 @@ export const pastQuarter: (measure: Measure, name?: string) => CalculatedMeasure
  * ```ts
  * measureFactory.pastYear(measureFactory.sum(DM.Commerce.Cost))
  * ```
- * @param measure - Measure to apply past value to
- * @param name - Name for the new measure
- * @returns A calculated measure instance
+ * @param measure - Measure to apply past value to.
+ * @param name - Name for the new measure.
+ * @returns A calculated measure instance.
  * @group Time-based
  */
 export const pastYear: (measure: Measure, name?: string) => CalculatedMeasure =
@@ -1568,9 +1560,9 @@ export const pastYear: (measure: Measure, name?: string) => CalculatedMeasure =
  * | 45-54 | 20.39M | 0.19 |
  * | 55-64 | 11.82M | 0.11 |
  * | 65+ | 17.26M | 0.16 |
- * @param measure - Measure to apply the Contribution logic to
- * @param name - Name for the new measure
- * @returns A calculated measure instance
+ * @param measure - Measure to apply the Contribution logic to.
+ * @param name - Name for the new measure.
+ * @returns A calculated measure instance.
  * @group Statistics
  */
 export const contribution: (measure: Measure, name?: string) => CalculatedMeasure =
@@ -1600,10 +1592,10 @@ export const contribution: (measure: Measure, name?: string) => CalculatedMeasur
  *   }
  * )
  * ```
- * @param measure - Measure to apply the trend logic to
- * @param name - Name for the new measure
- * @param options - Trend options
- * @returns A calculated measure instance
+ * @param measure - Measure to apply the trend logic to.
+ * @param name - Name for the new measure.
+ * @param options - Trend options.
+ * @returns A calculated measure instance.
  * @group Advanced Analytics
  */
 export const trend: (
@@ -1617,7 +1609,6 @@ export const trend: (
   if (options) {
     // make a comma separated name=value string based on options
     params = Object.entries(options)
-      // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
       .map((e) => adjustValues(`"${e[0]}=${e[1]}"`))
       .join(',');
   }
@@ -1652,10 +1643,10 @@ export const trend: (
  *   }
  * )
  * ```
- * @param measure - Measure to apply the forecast logic to
- * @param name - Name for the new measure
- * @param options - Forecast options
- * @returns A calculated measure instance
+ * @param measure - Measure to apply the forecast logic to.
+ * @param name - Name for the new measure.
+ * @param options - Forecast options.
+ * @returns A calculated measure instance.
  * @group Advanced Analytics
  */
 export const forecast: (
@@ -1679,7 +1670,6 @@ export const forecast: (
 
     // make a comma separated name=value string based on options
     params = Object.entries(adjustedOptions)
-      // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
       .map((e) => `"${e[0]}=${e[1]}"`)
       .join(',');
   } else {
@@ -1730,12 +1720,12 @@ export const forecast: (
  * | 45-54 | 20.39M | 5 |
  * | 55-64 | 11.82M | 3 |
  * | 65+ | 17.26M | 4 |
- * @param measure - Measure to apply the ranking logic to
- * @param name - Name for the new measure
+ * @param measure - Measure to apply the ranking logic to.
+ * @param name - Name for the new measure.
  * @param sort - Sorting for ranking. By default sort order is descending, where the largest number is ranked first.
  * @param rankType - How to handle equally ranked items. By default the type is standard competition ranking.
- * @param groupBy - Rank partition attributes
- * @returns A calculated measure instance
+ * @param groupBy - Rank partition attributes.
+ * @returns A calculated measure instance.
  * @group Statistics
  */
 export const rank: (
@@ -1753,7 +1743,7 @@ export const rank: (
     groupBy = [],
   ) => {
     const builder: string[] = [];
-    const context: MeasureContext = <MeasureContext>{};
+    const context: MeasureContext = {};
 
     builder.push('rank(');
 

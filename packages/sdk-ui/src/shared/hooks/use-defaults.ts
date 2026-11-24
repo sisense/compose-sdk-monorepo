@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 
 import { merge as deepMerge } from 'ts-deepmerge';
 
-import { AnyObject } from '@/shared/utils/utility-types';
+import type { AnyObject } from '@/shared/utils/utility-types';
 
 /**
  * Merges the provided configuration with the default configuration.

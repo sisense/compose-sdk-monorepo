@@ -90,7 +90,7 @@ describe('formatter-utils', () => {
       const cell = { content: 'original' } as PivotDataNode;
       const jaqlPanelItem = { field: { index: 0 } } as JaqlPanel;
 
-      unifiedFormatter(cell, {} as PivotTreeNode, {} as PivotTreeNode, jaqlPanelItem);
+      unifiedFormatter(cell, {}, {}, jaqlPanelItem);
 
       expect(customFormatter).not.toHaveBeenCalled();
       expect(cell.content).toBe('original');
@@ -103,7 +103,7 @@ describe('formatter-utils', () => {
       const cell = { content: 'original' } as PivotDataNode;
       const jaqlPanelItem = { field: { index: 0 } } as JaqlPanel;
 
-      unifiedFormatter(cell, {} as PivotTreeNode, {} as PivotTreeNode, jaqlPanelItem);
+      unifiedFormatter(cell, {}, {}, jaqlPanelItem);
 
       expect(customFormatter).toHaveBeenCalled();
       expect(cell.content).toBe('original');
@@ -116,7 +116,7 @@ describe('formatter-utils', () => {
       const cell = { content: 'original' } as PivotDataNode;
       const jaqlPanelItem = {} as JaqlPanel;
 
-      unifiedFormatter(cell, {} as PivotTreeNode, {} as PivotTreeNode, jaqlPanelItem);
+      unifiedFormatter(cell, {}, {}, jaqlPanelItem);
 
       expect(getPivotDataOptionByJaqlIndexMock).toHaveBeenCalledWith(mockDataOptions, undefined);
     });
@@ -132,7 +132,7 @@ describe('formatter-utils', () => {
       const cell = { content: 'original' } as PivotDataNode;
       const jaqlPanelItem = { field: { index: 0 } } as JaqlPanel;
 
-      unifiedFormatter(cell, {} as PivotTreeNode, {} as PivotTreeNode, jaqlPanelItem);
+      unifiedFormatter(cell, {}, {}, jaqlPanelItem);
 
       expect(customFormatter).toHaveBeenCalledWith(cell, jaqlPanelItem, mockDataOption, '');
       expect(cell.content).toBe('formatted');

@@ -19,7 +19,7 @@ after each layout change.
 
 > **payload**: [`WidgetsPanelColumnLayout`](interface.WidgetsPanelColumnLayout.md)
 
-The new widgets panel layout
+The new widgets panel layout.
 
 ***
 
@@ -27,4 +27,4 @@ The new widgets panel layout
 
 > **type**: `"widgetsPanel/layout/updated"`
 
-Event type
+Event type.

@@ -8,7 +8,7 @@ import { setup } from '@/__test-helpers__';
 import { translation } from '../../infra/translation/resources/en';
 import { AiTestWrapper } from './__mocks__';
 import { chat, contexts } from './__mocks__/data';
-import { Chat, ChatResponse, QueryRecommendation } from './api/types';
+import type { Chat, ChatResponse, QueryRecommendation } from './api/types';
 import ChatBox from './chat-box';
 
 beforeEach(() => {

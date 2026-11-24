@@ -1,8 +1,8 @@
-import { AreamapChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { AreamapChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
 import { getDataPointMetadata } from '@/domains/visualizations/core/chart-options-processor/data-points.js';
-import { AreamapDataPoint } from '@/types';
+import type { AreamapDataPoint } from '@/types';
 
-import { GeoDataElement } from '../types.js';
+import type { GeoDataElement } from '../types.js';
 
 export function getAreamapDataPoint(
   geoDataElement: GeoDataElement,

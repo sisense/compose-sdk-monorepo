@@ -1,8 +1,10 @@
-import { ClientApplication, createClientApplication } from '@sisense/sdk-ui-preact/internal';
+import type { ClientApplication } from '@sisense/sdk-ui-preact/internal';
+import { createClientApplication } from '@sisense/sdk-ui-preact/internal';
 import { firstValueFrom, take, toArray } from 'rxjs';
-import { Mock } from 'vitest';
+import type { Mock } from 'vitest';
 
-import { SisenseContextConfig, SisenseContextService } from './sisense-context.service';
+import type { SisenseContextConfig } from './sisense-context.service';
+import { SisenseContextService } from './sisense-context.service';
 
 vi.mock('@sisense/sdk-ui-preact/internal', () => ({
   createClientApplication: vi.fn().mockResolvedValue(undefined),

@@ -10,7 +10,7 @@ Filters created with these functions can be used to:
 
 + Filter explicit queries by query components or query functions
 + Filter or highlight queries used by UI components, such as charts
-+ Set the filters of filter components
++ Set the filters of filter components.
 
 ## Example
 

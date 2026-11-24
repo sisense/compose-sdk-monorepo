@@ -24,10 +24,10 @@ export type FittedNames = {
  *
  * The pill is measured as part of the candidate, because it takes room from the same box: a
  * fit that ignores it produces names that push the count out of view.
- * @param labels - Titles of the chosen values, in the order they should be named
- * @param availableWidth - Pixels the names and the pill share
- * @param measure - Measures a candidate string in those same pixels
- * @returns The names to render, and how many are hidden behind the count
+ * @param labels - Titles of the chosen values, in the order they should be named.
+ * @param availableWidth - Pixels the names and the pill share.
+ * @param measure - Measures a candidate string in those same pixels.
+ * @returns The names to render, and how many are hidden behind the count.
  */
 export function fitNames(
   labels: readonly string[],
@@ -56,8 +56,8 @@ export function fitNames(
  *
  * A canvas rather than a hidden DOM node: measuring text is what `measureText` is for, it
  * needs no layout pass, and one context serves every control on the page.
- * @param font - A CSS `font` shorthand, as `getComputedStyle` reports it
- * @returns A measurer, or null where canvas is unavailable (jsdom, SSR)
+ * @param font - A CSS `font` shorthand, as `getComputedStyle` reports it.
+ * @returns A measurer, or null where canvas is unavailable (jsdom, SSR).
  */
 export function createTextMeasurer(font: string): MeasureText | null {
   const context = document.createElement('canvas').getContext('2d');

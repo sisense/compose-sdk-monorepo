@@ -12,7 +12,7 @@ Props of the [MemberFilterTileComponent](../filter-tiles/class.MemberFilterTileC
 
 > **attribute**: [`Attribute`](../../sdk-data/interfaces/interface.Attribute.md)
 
-Attribute to filter on. A query will run to fetch all this attribute's members
+Attribute to filter on. A query will run to fetch all this attribute's members.
 
 ***
 
@@ -28,7 +28,7 @@ Configuration for the filter tile.
 
 > **dataSource**?: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-Data source the query is run against - e.g. `Sample ECommerce`
+Data source the query is run against - e.g. `Sample ECommerce`.
 
 If not specified, the query will use the `defaultDataSource` specified in the parent Sisense Context.
 
@@ -38,7 +38,7 @@ If not specified, the query will use the `defaultDataSource` specified in the pa
 
 > **filter**: [`Filter`](../../sdk-data/interfaces/interface.Filter.md) \| `null`
 
-Source filter object. Caller is responsible for keeping track of filter state
+Source filter object. Caller is responsible for keeping track of filter state.
 
 ***
 
@@ -62,7 +62,7 @@ Source filter object. Caller is responsible for keeping track of filter state
 
 > **onDelete**?: () => `void`
 
-Filter delete callback
+Filter delete callback.
 
 #### Returns
 
@@ -74,7 +74,7 @@ Filter delete callback
 
 > **onEdit**?: () => `void`
 
-Filter edit callback
+Filter edit callback.
 
 #### Returns
 
@@ -86,7 +86,7 @@ Filter edit callback
 
 > **parentFilters**?: [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-List of filters this filter is dependent on
+List of filters this filter is dependent on.
 
 ***
 
@@ -94,4 +94,4 @@ List of filters this filter is dependent on
 
 > **title**: `string`
 
-Title for the filter tile, which is rendered into the header
+Title for the filter tile, which is rendered into the header.

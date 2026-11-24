@@ -2,11 +2,11 @@ import { filterFactory, measureFactory } from '@sisense/sdk-data';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
-import { QueryDescription } from '@/domains/query-execution/core/execute-query.js';
+import type { QueryDescription } from '@/domains/query-execution/core/execute-query.js';
 import { type ClientApplication } from '@/infra/app/types';
 
 import { loadCategoricalData } from '../../helpers/data.js';
-import { FunnelChartDataOptionsInternal } from '../types.js';
+import type { FunnelChartDataOptionsInternal } from '../types.js';
 import { dataTranslators } from './index.js';
 
 // Mock the loadCategoricalData function

@@ -42,4 +42,4 @@ Toggle flag whether outliers should be enabled in the boxplot chart.
 
 **value**: [[`Column`](../../sdk-data/interfaces/interface.Column.md) \| [`StyledColumn`](../interfaces/interface.StyledColumn.md)]
 
-Columns (or attributes) whose values represent the target numeric value column for computing boxplot metrics according to the selected `boxType`
+Columns (or attributes) whose values represent the target numeric value column for computing boxplot metrics according to the selected `boxType`.

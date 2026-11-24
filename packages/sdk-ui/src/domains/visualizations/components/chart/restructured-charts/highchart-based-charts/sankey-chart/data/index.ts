@@ -1,8 +1,13 @@
-import { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor';
+import type { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor';
 
 import { loadDataBySingleQuery } from '../../../helpers/data-loading';
 import { getSankeyNodeColorFromMap } from '../sankey-node-colors.js';
-import { SankeyChartData, SankeyChartDataOptionsInternal, SankeyLink, SankeyNode } from '../types';
+import type {
+  SankeyChartData,
+  SankeyChartDataOptionsInternal,
+  SankeyLink,
+  SankeyNode,
+} from '../types';
 
 /** Highcharts Sankey stops rendering beyond this many links (turboThreshold). */
 export const SANKEY_LINKS_LIMIT = 1000;
@@ -15,8 +20,8 @@ export const SANKEY_LINKS_LIMIT = 1000;
  * allows a single query to power multi-stage Sankey diagrams.
  *
  * Example: categories=[Gender, Condition, AgeRange], value=Revenue
- *   - Gender→Condition links: group rows by (Gender, Condition), sum Revenue
- *   - Condition→AgeRange links: group rows by (Condition, AgeRange), sum Revenue
+ *   - Gender→Condition links: group rows by (Gender, Condition), sum Revenue.
+ *   - Condition→AgeRange links: group rows by (Condition, AgeRange), sum Revenue.
  */
 function getSankeyChartData(
   dataOptions: SankeyChartDataOptionsInternal,

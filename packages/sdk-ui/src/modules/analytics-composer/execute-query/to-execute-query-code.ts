@@ -1,11 +1,14 @@
-import { ExecutePivotQueryParams, ExecuteQueryParams } from '@/domains/query-execution/index.js';
+import type {
+  ExecutePivotQueryParams,
+  ExecuteQueryParams,
+} from '@/domains/query-execution/index.js';
 
 import { generateCode } from '../code/generate-code.js';
 import { stringifyFilters } from '../code/stringify-filters.js';
 import { stringifyDataSource, stringifyExtraImports } from '../code/stringify-props';
 import { stringifyProps } from '../code/stringify-props.js';
 import { checkIfMeasuresExist } from '../common/utils.js';
-import {
+import type {
   CodeTemplateKey,
   ExecutePivotQueryCodeParams,
   ExecutePivotQueryCodeProps,

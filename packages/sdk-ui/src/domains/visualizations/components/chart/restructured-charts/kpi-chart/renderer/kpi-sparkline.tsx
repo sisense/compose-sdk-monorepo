@@ -7,7 +7,8 @@ import { useDateFormatter } from '@/shared/hooks/useDateFormatter.js';
 import type { NumberFormatConfig } from '@/types.js';
 
 import { SparklineArea } from './kpi-card-styles.js';
-import { buildSparklineOptions, SparklineChartType, SparklinePoint } from './sparkline-options.js';
+import type { SparklineChartType, SparklinePoint } from './sparkline-options.js';
+import { buildSparklineOptions } from './sparkline-options.js';
 import { useElementSize } from './use-element-size.js';
 
 /**

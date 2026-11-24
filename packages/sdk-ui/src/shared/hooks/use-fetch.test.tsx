@@ -1,7 +1,7 @@
 import { type HttpClient } from '@sisense/sdk-rest-client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
-import { Mock } from 'vitest';
+import type { Mock } from 'vitest';
 
 import { useSisenseContextMock } from '@/infra/contexts/sisense-context/__mocks__/sisense-context.js';
 

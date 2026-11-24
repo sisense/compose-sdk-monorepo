@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { applyOnReadyToHighchartsOptions } from './apply-on-ready-to-highcharts-options.js';
-import { HighchartsOptionsInternal } from './chart-options-processor/chart-options-service.js';
+import type { HighchartsOptionsInternal } from './chart-options-processor/chart-options-service.js';
 
 const baseOptions = {
   chart: {

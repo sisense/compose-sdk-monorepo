@@ -4,7 +4,7 @@ import dayjs from 'dayjs';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 
-import { CompleteThemeSettingsInternal } from '../../../../../types.js';
+import type { CompleteThemeSettingsInternal } from '../../../../../types.js';
 import { ArrowIcon } from '../../icons/arrow-icon.js';
 import { DoubleArrowIcon } from '../../icons/double-arrow-icon.js';
 

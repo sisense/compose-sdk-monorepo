@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { HighchartsDataPointContext } from '@/domains/visualizations/core/chart-options-processor/tooltip.js';
+import type { HighchartsDataPointContext } from '@/domains/visualizations/core/chart-options-processor/tooltip.js';
 
-import { BuildContext } from '../../../types.js';
-import { CalendarHeatmapChartData } from '../../data.js';
+import type { BuildContext } from '../../../types.js';
+import type { CalendarHeatmapChartData } from '../../data.js';
 import { getPlotOptions } from './plot-options.js';
 
 describe('Calendar Heatmap Plot Options', () => {

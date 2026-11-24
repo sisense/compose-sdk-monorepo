@@ -32,7 +32,8 @@ const smallBox = { width: 720, height: 560, top: 120, left: 300 };
 const setup = (props: Partial<FormulaEditorProps> = {}) =>
   render(<FormulaEditor open columns={columns} onCancel={vi.fn()} {...props} />);
 
-const dialog = () => screen.getByRole('dialog', { name: 'Edit Formula' });
+// A new formula is titled Formula; one opened with an expression, Edit formula.
+const dialog = (name = 'Formula') => screen.getByRole('dialog', { name });
 
 describe('FormulaEditor placement', () => {
   it('opens small, centered at 720 × 560', () => {
@@ -63,23 +64,28 @@ describe('FormulaEditor placement', () => {
     expect(dialog().style).toMatchObject({ top: '63px', right: '15px', left: '15px' });
   });
 
+  it('opens on the Columns tab', () => {
+    setup({ smallBox });
+    expect(screen.getByRole('tab', { name: 'Columns' })).toHaveAttribute('aria-selected', 'true');
+  });
+
   it('expands and collapses without losing the formula or the open tab', async () => {
     const onSizeChange = vi.fn();
     setup({ smallBox, inset, defaultExpression: 'SUM([Revenue])', onSizeChange });
     const user = userEvent.setup({ delay: null });
-    await user.click(screen.getByRole('tab', { name: 'Columns' }));
+    await user.click(screen.getByRole('tab', { name: 'Functions' }));
 
     await user.click(screen.getByRole('button', { name: 'Expand' }));
 
     expect(onSizeChange).toHaveBeenLastCalledWith('large');
-    expect(dialog().style).toMatchObject({ top: '63px', left: '15px' });
-    expect(screen.getByRole('tab', { name: 'Columns' })).toHaveAttribute('aria-selected', 'true');
+    expect(dialog('Edit formula').style).toMatchObject({ top: '63px', left: '15px' });
+    expect(screen.getByRole('tab', { name: 'Functions' })).toHaveAttribute('aria-selected', 'true');
     expect(document.querySelector('[data-chip="Revenue"]')).not.toBeNull();
 
     await user.click(screen.getByRole('button', { name: 'Collapse' }));
 
     expect(onSizeChange).toHaveBeenLastCalledWith('small');
-    expect(dialog().style).toMatchObject({ top: '120px', left: '300px' });
+    expect(dialog('Edit formula').style).toMatchObject({ top: '120px', left: '300px' });
   });
 
   it('follows a host-controlled size, and hides the switch when the host fixes it', async () => {
@@ -96,7 +102,7 @@ describe('FormulaEditor placement', () => {
     expect(screen.getByRole('button', { name: 'Collapse' })).toBeInTheDocument();
 
     rerender(<FormulaEditor open columns={columns} size="large" />);
-    expect(screen.queryByRole('button', { name: /expand|collapse/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^(expand|collapse)$/i })).not.toBeInTheDocument();
   });
 
   it('places the loading placeholder where the editor will be, at the same size', () => {
@@ -109,7 +115,7 @@ describe('FormulaEditor placement', () => {
 
   it('dims the page behind by default and takes the backdrop colour the host asks for', () => {
     const { unmount } = setup();
-    expect(dialog().parentElement?.style.background).toBe('rgba(19, 29, 36, 0.4)');
+    expect(dialog().parentElement?.style.background).toBe('rgba(48, 48, 48, 0.2)');
     unmount();
 
     setup({ smallBox, backdropColor: 'transparent' });

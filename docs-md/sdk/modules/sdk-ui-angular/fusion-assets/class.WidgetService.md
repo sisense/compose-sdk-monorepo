@@ -26,14 +26,14 @@ Note: dashboard-only 'includeDashboardFilters' is not supported and would just b
 This method enhances the provided widget props with JTD navigation capabilities, including:
 - Click and right-click event handlers for navigation
 - Hyperlink styling for actionable pivot cells (when applicable)
-- JTD icon display in widget headers
+- JTD icon display in widget headers.
 
 #### Parameters
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `widgetProps` | [`WidgetProps`](../type-aliases/type-alias.WidgetProps.md) \| `null` | Base widget props to enhance with JTD functionality |
-| `jtdConfig` | [`JumpToDashboardConfig`](../interfaces/interface.JumpToDashboardConfig.md) \| [`JumpToDashboardConfigForPivot`](../interfaces/interface.JumpToDashboardConfigForPivot.md) | JTD configuration defining navigation targets and behavior |
+| `widgetProps` | [`WidgetProps`](../type-aliases/type-alias.WidgetProps.md) \| `null` | Base widget props to enhance with JTD functionality. |
+| `jtdConfig` | [`JumpToDashboardConfig`](../interfaces/interface.JumpToDashboardConfig.md) \| [`JumpToDashboardConfigForPivot`](../interfaces/interface.JumpToDashboardConfigForPivot.md) | JTD configuration defining navigation targets and behavior. |
 
 #### Returns
 
@@ -150,10 +150,10 @@ Retrieves an existing widget model from the Sisense instance.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `params` | [`GetWidgetModelParams`](../interfaces/interface.GetWidgetModelParams.md) | Parameters to identify the target widget |
+| `params` | [`GetWidgetModelParams`](../interfaces/interface.GetWidgetModelParams.md) | Parameters to identify the target widget. |
 
 #### Returns
 
 `Promise`\< [`WidgetModel`](interface.WidgetModel.md) \>
 
-Widget model
+Widget model.

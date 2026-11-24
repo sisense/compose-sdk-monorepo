@@ -1,5 +1,5 @@
 import { Table } from '../domains/visualizations/components/table/table';
-import { TableStyleOptions } from '../types';
+import type { TableStyleOptions } from '../types';
 
 export default {
   title: 'Table/Table',
@@ -97,4 +97,70 @@ export const WithHtmlLinks = () => (
 
 export const WithCroppedTextInTooltip = () => (
   <Table dataSet={dataSet} dataOptions={{ columns: [col4] }} />
+);
+
+const longHeadersDataOptions = {
+  columns: [
+    { column: col1, name: 'Age range of the customers who placed the order' },
+    { column: col2, name: 'Total cost of the order, including shipping and taxes' },
+    { column: col4, name: 'Free-text comment the customer left on the order' },
+  ],
+};
+
+export const WithoutWordWrap = () => (
+  <Table
+    dataSet={dataSet}
+    dataOptions={longHeadersDataOptions}
+    styleOptions={{ ...styleOptions, width: 600, height: 300 }}
+  />
+);
+
+export const WithWordWrap = () => (
+  <Table
+    dataSet={dataSet}
+    dataOptions={longHeadersDataOptions}
+    styleOptions={{
+      ...styleOptions,
+      width: 600,
+      height: 500,
+      header: { ...styleOptions.header, wordWrap: true },
+      rows: { ...styleOptions.rows, wordWrap: true },
+    }}
+  />
+);
+
+export const WithWordWrapAndAutoHeight = () => (
+  <Table
+    dataSet={dataSet}
+    dataOptions={longHeadersDataOptions}
+    styleOptions={{
+      ...styleOptions,
+      width: 600,
+      isAutoHeight: true,
+      header: { ...styleOptions.header, wordWrap: true },
+      rows: { ...styleOptions.rows, wordWrap: true },
+    }}
+  />
+);
+
+const BordersExample = ({ borders }: { borders: TableStyleOptions['borders'] }) => (
+  <Table
+    dataSet={dataSet}
+    dataOptions={dataOptions}
+    styleOptions={{ ...styleOptions, borders, height: 200 }}
+  />
+);
+
+export const WithAllBorders = () => (
+  <BordersExample borders={{ outer: true, rows: true, columns: true }} />
+);
+
+export const WithInnerBordersOnly = () => <BordersExample borders={{ outer: false }} />;
+
+export const WithRowBordersOnly = () => <BordersExample borders={{ columns: false }} />;
+
+export const WithColumnBordersOnly = () => <BordersExample borders={{ rows: false }} />;
+
+export const WithNoBorders = () => (
+  <BordersExample borders={{ outer: false, rows: false, columns: false }} />
 );

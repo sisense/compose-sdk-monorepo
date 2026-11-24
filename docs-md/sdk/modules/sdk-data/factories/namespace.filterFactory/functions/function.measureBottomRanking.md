@@ -18,25 +18,25 @@ The order of dimensions in your query determines the grouping behavior.
 
 **Key Differences from [bottomRanking](function.bottomRanking.md):**
 - `bottomRanking`: Filters a specific dimension globally (you specify which dimension)
-- `measureBottomRanking`: Always filters the last/rightmost dimension, grouped by all others
+- `measureBottomRanking`: Always filters the last/rightmost dimension, grouped by all others.
 
 **How it works:**
 - With 1 dimension: Returns the bottom N values of that dimension
-- With 2+ dimensions: Returns the bottom N values of the LAST dimension for each combination of the others
+- With 2+ dimensions: Returns the bottom N values of the LAST dimension for each combination of the others.
 
 ## Parameters
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `measure` | [`BaseMeasure`](../../../interfaces/interface.BaseMeasure.md) | Base measure to rank by |
-| `count` | `number` | Number of items to return per group (applies to the last dimension) |
-| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter |
+| `measure` | [`BaseMeasure`](../../../interfaces/interface.BaseMeasure.md) | Base measure to rank by. |
+| `count` | `number` | Number of items to return per group (applies to the last dimension). |
+| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter. |
 
 ## Returns
 
 [`Filter`](../../../interfaces/interface.Filter.md)
 
-A filter instance
+A filter instance.
 
 ## Example
 

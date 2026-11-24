@@ -1,4 +1,3 @@
-/* eslint-disable import/no-extraneous-dependencies */
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { SdkUiModule } from '@sisense/sdk-ui-angular';

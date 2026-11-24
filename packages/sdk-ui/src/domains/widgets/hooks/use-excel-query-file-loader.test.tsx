@@ -39,7 +39,7 @@ describe('useExcelQueryFileLoader', () => {
         static createObjectURL = urlDownloadMocks.createObjectURL;
 
         static revokeObjectURL = urlDownloadMocks.revokeObjectURL;
-      } as typeof URL,
+      },
     );
     const originalCreate = document.createElement.bind(document);
     vi.spyOn(document, 'createElement').mockImplementation((tag: string, options?: unknown) => {

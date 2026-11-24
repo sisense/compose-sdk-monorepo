@@ -14,13 +14,13 @@ all members that are selectable.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`MemberFilterTileProps`](../interfaces/interface.MemberFilterTileProps.md) | Member filter tile props |
+| `props` | [`MemberFilterTileProps`](../interfaces/interface.MemberFilterTileProps.md) | Member filter tile props. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Member filter tile component
+Member filter tile component.
 
 ## Example
 

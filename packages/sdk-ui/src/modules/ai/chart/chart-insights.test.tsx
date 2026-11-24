@@ -4,7 +4,7 @@ import { setup } from '@/__test-helpers__';
 import { ChartInsights } from '@/modules/ai/chart/chart-insights';
 
 import { AiTestWrapper } from '../__mocks__';
-import { GetNlgInsightsRequest } from '../api/types';
+import type { GetNlgInsightsRequest } from '../api/types';
 
 const mockNlgRequest: GetNlgInsightsRequest = {
   jaql: {

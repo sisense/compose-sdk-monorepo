@@ -1,7 +1,7 @@
 import { useMenuContext } from '@/infra/contexts/menu-provider/menu-context';
 import { MenuProvider } from '@/infra/contexts/menu-provider/menu-provider';
 
-import { ComponentDecorator } from './as-sisense-component';
+import type { ComponentDecorator } from './as-sisense-component';
 
 type MenuConfig = {
   shouldHaveOwnMenuRoot?: boolean;

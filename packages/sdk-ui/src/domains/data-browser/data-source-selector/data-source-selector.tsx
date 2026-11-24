@@ -4,10 +4,10 @@ import styled from '@emotion/styled';
 import Button from '@mui/material/Button';
 import List from '@mui/material/List';
 import ListItemButton from '@mui/material/ListItemButton';
-import { DataSource } from '@sisense/sdk-data';
+import type { DataSource } from '@sisense/sdk-data';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 import { getElementStateColor } from '@/infra/contexts/theme-provider/utils';
 import { Popover } from '@/shared/components/popover';
 import { useDataSourceLabelResolver } from '@/shared/hooks/use-data-source-label-resolver.js';
@@ -15,7 +15,8 @@ import { ApprovalIcon } from '@/shared/icons/approval-icon';
 import { ArrowIcon } from '@/shared/icons/arrow-icon';
 import { ElasticubeIcon } from '@/shared/icons/elasticube-icon';
 import { getSlightlyDifferentColor } from '@/shared/utils/color';
-import { DataSourceObject, toDataSourceObject } from '@/shared/utils/data-sources-utils';
+import type { DataSourceObject } from '@/shared/utils/data-sources-utils';
+import { toDataSourceObject } from '@/shared/utils/data-sources-utils';
 import { ElementStates } from '@/types';
 
 export type DataSourceSelectorProps = {

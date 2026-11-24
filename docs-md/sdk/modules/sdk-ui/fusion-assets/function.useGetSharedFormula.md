@@ -22,7 +22,7 @@ When the retrieval is successful but the shared formula is not found, the result
 
 [`SharedFormulaState`](../type-aliases/type-alias.SharedFormulaState.md)
 
-Formula load state that contains the status of the execution, the result formula, or the error if any
+Formula load state that contains the status of the execution, the result formula, or the error if any.
 
 ## Example
 

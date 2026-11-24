@@ -1,8 +1,7 @@
-import {
-  DashboardModel,
-  useGetDashboardModelInternal,
-} from '@/domains/dashboarding/dashboard-model';
-import { useGetWidgetModelInternal, WidgetModel } from '@/domains/widgets/widget-model';
+import type { DashboardModel } from '@/domains/dashboarding/dashboard-model';
+import { useGetDashboardModelInternal } from '@/domains/dashboarding/dashboard-model';
+import type { WidgetModel } from '@/domains/widgets/widget-model';
+import { useGetWidgetModelInternal } from '@/domains/widgets/widget-model';
 
 /**
  * Custom hook for fetching a dashboard model and a widget model.

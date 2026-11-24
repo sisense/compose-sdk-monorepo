@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Attribute } from '@sisense/sdk-data';
+import type { Attribute } from '@sisense/sdk-data';
 
 import { StyledNextButton, StyledPrevButton } from './styled-buttons.js';
 

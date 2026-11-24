@@ -1,6 +1,6 @@
-import { CalendarHeatmapSubtype } from '@/types.js';
+import type { CalendarHeatmapSubtype } from '@/types.js';
 
-import { HighchartsOptionsBuilder } from '../../types.js';
+import type { HighchartsOptionsBuilder } from '../../types.js';
 import {
   getContinuousAxesOptions,
   getContinuousChartOptions,
@@ -15,7 +15,7 @@ import {
 } from './options/index.js';
 
 /**
- * Highcharts options builder for split calendar heatmap charts
+ * Highcharts options builder for split calendar heatmap charts.
  *
  * Combines all individual configuration builders to create complete
  * Highcharts options for split calendar heatmap visualization.
@@ -31,7 +31,7 @@ const splitCalendarHeatmapHighchartsOptionsBuilder: HighchartsOptionsBuilder<'ca
 };
 
 /**
- * Highcharts options builder for continuous calendar heatmap charts
+ * Highcharts options builder for continuous calendar heatmap charts.
  *
  * Combines all individual configuration builders to create complete
  * Highcharts options for continuous calendar heatmap visualization.
@@ -48,10 +48,10 @@ const continuousCalendarHeatmapHighchartsOptionsBuilder: HighchartsOptionsBuilde
   };
 
 /**
- * Returns the appropriate Highcharts options builder based on calendar heatmap subtype
+ * Returns the appropriate Highcharts options builder based on calendar heatmap subtype.
  *
- * @param subtype - Calendar heatmap subtype ('calendar-heatmap/split' or 'calendar-heatmap/continuous')
- * @returns Highcharts options builder for the specified subtype
+ * @param subtype - Calendar heatmap subtype ('calendar-heatmap/split' or 'calendar-heatmap/continuous').
+ * @returns Highcharts options builder for the specified subtype.
  */
 export function getCalendarHeatmapHighchartsOptionsBuilder(
   subtype: CalendarHeatmapSubtype,

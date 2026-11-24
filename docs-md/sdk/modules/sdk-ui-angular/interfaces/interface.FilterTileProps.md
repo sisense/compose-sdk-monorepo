@@ -20,7 +20,7 @@ Configuration for the filter tile.
 
 > **defaultDataSource**?: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-Default data source used for filter tiles
+Default data source used for filter tiles.
 
 ***
 
@@ -28,7 +28,7 @@ Default data source used for filter tiles
 
 > **filter**: [`Filter`](../../sdk-data/interfaces/interface.Filter.md)
 
-Filter to display
+Filter to display.
 
 ***
 

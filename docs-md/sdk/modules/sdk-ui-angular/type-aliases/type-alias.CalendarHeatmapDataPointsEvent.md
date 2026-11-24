@@ -12,7 +12,7 @@ title: CalendarHeatmapDataPointsEvent
 
 **nativeEvent**: `MouseEvent`
 
-Native MouseEvent
+Native MouseEvent.
 
 ***
 
@@ -20,4 +20,4 @@ Native MouseEvent
 
 **points**: [`CalendarHeatmapDataPoint`](type-alias.CalendarHeatmapDataPoint.md)[]
 
-Data points that were selected
+Data points that were selected.

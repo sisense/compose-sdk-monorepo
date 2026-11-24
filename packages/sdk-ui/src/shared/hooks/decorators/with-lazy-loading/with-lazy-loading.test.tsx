@@ -3,7 +3,7 @@ import { act } from 'react';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { renderHook as originalRenderHook, waitFor } from '@testing-library/react';
 
-import { SliceableRestApiHook } from './types.js';
+import type { SliceableRestApiHook } from './types.js';
 import { withLazyLoading } from './with-lazy-loading.js';
 
 const allAvailableNumbers = [1, 2, 3, 4, 5, 6];
@@ -80,7 +80,7 @@ const useGetNumbersFromApi: SliceableRestApiHook<
 };
 
 describe('withLazyLoading', () => {
-  /** Lazy loading hook to test */
+  /** Lazy loading hook to test. */
   const useLazyGetNumbersFromApi = withLazyLoading({
     initialCount: 3,
     chunkSize: 2,

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { SisenseChartDataPoint } from '@/domains/visualizations/components/chart/components/sisense-chart/types';
-import { SankeyChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
-import { DataPoint, HighchartsPoint } from '@/types';
+import type { SisenseChartDataPoint } from '@/domains/visualizations/components/chart/components/sisense-chart/types';
+import type { SankeyChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
+import type { DataPoint, HighchartsPoint } from '@/types';
 
 import { getDataPoint } from './data-points.js';
 
@@ -41,7 +41,7 @@ function sankeyPoint(partial: Record<string, unknown> = {}): HighchartsPoint {
     z: 0,
     index: 0,
     ...partial,
-  } as HighchartsPoint;
+  };
 }
 
 const dataOptions: SankeyChartDataOptionsInternal = {
@@ -51,7 +51,7 @@ const dataOptions: SankeyChartDataOptionsInternal = {
     { column: { name: 'dim2', type: 'text', title: 'Stage 2' } },
   ],
   value: { column: { name: 'val', type: 'numeric', title: 'Value' } },
-} as unknown as SankeyChartDataOptionsInternal;
+};
 
 describe('getDataPoint (sankey)', () => {
   it('maps a node click to the category column for its stage', () => {
@@ -62,7 +62,7 @@ describe('getDataPoint (sankey)', () => {
       sum: 99,
     });
 
-    const dp = getDataPoint(point, dataOptions as never);
+    const dp = getDataPoint(point, dataOptions);
     assertSankeyClickDataPoint(dp);
 
     expect(dp.categoryValue).toBe('node-1');
@@ -80,7 +80,7 @@ describe('getDataPoint (sankey)', () => {
       sum: 1,
     });
 
-    const dp = getDataPoint(point, dataOptions as never);
+    const dp = getDataPoint(point, dataOptions);
     assertSankeyClickDataPoint(dp);
 
     expect(dp.categoryValue).toBe('OnlyName');
@@ -97,7 +97,7 @@ describe('getDataPoint (sankey)', () => {
       toNode: { name: 'To', column: 1 },
     });
 
-    const dp = getDataPoint(point, dataOptions as never);
+    const dp = getDataPoint(point, dataOptions);
     assertSankeyClickDataPoint(dp);
 
     expect(dp.categoryValue).toBe('From');
@@ -115,7 +115,7 @@ describe('getDataPoint (sankey)', () => {
       toNode: { id: 'id-b', column: 1 },
     });
 
-    const dp = getDataPoint(point, dataOptions as never);
+    const dp = getDataPoint(point, dataOptions);
     assertSankeyClickDataPoint(dp);
 
     expect(dp.categoryDisplayValue).toBe('id-a → id-b');

@@ -12,7 +12,7 @@ Parameters for retrieving a shared formula.
 
 > **dataSource**?: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-Data source - e.g. `Sample ECommerce`
+Data source - e.g. `Sample ECommerce`.
 
 ***
 
@@ -20,7 +20,7 @@ Data source - e.g. `Sample ECommerce`
 
 > **name**?: `string`
 
-Formula name
+Formula name.
 
 ***
 
@@ -28,4 +28,4 @@ Formula name
 
 > **oid**?: `string`
 
-Formula identifier
+Formula identifier.

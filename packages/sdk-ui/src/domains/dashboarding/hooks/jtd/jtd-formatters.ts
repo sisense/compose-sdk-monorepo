@@ -6,10 +6,10 @@ import type {
   CustomDataCellFormatter,
   CustomHeaderCellFormatter,
 } from '@/domains/visualizations/components/pivot-table/formatters/types';
-import { AnyColumn } from '@/domains/visualizations/core/chart-data-options/types';
-import { PivotTableDataPoint } from '@/types';
+import type { AnyColumn } from '@/domains/visualizations/core/chart-data-options/types';
+import type { PivotTableDataPoint } from '@/types';
 
-import { JtdConfig, JtdTarget, JtdTargetInner, PivotDimId } from './jtd-types.js';
+import type { JtdConfig, JtdTarget, JtdTargetInner, PivotDimId } from './jtd-types.js';
 
 // Type guard to check if a jump target has pivot dimensions (for backward compatibility)
 function isPivotJumpTarget(
@@ -19,10 +19,10 @@ function isPivotJumpTarget(
 }
 
 /**
- * Core business logic for determining JTD actionability
- * @param jtdConfig - The JTD configuration
- * @param hasMatchingTarget - Whether a matching target was found
- * @returns Object with actionable status and matching target
+ * Core business logic for determining JTD actionability.
+ * @param jtdConfig - The JTD configuration.
+ * @param hasMatchingTarget - Whether a matching target was found.
+ * @returns Object with actionable status and matching target.
  */
 function getJtdActionabilityResult(
   jtdConfig: JtdConfig,
@@ -56,11 +56,11 @@ function getJtdActionabilityResult(
 
 /**
  * Check if a formatter cell ID is actionable for JTD
- * Used by hyperlink formatters with cell IDs like "rows.0", "columns.1", "values.2"
+ * Used by hyperlink formatters with cell IDs like "rows.0", "columns.1", "values.2".
  *
- * @param jtdConfig - The JTD configuration
- * @param cellId - The cell ID from formatters (e.g., "rows.0")
- * @returns Object with actionable status and matching target
+ * @param jtdConfig - The JTD configuration.
+ * @param cellId - The cell ID from formatters (e.g., "rows.0").
+ * @returns Object with actionable status and matching target.
  */
 export function getPivotFormatterCellActionability(
   jtdConfig: JtdConfig,
@@ -84,11 +84,11 @@ export function getPivotFormatterCellActionability(
 
 /**
  * Find all matching jump targets for a pivot point
- * Used internally to support both single and multiple target scenarios
+ * Used internally to support both single and multiple target scenarios.
  *
- * @param jtdConfig - The JTD configuration
- * @param pivotPoint - The pivot data point from click handlers
- * @returns Array of matching targets
+ * @param jtdConfig - The JTD configuration.
+ * @param pivotPoint - The pivot data point from click handlers.
+ * @returns Array of matching targets.
  */
 function findAllMatchingPivotTargets(
   jtdConfig: JtdConfig,
@@ -138,11 +138,11 @@ function findAllMatchingPivotTargets(
 
 /**
  * Check if a click handler pivot point is actionable for JTD
- * Used by click handlers with pivot data points containing custom dimension IDs
+ * Used by click handlers with pivot data points containing custom dimension IDs.
  *
- * @param jtdConfig - The JTD configuration
- * @param pivotPoint - The pivot data point from click handlers
- * @returns Object with actionable status and matching target
+ * @param jtdConfig - The JTD configuration.
+ * @param pivotPoint - The pivot data point from click handlers.
+ * @returns Object with actionable status and matching target.
  */
 export function isPivotClickHandlerActionable(
   jtdConfig: JtdConfig,
@@ -162,11 +162,11 @@ export function isPivotClickHandlerActionable(
 
 /**
  * Find all actionable jump targets for a pivot point (for right-click menus)
- * Used by right-click handlers that need to show multiple targets
+ * Used by right-click handlers that need to show multiple targets.
  *
- * @param jtdConfig - The JTD configuration
- * @param pivotPoint - The pivot data point from click handlers
- * @returns Object with actionable status and all matching targets
+ * @param jtdConfig - The JTD configuration.
+ * @param pivotPoint - The pivot data point from click handlers.
+ * @returns Object with actionable status and all matching targets.
  *
  * @example
  * ```typescript
@@ -207,10 +207,10 @@ export function getPivotTargetActionability(
 }
 
 /**
- * Creates a data cell formatter that applies hyperlink styling for JTD navigation
+ * Creates a data cell formatter that applies hyperlink styling for JTD navigation.
  *
- * @param hyperlinkColor - The color to use for hyperlink text (uses theme's hyperlinkColor
- * @returns Data cell formatter function
+ * @param hyperlinkColor - The color to use for hyperlink text (uses theme's hyperlinkColor.
+ * @returns Data cell formatter function.
  */
 export function createJtdHyperlinkDataCellFormatter(
   hyperlinkColor: string,
@@ -244,11 +244,11 @@ export function createJtdHyperlinkDataCellFormatter(
 }
 
 /**
- * Creates a header cell formatter that applies hyperlink styling for JTD navigation
+ * Creates a header cell formatter that applies hyperlink styling for JTD navigation.
  *
- * @param hyperlinkColor - The color to use for hyperlink text (uses theme's hyperlinkColor or defaults to DEFAULT_HYPERLINK_COLOR)
- * @param jtdConfig - JTD configuration containing jump targets
- * @returns A header cell formatter that applies hyperlink styling to matching header cells
+ * @param hyperlinkColor - The color to use for hyperlink text (uses theme's hyperlinkColor or defaults to DEFAULT_HYPERLINK_COLOR).
+ * @param jtdConfig - JTD configuration containing jump targets.
+ * @returns A header cell formatter that applies hyperlink styling to matching header cells.
  */
 export function createJtdHyperlinkHeaderCellFormatter(
   hyperlinkColor: string,

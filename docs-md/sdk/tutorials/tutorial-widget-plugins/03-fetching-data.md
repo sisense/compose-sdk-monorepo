@@ -168,7 +168,7 @@ const rowOpacity = (row: QueryResultData['rows'][0]) =>
 }
 ```
 
-For **Plotly**, pass `blur`-based opacity as a per-point array in the trace's `marker.opacity` (see [Visualization](./02-visualization.md#plotly-and-other-imperative-event-apis)). For **D3**, apply opacity to each SVG element. For **Recharts**, use the `opacity` style on each rendered element.
+For **Plotly**, pass `blur`-based opacity as a per-point array in the trace's `marker.opacity`. For **D3**, apply opacity to each SVG element. For **Recharts**, use the `opacity` style on each rendered element.
 
 ### Memoizing expensive derived state under highlights
 

@@ -1,4 +1,5 @@
-import { CSSProperties, FunctionComponent, useMemo } from 'react';
+import type { CSSProperties, FunctionComponent } from 'react';
+import { useMemo } from 'react';
 
 import styled from '@emotion/styled';
 
@@ -9,12 +10,10 @@ import {
 } from '@/domains/filters/shared/members-filter-selection';
 
 import { Checkbox } from '../common';
-import {
-  ScrollWrapper,
-  ScrollWrapperOnScrollEvent,
-} from '../filter-editor-popover/common/scroll-wrapper';
+import type { ScrollWrapperOnScrollEvent } from '../filter-editor-popover/common/scroll-wrapper';
+import { ScrollWrapper } from '../filter-editor-popover/common/scroll-wrapper';
 import { SmallLoader } from '../filter-editor-popover/common/small-loader';
-import { Member, SelectedMember } from './members-reducer';
+import type { Member, SelectedMember } from './members-reducer';
 
 const SearchInput = styled.input`
   font-size: 13px;

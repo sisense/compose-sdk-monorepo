@@ -1,7 +1,7 @@
 import { sampleEcommerceDashboard } from '@/domains/dashboarding/dashboard-model/__mocks__/sample-ecommerce-dashboard.js';
 import { dashboardModelTranslator } from '@/index';
 
-import { DashboardCodeParams } from '../types.js';
+import type { DashboardCodeParams } from '../types.js';
 import * as dashboardComposer from './dashboard-composer.js';
 
 describe('dashboardComposer', () => {

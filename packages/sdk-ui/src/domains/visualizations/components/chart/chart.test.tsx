@@ -1,14 +1,14 @@
 /** @vitest-environment jsdom */
-import { Data } from '@sisense/sdk-data';
+import type { Data } from '@sisense/sdk-data';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import { setTimeout } from 'timers/promises';
 
 import { ThemeProvider } from '@/infra/contexts/theme-provider';
 
 import { Chart } from '.';
-import { DataPointEventHandler, DataPointsEventHandler } from '../../../../props';
-import { IndicatorRenderOptions, IndicatorStyleOptions } from '../../../../types';
-import { HighchartsOptions } from '../../core/chart-options-processor/chart-options-service';
+import type { DataPointEventHandler, DataPointsEventHandler } from '../../../../props';
+import type { IndicatorRenderOptions, IndicatorStyleOptions } from '../../../../types';
+import type { HighchartsOptions } from '../../core/chart-options-processor/chart-options-service';
 import { Table } from '../table';
 
 const dataSet = {

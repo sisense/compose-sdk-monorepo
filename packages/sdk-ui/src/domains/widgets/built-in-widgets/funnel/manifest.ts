@@ -15,7 +15,7 @@ export const funnel = defineBuiltInWidget({
   chartType: 'funnel',
   fusionType: 'chart/funnel',
   abilities: DRILLABLE_CHART_ABILITIES,
-  dataPanel: { config: { inputs: FUNNEL_SLOTS } },
+  dataPanel: { config: { inputs: FUNNEL_SLOTS, selection: ['category'] } },
   styleOptions: { defaults: FUNNEL_STYLE_DEFAULTS },
   loadingSkeleton: 'funnel',
 });

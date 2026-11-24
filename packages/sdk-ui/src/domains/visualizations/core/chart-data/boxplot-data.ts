@@ -1,16 +1,15 @@
 import { type SortDirection } from '../../../../types.js';
-import { BoxplotChartDataOptionsInternal } from '../chart-data-options/types.js';
+import type { BoxplotChartDataOptionsInternal } from '../chart-data-options/types.js';
 import { rownumColumnName } from '../chart-data-processor/table-creators.js';
+import type { Column, DataTable } from '../chart-data-processor/table-processor.js';
 import {
-  Column,
-  DataTable,
   getColumnByName,
   getIndexedRows,
   getValue,
   isBlurred,
 } from '../chart-data-processor/table-processor.js';
 import { getOrderedXValues, sortDirection } from './cartesian-data.js';
-import {
+import type {
   BoxplotChartData,
   BoxplotOutliersSeriesValueData,
   BoxplotSeriesValueData,
@@ -30,13 +29,12 @@ const emptyBoxplotChartData = (valueTitle: string): BoxplotChartData => ({
 });
 
 /**
- * Creates data for box plot charts given chart data table and data options
+ * Creates data for box plot charts given chart data table and data options.
  *
- * @param chartDataOptions - Data options for box plot chart
- * @param dataTable - Chart data table
- * @returns Box plot chart data
+ * @param chartDataOptions - Data options for box plot chart.
+ * @param dataTable - Chart data table.
+ * @returns Box plot chart data.
  */
-// eslint-disable-next-line max-lines-per-function
 export const boxplotData = (
   dataOptions: BoxplotChartDataOptionsInternal,
   dataTable: DataTable,
@@ -105,14 +103,11 @@ export const boxplotData = (
       ? (row[outliersColumn.index].rawValue as string).split(',').map((s) => parseFloat(s))
       : [];
     outliersSeriesValues.push(
-      ...outliers.map(
-        (value) =>
-          ({
-            x: index,
-            y: value,
-            blur,
-          } as BoxplotOutliersSeriesValueData),
-      ),
+      ...outliers.map((value) => ({
+        x: index,
+        y: value,
+        blur,
+      })),
     );
   });
 

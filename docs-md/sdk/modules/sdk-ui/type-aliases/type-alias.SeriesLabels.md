@@ -17,20 +17,20 @@ Options that define series labels - titles/names identifying data series in a ch
 > **showPercentage**?: `boolean`
 >
 > Boolean flag that defines if percentage should be shown in series labels
-> (only applicable for subtypes that support percentage, like "stacked100")
+> (only applicable for subtypes that support percentage, like "stacked100").
 >
 > ## `SeriesLabels.showPercentDecimals`
 >
 > **showPercentDecimals**?: `boolean`
 >
 > Boolean flag that defines if percentage should be shown with decimals
-> (will work only if `showPercentage` is `true`)
+> (will work only if `showPercentage` is `true`).
 >
 > ## `SeriesLabels.showValue`
 >
 > **showValue**?: `boolean`
 >
 > Boolean flag that defines if value should be shown in series labels
-> (if not specified, default is determined by chart type)
+> (if not specified, default is determined by chart type).
 >
 >

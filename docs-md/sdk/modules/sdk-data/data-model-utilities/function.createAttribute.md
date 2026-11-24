@@ -17,13 +17,13 @@ See also functions [createDimension](function.createDimension.md) and [createDat
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `json` | `any` | JSON object representing the attribute |
+| `json` | `any` | JSON object representing the attribute. |
 
 ## Returns
 
 [`Attribute`](../interfaces/interface.Attribute.md)
 
-An Attribute instance
+An Attribute instance.
 
 ## Example
 

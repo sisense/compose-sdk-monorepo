@@ -14,7 +14,7 @@ Options that define  markers - symbols or data points that highlight specific va
 
 **enabled**: `boolean`
 
-Boolean flag that defines if markers should be shown on the chart
+Boolean flag that defines if markers should be shown on the chart.
 
 ***
 
@@ -22,7 +22,7 @@ Boolean flag that defines if markers should be shown on the chart
 
 **fill**?: `"filled"` \| `"hollow"`
 
-Marker fill style
+Marker fill style.
 
 ***
 
@@ -30,4 +30,4 @@ Marker fill style
 
 **size**?: `"large"` \| `"small"`
 
-Size of markers
+Size of markers.

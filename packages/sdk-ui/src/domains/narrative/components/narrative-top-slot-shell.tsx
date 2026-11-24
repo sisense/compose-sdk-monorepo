@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 
-import { Themable } from '@/infra/contexts/theme-provider/types.js';
+import type { Themable } from '@/infra/contexts/theme-provider/types.js';
 
 /** Horizontal space before the AI icon in the default (interactive) narrative row. */
 export const NARRATIVE_TOP_SLOT_LEADING_GUTTER_PX = 18;

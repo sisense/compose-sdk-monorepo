@@ -1,11 +1,11 @@
 import React from 'react';
 
-import { Data } from '@sisense/sdk-data';
+import type { Data } from '@sisense/sdk-data';
 import type { StoryFn } from '@storybook/react';
 
 import { Chart } from '../domains/visualizations/components/chart';
 import { KpiChart } from '../domains/visualizations/components/kpi-chart';
-import { KpiChartDataOptions, KpiStyleOptions } from '../types';
+import type { KpiChartDataOptions, KpiStyleOptions } from '../types';
 import { templateForComponent } from './template';
 
 const template = templateForComponent(Chart);

@@ -14,7 +14,7 @@ Common gradient direction presets for convenience.
 
 **`readonly`** **bottomToTop**: `object`
 
-Bottom to top gradient
+Bottom to top gradient.
 
 > #### `bottomToTop.x1`
 >
@@ -40,7 +40,7 @@ Bottom to top gradient
 
 **`readonly`** **diagonalTopLeft**: `object`
 
-Diagonal top-left to bottom-right
+Diagonal top-left to bottom-right.
 
 > #### `diagonalTopLeft.x1`
 >
@@ -66,7 +66,7 @@ Diagonal top-left to bottom-right
 
 **`readonly`** **diagonalTopRight**: `object`
 
-Diagonal top-right to bottom-left
+Diagonal top-right to bottom-left.
 
 > #### `diagonalTopRight.x1`
 >
@@ -92,7 +92,7 @@ Diagonal top-right to bottom-left
 
 **`readonly`** **leftToRight**: `object`
 
-Left to right gradient
+Left to right gradient.
 
 > #### `leftToRight.x1`
 >
@@ -118,7 +118,7 @@ Left to right gradient
 
 **`readonly`** **rightToLeft**: `object`
 
-Right to left gradient
+Right to left gradient.
 
 > #### `rightToLeft.x1`
 >
@@ -144,7 +144,7 @@ Right to left gradient
 
 **`readonly`** **topToBottom**: `object`
 
-Top to bottom gradient
+Top to bottom gradient.
 
 > #### `topToBottom.x1`
 >

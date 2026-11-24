@@ -19,7 +19,7 @@ export type NotificationText =
   | {
       /** Translation key, e.g. `notifications.auth.sessionExpiredTitle`. */
       readonly key: string;
-      /** i18next namespace. Defaults to the renderer's namespace when omitted. */
+      /** The i18next namespace. Defaults to the renderer's namespace when omitted. */
       readonly namespace?: string;
       /** Interpolation parameters. */
       readonly params?: Readonly<Record<string, unknown>>;

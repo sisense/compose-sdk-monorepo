@@ -9,11 +9,11 @@ import { withHeaderItemsInConfig } from '@/domains/widgets/helpers/header-items-
 import { withMenuItemInHeaderConfig } from '@/domains/widgets/helpers/header-menu-utils.js';
 import { useTitleRenaming } from '@/domains/widgets/hooks/use-title-renaming.js';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types.js';
+import type { Themable } from '@/infra/contexts/theme-provider/types.js';
 import { InlineTextEditor } from '@/shared/components/inline-text-editor/inline-text-editor.js';
-import { WidgetContainerStyleOptions } from '@/types';
+import type { WidgetContainerStyleOptions } from '@/types';
 
-import { TitleEditorConfig, WidgetHeaderConfig } from '../types.js';
+import type { TitleEditorConfig, WidgetHeaderConfig } from '../types.js';
 import { WidgetHeaderTargets } from '../widget-header-targets.js';
 
 type WidgetHeaderTitleStyleOptions = WidgetContainerStyleOptions['header'];

@@ -4,7 +4,7 @@ title: AiChatThemeSettings
 
 # Interface AiChatThemeSettings
 
-Theme settings specific to the AI Chatbot component
+Theme settings specific to the AI Chatbot component.
 
 ## Properties
 
@@ -12,7 +12,7 @@ Theme settings specific to the AI Chatbot component
 
 > **backgroundColor**?: `string`
 
-Background color of the chatbot
+Background color of the chatbot.
 
 ***
 
@@ -20,7 +20,7 @@ Background color of the chatbot
 
 > **body**?: `object`
 
-Settings for the main chat body
+Settings for the main chat body.
 
 #### Type declaration
 
@@ -28,31 +28,31 @@ Settings for the main chat body
 >
 > **gapBetweenMessages**?: `string`
 >
-> Gap size between each message in the chat body
+> Gap size between each message in the chat body.
 >
 > ##### `body.paddingBottom`
 >
 > **paddingBottom**?: `string`
 >
-> Bottom padding of the chat body
+> Bottom padding of the chat body.
 >
 > ##### `body.paddingLeft`
 >
 > **paddingLeft**?: `string`
 >
-> Left padding of the chat body
+> Left padding of the chat body.
 >
 > ##### `body.paddingRight`
 >
 > **paddingRight**?: `string`
 >
-> Right padding of the chat body
+> Right padding of the chat body.
 >
 > ##### `body.paddingTop`
 >
 > **paddingTop**?: `string`
 >
-> Top padding of the chat body
+> Top padding of the chat body.
 >
 >
 
@@ -62,7 +62,7 @@ Settings for the main chat body
 
 > **border**?: `false` \| `string`
 
-Border of the chatbot
+Border of the chatbot.
 
 ***
 
@@ -70,7 +70,7 @@ Border of the chatbot
 
 > **borderRadius**?: `false` \| `string`
 
-Border radius of the chatbot
+Border radius of the chatbot.
 
 ***
 
@@ -78,7 +78,7 @@ Border radius of the chatbot
 
 > **clickableMessages**?: `object`
 
-Settings for the chatbot clickable messages
+Settings for the chatbot clickable messages.
 
 #### Type declaration
 
@@ -86,37 +86,37 @@ Settings for the chatbot clickable messages
 >
 > **backgroundColor**?: `string`
 >
-> Background color of the chatbot clickable messages
+> Background color of the chatbot clickable messages.
 >
 > ##### `clickableMessages.border`
 >
 > **border**?: `false` \| `string`
 >
-> Border of the chatbot clickable messages
+> Border of the chatbot clickable messages.
 >
 > ##### `clickableMessages.borderGradient`
 >
 > **borderGradient**?: [`string`, `string`] \| `null`
 >
-> 2-color gradient to be applied on the border
+> 2-color gradient to be applied on the border.
 >
 > ##### `clickableMessages.hover`
 >
 > **hover**?: `object`
 >
-> Setting to be applied on hover
+> Setting to be applied on hover.
 >
 > > ###### `hover.backgroundColor`
 > >
 > > **backgroundColor**?: `string`
 > >
-> > Background color of the chatbot clickable messages on hover
+> > Background color of the chatbot clickable messages on hover.
 > >
 > > ###### `hover.textColor`
 > >
 > > **textColor**?: `string`
 > >
-> > Text color of the chatbot clickable messages on hover
+> > Text color of the chatbot clickable messages on hover.
 > >
 > >
 >
@@ -124,7 +124,7 @@ Settings for the chatbot clickable messages
 >
 > **textColor**?: `string`
 >
-> Text color of the chatbot clickable messages
+> Text color of the chatbot clickable messages.
 >
 >
 
@@ -134,7 +134,7 @@ Settings for the chatbot clickable messages
 
 > **dataTopics**?: `object`
 
-Settings for the data topics screen
+Settings for the data topics screen.
 
 #### Type declaration
 
@@ -142,25 +142,25 @@ Settings for the data topics screen
 >
 > **backgroundColor**?: `string`
 >
-> Background color of the data topics screen
+> Background color of the data topics screen.
 >
 > ##### `dataTopics.items`
 >
 > **items**?: `object`
 >
-> Settings for the individual data topic items
+> Settings for the individual data topic items.
 >
 > > ###### `items.backgroundColor`
 > >
 > > **backgroundColor**?: `string`
 > >
-> > Background color of the data topic items
+> > Background color of the data topic items.
 > >
 > > ###### `items.textColor`
 > >
 > > **textColor**?: `string`
 > >
-> > Text color of the data topic items
+> > Text color of the data topic items.
 > >
 > >
 >
@@ -172,7 +172,7 @@ Settings for the data topics screen
 
 > **dropup**?: `object`
 
-Settings for chatbot dropup
+Settings for chatbot dropup.
 
 #### Type declaration
 
@@ -180,37 +180,37 @@ Settings for chatbot dropup
 >
 > **backgroundColor**?: `string`
 >
-> Background color of the dropup
+> Background color of the dropup.
 >
 > ##### `dropup.borderRadius`
 >
 > **borderRadius**?: `string`
 >
-> Border radius of the dropup
+> Border radius of the dropup.
 >
 > ##### `dropup.boxShadow`
 >
 > **boxShadow**?: `string`
 >
-> Box shadow of the dropup
+> Box shadow of the dropup.
 >
 > ##### `dropup.headers`
 >
 > **headers**?: `object`
 >
-> Settings for the section headers of the dropup
+> Settings for the section headers of the dropup.
 >
 > > ###### `headers.hover`
 > >
 > > **hover**?: `object`
 > >
-> > Settings to be applied on hover of the headers
+> > Settings to be applied on hover of the headers.
 > >
 > > > ###### `hover.backgroundColor`
 > > >
 > > > **backgroundColor**?: `string`
 > > >
-> > > Background color of headers on hover
+> > > Background color of headers on hover.
 > > >
 > > >
 > >
@@ -218,7 +218,7 @@ Settings for chatbot dropup
 > >
 > > **textColor**?: `string`
 > >
-> > Text color of headers
+> > Text color of headers.
 > >
 > >
 >
@@ -226,19 +226,19 @@ Settings for chatbot dropup
 >
 > **items**?: `object`
 >
-> Settings for the dropup items
+> Settings for the dropup items.
 >
 > > ###### `items.hover`
 > >
 > > **hover**?: `object`
 > >
-> > Settings to be applied on hover of dropup items
+> > Settings to be applied on hover of dropup items.
 > >
 > > > ###### `hover.backgroundColor`
 > > >
 > > > **backgroundColor**?: `string`
 > > >
-> > > Background color of dropup items on hover
+> > > Background color of dropup items on hover.
 > > >
 > > >
 > >
@@ -246,7 +246,7 @@ Settings for chatbot dropup
 > >
 > > **textColor**?: `string`
 > >
-> > Text color of the dropup items
+> > Text color of the dropup items.
 > >
 > >
 >
@@ -258,7 +258,7 @@ Settings for chatbot dropup
 
 > **footer**?: `object`
 
-Settings for the chat footer
+Settings for the chat footer.
 
 #### Type declaration
 
@@ -266,25 +266,25 @@ Settings for the chat footer
 >
 > **paddingBottom**?: `string`
 >
-> Bottom padding of the chat footer
+> Bottom padding of the chat footer.
 >
 > ##### `footer.paddingLeft`
 >
 > **paddingLeft**?: `string`
 >
-> Left padding of the chat footer
+> Left padding of the chat footer.
 >
 > ##### `footer.paddingRight`
 >
 > **paddingRight**?: `string`
 >
-> Right padding of the chat footer
+> Right padding of the chat footer.
 >
 > ##### `footer.paddingTop`
 >
 > **paddingTop**?: `string`
 >
-> Top padding of the chat footer
+> Top padding of the chat footer.
 >
 >
 
@@ -294,7 +294,7 @@ Settings for the chat footer
 
 > **header**?: `object`
 
-Settings for the chatbot header
+Settings for the chatbot header.
 
 #### Type declaration
 
@@ -302,13 +302,13 @@ Settings for the chatbot header
 >
 > **backgroundColor**?: `string`
 >
-> Background color of the chatbot header
+> Background color of the chatbot header.
 >
 > ##### `header.textColor`
 >
 > **textColor**?: `string`
 >
-> Text color of the chatbot header
+> Text color of the chatbot header.
 >
 >
 
@@ -318,7 +318,7 @@ Settings for the chatbot header
 
 > **icons**?: `object`
 
-Settings for the chatbot icons
+Settings for the chatbot icons.
 
 #### Type declaration
 
@@ -326,19 +326,19 @@ Settings for the chatbot icons
 >
 > **color**?: `string`
 >
-> Color of the chatbot icons
+> Color of the chatbot icons.
 >
 > ##### `icons.feedbackIcons`
 >
 > **feedbackIcons**?: `object`
 >
-> Settings for feedback icons
+> Settings for feedback icons.
 >
 > > ###### `feedbackIcons.hoverColor`
 > >
 > > **hoverColor**?: `string`
 > >
-> > Background color of the feedback icons on hover
+> > Background color of the feedback icons on hover.
 > >
 > >
 >
@@ -350,7 +350,7 @@ Settings for the chatbot icons
 
 > **input**?: `object`
 
-Settings for the chatbot input
+Settings for the chatbot input.
 
 #### Type declaration
 
@@ -358,19 +358,19 @@ Settings for the chatbot input
 >
 > **backgroundColor**?: `string`
 >
-> Background color of the input
+> Background color of the input.
 >
 > ##### `input.focus`
 >
 > **focus**?: `object`
 >
-> Settings to be applied on input focus
+> Settings to be applied on input focus.
 >
 > > ###### `focus.outlineColor`
 > >
 > > **outlineColor**?: `string`
 > >
-> > Outline color of the input
+> > Outline color of the input.
 > >
 > >
 >
@@ -382,7 +382,7 @@ Settings for the chatbot input
 
 > **primaryFontSize**?: [`string`, `string`]
 
-Primary font size for text in the chatbot
+Primary font size for text in the chatbot.
 
 ***
 
@@ -390,7 +390,7 @@ Primary font size for text in the chatbot
 
 > **primaryTextColor**?: `string`
 
-Text color of the chatbot
+Text color of the chatbot.
 
 ***
 
@@ -398,7 +398,7 @@ Text color of the chatbot
 
 > **secondaryTextColor**?: `string`
 
-Secondary text color of the chatbot
+Secondary text color of the chatbot.
 
 ***
 
@@ -406,7 +406,7 @@ Secondary text color of the chatbot
 
 > **suggestions**?: `object`
 
-Settings for the chatbot suggestions
+Settings for the chatbot suggestions.
 
 #### Type declaration
 
@@ -414,49 +414,49 @@ Settings for the chatbot suggestions
 >
 > **backgroundColor**?: `string`
 >
-> Background color of the chatbot suggestions
+> Background color of the chatbot suggestions.
 >
 > ##### `suggestions.border`
 >
 > **border**?: `string`
 >
-> Border of the chatbot suggestions
+> Border of the chatbot suggestions.
 >
 > ##### `suggestions.borderGradient`
 >
 > **borderGradient**?: [`string`, `string`] \| `null`
 >
-> 2-color gradient to be applied on the border
+> 2-color gradient to be applied on the border.
 >
 > ##### `suggestions.borderRadius`
 >
 > **borderRadius**?: `string`
 >
-> Border radius of the chatbot suggestions
+> Border radius of the chatbot suggestions.
 >
 > ##### `suggestions.gap`
 >
 > **gap**?: `string`
 >
-> Gap size between each suggestion item
+> Gap size between each suggestion item.
 >
 > ##### `suggestions.hover`
 >
 > **hover**?: `object`
 >
-> Setting to be applied on hover
+> Setting to be applied on hover.
 >
 > > ###### `hover.backgroundColor`
 > >
 > > **backgroundColor**?: `string`
 > >
-> > Background color of the chatbot suggestions on hover
+> > Background color of the chatbot suggestions on hover.
 > >
 > > ###### `hover.textColor`
 > >
 > > **textColor**?: `string`
 > >
-> > Text color of the chatbot suggestions on hover
+> > Text color of the chatbot suggestions on hover.
 > >
 > >
 >
@@ -464,13 +464,13 @@ Settings for the chatbot suggestions
 >
 > **loadingGradient**?: [`string`, `string`]
 >
-> 2-color gradient to be applied on suggestions loading animation
+> 2-color gradient to be applied on suggestions loading animation.
 >
 > ##### `suggestions.textColor`
 >
 > **textColor**?: `string`
 >
-> Text color of the chatbot suggestions
+> Text color of the chatbot suggestions.
 >
 >
 
@@ -480,7 +480,7 @@ Settings for the chatbot suggestions
 
 > **systemMessages**?: `object`
 
-Settings for system chat messages
+Settings for system chat messages.
 
 #### Type declaration
 
@@ -488,7 +488,7 @@ Settings for system chat messages
 >
 > **backgroundColor**?: `string`
 >
-> Background color of system chat messages
+> Background color of system chat messages.
 >
 >
 
@@ -498,7 +498,7 @@ Settings for system chat messages
 
 > **tooltips**?: `object`
 
-Settings for the chatbot tooltips
+Settings for the chatbot tooltips.
 
 #### Type declaration
 
@@ -506,19 +506,19 @@ Settings for the chatbot tooltips
 >
 > **backgroundColor**?: `string`
 >
-> Background color of the tooltips
+> Background color of the tooltips.
 >
 > ##### `tooltips.boxShadow`
 >
 > **boxShadow**?: `string`
 >
-> Box shadow of the tooltips
+> Box shadow of the tooltips.
 >
 > ##### `tooltips.textColor`
 >
 > **textColor**?: `string`
 >
-> Text color of the tooltips
+> Text color of the tooltips.
 >
 >
 
@@ -528,7 +528,7 @@ Settings for the chatbot tooltips
 
 > **userMessages**?: `object`
 
-Settings for user chat messages
+Settings for user chat messages.
 
 #### Type declaration
 
@@ -536,6 +536,6 @@ Settings for user chat messages
 >
 > **backgroundColor**?: `string`
 >
-> Background color of user chat messages
+> Background color of user chat messages.
 >
 >

@@ -1,12 +1,12 @@
-import { CalendarHeatmapChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { CalendarHeatmapChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor.js';
 import {
-  DataTable,
   getColumnByName,
   getValue,
   getValues,
   isBlurred,
 } from '@/domains/visualizations/core/chart-data-processor/table-processor.js';
-import { ChartData } from '@/domains/visualizations/core/chart-data/types.js';
+import type { ChartData } from '@/domains/visualizations/core/chart-data/types.js';
 
 import { CALENDAR_HEATMAP_DATA_TYPE } from './constants.js';
 
@@ -39,14 +39,14 @@ function toLocalCalendarDate(value: string | number | Date): Date {
 }
 
 /**
- * Converts a data table to calendar heatmap chart data format
+ * Converts a data table to calendar heatmap chart data format.
  *
  * Transforms raw data table rows into the specific format required for calendar heatmap visualization,
  * extracting date and value pairs from the configured columns.
  *
- * @param chartDataOptions - Internal data options specifying which columns to use
- * @param dataTable - Raw data table containing the source data
- * @returns Formatted calendar heatmap chart data
+ * @param chartDataOptions - Internal data options specifying which columns to use.
+ * @param dataTable - Raw data table containing the source data.
+ * @returns Formatted calendar heatmap chart data.
  */
 export function getCalendarHeatmapChartData(
   chartDataOptions: CalendarHeatmapChartDataOptionsInternal,
@@ -88,12 +88,12 @@ export function getCalendarHeatmapChartData(
 }
 
 /**
- * Type guard to check if chart data is calendar heatmap chart data
+ * Type guard to check if chart data is calendar heatmap chart data.
  *
  * Validates that the provided chart data is specifically formatted for calendar heatmap charts.
  *
- * @param chartData - Chart data to validate
- * @returns True if the chart data is calendar heatmap chart data
+ * @param chartData - Chart data to validate.
+ * @returns True if the chart data is calendar heatmap chart data.
  */
 export function isCalendarHeatmapChartData(
   chartData: ChartData,

@@ -1,4 +1,4 @@
-import { Chat, ChatContext } from '../api/types.js';
+import type { Chat, ChatContext } from '../api/types.js';
 
 export const contexts: ChatContext[] = [
   {

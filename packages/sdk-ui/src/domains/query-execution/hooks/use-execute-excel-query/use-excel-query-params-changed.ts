@@ -5,8 +5,8 @@ import { useQueryParamsChanged } from '../shared/query-params-comparator.js';
 /**
  * Detects changes relevant to Excel export (query fields and `mergeRows`).
  *
- * @param params - Excel export parameters
- * @returns Whether parameters differ from the previous render
+ * @param params - Excel export parameters.
+ * @returns Whether parameters differ from the previous render.
  */
 export function useExcelQueryParamsChanged(params: ExecuteExcelQueryParams): boolean {
   const excelMetaChanged = useHasChanged(params, [

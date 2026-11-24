@@ -1,10 +1,14 @@
-import { PropsWithChildren, useEffect, useRef } from 'react';
+import type { PropsWithChildren } from 'react';
+import { useEffect, useRef } from 'react';
 
+import type { ErasedWidgetDefinition } from '@/domains/widgets/widget-definitions';
 import { useWidgetDefinitionRegistryRoot } from '@/domains/widgets/widget-definitions';
+import { type CustomWidgetKey, customWidgetKey } from '@/domains/widgets/widget-identity';
+import { toLegacyWidgetDefinition } from '@/infra/plugins/widget-plugins/to-legacy-widget-definition';
 import type { CustomVisualization } from '@/infra/plugins/widget-plugins/types';
 
-import { CustomContextProviderProps } from '../../../types';
-import { CustomWidgetComponent, CustomWidgetComponentProps } from './types.js';
+import type { CustomContextProviderProps } from '../../../types';
+import type { CustomWidgetComponent, CustomWidgetComponentProps } from './types.js';
 
 /** @internal */
 export type CustomWidgetsProviderAdapterProps = CustomContextProviderProps<
@@ -21,15 +25,15 @@ export type CustomWidgetsContextAdapter<T = CustomWidgetComponentProps> = {
  * Keeps the helper decoupled from the concrete registry implementation.
  */
 interface LegacyWidgetRegistry {
-  registerComponent(name: string, component: CustomVisualization, source: 'legacy'): void;
-  unregisterComponent(name: string, source: 'legacy'): void;
+  register(definition: ErasedWidgetDefinition, source: 'legacy'): void;
+  unregister(key: CustomWidgetKey, source: 'legacy'): void;
 }
 
 /**
  * Reconciles the registry with the current customWidgetsMap:
- * - Registers new or changed widgets (unregister first if component reference changed)
- * - Unregisters widgets that were removed from the map
- * - Leaves a key whose component is unchanged untouched
+ * - Registers new or changed widgets (unregister first if component reference changed).
+ * - Unregisters widgets that were removed from the map.
+ * - Leaves a key whose component is unchanged untouched.
  */
 function reconcileLegacyWidgets(
   registry: LegacyWidgetRegistry,
@@ -39,14 +43,17 @@ function reconcileLegacyWidgets(
   current.forEach((component, widgetTypeName) => {
     const prevComponent = prev.get(widgetTypeName);
     if (prevComponent !== component) {
-      registry.unregisterComponent(widgetTypeName, 'legacy');
-      registry.registerComponent(widgetTypeName, component as CustomVisualization, 'legacy');
+      registry.unregister(customWidgetKey(widgetTypeName), 'legacy');
+      registry.register(
+        toLegacyWidgetDefinition(widgetTypeName, component as CustomVisualization),
+        'legacy',
+      );
     }
   });
 
   prev.forEach((_, widgetTypeName) => {
     if (!current.has(widgetTypeName)) {
-      registry.unregisterComponent(widgetTypeName, 'legacy');
+      registry.unregister(customWidgetKey(widgetTypeName), 'legacy');
     }
   });
 }
@@ -83,7 +90,7 @@ export const CustomWidgetsProviderAdapter: React.FC<
   useEffect(
     () => () => {
       prevRef.current.forEach((_, widgetTypeName) =>
-        widgetRegistry.unregisterComponent(widgetTypeName, 'legacy'),
+        widgetRegistry.unregister(customWidgetKey(widgetTypeName), 'legacy'),
       );
       prevRef.current = new Map();
     },

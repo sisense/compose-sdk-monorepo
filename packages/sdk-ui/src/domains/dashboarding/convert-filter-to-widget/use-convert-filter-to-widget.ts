@@ -44,8 +44,10 @@ export type UseConvertFilterToWidgetParams = {
   widgetsLayout: WidgetsPanelLayout;
   /** Used by a filter that names no data source. */
   defaultDataSource?: DataSource;
-  setFilters: DashboardStateApi['setFilters'];
-  addWidget: DashboardStateApi['addWidget'];
+  /** Replaces the dashboard filters; failures are the caller's to report. */
+  setFilters: (...args: Parameters<DashboardStateApi['setFilters']>) => void;
+  /** Adds the new widget; failures are the caller's to report. */
+  addWidget: (...args: Parameters<DashboardStateApi['addWidget']>) => void;
 };
 
 /**

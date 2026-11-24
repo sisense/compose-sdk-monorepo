@@ -1,8 +1,8 @@
-import { EditorSelection, EditorState } from '@codemirror/state';
-import { EditorView } from '@codemirror/view';
+import { EditorSelection, EditorState, Text } from '@codemirror/state';
+import { EditorView, runScopeHandlers } from '@codemirror/view';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { fieldChips } from './field-chip';
+import { fieldChips, visibleLines } from './field-chip';
 
 let view: EditorView | undefined;
 afterEach(() => view?.destroy());
@@ -54,5 +54,83 @@ describe('field chips', () => {
     open('SUM([Revenue]) + SUM([Revena])', 0, (name) => name === 'Revenue');
 
     expect(chips()).toEqual(['[Revenue]']);
+  });
+
+  it('draws a token with no name yet as a chip waiting for it, wherever the caret is', () => {
+    open('1 + []', 0);
+
+    const marked = (selector: string) =>
+      [...document.querySelectorAll(selector)].map((mark) => mark.textContent);
+    expect(marked('.cm-field-chip-editing')).toEqual(['[]']);
+    expect(marked('.cm-field-chip-editing-bracket')).toEqual(['[', ']']);
+  });
+
+  it('leaves brackets inside a text value as text: no chip, and Backspace takes one character', () => {
+    const doc = "IF([Tags] = '[]', 0, 1)";
+    open(doc, 0);
+
+    expect(chips()).toEqual(['[Tags]']);
+    expect(document.querySelectorAll('.cm-field-chip-editing')).toHaveLength(0);
+
+    view?.destroy();
+    const editor = open(doc, doc.indexOf("[]'") + 2);
+    const handled = runScopeHandlers(
+      editor,
+      new KeyboardEvent('keydown', { key: 'Backspace' }),
+      'editor',
+    );
+
+    expect(handled).toBe(false);
+    expect(editor.state.doc.toString()).toBe(doc);
+  });
+
+  it('draws the token after a bracket inside a text value', () => {
+    open("CONCAT('a[b', [Cost])", 0);
+
+    expect(chips()).toEqual(['[Cost]']);
+  });
+
+  it('takes both brackets of a token with no name on Backspace, from between or just after them', () => {
+    const between = open('1 + []', 5);
+    runScopeHandlers(between, new KeyboardEvent('keydown', { key: 'Backspace' }), 'editor');
+    expect(between.state.doc.toString()).toBe('1 + ');
+
+    const after = open('1 + []', 6);
+    runScopeHandlers(after, new KeyboardEvent('keydown', { key: 'Backspace' }), 'editor');
+    expect(after.state.doc.toString()).toBe('1 + ');
+  });
+
+  it('drops a `[` typed inside a token being named, but not outside one', () => {
+    const typeBracket = (editor: EditorView, at: number) =>
+      editor.state
+        .facet(EditorView.inputHandler)
+        .some((handler) => handler(editor, at, at, '[', () => editor.state.update({})));
+
+    expect(typeBracket(open('1 + []', 5), 5)).toBe(true);
+    expect(typeBracket(open('1 + ', 4), 4)).toBe(false);
+    // Right after a finished token, a `[` opens the next one.
+    expect(typeBracket(open('[A]', 3), 3)).toBe(false);
+    // A `[` inside a text value opens no token, and a `]` inside one closes none.
+    const afterText = 'IF([Status] = "[", ';
+    expect(typeBracket(open(afterText, afterText.length), afterText.length)).toBe(false);
+    const inText = "IF([Status] = '";
+    expect(typeBracket(open(inText, inText.length), inText.length)).toBe(false);
+    const inName = "[Customer's ";
+    expect(typeBracket(open(inName, inName.length), inName.length)).toBe(true);
+    // A quote the string escapes does not end it, so its `[` is still the text's.
+    const escaped = 'IF([A] = "x\\"[", ';
+    expect(typeBracket(open(escaped, escaped.length), escaped.length)).toBe(false);
+  });
+});
+
+describe('visibleLines', () => {
+  it('lists a line two visible ranges share once, as around a fold', () => {
+    const doc = Text.of(['SUM([Cost])', '+ 1', 'AVG([Cost])']);
+    // The first range ends and the second starts inside line 2.
+    const lines = visibleLines(doc, [
+      { from: 0, to: 13 },
+      { from: 14, to: doc.length },
+    ]);
+    expect(lines.map((line) => line.number)).toEqual([1, 2, 3]);
   });
 });

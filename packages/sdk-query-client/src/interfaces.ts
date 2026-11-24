@@ -1,11 +1,11 @@
-import {
+import type {
   DataSource,
   DataSourceField,
   DataSourceMetadata,
   DataSourceSchema,
 } from '@sisense/sdk-data';
 
-import {
+import type {
   ExecutingCountRowsQueryResult,
   ExecutingCsvQueryResult,
   ExecutingPivotQueryResult,

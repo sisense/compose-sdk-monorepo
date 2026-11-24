@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 
-import { Dimension, DimensionalDimension } from '@sisense/sdk-data';
+import type { Dimension } from '@sisense/sdk-data';
+import { DimensionalDimension } from '@sisense/sdk-data';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 
@@ -16,8 +17,8 @@ type DataSchemaBrowserProps = {
 /**
  * A component that displays a list of dimensions and attributes for a given data source.
  *
- * @param params DataSchemaBrowserProps
- * @returns ReactElement
+ * @param params DataSchemaBrowserProps.
+ * @returns ReactElement.
  *
  * @sisenseInternal
  */

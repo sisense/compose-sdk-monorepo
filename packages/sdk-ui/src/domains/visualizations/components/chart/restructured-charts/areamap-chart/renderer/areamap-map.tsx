@@ -12,12 +12,13 @@ import * as proj4 from 'proj4leaflet';
 import { prepareFitBoundsAnimationOptions } from '@/domains/visualizations/components/chart/components/scattermap/utils/map.js';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 import { scaleBrightness } from '@/shared/utils/color/index.js';
-import { AreamapType } from '@/types.js';
+import type { AreamapType } from '@/types.js';
 
 // update this imports after moving both map charts (scattermap and areamap) to restructured charts
 import '../../../map-charts.scss';
-import { GeoDataElement } from '../types.js';
-import { createFeatureStylesDictionary, FeaturesDictionary } from './feature-styles-dictionary.js';
+import type { GeoDataElement } from '../types.js';
+import type { FeaturesDictionary } from './feature-styles-dictionary.js';
+import { createFeatureStylesDictionary } from './feature-styles-dictionary.js';
 
 // Using direct import instead of Leaflet.Proj namespace because the library doesn't properly attach to Leaflet in module builds.
 // This is a known Webpack/module issue: https://github.com/kartena/Proj4Leaflet/pull/147
@@ -34,7 +35,7 @@ export type AreamapProps = {
 };
 
 /**
- * Component that renders a map with areas (countries or states) for using in Areamap chart
+ * Component that renders a map with areas (countries or states) for using in Areamap chart.
  */
 export const AreamapMap: React.FC<AreamapProps> = ({ geoJson, geoData, dataOptions, mapType }) => {
   const { themeSettings } = useThemeContext();
@@ -193,7 +194,7 @@ function createMap(element: HTMLElement, mapType: AreamapType): Leaflet.Map {
 }
 
 /**
- * Remove Antarctica from world map if there is no data for it
+ * Remove Antarctica from world map if there is no data for it.
  */
 function excludeUselessAntarcticaFromGeoJson(
   geoJson: GeoJsonFeatureCollection,

@@ -1,12 +1,11 @@
 /** @vitest-environment jsdom */
-
-/* eslint-disable @typescript-eslint/unbound-method */
 import type { CalculatedMeasure } from '@sisense/sdk-data';
 import { HookAdapter } from '@sisense/sdk-ui-preact/internal';
 import { of } from 'rxjs';
 
-import { FormulaService, GetSharedFormulaParams } from './formula.service';
-import { SisenseContextService } from './sisense-context.service';
+import type { GetSharedFormulaParams } from './formula.service';
+import { FormulaService } from './formula.service';
+import type { SisenseContextService } from './sisense-context.service';
 
 vi.mock('../decorators/trackable.decorator', () => ({
   TrackableService: (_target: any, _key: string, descriptor: PropertyDescriptor) => descriptor,

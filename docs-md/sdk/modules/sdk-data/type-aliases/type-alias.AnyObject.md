@@ -6,4 +6,4 @@ title: AnyObject
 
 > **AnyObject**: `Record`\< `string`, `any` \>
 
-Abstract object with any unknown values
+Abstract object with any unknown values.

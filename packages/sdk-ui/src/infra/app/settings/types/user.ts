@@ -1,4 +1,4 @@
-import { RoleManifest } from './role-manifest.js';
+import type { RoleManifest } from './role-manifest.js';
 
 export type User = {
   _id: string;

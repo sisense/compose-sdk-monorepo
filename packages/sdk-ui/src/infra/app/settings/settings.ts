@@ -1,4 +1,4 @@
-import { HttpClient } from '@sisense/sdk-rest-client';
+import type { HttpClient } from '@sisense/sdk-rest-client';
 import { merge } from 'ts-deepmerge';
 
 import { getDefaultThemeSettings } from '@/infra/contexts/theme-provider/default-theme-settings.js';
@@ -8,17 +8,13 @@ import { QUERY_DEFAULT_LIMIT, SYSTEM_TENANT_NAME } from '@/shared/const.js';
 
 import { defaultDateConfig } from '../../../domains/query-execution/core/date-formats/index.js';
 import { getBaseDateFnsLocale } from '../../../domains/visualizations/core/chart-data-processor/data-table-date-period.js';
-import { AppConfig, ThemeSettings } from '../../../types';
-import {
-  convertToThemeSettings,
-  getPaletteName,
-  LegacyDesignSettings,
-  LegacyPalette,
-} from '../../themes/legacy-design-settings.js';
+import type { AppConfig, ThemeSettings } from '../../../types';
+import type { LegacyDesignSettings, LegacyPalette } from '../../themes/legacy-design-settings.js';
+import { convertToThemeSettings, getPaletteName } from '../../themes/legacy-design-settings.js';
 import { getLegacyPalette } from '../../themes/theme-loader';
 import type { SystemSettings } from '../types';
-import { GlobalsObject } from './types';
-import { FeatureMap, Features } from './types/features.js';
+import type { GlobalsObject } from './types';
+import type { FeatureMap, Features } from './types/features.js';
 
 type AiSettingsResponse = {
   narration?: { enabled?: boolean; sisenseAIEnabled?: boolean };
@@ -84,7 +80,7 @@ function mapAiSettingsSlice(features: FeatureMap): AiSettingsSlice {
 }
 
 /**
- * Application settings
+ * Application settings.
  * @sisenseInternal
  */
 export type AppSettings = Required<ConfigurableAppSettings> &
@@ -92,12 +88,12 @@ export type AppSettings = Required<ConfigurableAppSettings> &
   Pick<SystemSettings, 'displayNameConfig'>;
 
 /**
- * Application settings that can be overridden by the user
+ * Application settings that can be overridden by the user.
  */
 type ConfigurableAppSettings = AppConfig;
 
 /**
- * User role permissions
+ * User role permissions.
  */
 type RoleManifest = {
   dashboards?: {
@@ -141,7 +137,7 @@ type RoleManifest = {
 };
 
 /**
- * Fusion platform settings
+ * Fusion platform settings.
  */
 type ServerSettings = {
   serverThemeSettings: ThemeSettings;
@@ -165,7 +161,7 @@ type ServerSettings = {
    */
   pulseAgenticEnabled: boolean;
   narrative: {
-    /** From `api/v2/settings/ai` narration.enabled */
+    /** From `api/v2/settings/ai` narration.enabled. */
     isEnabled: boolean;
 
     /** Computed from `narrationUnified` and the unlimited or credit-based narrative entitlements. */
@@ -189,7 +185,7 @@ type ServerSettings = {
       name: string;
     };
     /**
-     * User role permissions
+     * User role permissions.
      */
     permissions: RoleManifest;
     /** From `api/globals` `user._id` — used to distinguish owned resources from shared ones. */
@@ -267,13 +263,13 @@ const defaultAppConfig: Required<ConfigurableAppSettings> = {
 };
 
 /**
- * Gets the application settings
- * @param customConfig - Custom application configuration
- * @param httpClient - Sisense REST API client
- * @param useDefaultPalette - Whether to use the default palette
+ * Gets the application settings.
+ * @param customConfig - Custom application configuration.
+ * @param httpClient - Sisense REST API client.
+ * @param useDefaultPalette - Whether to use the default palette.
  * @param systemSettings - Already-fetched `api/v1/settings/system` payload (e.g. from
  *   bootstrap telemetry). Merged into {@link AppSettings} so callers do not re-fetch.
- * @returns - Application settings
+ * @returns - Application settings.
  */
 export async function getAppSettings(
   customConfig: ConfigurableAppSettings,
@@ -300,9 +296,9 @@ export async function getAppSettings(
 }
 
 /**
- * Translate Features to FeatureMap
- * @param features - Features to be mapped
- * @returns FeatureMap
+ * Translate Features to FeatureMap.
+ * @param features - Features to be mapped.
+ * @returns FeatureMap.
  */
 function mapFeatures(features: Features): FeatureMap {
   const map: Record<string, Features[number]> = {};
@@ -342,10 +338,10 @@ function documentationUrlFromBrand(brand: unknown): string | null {
 }
 
 /**
- * Loads the server settings
- * @param httpClient - Sisense REST API client
- * @param isWat - Whether the application is running with WAT authentication
- * @returns - Server settings
+ * Loads the server settings.
+ * @param httpClient - Sisense REST API client.
+ * @param isWat - Whether the application is running with WAT authentication.
+ * @returns - Server settings.
  */
 async function loadServerSettings(
   httpClient: Pick<HttpClient, 'get' | 'url'>,

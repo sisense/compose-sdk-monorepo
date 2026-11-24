@@ -73,6 +73,17 @@ comparison: { type: 'target', target: 10000 }
 
 Primary measure — the headline KPI value. Conditional coloring via `color` on the styled measure.
 
+Setting `treatNullDataAsZeros` on the styled measure draws the sparkline's missing values as
+zero: a null value, and for a date `category` every date bucket between the first and the last
+one with no row. The line and area then run without gaps. The headline and its comparison are
+unaffected.
+
+#### Example
+
+```ts
+value: { column: measureFactory.sum(DM.Commerce.Revenue), treatNullDataAsZeros: true }
+```
+
 ***
 
 ### valueMode

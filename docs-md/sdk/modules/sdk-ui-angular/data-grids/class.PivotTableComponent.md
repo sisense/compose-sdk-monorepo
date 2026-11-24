@@ -314,7 +314,7 @@ Follow the link to [AppConfig](../type-aliases/type-alias.AppConfig.md) for more
 
 > **dataOptions**: [`PivotTableDataOptions`](../interfaces/interface.PivotTableDataOptions.md)
 
-Configurations for how to interpret and present the data passed to the component
+Configurations for how to interpret and present the data passed to the component.
 
 ***
 
@@ -332,7 +332,7 @@ If not specified, the component will use the `defaultDataSource` specified in th
 
 > **filters**: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[] \| `undefined`
 
-Filters that will slice query results
+Filters that will slice query results.
 
 ***
 
@@ -351,7 +351,7 @@ query. To clear a highlight, remove it from the array.
 
 > **dataPointClick**: `EventEmitter`\< [`PivotTableDataPointEvent`](../type-aliases/type-alias.PivotTableDataPointEvent.md) \>
 
-Callback function that is called when the pivot table cell is clicked
+Callback function that is called when the pivot table cell is clicked.
 
 ***
 
@@ -359,7 +359,7 @@ Callback function that is called when the pivot table cell is clicked
 
 > **dataPointContextMenu**: `EventEmitter`\< [`PivotTableDataPointEvent`](../type-aliases/type-alias.PivotTableDataPointEvent.md) \>
 
-Callback function that is called when the pivot table cell is right-clicked
+Callback function that is called when the pivot table cell is right-clicked.
 
 ### Representation
 

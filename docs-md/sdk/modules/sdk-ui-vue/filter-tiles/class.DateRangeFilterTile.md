@@ -50,7 +50,7 @@ DateRangeFilterTile props
 
 > **`readonly`** **attribute**: [`LevelAttribute`](../../sdk-data/interfaces/interface.LevelAttribute.md)
 
-Date level attribute the filter is based on
+Date level attribute the filter is based on.
 
 ***
 
@@ -66,7 +66,7 @@ Configuration for the filter tile.
 
 > **`readonly`** **datasource**?: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-Data source the query is run against - e.g. `Sample ECommerce`
+Data source the query is run against - e.g. `Sample ECommerce`.
 
 If not specified, the query will use the `defaultDataSource` specified in the parent Sisense Context.
 
@@ -122,7 +122,7 @@ Callback function that is called when the date range filter object should be upd
 
 > **`readonly`** **onDelete**?: () => `void`
 
-Filter delete callback
+Filter delete callback.
 
 #### Returns
 
@@ -134,7 +134,7 @@ Filter delete callback
 
 > **`readonly`** **onEdit**?: () => `void`
 
-Filter edit callback
+Filter edit callback.
 
 #### Returns
 
@@ -154,4 +154,4 @@ List of filters this filter is dependent on.
 
 > **`readonly`** **title**: `string`
 
-Filter tile title
+Filter tile title.

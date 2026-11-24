@@ -1,14 +1,12 @@
+import type { Filter, FilterRelations, FilterRelationsNode } from '@sisense/sdk-data';
 import {
-  Filter,
   filterFactory,
-  FilterRelations,
-  FilterRelationsNode,
   isLevelAttribute,
   isMembersFilter,
   simplifyFilterConfig,
 } from '@sisense/sdk-data';
 
-import {
+import type {
   NlqTranslationError,
   NlqTranslationErrorContext,
   NlqTranslationResult,
@@ -17,15 +15,13 @@ import { processNode } from '../../shared/expression/process-node.js';
 import { mergeTranslatedFilters } from '../../shared/utils/merge-translated-filters.js';
 import { validateNoDuplicateMembers } from '../../shared/validation/datetime-member-validation.js';
 import { normalizeMemberForGranularity } from '../../shared/validation/normalize-member-for-granularity.js';
-import {
+import type {
   FiltersFunctionCallInput,
   FiltersInput,
   HighlightsFunctionCallInput,
   HighlightsInput,
-  isFilterElement,
-  isFilterRelationsElement,
-  isFunctionCallArray,
 } from '../../types.js';
+import { isFilterElement, isFilterRelationsElement, isFunctionCallArray } from '../../types.js';
 
 const UNKNOWN_ERROR_MSG = 'Unknown error';
 
@@ -125,7 +121,7 @@ function postProcessFilters(
 }
 
 /**
- * Translate an array of JSON objects to filters
+ * Translate an array of JSON objects to filters.
  *
  * @example
  * [{
@@ -156,10 +152,10 @@ function postProcessFilters(
  * 1000
  * )
  * ])
- * @param filtersJSON - A JSON array representing the filters
- * @param dataSource - The data source to use for the filters
- * @param tables - The tables to use for the filters
- * @returns A Filter[] or FilterRelations object
+ * @param filtersJSON - A JSON array representing the filters.
+ * @param dataSource - The data source to use for the filters.
+ * @param tables - The tables to use for the filters.
+ * @returns A Filter[] or FilterRelations object.
  */
 export const translateFiltersFromJSONFunctionCall = (
   input: FiltersFunctionCallInput,
@@ -205,10 +201,10 @@ export const translateFiltersFromJSONFunctionCall = (
 
 /**
  * Translate an array of JSON objects to filters.
- * Direction: JSON → CSDK
+ * Direction: JSON → CSDK.
  *
- * @param input - FiltersInput object
- * @returns NlqTranslationResult<Filter[] | FilterRelations>
+ * @param input - FiltersInput object.
+ * @returns NlqTranslationResult<Filter[] | FilterRelations>.
  */
 export const translateFiltersFromJSON = (
   input: FiltersInput,
@@ -274,10 +270,10 @@ export const translateHighlightsFromJSONFunctionCall = (
 
 /**
  * Translate an array of JSON objects to highlights.
- * Direction: JSON → CSDK
+ * Direction: JSON → CSDK.
  *
- * @param input - HighlightsInput object
- * @returns NlqTranslationResult<Filter[]>
+ * @param input - HighlightsInput object.
+ * @returns NlqTranslationResult<Filter[]>.
  */
 export const translateHighlightsFromJSON = (
   input: HighlightsInput,

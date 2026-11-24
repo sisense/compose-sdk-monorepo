@@ -1,10 +1,10 @@
 import { DateLevels } from '@sisense/sdk-data';
 import dayjs from 'dayjs';
 
-import { SelectorMode } from '@/domains/filters/components/date-filter/date-filter/calendar-date-selector';
+import type { SelectorMode } from '@/domains/filters/components/date-filter/date-filter/calendar-date-selector';
 import { getDefaultDateMask } from '@/domains/query-execution/core/date-formats/apply-date-format';
 
-import { DatetimeFormatter } from '../../../hooks/use-datetime-formatter';
+import type { DatetimeFormatter } from '../../../hooks/use-datetime-formatter';
 import { CalendarSelectTypes } from './types';
 
 const MAX_CALENDAR_DISPLAY_ITEMS = 1;

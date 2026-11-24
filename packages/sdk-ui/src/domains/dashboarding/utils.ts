@@ -1,6 +1,6 @@
 import type { DataSource } from '@sisense/sdk-data';
 
-import { isTimeFrameChipsControl } from '@/domains/widgets/components/filter-widget/time-frame-chips-control';
+import { isChipsControl } from '@/domains/widgets/components/filter-widget/chips-control';
 import { isFilterWidgetProps } from '@/domains/widgets/components/widget-by-id/utils.js';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { abilitiesOf, type WidgetMetadataLookup } from '@/domains/widgets/widget-identity';
@@ -190,7 +190,7 @@ const isAutoHeightSwitchedOn = (widgetProps: WidgetProps): boolean => {
 /**
  * Checks whether a widget has auto height: its abilities offer it (`layout.autoHeight`) and the
  * user switched it on (`styleOptions.isAutoHeight`). For a filter widget the control must also be
- * the Time Frame shown as chips, the one control that sizes itself.
+ * drawn as chips — Time Frame chips or value chips — the controls that size themselves.
  *
  * @param widgetProps - The widget props to read.
  * @param registry - Registry that resolves plugin abilities.
@@ -199,9 +199,9 @@ const isAutoHeightSwitchedOn = (widgetProps: WidgetProps): boolean => {
 const isAutoHeightEnabled = (widgetProps: WidgetProps, registry: WidgetMetadataLookup): boolean =>
   abilitiesOf(widgetProps, registry).layout.autoHeight &&
   isAutoHeightSwitchedOn(widgetProps) &&
-  // A filter widget sizes itself only for the Time Frame chips (`FilterWidget`); its row must
+  // A filter widget sizes itself only for chips (`FilterWidget`); its row must
   // follow the same rule, or a stray flag puts the row in auto height around a fixed control.
-  (!isFilterWidgetProps(widgetProps) || isTimeFrameChipsControl(widgetProps));
+  (!isFilterWidgetProps(widgetProps) || isChipsControl(widgetProps));
 
 /**
  * With optionally disabled auto height.

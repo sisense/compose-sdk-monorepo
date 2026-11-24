@@ -1,8 +1,6 @@
 import { createAttribute, createMeasure, filterFactory } from '@sisense/sdk-data';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import type { ExecuteQueryParams } from '@/domains/query-execution/types';
-
 import { QueryDefinition } from '../query-definition';
 
 const meta: Meta<typeof QueryDefinition> = {
@@ -81,7 +79,7 @@ export const MeasuresAndDimensions: Story = {
     query: {
       measures: [sumOfSales],
       dimensions: [regionAttr],
-    } as ExecuteQueryParams,
+    },
   },
 };
 
@@ -101,7 +99,7 @@ export const WithFilters: Story = {
           ),
         ),
       ),
-    } as ExecuteQueryParams,
+    },
   },
 };
 
@@ -114,7 +112,7 @@ export const ManyPillsShowsMore: Story = {
         filterFactory.members(regionAttr, ['North']),
         filterFactory.members(categoryAttr, ['Electronics']),
       ],
-    } as ExecuteQueryParams,
+    },
   },
   parameters: {
     docs: {
@@ -130,7 +128,7 @@ export const MeasuresOnly: Story = {
   args: {
     query: {
       measures: [sumOfSales],
-    } as ExecuteQueryParams,
+    },
   },
 };
 
@@ -138,7 +136,7 @@ export const DimensionsOnly: Story = {
   args: {
     query: {
       dimensions: [regionAttr, categoryAttr],
-    } as ExecuteQueryParams,
+    },
   },
 };
 
@@ -148,7 +146,7 @@ export const AllCategories: Story = {
       measures: [sumOfSales, avgPrice],
       dimensions: [regionAttr],
       filters: [filterFactory.members(regionAttr, ['North'])],
-    } as ExecuteQueryParams,
+    },
   },
   parameters: {
     docs: {
@@ -169,7 +167,7 @@ export const TruncatedFilterLabels: Story = {
         filterFactory.members(categoryAttr, ['Calculators', 'Camera Flashes', 'Accessories']),
         filterFactory.members(regionAttr, ['North']),
       ],
-    } as ExecuteQueryParams,
+    },
   },
   parameters: {
     docs: {
@@ -189,7 +187,7 @@ export const NoLabelTruncation: Story = {
       filters: [
         filterFactory.members(categoryAttr, ['Calculators', 'Camera Flashes', 'Accessories']),
       ],
-    } as ExecuteQueryParams,
+    },
   },
   parameters: {
     docs: {
@@ -207,7 +205,7 @@ export const CustomGroupedFilterPill: Story = {
       measures: [sumOfSales],
       dimensions: [regionAttr],
       filters: [filterFactory.members(regionAttr, ['North'])],
-    } as ExecuteQueryParams,
+    },
     customPills: [
       {
         category: 'filter',
@@ -225,6 +223,31 @@ export const CustomGroupedFilterPill: Story = {
       description: {
         story:
           '`customPills` append host-owned chips. A `Filter[]` value is one pill; hover lists each filter label.',
+      },
+    },
+  },
+};
+
+export const CompactPills: Story = {
+  args: {
+    query: { filters: [] },
+    pillSize: 'compact',
+    customPills: [
+      {
+        category: 'filter',
+        value: [
+          filterFactory.members(categoryAttr, ['Electronics']),
+          filterFactory.members(regionAttr, ['South']),
+        ],
+        label: '+2 filters',
+      },
+    ],
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`pillSize="compact"` fits every pill to a single line of body text, for example a "+N filters" pill inline with a sentence.',
       },
     },
   },

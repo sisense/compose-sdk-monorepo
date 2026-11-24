@@ -1,4 +1,5 @@
-import { DataSource, type DataSourceInfo, isDataSourceInfo } from '@sisense/sdk-data';
+import type { DataSource } from '@sisense/sdk-data';
+import { type DataSourceInfo, isDataSourceInfo } from '@sisense/sdk-data';
 
 export type DataSourceObject = {
   title: string;

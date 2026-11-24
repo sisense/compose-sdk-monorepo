@@ -16,16 +16,16 @@ Creates a filter to isolate attribute values within or exactly matching two spec
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `attribute` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Numeric attribute to filter on |
-| `valueA` | `number` | Value to filter from |
-| `valueB` | `number` | Value to filter to |
-| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter |
+| `attribute` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Numeric attribute to filter on. |
+| `valueA` | `number` | Value to filter from. |
+| `valueB` | `number` | Value to filter to. |
+| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter. |
 
 ## Returns
 
 [`Filter`](../../../interfaces/interface.Filter.md)
 
-A filter instance
+A filter instance.
 
 ## Example
 

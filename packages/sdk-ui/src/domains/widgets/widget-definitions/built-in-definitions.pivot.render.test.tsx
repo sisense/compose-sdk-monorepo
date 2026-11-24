@@ -1,4 +1,6 @@
 /** @vitest-environment jsdom */
+import { createElement } from 'react';
+
 import { EMPTY_PIVOT_QUERY_RESULT_DATA } from '@sisense/sdk-data';
 import { render } from '@testing-library/react';
 
@@ -15,8 +17,9 @@ import { usePivotClient } from '@/domains/visualizations/components/pivot-table/
 import type { ClientApplication } from '@/infra/app/types';
 import { useSisenseContextMock } from '@/infra/contexts/sisense-context/__mocks__/sisense-context';
 
+import { BUILT_IN_WIDGETS } from '../built-in-widgets';
+import { getDataOptionsMapping } from '../widget-metadata/data-options-mapping';
 import { BUILT_IN_WIDGET_DEFINITIONS } from './built-in-definitions';
-import { renderWidgetBody } from './erase-widget-definition';
 
 // The pivot body takes its data only as a DataSource, so it always queries: the query, the pivot
 // client and the Sisense context are mocked as in the PivotTable tests. Kept apart from the other
@@ -54,7 +57,7 @@ describe('built-in pivot definition body', () => {
     }
 
     const { findByRole } = render(
-      renderWidgetBody(definition, {
+      createElement(definition.visualization.Component, {
         dataSet: mockPivotTableProps.dataSet,
         dataOptions: mockPivotTableProps.dataOptions,
       }),
@@ -62,5 +65,26 @@ describe('built-in pivot definition body', () => {
 
     expect(await findByRole('region', { name: 'Pivot table' })).toBeInTheDocument();
     expect(executePivotQueryMock).toHaveBeenCalled();
+  });
+
+  it('renders pivot with every slot cleared', async () => {
+    const definition = BUILT_IN_WIDGET_DEFINITIONS.get('pivot');
+    if (!definition) {
+      throw new Error('No pivot definition');
+    }
+    // Every pivot slot is optional, so clearing them all leaves an empty table. The data options
+    // are built through the type's own mapping, as the editor builds them.
+    const mapping = getDataOptionsMapping(BUILT_IN_WIDGETS.pivot);
+    const dataOptions = mapping.toDataOptions({ slots: {}, settings: {} });
+
+    const { findByRole, queryByLabelText } = render(
+      createElement(definition.visualization.Component, {
+        dataSet: mockPivotTableProps.dataSet,
+        dataOptions,
+      }),
+    );
+
+    expect(await findByRole('region', { name: 'Pivot table' })).toBeInTheDocument();
+    expect(queryByLabelText('error-box')).toBeNull();
   });
 });

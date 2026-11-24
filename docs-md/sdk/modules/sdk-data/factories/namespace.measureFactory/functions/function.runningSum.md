@@ -19,15 +19,15 @@ Note: Only numeric measures are supported.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `measure` | [`Measure`](../../../interfaces/interface.Measure.md) | Measure to apply the running sum to |
+| `measure` | [`Measure`](../../../interfaces/interface.Measure.md) | Measure to apply the running sum to. |
 | `_continuous`? | `boolean` | Boolean flag whether to accumulate the sum continuously<br />when there are two or more dimensions. The default value is false. |
-| `name`? | `string` | Name for the new measure |
+| `name`? | `string` | Name for the new measure. |
 
 ## Returns
 
 [`CalculatedMeasure`](../../../interfaces/interface.CalculatedMeasure.md)
 
-A calculated measure instance
+A calculated measure instance.
 
 ## Example
 

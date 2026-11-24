@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 
 import { kpiChartBuilder } from './kpi-chart-builder.js';
-import { KpiChartData } from './types.js';
+import type { KpiChartData } from './types.js';
 
 const chartData: KpiChartData = {
   type: 'kpi',

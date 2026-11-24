@@ -1,4 +1,4 @@
-import { FunnelChartStyleOptions } from '../types.js';
+import type { FunnelChartStyleOptions } from '../types.js';
 import { translateStyleOptionsToDesignOptions } from './index.js';
 
 describe('Funnel Chart Design Options', () => {

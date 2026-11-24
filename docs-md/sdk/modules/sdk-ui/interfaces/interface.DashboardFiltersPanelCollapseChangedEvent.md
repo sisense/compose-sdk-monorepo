@@ -20,4 +20,4 @@ Is the filters panel collapsed?
 
 > **type**: `"filtersPanel/collapse/changed"`
 
-Event type
+Event type.

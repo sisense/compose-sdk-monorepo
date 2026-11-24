@@ -1,9 +1,5 @@
-import {
-  Dimension,
-  isCascadingFilter,
-  isFilterRelations,
-  isMembersFilter,
-} from '@sisense/sdk-data';
+import type { Dimension } from '@sisense/sdk-data';
+import { isCascadingFilter, isFilterRelations, isMembersFilter } from '@sisense/sdk-data';
 import isEqual from 'lodash-es/isEqual';
 
 import { CommonFiltersApplyMode } from '@/domains/dashboarding/common-filters/types';
@@ -20,10 +16,10 @@ import {
   withSpecificWidgetOptions,
   withTabberWidgetConfig,
 } from '@/domains/dashboarding/dashboard-model/translate-dashboard-utils';
-import { SpecificWidgetOptions } from '@/domains/dashboarding/dashboard-model/types';
+import type { SpecificWidgetOptions } from '@/domains/dashboarding/dashboard-model/types';
 import type { JumpToDashboardConfigForPivot } from '@/domains/dashboarding/hooks/jtd/jtd-types';
-import { WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
-import { RestApi } from '@/infra/api/rest-api';
+import type { WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
+import type { RestApi } from '@/infra/api/rest-api';
 import { getFiltersArray } from '@/shared/utils/filter-relations';
 
 import {

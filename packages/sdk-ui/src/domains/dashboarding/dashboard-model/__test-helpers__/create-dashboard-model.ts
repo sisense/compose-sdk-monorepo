@@ -1,7 +1,5 @@
-import {
-  dashboardModelTranslator,
-  WidgetsPanelColumnLayout,
-} from '@/domains/dashboarding/dashboard-model';
+import type { WidgetsPanelColumnLayout } from '@/domains/dashboarding/dashboard-model';
+import { dashboardModelTranslator } from '@/domains/dashboarding/dashboard-model';
 import { widgetModelTranslator } from '@/domains/widgets/widget-model';
 
 import { sampleEcommerceDashboard } from '../__mocks__/sample-ecommerce-dashboard.js';
@@ -26,7 +24,7 @@ export const createDashboardWithLayout = (layout: WidgetsPanelColumnLayout) => {
 };
 
 export const createWidgetModel = (oid: string) => ({
-  ...widgetModelTranslator.fromWidgetDto(sampleEcommerceDashboard.widgets![0]!),
+  ...widgetModelTranslator.fromWidgetDto(sampleEcommerceDashboard.widgets![0]),
   oid,
 });
 

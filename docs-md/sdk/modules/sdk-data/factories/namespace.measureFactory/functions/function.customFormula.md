@@ -27,17 +27,17 @@ Note: Date measures, such as `MAX([date])`, cannot be combined with numeric valu
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `title` | `string` | Title of the measure to be displayed in legend |
-| `formula` | `string` | Formula to be used for the measure |
-| `context`? | [`CustomFormulaContext`](../../../interfaces/interface.CustomFormulaContext.md) | Optional formula context as a map of strings to attributes, measures, or filters |
-| `format`? | `string` | Optional format string for the measure |
-| `description`? | `string` | Optional description of the measure |
+| `title` | `string` | Title of the measure to be displayed in legend. |
+| `formula` | `string` | Formula to be used for the measure. |
+| `context`? | [`CustomFormulaContext`](../../../interfaces/interface.CustomFormulaContext.md) | Optional formula context as a map of strings to attributes, measures, or filters. |
+| `format`? | `string` | Optional format string for the measure. |
+| `description`? | `string` | Optional description of the measure. |
 
 ## Returns
 
 [`CalculatedMeasure`](../../../interfaces/interface.CalculatedMeasure.md)
 
-A calculated measure instance
+A calculated measure instance.
 
 ## Example
 

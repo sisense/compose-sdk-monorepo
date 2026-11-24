@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-import { Type } from '@angular/core';
+import type { Type } from '@angular/core';
 import { describe, expect, it } from 'vitest';
 
 import {

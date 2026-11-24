@@ -1,6 +1,7 @@
 import * as Leaflet from 'leaflet';
 
-import { createMarker, MarkerConfig, removeMarkers } from './markers.js';
+import type { MarkerConfig } from './markers.js';
+import { createMarker, removeMarkers } from './markers.js';
 
 describe('createMarker', () => {
   it('should create a Leaflet.CircleMarker with correct coordinates and style', () => {

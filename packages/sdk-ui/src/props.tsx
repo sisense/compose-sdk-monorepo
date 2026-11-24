@@ -1,7 +1,6 @@
-/* eslint-disable max-lines */
-import { ComponentType, PropsWithChildren, ReactNode } from 'react';
+import type { ComponentType, PropsWithChildren, ReactNode } from 'react';
 
-import {
+import type {
   Attribute,
   Data,
   DataSource,
@@ -11,14 +10,14 @@ import {
   QueryResultData,
 } from '@sisense/sdk-data';
 
-import { Hierarchy } from './domains/drilldown/hierarchy-model';
-import { ExecuteQueryParams, QueryByWidgetIdState } from './domains/query-execution';
-import { ExecuteQueryResult } from './domains/query-execution/types';
+import type { Hierarchy } from './domains/drilldown/hierarchy-model';
+import type { ExecuteQueryParams, QueryByWidgetIdState } from './domains/query-execution';
+import type { ExecuteQueryResult } from './domains/query-execution/types';
 import {
   type CustomDataCellFormatter,
   type CustomHeaderCellFormatter,
 } from './domains/visualizations/components/pivot-table/formatters/types';
-import {
+import type {
   AreamapChartDataOptions,
   BoxplotChartCustomDataOptions,
   BoxplotChartDataOptions,
@@ -34,14 +33,14 @@ import {
   TableDataOptions,
   TabularChartDataOptions,
 } from './domains/visualizations/core/chart-data-options/types';
-import { HighchartsOptions } from './domains/visualizations/core/chart-options-processor/chart-options-service';
+import type { HighchartsOptions } from './domains/visualizations/core/chart-options-processor/chart-options-service';
 import type { ChartWidgetProps } from './domains/widgets/components/chart-widget/types';
-import { FiltersMergeStrategy } from './domains/widgets/components/widget-by-id/types';
+import type { FiltersMergeStrategy } from './domains/widgets/components/widget-by-id/types';
 import type { WidgetConfig } from './domains/widgets/components/widget/widget-config';
 import { type AppConfig } from './infra/app/types';
 import type { Module } from './infra/modules';
 import type { Plugin } from './infra/plugins/types';
-import {
+import type {
   AreamapDataPoint,
   AreamapStyleOptions,
   AreaRangeStyleOptions,
@@ -109,9 +108,9 @@ export type { MenuItemSection, HighchartsOptions };
  *
  * Use one of the following to authenticate:
  *
- * - {@link ssoEnabled}
- * - {@link token}
- * - {@link wat}
+ * - {@link ssoEnabled}.
+ * - {@link token}.
+ * - {@link wat}.
  *
  * @public
  */
@@ -124,7 +123,7 @@ export interface SisenseContextProviderProps {
   defaultDataSource?: DataSource;
 
   /**
-   * URL of the Sisense environment the app connects to
+   * URL of the Sisense environment the app connects to.
    *
    * @category Sisense App
    */
@@ -257,7 +256,7 @@ export interface SisenseContextProviderProps {
 
   /**
    * Boolean flag to use the default palette from Compose SDK.
-   * Set to true in case of WAT authentication causing errors for the `/api/palettes` endpoint on older versions of Fusion (pre 2024.3)
+   * Set to true in case of WAT authentication causing errors for the `/api/palettes` endpoint on older versions of Fusion (pre 2024.3).
    *
    * If not specified, the default value is `false`.
    *
@@ -271,8 +270,8 @@ export interface SisenseContextProviderProps {
    * Array of plugins to register.
    *
    * Plugins should satisfy the following conditions:
-   * - Name uniqueness (duplicates are skipped with a warning)
-   * - Version compatibility with the current SDK version
+   * - Name uniqueness (duplicates are skipped with a warning).
+   * - Version compatibility with the current SDK version.
    *
    * @category Sisense App
    *
@@ -332,10 +331,10 @@ export interface ExecuteQueryProps {
    */
   includeRowCount?: boolean;
 
-  /** Function as child component that is called to render the query results */
+  /** Function as child component that is called to render the query results. */
   children?: (queryResult: ExecuteQueryResult) => ReactNode;
 
-  /** Callback function that is evaluated when query results are ready */
+  /** Callback function that is evaluated when query results are ready. */
   onDataChanged?: (data: QueryResultData) => void;
 
   /** {@inheritDoc ExecuteQueryParams.onBeforeQuery} */
@@ -349,7 +348,7 @@ export interface ExecuteQueryProps {
  *
  * (1) `ThemeSettings` -- Custom theme settings that override the default theme settings.
  *
- * OR
+ * OR.
  *
  * (2) `ThemeOid` -- Theme identifier as defined in a Fusion instance (**Admin > App Configuration > Look and Feel**).
  * See [Customizing the Sisense User Interface](https://docs.sisense.com/main/SisenseLinux/customizing-the-sisense-user-interface.htm) for more details.
@@ -359,7 +358,7 @@ export interface ExecuteQueryProps {
 export type ThemeProviderProps = PropsWithChildren<{
   /**
    *
-   * Theme for visual styling of the various components
+   * Theme for visual styling of the various components.
    */
   theme?: ThemeOid | ThemeSettings;
 
@@ -390,15 +389,15 @@ export type ThemeProviderProps = PropsWithChildren<{
  * @public
  */
 export type BeforeRenderHandler = (
-  /** Highcharts options */
+  /** Highcharts options. */
   highchartsOptions: HighchartsOptions,
 ) => HighchartsOptions;
 
 /**
- * Type guard for checking if the render options are of type HighchartsOptions
+ * Type guard for checking if the render options are of type HighchartsOptions.
  *
- * @param renderOptions - The render options to check
- * @returns whether the render options are of type HighchartsOptions
+ * @param renderOptions - The render options to check.
+ * @returns Whether the render options are of type HighchartsOptions.
  * @alpha
  */
 export const isHighchartsOptions = (renderOptions: any): renderOptions is HighchartsOptions => {
@@ -406,10 +405,10 @@ export const isHighchartsOptions = (renderOptions: any): renderOptions is Highch
 };
 
 /**
- * Type guard for checking if the render options are of type IndicatorRenderOptions
+ * Type guard for checking if the render options are of type IndicatorRenderOptions.
  *
- * @param renderOptions - The render options to check
- * @returns whether the render options are of type IndicatorRenderOptions
+ * @param renderOptions - The render options to check.
+ * @returns Whether the render options are of type IndicatorRenderOptions.
  * @alpha
  */
 export const isIndicatorRenderOptions = (
@@ -429,19 +428,19 @@ export const isIndicatorRenderOptions = (
  * @public
  */
 export type IndicatorBeforeRenderHandler = (
-  /** Indicator render options */
+  /** Indicator render options. */
   renderOptions: IndicatorRenderOptions,
 ) => IndicatorRenderOptions;
 
 /**
- * Click handler for when an abstract data point (data point of any chart) is clicked
+ * Click handler for when an abstract data point (data point of any chart) is clicked.
  *
  * @public
  */
 export type ChartDataPointsEventHandler = (
-  /** Abstract data points that were selected */
+  /** Abstract data points that were selected. */
   points: ChartDataPoints,
-  /** Native MouseEvent */
+  /** Native MouseEvent. */
   nativeEvent: MouseEvent | PointerEvent,
 ) => void;
 
@@ -451,9 +450,9 @@ export type ChartDataPointsEventHandler = (
  * @public
  */
 export type DataPointsEventHandler = (
-  /** Data points that were selected */
+  /** Data points that were selected. */
   points: DataPoint[],
-  /** Native MouseEvent */
+  /** Native MouseEvent. */
   nativeEvent: MouseEvent,
 ) => void;
 
@@ -467,21 +466,21 @@ export type DataPointsEventHandler = (
  * @public
  */
 export type DataPointEventHandler = (
-  /** Data point that was clicked */
+  /** Data point that was clicked. */
   point: DataPoint,
-  /** Native PointerEvent */
+  /** Native PointerEvent. */
   nativeEvent: PointerEvent,
 ) => void;
 
 /**
- * Click handler for when a scatter data point is clicked
+ * Click handler for when a scatter data point is clicked.
  *
  * @public
  */
 export type ScatterDataPointEventHandler = (
-  /** Data point that was clicked */
+  /** Data point that was clicked. */
   point: ScatterDataPoint,
-  /** Native PointerEvent */
+  /** Native PointerEvent. */
   nativeEvent: PointerEvent,
 ) => void;
 
@@ -491,9 +490,9 @@ export type ScatterDataPointEventHandler = (
  * @public
  */
 export type ScatterDataPointsEventHandler = (
-  /** Data points that were selected */
+  /** Data points that were selected. */
   points: ScatterDataPoint[],
-  /** Native MouseEvent */
+  /** Native MouseEvent. */
   nativeEvent: MouseEvent,
 ) => void;
 
@@ -503,9 +502,9 @@ export type ScatterDataPointsEventHandler = (
  * @public
  */
 export type AreamapDataPointEventHandler = (
-  /** Data point that was clicked */
+  /** Data point that was clicked. */
   point: AreamapDataPoint,
-  /** Native MouseEvent */
+  /** Native MouseEvent. */
   nativeEvent: MouseEvent,
 ) => void;
 
@@ -515,9 +514,9 @@ export type AreamapDataPointEventHandler = (
  * @public
  */
 export type ScattermapDataPointEventHandler = (
-  /** Data point that was clicked */
+  /** Data point that was clicked. */
   point: ScattermapDataPoint,
-  /** Native MouseEvent */
+  /** Native MouseEvent. */
   nativeEvent: MouseEvent,
 ) => void;
 
@@ -527,9 +526,9 @@ export type ScattermapDataPointEventHandler = (
  * @public
  */
 export type BoxplotDataPointEventHandler = (
-  /** Data point that was clicked */
+  /** Data point that was clicked. */
   point: BoxplotDataPoint,
-  /** Native PointerEvent */
+  /** Native PointerEvent. */
   nativeEvent: PointerEvent,
 ) => void;
 
@@ -539,21 +538,21 @@ export type BoxplotDataPointEventHandler = (
  * @public
  */
 export type IndicatorDataPointEventHandler = (
-  /** Data point that was clicked */
+  /** Data point that was clicked. */
   point: IndicatorDataPoint,
-  /** Native MouseEvent */
+  /** Native MouseEvent. */
   nativeEvent: MouseEvent,
 ) => void;
 
 /**
- * Click handler for when a calendar-heatmap data point is clicked
+ * Click handler for when a calendar-heatmap data point is clicked.
  *
  * @public
  */
 export type CalendarHeatmapDataPointEventHandler = (
-  /** Data point that was clicked */
+  /** Data point that was clicked. */
   point: CalendarHeatmapDataPoint,
-  /** Native PointerEvent */
+  /** Native PointerEvent. */
   nativeEvent: PointerEvent,
 ) => void;
 
@@ -563,9 +562,9 @@ export type CalendarHeatmapDataPointEventHandler = (
  * @public
  */
 export type CalendarHeatmapDataPointsEventHandler = (
-  /** Data points that were selected */
+  /** Data points that were selected. */
   points: CalendarHeatmapDataPoint[],
-  /** Native MouseEvent */
+  /** Native MouseEvent. */
   nativeEvent: MouseEvent,
 ) => void;
 
@@ -575,9 +574,9 @@ export type CalendarHeatmapDataPointsEventHandler = (
  * @internal
  */
 export type TextWidgetDataPointEventHandler = (
-  /** Data point that was clicked */
+  /** Data point that was clicked. */
   point: TextWidgetDataPoint,
-  /** Native MouseEvent */
+  /** Native MouseEvent. */
   nativeEvent: MouseEvent,
 ) => void;
 
@@ -587,9 +586,9 @@ export type TextWidgetDataPointEventHandler = (
  * @public
  */
 export type PivotTableDataPointEventHandler = (
-  /** Data point that was clicked */
+  /** Data point that was clicked. */
   point: PivotTableDataPoint,
-  /** Native MouseEvent */
+  /** Native MouseEvent. */
   nativeEvent: MouseEvent,
 ) => void;
 
@@ -626,8 +625,16 @@ interface BaseChartEventProps {
    *
    * Used for Fusion `domready` / PDF export. Empty / no-results states also fire
    * once the terminal overlay is shown. Supported by every chart type that has a
-   * `ChartBuilder`; `scatter`, `scattermap`, `boxplot`, and `indicator` ignore
-   * this prop for now.
+   * `ChartBuilder`; `scatter`, `scattermap`, `boxplot`, `indicator`, `arearange`
+   * and `table` ignore this prop for now.
+   *
+   * A failed query is not drawn, so it reaches the error boundary's `onError` and no `onReady`
+   * follows it. A host waits for whichever of the two comes first.
+   *
+   * One supported path reaches neither: a cartesian chart whose data options carry a `trend` or
+   * a `forecast` renders through an advanced chart, whose own boundaries catch a failed query to
+   * retry without the failed analytics measures and end at an error box without re-throwing. A
+   * host waiting on such a chart needs its own timeout.
    *
    * @category Callbacks
    * @internal
@@ -672,19 +679,19 @@ interface RegularChartEventProps extends BaseChartEventProps, HighchartsBasedCha
  */
 interface ScatterChartEventProps extends BaseChartEventProps, HighchartsBasedChartEventProps {
   /**
-   * Click handler callback for a data point
+   * Click handler callback for a data point.
    *
    * @category Callbacks
    */
   onDataPointClick?: ScatterDataPointEventHandler;
   /**
-   * Context menu handler callback for a data point
+   * Context menu handler callback for a data point.
    *
    * @category Callbacks
    */
   onDataPointContextMenu?: ScatterDataPointEventHandler;
   /**
-   * Handler callback for selection of multiple data points
+   * Handler callback for selection of multiple data points.
    *
    * @category Callbacks
    */
@@ -697,7 +704,7 @@ interface ScatterChartEventProps extends BaseChartEventProps, HighchartsBasedCha
  */
 interface AreamapChartEventProps {
   /**
-   * Click handler callback for a data point
+   * Click handler callback for a data point.
    *
    * @category Callbacks
    */
@@ -710,7 +717,7 @@ interface AreamapChartEventProps {
  */
 interface ScattermapChartEventProps {
   /**
-   * Click handler callback for a data point
+   * Click handler callback for a data point.
    *
    * @category Callbacks
    */
@@ -723,21 +730,21 @@ interface ScattermapChartEventProps {
  */
 interface BoxplotChartEventProps extends BaseChartEventProps, HighchartsBasedChartEventProps {
   /**
-   * Click handler callback for a data point
+   * Click handler callback for a data point.
    *
    * @category Callbacks
    */
   onDataPointClick?: BoxplotDataPointEventHandler;
 
   /**
-   * Context menu handler callback for a data point
+   * Context menu handler callback for a data point.
    *
    * @category Callbacks
    */
   onDataPointContextMenu?: BoxplotDataPointEventHandler;
 
   /**
-   * Handler callback for selection of multiple data points
+   * Handler callback for selection of multiple data points.
    *
    * @category Callbacks
    */
@@ -771,19 +778,19 @@ export interface CalendarHeatmapChartEventProps
   extends BaseChartEventProps,
     HighchartsBasedChartEventProps {
   /**
-   * Click handler callback for a data point
+   * Click handler callback for a data point.
    *
    * @category Callbacks
    */
   onDataPointClick?: CalendarHeatmapDataPointEventHandler;
   /**
-   * Context menu handler callback for a data point
+   * Context menu handler callback for a data point.
    *
    * @category Callbacks
    */
   onDataPointContextMenu?: CalendarHeatmapDataPointEventHandler;
   /**
-   * Handler callback for selection of multiple data points
+   * Handler callback for selection of multiple data points.
    *
    * @category Callbacks
    */
@@ -791,7 +798,7 @@ export interface CalendarHeatmapChartEventProps
 }
 
 /**
- * Base Chart Props to be extended by {@link ChartProps}
+ * Base Chart Props to be extended by {@link ChartProps}.
  */
 export interface BaseChartProps extends BaseChartEventProps {
   /**
@@ -809,7 +816,7 @@ export interface BaseChartProps extends BaseChartEventProps {
    * To learn more about using data from a Sisense data source, see the
    * [Compose SDK Charts Guide](/guides/sdk/guides/charts/guide-compose-sdk-charts.html#sisense-data).
    *
-   * OR
+   * OR.
    *
    * (2) Explicit {@link @sisense/sdk-data!Data | `Data`}, which is made up of an array of
    * {@link @sisense/sdk-data!Column | `Column` } objects and a two-dimensional array of row data. This approach
@@ -818,7 +825,7 @@ export interface BaseChartProps extends BaseChartEventProps {
    * To learn more about using data from an external data source, see the
    * [Compose SDK Charts Guide](/guides/sdk/guides/charts/guide-compose-sdk-charts.html#explicit-data).
    *
-   * Example data in the proper format:
+   * The example below shows data in the proper format.
    *
    * ```ts
    * const sampleData = {
@@ -899,7 +906,7 @@ export interface BaseChartProps extends BaseChartEventProps {
  */
 export interface ChartEventProps extends BaseChartEventProps {
   /**
-   * Click handler callback for a data point
+   * Click handler callback for a data point.
    *
    * @category Callbacks
    */
@@ -914,7 +921,7 @@ export interface ChartEventProps extends BaseChartEventProps {
     | KpiDataPointEventHandler;
 
   /**
-   * Context menu handler callback for a data point
+   * Context menu handler callback for a data point.
    *
    * @category Callbacks
    */
@@ -926,7 +933,7 @@ export interface ChartEventProps extends BaseChartEventProps {
     | KpiDataPointEventHandler;
 
   /**
-   * Handler callback for selection of multiple data points
+   * Handler callback for selection of multiple data points.
    *
    * @category Callbacks
    */
@@ -983,7 +990,7 @@ export interface ChartProps extends BaseChartProps, ChartEventProps {
 
   /**
    * Used to force a refresh of the chart from outside the chart component
-   * Since added to dependencies of useEffect, will trigger a query execution
+   * Since added to dependencies of useEffect, will trigger a query execution.
    *
    * @internal
    */
@@ -1132,7 +1139,7 @@ export interface FunnelChartProps
     HighchartsBasedChartEventProps,
     RegularChartEventProps {
   /**
-   * Configurations for how to interpret and present the data passed to the chart
+   * Configurations for how to interpret and present the data passed to the chart.
    *
    * @category Chart
    */
@@ -1216,7 +1223,7 @@ export interface PieChartProps
     HighchartsBasedChartEventProps,
     RegularChartEventProps {
   /**
-   * Configurations for how to interpret and present the data passed to the chart
+   * Configurations for how to interpret and present the data passed to the chart.
    *
    * @category Chart
    */
@@ -1262,7 +1269,7 @@ export interface PolarChartProps
  */
 export interface IndicatorChartProps extends BaseChartProps, IndicatorChartEventProps {
   /**
-   * Configurations for how to interpret and present the data passed to the chart
+   * Configurations for how to interpret and present the data passed to the chart.
    *
    * @category Chart
    */
@@ -1290,14 +1297,14 @@ export interface TableProps extends BaseChartEventProps {
   dataSet?: DataSource | Data;
 
   /**
-   * Configurations for how to interpret and present the data passed to the component
+   * Configurations for how to interpret and present the data passed to the component.
    *
    * @category Representation
    */
   dataOptions: TableDataOptions;
 
   /**
-   * Filters that will slice query results
+   * Filters that will slice query results.
    *
    * @category Data
    */
@@ -1321,7 +1328,7 @@ export interface TableProps extends BaseChartEventProps {
    * On older versions, the table still loads and paginates as before, and the
    * total-rows label is not shown.
    *
-   * If not specified, the default value is `false`
+   * If not specified, the default value is `false`.
    *
    * @category Data
    * @beta
@@ -1330,7 +1337,7 @@ export interface TableProps extends BaseChartEventProps {
 
   /**
    * Used to force a refresh of the table from outside the table component
-   * Since added to dependencies of useEffect, will trigger a query execution
+   * Since added to dependencies of useEffect, will trigger a query execution.
    *
    * @internal
    */
@@ -1363,14 +1370,14 @@ export interface PivotTableProps {
   dataSet?: DataSource;
 
   /**
-   * Configurations for how to interpret and present the data passed to the component
+   * Configurations for how to interpret and present the data passed to the component.
    *
    * @category Representation
    */
   dataOptions: PivotTableDataOptions;
 
   /**
-   * Filters that will slice query results
+   * Filters that will slice query results.
    *
    * @category Data
    */
@@ -1395,28 +1402,28 @@ export interface PivotTableProps {
 
   /**
    * Used to force a refresh of the table from outside the table component
-   * Since added to dependencies of useEffect, will trigger a query execution
+   * Since added to dependencies of useEffect, will trigger a query execution.
    *
    * @internal
    */
   refreshCounter?: number;
 
   /**
-   * Callback function that is called when the height of the pivot table changes
+   * Callback function that is called when the height of the pivot table changes.
    *
    * @internal
    */
   onHeightChange?: (height: number) => void;
 
   /**
-   * Callback function that is called when the pivot table cell is clicked
+   * Callback function that is called when the pivot table cell is clicked.
    *
    * @category Callbacks
    */
   onDataPointClick?: PivotTableDataPointEventHandler;
 
   /**
-   * Callback function that is called when the pivot table cell is right-clicked
+   * Callback function that is called when the pivot table cell is right-clicked.
    *
    * @category Callbacks
    */
@@ -1479,7 +1486,7 @@ export interface ScatterChartProps
     ScatterChartEventProps,
     HighchartsBasedChartEventProps {
   /**
-   * Configurations for how to interpret and present the data passed to the chart
+   * Configurations for how to interpret and present the data passed to the chart.
    *
    * @category Chart
    */
@@ -1493,7 +1500,7 @@ export interface ScatterChartProps
 }
 
 /**
- * Props for the {@link WidgetById} component
+ * Props for the {@link WidgetById} component.
  *
  * @public
  */
@@ -1503,19 +1510,19 @@ export interface WidgetByIdProps
     'dataSource' | 'dataOptions' | 'chartType' | 'styleOptions' | 'drilldownOptions' | 'config'
   > {
   /**
-   * Identifier of the widget
+   * Identifier of the widget.
    *
    * @category Widget
    */
   widgetOid: string;
   /**
-   * Identifier of the dashboard that contains the widget
+   * Identifier of the dashboard that contains the widget.
    *
    * @category Widget
    */
   dashboardOid: string;
   /**
-   * Filters that will slice query results
+   * Filters that will slice query results.
    *
    * Provided filters will be merged with the existing filters from the widget configuration.
    *
@@ -1544,7 +1551,7 @@ export interface WidgetByIdProps
    */
   includeDashboardFilters?: boolean;
   /**
-   * Title of the widget
+   * Title of the widget.
    *
    * If not specified, it takes the existing value from the widget configuration.
    *
@@ -1552,7 +1559,7 @@ export interface WidgetByIdProps
    */
   title?: string;
   /**
-   * Description of the widget
+   * Description of the widget.
    *
    * If not specified, it takes the existing value from the widget configuration.
    *
@@ -1566,14 +1573,14 @@ export interface WidgetByIdProps
    */
   styleOptions?: WidgetByIdStyleOptions;
   /**
-   * Drilldown options for the widget
+   * Drilldown options for the widget.
    *
    * @category Widget
    * @internal
    */
   drilldownOptions?: DrilldownOptions | PivotTableDrilldownOptions;
   /**
-   * Configuration of the widget
+   * Configuration of the widget.
    *
    * @category Widget
    */
@@ -1642,7 +1649,7 @@ export interface TreemapChartProps
     HighchartsBasedChartEventProps,
     RegularChartEventProps {
   /**
-   * Configurations for how to interpret and present the data passed to the chart
+   * Configurations for how to interpret and present the data passed to the chart.
    *
    * @category Chart
    */
@@ -1665,7 +1672,7 @@ export interface SunburstChartProps
     RegularChartEventProps,
     HighchartsBasedChartEventProps {
   /**
-   * Configurations for how to interpret and present the data passed to the chart
+   * Configurations for how to interpret and present the data passed to the chart.
    *
    * @category Chart
    */
@@ -1688,7 +1695,7 @@ export interface BoxplotChartProps
     BoxplotChartEventProps,
     HighchartsBasedChartEventProps {
   /**
-   * Configurations for how to interpret and present the data passed to the chart
+   * Configurations for how to interpret and present the data passed to the chart.
    *
    * @category Chart
    */
@@ -1708,7 +1715,7 @@ export interface BoxplotChartProps
  */
 export interface ScattermapChartProps extends BaseChartProps, ScattermapChartEventProps {
   /**
-   * Configurations for how to interpret and present the data passed to the chart
+   * Configurations for how to interpret and present the data passed to the chart.
    *
    * @category Chart
    */
@@ -1728,7 +1735,7 @@ export interface ScattermapChartProps extends BaseChartProps, ScattermapChartEve
  */
 export interface AreamapChartProps extends BaseChartProps, AreamapChartEventProps {
   /**
-   * Configurations for how to interpret and present the data passed to the chart
+   * Configurations for how to interpret and present the data passed to the chart.
    *
    * @category Chart
    */
@@ -1751,7 +1758,7 @@ export interface AreaRangeChartProps
     HighchartsBasedChartEventProps,
     RegularChartEventProps {
   /**
-   * Configurations for how to interpret and present the data passed to the chart
+   * Configurations for how to interpret and present the data passed to the chart.
    *
    * @category Chart
    */
@@ -1771,31 +1778,31 @@ export interface AreaRangeChartProps
  */
 export interface ContextMenuProps {
   /**
-   * Context menu position
+   * Context menu position.
    *
    * @category Widget
    */
   position?: MenuPosition | null;
   /**
-   * Callback function that is evaluated when the context menu is closed
+   * Callback function that is evaluated when the context menu is closed.
    *
    * @category Widget
    */
   closeContextMenu: () => void;
   /**
-   * Menu item sections
+   * Menu item sections.
    *
    * @category Widget
    */
   itemSections?: MenuItemSection[];
   /**
-   * React nodes to be rendered at the bottom of the context menu
+   * React nodes to be rendered at the bottom of the context menu.
    *
    * @category Widget
    */
   children?: React.ReactNode;
   /**
-   * Menu alignment configuration for positioning
+   * Menu alignment configuration for positioning.
    *
    * @category Widget
    *
@@ -1811,25 +1818,25 @@ export interface ContextMenuProps {
  */
 export interface DrilldownBreadcrumbsProps {
   /**
-   * List of drilldown filters formatted to be displayed as breadcrumbs
+   * List of drilldown filters formatted to be displayed as breadcrumbs.
    *
    * @category Widget
    */
   filtersDisplayValues: string[][];
   /**
-   * Currently selected drilldown dimension
+   * Currently selected drilldown dimension.
    *
    * @category Widget
    */
   currentDimension: Attribute;
   /**
-   * Callback function that is evaluated when the close (X) button is clicked
+   * Callback function that is evaluated when the close (X) button is clicked.
    *
    * @category Widget
    */
   clearDrilldownSelections: () => void;
   /**
-   * Callback function that is evaluated when a breadcrumb is clicked
+   * Callback function that is evaluated when a breadcrumb is clicked.
    *
    * @category Widget
    */
@@ -1837,29 +1844,29 @@ export interface DrilldownBreadcrumbsProps {
 }
 
 /**
- * An object that allows users to pass advanced configuration options as a prop for the {@link DrilldownWidget} component
+ * An object that allows users to pass advanced configuration options as a prop for the {@link DrilldownWidget} component.
  *
  * @public
  */
 export type DrilldownWidgetConfig = {
   /**
-   * Boolean to override default breadcrumbs location and instead only return them as a property of the 'children' function
+   * Boolean to override default breadcrumbs location and instead only return them as a property of the 'children' function.
    *
    * @category Widget
    */
   isBreadcrumbsDetached?: boolean;
   /**
-   * React component to be rendered as breadcrumbs
+   * React component to be rendered as breadcrumbs.
    *
-   * {@link DrilldownBreadcrumbs} will be used if not provided
+   * {@link DrilldownBreadcrumbs} will be used if not provided.
    *
    * @category Widget
    */
   breadcrumbsComponent?: ComponentType<DrilldownBreadcrumbsProps>;
   /**
-   * React component to be rendered as context menu
+   * React component to be rendered as context menu.
    *
-   * {@link ContextMenu} will be used if not provided
+   * {@link ContextMenu} will be used if not provided.
    *
    * @category Widget
    */
@@ -1867,7 +1874,7 @@ export type DrilldownWidgetConfig = {
 };
 
 /**
- * Props for the {@link DrilldownWidget} component
+ * Props for the {@link DrilldownWidget} component.
  *
  * @public
  */
@@ -1879,19 +1886,19 @@ export interface DrilldownWidgetProps {
    */
   drilldownPaths?: (Attribute | Hierarchy)[];
   /**
-   * Initial dimension to apply first set of filters to
+   * Initial dimension to apply first set of filters to.
    *
    * @category Widget
    */
   initialDimension: Attribute;
   /**
-   * Initial drilldown selections
+   * Initial drilldown selections.
    *
    * @internal
    */
   drilldownSelections?: DrilldownSelection[];
   /**
-   * An object that allows users to pass advanced configuration options as a prop for the `DrilldownWidget` component
+   * An object that allows users to pass advanced configuration options as a prop for the `DrilldownWidget` component.
    *
    * @category Widget
    */
@@ -1899,9 +1906,9 @@ export interface DrilldownWidgetProps {
   /** @internal */
   onChange?: (props: Partial<DrilldownWidgetProps>) => void;
   /**
-   * React component to be rendered as context menu
+   * React component to be rendered as context menu.
    *
-   * {@link ContextMenu} will be used if not provided
+   * {@link ContextMenu} will be used if not provided.
    *
    * @category Widget
    */
@@ -1915,7 +1922,7 @@ export interface DrilldownWidgetProps {
  */
 export interface CalendarHeatmapChartProps extends BaseChartProps, CalendarHeatmapChartEventProps {
   /**
-   * Configurations for how to interpret and present the data passed to the chart
+   * Configurations for how to interpret and present the data passed to the chart.
    *
    * @category Chart
    */
@@ -2015,7 +2022,7 @@ export interface KpiChartEventProps extends BaseChartEventProps {
  */
 export interface KpiChartProps extends BaseChartProps, KpiChartEventProps {
   /**
-   * Configurations for how to interpret and present the data passed to the chart
+   * Configurations for how to interpret and present the data passed to the chart.
    *
    * @category Chart
    */

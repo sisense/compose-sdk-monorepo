@@ -14,6 +14,6 @@ export const area = defineBuiltInWidget({
   chartType: 'area',
   fusionType: 'chart/area',
   abilities: DRILLABLE_CHART_ABILITIES,
-  dataPanel: { config: { inputs: CARTESIAN_SLOTS } },
+  dataPanel: { config: { inputs: CARTESIAN_SLOTS, selection: ['category'] } },
   loadingSkeleton: 'area',
 });

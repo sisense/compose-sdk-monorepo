@@ -1,10 +1,6 @@
-/* eslint-disable import/no-extraneous-dependencies */
-
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 /* eslint-disable @typescript-eslint/default-param-last */
-
-/* eslint-disable max-params */
 import addDays from 'date-fns/addDays';
 import addMonths from 'date-fns/addMonths';
 import addQuarters from 'date-fns/addQuarters';

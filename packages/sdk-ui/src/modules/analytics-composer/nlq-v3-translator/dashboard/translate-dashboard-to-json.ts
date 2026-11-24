@@ -3,7 +3,11 @@ import { isFilterRelations, splitFiltersAndRelations } from '@sisense/sdk-data';
 
 import type { DashboardProps } from '@/domains/dashboarding/types.js';
 
-import type { NlqTranslationError, NlqTranslationResult } from '../../types.js';
+import type {
+  NlqTranslationError,
+  NlqTranslationOptions,
+  NlqTranslationResult,
+} from '../../types.js';
 import { translateFiltersToJSON } from '../constructs/filters/translate-filters-to-json.js';
 import { mapTranslationErrors, withWidgetsArrayPath } from '../shared/utils/error-path.js';
 import {
@@ -65,18 +69,21 @@ function resolveFilterEntryDataSources(
  * can't be represented as today's single-tag-per-tile JSON).
  *
  * @param dashboardProps - Dashboard props to serialize.
+ * @param options - The widget types the widgets are translated against, passed to each widget;
+ *   without them every custom widget's `dataOptions` is written as opaque JSON.
  * @returns NlqTranslationResult with DashboardJSON or errors.
  * @sisenseInternal
  */
 export const translateDashboardToJSON = (
   dashboardProps: DashboardProps,
+  options?: NlqTranslationOptions,
 ): NlqTranslationResult<DashboardJSON> => {
   const translationErrors: NlqTranslationError[] = [];
 
   // Translate each widget using WidgetProps from the dashboard
   const widgetJSONs: DashboardJSON['widgets'] = [];
   dashboardProps.widgets.forEach((widget, widgetIndex) => {
-    const result = translateWidgetToJSON(widget);
+    const result = translateWidgetToJSON(widget, options);
     if (!result.success) {
       translationErrors.push(
         ...mapTranslationErrors(result.errors, withWidgetsArrayPath(widgetIndex)),

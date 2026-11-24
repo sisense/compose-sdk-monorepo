@@ -15,6 +15,8 @@ export const tabberButtons = {
   key: 'custom:tabber-buttons',
   displayName: 'Tabber',
   widgetType: 'custom',
+  // A literal too, for the same reason as the key.
+  customWidgetType: 'tabber-buttons',
   fusionType: 'WidgetsTabber',
   abilities: freezeAbilities({
     data: 'none',
@@ -26,6 +28,7 @@ export const tabberButtons = {
     duplicable: true,
     editableTitle: true,
     tableView: false,
+    signalsReady: false,
     layout: { autoHeight: false, defaultSize: { width: 512, height: 32 } },
   }),
 } as const satisfies WidgetMetadata<'custom:tabber-buttons'>;

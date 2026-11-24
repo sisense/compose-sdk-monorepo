@@ -3,7 +3,7 @@ import type { Data } from '@sisense/sdk-data';
 import { render } from '@testing-library/react';
 
 import { withBlurredRows } from '../../../__test-helpers__';
-import { HighchartsOptions } from '../core/chart-options-processor/chart-options-service';
+import type { HighchartsOptions } from '../core/chart-options-processor/chart-options-service';
 import { Chart } from './chart';
 
 // Mocks highcharts so JSDOM tests do not hit Highcharts init failures in this environment

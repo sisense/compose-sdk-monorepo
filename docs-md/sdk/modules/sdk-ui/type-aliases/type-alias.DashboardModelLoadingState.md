@@ -14,7 +14,7 @@ State of a dashboard model loading.
 
 **dashboard**: [`DashboardModel`](../fusion-assets/interface.DashboardModel.md) \| `undefined`
 
-The result dashboard model if the load has succeeded
+The result dashboard model if the load has succeeded.
 
 ***
 
@@ -22,7 +22,7 @@ The result dashboard model if the load has succeeded
 
 **error**: `undefined`
 
-The error if any occurred
+The error if any occurred.
 
 ***
 
@@ -30,7 +30,7 @@ The error if any occurred
 
 **isError**: `false`
 
-Whether the dashboard model load has failed
+Whether the dashboard model load has failed.
 
 ***
 
@@ -38,7 +38,7 @@ Whether the dashboard model load has failed
 
 **isLoading**: `true`
 
-Whether the dashboard model is loading
+Whether the dashboard model is loading.
 
 ***
 
@@ -46,7 +46,7 @@ Whether the dashboard model is loading
 
 **isSuccess**: `false`
 
-Whether the dashboard model load has succeeded
+Whether the dashboard model load has succeeded.
 
 ***
 
@@ -54,4 +54,4 @@ Whether the dashboard model load has succeeded
 
 **status**: `"loading"`
 
-The status of the dashboard model load
+The status of the dashboard model load.

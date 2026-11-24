@@ -1,24 +1,24 @@
 import flow from 'lodash-es/flow';
 
-import { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
 import { getDefaultStyleOptions } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
 import {
   extendStyleOptionsWithDefaults,
   getDesignOptionsPerSeries,
 } from '@/domains/visualizations/core/chart-options-processor/style-to-design-options-translator/prepare-design-options.js';
 import { getCartesianChartStyle } from '@/domains/visualizations/core/chart-options-processor/style-to-design-options-translator/translate-to-highcharts-options.js';
-import { AreaChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
-import { Marker } from '@/domains/visualizations/core/chart-options-processor/translations/marker-section.js';
-import {
+import type { AreaChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
+import type { Marker } from '@/domains/visualizations/core/chart-options-processor/translations/marker-section.js';
+import type {
   LineType,
   StackType,
 } from '@/domains/visualizations/core/chart-options-processor/translations/translations-to-highcharts.js';
-import { AreaStyleOptions, AreaSubtype, ChartStyleOptions, LineWidth, Markers } from '@/types';
+import type { AreaStyleOptions, AreaSubtype, ChartStyleOptions, LineWidth, Markers } from '@/types';
 
 import { shouldHaveY2Axis } from '../../../helpers/data-options.js';
 
 /**
- * Area subtype to lineType and stackType mapping (from legacy chartSubtypeToDesignOptions)
+ * Area subtype to lineType and stackType mapping (from legacy chartSubtypeToDesignOptions).
  */
 const areaSubtypeToDesignOptions: Record<
   AreaSubtype,
@@ -33,7 +33,7 @@ const areaSubtypeToDesignOptions: Record<
 };
 
 /**
- * Pure function to convert LineWidth to numeric value
+ * Pure function to convert LineWidth to numeric value.
  */
 const convertLineWidthToNumber = (lineWidth: LineWidth): number => {
   const widthMap: Record<LineWidth['width'], number> = {
@@ -45,7 +45,7 @@ const convertLineWidthToNumber = (lineWidth: LineWidth): number => {
 };
 
 /**
- * Pure function to convert Markers to internal Marker format
+ * Pure function to convert Markers to internal Marker format.
  */
 const convertMarkersToInternal = (markers: Markers): Marker => ({
   enabled: markers.enabled,
@@ -54,7 +54,7 @@ const convertMarkersToInternal = (markers: Markers): Marker => ({
 });
 
 /**
- * Gets base cartesian design options
+ * Gets base cartesian design options.
  */
 const getBasicCartesianDesignOptions = (
   styleOptions: AreaStyleOptions,
@@ -63,7 +63,7 @@ const getBasicCartesianDesignOptions = (
   getCartesianChartStyle(styleOptions, shouldHaveY2Axis(dataOptionsInternal));
 
 /**
- * Creates transformer to apply area-specific styles (width and markers)
+ * Creates transformer to apply area-specific styles (width and markers).
  */
 const withAreaSpecificStyles =
   (styleOptions: AreaStyleOptions) =>
@@ -83,7 +83,7 @@ const withAreaSpecificStyles =
   });
 
 /**
- * Creates transformer to apply design per series configuration
+ * Creates transformer to apply design per series configuration.
  */
 const withDesignPerSeries =
   (styleOptions: AreaStyleOptions, dataOptionsInternal: CartesianChartDataOptionsInternal) =>
@@ -104,7 +104,7 @@ const withDesignPerSeries =
   };
 
 /**
- * Creates transformer to apply subtype-specific line type and stack type
+ * Creates transformer to apply subtype-specific line type and stack type.
  */
 const withSubtypeBasedDesignOptions =
   (styleOptions: AreaStyleOptions) =>
@@ -122,7 +122,7 @@ const withSubtypeBasedDesignOptions =
   };
 
 /**
- * Creates transformer to apply stacking-specific options
+ * Creates transformer to apply stacking-specific options.
  */
 const withStackingOptions =
   (styleOptions: AreaStyleOptions) =>
@@ -132,7 +132,7 @@ const withStackingOptions =
   });
 
 /**
- * Translates AreaStyleOptions to AreaChartDesignOptions using functional composition
+ * Translates AreaStyleOptions to AreaChartDesignOptions using functional composition.
  */
 export function translateAreaStyleOptionsToDesignOptions(
   styleOptions: AreaStyleOptions,
@@ -149,7 +149,7 @@ export function translateAreaStyleOptionsToDesignOptions(
 }
 
 /**
- * Valid area chart subtypes
+ * Valid area chart subtypes.
  */
 const VALID_AREA_SUBTYPES: readonly string[] = [
   'area/basic',
@@ -162,7 +162,7 @@ const VALID_AREA_SUBTYPES: readonly string[] = [
 
 /**
  * Type guard to check if chart style options are valid for area charts
- * Uses functional approach without mutations
+ * Uses functional approach without mutations.
  */
 export function isAreaStyleOptions(
   styleOptions: ChartStyleOptions,

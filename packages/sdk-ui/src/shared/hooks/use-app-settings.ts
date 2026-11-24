@@ -7,7 +7,7 @@ import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-cont
  * Use this to access app settings (language, user role, LLM quota settings, etc.)
  * when customizing components wrapped inside SisenseContextProvider.
  *
- * @returns AppSettings when app is initialized, undefined otherwise
+ * @returns AppSettings when app is initialized, undefined otherwise.
  *
  * @sisenseInternal
  */

@@ -3,7 +3,7 @@ import { applyOpacity } from '@/shared/utils/color/index.js';
 
 /** Highlight timeline, in milliseconds from its start. */
 const FADE_IN_MS = 350;
-const HOLD_UNTIL_MS = 4500;
+const HOLD_UNTIL_MS = 2200;
 const FADE_OUT_MS = 300;
 
 const RING_PX = 5;

@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 
 export const FilterEditorContainer = styled.div<Themable>`
   display: flex;

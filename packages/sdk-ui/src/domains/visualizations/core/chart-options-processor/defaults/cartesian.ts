@@ -1,15 +1,13 @@
-/* eslint-disable import/no-extraneous-dependencies */
-
 /* eslint-disable @typescript-eslint/no-use-before-define */
 import merge from 'deepmerge';
-import { DeepPick } from 'ts-essentials';
+import type { DeepPick } from 'ts-essentials';
 
-import { ChartType } from '../../../../../types';
-import { HighchartsOptionsInternal, Stacking } from '../chart-options-service';
-import { AxisSettings } from '../translations/axis-section';
-import { PolarType } from '../translations/design-options';
+import type { ChartType } from '../../../../../types';
+import type { HighchartsOptionsInternal, Stacking } from '../chart-options-service';
+import type { AxisSettings } from '../translations/axis-section';
+import type { PolarType } from '../translations/design-options';
 import { getLegendSettings } from '../translations/legend-section';
-import { TextStyle } from '../translations/types';
+import type { TextStyle } from '../translations/types';
 
 export const lineColorDefault = '#d1d1d7';
 const titleMargin = 25;

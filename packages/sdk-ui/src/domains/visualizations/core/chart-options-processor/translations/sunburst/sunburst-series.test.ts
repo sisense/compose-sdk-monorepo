@@ -1,11 +1,11 @@
-import { CategoricalChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
-import { CategoricalChartData } from '@/domains/visualizations/core/chart-data/types';
+import type { CategoricalChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
+import type { CategoricalChartData } from '@/domains/visualizations/core/chart-data/types';
 import { mockedSunburstSeriesProps } from '@/domains/visualizations/core/chart-options-processor/translations/sunburst/mock/sunburst-series-props';
 import {
   prepareSunburstDataItems,
   SUNBURST_ROOT_PARENT_ID,
 } from '@/domains/visualizations/core/chart-options-processor/translations/sunburst/sunburst-series';
-import { CompleteThemeSettingsInternal } from '@/types';
+import type { CompleteThemeSettingsInternal } from '@/types';
 
 const TOTAL_REVENUE = 22_870_000;
 
@@ -44,7 +44,7 @@ describe('prepareSunburstDataItems', () => {
   it('should prepare data items with sorting and coloring', () => {
     const result = prepareSunburstDataItems(
       mockedSunburstSeriesProps.chartData as CategoricalChartData,
-      mockedSunburstSeriesProps.dataOptions as CategoricalChartDataOptionsInternal,
+      mockedSunburstSeriesProps.dataOptions,
       mockedSunburstSeriesProps.themeSettings as CompleteThemeSettingsInternal,
     );
 
@@ -81,7 +81,7 @@ describe('prepareSunburstDataItems', () => {
 
     it('should return no items when there is no data', () => {
       const result = prepareSunburstDataItems(
-        { ...chartDataWithoutCategories, series: [], xValues: [] } as CategoricalChartData,
+        { ...chartDataWithoutCategories, series: [], xValues: [] },
         dataOptionsWithoutCategories,
         mockedSunburstSeriesProps.themeSettings as CompleteThemeSettingsInternal,
       );

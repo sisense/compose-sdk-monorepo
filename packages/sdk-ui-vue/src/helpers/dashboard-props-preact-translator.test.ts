@@ -10,7 +10,6 @@ import type { DashboardConfig } from '../components/dashboard/dashboard';
 import type { DashboardHeaderItemComponent } from '../components/dashboard/dashboard-header-config';
 import { createComponentTranslator } from './component-translator';
 import {
-  toDashboardByIdProps,
   toDashboardProps,
   toPreactDashboardByIdProps,
   toPreactDashboardProps,
@@ -303,21 +302,6 @@ describe('dashboard-props-preact-translator', () => {
       const result = toPreactDashboardByIdProps({ dashboardOid: 'oid-1' });
 
       expect('config' in result).toBe(false);
-    });
-
-    it('round-trips the header items back to the Vue component', () => {
-      const componentTranslator = createTranslator();
-
-      const preactProps = toPreactDashboardByIdProps(
-        {
-          dashboardOid: 'oid-1',
-          config: { header: { items: [{ id: 'my-item', component: headerItemComponent }] } },
-        },
-        componentTranslator,
-      );
-      const result = toDashboardByIdProps(preactProps, componentTranslator);
-
-      expect(result.config?.header?.items?.[0].component).toBe(headerItemComponent);
     });
   });
 });

@@ -1,21 +1,20 @@
 import { useCallback } from 'react';
 
-import { DataSource, Filter, filterFactory } from '@sisense/sdk-data';
+import type { DataSource, Filter } from '@sisense/sdk-data';
+import { filterFactory } from '@sisense/sdk-data';
 import delay from 'lodash-es/delay';
 
 import { mergeFilters } from '@/domains/widgets/components/widget-by-id/utils.js';
 
 import { useSisenseContext } from '../../../../../../../infra/contexts/sisense-context/sisense-context.js';
-import {
-  executeQuery,
-  QueryDescription,
-} from '../../../../../../query-execution/core/execute-query.js';
-import { ScattermapChartDataOptionsInternal } from '../../../../../core/chart-data-options/types.js';
+import type { QueryDescription } from '../../../../../../query-execution/core/execute-query.js';
+import { executeQuery } from '../../../../../../query-execution/core/execute-query.js';
+import type { ScattermapChartDataOptionsInternal } from '../../../../../core/chart-data-options/types.js';
 import {
   isMeasureColumn,
   translateColumnToAttribute,
 } from '../../../../../core/chart-data-options/utils.js';
-import { ScattermapChartLocation } from '../../../../../core/chart-data/types.js';
+import type { ScattermapChartLocation } from '../../../../../core/chart-data/types.js';
 import { splitLocationName } from '../utils/location.js';
 import { createScattermapTooltip, TooltipShowDetails } from '../utils/tooltip.js';
 

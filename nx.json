@@ -32,10 +32,6 @@
       "dependsOn": ["^build"],
       "cache": true
     },
-    "component:tests": {
-      "dependsOn": ["^build:prod"],
-      "cache": true
-    },
     "lint": {
       "dependsOn": ["^build:prod"],
       "options": {

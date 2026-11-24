@@ -1,4 +1,4 @@
-import {
+import type {
   AreaRangeMeasureColumn,
   RangeChartDataOptions,
   RangeChartDataOptionsInternal,
@@ -22,11 +22,11 @@ export function translateRangeChartDataOptions(
       normalizeMeasureColumn({
         column: safeMerge(lowerBound, { title }),
         ...styles,
-      } as StyledMeasureColumn),
+      }),
       normalizeMeasureColumn({
         column: safeMerge(upperBound, { title }),
         ...styles,
-      } as StyledMeasureColumn),
+      }),
     ];
   });
 

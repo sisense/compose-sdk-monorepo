@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-import { QueryResultData } from '@sisense/sdk-data';
+import type { QueryResultData } from '@sisense/sdk-data';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 
 import {
@@ -8,7 +8,6 @@ import {
 } from '@/domains/query-execution/core/__mocks__/execute-query';
 import { type ClientApplication } from '@/infra/app/types';
 import { useSisenseContextMock } from '@/infra/contexts/sisense-context/__mocks__/sisense-context';
-import { SisenseContextPayload } from '@/infra/contexts/sisense-context/sisense-context';
 
 import { calcTableContentHeight } from './calc-table-height';
 import { PAGES_BATCH_SIZE } from './table-component';
@@ -42,7 +41,7 @@ describe('Table auto height', () => {
       isInitialized: true,
       tracking: { enabled: false, packageName: 'sdk-ui' },
       errorBoundary: { showErrorBox: true },
-    } as SisenseContextPayload);
+    });
   });
 
   const renderAutoHeightTable = (
@@ -141,5 +140,96 @@ describe('Table auto height', () => {
 
     const sizeContainer = container.firstElementChild as HTMLElement;
     expect(sizeContainer.style.height).toBe(`${fullPageHeight}px`);
+  });
+
+  it('sums the wrapped row heights of the current page when rows wrap', async () => {
+    // The canvas mock measures one pixel per character. A 600-character value widens its column to
+    // the 350px maximum, leaving 350 - 36 - 2 = 312px of text per line: two lines, 2 * 18 + 8 tall.
+    const wrappedRowHeight = 2 * 18 + 2 * 4;
+    executeQueryMock.mockResolvedValue({
+      columns: [col1, col2],
+      rows: Array.from({ length: ROWS_PER_PAGE }, (_, i) => [
+        { data: 'x'.repeat(600) },
+        { data: i },
+      ]),
+    });
+    const onHeightChange = vi.fn();
+    const wrappedHeight = calcTableContentHeight({
+      rowsToFit: ROWS_PER_PAGE,
+      rowHeights: Array.from({ length: ROWS_PER_PAGE }, () => wrappedRowHeight),
+    });
+
+    const { findByTestId } = render(
+      <TableComponent
+        dataSet="Sample ECommerce"
+        dataOptions={dataOptions}
+        styleOptions={{
+          isAutoHeight: true,
+          rowsPerPage: ROWS_PER_PAGE,
+          width: FOOTER_ROOMY_WIDTH,
+          rows: { wordWrap: true },
+        }}
+        onHeightChange={onHeightChange}
+      />,
+    );
+    await findByTestId('table-root');
+
+    await waitFor(() => expect(onHeightChange).toHaveBeenLastCalledWith(wrappedHeight));
+    expect(wrappedHeight).toBeGreaterThan(fullPageHeight);
+  });
+
+  it('grows by the wrapped header height when only the header wraps', async () => {
+    executeQueryMock.mockResolvedValue(makeResult(ROWS_PER_PAGE));
+    const onHeightChange = vi.fn();
+
+    const { findByTestId } = render(
+      <TableComponent
+        dataSet="Sample ECommerce"
+        dataOptions={{ columns: [{ column: col1, name: 'y'.repeat(600) }, col2] }}
+        styleOptions={{
+          isAutoHeight: true,
+          rowsPerPage: ROWS_PER_PAGE,
+          width: FOOTER_ROOMY_WIDTH,
+          header: { wordWrap: true },
+        }}
+        onHeightChange={onHeightChange}
+      />,
+    );
+    await findByTestId('table-root');
+
+    // Rows keep their fixed height, so only the taller header adds to the full-page height.
+    await waitFor(() => expect(onHeightChange.mock.lastCall?.[0]).toBeGreaterThan(fullPageHeight));
+  });
+
+  it('returns to the full-page height when rows stop wrapping', async () => {
+    executeQueryMock.mockResolvedValue({
+      columns: [col1, col2],
+      rows: Array.from({ length: ROWS_PER_PAGE }, (_, i) => [
+        { data: 'x'.repeat(600) },
+        { data: i },
+      ]),
+    });
+    const onHeightChange = vi.fn();
+    const renderTable = (wordWrap: boolean) => (
+      <TableComponent
+        dataSet="Sample ECommerce"
+        dataOptions={dataOptions}
+        styleOptions={{
+          isAutoHeight: true,
+          rowsPerPage: ROWS_PER_PAGE,
+          width: FOOTER_ROOMY_WIDTH,
+          rows: { wordWrap },
+        }}
+        onHeightChange={onHeightChange}
+      />
+    );
+
+    const { findByTestId, rerender } = render(renderTable(true));
+    await findByTestId('table-root');
+    await waitFor(() => expect(onHeightChange.mock.lastCall?.[0]).toBeGreaterThan(fullPageHeight));
+
+    rerender(renderTable(false));
+
+    await waitFor(() => expect(onHeightChange).toHaveBeenLastCalledWith(fullPageHeight));
   });
 });

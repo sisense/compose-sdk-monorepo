@@ -1,5 +1,6 @@
 import { type TFunction } from '@sisense/sdk-common';
-import { Column, createAttribute } from '@sisense/sdk-data';
+import type { Column } from '@sisense/sdk-data';
+import { createAttribute } from '@sisense/sdk-data';
 import { act, renderHook } from '@testing-library/react';
 import get from 'lodash-es/get';
 

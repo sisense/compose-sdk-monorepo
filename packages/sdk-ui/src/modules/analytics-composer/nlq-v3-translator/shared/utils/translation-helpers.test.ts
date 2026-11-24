@@ -72,7 +72,7 @@ describe('translateWidgetsOptionsToJSON', () => {
         partialDtoOptions: {
           options: { selector: true, dashboardFiltersMode: 'filter' },
         },
-        jtdConfig: { targets: new Map() } as never,
+        jtdConfig: { targets: new Map() },
       },
     });
     expect(result).toEqual({

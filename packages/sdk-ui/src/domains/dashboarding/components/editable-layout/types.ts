@@ -1,76 +1,76 @@
 /**
- * The type of drop operation
+ * The type of drop operation.
  */
 export enum DropType {
   /**
-   * Place the cell aside another cell to the left
+   * Place the cell aside another cell to the left.
    */
   PLACE_LEFT = 'PLACE_LEFT',
   /**
-   * Place the cell aside another cell to the right
+   * Place the cell aside another cell to the right.
    */
   PLACE_RIGHT = 'PLACE_RIGHT',
   /**
-   * Swap the position of two cells
+   * Swap the position of two cells.
    */
   SWAP = 'SWAP',
   /**
-   * Move the cell to a new row
+   * Move the cell to a new row.
    */
   NEW_ROW = 'NEW_ROW',
 }
 
 /**
- * Data about the dragged cell
+ * Data about the dragged cell.
  */
 export type EditableLayoutDragData = {
   /**
-   * The unique identifier of the widget
+   * The unique identifier of the widget.
    */
   widgetId: string;
   /**
-   * The column index
+   * The column index.
    */
   columnIndex: number;
   /**
-   * The row index
+   * The row index.
    */
   rowIndex: number;
 };
 
 /**
- * Data about the drop target
+ * Data about the drop target.
  */
 export type EditableLayoutDropData =
   | {
       /**
-       * The type of drop operation
+       * The type of drop operation.
        */
       type: DropType.PLACE_LEFT | DropType.PLACE_RIGHT | DropType.SWAP;
       /**
-       * The unique identifier of the widget
+       * The unique identifier of the widget.
        */
       widgetId: string;
       /**
-       * The column index
+       * The column index.
        */
       columnIndex: number;
       /**
-       * The row index
+       * The row index.
        */
       rowIndex: number;
     }
   | {
       /**
-       * The type of drop operation
+       * The type of drop operation.
        */
       type: DropType.NEW_ROW;
       /**
-       * The column index
+       * The column index.
        */
       columnIndex: number;
       /**
-       * The row index
+       * The row index.
        */
       rowIndex?: number;
     };

@@ -1,9 +1,10 @@
 import { TranslatableError } from '../../../translation/translatable-error.js';
-import { Attribute, BaseMeasure, Filter, MembersFilterConfig } from '../../interfaces.js';
+import type { Attribute, BaseMeasure, Filter, MembersFilterConfig } from '../../interfaces.js';
 import * as filterFactory from '../factory.js';
 import { simplifyFilterConfig } from '../filter-config-utils.js';
 import { createMeasureFromRankingFilterJaql } from './attribute-measure-util.js';
-import { ConditionFilterJaql, ConditionFilterType } from './types.js';
+import type { ConditionFilterJaql } from './types.js';
+import { ConditionFilterType } from './types.js';
 
 const isTopCondition = (filter: ConditionFilterJaql): boolean => filter.top !== undefined;
 const isBottomCondition = (filter: ConditionFilterJaql): boolean => filter.bottom !== undefined;
@@ -72,12 +73,12 @@ export const getSelectedConditionOption = (filter: ConditionFilterJaql): Conditi
 };
 
 /**
- * Creates an attribute filter from the provided attribute and condition filter JAQL object
+ * Creates an attribute filter from the provided attribute and condition filter JAQL object.
  *
- * @param attribute - Provided attribute
- * @param conditionFilterJaql - Condition filter JAQL object
- * @param guid - GUID for the filter
- * @returns attribute filter
+ * @param attribute - Provided attribute.
+ * @param conditionFilterJaql - Condition filter JAQL object.
+ * @param guid - GUID for the filter.
+ * @returns Attribute filter.
  */
 export const createAttributeFilterFromConditionFilterJaql = (
   attribute: Attribute,
@@ -255,12 +256,12 @@ export const createAttributeFilterFromConditionFilterJaql = (
 };
 
 /**
- * Creates a measure filter from the provided measure and condition filter JAQL object
+ * Creates a measure filter from the provided measure and condition filter JAQL object.
  *
- * @param measure - Provided measure
- * @param conditionFilterJaql - Condition filter JAQL object
- * @param guid - GUID for the filter
- * @returns measure filter
+ * @param measure - Provided measure.
+ * @param conditionFilterJaql - Condition filter JAQL object.
+ * @param guid - GUID for the filter.
+ * @returns Measure filter.
  */
 export const createMeasureFilterFromConditionFilterJaql = (
   measure: BaseMeasure,

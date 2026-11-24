@@ -1,4 +1,4 @@
-import { Attribute } from '@sisense/sdk-data';
+import type { Attribute } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -10,21 +10,20 @@ import {
 } from './attribute-helpers.js';
 
 describe('attribute-helpers', () => {
-  const createMockAttribute = (type: string): Attribute =>
-    ({
-      name: 'TestAttribute',
-      title: 'TestAttribute',
-      type,
-      description: 'Test attribute',
-      id: 'test-id',
-      expression: '[Test.Column]',
-      getSort: () => 0,
-      sort: () => createMockAttribute(type),
-      serialize: () => ({}),
-      toJSON: () => ({}),
-      jaql: () => ({}),
-      __serializable: 'DimensionalAttribute',
-    } as unknown as Attribute);
+  const createMockAttribute = (type: string): Attribute => ({
+    name: 'TestAttribute',
+    title: 'TestAttribute',
+    type,
+    description: 'Test attribute',
+    id: 'test-id',
+    expression: '[Test.Column]',
+    getSort: () => 0,
+    sort: () => createMockAttribute(type),
+    serialize: () => ({}),
+    toJSON: () => ({}),
+    jaql: () => ({}),
+    __serializable: 'DimensionalAttribute',
+  });
 
   describe('isTextAttribute', () => {
     it('should return true for text attributes', () => {

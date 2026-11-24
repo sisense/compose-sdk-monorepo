@@ -1,13 +1,14 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 
 import ClickAwayListener from '@mui/material/ClickAwayListener';
-import dayjs from 'dayjs';
+import type dayjs from 'dayjs';
 
 import { CalendarDateSelector } from '@/domains/filters/components/date-filter/date-filter/calendar-date-selector';
 import { Popper } from '@/shared/components/popper';
 
 import { CalendarSelectField } from './calendar-select-field';
-import { CalendarSelectLimits, CalendarSelectTypes } from './types';
+import type { CalendarSelectLimits } from './types';
+import { CalendarSelectTypes } from './types';
 import { getCalendarDateSelectorMode, toLocalCalendarDate, toUtcCalendarDate } from './utils';
 
 type BaseCalendarSelectProps = {
@@ -93,7 +94,12 @@ export function CalendarSelect(props: CalendarSelectProps) {
           onClick={() => setOpen((isOpen) => !isOpen)}
           {...rest}
         />
-        <Popper open={open} anchorEl={selectElementRef.current} preventClickPropagation={true}>
+        <Popper
+          open={open}
+          anchorEl={selectElementRef.current}
+          onClose={() => setOpen(false)}
+          preventClickPropagation={true}
+        >
           <CalendarDateSelector
             selectorMode={getCalendarDateSelectorMode(type)}
             limit={normalizedLimits}

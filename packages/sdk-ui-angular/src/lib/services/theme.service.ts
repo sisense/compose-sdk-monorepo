@@ -1,12 +1,13 @@
 import { Inject, Injectable, InjectionToken, Optional } from '@angular/core';
 import { trackProductEvent } from '@sisense/sdk-tracking';
-import { type ThemeProviderProps as ThemeConfig } from '@sisense/sdk-ui-preact';
+import { ThemeProviderProps as ThemeConfig } from '@sisense/sdk-ui-preact';
 import {
   type CompleteThemeSettingsInternal,
   getDefaultThemeSettings,
   getThemeSettingsByOid,
 } from '@sisense/sdk-ui-preact/internal';
-import { BehaviorSubject, Observable, skip } from 'rxjs';
+import type { Observable } from 'rxjs';
+import { BehaviorSubject, skip } from 'rxjs';
 import { merge } from 'ts-deepmerge';
 
 import packageVersion from '../../version';
@@ -17,7 +18,7 @@ import { SisenseContextService } from './sisense-context.service';
 export { type ThemeConfig };
 
 /**
- * Token used to inject {@link ThemeConfig} into your application
+ * Token used to inject {@link ThemeConfig} into your application.
  *
  * @example
  *

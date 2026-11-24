@@ -1,4 +1,5 @@
-import { Attribute, Filter, isRankingFilter, Measure } from '@sisense/sdk-data';
+import type { Attribute, Filter, Measure } from '@sisense/sdk-data';
+import { isRankingFilter } from '@sisense/sdk-data';
 
 import {
   CRITERIA_FILTER_MAP,
@@ -21,8 +22,8 @@ export function isRankingCondition(condition: string): condition is RankingCondi
  * editor onto a selection that is missing from the list, leaving the control blank. It also matches
  * Fusion, which keeps the currently applied filter kind available however the permissions read.
  *
- * @param editedFilter - The filter being edited, or `null` when creating a new one
- * @returns A transformer that drops the ranking entries from a list of condition items
+ * @param editedFilter - The filter being edited, or `null` when creating a new one.
+ * @returns A transformer that drops the ranking entries from a list of condition items.
  */
 export const withoutRankingConditions =
   (editedFilter: Filter | null) =>

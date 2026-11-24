@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -115,6 +115,26 @@ describe('FilterSelect', () => {
     expect(screen.getByTestId('filter-widget-select-clear')).toBeInTheDocument();
   });
 
+  /* An empty trigger shows "Set filter" as its value, in primary ink: there is still nothing to
+     clear, so no ✕ — on focus, nor for an exclude, which has a selection to clear. */
+  it('offers no clear action while nothing is selected', () => {
+    renderSelect();
+    const combobox = screen.getByRole('combobox');
+
+    fireEvent.focus(combobox);
+
+    expect(combobox).toHaveValue('filterWidget.placeholders.setFilter');
+    expect(screen.queryByTestId('filter-widget-select-clear')).not.toBeInTheDocument();
+  });
+
+  it('offers the clear action for an exclude with nothing listed', () => {
+    renderSelect({ excludeMembers: true });
+
+    fireEvent.focus(screen.getByRole('combobox'));
+
+    expect(screen.getByTestId('filter-widget-select-clear')).toBeInTheDocument();
+  });
+
   it('hides the clear action once focus leaves the control entirely', () => {
     renderSelect({ selectedMembers: [{ key: 'France', title: 'France' }] });
     const combobox = screen.getByRole('combobox');
@@ -144,6 +164,23 @@ describe('FilterSelect', () => {
     renderSelect({ selectedMembers: [{ key: 'France', title: 'France' }] });
 
     expect(screen.getByRole('combobox')).toHaveValue('France');
+  });
+
+  it('labels an empty-string value "(blank)" in the list and the trigger, and picks the value itself', async () => {
+    const user = userEvent.setup();
+    const blank: Member = { key: '', title: '' };
+    const { onSelectMember } = renderSelect({
+      members: [blank, ...MEMBERS],
+      selectedMembers: [blank, { key: 'France', title: 'France' }],
+    });
+
+    expect(screen.getByRole('combobox')).toHaveValue('filterWidget.blankValue, France');
+    const row = within(openList()).getAllByRole('option')[0];
+    expect(row).toHaveTextContent('filterWidget.blankValue');
+
+    await user.click(row);
+
+    expect(onSelectMember).toHaveBeenCalledWith(blank, false);
   });
 
   it('does not put a native title on a selection that already fits', async () => {

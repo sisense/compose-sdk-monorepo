@@ -1,4 +1,3 @@
-/* eslint-disable sonarjs/no-identical-functions */
 import type {
   ChartProps as ChartPropsPreact,
   PivotTableProps as PivotTablePropsPreact,

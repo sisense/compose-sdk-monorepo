@@ -1,6 +1,6 @@
-import { PivotTableProps } from '@/props.js';
+import type { PivotTableProps } from '@/props.js';
 
-import { NlqTranslationError, NlqTranslationResult } from '../../types.js';
+import type { NlqTranslationError, NlqTranslationResult } from '../../types.js';
 import { translateFiltersToJSON } from '../constructs/filters/translate-filters-to-json.js';
 import { translateHighlightsToJSON } from '../constructs/filters/translate-filters-to-json.js';
 import { translateSingleAxisToJSON } from '../shared/data-options/index.js';
@@ -12,10 +12,10 @@ import type { PivotTableDataOptionsJSON, PivotTableJSON } from '../types.js';
 
 /**
  * Translates CSDK pivot table props to NLQ PivotTableJSON format.
- * Direction: CSDK → JSON
+ * Direction: CSDK → JSON.
  *
- * @param pivotTableProps - Partial pivot table props with dataOptions
- * @returns NlqTranslationResult with PivotTableJSON or errors
+ * @param pivotTableProps - Partial pivot table props with dataOptions.
+ * @returns NlqTranslationResult with PivotTableJSON or errors.
  * @sisenseInternal
  */
 export const translatePivotTableToJSON = (

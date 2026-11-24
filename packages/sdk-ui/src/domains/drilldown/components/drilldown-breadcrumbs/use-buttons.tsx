@@ -1,10 +1,10 @@
 import React from 'react';
-import { Dispatch, SetStateAction } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import styled from '@emotion/styled';
 import Button from '@mui/material/Button';
-import { Attribute } from '@sisense/sdk-data';
+import type { Attribute } from '@sisense/sdk-data';
 
 import { BREADCRUMBS_BORDER_COLOR } from './drilldown-breadcrumbs.js';
 
@@ -34,7 +34,6 @@ interface Buttons {
   CurrentDrillButton: React.FC;
 }
 
-// eslint-disable-next-line max-lines-per-function
 const useButtons = ({
   clearDrilldownSelections,
   currentDimension,

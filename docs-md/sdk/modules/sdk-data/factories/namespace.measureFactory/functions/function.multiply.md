@@ -18,16 +18,16 @@ Note: Only numbers and numeric measures are supported.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `value1` | [`Measure`](../../../interfaces/interface.Measure.md) \| `number` | First value |
-| `value2` | [`Measure`](../../../interfaces/interface.Measure.md) \| `number` | Second value |
-| `name`? | `string` | Optional name for the new measure |
-| `withParentheses`? | `boolean` | Optional boolean flag whether to wrap the arithmetic operation with parentheses |
+| `value1` | [`Measure`](../../../interfaces/interface.Measure.md) \| `number` | First value. |
+| `value2` | [`Measure`](../../../interfaces/interface.Measure.md) \| `number` | Second value. |
+| `name`? | `string` | Optional name for the new measure. |
+| `withParentheses`? | `boolean` | Optional boolean flag whether to wrap the arithmetic operation with parentheses. |
 
 ## Returns
 
 [`CalculatedMeasure`](../../../interfaces/interface.CalculatedMeasure.md)
 
-A calculated measure instance
+A calculated measure instance.
 
 ## Example
 

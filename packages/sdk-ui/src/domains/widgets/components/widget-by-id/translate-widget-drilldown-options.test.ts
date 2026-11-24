@@ -1,8 +1,7 @@
-/* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
-import { Attribute } from '@sisense/sdk-data';
+import type { Attribute } from '@sisense/sdk-data';
 
-import { Hierarchy } from '../../../../domains/drilldown/hierarchy-model';
-import {
+import type { Hierarchy } from '../../../../domains/drilldown/hierarchy-model';
+import type {
   CartesianChartDataOptions,
   PivotTableSelectableDrilldownOptions,
 } from '../../../../types.js';
@@ -10,8 +9,8 @@ import { jaqlMock } from './__mocks__/jaql-mock.js';
 import { extractDataOptions } from './translate-widget-data-options.js';
 import { verifyColumn } from './translate-widget-data-options.test.js';
 import { extractDrilldownOptions } from './translate-widget-drilldown-options.js';
-import { DatetimeMask } from './types.js';
-import { Panel, PanelItem } from './types.js';
+import type { DatetimeMask } from './types.js';
+import type { Panel, PanelItem } from './types.js';
 
 describe('translate widget drilldown options', () => {
   describe('extractDrilldownOptions', () => {
@@ -77,6 +76,44 @@ describe('translate widget drilldown options', () => {
       ]);
       expect((drilldownOptions?.drilldownPaths?.[2] as Hierarchy).title).toBe('Calendar Hierarchy');
       expect(drilldownOptions?.drilldownPaths?.[3]).toBe('12345');
+    });
+
+    it('formats a drilled sub-day selection from a mask that only carries `dateAndTime`', () => {
+      // Fusion keys a `dateTimeLevel` item's mask under `dateAndTime`, so a saved mask can carry
+      // no entry under the granularity at all; the reader falls back to it, as the data reader
+      // does, instead of leaving the selection with raw member values.
+      // the jaql type declares no date level fields, as for the other sub-day cases
+      const hours = {
+        dim: '[Commerce.Date (Calendar)]',
+        datatype: 'datetime',
+        title: 'DateHours',
+        dateTimeLevel: 'minutes',
+        bucket: '60',
+      } as unknown as PanelItem['jaql'];
+      const panels: Panel[] = [
+        {
+          name: 'categories',
+          items: [
+            {
+              jaql: jaqlMock.category,
+              parent: {
+                format: { mask: { dateAndTime: 'HH:mm' } as DatetimeMask },
+                jaql: hours,
+              },
+              through: {
+                jaql: { ...hours, filter: { members: ['2010-01-01T13:00:00'] } },
+              } as unknown as PanelItem['through'],
+            },
+          ],
+        },
+        { name: 'values', items: [{ jaql: jaqlMock.costAggregated }] },
+      ];
+
+      const selections = extractDrilldownOptions('chart/column', panels)?.drilldownSelections;
+
+      expect(selections?.[0].points).toEqual([
+        { categoryValue: '2010-01-01T13:00:00', categoryDisplayValue: '13:00' },
+      ]);
     });
 
     it('should allow drilldown when multiple drillable items exist and use the first one', () => {

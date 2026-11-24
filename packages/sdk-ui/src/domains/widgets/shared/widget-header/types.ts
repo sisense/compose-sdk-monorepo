@@ -17,12 +17,12 @@ export { WidgetHeaderTargets, type WidgetHeaderTarget } from './widget-header-ta
  * Configuration for inline title editing (e.g. rename widget).
  */
 export type TitleEditorConfig = {
-  /** Whether the title is currently being edited */
+  /** Whether the title is currently being edited. */
   isEditing: boolean;
-  /** Called when the user commits the new title (blur / Enter) */
+  /** Called when the user commits the new title (blur / Enter). */
   onCommit: (newTitle: string) => void;
-  /** Called when the user cancels editing (Escape) */
+  /** Called when the user cancels editing (Escape). */
   onCancel: () => void;
-  /** Called to request entering/leaving edit mode */
+  /** Called to request entering/leaving edit mode. */
   onEditingChange: (editing: boolean) => void;
 };

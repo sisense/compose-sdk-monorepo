@@ -25,7 +25,7 @@ React hook that allows to make authorized fetch request to any Sisense API.
 
 [`UseQueryResult`](../type-aliases/type-alias.UseQueryResult.md)\< `TData`, `TError` \>
 
-Query state that contains the status of the query execution, the result data, or the error if any occurred
+Query state that contains the status of the query execution, the result data, or the error if any occurred.
 
 ## Example
 

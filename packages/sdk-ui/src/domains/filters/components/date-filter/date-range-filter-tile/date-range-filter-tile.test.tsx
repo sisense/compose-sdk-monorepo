@@ -14,6 +14,9 @@ import { SisenseContextProvider } from '@/infra/contexts/sisense-context/sisense
 
 import { DateRangeFilterTile } from './date-range-filter-tile.js';
 
+// The date limits load on the first expand; a loaded CI runner can exceed the 1 s default wait
+const QUERY_WAIT = { timeout: 3000 };
+
 describe('DateRangeFilterTile', () => {
   it.skip('should render DateRangeFilterTile', async () => {
     expect.assertions(2);
@@ -75,7 +78,7 @@ describe('DateRangeFilterTile', () => {
       </SisenseContextProvider>,
     );
 
-    const errorBoxContainer = await findByLabelText('error-box');
+    const errorBoxContainer = await findByLabelText('error-box', {}, QUERY_WAIT);
     fireEvent.mouseEnter(errorBoxContainer);
     const errorBoxText = await findByText(/Error/);
 
@@ -110,7 +113,7 @@ describe('DateRangeFilterTile', () => {
 
     const expandFilterButton = screen.getByLabelText('arrow-down');
     fireEvent.click(expandFilterButton);
-    expect(await screen.findByLabelText('date range filter')).toBeInTheDocument();
+    expect(await screen.findByLabelText('date range filter', {}, QUERY_WAIT)).toBeInTheDocument();
   });
 
   it('starts from the saved expand state and reports toggles through onChange', async () => {
@@ -137,7 +140,7 @@ describe('DateRangeFilterTile', () => {
         />
       </SisenseContextProvider>,
     );
-    expect(await screen.findByLabelText('date range filter')).toBeInTheDocument();
+    expect(await screen.findByLabelText('date range filter', {}, QUERY_WAIT)).toBeInTheDocument();
 
     await user.click(screen.getByLabelText('arrow-down'));
 
@@ -187,7 +190,7 @@ describe('DateRangeFilterTile', () => {
 
     const expandButton = screen.getByTestId('expand-collapse-button');
     fireEvent.click(expandButton);
-    expect(await screen.findByLabelText('date range filter')).toBeInTheDocument();
+    expect(await screen.findByLabelText('date range filter', {}, QUERY_WAIT)).toBeInTheDocument();
 
     fireEvent.click(expandButton);
     fireEvent.click(expandButton);
@@ -197,12 +200,17 @@ describe('DateRangeFilterTile', () => {
   });
 
   it('shows a loader, not the collapsed text, while the first expand loads the date limits', async () => {
+    let receiveRequest: () => void = () => undefined;
+    const requestReceived = new Promise<void>((resolve) => {
+      receiveRequest = resolve;
+    });
     let releaseResponse: () => void = () => undefined;
     const responseReleased = new Promise<void>((resolve) => {
       releaseResponse = resolve;
     });
     server.use(
       http.post('*/api/datasources/:dataSource/jaql', async () => {
+        receiveRequest();
         await responseReleased;
         return HttpResponse.json(jaqlDates);
       }),
@@ -227,11 +235,13 @@ describe('DateRangeFilterTile', () => {
     expect(await screen.findByText('From 2009-01-01')).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('expand-collapse-button'));
-    await waitFor(() => expect(screen.queryByText('From 2009-01-01')).not.toBeInTheDocument());
+    // The date limits query is in flight and held until released
+    await requestReceived;
+    expect(screen.queryByText('From 2009-01-01')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('date range filter')).not.toBeInTheDocument();
 
     releaseResponse();
-    expect(await screen.findByLabelText('date range filter')).toBeInTheDocument();
+    expect(await screen.findByLabelText('date range filter', {}, QUERY_WAIT)).toBeInTheDocument();
   });
 
   it('queries the date limits again when the attribute changes', async () => {

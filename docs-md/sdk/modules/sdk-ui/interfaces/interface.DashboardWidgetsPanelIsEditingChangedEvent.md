@@ -20,4 +20,4 @@ Is the widgets panel layout in editing state?
 
 > **type**: `"widgetsPanel/editMode/isEditing/changed"`
 
-Event type
+Event type.

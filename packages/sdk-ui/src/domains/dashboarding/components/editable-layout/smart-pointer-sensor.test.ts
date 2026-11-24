@@ -1,6 +1,5 @@
 import type { PointerEvent } from 'react';
 
-import type { PointerSensorOptions } from '@dnd-kit/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SmartPointerSensor } from './smart-pointer-sensor.js';
@@ -17,12 +16,9 @@ function activate(
   const onActivation = vi.fn();
   const nativeEvent = { isPrimary, button, target } as unknown as PointerEvent['nativeEvent'];
   const handler = SmartPointerSensor.activators[0].handler;
-  const activated = handler(
-    { nativeEvent } as PointerEvent,
-    {
-      onActivation,
-    } as PointerSensorOptions,
-  );
+  const activated = handler({ nativeEvent } as PointerEvent, {
+    onActivation,
+  });
   return { activated, onActivation };
 }
 

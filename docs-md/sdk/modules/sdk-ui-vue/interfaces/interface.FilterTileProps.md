@@ -20,7 +20,7 @@ Configuration for the filter tile.
 
 > **defaultDataSource**?: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-Default data source used for filter tiles
+Default data source used for filter tiles.
 
 ***
 
@@ -28,7 +28,7 @@ Default data source used for filter tiles
 
 > **filter**: [`Filter`](../../sdk-data/interfaces/interface.Filter.md)
 
-Filter to display
+Filter to display.
 
 ***
 
@@ -36,7 +36,7 @@ Filter to display
 
 > **onChange**: (`filter`) => `void`
 
-Callback to handle filter change
+Callback to handle filter change.
 
 #### Parameters
 
@@ -54,7 +54,7 @@ Callback to handle filter change
 
 > **onDelete**?: () => `void`
 
-Filter delete callback
+Filter delete callback.
 
 #### Returns
 
@@ -66,13 +66,13 @@ Filter delete callback
 
 > **onEdit**?: (`levelIndex`?) => `void`
 
-Filter edit callback
+Filter edit callback.
 
 #### Parameters
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `levelIndex`? | `number` | Index of the filter level that triggers the onEdit action (in the case of a CascadingFilter) |
+| `levelIndex`? | `number` | Index of the filter level that triggers the onEdit action (in the case of a CascadingFilter). |
 
 #### Returns
 

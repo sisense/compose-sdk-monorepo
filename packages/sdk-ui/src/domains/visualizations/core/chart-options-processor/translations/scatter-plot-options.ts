@@ -1,14 +1,15 @@
 import { isMeasureColumn } from '@/domains/visualizations/core/chart-data-options/utils';
-import { SeriesLabels } from '@/types';
+import type { SeriesLabels } from '@/types';
 
-import { ScatterChartDataOptionsInternal } from '../../chart-data-options/types';
-import { PlotOptions } from '../chart-options-service.js';
+import type { ScatterChartDataOptionsInternal } from '../../chart-data-options/types';
+import type { PlotOptions } from '../chart-options-service.js';
 import { prepareDataLabelsOptions } from '../series-labels.js';
-import { ScatterChartDesignOptions } from './design-options.js';
+import type { ScatterChartDesignOptions } from './design-options.js';
 import { applyFormatPlainText, getCompleteNumberFormatConfig } from './number-format-config.js';
-import { ScatterCustomPointOptions } from './scatter-tooltip.js';
-import { HighchartsDataPointContext } from './tooltip-utils.js';
-import { DataLabelsSettings, getRotationType } from './value-label-section.js';
+import type { ScatterCustomPointOptions } from './scatter-tooltip.js';
+import type { HighchartsDataPointContext } from './tooltip-utils.js';
+import type { DataLabelsSettings } from './value-label-section.js';
+import { getRotationType } from './value-label-section.js';
 
 // TODO write API docs
 /** @public */

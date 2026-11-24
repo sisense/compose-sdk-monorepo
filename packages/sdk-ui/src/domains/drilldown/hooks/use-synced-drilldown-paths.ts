@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import { Attribute, DataSource } from '@sisense/sdk-data';
+import type { Attribute, DataSource } from '@sisense/sdk-data';
 import isString from 'lodash-es/isString';
 import partition from 'lodash-es/partition';
 
 import { useHasChanged } from '@/shared/hooks/use-has-changed';
 
-import { Hierarchy, HierarchyId } from '../hierarchy-model/index';
+import type { Hierarchy, HierarchyId } from '../hierarchy-model/index';
 import { useHierarchiesLoader } from './use-hierarchies-loader';
 
 /**

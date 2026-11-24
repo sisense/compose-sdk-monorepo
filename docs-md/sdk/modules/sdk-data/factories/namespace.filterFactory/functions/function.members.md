@@ -17,15 +17,15 @@ Matching is case sensitive.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `attribute` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Attribute to filter on |
-| `members` | `string`[] | Array of member values to filter by |
-| `config`? | [`MembersFilterConfig`](../../../interfaces/interface.MembersFilterConfig.md) | Optional configuration for the filter |
+| `attribute` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Attribute to filter on. |
+| `members` | `string`[] | Array of member values to filter by. |
+| `config`? | [`MembersFilterConfig`](../../../interfaces/interface.MembersFilterConfig.md) | Optional configuration for the filter. |
 
 ## Returns
 
 [`Filter`](../../../interfaces/interface.Filter.md)
 
-A filter instance
+A filter instance.
 
 ## Example
 

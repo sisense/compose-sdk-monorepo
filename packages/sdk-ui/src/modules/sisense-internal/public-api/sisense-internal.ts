@@ -17,6 +17,10 @@ export {
 } from '@/domains/widgets/components/widget-by-id/types';
 export { getDashboardModel } from '@/domains/dashboarding/dashboard-model/get-dashboard-model.js';
 export { useDashboardModel } from '@/domains/dashboarding/dashboard-model';
+export {
+  getDashboardWidgetQueryParams,
+  type DashboardWidgetQueryParams,
+} from '@/domains/dashboarding/common-filters/dashboard-widget-query.js';
 
 // Scroll to a widget and highlight it — one animation for every dashboard host.
 export {
@@ -48,6 +52,7 @@ export type {
   WidgetAbilities,
   WidgetInteraction,
 } from '@/domains/widgets/widget-identity/types';
+export { resolvePluginAbilities } from '@/infra/plugins/widget-plugins/resolve-plugin-abilities';
 
 // Widget data slots — for host editors that build data panels from Compose SDK slot descriptions.
 export {
@@ -68,6 +73,10 @@ export type {
   VisualizationSkeletonVariant,
   WidgetMetadata,
 } from '@/domains/widgets/widget-metadata/types';
+
+// The registered widget types — the React twin of `getWidgetMetadata`, for a host that needs every
+// widget type the app can render, plugins included. Registration stays with `useCustomWidgets`.
+export { useWidgetMetadata } from '@/domains/widgets/widget-definitions';
 
 // Plugins
 export { createDataOptionsFromPanels } from '@/domains/widgets/components/widget-by-id/translate-widget-data-options';
@@ -166,6 +175,27 @@ export type {
   DashboardCustomization,
   DashboardStateApi,
 } from '@/domains/dashboarding/dashboard-module/types.js';
+
+// Dashboard controller
+export type {
+  AddWidgetOptions,
+  DashboardController,
+  DispatchResult,
+} from '@/domains/dashboarding/state/controller.js';
+export {
+  DashboardControllerError,
+  isDashboardControllerError,
+  type DashboardControllerErrorCode,
+} from '@/domains/dashboarding/state/errors.js';
+export type {
+  DashboardAction,
+  DashboardActionOf,
+} from '@/domains/dashboarding/state/actions/index.js';
+export type {
+  DashboardDocument,
+  DashboardStateSnapshot,
+} from '@/domains/dashboarding/state/types.js';
+export type { DashboardUserAuth } from '@/domains/dashboarding/dashboard-model';
 export { withHeaderItem } from '@/domains/dashboarding/dashboard-helpers.js';
 
 // Dashboard persistence
@@ -207,6 +237,12 @@ export { AddFilterDataBrowser } from '@/domains/data-browser/add-filter-popover/
 // Formula editor — mounted by the Fusion widget editor through the sisense-client
 // `formula-editor` wrapper app, in place of the legacy formula editor.
 export { FormulaEditor, useSharedFormulas } from '@/domains/formulas/formula-editor';
+// Shared formula Manage dialog — one shared formula on its overview, for a host page that lists them.
+export { SharedFormulaManageDialog } from '@/domains/formulas/formula-editor';
+// Shared formula Create dialog — a new shared formula from + Add new on a host page that lists them.
+export { SharedFormulaCreateDialog } from '@/domains/formulas/formula-editor';
+// Shared formula Delete dialog — the confirmation before a delete, for a host page that lists them.
+export { SharedFormulaDeleteDialog } from '@/domains/formulas/formula-editor';
 // Also in `./internal`: the wrapper lists a data source's columns for the editor with it.
 export { useGetDataSourceFields } from '@/domains/data-browser/data-source-dimensional-model';
 export type {
@@ -224,8 +260,13 @@ export type {
   FormulaDraft,
   FunctionEntry,
   SharedFormula,
+  SharedFormulaAccess,
+  SharedFormulaCreateDetails,
+  SharedFormulaCreateDialogProps,
+  SharedFormulaDeleteDialogProps,
   SharedFormulaDetails,
   SharedFormulaItem,
+  SharedFormulaManageDialogProps,
 } from '@/domains/formulas/formula-editor';
 
 // Translations — for a host that builds its own runtime bundle from the package entries

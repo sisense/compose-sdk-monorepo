@@ -1,7 +1,7 @@
 import React, { type FunctionComponent, useState } from 'react';
 
 import { asSisenseComponent } from '../../../infra/decorators/component-decorators/as-sisense-component';
-import { ExecuteQueryByWidgetIdProps } from '../../../props';
+import type { ExecuteQueryByWidgetIdProps } from '../../../props';
 import { useExecuteQueryByWidgetIdInternal } from '../hooks/use-execute-query-by-widget-id/use-execute-query-by-widget-id';
 
 /**
@@ -37,8 +37,8 @@ import { useExecuteQueryByWidgetIdInternal } from '../hooks/use-execute-query-by
  * }
  * </ExecuteQueryByWidgetId>
  * ```
- * @param props - ExecuteQueryByWidgetId properties
- * @returns ExecuteQueryByWidgetId component
+ * @param props - ExecuteQueryByWidgetId properties.
+ * @returns ExecuteQueryByWidgetId component.
  * @group Fusion Assets
  * @fusionEmbed
  * @public

@@ -1,7 +1,8 @@
 import type { WidgetPlugin } from '@sisense/sdk-ui';
 
 import { DesignPanel } from './components/DesignPanel.js';
-import { Visualization, VisualizationProps } from './components/Visualization.js';
+import type { VisualizationProps } from './components/Visualization.js';
+import { Visualization } from './components/Visualization.js';
 
 const plugin: WidgetPlugin<VisualizationProps> = {
   name: 'PLUGIN_NAME',

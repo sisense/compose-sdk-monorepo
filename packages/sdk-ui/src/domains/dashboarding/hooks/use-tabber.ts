@@ -1,11 +1,18 @@
 import { useCallback, useMemo } from 'react';
 
-import { WidgetId, WidgetsPanelColumnLayout } from '@/domains/dashboarding/dashboard-model';
-import { WidgetPanelLayoutManager } from '@/domains/dashboarding/hooks/use-widgets-layout';
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { WidgetId, WidgetsPanelColumnLayout } from '@/domains/dashboarding/dashboard-model';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { officialPluginByCsdkType, TABBER_FUSION_TYPE } from '@/domains/widgets/widget-identity';
-import { TabberButtonsWidgetProps } from '@/props';
+import type { TabberButtonsWidgetProps } from '@/props';
 import { useSyncedState } from '@/shared/hooks/use-synced-state';
+
+/** Derives the rendered widgets panel layout from the authored one. */
+export type WidgetPanelLayoutManager = {
+  /** Returns the rendered layout for an authored layout. */
+  manageLayout: (layout: WidgetsPanelColumnLayout) => WidgetsPanelColumnLayout;
+  /** The manager's name. */
+  name: string;
+};
 
 /** Hook that applies tabber widgets to dashboard widgets and layout. */
 export type UseTabber = ({
@@ -64,9 +71,9 @@ export const isTabberButtonsWidget = (widget: WidgetProps): widget is TabberButt
 
 /**
  * Checks if a widget ID exists in the layout.
- * @param layout - The layout to search in
- * @param widgetId - The widget ID to check for
- * @returns true if the widget exists in the layout, false otherwise
+ * @param layout - The layout to search in.
+ * @param widgetId - The widget ID to check for.
+ * @returns True if the widget exists in the layout, false otherwise.
  */
 function widgetExistsInLayout(layout: WidgetsPanelColumnLayout, widgetId: string): boolean {
   return layout.columns.some((column) =>
@@ -77,9 +84,9 @@ function widgetExistsInLayout(layout: WidgetsPanelColumnLayout, widgetId: string
 /**
  * Filters tabber config to only include tabbers that exist in the layout.
  * This ensures that deleted tabber widgets don't affect widget visibility.
- * @param tabbersConfig - The full tabber configuration
- * @param layout - The current layout
- * @returns Filtered tabber config containing only tabbers present in the layout
+ * @param tabbersConfig - The full tabber configuration.
+ * @param layout - The current layout.
+ * @returns Filtered tabber config containing only tabbers present in the layout.
  */
 function filterTabbersConfigByLayout(
   tabbersConfig: TabbersConfig,
@@ -121,41 +128,6 @@ function isVisible(
 }
 
 /**
- * Creates a layout transformer that hides widgets of inactive tabber tabs.
- *
- * @param tabbersOptions - Configuration of the tabbers in the dashboard.
- * @param tabberState - Selected tab index per tabber widget ID.
- * @returns A function that transforms a layout by hiding widgets of inactive tabs.
- */
-export const modifyLayout =
-  (tabbersOptions: TabbersConfig, tabberState: Record<string, number>) =>
-  (layout: WidgetsPanelColumnLayout): WidgetsPanelColumnLayout => {
-    const isAnyTabberConfig = Object.keys(tabbersOptions).length > 0;
-
-    return {
-      ...layout,
-      columns: layout.columns.map((column) => {
-        return {
-          ...column,
-          rows: column.rows.map((row) => {
-            return {
-              ...row,
-              cells: row.cells.map((cell) => {
-                return {
-                  ...cell,
-                  ...(isAnyTabberConfig
-                    ? { hidden: !isVisible(cell.widgetId, tabbersOptions, tabberState) }
-                    : null),
-                };
-              }),
-            };
-          }),
-        };
-      }),
-    };
-  };
-
-/**
  * Gets the selected tabs from the list of widget props.
  * Returns a record of widget IDs and the index of the selected tab for each tabber widget.
  * @param widgets - The list of widget props.
@@ -188,7 +160,7 @@ const useSelectedTabs = (
 
 /**
  * Hook that modifies widget properties so it became a tabber widget.
- * Incapsulates logic for updating layout via navigating tabs
+ * Incapsulates logic for updating layout via navigating tabs.
  * @param widgets
  * @param tabbersConfigs
  */

@@ -1,4 +1,4 @@
-import { BaseJaql, FormulaJaql } from '@sisense/sdk-data';
+import type { BaseJaql, FormulaJaql } from '@sisense/sdk-data';
 
 export const jaqlMock = {
   ageRange: {

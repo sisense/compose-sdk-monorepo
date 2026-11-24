@@ -34,7 +34,7 @@ and another condition stating that a positive data value is green.
 
 **conditions**?: [`DataColorCondition`](type-alias.DataColorCondition.md)[]
 
-Array of color conditions
+Array of color conditions.
 
 ***
 
@@ -42,7 +42,7 @@ Array of color conditions
 
 **defaultColor**?: `string`
 
-Default color when no condition is met
+Default color when no condition is met.
 
 ***
 
@@ -50,4 +50,4 @@ Default color when no condition is met
 
 **type**: `"conditional"`
 
-Color options type
+Color options type.

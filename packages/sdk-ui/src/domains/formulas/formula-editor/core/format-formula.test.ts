@@ -43,6 +43,12 @@ describe('formatFormula', () => {
     expect(formatFormula('[a] > 0 AND ([b] < 1)')).toBe('[a] > 0 AND (\n  [b] < 1\n)');
   });
 
+  it('keeps a Like call inline: Like is a function, not a keyword', () => {
+    expect(
+      formatFormula("IF(Like([Category], 'Home%Subwoofers'), 'Home subwoofers', 'Other')"),
+    ).toBe("IF(Like([Category], 'Home%Subwoofers'), 'Home subwoofers', 'Other')");
+  });
+
   it('keeps a two-character comparison whole', () => {
     expect(formatFormula('IF(Sum([Sales]) <= 100, 1, 0)')).toBe('IF(Sum([Sales]) <= 100, 1, 0)');
     expect(formatFormula('IF([a] <> [b], 1, 0)')).toBe('IF([a] <> [b], 1, 0)');

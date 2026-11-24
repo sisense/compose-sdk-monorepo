@@ -63,6 +63,8 @@ export interface QueryPillProps {
    * When `0` or omitted, the full label is shown.
    */
   maxLength?: number;
+  /** `'compact'` fits the pill to a single line of body text. Defaults to `'default'`. */
+  size?: 'default' | 'compact';
 }
 
 /**
@@ -73,6 +75,7 @@ export const QueryPill: FunctionComponent<QueryPillProps> = ({
   showTooltip = true,
   tooltipBoundaryElement,
   maxLength = 0,
+  ...presentation
 }) => {
   const { t } = useTranslation();
   const { bg, text } = item.color ?? PILL_COLORS[item.category];
@@ -107,7 +110,9 @@ export const QueryPill: FunctionComponent<QueryPillProps> = ({
 
   const pill = (
     <span
-      className="csdk-inline-flex csdk-min-h-min csdk-items-center csdk-rounded csdk-px-2 csdk-py-1 csdk-font-normal csdk-whitespace-nowrap csdk-max-w-full"
+      className={`csdk-inline-flex csdk-min-h-min csdk-items-center csdk-rounded csdk-px-2 ${
+        presentation.size === 'compact' ? 'csdk-py-px' : 'csdk-py-1'
+      } csdk-font-normal csdk-whitespace-nowrap csdk-max-w-full`}
       style={{
         backgroundColor: bg,
         color: text,

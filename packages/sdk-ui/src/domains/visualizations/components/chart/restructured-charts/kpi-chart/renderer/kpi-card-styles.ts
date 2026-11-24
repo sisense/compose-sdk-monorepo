@@ -1,11 +1,11 @@
 import styled from '@emotion/styled';
 
-import {
+import type {
   KpiChartDesignOptions,
   KpiTextStyleInternal,
 } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
-import { Themable } from '@/infra/contexts/theme-provider/types.js';
-import { KpiTitleAlign } from '@/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types.js';
+import type { KpiTitleAlign } from '@/types';
 
 type CardLayout = KpiChartDesignOptions['layout'];
 
@@ -225,8 +225,8 @@ export const SparklineArea = styled.div`
  * headline value, comparison primary line) from a resolved {@link KpiTextStyleInternal}.
  * `font-family` falls back to `inherit`, which resolves to the theme font set on {@link CardRoot}.
  *
- * @param props - Styled-component props carrying the resolved typography as `$textStyle`
- * @returns The `font-family` / `font-weight` / `font-style` / `text-transform` declarations
+ * @param props - Styled-component props carrying the resolved typography as `$textStyle`.
+ * @returns The `font-family` / `font-weight` / `font-style` / `text-transform` declarations.
  */
 function textStyleRules({ $textStyle }: { $textStyle: KpiTextStyleInternal }): string {
   return `

@@ -1,12 +1,12 @@
 /**
- * Input/Output Collection Decorator for Runtime Test Data Generation
+ * Input/Output Collection Decorator for Runtime Test Data Generation.
  *
  * This module provides a decorator that collects unique input/output snapshots
  * of function calls during runtime. This is useful for generating unit test data
  * from actual application usage.
  *
  * Usage:
- * 1. Wrap your function with the decorator:
+ * 1. Wrap your function with the decorator, as shown below.
  *    ```ts
  *    // With configuration:
  *    const myFunction = withInputOutputCollection({ maxSnapshots: 100 })(originalFunction);
@@ -17,28 +17,28 @@
  *      functionName: 'myCustomName'
  *    })(originalFunction);
  *
-
+ *
  *    ```
  *
- * 2. Run your application and exercise the function with various inputs
+ * 2. Run your application and exercise the function with various inputs.
  *
  * 3. In the browser console (development only), call:
- *    - `printCollectedInfo()` - to view all collected data
- *    - `getCollectedData()` - to get data programmatically
- *    - `exportCollectedDataAsJson()` - to export as JSON string with function serialization
- *    - `parseCollectedDataFromJson(jsonString)` - to parse exported JSON and get function placeholders
- *    - `clearCollectedData()` - to clear collected data
- *    - `cleanup()` - to completely clean up the collector
+ *    - `printCollectedInfo()` - to view all collected data.
+ *    - `getCollectedData()` - to get data programmatically.
+ *    - `exportCollectedDataAsJson()` - to export as JSON string with function serialization.
+ *    - `parseCollectedDataFromJson(jsonString)` - to parse exported JSON and get function placeholders.
+ *    - `clearCollectedData()` - to clear collected data.
+ *    - `cleanup()` - to completely clean up the collector.
  *
  * Features:
- * - Intelligent deduplication prevents collecting identical input/output pairs
- * - Robust deep equality checking handles functions, dates, and complex objects
- * - Statistics tracking shows total calls vs unique snapshots
- * - Configurable maximum number of snapshots
- * - Deep cloning of inputs and outputs to avoid reference issues
- * - Proper function serialization for unit test generation
- * - Browser console integration for easy access (development only)
- * - Automatic cleanup when no collected data remains
+ * - Intelligent deduplication prevents collecting identical input/output pairs.
+ * - Robust deep equality checking handles functions, dates, and complex objects.
+ * - Statistics tracking shows total calls vs unique snapshots.
+ * - Configurable maximum number of snapshots.
+ * - Deep cloning of inputs and outputs to avoid reference issues.
+ * - Proper function serialization for unit test generation.
+ * - Browser console integration for easy access (development only).
+ * - Automatic cleanup when no collected data remains.
  */
 
 // Using custom deep equality check to avoid external dependencies
@@ -64,14 +64,14 @@ const globalCollectionStore = new Map<string, CollectionStore>();
 let windowUtilitiesAttached = false;
 
 /**
- * Checks if we're running in development environment
+ * Checks if we're running in development environment.
  */
 function isDevelopmentEnvironment(): boolean {
   return process.env.NODE_ENV === 'development';
 }
 
 /**
- * Attaches utility functions to window object for browser access in development only
+ * Attaches utility functions to window object for browser access in development only.
  */
 function attachWindowUtilities(): void {
   if (windowUtilitiesAttached || typeof window === 'undefined' || !isDevelopmentEnvironment()) {
@@ -89,7 +89,7 @@ function attachWindowUtilities(): void {
 }
 
 /**
- * Removes utility functions from window object
+ * Removes utility functions from window object.
  */
 function detachWindowUtilities(): void {
   if (!windowUtilitiesAttached || typeof window === 'undefined') {
@@ -110,18 +110,18 @@ function detachWindowUtilities(): void {
  * Decorator that collects unique input/output snapshots for a function during runtime.
  * Useful for generating unit test data from actual application usage.
  *
- * Uses currying pattern: withInputOutputCollection(config)(functionToDecorate)
+ * Uses currying pattern: withInputOutputCollection(config)(functionToDecorate).
  *
- * @param options - Configuration options for the collector
- * @returns Function that takes the function to decorate and returns the decorated function
+ * @param options - Configuration options for the collector.
+ * @returns Function that takes the function to decorate and returns the decorated function.
  */
 export function withInputOutputCollection<TFunction extends (...args: any[]) => any>(
   options: {
-    /** Maximum number of unique snapshots to collect (default: 100) */
+    /** Maximum number of unique snapshots to collect (default: 100). */
     maxSnapshots?: number;
-    /** Custom equality function for comparing arguments (default: deep equality) */
+    /** Custom equality function for comparing arguments (default: deep equality). */
     equalityFn?: (a: any[], b: any[]) => boolean;
-    /** Optional custom function name (defaults to function.name) */
+    /** Optional custom function name (defaults to function.name). */
     functionName?: string;
   } = {},
 ) {
@@ -266,7 +266,7 @@ export function cleanup(): void {
  * Exports collected data as JSON string with proper function serialization.
  * Functions are represented as `[[Function - {functionName}]]` strings for easy replacement in unit tests.
  *
- * Example output:
+ * The output looks like this.
  * ```json
  * {
  *   "buildHighchartsOptions": {
@@ -289,8 +289,8 @@ export function exportCollectedDataAsJson(): string {
  * Parses JSON data exported by exportCollectedDataAsJson and provides a function map for mocking.
  * This is a utility function for unit tests to easily replace function placeholders with mocks.
  *
- * @param jsonData - The JSON string exported by exportCollectedDataAsJson
- * @returns Object containing parsed data and a list of function placeholders found
+ * @param jsonData - The JSON string exported by exportCollectedDataAsJson.
+ * @returns Object containing parsed data and a list of function placeholders found.
  */
 export function parseCollectedDataFromJson(jsonData: string): {
   data: Record<string, CollectionStore>;

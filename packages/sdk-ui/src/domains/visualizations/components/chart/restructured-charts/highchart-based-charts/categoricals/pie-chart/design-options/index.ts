@@ -2,11 +2,11 @@ import cloneDeep from 'lodash-es/cloneDeep';
 
 import { chartSubtypeToDesignOptions } from '@/domains/visualizations/core/chart-options-processor/subtype-to-design-options.js';
 import { BaseDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/base-design-options.js';
-import { PieType } from '@/domains/visualizations/core/chart-options-processor/translations/pie-plot-options.js';
+import type { PieType } from '@/domains/visualizations/core/chart-options-processor/translations/pie-plot-options.js';
 import { PIE_STYLE_DEFAULTS } from '@/domains/widgets/built-in-widgets/pie/style-defaults';
-import { ChartStyleOptions, PieSeriesLabels } from '@/types';
+import type { ChartStyleOptions, PieSeriesLabels } from '@/types';
 
-import { PieChartDesignOptions, PieChartStyleOptions } from '../types.js';
+import type { PieChartDesignOptions, PieChartStyleOptions } from '../types.js';
 
 const DefaultPieType = 'classic';
 const DefaultPieSeriesLabels: PieSeriesLabels = {

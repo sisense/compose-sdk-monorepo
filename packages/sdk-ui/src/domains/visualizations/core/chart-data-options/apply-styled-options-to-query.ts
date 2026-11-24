@@ -1,5 +1,5 @@
+import type { Attribute, Measure } from '@sisense/sdk-data';
 import {
-  Attribute,
   convertSortDirectionToSort,
   FORECAST_PREFIX,
   isAttributeInstance,
@@ -7,7 +7,6 @@ import {
   isMeasureInstance,
   isSortDirection,
   isTrendMeasure,
-  Measure,
   measureFactory,
   TREND_PREFIX,
 } from '@sisense/sdk-data';

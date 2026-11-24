@@ -23,13 +23,13 @@ Data point in an Areamap chart.
 > >
 > > **color**: [`DataPointEntry`](type-alias.DataPointEntry.md)[]
 > >
-> > Data point entries for the `color` data options
+> > Data point entries for the `color` data options.
 > >
 > > ### `entries.geo`
 > >
 > > **geo**: [`DataPointEntry`](type-alias.DataPointEntry.md)[]
 > >
-> > Data point entries for the `geo` data options
+> > Data point entries for the `geo` data options.
 > >
 > >
 >

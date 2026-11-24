@@ -23,7 +23,7 @@ export type UseCsvQueryLoaderResult = {
  * Hook that executes a CSV query on demand and triggers a browser file download.
  * Call `execute` with query params to start the download; no params are needed at hook initialisation.
  *
- * @returns `execute` callback
+ * @returns `execute` callback.
  */
 export function useCsvQueryFileLoader(): UseCsvQueryLoaderResult {
   const [pendingParams, setPendingParams] = useState<CsvExecuteParams | null>(null);

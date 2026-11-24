@@ -15,8 +15,8 @@ export const ModulesContext = createContext<ModulesApiRegistry | null>(null);
  * ```ts
  * const chartBuilders = useModuleApiRegistry(VisualizationsModule, 'chartBuilders');
  * ```
- * @throws if used outside a `ModuleProvider`.
- * @throws if `module` was not registered in the enclosing provider.
+ * @throws If used outside a `ModuleProvider`.
+ * @throws If `module` was not registered in the enclosing provider.
  *
  * @alpha
  */

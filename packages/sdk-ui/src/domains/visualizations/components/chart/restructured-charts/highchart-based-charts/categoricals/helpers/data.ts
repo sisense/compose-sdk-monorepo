@@ -1,7 +1,7 @@
-import { CategoricalChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
-import { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor.js';
+import type { CategoricalChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor.js';
 import { categoricalData } from '@/domains/visualizations/core/chart-data/categorical-data.js';
-import { CategoricalChartData } from '@/domains/visualizations/core/chart-data/types.js';
+import type { CategoricalChartData } from '@/domains/visualizations/core/chart-data/types.js';
 
 import { loadDataBySingleQuery } from '../../../helpers/data-loading.js';
 

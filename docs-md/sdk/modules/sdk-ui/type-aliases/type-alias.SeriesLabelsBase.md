@@ -12,7 +12,7 @@ title: SeriesLabelsBase
 
 **backgroundColor**?: `"auto"` \| [`GradientColor`](type-alias.GradientColor.md) \| `string`
 
-Background color of the labels. `auto` uses the same color as the data point
+Background color of the labels. `auto` uses the same color as the data point.
 
 ***
 
@@ -20,7 +20,7 @@ Background color of the labels. `auto` uses the same color as the data point
 
 **borderColor**?: [`GradientColor`](type-alias.GradientColor.md) \| `string`
 
-Color of the labels border
+Color of the labels border.
 
 ***
 
@@ -28,7 +28,7 @@ Color of the labels border
 
 **borderRadius**?: `number`
 
-Border radius in pixels applied to the labels border, if visible
+Border radius in pixels applied to the labels border, if visible.
 
 #### Default
 
@@ -42,7 +42,7 @@ Border radius in pixels applied to the labels border, if visible
 
 **borderWidth**?: `number`
 
-Border width of the series labels, in pixels
+Border width of the series labels, in pixels.
 
 ***
 
@@ -50,7 +50,7 @@ Border width of the series labels, in pixels
 
 **enabled**: `boolean`
 
-Boolean flag that defines if series labels should be shown on the chart
+Boolean flag that defines if series labels should be shown on the chart.
 
 ***
 
@@ -58,7 +58,7 @@ Boolean flag that defines if series labels should be shown on the chart
 
 **padding**?: `number`
 
-Padding of the series labels, in pixels
+Padding of the series labels, in pixels.
 
 ***
 
@@ -66,7 +66,7 @@ Padding of the series labels, in pixels
 
 **prefix**?: `string`
 
-Text to be shown before the series labels
+Text to be shown before the series labels.
 
 ***
 
@@ -75,7 +75,7 @@ Text to be shown before the series labels
 **rotation**?: `number`
 
 Rotation of series labels (in degrees)
-Note that due to a more complex structure, backgrounds, borders and padding will be lost on a rotated data label
+Note that due to a more complex structure, backgrounds, borders and padding will be lost on a rotated data label.
 
 ***
 
@@ -83,7 +83,7 @@ Note that due to a more complex structure, backgrounds, borders and padding will
 
 **suffix**?: `string`
 
-Text to be shown after the series labels
+Text to be shown after the series labels.
 
 ***
 
@@ -91,7 +91,7 @@ Text to be shown after the series labels
 
 **textStyle**?: [`SeriesLabelsTextStyle`](type-alias.SeriesLabelsTextStyle.md)
 
-Styling for labels text
+Styling for labels text.
 
 ***
 
@@ -99,7 +99,7 @@ Styling for labels text
 
 **xOffset**?: `number`
 
-Horizontal offset of the labels in pixels, relative to its horizontal alignment specified via `align`
+Horizontal offset of the labels in pixels, relative to its horizontal alignment specified via `align`.
 
 #### Default
 
@@ -113,7 +113,7 @@ Horizontal offset of the labels in pixels, relative to its horizontal alignment 
 
 **yOffset**?: `number`
 
-Vertical offset of the labels in pixels, relative to its vertical alignment specified via `verticalAlign`
+Vertical offset of the labels in pixels, relative to its vertical alignment specified via `verticalAlign`.
 
 #### Default
 

@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import {
+import type {
   Attribute,
   Data,
   DataSource,
   Filter,
   FilterRelations,
-  isDataSource,
   Measure,
 } from '@sisense/sdk-data';
+import { isDataSource } from '@sisense/sdk-data';
 import { getFilterListAndRelationsJaql } from '@sisense/sdk-data';
 import isEqual from 'lodash-es/isEqual';
 
@@ -18,16 +18,14 @@ import {
   isFiltersChanged,
   isRelationsChanged,
 } from '../../../../../shared/utils/filters-comparator';
-import { ChartType } from '../../../../../types';
+import type { ChartType } from '../../../../../types';
 import { applyDateFormats } from '../../../../query-execution/core/query-result-date-formatting';
-import { ChartDataOptionsInternal } from '../../../core/chart-data-options/types';
-import {
-  DataColumnNamesMapping,
-  validateDataOptionsAgainstData,
-} from '../../../core/chart-data-options/validate-data-options';
+import type { ChartDataOptionsInternal } from '../../../core/chart-data-options/types';
+import type { DataColumnNamesMapping } from '../../../core/chart-data-options/validate-data-options';
+import { validateDataOptionsAgainstData } from '../../../core/chart-data-options/validate-data-options';
 import '../chart.css';
 import { deriveChartFamily } from './derive-chart-family';
-import { LoadDataFunction } from './get-load-data-function';
+import type { LoadDataFunction } from './get-load-data-function';
 
 type DataSet = DataSource | Data | undefined;
 

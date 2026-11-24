@@ -1,8 +1,8 @@
 import { getCartesianChartOptions } from '@/domains/visualizations/core/chart-options-processor/cartesian/cartesian-chart-options.js';
-import { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
+import type { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
 
-import { BuildContext } from '../../../types.js';
-import { CartesianChartTypes } from '../../types.js';
+import type { BuildContext } from '../../../types.js';
+import type { CartesianChartTypes } from '../../types.js';
 
 export const getLegacyCartesianChartOptions = (
   ctx: BuildContext<CartesianChartTypes>,

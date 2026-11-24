@@ -4,7 +4,7 @@ title: CalendarHeatmapStyleOptions
 
 # Interface CalendarHeatmapStyleOptions
 
-Configuration options that define functional style of the various elements of calendar-heatmap chart
+Configuration options that define functional style of the various elements of calendar-heatmap chart.
 
 ## Properties
 
@@ -12,7 +12,7 @@ Configuration options that define functional style of the various elements of ca
 
 > **cellLabels**?: [`CalendarHeatmapCellLabels`](../type-aliases/type-alias.CalendarHeatmapCellLabels.md)
 
-Configuration for day numbers (1-31) in calendar cells
+Configuration for day numbers (1-31) in calendar cells.
 
 ***
 
@@ -20,7 +20,7 @@ Configuration for day numbers (1-31) in calendar cells
 
 > **dayLabels**?: `object`
 
-Configuration for weekday names in the header
+Configuration for weekday names in the header.
 
 #### Type declaration
 
@@ -28,7 +28,7 @@ Configuration for weekday names in the header
 >
 > **enabled**?: `boolean`
 >
-> Boolean flag that defines if calendar weekday names should be shown
+> Boolean flag that defines if calendar weekday names should be shown.
 >
 > ###### Default
 >
@@ -40,17 +40,17 @@ Configuration for weekday names in the header
 >
 > **style**?: [`TextStyle`](../type-aliases/type-alias.TextStyle.md)
 >
-> Style configuration for calendar weekday names
+> Style configuration for calendar weekday names.
 >
 > ::: warning Deprecated
-> Please use `textStyle` instead
+> Please use `textStyle` instead.
 > :::
 >
 > ##### `dayLabels.textStyle`
 >
 > **textStyle**?: [`TextStyle`](../type-aliases/type-alias.TextStyle.md)
 >
-> Style configuration for calendar weekday names
+> Style configuration for calendar weekday names.
 >
 >
 
@@ -63,7 +63,7 @@ Configuration for weekday names in the header
 Total height of the component, which is considered in the following order of priority:
 
 1. Value passed to this property (in pixels).
-2. Height of the container wrapping this component
+2. Height of the container wrapping this component.
 3. Default value of 400px (for component without header) or 425px (for component with header).
 
 ***
@@ -72,7 +72,7 @@ Total height of the component, which is considered in the following order of pri
 
 > **monthLabels**?: `object`
 
-Configuration for month names in multi-month view types
+Configuration for month names in multi-month view types.
 
 #### Type declaration
 
@@ -80,7 +80,7 @@ Configuration for month names in multi-month view types
 >
 > **enabled**?: `boolean`
 >
-> Boolean flag that defines if month names should be shown
+> Boolean flag that defines if month names should be shown.
 >
 > ###### Default
 >
@@ -92,17 +92,17 @@ Configuration for month names in multi-month view types
 >
 > **style**?: [`TextStyle`](../type-aliases/type-alias.TextStyle.md)
 >
-> Style configuration for month names
+> Style configuration for month names.
 >
 > ::: warning Deprecated
-> Please use `textStyle` instead
+> Please use `textStyle` instead.
 > :::
 >
 > ##### `monthLabels.textStyle`
 >
 > **textStyle**?: [`TextStyle`](../type-aliases/type-alias.TextStyle.md)
 >
-> Style configuration for month names
+> Style configuration for month names.
 >
 >
 
@@ -112,7 +112,7 @@ Configuration for month names in multi-month view types
 
 > **pagination**?: `object`
 
-Configuration for pagination controls in multi-month view types
+Configuration for pagination controls in multi-month view types.
 
 #### Type declaration
 
@@ -120,7 +120,7 @@ Configuration for pagination controls in multi-month view types
 >
 > **enabled**?: `boolean`
 >
-> Boolean flag that defines if pagination controls should be shown
+> Boolean flag that defines if pagination controls should be shown.
 >
 > ###### Default
 >
@@ -132,13 +132,13 @@ Configuration for pagination controls in multi-month view types
 >
 > **startMonth**?: `Date`
 >
-> Start month to display when the chart is first rendered
+> Start month to display when the chart is first rendered.
 >
 > ##### `pagination.textStyle`
 >
 > **textStyle**?: [`TextStyle`](../type-aliases/type-alias.TextStyle.md)
 >
-> Style configuration for pagination controls text
+> Style configuration for pagination controls text.
 >
 >
 
@@ -148,7 +148,7 @@ Configuration for pagination controls in multi-month view types
 
 > **startOfWeek**?: [`CalendarDayOfWeek`](../type-aliases/type-alias.CalendarDayOfWeek.md)
 
-Determines which day of the week to start the calendar with
+Determines which day of the week to start the calendar with.
 
 #### Default
 
@@ -162,7 +162,7 @@ Determines which day of the week to start the calendar with
 
 > **subtype**?: [`CalendarHeatmapSubtype`](../type-aliases/type-alias.CalendarHeatmapSubtype.md)
 
-Calendar heatmap chart subtype
+Calendar heatmap chart subtype.
 
 #### Default
 
@@ -176,7 +176,7 @@ Calendar heatmap chart subtype
 
 > **viewType**?: [`CalendarHeatmapViewType`](../type-aliases/type-alias.CalendarHeatmapViewType.md)
 
-View type determines how many months to display: 'month' (1), 'quarter' (3), 'half-year' (6), 'year' (12)
+View type determines how many months to display: 'month' (1), 'quarter' (3), 'half-year' (6), 'year' (12).
 
 ***
 
@@ -184,7 +184,7 @@ View type determines how many months to display: 'month' (1), 'quarter' (3), 'ha
 
 > **weekends**?: `object`
 
-Configuration for weekend days
+Configuration for weekend days.
 
 #### Type declaration
 
@@ -192,7 +192,7 @@ Configuration for weekend days
 >
 > **cellColor**?: `string`
 >
-> Calendar cell color for weekend days
+> Calendar cell color for weekend days.
 >
 > ###### Default
 >
@@ -204,13 +204,13 @@ Configuration for weekend days
 >
 > **days**?: [`CalendarDayOfWeek`](../type-aliases/type-alias.CalendarDayOfWeek.md)[]
 >
-> Weekend days - defaults to ['saturday', 'sunday']
+> Weekend days - defaults to ['saturday', 'sunday'].
 >
 > ##### `weekends.enabled`
 >
 > **enabled**?: `boolean`
 >
-> Boolean flag that enables/disables weekend highlighting
+> Boolean flag that enables/disables weekend highlighting.
 >
 > ###### Default
 >
@@ -222,7 +222,7 @@ Configuration for weekend days
 >
 > **hideValues**?: `boolean`
 >
-> Whether to hide values in tooltip for weekend days
+> Whether to hide values in tooltip for weekend days.
 >
 > ###### Default
 >
@@ -240,6 +240,6 @@ Configuration for weekend days
 
 Total width of the component, which is considered in the following order of priority:
 
-1. Value passed to this property (in pixels)
-2. Width of the container wrapping this component
-3. Default value of 400px
+1. Value passed to this property (in pixels).
+2. Width of the container wrapping this component.
+3. Default value of 400px.

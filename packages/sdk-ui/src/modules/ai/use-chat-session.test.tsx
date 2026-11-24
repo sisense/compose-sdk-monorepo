@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import { renderHook, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
@@ -7,7 +7,7 @@ import { server } from '@/__mocks__/msw';
 
 import { contexts } from './__mocks__/data.js';
 import { AiTestWrapper } from './__mocks__/index.js';
-import { Chat, ChatContextDetails, ChatMessage } from './api/types.js';
+import type { Chat, ChatContextDetails, ChatMessage } from './api/types.js';
 import { isNlqMessage, isTextMessage, useChatSession } from './use-chat-session.js';
 
 const getWrapper =

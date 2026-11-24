@@ -1,6 +1,10 @@
-import { CartesianChartDataOptionsInternal } from '../../chart-data-options/types';
-import { CartesianChartData, CategoricalSeriesValues, ChartData } from '../../chart-data/types';
-import { PolarChartDesignOptions, StackableChartDesignOptions } from './design-options.js';
+import type { CartesianChartDataOptionsInternal } from '../../chart-data-options/types';
+import type {
+  CartesianChartData,
+  CategoricalSeriesValues,
+  ChartData,
+} from '../../chart-data/types';
+import type { PolarChartDesignOptions, StackableChartDesignOptions } from './design-options.js';
 import {
   addStackingIfSpecified,
   determineYAxisOptions,

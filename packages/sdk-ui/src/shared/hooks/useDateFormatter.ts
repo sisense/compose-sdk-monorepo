@@ -2,12 +2,13 @@ import { useCallback } from 'react';
 
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 
-import { createDateFormatter, DateFormatter } from '../formatters/create-date-formatter.js';
+import type { DateFormatter } from '../formatters/create-date-formatter.js';
+import { createDateFormatter } from '../formatters/create-date-formatter.js';
 
 /**
- * A hook that returns a date formatter function
+ * A hook that returns a date formatter function.
  *
- * @returns A function that formats dates
+ * @returns A function that formats dates.
  */
 export function useDateFormatter() {
   const { app } = useSisenseContext();

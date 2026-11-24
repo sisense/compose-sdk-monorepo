@@ -14,7 +14,7 @@ Props for tabbers buttons widget in a dashboard.
 
 > **dataSource**?: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-Data source the query is run against - e.g. `Sample ECommerce`
+Data source the query is run against - e.g. `Sample ECommerce`.
 
 If not specified, the query will use the `defaultDataSource` specified in the parent Sisense Context.
 
@@ -24,7 +24,7 @@ If not specified, the query will use the `defaultDataSource` specified in the pa
 
 > **filters**?: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Filters that will slice query results
+Filters that will slice query results.
 
 ***
 
@@ -32,7 +32,7 @@ Filters that will slice query results
 
 > **highlights**?: [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Filters that will highlight query results
+Filters that will highlight query results.
 
 ### Widget
 
@@ -40,7 +40,7 @@ Filters that will highlight query results
 
 > **config**?: [`CustomWidgetConfig`](interface.CustomWidgetConfig.md)
 
-Configuration of the widget
+Configuration of the widget.
 
 ***
 
@@ -48,7 +48,7 @@ Configuration of the widget
 
 > **description**?: `string`
 
-Description of the widget
+Description of the widget.
 
 ***
 
@@ -56,7 +56,7 @@ Description of the widget
 
 > **title**?: `string`
 
-Title of the widget
+Title of the widget.
 
 ### Callbacks
 
@@ -64,7 +64,7 @@ Title of the widget
 
 > **onDataPointClick**?: [`CustomWidgetDataPointEventHandler`](../type-aliases/type-alias.CustomWidgetDataPointEventHandler.md)\< [`AbstractDataPointWithEntries`](../type-aliases/type-alias.AbstractDataPointWithEntries.md) \>
 
-Click handler callback for a data point
+Click handler callback for a data point.
 
 ***
 
@@ -72,7 +72,7 @@ Click handler callback for a data point
 
 > **onDataPointContextMenu**?: [`CustomWidgetDataPointContextMenuHandler`](../type-aliases/type-alias.CustomWidgetDataPointContextMenuHandler.md)\< [`AbstractDataPointWithEntries`](../type-aliases/type-alias.AbstractDataPointWithEntries.md) \>
 
-Context menu handler callback for a data point
+Context menu handler callback for a data point.
 
 ***
 
@@ -80,7 +80,7 @@ Context menu handler callback for a data point
 
 > **onDataPointsSelected**?: [`CustomWidgetDataPointsEventHandler`](../type-aliases/type-alias.CustomWidgetDataPointsEventHandler.md)\< [`AbstractDataPointWithEntries`](../type-aliases/type-alias.AbstractDataPointWithEntries.md) \>
 
-Handler callback for selection of multiple data points
+Handler callback for selection of multiple data points.
 
 ### Other
 
@@ -88,7 +88,7 @@ Handler callback for selection of multiple data points
 
 > **customOptions**: [`TabberButtonsWidgetCustomOptions`](../type-aliases/type-alias.TabberButtonsWidgetCustomOptions.md)
 
-Configuration for tabs including names and active tab index
+Configuration for tabs including names and active tab index.
 
 ***
 
@@ -96,7 +96,7 @@ Configuration for tabs including names and active tab index
 
 > **customWidgetType**: `"tabber-buttons"`
 
-Custom widget type identifier, always 'tabber-buttons' for tabber widget
+Custom widget type identifier, always 'tabber-buttons' for tabber widget.
 
 ***
 
@@ -104,7 +104,7 @@ Custom widget type identifier, always 'tabber-buttons' for tabber widget
 
 > **dataOptions**: `Record`\< `string`, `never` \>
 
-Data options configuration (empty object for tabber widget as it doesn't require data)
+Data options configuration (empty object for tabber widget as it doesn't require data).
 
 ***
 
@@ -112,7 +112,7 @@ Data options configuration (empty object for tabber widget as it doesn't require
 
 > **id**: `string`
 
-Unique identifier for the widget
+Unique identifier for the widget.
 
 ***
 
@@ -120,7 +120,7 @@ Unique identifier for the widget
 
 > **styleOptions**?: [`TabberButtonsWidgetStyleOptions`](../type-aliases/type-alias.TabberButtonsWidgetStyleOptions.md)
 
-Style configuration options for the tabber buttons widget
+Style configuration options for the tabber buttons widget.
 
 ***
 
@@ -128,4 +128,4 @@ Style configuration options for the tabber buttons widget
 
 > **widgetType**: `"custom"`
 
-Widget type identifier, always 'custom' for tabber widget
+Widget type identifier, always 'custom' for tabber widget.

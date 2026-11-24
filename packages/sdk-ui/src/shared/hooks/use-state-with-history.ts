@@ -2,56 +2,56 @@ import { useCallback, useRef, useState } from 'react';
 
 interface UseStateWithHistoryOptions<T> {
   /**
-   * Maximum number of history entries to store
+   * Maximum number of history entries to store.
    * @default 10
    */
   capacity?: number;
 
   /**
-   * Initial history entries
+   * Initial history entries.
    * @default []
    */
   initialHistory?: T[];
 }
 
 interface StateWithHistoryResult<T> {
-  /** Current state value */
+  /** Current state value. */
   state: T;
 
-  /** All history entries */
+  /** All history entries. */
   history: T[];
 
-  /** Index of the current state in history */
+  /** Index of the current state in history. */
   currentIndex: number;
 
-  /** Set state and add to history */
+  /** Set state and add to history. */
   setState: (value: T | ((prev: T) => T)) => void;
 
-  /** Go back to the previous state in history */
+  /** Go back to the previous state in history. */
   undo: () => void;
 
-  /** Go forward to the next state in history */
+  /** Go forward to the next state in history. */
   redo: () => void;
 
-  /** Whether there's a previous state to go back to */
+  /** Whether there's a previous state to go back to. */
   canUndo: boolean;
 
-  /** Whether there's a next state to go forward to */
+  /** Whether there's a next state to go forward to. */
   canRedo: boolean;
 
-  /** Go to a specific point in history by index */
+  /** Go to a specific point in history by index. */
   goTo: (index: number) => void;
 
-  /** Clear all history except current state */
+  /** Clear all history except current state. */
   clearHistory: () => void;
 }
 
 /**
  * A hook that provides state management with history tracking for undo/redo functionality.
  *
- * @param initialState - The initial state value
- * @param options - Configuration options for history management
- * @returns An object containing the current state, history, and methods to navigate through history
+ * @param initialState - The initial state value.
+ * @param options - Configuration options for history management.
+ * @returns An object containing the current state, history, and methods to navigate through history.
  *
  * @example
  * ```tsx

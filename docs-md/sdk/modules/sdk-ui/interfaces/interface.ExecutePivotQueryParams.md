@@ -14,9 +14,9 @@ Parameters for [useExecutePivotQuery](../queries/function.useExecutePivotQuery.m
 
 > **enabled**?: `boolean`
 
-Boolean flag to control if query is executed
+Boolean flag to control if query is executed.
 
-If not specified, the default value is `true`
+If not specified, the default value is `true`.
 
 ### Data Options
 
@@ -24,7 +24,7 @@ If not specified, the default value is `true`
 
 > **columns**?: ([`Attribute`](../../sdk-data/interfaces/interface.Attribute.md) \| [`PivotAttribute`](../../sdk-data/interfaces/interface.PivotAttribute.md))[]
 
-Dimensions for the columns of the pivot table
+Dimensions for the columns of the pivot table.
 
 ***
 
@@ -32,7 +32,7 @@ Dimensions for the columns of the pivot table
 
 > **dataSource**?: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-Data source the query is run against - e.g. `Sample ECommerce`
+Data source the query is run against - e.g. `Sample ECommerce`.
 
 If not specified, the query will use the `defaultDataSource` specified in the parent Sisense Context.
 
@@ -42,7 +42,7 @@ If not specified, the query will use the `defaultDataSource` specified in the pa
 
 > **grandTotals**?: [`PivotGrandTotals`](../../sdk-data/type-aliases/type-alias.PivotGrandTotals.md)
 
-Options for grand totals
+Options for grand totals.
 
 ***
 
@@ -50,7 +50,7 @@ Options for grand totals
 
 > **rows**?: ([`Attribute`](../../sdk-data/interfaces/interface.Attribute.md) \| [`PivotAttribute`](../../sdk-data/interfaces/interface.PivotAttribute.md))[]
 
-Dimensions for the rows of the pivot table
+Dimensions for the rows of the pivot table.
 
 ***
 
@@ -58,7 +58,7 @@ Dimensions for the rows of the pivot table
 
 > **values**?: ([`Measure`](../../sdk-data/interfaces/interface.Measure.md) \| [`PivotMeasure`](../../sdk-data/interfaces/interface.PivotMeasure.md))[]
 
-Measures for the values of the pivot table
+Measures for the values of the pivot table.
 
 ### Filtering
 
@@ -66,7 +66,7 @@ Measures for the values of the pivot table
 
 > **filters**?: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Filters that will slice query results
+Filters that will slice query results.
 
 ***
 
@@ -74,7 +74,7 @@ Filters that will slice query results
 
 > **highlights**?: [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Filters that will highlight query results
+Filters that will highlight query results.
 
 ### Other
 

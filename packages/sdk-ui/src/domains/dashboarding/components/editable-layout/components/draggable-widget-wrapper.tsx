@@ -1,11 +1,12 @@
-import { ReactNode, useCallback, useMemo } from 'react';
+import type { ReactNode } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import styled from '@emotion/styled';
 
 import { Z_INDEX_ACTIVE_DRAGGABLE } from '@/domains/dashboarding/components/editable-layout/const';
-import { EditableLayoutDragData } from '@/domains/dashboarding/components/editable-layout/types';
+import type { EditableLayoutDragData } from '@/domains/dashboarding/components/editable-layout/types';
 
 const Wrapper = styled.div<{
   transform?: string | null;
@@ -48,15 +49,15 @@ export interface WidgetDragHandle {
 }
 
 /**
- * Props for the DraggableWidgetWrapper component
+ * Props for the DraggableWidgetWrapper component.
  */
 type DraggableWidgetWrapperProps = {
   /**
-   * The unique identifier for the draggable widget wrapper
+   * The unique identifier for the draggable widget wrapper.
    */
   id: string;
   /**
-   * The data for the draggable widget wrapper
+   * The data for the draggable widget wrapper.
    */
   data: EditableLayoutDragData;
   /**
@@ -65,7 +66,7 @@ type DraggableWidgetWrapperProps = {
    */
   children: (dragHandle: WidgetDragHandle) => ReactNode;
   /**
-   * Options for drag handle
+   * Options for drag handle.
    */
   dragHandleOptions?: {
     icon?: {

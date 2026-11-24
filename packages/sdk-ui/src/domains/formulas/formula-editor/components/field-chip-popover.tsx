@@ -1,10 +1,9 @@
-/* eslint-disable i18next/no-literal-string -- design impl: user-facing strings pending i18n wiring */
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 
-import { placeRowMenu } from '../core/anchor-position';
+import { type Placement, placeOnEdge } from '../core/anchor-position';
 import {
   aggregationLabel,
   type AggregationOption,
@@ -12,6 +11,8 @@ import {
   ALL_ITEMS,
 } from '../core/column-aggregations';
 import { canFilterToken, definitionOf, tokenKindOf } from '../core/formula-token';
+import { useEditorTranslation } from '../hooks/use-editor-translation';
+import { boundsOf, usePopupFrame } from '../hooks/use-popup-frame';
 import { tokens as T } from '../tokens';
 import type { FormulaColumn } from '../types';
 import {
@@ -20,13 +21,28 @@ import {
   AggregationMenu,
   aggregationMenuHeight,
 } from './aggregation-menu';
+import { scrollArea } from './common-styles';
 import { FormulaText } from './formula-text';
-import { ChevronDownIcon, CloseIcon, FilterIcon, FlattenIcon, PencilIcon } from './icons';
+import { HOVER_CARD_WIDTH } from './hover-card';
+import {
+  BinIcon,
+  ColumnTypeIcon,
+  FxIcon,
+  ManageIcon,
+  PencilIcon,
+  PlusIcon,
+  RenameIcon,
+  UnlinkIcon,
+} from './icons';
 
-const CARD_WIDTH = 324;
-const SHARED_CARD_WIDTH = 340;
+/** Inside its border, as wide as a function's card — a shared formula's too. */
+const CARD_WIDTH = HOVER_CARD_WIDTH - 2;
+const SHARED_CARD_WIDTH = CARD_WIDTH;
+/** Only used until the card has rendered and its real height can be measured. */
 const CARD_HEIGHT = 190;
 const CARD_GAP = 6;
+/** Between the Aggregation button and its menu. */
+const MENU_GAP = 4;
 
 /**
  * Props for the field-chip hover card.
@@ -40,8 +56,12 @@ export interface FieldChipPopoverProps {
   anchorEl: HTMLElement;
   /** Whether the token carries a filter; the footer then offers editing and removing it. */
   hasFilter: boolean;
+  /** The token's filter in words, under its buttons: `Top 10 by Total Cost`. */
+  filterText?: string;
   /** Whether embedded field filters are offered (false for calculated dimensions — not yet functional). */
   allowFilter?: boolean;
+  /** Whether the token's aggregation can change (false for calculated dimensions, read row by row). */
+  allowAggregation?: boolean;
   /** What a shared formula says about itself, when the host knows it. */
   description?: string;
   /** Called with the old and the new name when a changed name is committed (Enter or blur). */
@@ -54,10 +74,15 @@ export interface FieldChipPopoverProps {
   onChangeAggregation?: (option: AggregationOption) => void;
   /** Replaces this shared-formula token with the definition it stands for. */
   onFlatten?: () => void;
-  /** Opens the "where used" view for this shared formula; omitted when it cannot be resolved. */
-  onShowUsage?: () => void;
+  /**
+   * Opens Manage for this shared formula; omitted when it cannot be resolved, or while a shared
+   * formula is being edited.
+   */
+  onManage?: () => void;
   /** Called after Enter commits a rename. */
   onClose: () => void;
+  /** Gives the focus back to the formula: the card closed holding it. */
+  onReturnFocus?: () => void;
   /** Hover-intent handlers so the card stays open while the pointer is over it. */
   onMouseEnter?: () => void;
   /** Pointer left the card or its aggregation menu; the other half of the hover-intent pair. */
@@ -83,25 +108,58 @@ export function FieldChipPopover(props: FieldChipPopoverProps) {
     column,
     anchorEl,
     hasFilter,
+    filterText,
     allowFilter = true,
+    allowAggregation = true,
     description,
     onRename,
     onOpenFilterEditor,
     onClearFilter,
     onChangeAggregation,
     onFlatten,
-    onShowUsage,
+    onManage,
     onClose,
+    onReturnFocus,
     onMouseEnter,
     onMouseLeave,
   } = props;
+  const { t } = useEditorTranslation();
   const [alias, setAlias] = useState(name);
   const [editing, setEditing] = useState(false);
-  const [aggMenu, setAggMenu] = useState<{ top: number; left: number } | null>(null);
+  // A new aggregation renames the token under the open card: its name follows, unless being typed —
+  // set as the name changes, during the render, not after it.
+  const [aliasOf, setAliasOf] = useState(name);
+  if (name !== aliasOf && !editing) {
+    setAliasOf(name);
+    setAlias(name);
+  }
+  const [aggMenu, setAggMenu] = useState<{ position: Placement; trigger: HTMLElement } | null>(
+    null,
+  );
+  const [cardHeight, setCardHeight] = useState(CARD_HEIGHT);
+  const frame = usePopupFrame();
+  const cardRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   // Escape blurs the field, which would otherwise commit the abandoned text: the blur handler runs
   // before the reverted `alias` has been applied, so it has to be told to stand down.
   const abandonRef = useRef(false);
+  // Where the chip was when the card opened: the formula may redraw its chips, and one taken out
+  // of the page measures as a 0 × 0 box at the top.
+  const [openedAt] = useState(() => anchorEl.getBoundingClientRect());
+  // Whether the focus is on the card or its menu. Closing with it there leaves it nowhere — removing
+  // the focused element does not blur it — so the formula takes it back; when the card closes for a
+  // step, the formula is hidden and does not.
+  const holdsFocusRef = useRef(false);
+  const onReturnFocusRef = useRef(onReturnFocus);
+  useLayoutEffect(() => {
+    onReturnFocusRef.current = onReturnFocus;
+  });
+  useEffect(
+    () => () => {
+      if (holdsFocusRef.current) onReturnFocusRef.current?.();
+    },
+    [],
+  );
 
   // Focus selects the whole name, so typing replaces it and you can see what you are replacing.
   useLayoutEffect(() => {
@@ -112,6 +170,22 @@ export function FieldChipPopover(props: FieldChipPopoverProps) {
   const definition = definitionOf(column);
   const canFilter = allowFilter && canFilterToken(column);
   const current = column?.aggregation ?? ALL_ITEMS;
+
+  // Placed against an assumed height first, then against the card's own once it has laid out: a
+  // card hung above its chip must end exactly on the gap.
+  useLayoutEffect(() => {
+    const height = cardRef.current?.offsetHeight;
+    if (height) setCardHeight(height);
+  }, [
+    anchorEl,
+    isShared,
+    canFilter,
+    allowAggregation,
+    hasFilter,
+    filterText,
+    definition,
+    description,
+  ]);
 
   const commitRename = () => {
     setEditing(false);
@@ -126,148 +200,195 @@ export function FieldChipPopover(props: FieldChipPopoverProps) {
   };
 
   const width = isShared ? SHARED_CARD_WIDTH : CARD_WIDTH;
-  const rect = anchorEl.getBoundingClientRect();
-  const top = Math.min(rect.bottom + CARD_GAP, window.innerHeight - CARD_HEIGHT);
-  const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
+  const anchorRect = anchorEl.isConnected ? anchorEl.getBoundingClientRect() : openedAt;
+  // The card hangs from its chip inside the editor's frame: 6px under it, its left edge on the
+  // chip's — or over the chip when the frame has no room below.
+  const { top, left } = placeOnEdge(
+    anchorRect,
+    { width: width + 2, height: cardHeight },
+    frame.getBounds(),
+    { gap: CARD_GAP, align: 'start' },
+  );
 
+  // The menu hangs from the Aggregation button: 4px under it, right edges on one line.
   const openAggMenu = (button: HTMLElement) => {
     setAggMenu((open) => {
       if (open) return null;
       const groups = aggregationsForColumn(column ?? { type: 'numeric' });
-      return placeRowMenu(
-        button.getBoundingClientRect(),
-        { width: AGG_MENU_WIDTH, height: aggregationMenuHeight(groups) },
-        { width: window.innerWidth, height: window.innerHeight },
-      );
+      return {
+        position: placeOnEdge(
+          button.getBoundingClientRect(),
+          { width: AGG_MENU_WIDTH, height: aggregationMenuHeight(groups) },
+          frame.getBounds(),
+          { gap: MENU_GAP, align: 'end', screen: boundsOf(null) },
+        ),
+        trigger: button,
+      };
     });
   };
 
   return (
-    <>
+    <CardGroup
+      onFocus={() => {
+        holdsFocusRef.current = true;
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) holdsFocusRef.current = false;
+      }}
+    >
       <Card
+        ref={cardRef}
         style={{ width, top, left }}
         onMouseDown={(e) => e.stopPropagation()}
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
       >
         <Header>
-          {isShared && <SharedMark>fx</SharedMark>}
-          <NameInput
-            ref={inputRef}
-            value={alias}
-            onChange={(e) => setAlias(e.target.value)}
-            onFocus={() => setEditing(true)}
-            onBlur={commitRename}
-            onKeyDown={(e) => {
-              // Enter that confirms an IME candidate is the input method's, not a commit.
-              if (e.nativeEvent.isComposing) return;
-              if (e.key === 'Enter') {
-                commitRename();
-                onClose();
-              } else if (e.key === 'Escape') {
-                // Undoes the rename only; the next Escape closes the card.
-                e.preventDefault();
-                abandonRef.current = true;
-                inputRef.current?.blur();
-              }
-            }}
-            $shared={isShared}
-            $editing={editing}
-            aria-label="Rename this token"
-            title="The name this token reads by. What it points at never changes."
-          />
-          <PencilButton
-            type="button"
-            title="Rename"
-            aria-label="Rename"
-            onClick={() => inputRef.current?.focus()}
-          >
-            <PencilIcon size={14} color={T.iconPrimary} />
-          </PencilButton>
+          <TitleRow>
+            {/* What the token is, as the lists mark it: fx for a shared formula, else the column's
+                type. */}
+            <TitleMark>
+              {isShared ? (
+                <FxIcon size={16} color={T.textPrimary} />
+              ) : (
+                column && <ColumnTypeIcon type={column.type} size={16} color={T.textPrimary} />
+              )}
+            </TitleMark>
+            <NameInput
+              ref={inputRef}
+              value={alias}
+              onChange={(e) => setAlias(e.target.value)}
+              onFocus={() => setEditing(true)}
+              onBlur={commitRename}
+              onKeyDown={(e) => {
+                // Enter that confirms an IME candidate is the input method's, not a commit.
+                if (e.nativeEvent.isComposing) return;
+                if (e.key === 'Enter') {
+                  // The card closes now and the formula takes the focus back before the key's own
+                  // action runs, which would type a line break there.
+                  e.preventDefault();
+                  commitRename();
+                  onClose();
+                } else if (e.key === 'Escape') {
+                  // Undoes the rename only; the next Escape closes the card.
+                  e.preventDefault();
+                  abandonRef.current = true;
+                  inputRef.current?.blur();
+                }
+              }}
+              $editing={editing}
+              aria-label={t('formulaEditor.token.name.label')}
+              title={t('formulaEditor.token.name.hint')}
+            />
+            <RenameButton
+              type="button"
+              title={t('formulaEditor.token.rename')}
+              aria-label={t('formulaEditor.token.rename')}
+              onClick={() => inputRef.current?.focus()}
+            >
+              <RenameIcon size={16} color={T.iconPrimary} />
+            </RenameButton>
+          </TitleRow>
         </Header>
 
         {isShared ? (
           <>
-            <SharedBody>
-              {definition && (
-                <div>
-                  <SectionLabel>Formula</SectionLabel>
+            {(definition || description) && (
+              // What the formula is for, beside what it is.
+              <SharedBody>
+                {description && <CardDescription>{description}</CardDescription>}
+                {definition && (
                   <Definition>
                     <FormulaText text={definition} />
-                    <DefinitionFade />
                   </Definition>
-                </div>
-              )}
-              {description && (
-                <div>
-                  <SectionLabel>Description</SectionLabel>
-                  <Description>
-                    {description}
-                    <DescriptionFade />
-                  </Description>
-                </div>
-              )}
-            </SharedBody>
-            <SharedFooter>
-              {onShowUsage && (
-                <LinkButton type="button" onClick={onShowUsage}>
-                  Where used
-                </LinkButton>
-              )}
-              <Spacer />
-              {onFlatten && (
-                <FooterButton type="button" onClick={onFlatten}>
-                  <FlattenIcon size={13} color={T.iconPrimary} />
-                  Use flattened form
-                </FooterButton>
-              )}
-            </SharedFooter>
+                )}
+              </SharedBody>
+            )}
+            {(onManage || onFlatten) && (
+              <SharedFooter>
+                {onFlatten && (
+                  <FooterButton type="button" $start onClick={onFlatten}>
+                    <UnlinkIcon size={16} color={T.textPrimary} />
+                    {t('formulaEditor.token.detach')}
+                  </FooterButton>
+                )}
+                {onManage && (
+                  <FooterButton type="button" onClick={onManage}>
+                    <ManageIcon size={16} color={T.textPrimary} weight={1.6} />
+                    {t('formulaEditor.common.manage')}
+                  </FooterButton>
+                )}
+              </SharedFooter>
+            )}
           </>
         ) : (
           <>
             <Details>
               <Row>
-                <Label>Table</Label>
+                <Label>{t('formulaEditor.token.table')}</Label>
                 <Value>{column?.table ?? '—'}</Value>
               </Row>
-              <Row>
-                <Label>Column</Label>
-                <Value>{column?.originalName ?? name}</Value>
-              </Row>
-              {column && (
+              {column?.originalName && column.originalName !== name && (
+                // Renamed, the token's name no longer says which column it reads.
                 <Row>
-                  <Label>Aggregation</Label>
-                  <AggButton
+                  <Label>{t('formulaEditor.token.column')}</Label>
+                  <Value>{column.originalName}</Value>
+                </Row>
+              )}
+
+              {column && allowAggregation && (
+                <Row>
+                  <Label>{t('formulaEditor.token.aggregation.label')}</Label>
+                  <QuietTrigger
                     type="button"
-                    title="How this token reads the column. Changing it does not change the formula."
+                    title={t('formulaEditor.token.aggregation.hint')}
                     {...{ [AGG_MENU_TRIGGER_ATTR]: '' }}
                     onClick={(e) => openAggMenu(e.currentTarget)}
                   >
                     {aggregationLabel(current)}
-                    <ChevronDownIcon size={13} color={T.textSecondary} />
-                  </AggButton>
+                  </QuietTrigger>
                 </Row>
               )}
             </Details>
 
             {canFilter && (
-              <FilterFooter>
-                <FooterLabel>Filter</FooterLabel>
-                <FooterButton type="button" onClick={onOpenFilterEditor}>
-                  <FilterIcon color={T.iconPrimary} />
-                  {hasFilter ? 'Edit filter' : 'Add filter'}
-                </FooterButton>
-                {hasFilter && (
-                  <RemoveFilterButton
-                    type="button"
-                    title="Remove filter"
-                    aria-label="Remove filter"
-                    onClick={onClearFilter}
-                  >
-                    <CloseIcon size={14} color={T.iconPrimary} />
-                  </RemoveFilterButton>
-                )}
-              </FilterFooter>
+              // The filter apart, under what the token reads: none yet, a plus adds one; one set,
+              // it is edited or removed here and read under the row.
+              <FilterSection>
+                <Row>
+                  <Label>{t('formulaEditor.token.filter.label')}</Label>
+                  {hasFilter ? (
+                    <>
+                      <IconAction
+                        type="button"
+                        title={t('formulaEditor.token.filter.edit')}
+                        aria-label={t('formulaEditor.token.filter.edit')}
+                        onClick={onOpenFilterEditor}
+                      >
+                        <PencilIcon size={16} color={T.iconPrimary} weight={1.3} />
+                      </IconAction>
+                      <IconAction
+                        type="button"
+                        title={t('formulaEditor.token.filter.remove')}
+                        aria-label={t('formulaEditor.token.filter.remove')}
+                        onClick={onClearFilter}
+                      >
+                        <BinIcon size={16} color={T.iconPrimary} weight={1.3} />
+                      </IconAction>
+                    </>
+                  ) : (
+                    <IconAction
+                      type="button"
+                      title={t('formulaEditor.token.filter.add')}
+                      aria-label={t('formulaEditor.token.filter.add')}
+                      onClick={onOpenFilterEditor}
+                    >
+                      <PlusIcon size={24} color={T.iconPrimary} weight={1.3} />
+                    </IconAction>
+                  )}
+                </Row>
+                {hasFilter && filterText && <FilterWords>{filterText}</FilterWords>}
+              </FilterSection>
             )}
           </>
         )}
@@ -276,7 +397,8 @@ export function FieldChipPopover(props: FieldChipPopoverProps) {
       {aggMenu && column && !isShared && (
         <AggregationMenu
           groups={aggregationsForColumn(column)}
-          position={aggMenu}
+          position={aggMenu.position}
+          trigger={aggMenu.trigger}
           current={current}
           onSelect={(option) => {
             onChangeAggregation?.(option);
@@ -287,10 +409,14 @@ export function FieldChipPopover(props: FieldChipPopoverProps) {
           onMouseLeave={onMouseLeave}
         />
       )}
-    </>
+    </CardGroup>
   );
 }
 
+/** The card and its menu, both fixed: one element to tell whether the focus is on either. */
+const CardGroup = styled.div`
+  display: contents;
+`;
 const Card = styled.div`
   position: fixed;
   z-index: 1401;
@@ -301,42 +427,57 @@ const Card = styled.div`
   font-family: ${T.fontUi};
   overflow: hidden;
 `;
+// The name as the card's title, and for a shared formula its description under it — the hover
+// cards' head: 16px in, the title's text where every section's starts.
 const Header = styled.div`
   display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 8px 8px 11px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 10px 10px 16px;
   border-bottom: 1px solid ${T.borderSubtle};
 `;
-const SharedMark = styled.span`
-  flex: none;
-  font-family: ${T.fontCode};
-  font-weight: 700;
-  font-style: italic;
-  font-size: 11px;
-  color: ${T.brand800};
+// The mark, then the name — its text 8px after the mark, as in the other cards' heads, the field's
+// own inset taking those 8px.
+const TitleRow = styled.div`
+  display: flex;
+  align-items: center;
 `;
-// At rest the name is just text; hovering the field itself reveals the input, so the one editable
-// line announces itself without a border competing for attention. The pencil is always there — it
-// is what says the line can be edited before the pointer ever reaches it.
-const NameInput = styled.input<{ $shared: boolean; $editing: boolean }>`
+const CardDescription = styled.div`
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 18px;
+  color: ${T.textPrimary};
+`;
+// At rest the name is the title, plain; hovering it reveals the field it is, and the button beside
+// it says so before the pointer gets there. Editing it renames the token in the formula.
+const TitleMark = styled.span`
+  flex: none;
+  display: flex;
+  &:empty {
+    display: none;
+  }
+`;
+const NameInput = styled.input<{ $editing: boolean }>`
   flex: 1;
   min-width: 0;
-  height: 26px;
+  height: 28px;
   padding: 0 7px;
   border: 1px solid transparent;
   border-radius: ${T.radiusS};
   outline: none;
   cursor: text;
-  font-family: ${T.fontCode};
+  font-family: ${T.fontDisplay};
   font-size: 13px;
-  color: ${({ $shared }) => ($shared ? T.brand800 : T.syntaxField)};
+  font-weight: 600;
+  color: ${T.textPrimary};
   background: transparent;
   ${({ $editing }) =>
     $editing
       ? css`
-          border: 1px solid ${T.brand500};
-          box-shadow: ${T.shadowFocus};
+          border: 1px solid ${T.borderFocus};
           background: ${T.bgPrimary};
         `
       : css`
@@ -346,9 +487,9 @@ const NameInput = styled.input<{ $shared: boolean; $editing: boolean }>`
           }
         `}
 `;
-const PencilButton = styled.button`
-  width: 26px;
-  height: 26px;
+const RenameButton = styled.button`
+  width: 28px;
+  height: 28px;
   flex: none;
   border: 0;
   background: transparent;
@@ -357,9 +498,13 @@ const PencilButton = styled.button`
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  &:hover {
+    background: ${T.hover};
+  }
 `;
+// The token's settings, a row each: what it is called on the left, its control on the right.
 const Details = styled.div`
-  padding: 9px 11px;
+  padding: 12px 16px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -371,156 +516,124 @@ const Row = styled.div`
 `;
 const Label = styled.span`
   flex: 1;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 18px;
   color: ${T.textSecondary};
-`;
-const Value = styled.span`
-  font-size: 12.5px;
-  line-height: 18px;
-  color: ${T.textPrimary};
-`;
-const AggButton = styled.button`
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  height: 28px;
-  padding: 0 8px;
-  border: 1px solid ${T.borderDefault};
-  background: ${T.bgPrimary};
-  border-radius: ${T.radiusS};
-  font-family: ${T.fontUi};
-  font-size: 12.5px;
-  line-height: 1;
-  color: ${T.textPrimary};
-  cursor: pointer;
 `;
 
 // --- shared formula ---
 const SharedBody = styled.div`
-  padding: 9px 11px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
+  padding: 12px 16px;
 `;
-const SectionLabel = styled.div`
-  font-family: ${T.fontDisplay};
-  font-size: 10.5px;
-  line-height: 15px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: ${T.textTertiary};
-`;
-/** Three lines of the definition, then a fade — a hover is not a reading surface. */
+/** The definition in its frame: in full up to ten lines, then it scrolls, so the actions stay in reach. */
 const Definition = styled.div`
-  margin-top: 4px;
-  position: relative;
   box-sizing: border-box;
-  max-height: 71px;
-  overflow: hidden;
-  padding: 7px 9px;
+  max-height: 252px;
+  overflow-y: auto;
+  ${scrollArea}
+  padding: 6px 12px;
   background: ${T.bgSubtle};
   border: 1px solid ${T.borderSubtle};
   border-radius: ${T.radiusS};
   font-family: ${T.fontCode};
-  font-size: 11.5px;
-  line-height: 19px;
+  font-size: 13px;
+  line-height: 24px;
   color: ${T.textPrimary};
   white-space: pre-wrap;
 `;
-const DefinitionFade = styled.div`
-  position: absolute;
-  left: 1px;
-  right: 1px;
-  bottom: 0;
-  height: 20px;
-  background: linear-gradient(rgba(249, 249, 251, 0), ${T.bgSubtle});
-`;
-const Description = styled.div`
-  margin-top: 4px;
-  position: relative;
-  max-height: 51px;
-  overflow: hidden;
-  font-size: 11.5px;
-  line-height: 17px;
-  color: ${T.textPrimary};
-`;
-const DescriptionFade = styled.div`
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 17px;
-  background: linear-gradient(rgba(255, 255, 255, 0), ${T.bgPrimary});
-`;
+// Its two actions, alike, at the end.
 const SharedFooter = styled.div`
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 11px;
+  padding: 10px 16px;
   border-top: 1px solid ${T.borderSubtle};
   background: ${T.bgSubtle};
-`;
-const LinkButton = styled.button`
-  border: 0;
-  background: transparent;
-  padding: 0;
-  font-family: ${T.fontUi};
-  font-size: 12px;
-  color: ${T.textLink};
-  cursor: pointer;
-`;
-const Spacer = styled.div`
-  flex: 1;
 `;
 
-// --- filter footer ---
-const FilterFooter = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 9px 8px 9px 11px;
-  border-top: 1px solid ${T.borderSubtle};
-  background: ${T.bgSubtle};
-`;
-const FooterLabel = styled.span`
-  flex: 1;
-  font-family: ${T.fontDisplay};
-  font-size: 11px;
-  line-height: 16px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: ${T.textSecondary};
-`;
-const FooterButton = styled.button`
+// Detach starts the footer as a text button — no frame, a fill under the pointer; Manage ends it,
+// framed. Either alone keeps its side.
+const FooterButton = styled.button<{ $start?: boolean }>`
   display: inline-flex;
   align-items: center;
   gap: 6px;
   height: 28px;
   flex: none;
-  padding: 0 10px;
-  border: 1px solid ${T.borderDefault};
-  background: ${T.bgPrimary};
   border-radius: ${T.radiusS};
   font-family: ${T.fontUi};
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1;
   color: ${T.textPrimary};
   cursor: pointer;
+  ${({ $start }) =>
+    $start
+      ? `margin: 0 auto 0 -8px; padding: 0 8px; border: 0; background: transparent;`
+      : `margin-left: auto; padding: 0 10px; border: 1px solid ${T.borderDefault}; background: ${T.bgPrimary};`}
+  &:hover {
+    background: ${T.hover};
+  }
 `;
-const RemoveFilterButton = styled.button`
+const Value = styled.span`
+  font-size: 13px;
+  line-height: 18px;
+  color: ${T.textPrimary};
+`;
+// The aggregation as the Columns list shows it under the pointer: quiet, a dashed line under it
+// saying it can be changed; under the pointer it takes the ink.
+const QuietTrigger = styled.button`
+  min-width: 0;
+  padding: 0 0 1px;
+  border: 0;
+  border-bottom: 1px dashed ${T.borderStrong};
+  background: transparent;
+  white-space: nowrap;
+  font-family: ${T.fontDisplay};
+  font-size: 13px;
+  line-height: 18px;
+  color: ${T.textSecondary};
+  cursor: pointer;
+  &:hover {
+    color: ${T.textPrimary};
+  }
+  &:focus-visible {
+    outline: none;
+    box-shadow: ${T.focusRing};
+    border-radius: 2px;
+  }
+`;
+// The token's filter, a section of its own under what the token reads.
+const FilterSection = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 16px 12px;
+  border-top: 1px solid ${T.borderSubtle};
+`;
+// The filter in words, under its row, in full.
+const FilterWords = styled.div`
+  margin-top: -2px;
+  font-size: 13px;
+  line-height: 18px;
+  color: ${T.textPrimary};
+  overflow-wrap: anywhere;
+`;
+// A small square action at a row's end: add, edit or remove the filter.
+const IconAction = styled.button`
   width: 28px;
   height: 28px;
   flex: none;
-  border: 1px solid ${T.borderDefault};
-  background: ${T.bgPrimary};
+  margin: -2px -7px -2px 0;
+  border: 0;
+  background: transparent;
   border-radius: ${T.radiusS};
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-
   &:hover {
-    background: ${T.negativeBg};
+    background: ${T.hover};
   }
 `;

@@ -1,4 +1,3 @@
-/* eslint-disable sonarjs/no-identical-functions */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getDataPointMetadata } from '@/domains/visualizations/core/chart-options-processor/data-points';
@@ -8,7 +7,7 @@ import {
   createMockTreeNode,
 } from './__test-helpers__/pivot-cell-payload-mock';
 import { getPivotTableDataPoint } from './get-pivot-table-data-point';
-import { ColumnDataNode, PivotTableCellPayload, RowDataNode, ValueDataNode } from './types';
+import type { ColumnDataNode, PivotTableCellPayload, RowDataNode, ValueDataNode } from './types';
 
 // Mock the getDataPointMetadata function
 vi.mock('@/domains/visualizations/core/chart-options-processor/data-points', () => ({

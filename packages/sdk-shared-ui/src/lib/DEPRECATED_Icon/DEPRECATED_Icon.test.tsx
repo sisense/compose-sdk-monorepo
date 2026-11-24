@@ -4,7 +4,8 @@ import '@testing-library/jest-dom';
 import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { DEPRECATED_Icon, DEPRECATED_IconProps } from './DEPRECATED_Icon';
+import type { DEPRECATED_IconProps } from './DEPRECATED_Icon';
+import { DEPRECATED_Icon } from './DEPRECATED_Icon';
 
 describe('DEPRECATED_Icon Component', () => {
   const defaultProps: DEPRECATED_IconProps = {

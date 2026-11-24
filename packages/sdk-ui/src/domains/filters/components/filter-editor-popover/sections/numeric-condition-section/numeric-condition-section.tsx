@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Filter, Measure } from '@sisense/sdk-data';
+import type { Filter, Measure } from '@sisense/sdk-data';
 
 import { MembersListSelect } from '@/domains/filters/components/filter-editor-popover/common/select/members-list-select';
 import { usePrevious } from '@/shared/hooks/use-previous.js';
@@ -27,7 +27,8 @@ import {
   withoutRankingConditions,
 } from '../ranking-condition/index.js';
 import { getMembersWithDeactivated } from '../utils.js';
-import { NumericCondition, NumericConditionFilterData, NumericConditionType } from './types.js';
+import type { NumericConditionFilterData, NumericConditionType } from './types.js';
+import { NumericCondition } from './types.js';
 import {
   createConditionalFilter,
   getNumericFilterCondition,
@@ -332,6 +333,7 @@ export const NumericConditionSection = ({
           measure={rankingMeasure}
           onCountChange={handleRankingCountChange}
           onMeasureChange={handleRankingMeasureChange}
+          active={selected}
         />
       )}
       {condition === NumericCondition.EXCLUDE && (

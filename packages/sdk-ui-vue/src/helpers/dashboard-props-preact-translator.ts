@@ -206,15 +206,3 @@ export function toPreactDashboardByIdProps(
     }),
   };
 }
-
-/** Mirror of {@link toPreactDashboardByIdProps} for the preact -> Vue direction. */
-export function toDashboardByIdProps(
-  preactProps: DashboardByIdPropsPreact,
-  componentTranslator?: ComponentTranslator,
-): DashboardByIdProps {
-  const { config, ...rest } = preactProps;
-  return {
-    ...rest,
-    ...(config && { config: toConfig(config, componentTranslator) }),
-  };
-}

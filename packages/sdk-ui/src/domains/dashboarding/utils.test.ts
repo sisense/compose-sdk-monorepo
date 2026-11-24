@@ -364,7 +364,7 @@ describe('widget abilities', () => {
     expect(autoHeight).toEqual(['table', 'pivot', 'narrative']);
   });
 
-  it('puts a filter widget row in auto height only for Time Frame chips on a date attribute', () => {
+  it('puts a filter widget row in auto height only for chips — Time Frame chips or value chips', () => {
     const date = createAttribute({
       name: 'Years in Date',
       expression: '[Commerce.Date (Calendar)]',
@@ -373,7 +373,7 @@ describe('widget abilities', () => {
     const text = createAttribute({ name: 'Brand', expression: '[Brand.Brand]', type: 'text' });
     const filterRow = (props: Record<string, unknown>) =>
       checkForAutoHeight(
-        [withAutoHeightOn({ ...builtInWidgetProps('filter'), ...props } as WidgetProps)],
+        [withAutoHeightOn({ ...builtInWidgetProps('filter'), ...props })],
         registry,
       );
 
@@ -381,6 +381,9 @@ describe('widget abilities', () => {
     expect(filterRow({ attribute: date, filterType: 'period' })).toBe(false);
     expect(filterRow({ attribute: date, filterType: 'members', showAsChips: true })).toBe(false);
     expect(filterRow({ attribute: text, filterType: 'period', showAsChips: true })).toBe(false);
+    // Value chips: a text attribute's values as chips; on a date attribute they are the List.
+    expect(filterRow({ attribute: text, filterType: 'chips' })).toBe(true);
+    expect(filterRow({ attribute: date, filterType: 'chips' })).toBe(false);
   });
 
   it('offers auto height to a plugin that declares it, only when switched on', () => {

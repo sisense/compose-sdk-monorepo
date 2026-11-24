@@ -15,7 +15,7 @@ export const pie = defineBuiltInWidget({
   chartType: 'pie',
   fusionType: 'chart/pie',
   abilities: DRILLABLE_CHART_ABILITIES,
-  dataPanel: { config: { inputs: PIE_SLOTS } },
+  dataPanel: { config: { inputs: PIE_SLOTS, selection: ['category'] } },
   styleOptions: { defaults: PIE_STYLE_DEFAULTS },
   loadingSkeleton: 'pie',
 });

@@ -6,7 +6,7 @@ title: NumericOperators
 
 > **`const`** **NumericOperators**: `object`
 
-Different numeric operators that can be used with numeric filters
+Different numeric operators that can be used with numeric filters.
 
 ## Type declaration
 

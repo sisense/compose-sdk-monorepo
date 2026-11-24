@@ -1,7 +1,7 @@
 import { measureFactory } from '@sisense/sdk-data';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
-import {
+import type {
   CartesianChartDataOptions,
   IndicatorChartDataOptions,
   KpiChartDataOptions,
@@ -297,7 +297,7 @@ describe('kpi - data options translators', () => {
         expect(
           isKpiChartDataOptionsInternal({
             value: [{ column: revenue }],
-          } as unknown as KpiChartDataOptionsInternal),
+          }),
         ).toBe(false);
       });
     });

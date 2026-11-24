@@ -22,9 +22,9 @@ const DAY_START = 'T00:00:00';
 
 /**
  * Reads a filter member as masked text, or returns null when it does not name a day.
- * @param mask - The active date mask
- * @param member - The stored member
- * @returns The day in the reader's format, or null
+ * @param mask - The active date mask.
+ * @param member - The stored member.
+ * @returns The day in the reader's format, or null.
  */
 export function asDateText(mask: DateMask, member: string): string | null {
   const match = MEMBER_DAY.exec(member.trim());
@@ -40,9 +40,9 @@ export function asDateText(mask: DateMask, member: string): string | null {
 /**
  * Writes masked text back as a Day-level filter member, or returns null when the text does
  * not name a real calendar day in this mask's format.
- * @param mask - The active date mask
- * @param text - The masked text
- * @returns The canonical member, or null
+ * @param mask - The active date mask.
+ * @param text - The masked text.
+ * @returns The canonical member, or null.
  */
 export function asDateMember(mask: DateMask, text: string): string | null {
   /* `parseDateInput` is the whole validity test, and deliberately the same one the field
@@ -61,9 +61,9 @@ export function asDateMember(mask: DateMask, text: string): string | null {
 
 /**
  * Reads a filter's members as picker text, dropping any that do not name a day.
- * @param mask - The active date mask
- * @param members - The stored members
- * @returns The days in the reader's format
+ * @param mask - The active date mask.
+ * @param members - The stored members.
+ * @returns The days in the reader's format.
  */
 export function asDateTexts(mask: DateMask, members: readonly string[]): string[] {
   return members
@@ -73,9 +73,9 @@ export function asDateTexts(mask: DateMask, members: readonly string[]): string[
 
 /**
  * Writes picker text back as filter members, dropping any that do not name a real day.
- * @param mask - The active date mask
- * @param texts - The masked text for each day
- * @returns The canonical members
+ * @param mask - The active date mask.
+ * @param texts - The masked text for each day.
+ * @returns The canonical members.
  */
 export function asDateMembers(mask: DateMask, texts: readonly string[]): string[] {
   return texts

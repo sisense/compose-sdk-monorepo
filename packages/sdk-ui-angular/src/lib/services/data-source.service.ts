@@ -51,8 +51,8 @@ export class DataSourceService {
    * }
    * ```
    *
-   * @param params - Parameters for getting the dimensions
-   * @returns Promise that resolves to the data source dimensions
+   * @param params - Parameters for getting the dimensions.
+   * @returns Promise that resolves to the data source dimensions.
    */
   async getDataSourceDimensions(
     params: GetDataSourceDimensionsParams,

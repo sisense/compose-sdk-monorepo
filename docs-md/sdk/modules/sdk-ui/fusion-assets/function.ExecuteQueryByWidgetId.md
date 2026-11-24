@@ -18,13 +18,13 @@ offers an alternative approach to the [useExecuteQueryByWidgetId](function.useEx
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`ExecuteQueryByWidgetIdProps`](../interfaces/interface.ExecuteQueryByWidgetIdProps.md) | ExecuteQueryByWidgetId properties |
+| `props` | [`ExecuteQueryByWidgetIdProps`](../interfaces/interface.ExecuteQueryByWidgetIdProps.md) | ExecuteQueryByWidgetId properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-ExecuteQueryByWidgetId component
+ExecuteQueryByWidgetId component.
 
 ## Example
 

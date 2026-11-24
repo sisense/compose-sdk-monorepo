@@ -5,7 +5,7 @@ import {
   isChartWidgetProps,
   isPivotTableWidgetProps,
 } from '@/domains/widgets/components/widget-by-id/utils.js';
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
 import type { HookEnableParam } from '@/shared/hooks/types';
@@ -40,7 +40,7 @@ export type WidgetNarrativeProps = {
   onCollapsedChange?: (isCollapsed: boolean) => void;
   /** Forwarded to {@link NarrativeCollapsible} — external height constraint in pixels. */
   constrainedHeightPx?: number;
-  /** Forwarded to {@link NarrativeCollapsible} — max height constraint in pixels. (Limit after 'show more' is expanded) */
+  /** Forwarded to {@link NarrativeCollapsible} — max height constraint in pixels. (Limit after 'show more' is expanded). */
   maxConstrainedHeightPx?: number;
 } & HookEnableParam;
 

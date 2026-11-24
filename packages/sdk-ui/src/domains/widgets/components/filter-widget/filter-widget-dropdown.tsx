@@ -39,6 +39,7 @@ import {
   withMembersFilterSelection,
 } from '@/domains/filters/shared/members-filter-selection';
 import type { MembersFilterSelection } from '@/domains/filters/shared/members-filter-selection';
+import { haveQueryParamsChanged } from '@/domains/query-execution/hooks/shared/query-params-comparator';
 import { useFireOnReady } from '@/domains/widgets/hooks/use-fire-on-ready';
 import { useElementHeight } from '@/shared/hooks/use-element-height';
 import { usePrevious } from '@/shared/hooks/use-previous';
@@ -85,6 +86,7 @@ import {
 } from './time-frame';
 import type { RelativeSpec } from './time-frame';
 import type { FilterWidgetControlStyleOptions, FilterWidgetProps } from './types';
+import { ValueChips } from './value-chips';
 
 const BORDER_BOX = 'border-box' as const;
 
@@ -97,6 +99,17 @@ const UNSUPPORTED_NOTE_STYLE: CSSProperties = {
 const LIST_SCROLL_LOAD_MORE_THRESHOLD = 0.75;
 const QUERY_MEMBERS_COUNT = 50;
 const SEARCH_VALUE_UPDATE_DELAY = 300;
+
+/**
+ * A control inside a multi-dimension row: no padding of its own, no width floor —
+ *  the row's box decides. The 400px cap stays: it is where a number range puts its slider in
+ *  line rather than under its fields.
+ */
+const ROW_FILTER_WIDGET_DESIGN = {
+  minWidth: 0,
+  maxWidth: membersFilterWidgetDesign.maxWidth,
+  padding: { top: 0, right: 0, bottom: 0, left: 0 },
+} as const;
 
 type FilterWidgetDropdownProps = Pick<
   FilterWidgetProps,
@@ -113,6 +126,7 @@ type FilterWidgetDropdownProps = Pick<
   | 'timeFrames'
   | 'showAsChips'
   | 'onContentHeightChange'
+  | 'onValuesCountChange'
   | 'rankBy'
 > & {
   /** The control's own styling — `styleOptions.control`, unwrapped by the widget. */
@@ -135,6 +149,11 @@ type FilterWidgetDropdownProps = Pick<
    * surface the `onRender` prop.
    */
   onReady?: () => void;
+  /**
+   * The control is one filter of a multi-dimension row: the row gives it its box
+   * and the spacing around it, so the control drops its own padding and width bounds.
+   */
+  inRow?: boolean;
 };
 
 /**
@@ -205,7 +224,9 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
     timeFrames,
     showAsChips = false,
     onContentHeightChange,
+    onValuesCountChange,
     rankBy,
+    inRow = false,
   } = props;
   const { t } = useTranslation();
   /* Days are read and written in the reader's own format, so the same mask the calendar
@@ -253,6 +274,13 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
    * Chips take the widget's whole width, so this lifts the members container's width cap.
    */
   const isTimeFrameChips = isTimeFrameMode && showAsChips;
+  /**
+   * Chips — a text or numeric column's values as a row of chips, single select. The List's data
+   * contract (same members query, same members filter) with the List's paging and server search
+   * left out. A datetime attribute falls through to the List, whose date panel it then shows —
+   * its chips are the Time Frame's.
+   */
+  const isValueChips = filterType === 'chips' && !isDateAttribute;
   /**
    * Rank — Top / Bottom N by a measure the designer fixed. Offered for every attribute type
    * and, like Condition, it publishes its own filter (a ranking), never members, so it skips
@@ -411,6 +439,23 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
     },
     [debouncedSetSearchFilter],
   );
+
+  /* A List search does not outlive a switch to Chips: the chips have no server search, and a
+     search left behind would come back with the List. Reset during render, when the type changes,
+     so no effect has to chase it. */
+  const [wasValueChips, setWasValueChips] = useState(isValueChips);
+  if (wasValueChips !== isValueChips) {
+    setWasValueChips(isValueChips);
+    if (isValueChips && searchValue !== '') {
+      debouncedSetSearchFilter.cancel();
+      setSearchValue('');
+      setSearchFilter(
+        attribute.expression
+          ? filterFactory.contains(attribute, '')
+          : filterFactory.members(attribute, []),
+      );
+    }
+  }
 
   // List mode only. Condition mode publishes TextFilters; feeding those into the
   // members synchronizer would read `.members` off a text filter and break.
@@ -599,9 +644,11 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
    * the date panel offers a search box over its value list, so leaving it out left that box
    * updating the input and filtering nothing.
    */
+  /* Chips query the whole column: they have no server search, so a List search must not narrow
+     what they offer — nor what the cleanup of values the column no longer has reads as the column. */
   const memberQueryParentFilters = useMemo(
-    () => [...parentFilters, searchFilter],
-    [parentFilters, searchFilter],
+    () => (isValueChips ? parentFilters : [...parentFilters, searchFilter]),
+    [parentFilters, searchFilter, isValueChips],
   );
 
   const membersQueryAligned =
@@ -646,6 +693,7 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
 
   const {
     data,
+    isError: membersFailed,
     loadMore: loadMoreMembers,
     isLoading: membersLoading,
     isAllItemsLoaded: membersAllItemsLoaded,
@@ -655,7 +703,9 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
     defaultDataSource: dataSource,
     // Date dimensions: skip the text-search parentFilter — granularity handles scoping.
     parentFilters: memberQueryParentFilters,
-    allowMissingMembers: true,
+    /* The List keeps a selected value outside the loaded page in view, first. Chips show their
+       own values only: a value outside them is no chip, so nothing is selected. */
+    allowMissingMembers: !isValueChips,
     count: QUERY_MEMBERS_COUNT,
     includeTotalCount: true,
     // No dimension picked yet (the editor mounts the dropdown before one exists) —
@@ -670,6 +720,35 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
   // disabled — drop them so the list does not flash members from the previous
   // date level (e.g. Years) under an already-updated Quarters UI.
   const alignedMembersData = membersQueryAligned ? data : undefined;
+
+  /* A failure belongs to the query that produced it, and the members hook does not say which one
+     that was: it keeps `isError` with `isLoading` false through the render that changes the query,
+     until its own effect starts the next one. Alignment alone does not catch that render — the
+     rebuilt filter and the new attribute are already in step there — so a failure read on the
+     render that changed the query is the previous query's. The data above needs no such guard:
+     the hook reports `isLoading` for a changed query while it keeps the previous rows.
+
+     Keyed on what the members query actually runs with — the dimension it asks for and the
+     filters that scope it — and compared the way the query hook compares its own params, rather
+     than on the identity of the assembled `membersQueryFilter`: that filter is rebuilt whenever
+     the selection changes, which asks for exactly the same members, and the rebuild would drop
+     readiness and raise it again on the next render, handing the host a second `onReady` for one
+     drawn state. The widget's own restriction needs no entry here: `membersQueryFilter` carries
+     none, and it reaches the query through `memberQueryParentFilters` like every other scope. */
+  const membersQueryParams = useMemo(
+    () => ({ dimensions: [membersQueryFilter.attribute], filters: memberQueryParentFilters }),
+    [membersQueryFilter, memberQueryParentFilters],
+  );
+  const previousMembersQueryParams = usePrevious(membersQueryParams);
+  const membersQueryJustChanged =
+    previousMembersQueryParams !== undefined &&
+    haveQueryParamsChanged(previousMembersQueryParams, membersQueryParams);
+
+  /* A failed members query is rendered inline — the list stays empty, nothing is thrown and the
+     widget's `onError` never runs — so it is a drawn state, not a pending one. Aligned like the
+     data above: a failure from the previous dimension or date level must not report the current
+     one as drawn. */
+  const alignedMembersFailed = membersQueryAligned && membersFailed && !membersQueryJustChanged;
 
   /**
    * The date panel's own members query, for a level the reader is drafting.
@@ -750,12 +829,23 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
     ],
   );
 
+  /* Terminal at once in every mode that publishes its own filter and runs no members query —
+     the same list `membersQueryAligned` above excludes, so the two must be read together: a mode
+     missing here waits for members that are never requested and signals nothing at all.
+
+     No dimension is terminal too, in both of its empty states: the dashboard's "Set up filter"
+     button and the editor's illustration are each drawn at once, ask for nothing and change only
+     when the host picks a dimension. Signalled from here rather than from the empty state itself,
+     so the widget has one readiness gate and neither branch can be left out of it. */
+  const hasNoDimension = !attribute.expression;
   useFireOnReady(
-    isConditionMode ||
+    hasNoDimension ||
+      isConditionMode ||
       isRankMode ||
       isRangeMode ||
       isNumberRangeMode ||
-      (!membersLoading && alignedMembersData !== undefined),
+      isTimeFrameMode ||
+      (!membersLoading && (alignedMembersData !== undefined || alignedMembersFailed)),
     onReady,
   );
 
@@ -796,6 +886,9 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
   const prevIsMultiselect = usePrevious(isMultiselect);
   useEffect(() => {
     if (prevIsMultiselect === undefined || prevIsMultiselect === isMultiselect) return;
+    /* Chips are single select whatever the setting holds, and publish one value per pick; a
+       reduction here would race the host's own reset on a type switch. */
+    if (isValueChips) return;
     const nextMembers = isMultiselect
       ? activeMemberKeys
       : asSingleSelectionMembers(activeMemberKeys);
@@ -810,9 +903,100 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
         enableMultiSelection: isMultiselect,
       }) as MembersFilter,
     );
-  }, [isMultiselect, prevIsMultiselect, activeMemberKeys, filter, updateFilter]);
+  }, [isMultiselect, prevIsMultiselect, activeMemberKeys, filter, updateFilter, isValueChips]);
 
-  const effectiveMultiselect = getEffectiveMultiselect(isMultiselect, selectedCount);
+  /* Chips ignore `isMultiselect`, as the other single-select types do. */
+  const effectiveMultiselect =
+    !isValueChips && getEffectiveMultiselect(isMultiselect, selectedCount);
+
+  /**
+   * A chip pick: a members filter holding that value alone, single select — the clause a
+   * single-select List publishes — or, for `null` (the selected chip clicked again), include-all.
+   * Whatever the filter held before goes, several values or an exclude included.
+   */
+  const handleChipPick = useCallback(
+    (key: string | null) => {
+      const next = withMembersFilterSelection(
+        filter,
+        key === null
+          ? asSelectAllSelection()
+          : { selectedMembers: [{ key, title: key }], excludeMembers: false },
+      );
+      updateFilter(
+        // Cast rationale: filterFactory.members returns the base Filter type but always
+        // constructs a MembersFilter.
+        filterFactory.members(next.attribute, next.members, {
+          guid: next.config.guid,
+          excludeMembers: next.config.excludeMembers,
+          deactivatedMembers: next.config.deactivatedMembers,
+          backgroundFilter: next.config.backgroundFilter,
+          enableMultiSelection: false,
+        }) as MembersFilter,
+      );
+    },
+    [filter, updateFilter],
+  );
+
+  /* A value the chips no longer offer is dropped from the filter itself: a Dimension Filter, or a
+     dashboard filter the widget follows, took it out of the column. Only once the whole column is
+     loaded — a value past the first page is still in the column, and a chart may have picked it.
+     An exclude names what is left out, not a value, and is left alone. Whatever stays is kept as
+     it is: several values set from outside stay several. */
+  useEffect(() => {
+    if (
+      !isValueChips ||
+      !membersQueryAligned ||
+      membersLoading ||
+      !membersAllItemsLoaded ||
+      filter.config.excludeMembers ||
+      filter.members.length === 0
+    ) {
+      return;
+    }
+    const offered = new Set(allMembers.map((member) => member.key));
+    const kept = filter.members.filter((member) => offered.has(String(member)));
+    if (kept.length === filter.members.length) {
+      return;
+    }
+    /* Built from the filter itself, not from a selection, so the members a host deactivated are
+       carried over as they are. With no member left, active or deactivated, it is include-all —
+       the select-all a click on the selected chip publishes. */
+    const deactivated = filter.config.deactivatedMembers ?? [];
+    updateFilter(
+      // Cast rationale: filterFactory.members returns the base Filter type but always constructs a
+      // MembersFilter.
+      filterFactory.members(filter.attribute, kept, {
+        guid: filter.config.guid,
+        excludeMembers: kept.length === 0 && deactivated.length === 0,
+        deactivatedMembers: deactivated,
+        backgroundFilter: filter.config.backgroundFilter,
+        enableMultiSelection: filter.config.enableMultiSelection,
+      }) as MembersFilter,
+    );
+  }, [
+    isValueChips,
+    membersQueryAligned,
+    membersLoading,
+    membersAllItemsLoaded,
+    filter,
+    allMembers,
+    updateFilter,
+  ]);
+
+  /* How many values the member list holds under the parent filters, for a host's design pane — it
+     offers Chips only while there are some. Not while a search narrows the query. */
+  useEffect(() => {
+    if (
+      !onValuesCountChange ||
+      !membersQueryAligned ||
+      membersLoading ||
+      searchValue.length > 0 ||
+      typeof totalMembersCount !== 'number'
+    ) {
+      return;
+    }
+    onValuesCountChange(totalMembersCount);
+  }, [onValuesCountChange, membersQueryAligned, membersLoading, searchValue, totalMembersCount]);
 
   const handleListScroll = useCallback(
     ({ top, direction }: DropdownScrollEvent) => {
@@ -1128,7 +1312,7 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
   // When no dimension has been selected yet (placeholder attribute with empty expression),
   // render a compact dashboard setup button or the editor illustration — never a broken query.
   // All hooks are called above unconditionally to satisfy the Rules of Hooks.
-  const layout = membersFilterWidgetDesign;
+  const layout = inRow ? ROW_FILTER_WIDGET_DESIGN : membersFilterWidgetDesign;
   /* The two steps and the placement are resolved against the defaults; the colours go to
      the controls as the style itself, so a colour it never set can still fall through to
      the dashboard theme (see `useFieldPalette`) rather than to a default that would
@@ -1144,11 +1328,13 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
       isMembersLoading={membersLoading}
       searchValue={searchValue}
       onSearchValueChange={onSearchValueChange}
-      showSearch={!isDateAttribute}
+      /* Chips fall back to this control while their values load or when there are none, and
+         never search the server or page — so neither does the fallback. */
+      showSearch={!isDateAttribute && !isValueChips}
       onSelectMember={handleSelectMember}
       onSelectAll={handleSelectAll}
       onClearAll={handleClearAll}
-      onListScroll={handleListScroll}
+      onListScroll={isValueChips ? undefined : handleListScroll}
       placeholder={placeholder}
       width="100%"
       size={tokens.size}
@@ -1193,12 +1379,21 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
      its content (Fusion's automatic height), so wrapped or stacked chips grow the widget instead of
      spilling out of it. */
   const { ref: contentRef, height: contentHeight } = useElementHeight<HTMLDivElement>();
+
+  /* Either chips control on screen: it takes the widget's whole width and grows as it wraps. Value
+     chips with nothing to show — loading, or no values — are the List's control instead. */
+  const showsValueChips = isValueChips && allMembers.length > 0;
+  const isChips = isTimeFrameChips || showsValueChips;
+
+  /* Value chips report their height only once they are on screen: the List shown while the values
+     load is not the height to fit the widget to, and a host fits it once (`fitHeight`). The flag is
+     a dependency so the chips' first report goes out even at the List's height. */
+  const reportsContentHeight = !isValueChips || showsValueChips;
   useEffect(() => {
-    if (contentHeight > 0) {
+    if (reportsContentHeight && contentHeight > 0) {
       onContentHeightChange?.(contentHeight);
     }
-  }, [contentHeight, onContentHeightChange]);
-
+  }, [reportsContentHeight, contentHeight, onContentHeightChange]);
   /* Chips can be taller than the widget. Centred by `align-items`, they would spill out of both
      ends and over the widget header; placed by auto margins instead, they keep Align Vertically
      while they fit and overflow at the bottom only, where the body scrolls to them. */
@@ -1212,13 +1407,12 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
     marginBottom: tokens.alignVertical === 'bottom' ? 0 : 'auto',
   };
 
-  if (!attribute.expression) {
+  if (hasNoDimension) {
     const showSetup = emptyState === 'setupButton' || typeof onSetup === 'function';
     if (showSetup) {
       return (
         <FilterWidgetSetup
           onSetup={onSetup}
-          onReady={onReady}
           controlStyleOptions={controlStyleOptions}
           attributeValueType={attributeValueType}
         />
@@ -1420,7 +1614,7 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
          widget's own setting and the member count, so which shape rendered — and why — is
          otherwise invisible from outside. */
       data-multiselect={String(effectiveMultiselect)}
-      style={isTimeFrameChips ? chipsContainerAlign : containerAlign}
+      style={isChips ? chipsContainerAlign : containerAlign}
     >
       <div
         ref={contentRef}
@@ -1428,9 +1622,9 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
           padding: `${layout.padding.top}px ${layout.padding.right}px ${layout.padding.bottom}px ${layout.padding.left}px`,
           width: '100%',
           minWidth: layout.minWidth,
-          maxWidth: isTimeFrameChips ? undefined : layout.maxWidth,
+          maxWidth: isChips ? undefined : layout.maxWidth,
           boxSizing: BORDER_BOX,
-          ...(isTimeFrameChips ? chipsVerticalMargins : {}),
+          ...(isChips ? chipsVerticalMargins : {}),
         }}
       >
         {isCalendarMode ? (
@@ -1509,6 +1703,20 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
               onPick={publishTimeFrameFilter}
               earliestData={dayStats?.min ? new Date(dayStats.min) : undefined}
               latestData={dayStats?.max ? new Date(dayStats.max) : undefined}
+              align={tokens.alignHorizontal}
+              size={tokens.size}
+              radius={tokens.cornerRadius}
+              controlStyle={controlStyleOptions}
+            />
+          </div>
+        ) : showsValueChips ? (
+          <div data-testid="filter-widget-value-chips-control">
+            <ValueChips
+              members={allMembers}
+              selectedMembers={selectedMembers}
+              excludeMembers={excludeMembers}
+              filterMembers={filter.members}
+              onPick={handleChipPick}
               align={tokens.alignHorizontal}
               size={tokens.size}
               radius={tokens.cornerRadius}

@@ -6,7 +6,7 @@ title: TabberButtonsWidgetCustomOptions
 
 > **TabberButtonsWidgetCustomOptions**: `object`
 
-Custom options for the tabber buttons widget
+Custom options for the tabber buttons widget.
 
 ## Type declaration
 
@@ -14,7 +14,7 @@ Custom options for the tabber buttons widget
 
 **activeTab**?: `number`
 
-Index of the currently active tab (zero-based)
+Index of the currently active tab (zero-based).
 
 #### Default Value
 
@@ -28,4 +28,4 @@ Index of the currently active tab (zero-based)
 
 **tabNames**: `string`[]
 
-Array of tab names to display in the tabber buttons widget
+Array of tab names to display in the tabber buttons widget.

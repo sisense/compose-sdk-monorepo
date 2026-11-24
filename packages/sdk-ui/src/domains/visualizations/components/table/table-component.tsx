@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Pagination from '@mui/material/Pagination';
 import { isDataSource } from '@sisense/sdk-data';
 import { getFilterListAndRelationsJaql } from '@sisense/sdk-data';
+import isEqual from 'lodash-es/isEqual';
 
 import { isData } from '@/domains/visualizations/components/chart/components/regular-chart';
 import { table as tableManifest } from '@/domains/widgets/built-in-widgets/table/manifest';
@@ -39,12 +40,13 @@ import { useTableData } from './hooks/use-table-data';
 import { useTableDataTable } from './hooks/use-table-datatable';
 import { PureTable } from './pure-table';
 import { PAGINATION_HEIGHT } from './pure-table/styles/style-constants';
+import type { TableLayout } from './pure-table/types';
 import { getCustomPaginationStyles } from './styles/get-custom-pagination-styles';
 import { translateTableStyleOptionsToDesignOptions } from './translations/design-options';
 
 export const DEFAULT_TABLE_ROWS_PER_PAGE = 25;
 
-/** How many pages of data will be loaded in one query */
+/** How many pages of data will be loaded in one query. */
 export const PAGES_BATCH_SIZE = 10;
 
 /**
@@ -223,12 +225,23 @@ export const TableComponent = ({
     };
   }, [sortedTable, currentPage, rowsPerPage, loadedRowRange]);
 
-  // Derived only from the row count and fixed style metrics — never from a measured container
-  // size, which would close a feedback loop with the surrounding DynamicSizeContainer.
+  // Header and row heights the table renders with, reported by the table itself. Only consulted when
+  // word wrap is on, since otherwise they are the fixed defaults.
+  const [tableLayout, setTableLayout] = useState<TableLayout | undefined>(undefined);
+  const onTableLayoutChange = useCallback((layout: TableLayout) => {
+    setTableLayout((previous) => (isEqual(previous, layout) ? previous : layout));
+  }, []);
+  const isWordWrap = !!designOptions.header?.wordWrap || !!designOptions.rows?.wordWrap;
+  const wrappedLayout = isWordWrap ? tableLayout : undefined;
+
+  // Derived from the row count and style metrics, plus the measured row heights when word wrap is
+  // on — never from a measured container size, which would close a feedback loop with the
+  // surrounding DynamicSizeContainer.
   //
-  // Sized for a full page rather than the current page's row count, so paging onto a shorter last
-  // page does not resize the widget. This matches Fusion, which emits a height on widget render but
-  // not on page change (its per-page re-measure is gated on wordwrap, which is off by default).
+  // Without row wrap it is sized for a full page rather than the current page's row count, so
+  // paging onto a shorter last page does not resize the widget. This matches Fusion, which emits a
+  // height on widget render but not on page change — unless `wordwrap/rows` is on, when it
+  // re-measures per page, as the measured `rowHeights` of the current page do here.
   //
   // `undefined` while there is no data yet: the height is unknown, not zero.
   const measuredAutoHeight = useMemo(() => {
@@ -241,8 +254,10 @@ export const TableComponent = ({
     return calcTableContentHeight({
       rowsToFit: Math.min(rowsPerPage, dataTable.rows.length),
       paddingVertical: designOptions.paddingVertical,
+      headerHeight: wrappedLayout?.headerHeight,
+      rowHeights: wrappedLayout?.rowHeights,
     });
-  }, [isAutoHeight, dataTable, rowsPerPage, designOptions.paddingVertical]);
+  }, [isAutoHeight, dataTable, rowsPerPage, designOptions.paddingVertical, wrappedLayout]);
 
   // Height used until the first result arrives. A page of data can only be navigated to if a full
   // page of rows exists for it, so this equals the measured height in every case except a dataset
@@ -354,6 +369,7 @@ export const TableComponent = ({
               width={size.width}
               height={size.height - PAGINATION_HEIGHT}
               onSortUpdate={onSortUpdate}
+              onLayoutChange={onTableLayoutChange}
             />
             {/*
              * Three equal-sided columns keep the control centred whichever labels end up rendered.

@@ -1,16 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import {
+import type {
   CartesianChartDataOptions,
   ChartDataOptions,
 } from '@/domains/visualizations/core/chart-data-options/types';
-import { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service';
-import { HighchartsOptions } from '@/domains/visualizations/core/chart-options-processor/chart-options-service';
+import type { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service';
+import type { HighchartsOptions } from '@/domains/visualizations/core/chart-options-processor/chart-options-service';
 import {
   isCartesian,
   isScatter,
 } from '@/domains/visualizations/core/chart-options-processor/translations/types';
-import { ChartDataPoint, ChartDataPoints, ChartType, DataPoint, ScatterDataPoint } from '@/types';
+import type {
+  ChartDataPoint,
+  ChartDataPoints,
+  ChartType,
+  DataPoint,
+  ScatterDataPoint,
+} from '@/types';
 
 /**
  * Checks if selection is allowed for the given chart type and data options.
@@ -50,45 +56,43 @@ export function useHighlightSelection({
 
   const applyPointSelections = useMemo(() => {
     if (selectedDataPoints.length === 0) {
-      return (options: HighchartsOptionsInternal) =>
-        ({
-          ...options,
-          series: options.series.map((s) => ({
-            ...s,
-            data: s.data.map((d) => ({ ...d, selected: false })),
-          })),
-        } as HighchartsOptions);
+      return (options: HighchartsOptionsInternal) => ({
+        ...options,
+        series: options.series.map((s) => ({
+          ...s,
+          data: s.data.map((d) => ({ ...d, selected: false })),
+        })),
+      });
     }
     if (isScatter(chartType)) {
-      return (options: HighchartsOptionsInternal) =>
-        ({
-          ...options,
-          series: options.series.map((s) => ({
-            ...s,
-            data: s.data.map((d) => {
-              return {
-                ...d,
-                selected: !(selectedDataPoints as ScatterDataPoint[]).some(
-                  (point) =>
-                    point.x === d.x &&
-                    point.y === d.y &&
-                    point.size === d.z &&
-                    point.breakByPoint === d.custom?.maskedBreakByPoint &&
-                    point.breakByColor === d.custom?.maskedBreakByColor,
-                ),
-              };
-            }),
-          })),
-        } as HighchartsOptions);
+      return (options: HighchartsOptionsInternal) => ({
+        ...options,
+        series: options.series.map((s) => ({
+          ...s,
+          data: s.data.map((d) => {
+            return {
+              ...d,
+              selected: !(selectedDataPoints as ScatterDataPoint[]).some(
+                (point) =>
+                  point.x === d.x &&
+                  point.y === d.y &&
+                  point.size === d.z &&
+                  point.breakByPoint === d.custom?.maskedBreakByPoint &&
+                  point.breakByColor === d.custom?.maskedBreakByColor,
+              ),
+            };
+          }),
+        })),
+      });
     } else {
-      const categoryValueMap = (selectedDataPoints as DataPoint[]).reduce(
+      const categoryValueMap = (selectedDataPoints as DataPoint[]).reduce<Record<string, boolean>>(
         (accu, { categoryValue }) => {
           if (categoryValue) {
             accu[`${categoryValue}`] = true;
           }
           return accu;
         },
-        {} as Record<string, boolean>,
+        {},
       );
 
       return (options: HighchartsOptionsInternal) => ({
@@ -96,7 +100,6 @@ export function useHighlightSelection({
         series: options.series.map((s) => ({
           ...s,
           data: s.data.map((d) =>
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
             categoryValueMap[(d.custom?.xValue as unknown[] | undefined)?.[0] as string]
               ? d
               : { ...d, selected: true },
@@ -107,19 +110,18 @@ export function useHighlightSelection({
   }, [selectedDataPoints, chartType]);
 
   const setOnClickOutside = useMemo(
-    () => (options: HighchartsOptions) =>
-      ({
-        ...options,
-        chart: {
-          ...options.chart,
-          events: {
-            ...options.chart?.events,
-            click: () => {
-              setSelectedDataPoints([]);
-            },
+    () => (options: HighchartsOptions) => ({
+      ...options,
+      chart: {
+        ...options.chart,
+        events: {
+          ...options.chart?.events,
+          click: () => {
+            setSelectedDataPoints([]);
           },
         },
-      } as HighchartsOptions),
+      },
+    }),
     [],
   );
 

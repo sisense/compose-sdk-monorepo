@@ -13,7 +13,7 @@ title: SeriesLabelsTextStyle
 > **color**?: `"contrast"` \| `string`
 >
 > Color of the labels text
-> The default color setting is "contrast", which applies the maximum contrast between the background and the text
+> The default color setting is "contrast", which applies the maximum contrast between the background and the text.
 >
 > ### Default
 >

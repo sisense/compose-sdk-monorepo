@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { SankeyChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
-import { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor';
+import type { SankeyChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
+import type { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor';
 
 import { dataTranslators, SANKEY_LINKS_LIMIT } from './index';
 

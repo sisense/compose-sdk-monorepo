@@ -5,7 +5,7 @@ import { DimensionalAttribute } from './attributes/attributes.js';
 import { DimensionalDateDimension, DimensionalDimension } from './dimensions/dimensions.js';
 import { create, createAll } from './factory.js';
 import { MembersFilter, NumericFilter } from './filters/filters.js';
-import { Element } from './interfaces.js';
+import type { Element } from './interfaces.js';
 import {
   DimensionalBaseMeasure,
   DimensionalCalculatedMeasure,

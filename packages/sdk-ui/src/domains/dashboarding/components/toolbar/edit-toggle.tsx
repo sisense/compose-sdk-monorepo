@@ -11,19 +11,19 @@ import { useThemeContext } from '@/infra/contexts/theme-provider';
 const EDIT_TOGGLE_ICON_FONT_SIZE = 20;
 
 /**
- * Props for the EditToggle component
+ * Props for the EditToggle component.
  */
 export interface EditToggleProps {
   /**
-   * Whether the edit mode is currently active
+   * Whether the edit mode is currently active.
    */
   isEditMode: boolean;
   /**
-   * Whether the history is currently enabled
+   * Whether the history is currently enabled.
    */
   isHistoryEnabled: boolean;
   /**
-   * Color of the edit toggle button
+   * Color of the edit toggle button.
    */
   color?: string;
   /**
@@ -32,7 +32,7 @@ export interface EditToggleProps {
    */
   size?: number;
   /**
-   * Callback function called when the edit toggle button is clicked
+   * Callback function called when the edit toggle button is clicked.
    */
   onToggleClick: () => void;
 }

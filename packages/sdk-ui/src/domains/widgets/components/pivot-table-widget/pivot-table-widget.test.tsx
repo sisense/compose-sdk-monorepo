@@ -1,4 +1,6 @@
 /** @vitest-environment jsdom */
+import type { ReactNode } from 'react';
+
 import { EMPTY_PIVOT_QUERY_RESULT_DATA } from '@sisense/sdk-data';
 import { render } from '@testing-library/react';
 
@@ -11,9 +13,15 @@ import {
 import { createMockPivotQueryClient } from '@/domains/visualizations/components/pivot-table/__mocks__/pivot-query-client-mock';
 import { usePivotBuilder } from '@/domains/visualizations/components/pivot-table/hooks/use-pivot-builder';
 import { usePivotClient } from '@/domains/visualizations/components/pivot-table/hooks/use-pivot-client';
+import { pivotDefinition } from '@/domains/widgets/built-in-widgets/pivot/definition';
+import {
+  eraseWidgetDefinition,
+  type InternalWidgetDefinitions,
+  WidgetDefinitionRegistryProvider,
+} from '@/domains/widgets/widget-definitions';
 import { type ClientApplication } from '@/infra/app/types';
 import { useSisenseContextMock } from '@/infra/contexts/sisense-context/__mocks__/sisense-context';
-import { SisenseContextPayload } from '@/infra/contexts/sisense-context/sisense-context';
+import type { SisenseContextPayload } from '@/infra/contexts/sisense-context/sisense-context';
 
 import { mockPivotTableWidgetProps } from '../../__mocks__/mocks';
 import { calcPivotTableWidgetHeight, PivotTableWidget } from './pivot-table-widget';
@@ -27,6 +35,17 @@ vi.mock('@/domains/visualizations/components/pivot-table/hooks/use-pivot-builder
 vi.mock('./use-with-pivot-table-widget-drilldown.js', async () => ({
   useWithPivotTableWidgetDrilldown: (params: any) => ({ propsWithDrilldown: params.propsToExtend }),
 }));
+
+// Only the pivot definition, so the test pulls in no other widget body.
+const internalDefinitions: InternalWidgetDefinitions = new Map([
+  ['pivot', eraseWidgetDefinition(pivotDefinition)],
+]);
+
+const RegistryWrapper = ({ children }: { children: ReactNode }) => (
+  <WidgetDefinitionRegistryProvider internalDefinitions={internalDefinitions}>
+    {children}
+  </WidgetDefinitionRegistryProvider>
+);
 
 describe('PivotTableWidget', () => {
   beforeEach(() => {
@@ -59,7 +78,9 @@ describe('PivotTableWidget', () => {
 
   it('should render empty pivot table widget', async () => {
     executePivotQueryMock.mockResolvedValue(EMPTY_PIVOT_QUERY_RESULT_DATA);
-    const { container, findByRole } = render(<PivotTableWidget {...mockPivotTableWidgetProps} />);
+    const { container, findByRole } = render(<PivotTableWidget {...mockPivotTableWidgetProps} />, {
+      wrapper: RegistryWrapper,
+    });
     const pivotTable = await findByRole('region', { name: 'Pivot table' });
     expect(pivotTable).toBeTruthy();
     expect(container).toMatchSnapshot();

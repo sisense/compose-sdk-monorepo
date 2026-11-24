@@ -1,12 +1,5 @@
-import {
-  Attribute,
-  attributeFactory,
-  Filter,
-  filterFactory,
-  FilterRelations,
-  Measure,
-  measureFactory,
-} from '@sisense/sdk-data';
+import type { Attribute, Filter, FilterRelations, Measure } from '@sisense/sdk-data';
+import { attributeFactory, filterFactory, measureFactory } from '@sisense/sdk-data';
 
 import {
   isAttributeElement,
@@ -14,10 +7,10 @@ import {
   isFilterRelationsElement,
   isMeasureElement,
 } from '../../types.js';
-import { FactoryFunction, ProcessedArg, QueryElement } from '../../types.js';
+import type { FactoryFunction, ProcessedArg, QueryElement } from '../../types.js';
 
 /**
- * Safe factory function lookup helper
+ * Safe factory function lookup helper.
  */
 function getFactoryFunction(
   factory:
@@ -38,7 +31,7 @@ function getFactoryFunction(
 }
 
 /**
- * Execute measureFactory functions directly
+ * Execute measureFactory functions directly.
  */
 function executeMeasureFactoryFunction(functionPath: string, args: ProcessedArg[]): Measure {
   const functionName = functionPath.replace('measureFactory.', '');
@@ -53,7 +46,7 @@ function executeMeasureFactoryFunction(functionPath: string, args: ProcessedArg[
 }
 
 /**
- * Execute filterFactory.logic functions (and, or)
+ * Execute filterFactory.logic functions (and, or).
  */
 function executeFilterLogicFunction(functionPath: string, args: ProcessedArg[]): FilterRelations {
   const logicFunction = functionPath.replace('filterFactory.logic.', '');
@@ -68,7 +61,7 @@ function executeFilterLogicFunction(functionPath: string, args: ProcessedArg[]):
 }
 
 /**
- * Execute filterFactory functions directly, including nested logic functions
+ * Execute filterFactory functions directly, including nested logic functions.
  */
 function executeFilterFactoryFunction(
   functionPath: string,
@@ -93,10 +86,10 @@ function executeFilterFactoryFunction(
 /**
  * Executes an `attributeFactory` function, used for calculated dimensions.
  *
- * @param functionPath - Full factory path, for example `attributeFactory.customFormula`
- * @param args - Processed arguments to apply to the factory function
- * @returns The attribute the factory produced
- * @throws When the function is unknown or does not return an attribute
+ * @param functionPath - Full factory path, for example `attributeFactory.customFormula`.
+ * @param args - Processed arguments to apply to the factory function.
+ * @returns The attribute the factory produced.
+ * @throws When the function is unknown or does not return an attribute.
  */
 function executeAttributeFactoryFunction(functionPath: string, args: ProcessedArg[]): Attribute {
   const functionName = functionPath.replace('attributeFactory.', '');
@@ -112,7 +105,7 @@ function executeAttributeFactoryFunction(functionPath: string, args: ProcessedAr
 }
 
 /**
- * Executes a factory function with validated arguments using direct factory access
+ * Executes a factory function with validated arguments using direct factory access.
  */
 export function executeFunction(functionPath: string, args: ProcessedArg[]): QueryElement {
   const parts = functionPath.split('.');

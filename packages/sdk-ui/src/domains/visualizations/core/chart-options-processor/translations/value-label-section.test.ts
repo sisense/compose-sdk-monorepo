@@ -1,9 +1,5 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-import {
-  DataLabelsSettings,
-  getDataLabelsSettings,
-  getPolarDataLabelsSettings,
-} from './value-label-section.js';
+import type { DataLabelsSettings } from './value-label-section.js';
+import { getDataLabelsSettings, getPolarDataLabelsSettings } from './value-label-section.js';
 
 const types = {
   count: false,

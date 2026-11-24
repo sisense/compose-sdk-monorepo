@@ -11,6 +11,7 @@ import {
   formatExpectedMemberHint,
   isFourDigitYear,
   isValidIsoDateString,
+  NULL_MEMBER,
 } from './datetime-validation-utils.js';
 
 const JAQL_MEMBER_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
@@ -35,6 +36,9 @@ function parseMemberAsLocalDate(member: string): Date {
  * matching Sisense backend member encoding.
  */
 export function normalizeMemberForGranularity(member: string, granularity: string): string {
+  if (member === NULL_MEMBER) {
+    return member;
+  }
   if (granularity === DateLevels.Years && isFourDigitYear(member)) {
     return `${member}-01-01T00:00:00`;
   }

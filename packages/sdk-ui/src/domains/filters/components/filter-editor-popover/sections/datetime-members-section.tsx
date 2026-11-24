@@ -1,16 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import {
+import type {
   Attribute,
   CompleteMembersFilterConfig,
-  DateLevels,
   DimensionalLevelAttribute,
   Filter,
   FilterConfig,
-  filterFactory,
-  Sort,
 } from '@sisense/sdk-data';
+import { DateLevels, filterFactory, Sort } from '@sisense/sdk-data';
 
 import { useGetFilterMembersInternal } from '@/domains/filters/hooks/use-get-filter-members';
 import { getDefaultDateMask } from '@/domains/query-execution/core/date-formats/apply-date-format';
@@ -20,7 +18,7 @@ import { isSameAttribute } from '@/shared/utils/filters';
 import { parseISOWithTimezoneCheck } from '@/shared/utils/parseISOWithTimezoneCheck';
 
 import { SingleSelect } from '../common';
-import { ScrollWrapperOnScrollEvent } from '../common/scroll-wrapper';
+import type { ScrollWrapperOnScrollEvent } from '../common/scroll-wrapper';
 import { CalendarSelect } from '../common/select/calendar-select';
 import { SearchableMultiSelect } from '../common/select/searchable-multi-select';
 import { SearchableSingleSelect } from '../common/select/searchable-single-select';
@@ -31,7 +29,7 @@ import { useDatetimeFormatter } from '../hooks/use-datetime-formatter';
 import { isIncludeMembersFilter } from '../utils';
 import { getDaysCalendarProps } from './common/days-calendar-props';
 import { granularities } from './common/granularities';
-import { DatetimeLimits } from './types';
+import type { DatetimeLimits } from './types';
 import {
   getConfigWithUpdatedDeactivated,
   getMembersWithDeactivated,

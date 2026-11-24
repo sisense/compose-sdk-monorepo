@@ -14,7 +14,7 @@ Common radial gradient presets for convenience.
 
 **`readonly`** **bottomLeft**: `object`
 
-Bottom-left focused radial gradient
+Bottom-left focused radial gradient.
 
 > #### `bottomLeft.centerX`
 >
@@ -36,7 +36,7 @@ Bottom-left focused radial gradient
 
 **`readonly`** **bottomRight**: `object`
 
-Bottom-right focused radial gradient
+Bottom-right focused radial gradient.
 
 > #### `bottomRight.centerX`
 >
@@ -58,7 +58,7 @@ Bottom-right focused radial gradient
 
 **`readonly`** **center**: `object`
 
-Center-focused radial gradient
+Center-focused radial gradient.
 
 > #### `center.centerX`
 >
@@ -80,7 +80,7 @@ Center-focused radial gradient
 
 **`readonly`** **topLeft**: `object`
 
-Top-left focused radial gradient
+Top-left focused radial gradient.
 
 > #### `topLeft.centerX`
 >
@@ -102,7 +102,7 @@ Top-left focused radial gradient
 
 **`readonly`** **topRight**: `object`
 
-Top-right focused radial gradient
+Top-right focused radial gradient.
 
 > #### `topRight.centerX`
 >

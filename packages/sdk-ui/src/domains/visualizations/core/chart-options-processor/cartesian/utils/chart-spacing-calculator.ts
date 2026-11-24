@@ -1,10 +1,10 @@
 import { isLegendOnRight } from '@/domains/visualizations/core/chart-options-processor/translations/legend-section';
 
-import { ChartType } from '../../../../../../types';
-import { CartesianChartDataOptionsInternal } from '../../../chart-data-options/types';
-import { CartesianChartData } from '../../../chart-data/types';
-import { StackableChartDesignOptions } from '../../translations/design-options';
-import { ChartDesignOptions } from '../../translations/types';
+import type { ChartType } from '../../../../../../types';
+import type { CartesianChartDataOptionsInternal } from '../../../chart-data-options/types';
+import type { CartesianChartData } from '../../../chart-data/types';
+import type { StackableChartDesignOptions } from '../../translations/design-options';
+import type { ChartDesignOptions } from '../../translations/types';
 
 const DEFAULT_CHART_SPACING = 20;
 
@@ -51,7 +51,7 @@ enum TotalLabelHorizontalSpacing {
 }
 
 /**
- * Configuration for chart spacing calculations
+ * Configuration for chart spacing calculations.
  */
 interface SpacingConfig {
   chartType: ChartType;
@@ -61,7 +61,7 @@ interface SpacingConfig {
 }
 
 /**
- * Result of spacing calculations
+ * Result of spacing calculations.
  */
 interface SpacingResult {
   totalTopSpacing: number;
@@ -138,7 +138,7 @@ function getTotalLabelsShift(
 }
 
 /**
- * Calculate spacing requirements for axis labels
+ * Calculate spacing requirements for axis labels.
  */
 function calculateAxisLabelSpacing(config: SpacingConfig): {
   rightSpacing: number;
@@ -166,7 +166,7 @@ function calculateAxisLabelSpacing(config: SpacingConfig): {
 }
 
 /**
- * Calculate total label spacing
+ * Calculate total label spacing.
  */
 function calculateTotalLabelSpacing(config: SpacingConfig): {
   rightSpacing: number;
@@ -180,7 +180,7 @@ function calculateTotalLabelSpacing(config: SpacingConfig): {
 }
 
 /**
- * Calculate complete spacing configuration for a cartesian chart
+ * Calculate complete spacing configuration for a cartesian chart.
  */
 export function calculateChartSpacing(config: SpacingConfig): SpacingResult {
   const axisLabelSpacing = calculateAxisLabelSpacing(config);
@@ -204,7 +204,7 @@ export function calculateChartSpacing(config: SpacingConfig): SpacingResult {
 }
 
 /**
- * Get additional legend settings based on the chart type and data options
+ * Get additional legend settings based on the chart type and data options.
  */
 export function getAdditionalLegendSettings(
   chartType: ChartType,

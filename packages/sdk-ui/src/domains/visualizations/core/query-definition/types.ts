@@ -44,13 +44,13 @@ export type QueryDefinitionCustomPill =
  */
 export interface QueryPillItem {
   type: 'pill';
-  /** Display label (friendly name) */
+  /** Display label (friendly name). */
   label: string;
-  /** Category for pill color */
+  /** Category for pill color. */
   category: QueryPillCategory;
-  /** Optional stable id for keys */
+  /** Optional stable id for keys. */
   id?: string;
-  /** Source entity for debug/tooltip JSON (measure, dimension attribute, filter, etc.) */
+  /** Source entity for debug/tooltip JSON (measure, dimension attribute, filter, etc.). */
   tooltipData?: Attribute | Measure | Filter | FilterRelations;
   /** Overrides category default colors. */
   color?: QueryPillColor;

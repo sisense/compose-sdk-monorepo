@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { DataSource } from '@sisense/sdk-data';
+import type { DataSource } from '@sisense/sdk-data';
 
 export const useDataSourceSelection = (
   initialDataSource: DataSource,

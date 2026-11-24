@@ -1,8 +1,8 @@
 /**
  * Determines if a processed value should be included in the result.
  *
- * @param value - The processed value to check
- * @returns True if the value should be included, false otherwise
+ * @param value - The processed value to check.
+ * @returns True if the value should be included, false otherwise.
  */
 function shouldIncludeValue(value: unknown): boolean {
   // Include non-object values
@@ -22,8 +22,8 @@ function shouldIncludeValue(value: unknown): boolean {
 /**
  * Recursively removes properties with undefined values and empty objects from an object.
  *
- * @param obj - The object to process
- * @returns A new object with undefined properties and empty objects removed
+ * @param obj - The object to process.
+ * @returns A new object with undefined properties and empty objects removed.
  *
  * @example
  * ```typescript

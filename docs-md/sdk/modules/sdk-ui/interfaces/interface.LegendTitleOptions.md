@@ -4,7 +4,7 @@ title: LegendTitleOptions
 
 # Interface LegendTitleOptions
 
-Configuration for the legend title
+Configuration for the legend title.
 
 ## Properties
 
@@ -12,7 +12,7 @@ Configuration for the legend title
 
 > **enabled**?: `boolean`
 
-Whether the legend title is enabled
+Whether the legend title is enabled.
 
 ***
 
@@ -20,7 +20,7 @@ Whether the legend title is enabled
 
 > **text**?: `string`
 
-The text content of the legend title
+The text content of the legend title.
 
 ***
 
@@ -28,4 +28,4 @@ The text content of the legend title
 
 > **textStyle**?: [`TextStyle`](../type-aliases/type-alias.TextStyle.md)
 
-Styling for the legend title
+Styling for the legend title.

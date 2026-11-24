@@ -1,0 +1,106 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`loadStyleOptionsJsonSchema > matches the reviewed line surface 1`] = `
+{
+  "definitions": [
+    "AxisLabel",
+    "ColorValue",
+    "DashStyle",
+    "DataLimits",
+    "EndCapType",
+    "GradientColor",
+    "GradientPosition",
+    "GradientStop",
+    "LegendItemsOptions",
+    "LegendOptions",
+    "LegendSymbolsOptions",
+    "LegendTitleOptions",
+    "LineOptions",
+    "LineSubtype",
+    "LinearGradientColor",
+    "LinearGradientDirection",
+    "Markers",
+    "Navigator",
+    "RadialGradientColor",
+    "RadialGradientConfig",
+    "SeriesLabels",
+    "SeriesLabelsTextStyle",
+    "TextStyle",
+    "X2Title",
+  ],
+  "properties": {
+    "dataLimits": "DataLimits",
+    "height": "number",
+    "legend": "LegendOptions",
+    "line": "LineOptions",
+    "markers": "Markers",
+    "navigator": "Navigator",
+    "seriesLabels": "SeriesLabels",
+    "stepPosition": "enum(left|center|right)",
+    "subtype": "LineSubtype",
+    "width": "number",
+    "xAxis": "AxisLabel",
+    "y2Axis": "AxisLabel",
+    "yAxis": "AxisLabel",
+  },
+  "required": [],
+}
+`;
+
+exports[`loadStyleOptionsJsonSchema > matches the reviewed pie surface 1`] = `
+{
+  "definitions": [
+    "ColorValue",
+    "Convolution",
+    "DataLimits",
+    "GradientColor",
+    "GradientPosition",
+    "GradientStop",
+    "LegendItemsOptions",
+    "LegendOptions",
+    "LegendSymbolsOptions",
+    "LegendTitleOptions",
+    "LinearGradientColor",
+    "LinearGradientDirection",
+    "PiePercentageLabels",
+    "PieSeriesLabels",
+    "PieSubtype",
+    "RadialGradientColor",
+    "RadialGradientConfig",
+    "SeriesLabelsTextStyle",
+    "TextStyle",
+  ],
+  "properties": {
+    "convolution": "Convolution",
+    "dataLimits": "DataLimits",
+    "height": "number",
+    "legend": "LegendOptions",
+    "semiCircle": "boolean",
+    "seriesLabels": "PieSeriesLabels",
+    "subtype": "PieSubtype",
+    "width": "number",
+  },
+  "required": [],
+}
+`;
+
+exports[`loadStyleOptionsJsonSchema > matches the reviewed table surface 1`] = `
+{
+  "definitions": [
+    "TableColorOptions",
+  ],
+  "properties": {
+    "borders": "object",
+    "columns": "object",
+    "header": "object",
+    "height": "number",
+    "isAutoHeight": "boolean",
+    "paddingHorizontal": "number",
+    "paddingVertical": "number",
+    "rows": "object",
+    "rowsPerPage": "number",
+    "width": "number",
+  },
+  "required": [],
+}
+`;

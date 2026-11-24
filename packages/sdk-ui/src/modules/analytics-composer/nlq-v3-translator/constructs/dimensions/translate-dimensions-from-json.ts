@@ -1,15 +1,15 @@
-import {
+import type {
   Attribute,
-  isSortDirection,
   JaqlDataSourceForDto,
   PivotRowsSort,
   SortDirection,
 } from '@sisense/sdk-data';
+import { isSortDirection } from '@sisense/sdk-data';
 import omit from 'lodash-es/omit';
 
 import type { CategoryStyle } from '@/domains/visualizations/core/chart-data-options/types.js';
 
-import {
+import type {
   NlqTranslationError,
   NlqTranslationErrorContext,
   NlqTranslationResult,
@@ -20,14 +20,12 @@ import {
   REQUIRE_EXPLICIT_DATE_LEVEL,
   type SchemaIndex,
 } from '../../shared/utils/schema-index.js';
+import type { DimensionsInput, DimensionTranslationItem, StyledColumnJSON } from '../../types.js';
 import {
-  DimensionsInput,
-  DimensionTranslationItem,
   type FunctionCall,
   isAttributeElement,
   isFunctionCall,
   isStyledColumnJSON,
-  StyledColumnJSON,
 } from '../../types.js';
 
 /**
@@ -52,11 +50,11 @@ const validateSortType = (
  * Processes a single styled column JSON item into an attribute and style.
  * Does not apply sort to the attribute.
  *
- * @param styledColumn - The styled column JSON object
- * @param dataSource - Data source
- * @param schemaIndex - Schema index
- * @param context - Error context
- * @returns Object with the attribute, style, and any validation errors
+ * @param styledColumn - The styled column JSON object.
+ * @param dataSource - Data source.
+ * @param schemaIndex - Schema index.
+ * @param context - Error context.
+ * @returns Object with the attribute, style, and any validation errors.
  */
 const processStyledColumn = (
   styledColumn: StyledColumnJSON,
@@ -90,11 +88,11 @@ const processStyledColumn = (
 /**
  * Processes a single dimension JSON item into an attribute and optional style.
  *
- * @param dimensionJSON - The dimension JSON item (string or StyledColumnJSON)
- * @param dataSource - Data source
- * @param schemaIndex - Schema index
- * @param context - Error context
- * @returns Object with the attribute, optional style, and any validation errors
+ * @param dimensionJSON - The dimension JSON item (string or StyledColumnJSON).
+ * @param dataSource - Data source.
+ * @param schemaIndex - Schema index.
+ * @param context - Error context.
+ * @returns Object with the attribute, optional style, and any validation errors.
  */
 /**
  * Builds a calculated attribute (a calculated dimension) from a parsed compose-code function call.
@@ -160,10 +158,10 @@ const processDimensionItem = (
 /**
  * Translates an array of JSON dimension items (strings or StyledColumnJSON) to enriched format.
  *
- * Direction: JSON → CSDK
+ * Direction: JSON → CSDK.
  *
- * @param input - DimensionsInput object
- * @returns NlqTranslationResult<DimensionTranslationItem[]>
+ * @param input - DimensionsInput object.
+ * @returns NlqTranslationResult<DimensionTranslationItem[]>.
  */
 export const translateDimensionsFromJSON = (
   input: DimensionsInput,

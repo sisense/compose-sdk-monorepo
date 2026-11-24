@@ -102,16 +102,16 @@ describe('revealWidget', () => {
     expect(ringAnimation()).toBeDefined();
   });
 
-  it('fades the ring in, holds it and fades it out by 4.8 s', () => {
+  it('fades the ring in, holds it and fades it out by 2.5 s', () => {
     revealWidget(widget([300]), { color: BRAND });
     vi.advanceTimersByTime(FRAME_MS);
 
     const [keyframes, options] = started(ringAnimation());
-    expect(options).toEqual({ duration: 4800, pseudoElement: '::after' });
+    expect(options).toEqual({ duration: 2500, pseudoElement: '::after' });
     expect(keyframes).toEqual([
       { offset: 0, boxShadow: `inset 0 0 0 5px ${BRAND}00`, easing: 'ease-out' },
-      { offset: 350 / 4800, boxShadow: `inset 0 0 0 5px ${BRAND}` },
-      { offset: 4500 / 4800, boxShadow: `inset 0 0 0 5px ${BRAND}` },
+      { offset: 350 / 2500, boxShadow: `inset 0 0 0 5px ${BRAND}` },
+      { offset: 2200 / 2500, boxShadow: `inset 0 0 0 5px ${BRAND}` },
       { offset: 1, boxShadow: `inset 0 0 0 5px ${BRAND}00` },
     ]);
   });
@@ -121,11 +121,11 @@ describe('revealWidget', () => {
     vi.advanceTimersByTime(FRAME_MS);
 
     const [keyframes, options] = started(tintAnimation());
-    expect(options).toEqual({ duration: 4800, pseudoElement: '::before' });
+    expect(options).toEqual({ duration: 2500, pseudoElement: '::before' });
     expect(keyframes).toEqual([
       { offset: 0, backgroundColor: `${BRAND}00`, easing: 'ease-out' },
-      { offset: 350 / 4800, backgroundColor: `${BRAND}40` },
-      { offset: 4500 / 4800, backgroundColor: `${BRAND}40` },
+      { offset: 350 / 2500, backgroundColor: `${BRAND}40` },
+      { offset: 2200 / 2500, backgroundColor: `${BRAND}40` },
       { offset: 1, backgroundColor: `${BRAND}00` },
     ]);
   });

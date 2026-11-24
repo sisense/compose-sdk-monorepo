@@ -3,8 +3,10 @@ import {
   createAttribute,
   createMeasure,
   DateLevels,
+  DimensionalCalculatedLevelAttribute,
   DimensionalLevelAttribute,
   isDimensionalLevelAttribute,
+  isLevelAttribute,
   type Measure,
   measureFactory,
 } from '@sisense/sdk-data';
@@ -56,6 +58,20 @@ describe('mapAttributesForExcelExport', () => {
     if (!isDimensionalLevelAttribute(mapped))
       throw new Error('expected dimensional level attribute');
     expect(mapped.getFormat()).toBe('yyyy-MM');
+  });
+
+  it('applies a level format to a datetime calculated dimension at a date level', () => {
+    const cd = new DimensionalCalculatedLevelAttribute(
+      'Plus month',
+      'AddMonths([A1],[B2])',
+      {},
+      DateLevels.Years,
+    );
+    const [mapped] = mapAttributesForExcelExport([cd]);
+
+    if (!isLevelAttribute(mapped)) throw new Error('expected a level attribute');
+    expect(mapped.getFormat()).toBe('yyyy');
+    expect(mapped.expression).toBe('AddMonths([A1],[B2])');
   });
 
   it('applies yyyy for Years level when no format set', () => {

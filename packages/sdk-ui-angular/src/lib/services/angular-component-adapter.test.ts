@@ -1,11 +1,12 @@
 /* eslint-disable @typescript-eslint/unbound-method */
 
 /** @vitest-environment jsdom */
-import { ChangeDetectorRef, ComponentRef, reflectComponentType } from '@angular/core';
-import { Mock, Mocked } from 'vitest';
+import type { ChangeDetectorRef, ComponentRef } from '@angular/core';
+import { reflectComponentType } from '@angular/core';
+import type { Mock, Mocked } from 'vitest';
 
 import { AngularComponentAdapter } from './angular-component-adapter';
-import { DynamicRenderer, RenderedComponent } from './dynamic-renderer.service';
+import type { DynamicRenderer, RenderedComponent } from './dynamic-renderer.service';
 
 // Mock reflectComponentType to avoid JIT compilation requirement
 vi.mock('@angular/core', async () => {

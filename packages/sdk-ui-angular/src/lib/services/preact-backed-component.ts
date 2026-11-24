@@ -1,4 +1,4 @@
-import { Type } from '@angular/core';
+import type { Type } from '@angular/core';
 import { type PreactNode } from '@sisense/sdk-ui-preact/internal';
 
 /**

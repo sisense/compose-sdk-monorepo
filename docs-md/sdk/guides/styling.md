@@ -4,7 +4,7 @@ This guide demonstrates the various ways you can use themes and styles to custom
 
 To customize the way charts look, use one of the following, depending on what type of customization you want:
 
-- [`ThemeProvider` / `ThemeService`](#themeprovider--themeservice)
+- [`ThemeProvider` / `ThemeService`](#themeprovider-themeservice)
 - [`StyleOptions`](#chart-styleoptions)
 - [`HighchartsOptions`](#highcharts-options)
 

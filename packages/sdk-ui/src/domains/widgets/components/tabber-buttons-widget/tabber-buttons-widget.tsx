@@ -5,14 +5,14 @@ import styled from '@emotion/styled';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
 import { TranslatableError } from '@/infra/translation/translatable-error';
 
-import { TabberButtonsWidgetProps, TabberButtonsWidgetStyleOptions } from './types.js';
+import type { TabberButtonsWidgetProps, TabberButtonsWidgetStyleOptions } from './types.js';
 
 /**
  * Converts tabsInterval value to CSS string.
  * Pure function that handles predefined sizes and numbers (pixels).
  *
- * @param tabsInterval - The tabs interval value
- * @returns CSS string representation of the interval
+ * @param tabsInterval - The tabs interval value.
+ * @returns CSS string representation of the interval.
  */
 export function tabsIntervalToCss(
   tabsInterval: TabberButtonsWidgetStyleOptions['tabsInterval'],
@@ -43,8 +43,8 @@ export function tabsIntervalToCss(
  * Converts tabsSize value to CSS string.
  * Pure function that handles predefined sizes and numbers (pixels).
  *
- * @param tabsSize - The tabs size value
- * @returns CSS string representation of the size
+ * @param tabsSize - The tabs size value.
+ * @returns CSS string representation of the size.
  */
 export function tabsSizeToCss(tabsSize: TabberButtonsWidgetStyleOptions['tabsSize']): string {
   if (tabsSize === undefined) {
@@ -155,8 +155,8 @@ const Description = styled.span<{ descriptionColor: string }>`
 `;
 
 /**
- * Visual representation of a Fusion's widget with tabber buttons
- * @param props - Tabber buttons widget props
+ * Visual representation of a Fusion's widget with tabber buttons.
+ * @param props - Tabber buttons widget props.
  * @internal
  */
 export const TabberButtonsWidget = asSisenseComponent({

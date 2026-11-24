@@ -1,4 +1,4 @@
-import { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
+import type { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
 import { withYAxisNormalizationForPolar } from '@/domains/visualizations/core/chart-options-processor/cartesian/utils/axis/axis-builders';
 import { getDefaultStyleOptions } from '@/domains/visualizations/core/chart-options-processor/chart-options-service';
 import {
@@ -7,8 +7,8 @@ import {
 } from '@/domains/visualizations/core/chart-options-processor/style-to-design-options-translator/prepare-design-options';
 import { getCartesianChartStyle } from '@/domains/visualizations/core/chart-options-processor/style-to-design-options-translator/translate-to-highcharts-options';
 import { chartSubtypeToDesignOptions } from '@/domains/visualizations/core/chart-options-processor/subtype-to-design-options';
-import { PolarChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
-import { ChartStyleOptions, PolarStyleOptions } from '@/types';
+import type { PolarChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
+import type { ChartStyleOptions, PolarStyleOptions } from '@/types';
 
 /**
  * Translates style options to design options for polar charts.

@@ -20,7 +20,7 @@ React hook that retrieves existing dashboards that the user can access to from t
 
 [`DashboardModelsState`](../type-aliases/type-alias.DashboardModelsState.md)
 
-Load state that contains the status of the execution, the result dashboards, or the error if any
+Load state that contains the status of the execution, the result dashboards, or the error if any.
 
 ## Example
 

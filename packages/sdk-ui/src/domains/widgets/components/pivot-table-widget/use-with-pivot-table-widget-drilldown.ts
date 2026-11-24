@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { Attribute, Column, createAttribute } from '@sisense/sdk-data';
+import type { Attribute, Column } from '@sisense/sdk-data';
+import { createAttribute } from '@sisense/sdk-data';
 import isEqual from 'lodash-es/isEqual';
 import isString from 'lodash-es/isString';
 import partition from 'lodash-es/partition';
 
-import { StyledColumn } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { StyledColumn } from '@/domains/visualizations/core/chart-data-options/types.js';
 import { translateColumnToAttribute } from '@/domains/visualizations/core/chart-data-options/utils.js';
 import { useMenu } from '@/infra/contexts/menu-provider/hooks/use-menu.js';
 import { combineHandlers } from '@/shared/utils/combine-handlers.js';
 import { getDataOptionByLocation } from '@/shared/utils/data-option-location';
 import { mergeFiltersOrFilterRelations } from '@/shared/utils/filter-relations.js';
-import { DataOptionLocation, DrilldownSelection, PivotTableDataPoint } from '@/types.js';
+import type { DataOptionLocation, DrilldownSelection, PivotTableDataPoint } from '@/types.js';
 
 import {
   getAvailableDrilldownPaths,
@@ -19,7 +20,7 @@ import {
 } from '../../../drilldown/drilldown-utils.js';
 import { useDrilldown } from '../../../drilldown/hooks/use-drilldown.js';
 import { useHierarchiesLoader } from '../../../drilldown/hooks/use-hierarchies-loader.js';
-import { PivotTableWidgetProps } from './types';
+import type { PivotTableWidgetProps } from './types';
 import { applyDrilldownDimensionToPivot, getInitialDimensionLocation } from './utils.js';
 
 type UseWithPivotTableWidgetDrilldownParams = {
@@ -227,13 +228,12 @@ export function useWithPivotTableWidgetDrilldown(
   );
 
   const propsWithDrilldown = useMemo(
-    () =>
-      ({
-        ...propsToExtend,
-        dataOptions: dataOptionsWithDrilldown,
-        filters: filtersWithDrilldown,
-        onDataPointContextMenu: onDataPointContextMenuWithDrilldown,
-      } as PivotTableWidgetProps),
+    () => ({
+      ...propsToExtend,
+      dataOptions: dataOptionsWithDrilldown,
+      filters: filtersWithDrilldown,
+      onDataPointContextMenu: onDataPointContextMenuWithDrilldown,
+    }),
     [
       propsToExtend,
       dataOptionsWithDrilldown,

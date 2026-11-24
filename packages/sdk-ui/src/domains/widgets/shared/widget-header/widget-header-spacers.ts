@@ -1,5 +1,5 @@
-import { HeaderItem, HeaderItemFill } from '@/domains/shared/header';
-import { AlignmentTypes } from '@/types';
+import type { HeaderItem, HeaderItemFill } from '@/domains/shared/header';
+import type { AlignmentTypes } from '@/types';
 
 import { WidgetHeaderTargets } from './widget-header-targets.js';
 
@@ -7,7 +7,7 @@ import { WidgetHeaderTargets } from './widget-header-targets.js';
  * The `fill` of the two spacers that surround the title, for each title alignment.
  *
  * The title itself takes its content width, so its position in the row is decided entirely by which
- * of the surrounding spacers absorbs the free width:
+ * of the surrounding spacers absorbs the free width:.
  *
  * ```text
  * Left    [ Title ][ ←── Spacer ──→ ][ actions ]

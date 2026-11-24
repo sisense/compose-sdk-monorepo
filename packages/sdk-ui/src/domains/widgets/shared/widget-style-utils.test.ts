@@ -1,5 +1,5 @@
 import { DEFAULT_WIDGET_HEADER_HEIGHT } from '@/domains/widgets/constants';
-import { CompleteThemeSettingsInternal } from '@/types';
+import type { CompleteThemeSettingsInternal } from '@/types';
 
 import { getShadowValue, getSpaceAroundPx, getWidgetOverheadHeight } from './widget-style-utils.js';
 

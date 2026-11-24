@@ -1,13 +1,13 @@
 import cloneDeep from 'lodash-es/cloneDeep';
 
-import { KpiChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { KpiChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
 import { BaseDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/base-design-options.js';
-import {
+import type {
   KpiChartDesignOptions,
   KpiTextStyleInternal,
 } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
 import { KPI_STYLE_DEFAULTS } from '@/domains/widgets/built-in-widgets/kpi/style-defaults';
-import { ChartStyleOptions, KpiStyleOptions, KpiTextStyle } from '@/types';
+import type { ChartStyleOptions, KpiStyleOptions, KpiTextStyle } from '@/types';
 
 /**
  * Default typography of the headline value: bold, upright, no case transform.
@@ -33,9 +33,9 @@ export const KPI_COMPARISON_TEXT_STYLE_DEFAULTS: KpiTextStyleInternal =
  * `undefined` user fields never erase a default, and `fontFamily` is only present when the user
  * supplied one (absent means "inherit the theme font").
  *
- * @param textStyle - User-provided text style, if any
- * @param defaults - The section's default typography
- * @returns Fully resolved typography for the renderer
+ * @param textStyle - User-provided text style, if any.
+ * @param defaults - The section's default typography.
+ * @returns Fully resolved typography for the renderer.
  */
 export function resolveKpiTextStyle(
   textStyle: KpiTextStyle | undefined,
@@ -53,9 +53,9 @@ export function resolveKpiTextStyle(
 /**
  * Translates KPI style options to design options.
  *
- * @param styleOptions - User-provided KPI style options
- * @param dataOptionsInternal - Translated data options, used to resolve data-dependent defaults
- * @returns Translated design options for internal use
+ * @param styleOptions - User-provided KPI style options.
+ * @param dataOptionsInternal - Translated data options, used to resolve data-dependent defaults.
+ * @returns Translated design options for internal use.
  */
 export function translateKpiStyleOptionsToDesignOptions(
   styleOptions: KpiStyleOptions,
@@ -113,8 +113,8 @@ export function translateKpiStyleOptionsToDesignOptions(
 /**
  * Checks whether the given style options are valid for KPI charts.
  *
- * @param styleOptions - Style options to validate
- * @returns True if the style options are valid for KPI charts
+ * @param styleOptions - Style options to validate.
+ * @returns True if the style options are valid for KPI charts.
  */
 export function isKpiStyleOptions(
   styleOptions: ChartStyleOptions,
@@ -129,7 +129,7 @@ export function isKpiStyleOptions(
  * feeding this result back into {@link translateKpiStyleOptionsToDesignOptions} alongside the
  * actual {@link KpiChartDataOptionsInternal} resolves them the same way as an empty object would.
  *
- * @returns Default KPI style options
+ * @returns Default KPI style options.
  */
 export function getDefaultKpiStyleOptions(): KpiStyleOptions {
   // A deep copy: callers get their own object to mutate.

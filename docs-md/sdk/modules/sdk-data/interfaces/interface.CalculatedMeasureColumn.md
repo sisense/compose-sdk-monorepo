@@ -14,7 +14,7 @@ equivalent to a [CalculatedMeasure](interface.CalculatedMeasure.md).
 
 > **context**: [`MeasureContext`](interface.MeasureContext.md)
 
-Measure context
+Measure context.
 
 ***
 
@@ -30,7 +30,7 @@ Expression representing the element in a [JAQL query](https://developer.sisense.
 
 > **name**: `string`
 
-Column name
+Column name.
 
 ***
 
@@ -47,4 +47,4 @@ If not specified, the column `name` will be used.
 
 > **type**: `string`
 
-Measure type
+Measure type.

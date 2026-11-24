@@ -1,16 +1,16 @@
+import type { XAxisOrientation } from '@/domains/visualizations/core/chart-options-processor/cartesian/utils/axis/axis-builders.js';
 import {
   buildCategoriesMeta,
   buildXAxisSettings,
   isContinuousDatetimeXAxis,
-  XAxisOrientation,
 } from '@/domains/visualizations/core/chart-options-processor/cartesian/utils/axis/axis-builders.js';
 import {
   type AxisSettings,
   withScrollerEvent,
 } from '@/domains/visualizations/core/chart-options-processor/translations/axis-section.js';
 
-import { BuildContext } from '../../../types.js';
-import { CartesianChartTypes } from '../../types.js';
+import type { BuildContext } from '../../../types.js';
+import type { CartesianChartTypes } from '../../types.js';
 
 export const getCartesianXAxis = (
   ctx: BuildContext<CartesianChartTypes>,

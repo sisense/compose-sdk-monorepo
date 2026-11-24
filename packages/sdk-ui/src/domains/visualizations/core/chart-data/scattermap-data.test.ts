@@ -1,5 +1,5 @@
-import { ScattermapChartDataOptionsInternal } from '../chart-data-options/types';
-import { DataTable } from '../chart-data-processor/table-processor';
+import type { ScattermapChartDataOptionsInternal } from '../chart-data-options/types';
+import type { DataTable } from '../chart-data-processor/table-processor';
 import { scattermapData } from './scattermap-data.js';
 
 describe('Scattermap Chart Data', () => {

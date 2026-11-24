@@ -27,8 +27,8 @@ type WithOptionalToJSON = {
 /**
  * Serializes a CSDK data source to NLQ JSON (title string only).
  *
- * @param dataSource - Widget or dashboard data source
- * @returns Data source title for JSON output
+ * @param dataSource - Widget or dashboard data source.
+ * @returns Data source title for JSON output.
  */
 export function translateDataSourceToJSON(dataSource: DataSource): DataSourceJSON {
   return typeof dataSource === 'string' ? dataSource : dataSource.title;
@@ -38,8 +38,8 @@ export function translateDataSourceToJSON(dataSource: DataSource): DataSourceJSO
  * Extracts JSON-serializable widget options from dashboard `widgetsOptions`.
  * Omits `jtdConfig` and other non-JSON-safe fields.
  *
- * @param widgetsOptions - Dashboard widget options map
- * @returns Widget options safe for NLQ JSON, or `undefined` when empty
+ * @param widgetsOptions - Dashboard widget options map.
+ * @returns Widget options safe for NLQ JSON, or `undefined` when empty.
  */
 export function translateWidgetsOptionsToJSON(
   widgetsOptions: WidgetsOptions,
@@ -77,13 +77,13 @@ export function toNlqErrorInput(value: WithOptionalToJSON | unknown): unknown {
 
 /**
  * Recursively strips [[delimiters]] from all strings in a JSON structure.
- * Transforms "DM.[[Commerce Sales]].[[Order Date]]" → "DM.Commerce Sales.Order Date"
+ * Transforms "DM.[[Commerce Sales]].[[Order Date]]" → "DM.Commerce Sales.Order Date".
  *
  * Accepts NLQ output shapes (e.g. ChartJSON) that are JSON-serializable at runtime but are not
  * assignable to sdk-data `JSONValue` because of `Record<string, unknown>` style fields.
  *
- * @param value - The value to process
- * @returns The value with all [[delimiters]] stripped from strings
+ * @param value - The value to process.
+ * @returns The value with all [[delimiters]] stripped from strings.
  */
 export function stripDelimitersFromJson<T>(value: T): T {
   if (typeof value === 'string') {
@@ -131,10 +131,10 @@ export function asFilterRelations(
  * Executes a translation function and collects any errors into the provided errors array.
  * Returns the translated data if successful, or null if errors occurred.
  *
- * @param translateFn - Function that returns a NlqTranslationResult
- * @param errors - Array to collect errors into
- * @param mapError - Optional mapper to transform errors before pushing (e.g., add axis context for chart dataOptions)
- * @returns The translated data if successful, or null if errors occurred
+ * @param translateFn - Function that returns a NlqTranslationResult.
+ * @param errors - Array to collect errors into.
+ * @param mapError - Optional mapper to transform errors before pushing (e.g., add axis context for chart dataOptions).
+ * @returns The translated data if successful, or null if errors occurred.
  */
 export function collectTranslationErrors<T>(
   translateFn: () => NlqTranslationResult<T>,

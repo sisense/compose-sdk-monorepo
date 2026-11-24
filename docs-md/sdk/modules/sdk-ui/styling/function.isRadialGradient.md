@@ -12,10 +12,10 @@ Utility type to check if a value is a radial gradient.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `value` | `any` | The value to check |
+| `value` | `any` | The value to check. |
 
 ## Returns
 
 `value is RadialGradientColor`
 
-True if the value is a radial gradient
+True if the value is a radial gradient.

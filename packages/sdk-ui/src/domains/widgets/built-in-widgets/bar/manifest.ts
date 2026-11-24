@@ -14,6 +14,6 @@ export const bar = defineBuiltInWidget({
   chartType: 'bar',
   fusionType: 'chart/bar',
   abilities: DRILLABLE_CHART_ABILITIES,
-  dataPanel: { config: { inputs: CARTESIAN_SLOTS } },
+  dataPanel: { config: { inputs: CARTESIAN_SLOTS, selection: ['category'] } },
   loadingSkeleton: 'bars',
 });

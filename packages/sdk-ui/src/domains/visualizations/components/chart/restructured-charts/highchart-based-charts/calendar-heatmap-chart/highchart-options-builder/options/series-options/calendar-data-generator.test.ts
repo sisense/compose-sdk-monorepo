@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { CalendarHeatmapChartData } from '../../../data.js';
+import type { CalendarHeatmapChartData } from '../../../data.js';
 import { CalendarDayOfWeekEnum } from '../../../utils/index.js';
 import {
   generateContinuousCalendarChartData,

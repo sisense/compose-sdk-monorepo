@@ -13,6 +13,6 @@ export const column = defineBuiltInWidget({
   chartType: 'column',
   fusionType: 'chart/column',
   abilities: DRILLABLE_CHART_ABILITIES,
-  dataPanel: { config: { inputs: CARTESIAN_SLOTS } },
+  dataPanel: { config: { inputs: CARTESIAN_SLOTS, selection: ['category'] } },
   loadingSkeleton: 'columns',
 });

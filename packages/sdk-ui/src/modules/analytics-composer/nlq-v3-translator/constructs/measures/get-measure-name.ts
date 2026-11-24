@@ -6,8 +6,8 @@ import { getDimensionName } from '../dimensions/get-dimension-name.js';
 /**
  * Extracts a human-readable name from a measure FunctionCall.
  *
- * @param call - Measure factory function call
- * @returns Display name for LLM / UI labels
+ * @param call - Measure factory function call.
+ * @returns Display name for LLM / UI labels.
  */
 export function getMeasureName(call: FunctionCall): string {
   const schema = getFunctionSchema(call.function);

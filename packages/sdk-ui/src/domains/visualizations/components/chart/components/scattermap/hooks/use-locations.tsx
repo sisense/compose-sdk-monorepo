@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useSisenseContext } from '../../../../../../../infra/contexts/sisense-context/sisense-context.js';
-import { ScattermapLocationLevel } from '../../../../../core/chart-data-options/types.js';
-import { ScattermapChartLocation } from '../../../../../core/chart-data/types.js';
-import { Location } from '../types.js';
+import type { ScattermapLocationLevel } from '../../../../../core/chart-data-options/types.js';
+import type { ScattermapChartLocation } from '../../../../../core/chart-data/types.js';
+import type { Location } from '../types.js';
 import { getLocationGeoLevel } from '../utils/location.js';
 
 const notSupportedLocationNameEncodeMap = Object.freeze({
@@ -56,14 +56,14 @@ export const useLocations = (
       return;
     }
 
-    const responseMap = locationsResponse.reduce((acc, location) => {
+    const responseMap = locationsResponse.reduce<Record<string, Location>>((acc, location) => {
       const decodedLocation = {
         ...location,
         name: decodeNotSupportedLocationName(location.name, encodedWordsMap),
       };
       acc[decodedLocation.name] = decodedLocation;
       return acc;
-    }, {} as Record<string, Location>);
+    }, {});
 
     const notFoundCoordinates: string[] = [];
     const result = locations.map((location) => {

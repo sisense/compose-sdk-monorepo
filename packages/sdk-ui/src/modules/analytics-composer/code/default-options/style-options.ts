@@ -2,8 +2,8 @@ import cloneDeep from 'lodash-es/cloneDeep';
 import merge from 'lodash-es/merge';
 
 import { CALENDAR_HEATMAP_DEFAULTS } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/calendar-heatmap-chart/constants.js';
-import { DynamicChartType } from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
-import {
+import type { DynamicChartType } from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
+import type {
   AreamapStyleOptions,
   AreaRangeStyleOptions,
   AreaStyleOptions,
@@ -335,16 +335,23 @@ export const TABLE_DEFAULT_STYLE_OPTIONS: TableStyleOptions = {
     color: {
       enabled: false,
     },
+    wordWrap: false,
   },
   rows: {
     alternatingColor: {
       enabled: false,
     },
+    wordWrap: false,
   },
   columns: {
     alternatingColor: {
       enabled: false,
     },
+  },
+  borders: {
+    outer: true,
+    rows: true,
+    columns: true,
   },
 };
 

@@ -1,4 +1,4 @@
-import { ChartJSON } from '@/modules/analytics-composer/index-node.js';
+import type { ChartJSON } from '@/modules/analytics-composer/index-node.js';
 
 /**
  * Sample ECommerce column chart example
@@ -382,7 +382,7 @@ export const SAMPLE_ECOMMERCE_BOXPLOT_CHART: ChartJSON = {
   dataOptions: {
     category: ['DM.Category.Category'],
     value: ['DM.Commerce.Cost'],
-  } as unknown as ChartJSON['dataOptions'],
+  },
   styleOptions: { subtype: 'boxplot/iqr' },
 };
 

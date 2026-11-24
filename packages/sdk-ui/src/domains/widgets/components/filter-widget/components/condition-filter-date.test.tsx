@@ -12,8 +12,10 @@ import {
 import { ConditionFilterDate } from './condition-filter-date.js';
 import { DEFAULT_DATE_MASK } from './date-text.js';
 
-/** English word order — mirrors the real `en.ts` templates so key-echoing assertions still read
- *  naturally, and proves `summariseDateCondition` composes via one interpolated `t()` call. */
+/**
+ * English word order — mirrors the real `en.ts` templates so key-echoing assertions still read
+ * naturally, and proves `summariseDateCondition` composes via one interpolated `t()` call.
+ */
 const SUMMARY_TEMPLATES: Record<string, string> = {
   'filterWidget.dateCondition.summary.current': '{{operator}} {{grain}}',
   'filterWidget.dateCondition.summary.relative': '{{operator}} {{count}} {{grain}}',

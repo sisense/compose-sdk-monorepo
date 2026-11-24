@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next';
 
 import Tooltip from '@mui/material/Tooltip';
 
-import { asBuiltInHeaderItem, HeaderItem } from '@/domains/shared/header';
+import type { HeaderItem } from '@/domains/shared/header';
+import { asBuiltInHeaderItem } from '@/domains/shared/header';
 import { WidgetHeaderTargets } from '@/domains/widgets/shared/widget-header/widget-header-targets';
 import { JtdJumpableIcon } from '@/shared/icons/jtd-jumpable-icon';
 

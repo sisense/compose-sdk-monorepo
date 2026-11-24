@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import styled from '@emotion/styled';
 // This is the original custom popover, it has to use MUI Popover as a base component

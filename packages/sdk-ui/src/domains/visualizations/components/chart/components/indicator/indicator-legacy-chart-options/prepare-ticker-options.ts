@@ -1,7 +1,7 @@
 import cloneDeep from 'lodash-es/cloneDeep';
 
 import { defaultTickerOptions } from '@/domains/visualizations/components/chart/components/indicator/indicator-legacy-chart-options/default-options';
-import {
+import type {
   GaugeOptions,
   LegacyIndicatorChartOptions,
 } from '@/domains/visualizations/components/chart/components/indicator/types';

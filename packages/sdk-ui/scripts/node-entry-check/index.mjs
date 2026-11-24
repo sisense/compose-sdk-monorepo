@@ -2,9 +2,11 @@
 // @ts-check
 
 /**
- * Loads the built `@sisense/sdk-ui/analytics-composer/node` entry (ESM and CJS) in plain Node with
- * React forbidden, and calls `getWidgetMetadata()`. Fails when the entry reaches React, statically or
- * at run time, or when the metadata is not the frozen, serializable list of built-in widget types.
+ * Loads the built Node-safe entries of the package (ESM and CJS) in plain Node with React
+ * forbidden: `@sisense/sdk-ui/analytics-composer/node`, whose `getWidgetMetadata()` must give the
+ * frozen, serializable list of built-in widget types, and `@sisense/sdk-ui/widget-schemas`, whose
+ * schemas must load for every one of those types. Fails when an entry reaches React, statically or
+ * at run time, or when what it returns is not what its contract promises.
  *
  * Run after a build, from packages/sdk-ui: `yarn node-entry-check`.
  */
@@ -21,6 +23,8 @@ import { isReactSpecifier } from './react-specifier.mjs';
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const ESM_ENTRY = resolve(PACKAGE_ROOT, 'dist/analytics-composer/node.js');
 const CJS_ENTRY = resolve(PACKAGE_ROOT, 'dist/analytics-composer/node.cjs');
+const SCHEMAS_ESM_ENTRY = resolve(PACKAGE_ROOT, 'dist/widget-schemas.js');
+const SCHEMAS_CJS_ENTRY = resolve(PACKAGE_ROOT, 'dist/widget-schemas.cjs');
 
 /** Matches the static imports, re-exports and requires of a built chunk. */
 const IMPORT_PATTERNS = [
@@ -115,12 +119,58 @@ const forbidReactInRequire = () => {
   };
 };
 
+/**
+ * Checks the `widget-schemas` entry of one format: every built-in widget type has a style schema,
+ * an unknown key has none, and every type's data options schema is an object schema.
+ *
+ * @param {string} format - `ESM` or `CJS`, for messages.
+ * @param {Record<string, unknown>} entry - The loaded entry module.
+ * @param {readonly { key: string }[]} metadata - The metadata the node entry returned.
+ * @returns {Promise<void>} Resolves when the entry keeps its contract.
+ */
+const checkWidgetSchemas = async (format, entry, metadata) => {
+  const loadStyleOptionsJsonSchema = /** @type {(key: string) => Promise<unknown>} */ (
+    entry.loadStyleOptionsJsonSchema
+  );
+  const getDataOptionsJsonSchema = /** @type {(widget: unknown) => unknown} */ (
+    entry.getDataOptionsJsonSchema
+  );
+  assert.equal(
+    typeof loadStyleOptionsJsonSchema,
+    'function',
+    `${format}: loadStyleOptionsJsonSchema export`,
+  );
+  assert.equal(
+    typeof getDataOptionsJsonSchema,
+    'function',
+    `${format}: getDataOptionsJsonSchema export`,
+  );
+
+  const styleSchemas = await Promise.all(
+    metadata.map(async ({ key }) => [key, await loadStyleOptionsJsonSchema(key)]),
+  );
+  styleSchemas.forEach(([key, schema]) => {
+    assert.equal(typeof schema, 'object', `${format}: style schema of '${key}'`);
+    assert.notEqual(schema, null, `${format}: style schema of '${key}' is not null`);
+  });
+  assert.equal(
+    await loadStyleOptionsJsonSchema('no-such-widget-type'),
+    undefined,
+    `${format}: unknown key has no style schema`,
+  );
+  metadata.forEach((widget) => {
+    const schema = /** @type {{ type?: unknown }} */ (getDataOptionsJsonSchema(widget));
+    assert.equal(schema?.type, 'object', `${format}: data options schema of '${widget.key}'`);
+  });
+  console.log(`${format}: widget-schemas served ${styleSchemas.length} style schemas.`);
+};
+
 const main = async () => {
-  [ESM_ENTRY, CJS_ENTRY].forEach((file) =>
+  [ESM_ENTRY, CJS_ENTRY, SCHEMAS_ESM_ENTRY, SCHEMAS_CJS_ENTRY].forEach((file) =>
     assert.ok(existsSync(file), `${relative(PACKAGE_ROOT, file)} is missing: build sdk-ui first`),
   );
 
-  [ESM_ENTRY, CJS_ENTRY].forEach((file) => {
+  [ESM_ENTRY, CJS_ENTRY, SCHEMAS_ESM_ENTRY, SCHEMAS_CJS_ENTRY].forEach((file) => {
     const reactImports = [...collectBareImports(file)].filter(([specifier]) =>
       isReactSpecifier(specifier),
     );
@@ -139,6 +189,10 @@ const main = async () => {
   const cjsMetadata = checkMetadata('CJS', createRequire(import.meta.url)(CJS_ENTRY));
   assert.deepEqual(cjsMetadata, esmMetadata, 'ESM and CJS entries return the same metadata');
   console.log('analytics-composer/node loads in Node without React.');
+
+  await checkWidgetSchemas('ESM', await import(pathToFileURL(SCHEMAS_ESM_ENTRY).href), esmMetadata);
+  await checkWidgetSchemas('CJS', createRequire(import.meta.url)(SCHEMAS_CJS_ENTRY), cjsMetadata);
+  console.log('widget-schemas loads in Node without React.');
 };
 
 main().catch((error) => {

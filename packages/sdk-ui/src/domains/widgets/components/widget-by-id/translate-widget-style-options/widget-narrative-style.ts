@@ -27,8 +27,8 @@ function normalizeNarrativeSize(value: unknown): number | undefined {
  * Reads boolean `autoShow`; legacy string `displayMode` (`onLoad` / `onClick`) is still accepted for
  * older payloads when `autoShow` is absent.
  *
- * @param dto - Fusion narration payload, if any
- * @returns Partial narrative options, or `undefined` when absent or empty
+ * @param dto - Fusion narration payload, if any.
+ * @returns Partial narrative options, or `undefined` when absent or empty.
  */
 export function extractWidgetNarrativeConfigFromDto(
   dto: WidgetDtoNarration | undefined,
@@ -83,8 +83,8 @@ export function extractWidgetNarrativeConfigFromDto(
 /**
  * Builds Fusion `style.narration` from SDK {@link WidgetNarrativeConfig} only (typed fields).
  *
- * @param narrative - SDK narrative slice from {@link WidgetConfig.narrative}
- * @returns Narration DTO, or `undefined` when nothing should be written
+ * @param narrative - SDK narrative slice from {@link WidgetConfig.narrative}.
+ * @returns Narration DTO, or `undefined` when nothing should be written.
  */
 export function narrativeConfigToWidgetDtoNarration(
   narrative: WidgetNarrativeConfig | undefined,
@@ -119,15 +119,15 @@ export function narrativeConfigToWidgetDtoNarration(
   if (Object.keys(base).length === 0) {
     return undefined;
   }
-  return base as WidgetDtoNarration;
+  return base;
 }
 
 /**
  * Merges narrative options onto a Fusion widget `style` object for {@link toWidgetDto}.
  *
- * @param baseStyle - Chart or pivot style object without narration
- * @param narrative - SDK narrative from {@link WidgetModel.config}
- * @returns `WidgetStyle` with narration merged, or base style unchanged when narrative is absent
+ * @param baseStyle - Chart or pivot style object without narration.
+ * @param narrative - SDK narrative from {@link WidgetModel.config}.
+ * @returns `WidgetStyle` with narration merged, or base style unchanged when narrative is absent.
  */
 export function mergeWidgetStyleWithNarrativeForDto(
   baseStyle: WidgetStyle,

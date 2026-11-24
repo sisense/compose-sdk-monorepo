@@ -1,9 +1,9 @@
 import { act, renderHook } from '@testing-library/react';
 
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
-import { TabberButtonsWidgetProps } from '@/props';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { TabberButtonsWidgetProps } from '@/props';
 
-import { isTabberButtonsWidget, modifyLayout, useTabber } from './use-tabber.js';
+import { isTabberButtonsWidget, useTabber } from './use-tabber.js';
 
 describe('isTabberButtonsWidget', () => {
   it('should return true for widget with customWidgetType "tabber-buttons"', () => {
@@ -34,94 +34,6 @@ describe('isTabberButtonsWidget', () => {
       dataOptions: { category: [], value: [], breakBy: [] },
     };
     expect(isTabberButtonsWidget(widget)).toBe(false);
-  });
-});
-
-describe('modifyLayout', () => {
-  const dashboardTabberConfig = {
-    tabber1: {
-      tabs: [
-        { displayWidgetIds: ['w1', 'w2'], hideWidgetIds: [], title: 'Tab 0' },
-        { displayWidgetIds: ['w3'], hideWidgetIds: [], title: 'Tab 1' },
-      ],
-    },
-  };
-  // initial tabber state matches the config (activeTab 0)
-  const selectedTabs = { tabber1: 0 };
-
-  // Layout with one column, one row, and 3 cells:
-  // • "w1" and "w2" should be visible in activeTab 0.
-  // • "w3" is affected by the config but is not in activeTab 0, so it will be filtered out.
-  const layout = {
-    columns: [
-      {
-        widthPercentage: 100,
-        rows: [
-          {
-            cells: [
-              { widgetId: 'w1', widthPercentage: 30, height: '100px' },
-              { widgetId: 'w2', widthPercentage: 40, height: '100px' },
-              { widgetId: 'w3', widthPercentage: 30, height: '100px' },
-            ],
-          },
-        ],
-      },
-    ],
-  };
-
-  it('should mark cells as hidden based on the active tab instead of removing them', () => {
-    const modifiedLayout = modifyLayout(dashboardTabberConfig, selectedTabs)(layout);
-    // All cells should remain in the layout, but some should be marked as hidden.
-    expect(modifiedLayout.columns[0].rows[0].cells).toHaveLength(3);
-
-    // Find cells by widgetId and check their hidden property
-    const w1Cell = modifiedLayout.columns[0].rows[0].cells.find((cell) => cell.widgetId === 'w1');
-    const w2Cell = modifiedLayout.columns[0].rows[0].cells.find((cell) => cell.widgetId === 'w2');
-    const w3Cell = modifiedLayout.columns[0].rows[0].cells.find((cell) => cell.widgetId === 'w3');
-
-    // w1 and w2 should be visible (not hidden)
-    expect(w1Cell?.hidden).toBe(false);
-    expect(w2Cell?.hidden).toBe(false);
-
-    // w3 should be hidden since it's not in the active tab
-    expect(w3Cell?.hidden).toBe(true);
-
-    // Original widths should be preserved
-    expect(w1Cell?.widthPercentage).toBe(30);
-    expect(w2Cell?.widthPercentage).toBe(40);
-    expect(w3Cell?.widthPercentage).toBe(30);
-  });
-
-  it('should leave cells unchanged if they are not affected by any tabber config', () => {
-    // Create a layout row where none of the cells are mentioned in the tabber config.
-    const layoutUnaffected = {
-      columns: [
-        {
-          widthPercentage: 100,
-          rows: [
-            {
-              cells: [
-                { widgetId: 'wX', widthPercentage: 50, height: '100px' },
-                { widgetId: 'wY', widthPercentage: 50, height: '100px' },
-              ],
-            },
-          ],
-        },
-      ],
-    };
-
-    const modifiedLayout = modifyLayout({}, selectedTabs)(layoutUnaffected);
-    // Expect the row to remain intact with no hidden properties added.
-    expect(modifiedLayout.columns[0].rows[0].cells).toHaveLength(2);
-
-    // Cells should not have hidden property since they're not affected by tabber config
-    const wXCell = modifiedLayout.columns[0].rows[0].cells.find((cell) => cell.widgetId === 'wX');
-    const wYCell = modifiedLayout.columns[0].rows[0].cells.find((cell) => cell.widgetId === 'wY');
-
-    expect(wXCell).not.toHaveProperty('hidden');
-    expect(wYCell).not.toHaveProperty('hidden');
-    expect(wXCell?.widthPercentage).toBe(50);
-    expect(wYCell?.widthPercentage).toBe(50);
   });
 });
 

@@ -1,8 +1,5 @@
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-
-/* eslint-disable no-useless-escape */
-import { Element } from './interfaces.js';
-import { JaqlDataSource, JSONObject } from './types.js';
+import type { Element } from './interfaces.js';
+import type { JaqlDataSource, JSONObject } from './types.js';
 
 /**
  * @internal
@@ -29,7 +26,7 @@ export abstract class DimensionalElement implements Element {
   private readonly _dataSource: JaqlDataSource;
 
   /**
-   * Defines the element's name
+   * Defines the element's name.
    */
   get name(): string {
     return this._name;
@@ -54,7 +51,7 @@ export abstract class DimensionalElement implements Element {
   }
 
   /**
-   * Defines the element's data source
+   * Defines the element's data source.
    */
   get dataSource(): JaqlDataSource {
     return this._dataSource;
@@ -83,29 +80,29 @@ export abstract class DimensionalElement implements Element {
   }
 
   /**
-   * gets the element's description
+   * Gets the element's description.
    */
   readonly description: string;
 
   /**
-   * gets the element's type
+   * Gets the element's type.
    */
   readonly type: string;
 
   /**
-   * gets the element's ID
+   * Gets the element's ID.
    */
   abstract get id(): string;
 
   /**
-   * Optional CSDK code to initialize this element
+   * Optional CSDK code to initialize this element.
    *
    * @internal
    */
   composeCode?: string;
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     return {
@@ -126,7 +123,7 @@ export abstract class DimensionalElement implements Element {
   abstract jaql(nested?: boolean): any;
 
   /**
-   * Gets a string representation of the element
+   * Gets a string representation of the element.
    */
   toString(): string {
     return this.jaql();
@@ -137,8 +134,8 @@ export abstract class DimensionalElement implements Element {
  * Resolves identity `name` and display `title` from create* JSON input.
  * Supports legacy `title`-only input (used as identity when `name` is omitted).
  *
- * @param json - JSON object with optional name and title
- * @returns Resolved name and title
+ * @param json - JSON object with optional name and title.
+ * @returns Resolved name and title.
  * @internal
  */
 export function resolveElementNames(json: { name?: string; title?: string }): {
@@ -151,7 +148,7 @@ export function resolveElementNames(json: { name?: string; title?: string }): {
 }
 
 /**
- * @param name - The name to normalize
+ * @param name - The name to normalize.
  * @internal
  */
 export function normalizeName(name: string): string {
@@ -177,8 +174,8 @@ export function normalizeName(name: string): string {
  * needsNormalization("Rev.2024")   // true (dot)
  * needsNormalization("2024Data")   // true (starts with number)
  * needsNormalization("Revenue")    // false
- * @param name - The name to check
- * @returns true if the name would be modified by normalizeName()
+ * @param name - The name to check.
+ * @returns True if the name would be modified by normalizeName().
  * @internal
  */
 export function needsNormalization(name: string): boolean {
@@ -195,8 +192,8 @@ export function needsNormalization(name: string): boolean {
  * @example
  * wrapIfNeedsNormalization("Age Range")  // "[[Age Range]]"
  * wrapIfNeedsNormalization("Revenue")    // "Revenue" (unchanged)
- * @param name - The name to potentially wrap
- * @returns The name wrapped in [[]] if it needs normalization, otherwise unchanged
+ * @param name - The name to potentially wrap.
+ * @returns The name wrapped in [[]] if it needs normalization, otherwise unchanged.
  * @internal
  */
 export function wrapIfNeedsNormalization(name: string): string {

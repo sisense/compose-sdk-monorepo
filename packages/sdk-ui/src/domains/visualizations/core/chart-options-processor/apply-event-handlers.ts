@@ -1,34 +1,32 @@
-/* eslint-disable import/no-extraneous-dependencies */
-
 /* eslint-disable @typescript-eslint/no-use-before-define */
-import Highcharts from '@sisense/sisense-charts';
+import type Highcharts from '@sisense/sisense-charts';
 import type { SeriesLegendItemClickCallbackFunction } from '@sisense/sisense-charts';
 import merge from 'deepmerge';
 import isNull from 'lodash-es/isNull';
 
-import { ChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
-import {
+import type { ChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type {
   HighchartsPoint,
   HighchartsPointerEvent,
   HighchartsSelectEvent,
   HighchartsSelectEventAxis,
 } from '@/types.js';
 
-import {
+import type {
   SisenseChartDataPointEventHandler,
   SisenseChartDataPointsEventHandler,
 } from '../../components/chart/components/sisense-chart/types';
-import { HighchartsOptionsInternal } from './chart-options-service';
+import type { HighchartsOptionsInternal } from './chart-options-service';
 import { getDataPoint } from './data-points';
 
 type HighchartsChartWithCustomProperties = Highcharts.Chart & {
   /**
-   * Custom property that indicates that redraw was triggered by drill action,
+   * Custom property that indicates that redraw was triggered by drill action.
    */
   isDrillingDownAction?: boolean;
   /**
-   * Method to drill up
-   * Exposed Highchart internal method
+   * Method to drill up.
+   * Exposed Highcharts internal method.
    */
   drillUp: () => void;
 };

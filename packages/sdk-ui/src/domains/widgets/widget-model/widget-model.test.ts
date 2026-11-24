@@ -1,6 +1,5 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { sampleEcommerceDashboard as dashboardMock } from '@/domains/dashboarding/dashboard-model/__mocks__/sample-ecommerce-dashboard';
-import { FusionWidgetType, WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
+import type { WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
 import { getWidgetType } from '@/domains/widgets/components/widget-by-id/utils';
 
 import { widgetModelTranslator } from './index';
@@ -52,7 +51,7 @@ describe('WidgetModel', () => {
     it('should create custom widget when unsupported widget type', () => {
       const unsupportedWidgetDto: WidgetDto = {
         ...mockWidgetDto,
-        type: 'unsupportedType' as FusionWidgetType,
+        type: 'unsupportedType',
       };
 
       const widgetCustom = widgetModelTranslator.fromWidgetDto(unsupportedWidgetDto);

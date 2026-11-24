@@ -12,12 +12,12 @@ import { stringifyDataSource, stringifyExtraImports } from '../code/stringify-pr
 import { stringifyProps } from '../code/stringify-props.js';
 import { CODE_TEMPLATES_INDENT } from '../common/constants.js';
 import { checkIfMeasuresExist } from '../common/utils.js';
-import {
+import type {
   ByIdDashboardCodeParams,
   ClientSideDashboardCodeParams,
   DashboardCodeProps,
 } from '../types.js';
-import { CodeTemplateKey } from '../types.js';
+import type { CodeTemplateKey } from '../types.js';
 import { stringifyWidgets } from './stringify-widgets.js';
 
 const dashboardByIdTemplateKey: CodeTemplateKey = 'dashboardByIdTmpl';

@@ -6,7 +6,7 @@ title: WidgetThemeSettings
 
 > **WidgetThemeSettings**: `object`
 
-Widget theme settings
+Widget theme settings.
 
 ## Type declaration
 
@@ -14,7 +14,7 @@ Widget theme settings
 
 **border**?: `boolean`
 
-Widget container border toggle
+Widget container border toggle.
 
 ***
 
@@ -22,7 +22,7 @@ Widget container border toggle
 
 **borderColor**?: `string`
 
-Widget container border color
+Widget container border color.
 
 ***
 
@@ -30,7 +30,7 @@ Widget container border color
 
 **cornerRadius**?: [`RadiusSizes`](type-alias.RadiusSizes.md)
 
-Corner radius of the widget container
+Corner radius of the widget container.
 
 ***
 
@@ -38,43 +38,43 @@ Corner radius of the widget container
 
 **header**?: `object`
 
-Widget header styles
+Widget header styles.
 
 > #### `header.backgroundColor`
 >
 > **backgroundColor**?: `string`
 >
-> Header background color
+> Header background color.
 >
 > #### `header.dividerLine`
 >
 > **dividerLine**?: `boolean`
 >
-> Toggle of the divider line between widget header and chart
+> Toggle of the divider line between widget header and chart.
 >
 > #### `header.dividerLineColor`
 >
 > **dividerLineColor**?: `string`
 >
-> Divider line color
+> Divider line color.
 >
 > #### `header.titleAlignment`
 >
 > **titleAlignment**?: [`AlignmentTypes`](type-alias.AlignmentTypes.md)
 >
-> Header title alignment
+> Header title alignment.
 >
 > #### `header.titleFontSize`
 >
 > **titleFontSize**?: `number`
 >
-> Header title font size
+> Header title font size.
 >
 > #### `header.titleTextColor`
 >
 > **titleTextColor**?: `string`
 >
-> Header title text color
+> Header title text color.
 >
 >
 
@@ -84,9 +84,9 @@ Widget header styles
 
 **shadow**?: [`ShadowsTypes`](type-alias.ShadowsTypes.md)
 
-Shadow level of the widget container
+Shadow level of the widget container.
 
-Effective only when spaceAround is defined
+Effective only when spaceAround is defined.
 
 ***
 
@@ -94,4 +94,4 @@ Effective only when spaceAround is defined
 
 **spaceAround**?: [`SpaceSizes`](type-alias.SpaceSizes.md)
 
-Space between widget container edge and the chart
+Space between widget container edge and the chart.

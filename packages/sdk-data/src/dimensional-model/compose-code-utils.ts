@@ -1,4 +1,4 @@
-import { DimensionalElement } from './base.js';
+import type { DimensionalElement } from './base.js';
 
 /**
  * Escapes a value for a single-quoted compose-code string: backslashes first, so a trailing
@@ -73,13 +73,13 @@ function trimTrailingUndefined<T extends (...args: any[]) => any>(
 }
 
 /**
- * Generic high order function to construct compose code for factory functions
+ * Generic high order function to construct compose code for factory functions.
  *
- * @param func - factory function
- * @param factoryName - name of the factory (e.g. 'filterFactory', 'measureFactory')
- * @param funcName - name of the factory function. Needed if the function name is minified.
- * @param excludeProps - object properties left out of the compose code
- * @returns factory function with composeCode property added
+ * @param factoryName - Name of the factory (e.g. 'filterFactory', 'measureFactory').
+ * @param funcName - Name of the factory function. Needed if the function name is minified.
+ * @param excludeProps - Object properties left out of the compose code.
+ * @returns A wrapper that takes a factory function and returns a function that calls it and sets
+ * the `composeCode` property on each result.
  */
 function withComposeCode(
   factoryName: string,
@@ -108,11 +108,11 @@ function withComposeCode(
 }
 
 /**
- * High order function to construct compose code for filter factory functions
+ * High order function to construct compose code for filter factory functions.
  *
- * @param func - filter factory function
- * @param funcName - name of the filter factory function. Needed if the function name is minified.
- * @returns filter factory function with composeCode property added to the filter
+ * @param func - Filter factory function.
+ * @param funcName - Name of the filter factory function. Needed if the function name is minified.
+ * @returns Filter factory function with composeCode property added to the filter.
  */
 export function withComposeCodeForFilter<T extends (...args: any[]) => any>(
   func: T,
@@ -123,10 +123,12 @@ export function withComposeCodeForFilter<T extends (...args: any[]) => any>(
 }
 /**
  * High order function to construct compose code for filter relations factory functions
+ * (`filterFactory.logic`).
  *
- * @param func - filter factory function
- * @param funcName - name of the filter factory function. Needed if the function name is minified.
- * @returns filter factory function with composeCode property added to the filter
+ * @param func - Filter relations factory function.
+ * @param funcName - Name of the filter relations factory function. Needed if the function name is minified.
+ * @returns Filter relations factory function that sets the composeCode property on the returned
+ * filter relations.
  */
 export function withComposeCodeForFilterRelations<T extends (...args: any[]) => any>(
   func: T,
@@ -136,11 +138,11 @@ export function withComposeCodeForFilterRelations<T extends (...args: any[]) => 
 }
 
 /**
- * High order function to construct compose code for analytics factory functions
+ * High order function to construct compose code for analytics factory functions.
  *
- * @param func - analytics factory function
- * @param funcName - name of the analytics factory function. Needed if the function name is minified.
- * @returns analytics factory function with composeCode property added to the analytics
+ * @param func - Analytics factory function.
+ * @param funcName - Name of the analytics factory function. Needed if the function name is minified.
+ * @returns Analytics factory function with composeCode property added to the analytics.
  */
 export function withComposeCodeForAnalytics<T extends (...args: any[]) => any>(
   func: T,
@@ -150,11 +152,11 @@ export function withComposeCodeForAnalytics<T extends (...args: any[]) => any>(
 }
 
 /**
- * High order function to construct compose code for measure factory functions
+ * High order function to construct compose code for measure factory functions.
  *
- * @param func - measure factory function
- * @param funcName - name of the measure factory function. Needed if the function name is minified.
- * @returns measure factory function with composeCode property added to the measure
+ * @param func - Measure factory function.
+ * @param funcName - Name of the measure factory function. Needed if the function name is minified.
+ * @returns Measure factory function with composeCode property added to the measure.
  */
 export function withComposeCodeForMeasure<T extends (...args: any[]) => any>(
   func: T,
@@ -164,11 +166,11 @@ export function withComposeCodeForMeasure<T extends (...args: any[]) => any>(
 }
 
 /**
- * High order function to construct compose code for attribute factory functions
+ * High order function to construct compose code for attribute factory functions.
  *
- * @param func - attribute factory function
- * @param funcName - name of the attribute factory function. Needed if the function name is minified.
- * @returns attribute factory function with composeCode property added to the attribute
+ * @param func - Attribute factory function.
+ * @param funcName - Name of the attribute factory function. Needed if the function name is minified.
+ * @returns Attribute factory function with composeCode property added to the attribute.
  */
 export function withComposeCodeForAttribute<T extends (...args: any[]) => any>(
   func: T,

@@ -129,10 +129,11 @@ export type FilterWidgetStyleOptions = WidgetContainerStyleOptions & {
   /** Styling of the filter control. */
   control?: FilterWidgetControlStyleOptions;
   /**
-   * Sizes the widget to its control — wrapped or stacked Time Frame chips grow it instead of
-   * scrolling. Inside a dashboard it applies to a row whose widgets all have it on. Set by the
-   * dashboard for a Time Frame shown as chips and ignored for every other filter widget; there is
-   * no setting of its own.
+   * Sizes the widget to its control — wrapped or stacked chips grow it instead of scrolling.
+   * Inside a dashboard it applies to a row whose widgets all have it on. Set by the dashboard for
+   * a control drawn as chips (a Time Frame shown as chips, or `'chips'`), or by a host for a widget
+   * with several `dimensions`, whose row wraps onto more lines; ignored for every
+   * other filter widget; there is no setting of its own.
    * @internal
    */
   isAutoHeight?: boolean;
@@ -149,6 +150,10 @@ export type FilterWidgetStyleOptions = WidgetContainerStyleOptions & {
  * - `'condition'`    — condition builder for text (with optional AND/OR chaining), numeric, and date attributes. Implemented.
  * - `'rank'`         — Top / Bottom N ranking of the attribute's members by a measure fixed by the dashboard
  *                     designer (see {@link FilterWidgetProps.rankBy}), for text, numeric, and datetime attributes. Implemented.
+ * - `'chips'`        — the attribute's values as a row of chips, one value at a time (single select; a click
+ *                     on the selected chip clears the filter), at most the first 50 values, for text and
+ *                     numeric attributes. A datetime attribute renders `'members'` — its chips are the
+ *                     Time Frame's ({@link FilterWidgetProps.showAsChips}). Implemented.
  *
  * @example
  * The following selects the member-select dropdown rendering:
@@ -164,7 +169,8 @@ export type FilterWidgetFilterType =
   | 'range'
   | 'period'
   | 'condition'
-  | 'rank';
+  | 'rank'
+  | 'chips';
 
 /**
  * Human-readable UI labels for each {@link FilterWidgetFilterType}.
@@ -185,6 +191,67 @@ export const filterWidgetFilterTypeLabels: Record<FilterWidgetFilterType, string
   period: 'Time Frame',
   condition: 'Condition',
   rank: 'Rank',
+  chips: 'Chips',
+};
+
+/**
+ * One dimension of a multi-dimension filter widget (see {@link FilterWidgetProps.dimensions}):
+ * the attribute it filters and how its filter is drawn — the per-dimension subset of
+ * {@link FilterWidgetProps}. Each dimension is a filter of its own, with its own type, options
+ * and dashboard filter.
+ *
+ * @example
+ * ```ts
+ * const dimension: FilterWidgetDimension = {
+ *   attribute: DM.Commerce.AgeRange,
+ *   filterType: 'chips',
+ * };
+ * ```
+ *
+ * @beta
+ */
+export type FilterWidgetDimension = {
+  /** Attribute (dimension) the filter is on. */
+  attribute: Attribute;
+  /**
+   * The label above the filter. Defaults to `attribute.name`.
+   */
+  label?: string;
+  /**
+   * How the filter is rendered — see {@link FilterWidgetProps.filterType}.
+   *
+   * @defaultValue 'members'
+   */
+  filterType?: FilterWidgetFilterType;
+  /**
+   * Whether the filter takes several members — see {@link FilterWidgetProps.isMultiselect}.
+   *
+   * @defaultValue true
+   */
+  isMultiselect?: boolean;
+  /** Time Frame's curated frames — see {@link FilterWidgetProps.timeFrames}. */
+  timeFrames?: string[];
+  /** Time Frame drawn as chips — see {@link FilterWidgetProps.showAsChips}. */
+  showAsChips?: boolean;
+  /** The measure a `'rank'` filter ranks by — see {@link FilterWidgetProps.rankBy}. */
+  rankBy?: Measure;
+  /**
+   * The dimension's current filter. Injected automatically when placed inside a Dashboard.
+   */
+  filter?: Filter | null;
+  /**
+   * Date granularities hidden from the dimension's level selector.
+   *
+   * @sisenseInternal
+   */
+  excludedDateLevels?: readonly string[];
+  /**
+   * Remounts the dimension's filter when it changes — for a host that must reset a control
+   * whose selection changed from outside, as a React `key` does for a one-dimension widget.
+   *
+   * @internal
+   */
+  renderKey?: string;
 };
 
 /**
@@ -211,19 +278,41 @@ export interface FilterWidgetProps {
    */
   dataSource?: DataSource;
   /**
-   * Widget title. Auto-populated from `attribute.name` if not set.
+   * Widget title. Auto-populated from `attribute.name` if not set — unless
+   * {@link FilterWidgetProps.dimensions} is set, which takes no title from its dimensions.
    *
    * @category Widget
    */
   title?: string;
+  /**
+   * Several dimensions in one widget, each its own filter, in this order: a row of filters, each
+   * with a label above it, that wraps to the widget's width.
+   *
+   * When set, `attribute`, `filter`, `filterType`, `isMultiselect`, `timeFrames`, `showAsChips`,
+   * `rankBy` and `excludedDateLevels` are ignored — every dimension carries its own — and the
+   * widget's title is not taken from a dimension. Change events carry the dimension's `index`.
+   * `parentFilters`, `dimensionFilters` and `styleOptions` apply to every dimension.
+   *
+   * @category Data
+   * @beta
+   */
+  dimensions?: FilterWidgetDimension[];
+  /**
+   * Whether the widget's header shows while the dashboard is not in edit mode. Off, a dashboard
+   * hides the header in view mode and shows it in edit mode. Omitted, the header always shows.
+   *
+   * @internal
+   */
+  showTitleInViewMode?: boolean;
   /**
    * How the filter is rendered. Defaults to `'members'` (searchable member-select dropdown).
    * `'condition'` renders a condition control for text, numeric, or datetime attributes,
    * `'calendar'` a calendar for datetime attributes, `'range'` a two-field From/To
    * date-range picker for datetime attributes, `'period'` a Time Frame dropdown —
    * a one-click list of ready-made relative windows (Today, Last 7 days, This month, …)
-   * for datetime attributes, and `'rank'` a Top / Bottom N control that ranks the
-   * attribute's members by {@link FilterWidgetProps.rankBy}.
+   * for datetime attributes, `'rank'` a Top / Bottom N control that ranks the
+   * attribute's members by {@link FilterWidgetProps.rankBy}, and `'chips'` the first 50 values
+   * of a text or numeric attribute as a row of single-select chips.
    * Additional types will be added as they are implemented.
    *
    * @defaultValue 'members'
@@ -257,7 +346,7 @@ export interface FilterWidgetProps {
    * only the control changes. A click on a chip applies its frame, and a click on the selected
    * chip clears the filter. Frames that do not fit the width go behind a `+N` chip.
    *
-   * Ignored for every filter type other than `'period'`.
+   * Ignored for every filter type other than `'period'` — `'chips'` is always drawn as chips.
    *
    * @defaultValue false
    * @category Widget
@@ -274,6 +363,32 @@ export interface FilterWidgetProps {
    */
   onContentHeightChange?: (height: number) => void;
   /**
+   * Called with how many values the member list holds under the widget's parent filters — the
+   * members query's total — whenever it is known or changes. A host's design pane reads it to tell
+   * whether there is anything to show as chips. A widget with several `dimensions` reports each
+   * one's count with its place.
+   *
+   * @category Callbacks
+   * @internal
+   */
+  onValuesCountChange?: (count: number, index?: number) => void;
+  /**
+   * Whether a dashboard is to fit the widget's height to its chips — once, right after the
+   * host's editor applied it. Set by the host on the copy it renders, never stored. The control
+   * is the dashboard layout's: the widget reports the height through `onFitHeightChange`.
+   *
+   * @internal
+   */
+  fitHeight?: boolean;
+  /**
+   * Called with the whole widget's height its chips need — the control's, the header, borders and
+   * space around added — whenever the control's height changes. Only for a control drawn as chips.
+   *
+   * @category Callbacks
+   * @internal
+   */
+  onFitHeightChange?: (height: number) => void;
+  /**
    * The measure a `'rank'` filter ranks the attribute's members by — a base measure with an
    * aggregation, or a calculated measure. It is fixed by whoever configures the widget and is
    * shown, never chosen, in the control.
@@ -288,7 +403,8 @@ export interface FilterWidgetProps {
    */
   rankBy?: Measure;
   /**
-   * If true, the dropdown allows selecting multiple members.
+   * If true, the dropdown allows selecting multiple members. Ignored by `'chips'`, which is
+   * always single select.
    *
    * @defaultValue true
    * @category Widget

@@ -8,13 +8,13 @@ import {
   HookAdapter,
 } from '@sisense/sdk-ui-preact/internal';
 import { BehaviorSubject } from 'rxjs';
-import { Mock, Mocked } from 'vitest';
+import type { Mock, Mocked } from 'vitest';
 
-import { WidgetModel } from '../components/widgets/widget-model';
+import type { WidgetModel } from '../components/widgets/widget-model';
 import { type WidgetProps } from '../components/widgets/widget.component';
 import { toPreactWidgetProps, toWidgetProps } from '../helpers/widget-props-preact-translator';
-import { SisenseContextService } from './sisense-context.service';
-import { ThemeService } from './theme.service';
+import type { SisenseContextService } from './sisense-context.service';
+import type { ThemeService } from './theme.service';
 import { type JumpToDashboardConfig, WidgetService } from './widget.service';
 
 vi.mock('../decorators/trackable.decorator', () => ({

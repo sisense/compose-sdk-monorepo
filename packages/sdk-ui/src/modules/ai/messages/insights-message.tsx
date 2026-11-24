@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { GetNlgInsightsRequest } from '../api/types.js';
+import type { GetNlgInsightsRequest } from '../api/types.js';
 import Collapsible from '../common/collapsible.js';
 import LoadingDotsIcon from '../icons/loading-dots-icon.js';
 import { useGetNlgInsightsInternal } from '../use-get-nlg-insights.js';

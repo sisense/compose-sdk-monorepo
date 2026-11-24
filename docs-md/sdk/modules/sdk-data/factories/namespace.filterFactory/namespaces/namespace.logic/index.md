@@ -4,7 +4,7 @@ title: logic
 
 # Namespace logic <Badge type="beta" text="Beta" />
 
-Set of logic operators for filter relations construction
+Set of logic operators for filter relations construction.
 
 These operators are still in beta.
 
@@ -20,11 +20,11 @@ const genderFilter = filterFactory.doesntContain(DM.Commerce.Gender, 'Unspecifie
 const costFilter = filterFactory.between(DM.Commerce.Cost, 1000, 2000);
 
 // create filter relations of two filters
-const orFilerRelations = filterFactory.logic.or(revenueFilter, countryFilter);
+const orFilterRelations = filterFactory.logic.or(revenueFilter, countryFilter);
 // revenueFilter OR countryFilter
 
 // filter relations can have nested filter relations
-const mixedFilterRelations = filterFactory.logic.and(genderFilter, orFilerRelations);
+const mixedFilterRelations = filterFactory.logic.and(genderFilter, orFilterRelations);
 // genderFilter AND (revenueFilter OR countryFilter)
 
 // array, specified in filter relations, will be converted to an intersection of filters automatically

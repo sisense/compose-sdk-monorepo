@@ -19,8 +19,8 @@ Every factory-created element carries `composeCode` — the exact factory-call s
 | Type     | `ArgValue` / `Arg` — packages/sdk-data/src/dimensional-model/parse-compose-code.ts:15 / :29                                                                                   |
 | Helpers  | `splitAtDepthZero` / `findMatchingCloseParen` — packages/sdk-data/src/dimensional-model/parse-compose-code.ts:49 / :155                                                       |
 | Function | `stringifyHelper` (arg → code string) — packages/sdk-data/src/dimensional-model/compose-code-utils.ts:22                                                                      |
-| HOFs     | `withComposeCodeForFilter` / `withComposeCodeForFilterRelations` — packages/sdk-data/src/dimensional-model/compose-code-utils.ts:117 / :131                                   |
-| HOFs     | `withComposeCodeForMeasure` / `withComposeCodeForAttribute` / `withComposeCodeForAnalytics` — packages/sdk-data/src/dimensional-model/compose-code-utils.ts:159 / :173 / :145 |
+| HOFs     | `withComposeCodeForFilter` / `withComposeCodeForFilterRelations` — packages/sdk-data/src/dimensional-model/compose-code-utils.ts:117 / :133                                   |
+| HOFs     | `withComposeCodeForMeasure` / `withComposeCodeForAttribute` / `withComposeCodeForAnalytics` — packages/sdk-data/src/dimensional-model/compose-code-utils.ts:161 / :175 / :147 |
 | Field    | `composeCode` lives on `DimensionalElement` (set at compose-code-utils.ts:104)                                                                                                |
 
 # Contract
@@ -32,7 +32,7 @@ export interface FunctionCall {
 } // | FunctionCall | ArgArray | ArgObject
 ```
 
-Factory-name prefixes baked into the generated code (compose-code-utils.ts:117-177) — parsers dispatch on these verbatim strings:
+Factory-name prefixes baked into the generated code (compose-code-utils.ts:117-179) — parsers dispatch on these verbatim strings:
 
 ```text
 filterFactory.<fn>(...)        filterFactory.logic.<fn>(...)
@@ -52,7 +52,7 @@ Parsing rules: `DM.*` references stay strings even when they contain parentheses
 # Invariants and traps
 
 1. `composeCode` must remain an executable factory call — parsers resolve `FunctionCall.function` against the factory namespaces above, so renaming or re-nesting a public factory function breaks round-tripping of previously persisted code.
-2. Always pass the explicit `funcName` when wrapping a factory function; relying on `func.name` breaks under minified builds (compose-code-utils.ts:80).
+2. Always pass the explicit `funcName` when wrapping a factory function; relying on `func.name` breaks under minified builds (compose-code-utils.ts:79).
 3. `composeCode` describes the element AT CREATION. Any transformation must clear or regenerate it — formula-filter transformers drop it deliberately (see [filters](./filters.md)); stale code silently regenerates the old element.
 4. `parseComposeCodeToFunctionCall` throws on non-string, empty, or non-call input (:242-:256) — callers must guard elements that never had `composeCode` (e.g. deserialized from JAQL).
 5. `parseObject` drops entries whose value parses to `null` (:395); `guid` (and, for filters, `collapsed`) never appears in generated object args, so parsed configs are guid-less by design.

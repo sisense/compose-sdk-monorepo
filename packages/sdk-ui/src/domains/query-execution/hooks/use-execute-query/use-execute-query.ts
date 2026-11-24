@@ -4,7 +4,7 @@ import { getFilterListAndRelationsJaql } from '@sisense/sdk-data';
 
 import { useQueryParamsChanged } from '@/domains/query-execution/hooks/shared/query-params-comparator';
 import { type ClientApplication } from '@/infra/app/types';
-import { CacheKey } from '@/shared/utils/create-cache';
+import type { CacheKey } from '@/shared/utils/create-cache';
 
 import { useSisenseContext } from '../../../../infra/contexts/sisense-context/sisense-context';
 import { withTracking } from '../../../../infra/decorators/hook-decorators';
@@ -19,7 +19,7 @@ import {
   executeQuery as executeQueryWithoutCache,
   executeQueryWithRowCount,
 } from '../../core/execute-query';
-import { ExecuteQueryParams, ExecuteQueryResult } from '../../types';
+import type { ExecuteQueryParams, ExecuteQueryResult } from '../../types';
 import { queryStateReducer } from '../shared/query-state-reducer';
 
 /**
@@ -63,7 +63,7 @@ import { queryStateReducer } from '../shared/query-state-reducer';
  * See also: [Take Control of Your Data Visualizations](https://www.sisense.com/blog/take-control-of-your-data-visualizations/),
  * a blog post with examples of using the hook to fetch data to display in third-party charts.
  *
- * @returns Query state that contains the status of the query execution, the result data, or the error if any occurred
+ * @returns Query state that contains the status of the query execution, the result data, or the error if any occurred.
  * @group Queries
  * @public
  */
@@ -72,9 +72,8 @@ export const useExecuteQuery = withTracking('useExecuteQuery')(useExecuteQueryIn
 /**
  * {@link useExecuteQuery} without tracking to be used inside other hooks or components in Compose SDK.
  *
- * @param params - Parameters of the query
+ * @param params - Parameters of the query.
  */
-// eslint-disable-next-line sonarjs/cognitive-complexity
 export function useExecuteQueryInternal(params: ExecuteQueryParams): ExecuteQueryResult {
   const isParamsChanged = useQueryParamsChanged(params);
   const shouldLoad = useShouldLoad(params, isParamsChanged);

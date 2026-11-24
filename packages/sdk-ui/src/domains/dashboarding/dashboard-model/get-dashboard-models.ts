@@ -1,17 +1,17 @@
-import { HttpClient } from '@sisense/sdk-rest-client';
+import type { HttpClient } from '@sisense/sdk-rest-client';
 
 import { dashboardModelTranslator } from '@/domains/dashboarding/dashboard-model';
 import { RestApi } from '@/infra/api/rest-api.js';
-import { AppSettings } from '@/infra/app/settings/settings';
+import type { AppSettings } from '@/infra/app/settings/settings';
 import { dedupe } from '@/shared/utils/dedupe.js';
-import { CompleteThemeSettingsInternal } from '@/types';
+import type { CompleteThemeSettingsInternal } from '@/types';
 
 import { withSharedFormulas } from './translate-dashboard-utils.js';
 
 /** @public */
 export interface GetDashboardModelsOptions {
   /**
-   * Dashboard title to search by
+   * Dashboard title to search by.
    *
    * Dashboard titles are not necessarily unique, so the result may contain multiple dashboards.
    */

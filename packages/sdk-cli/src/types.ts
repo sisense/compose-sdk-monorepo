@@ -29,7 +29,7 @@ export type GetApiTokenOptions = {
 };
 
 /**
- * Data source schema table
+ * Data source schema table.
  *
  * @internal
  */
@@ -42,7 +42,7 @@ export type DataSourceSchemaTable = {
 };
 
 /**
- * Data source schema table
+ * Data source schema table.
  *
  * @internal
  */

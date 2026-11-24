@@ -1,6 +1,6 @@
-import { Attribute, Measure } from '@sisense/sdk-data';
+import type { Attribute, Measure } from '@sisense/sdk-data';
 
-import {
+import type {
   ChartDataOptions,
   ChartDataOptionsInternal,
   SankeyChartDataOptions,

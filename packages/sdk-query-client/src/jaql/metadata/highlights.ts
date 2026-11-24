@@ -1,5 +1,5 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-import { Filter, isIncludeAllMembersFilter, MetadataItem } from '@sisense/sdk-data';
+import type { Filter, MetadataItem } from '@sisense/sdk-data';
+import { isIncludeAllMembersFilter } from '@sisense/sdk-data';
 
 export function applyHighlightFilters(metadataItem: MetadataItem, highlights: Filter[]) {
   const filter = highlights?.find((f) => getMetadataItemId(metadataItem) === f.attribute.id);
@@ -46,7 +46,7 @@ export function matchHighlightsWithAttributes(
  * this fallback a calculated-dimension highlight never matches its query dimension and would be
  * applied as a standalone slice filter instead of being embedded as a highlight on the dimension.
  *
- * @param metadataItem - The dimension or filter metadata item to derive an identity from
+ * @param metadataItem - The dimension or filter metadata item to derive an identity from.
  * @returns The identity key: `dim` (or `formula` for a calculated dimension), suffixed with the
  * level and bucket when present.
  * @internal

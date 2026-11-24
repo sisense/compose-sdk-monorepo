@@ -1,8 +1,6 @@
 import { Injectable } from '@angular/core';
-import {
-  type GetHierarchyModelsParams as GetHierarchyModelsParamsPreact,
-  HierarchyModel,
-} from '@sisense/sdk-ui-preact';
+import type { HierarchyModel } from '@sisense/sdk-ui-preact';
+import { type GetHierarchyModelsParams as GetHierarchyModelsParamsPreact } from '@sisense/sdk-ui-preact';
 import { getHierarchyModels } from '@sisense/sdk-ui-preact/internal';
 
 import { TrackableService } from '../decorators/trackable.decorator';
@@ -32,8 +30,8 @@ export class HierarchyService {
   /**
    * Retrieves existing hierarchy models from the Sisense instance.
    *
-   * @param params - Parameters to identify the target hierarchy models
-   * @returns Hierarchy models array
+   * @param params - Parameters to identify the target hierarchy models.
+   * @returns Hierarchy models array.
    */
   async getHierarchyModels(params: GetHierarchyModelsParams): Promise<HierarchyModel[]> {
     const app = await this.sisenseContextService.getApp();

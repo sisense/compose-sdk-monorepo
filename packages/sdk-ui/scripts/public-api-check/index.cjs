@@ -74,6 +74,10 @@ const PACKAGE_ENTRIES = {
     source: 'src/modules/sisense-internal/index.ts',
     tier: '@sisenseInternal',
   },
+  './widget-schemas': {
+    source: 'src/modules/widget-schemas/index.ts',
+    tier: '@sisenseInternal',
+  },
   './translations/*': { source: null },
 };
 

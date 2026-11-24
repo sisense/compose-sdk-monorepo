@@ -17,14 +17,14 @@ Note: Only numeric measures are supported.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `measure` | [`Measure`](../../../interfaces/interface.Measure.md) | Measure to apply difference to |
-| `name`? | `string` | Name for the new measure |
+| `measure` | [`Measure`](../../../interfaces/interface.Measure.md) | Measure to apply difference to. |
+| `name`? | `string` | Name for the new measure. |
 
 ## Returns
 
 [`CalculatedMeasure`](../../../interfaces/interface.CalculatedMeasure.md)
 
-A calculated measure instance
+A calculated measure instance.
 
 ## Example
 

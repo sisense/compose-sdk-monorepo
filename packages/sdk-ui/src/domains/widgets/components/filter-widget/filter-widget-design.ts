@@ -99,9 +99,9 @@ function alignItemsForAlign(align: FilterWidgetControlAlignVertical): CSSPropert
 /**
  * Picks known Filter Style keys off a host persistence payload (`style.filterDesign`).
  * Unknown fields are dropped so a future panel revision cannot leak into props.
- * @param raw - Untyped host persistence payload (`style.filterDesign` or equivalent)
+ * @param raw - Untyped host persistence payload (`style.filterDesign` or equivalent).
  * @returns A partial {@link FilterWidgetControlStyleOptions} when at least one known token is present;
- *   otherwise `undefined`
+ *   otherwise `undefined`.
  * @example
  * ```ts
  * extractFilterWidgetControlStyle({ primaryText: '#111', size: 'l', unknown: true });
@@ -156,8 +156,8 @@ export type ResolvedFilterWidgetControlStyle = {
  * panel never set falls through to the dashboard theme rather than to a constant — see
  * `filter-widget-theme.ts`.
  * @param design - Partial {@link FilterWidgetControlStyleOptions} from props or a host
- *   payload; omitted keys fall back to {@link FILTER_WIDGET_DESIGN_DEFAULTS}
- * @returns The filled-in shape steps and the control's placement
+ *   payload; omitted keys fall back to {@link FILTER_WIDGET_DESIGN_DEFAULTS}.
+ * @returns The filled-in shape steps and the control's placement.
  * @example
  * ```ts
  * const resolved = resolveFilterWidgetControlStyle({ alignHorizontal: 'right' });

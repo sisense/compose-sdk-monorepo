@@ -7,11 +7,7 @@ import { merge } from 'ts-deepmerge';
 import type { PivotTableDataOptions } from '@/domains/visualizations/core/chart-data-options/types';
 import type { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
 import { mergeFilters } from '@/domains/widgets/components/widget-by-id/utils';
-import type {
-  WidgetAbilities,
-  WidgetInteraction,
-  WidgetKey,
-} from '@/domains/widgets/widget-identity';
+import type { WidgetAbilities, WidgetInteraction } from '@/domains/widgets/widget-identity';
 import { MenuIds } from '@/infra/contexts/menu-provider/menu-ids';
 import type { OpenMenuFn } from '@/infra/contexts/menu-provider/types';
 import { clearMembersFilter, isIncludeAllFilter, isSameAttribute } from '@/shared/utils/filters';
@@ -24,6 +20,7 @@ import {
   getSelectMenuItem,
   getWidgetSelections,
   getWidgetSelectionsTitleMenuItem,
+  type WidgetSelection,
 } from './selection-utils.js';
 import type { CommonFiltersOptions, CompleteCommonFiltersOptions, PureFilter } from './types.js';
 import { CommonFiltersApplyMode } from './types.js';
@@ -49,12 +46,12 @@ const defaultCommonFiltersOptions: CompleteCommonFiltersOptions = {
 };
 
 /**
- * The widget a connection is prepared for: its widget key, which chooses the selection strategy,
- * and its resolved abilities.
+ * The widget a connection is prepared for: the selection configuration its type declares, which
+ * decides what a clicked point selects, and its resolved abilities.
  */
 export type CrossFilterWidget = {
-  /** The registry key of the widget type. */
-  readonly key: WidgetKey;
+  /** The resolved selection configuration of the widget type. */
+  readonly selection: WidgetSelection;
   /** The resolved abilities of the widget type. */
   readonly abilities: Pick<WidgetAbilities, 'highlights' | 'interactions'>;
 };
@@ -98,7 +95,7 @@ function normalizeCommonFiltersOptions(
  *
  * @param commonFilters - Pure filters (non-cascading).
  * @param updateCommonFilters - Function to set updated pure filters (non-cascading).
- * @param widget - The widget key and the widget's resolved abilities.
+ * @param widget - The widget's selection configuration and resolved abilities.
  * @param dataOptions - The widget's data options, with drilldown applied.
  * @param options - The widget's common-filters options.
  * @param translate - The translation function for the selection menu.
@@ -115,7 +112,7 @@ export function prepareCommonFiltersConnectionProps(
   openMenu?: OpenMenuFn,
 ): CommonFiltersConnectionProps {
   const props = {} as CommonFiltersConnectionProps;
-  const { key: widgetKey, abilities } = widget;
+  const { selection, abilities } = widget;
   const emits = (interaction: WidgetInteraction) => abilities.interactions.includes(interaction);
   const isSelectionSource = SELECTION_INTERACTIONS.some(emits);
   const normalizedOptions = normalizeCommonFiltersOptions(abilities, options);
@@ -134,7 +131,7 @@ export function prepareCommonFiltersConnectionProps(
 
   // Include calculated dimensions: they can back a members filter, so a widget using a calculated
   // dimension participates in cross-filtering (selection, highlight, clear) like a regular field.
-  const selectableAttributes = getSelectableWidgetAttributes(widgetKey, dataOptions, true);
+  const selectableAttributes = getSelectableWidgetAttributes(selection, dataOptions, true);
   const shouldWidgetAffectFilters =
     normalizedOptions.shouldAffectFilters && isSelectionSource && selectableAttributes.length;
 
@@ -161,7 +158,7 @@ export function prepareCommonFiltersConnectionProps(
 
     if (shouldWidgetAffectFilters) {
       const widgetSelectionsTitleMenuItem = getWidgetSelectionsTitleMenuItem(
-        widgetKey,
+        selection,
         dataOptions,
         points,
       );
@@ -170,7 +167,13 @@ export function prepareCommonFiltersConnectionProps(
         itemSections.push(widgetSelectionsTitleMenuItem);
       }
 
-      const selections = getWidgetSelections(widgetKey, dataOptions, points);
+      const selections = getWidgetSelections(selection, dataOptions, points);
+      // A selection that selects nothing has no action to offer: no menu at all, rather than one
+      // whose only item does nothing.
+      if (!selections.length) {
+        return;
+      }
+
       const { filters: selectedFilters, isSelection } = createCommonFiltersOverSelections(
         selections,
         pureFilters,
@@ -210,7 +213,7 @@ export function prepareCommonFiltersConnectionProps(
 
     if (shouldWidgetAffectFilters) {
       const widgetSelectionsTitleMenuItem = getWidgetSelectionsTitleMenuItem(
-        widgetKey,
+        selection,
         dataOptions,
         [point],
       );
@@ -219,7 +222,7 @@ export function prepareCommonFiltersConnectionProps(
         itemSections.push(widgetSelectionsTitleMenuItem);
       }
 
-      const selections = getWidgetSelections(widgetKey, dataOptions, [point]);
+      const selections = getWidgetSelections(selection, dataOptions, [point]);
       if (!selections.length) {
         return;
       }
@@ -260,7 +263,14 @@ export function prepareCommonFiltersConnectionProps(
     // registers "onDataPointClick" handler
     if (emits('dataPointClick')) {
       props.onDataPointClick = (point: DataPoint) => {
-        const selections = getWidgetSelections(widgetKey, dataOptions, [point]);
+        const selections = getWidgetSelections(selection, dataOptions, [point]);
+        // A click that selects nothing changes no filter value, and an update would still replace
+        // the filters array: the dashboard's `onChange` fires and everything bound to the filters
+        // re-renders for a click that changed nothing.
+        if (!selections.length) {
+          return;
+        }
+
         const { filters: selectedFilters } = createCommonFiltersOverSelections(
           selections,
           pureFilters,

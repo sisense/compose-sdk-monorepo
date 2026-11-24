@@ -354,7 +354,7 @@ describe('extractUnsupportedStyleOptions', () => {
 
   describe('tablewidget / tablewidgetagg', () => {
     it.each(['tablewidget', 'tablewidgetagg'] as const)(
-      'extracts borders/wordwrap/scroll/tableState for %s',
+      'extracts scroll/tableState for %s',
       (widgetType) => {
         const style = {
           'borders/all': true,
@@ -370,12 +370,6 @@ describe('extractUnsupportedStyleOptions', () => {
           'colors/headers': true,
         } as unknown as WidgetStyle;
         expect(extractUnsupportedStyleOptions(widgetType, style)).toEqual({
-          'borders/all': true,
-          'borders/grid': false,
-          'borders/rows': true,
-          'borders/columns': false,
-          'wordwrap/headers': true,
-          'wordwrap/rows': false,
           scroll: true,
           tableState: { foo: 'bar' },
         });
@@ -383,9 +377,26 @@ describe('extractUnsupportedStyleOptions', () => {
     );
 
     it.each(['tablewidget', 'tablewidgetagg'] as const)(
-      'no longer treats automaticHeight as unsupported for %s',
+      'no longer treats automaticHeight or wordwrap as unsupported for %s',
       (widgetType) => {
-        const style = { automaticHeight: false } as unknown as WidgetStyle;
+        const style = {
+          automaticHeight: false,
+          'wordwrap/headers': true,
+          'wordwrap/rows': true,
+        } as unknown as WidgetStyle;
+        expect(extractUnsupportedStyleOptions(widgetType, style)).toEqual({});
+      },
+    );
+
+    it.each(['tablewidget', 'tablewidgetagg'] as const)(
+      'no longer treats borders/* as unsupported for %s',
+      (widgetType) => {
+        const style = {
+          'borders/all': false,
+          'borders/grid': true,
+          'borders/rows': false,
+          'borders/columns': false,
+        } as unknown as WidgetStyle;
         expect(extractUnsupportedStyleOptions(widgetType, style)).toEqual({});
       },
     );

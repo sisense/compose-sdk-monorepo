@@ -28,6 +28,10 @@ export type Item = {
   isDisabled?: boolean;
   hoverTooltip?: string;
   description?: string;
+  /** The item picked before: marked, and scrolled into view when the list opens. */
+  isSelected?: boolean;
+  /** What was picked on the selected item, shown on its row — an aggregation, `Sum`. */
+  selectedLabel?: string;
 };
 
 export type GroupSecondaryActionConfig = {

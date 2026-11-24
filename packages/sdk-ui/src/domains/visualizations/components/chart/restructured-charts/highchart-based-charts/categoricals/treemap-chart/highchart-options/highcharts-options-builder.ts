@@ -3,7 +3,7 @@ import { prepareTreemapLevels } from '@/domains/visualizations/core/chart-option
 import { prepareTreemapDataItems } from '@/domains/visualizations/core/chart-options-processor/translations/treemap/treemap-series.js';
 import { getTreemapTooltipSettings } from '@/domains/visualizations/core/chart-options-processor/translations/treemap/treemap-tooltip.js';
 
-import { HighchartsOptionsBuilder } from '../../../types.js';
+import type { HighchartsOptionsBuilder } from '../../../types.js';
 
 const DEFAULT_TREEMAP_SERIES_COLOR = 'rgb(0, 206, 230)';
 

@@ -1,34 +1,39 @@
 import { useEffect, useReducer } from 'react';
 
-import { CalculatedMeasure, DataSource, DimensionalCalculatedMeasure } from '@sisense/sdk-data';
+import type {
+  CalculatedMeasure,
+  DataSource,
+  DimensionalCalculatedMeasure,
+} from '@sisense/sdk-data';
 
 import { useSisenseContext } from '../../infra/contexts/sisense-context/sisense-context';
 import { withTracking } from '../../infra/decorators/hook-decorators/with-tracking';
 import { TranslatableError } from '../../infra/translation/translatable-error';
-import { dataLoadStateReducer, DataState } from '../../shared/hooks/data-load-state-reducer';
-import { HookEnableParam } from '../../shared/hooks/types';
+import type { DataState } from '../../shared/hooks/data-load-state-reducer';
+import { dataLoadStateReducer } from '../../shared/hooks/data-load-state-reducer';
+import type { HookEnableParam } from '../../shared/hooks/types';
 import { useHasChanged } from '../../shared/hooks/use-has-changed';
 import { useShouldLoad } from '../../shared/hooks/use-should-load';
 import { fetchFormula, fetchFormulaByOid } from './fetch-formula';
 
 /**
- * Params of the {@link useGetSharedFormula} hook
+ * Params of the {@link useGetSharedFormula} hook.
  *
- * Can consist either of an oid or a name/dataSource pair
+ * Can consist either of an oid or a name/dataSource pair.
  *
  * @public
  */
 export interface UseGetSharedFormulaParams extends HookEnableParam {
   /**
-   * Formula identifier
+   * Formula identifier.
    */
   oid?: string;
   /**
-   * Formula name
+   * Formula name.
    */
   name?: string;
   /**
-   * Data source - e.g. `Sample ECommerce`
+   * Data source - e.g. `Sample ECommerce`.
    */
   dataSource?: DataSource;
 }
@@ -40,7 +45,7 @@ export interface UseGetSharedFormulaParams extends HookEnableParam {
  */
 export interface GetSharedFormulaParams extends UseGetSharedFormulaParams, HookEnableParam {
   /**
-   * Dashboard identifier
+   * Dashboard identifier.
    */
   dashboardOid: string;
 }
@@ -61,17 +66,17 @@ export type SharedFormulaState =
  * @public
  */
 export type SharedFormulaLoadingState = {
-  /** Whether the shared formula is loading */
+  /** Whether the shared formula is loading. */
   isLoading: true;
-  /** Whether the shared formula load has failed */
+  /** Whether the shared formula load has failed. */
   isError: false;
-  /** Whether the shared formula load has succeeded */
+  /** Whether the shared formula load has succeeded. */
   isSuccess: false;
-  /** The error if any occurred */
+  /** The error if any occurred. */
   error: undefined;
-  /** The result shared formula if the load has succeeded */
+  /** The result shared formula if the load has succeeded. */
   formula: CalculatedMeasure | null;
-  /** The status of the shared formula load */
+  /** The status of the shared formula load. */
   status: 'loading';
 };
 
@@ -81,17 +86,17 @@ export type SharedFormulaLoadingState = {
  * @public
  */
 export type SharedFormulaErrorState = {
-  /** Whether the shared formula is loading */
+  /** Whether the shared formula is loading. */
   isLoading: false;
-  /** Whether the shared formula load has failed */
+  /** Whether the shared formula load has failed. */
   isError: true;
-  /** Whether the shared formula load has succeeded */
+  /** Whether the shared formula load has succeeded. */
   isSuccess: false;
-  /** The error if any occurred */
+  /** The error if any occurred. */
   error: Error;
-  /** The result shared formula if the load has succeeded */
+  /** The result shared formula if the load has succeeded. */
   formula: undefined;
-  /** The status of the shared formula load */
+  /** The status of the shared formula load. */
   status: 'error';
 };
 
@@ -101,17 +106,17 @@ export type SharedFormulaErrorState = {
  * @public
  */
 export type SharedFormulaSuccessState = {
-  /** Whether the shared formula is loading */
+  /** Whether the shared formula is loading. */
   isLoading: false;
-  /** Whether the shared formula load has failed */
+  /** Whether the shared formula load has failed. */
   isError: false;
-  /** Whether the shared formula load has succeeded */
+  /** Whether the shared formula load has succeeded. */
   isSuccess: true;
-  /** The error if any occurred */
+  /** The error if any occurred. */
   error: undefined;
-  /** The result shared formula if the load has succeeded */
+  /** The result shared formula if the load has succeeded. */
   formula: CalculatedMeasure | null;
-  /** The status of the shared formula load */
+  /** The status of the shared formula load. */
   status: 'success';
 };
 
@@ -132,7 +137,7 @@ export type SharedFormulaSuccessState = {
     ```tsx
     const { formula, isLoading, isError } = useGetSharedFormula({ name: 'My Shared Formula', datasource: DM.DataSource })
     ```
- * @returns Formula load state that contains the status of the execution, the result formula, or the error if any
+ * @returns Formula load state that contains the status of the execution, the result formula, or the error if any.
  * @group Fusion Assets
  * @fusionEmbed
  * @public
@@ -142,7 +147,7 @@ export const useGetSharedFormula = withTracking('useGetSharedFormula')(useGetSha
 /**
  * {@link useGetSharedFormula} without tracking to be used inside other hooks or components in Compose SDK.
  *
- * @param params - {@link UseGetSharedFormulaParams}
+ * @param params - {@link UseGetSharedFormulaParams}.
  * @internal
  */
 export function useGetSharedFormulaInternal(params: UseGetSharedFormulaParams) {

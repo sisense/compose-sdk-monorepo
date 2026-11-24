@@ -56,8 +56,8 @@ export type CategoricalFusionLabelsDto = {
 /**
  * Resolves effective label rotation from Fusion DTO (customRotation overrides preset).
  *
- * @param labels - Fusion categorical labels DTO fragment
- * @returns Effective rotation in degrees
+ * @param labels - Fusion categorical labels DTO fragment.
+ * @returns Effective rotation in degrees.
  */
 export function getFusionCategoricalLabelsRotation(labels: CategoricalFusionLabels): number {
   const { customRotation } = labels;
@@ -70,8 +70,8 @@ export function getFusionCategoricalLabelsRotation(labels: CategoricalFusionLabe
 /**
  * Maps Fusion label formatting fields to CSDK seriesLabels styling props.
  *
- * @param labels - Fusion categorical labels DTO fragment
- * @returns Partial series label styling props derived from Fusion formatting fields
+ * @param labels - Fusion categorical labels DTO fragment.
+ * @returns Partial series label styling props derived from Fusion formatting fields.
  */
 export function extractCategoricalLabelFormatting(
   labels: CategoricalFusionLabels,
@@ -104,8 +104,8 @@ export function extractCategoricalLabelFormatting(
 /**
  * Builds CSDK pie series labels from Fusion funnel/pie `style.labels`.
  *
- * @param labels - Fusion categorical labels DTO
- * @returns Pie series labels configuration
+ * @param labels - Fusion categorical labels DTO.
+ * @returns Pie series labels configuration.
  */
 export function buildPieSeriesLabelsFromFusionLabels(
   labels: CategoricalFusionLabels,
@@ -127,8 +127,8 @@ export function buildPieSeriesLabelsFromFusionLabels(
 /**
  * Builds CSDK funnel series labels from Fusion funnel/pie `style.labels`.
  *
- * @param labels - Fusion categorical labels DTO
- * @returns Funnel series labels configuration
+ * @param labels - Fusion categorical labels DTO.
+ * @returns Funnel series labels configuration.
  */
 export function buildFunnelSeriesLabelsFromFusionLabels(
   labels: CategoricalFusionLabels,
@@ -203,9 +203,9 @@ export const DEFAULT_CATEGORICAL_FUSION_LABEL_FORMATTING = {
 /**
  * Maps CSDK seriesLabels back to Fusion funnel/pie `style.labels` DTO.
  *
- * @param labels - Partial Fusion categorical labels DTO fragment, if any
- * @param seriesLabels - CSDK pie or funnel series label options
- * @returns Fusion categorical labels DTO with formatting defaults applied
+ * @param labels - Partial Fusion categorical labels DTO fragment, if any.
+ * @param seriesLabels - CSDK pie or funnel series label options.
+ * @returns Fusion categorical labels DTO with formatting defaults applied.
  */
 export function toFusionCategoricalLabelsFromSeriesLabels(
   labels: Partial<CategoricalFusionLabels> | undefined,

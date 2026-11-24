@@ -4,7 +4,7 @@ title: widgetModelTranslator
 
 # Namespace widgetModelTranslator <Badge type="fusionEmbed" text="Fusion Embed" />
 
-Utility functions to translate a Fusion widget model from and to other widget data structures
+Utility functions to translate a Fusion widget model from and to other widget data structures.
 
 ## Index
 

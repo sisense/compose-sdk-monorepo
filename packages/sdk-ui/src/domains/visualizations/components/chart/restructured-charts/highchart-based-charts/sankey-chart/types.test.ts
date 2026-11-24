@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { ChartData } from '@/domains/visualizations/core/chart-data/types';
+import type { ChartData } from '@/domains/visualizations/core/chart-data/types';
 
-import { isSankeyChartData, SankeyChartData } from './types.js';
+import type { SankeyChartData } from './types.js';
+import { isSankeyChartData } from './types.js';
 
 describe('Sankey chart types', () => {
   it('isSankeyChartData narrows when type is sankey', () => {

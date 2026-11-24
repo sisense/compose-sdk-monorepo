@@ -6,7 +6,7 @@ title: SISENSE_CONTEXT_CONFIG_TOKEN
 
 > **`const`** **SISENSE\_CONTEXT\_CONFIG\_TOKEN**: `InjectionToken`\< [`SisenseContextConfig`](../interfaces/interface.SisenseContextConfig.md) \>
 
-Token used to inject [SisenseContextConfig](../interfaces/interface.SisenseContextConfig.md) into your application
+Token used to inject [SisenseContextConfig](../interfaces/interface.SisenseContextConfig.md) into your application.
 
 ## Example
 

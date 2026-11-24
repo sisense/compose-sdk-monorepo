@@ -1,4 +1,4 @@
-import Highcharts, {
+import type {
   Chart,
   OptionsLayoutAlgorithmValue,
   PlotTreegraphLevelsColorVariationOptions,
@@ -9,14 +9,15 @@ import Highcharts, {
   Point,
   PointLabelObject,
 } from '@sisense/sisense-charts';
+import Highcharts from '@sisense/sisense-charts';
 
 import { prepareDataLabelsOptions } from '@/domains/visualizations/core/chart-options-processor/series-labels';
 import { getDarkFactor, toColor } from '@/shared/utils/color';
 
-import { CompleteThemeSettingsInternal, TreemapSeriesLabels } from '../../../../../../types';
-import { CategoricalChartDataOptionsInternal } from '../../../chart-data-options/types';
-import { TreemapChartDesignOptions } from '../design-options';
-import { LayoutPointResult, ParentValues, TreemapLayoutAlgorithmContext } from './types';
+import type { CompleteThemeSettingsInternal, TreemapSeriesLabels } from '../../../../../../types';
+import type { CategoricalChartDataOptionsInternal } from '../../../chart-data-options/types';
+import type { TreemapChartDesignOptions } from '../design-options';
+import type { LayoutPointResult, ParentValues, TreemapLayoutAlgorithmContext } from './types';
 
 const LIGHT_COLOR = 'rgb(255, 255, 255)';
 const DARK_COLOR = 'rgb(43, 51, 66)';
@@ -29,10 +30,10 @@ const MIN_POINT_HEIGHT_FOR_MIDDLE_LABEL = 26;
 const MIN_POINT_HEIGHT_FOR_SMALL_LABEL = 20;
 const MIN_POINT_WIDTH_FOR_LABEL = 35;
 const BIG_LABEL_TOP_SPACING = BIG_LABEL_HEIGHT + BIG_SPACING - 2;
-const DEFAULT_COLOR_VARIATION = {
+const DEFAULT_COLOR_VARIATION: PlotTreegraphLevelsColorVariationOptions = {
   key: 'brightness',
   to: 0.15,
-} as PlotTreegraphLevelsColorVariationOptions;
+};
 
 // The custom "squarifiedWithTopSpacing" layout algorithm is registered on the Highcharts treemap
 // prototype, which is not part of its public type — assign it through a record view.

@@ -1,10 +1,10 @@
-import { HttpClient } from '@sisense/sdk-rest-client';
+import type { HttpClient } from '@sisense/sdk-rest-client';
 
 import {
   buildWidgetNarrativeRequests,
   MISSING_DATASOURCE_NLG_ERROR,
 } from '@/domains/narrative/core/widget-props-to-narrative-params.js';
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { getNarrative } from '@/infra/api/narrative/narrative-endpoints.js';
 
 /**
@@ -14,10 +14,10 @@ import { getNarrative } from '@/infra/api/narrative/narrative-endpoints.js';
  * to get natural language insights about the chart or pivot data.
  *
  * @param props - WidgetProps containing chart or pivot configuration (`config.narrative`
- *   drives {@link WidgetNarrativeConfig})
- * @param httpClient - HttpClient instance for making API requests
- * @returns Promise that resolves to the NLG insights answer string
- * @throws Error if dataSource cannot be resolved or if API response is invalid
+ *   drives {@link WidgetNarrativeConfig}).
+ * @param httpClient - HttpClient instance for making API requests.
+ * @returns Promise that resolves to the NLG insights answer string.
+ * @throws Error if dataSource cannot be resolved or if API response is invalid.
  * @example
  * ```typescript
  * import { getNlgInsightsFromWidget } from '@sisense/sdk-ui/ai';

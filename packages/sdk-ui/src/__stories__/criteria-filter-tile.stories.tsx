@@ -1,5 +1,5 @@
-/* eslint-disable sonarjs/no-duplicate-string */
-import { createAttribute, createMeasure, Filter, filterFactory } from '@sisense/sdk-data';
+import type { Filter } from '@sisense/sdk-data';
+import { createAttribute, createMeasure, filterFactory } from '@sisense/sdk-data';
 
 import { CriteriaFilterTile } from '../domains/filters/components/criteria-filter-tile/criteria-filter-tile.js';
 import { templateForComponent } from './template.js';

@@ -11,16 +11,14 @@
  * `{ and|or: [] }`. Mapping reuses {@link CRITERIA_FILTER_MAP} / {@link FilterOption}
  * like {@link condition-text.ts}.
  */
-import {
+import type {
   Attribute,
   Filter,
   FilterConfig,
-  filterFactory,
-  isLogicalAttributeFilter,
-  isNumericFilter,
   LogicalAttributeFilter,
   NumericFilter,
 } from '@sisense/sdk-data';
+import { filterFactory, isLogicalAttributeFilter, isNumericFilter } from '@sisense/sdk-data';
 
 import {
   CRITERIA_FILTER_MAP,
@@ -51,7 +49,7 @@ export type NumericConditionConnector = 'AND' | 'OR';
  */
 export type NumericConditionOperator = {
   id: NumericConditionOp;
-  /** i18n key under `filterEditor.conditions.*` or `criteriaFilter.*`. */
+  /** The i18n key under `filterEditor.conditions.*` or `criteriaFilter.*`. */
   labelKey: string;
   shape: NumericConditionShape;
   /** Symbol shown in the operator list for comparisons (product parity). */
@@ -122,7 +120,7 @@ export function newNumericConditionRowId(): string {
 
 /**
  * Creates the empty numeric condition draft used when no filter is linked yet.
- * @returns Draft with the first operator and empty operands
+ * @returns Draft with the first operator and empty operands.
  */
 export function defaultNumericConditionDraft(): NumericConditionDraft {
   return {
@@ -137,8 +135,8 @@ export function defaultNumericConditionDraft(): NumericConditionDraft {
 
 /**
  * Resolves the catalogue entry for an operator id.
- * @param op - Operator id to resolve
- * @returns Matching entry, or the first catalogue entry when the id is unknown
+ * @param op - Operator id to resolve.
+ * @returns Matching entry, or the first catalogue entry when the id is unknown.
  */
 export function numericOperatorOf(op: NumericConditionOp): NumericConditionOperator {
   return (
@@ -219,8 +217,8 @@ function chainRowLine(
  *
  * Incomplete drafts return `[]`. The hover tooltip uses these lines as-is; the
  * box joins them with spaces.
- * @param draft - Numeric condition draft
- * @param labelOf - Resolves the localized operator label
+ * @param draft - Numeric condition draft.
+ * @param labelOf - Resolves the localized operator label.
  * @returns One non-abbreviated line per condition, or an empty array for an incomplete draft.
  */
 export function describeNumericCondition(
@@ -286,7 +284,7 @@ function leafDraftToFilter(
   config?: FilterConfig,
 ): Filter {
   if (draft.op === 'between') {
-    return CRITERIA_FILTER_MAP[FilterOption.BETWEEN]!.fn(
+    return CRITERIA_FILTER_MAP[FilterOption.BETWEEN].fn(
       attribute,
       parseNumericOperand(draft.min),
       parseNumericOperand(draft.max),
@@ -294,7 +292,7 @@ function leafDraftToFilter(
     );
   }
   const option = OP_TO_FILTER_OPTION[draft.op];
-  return CRITERIA_FILTER_MAP[option]!.fn(attribute, parseNumericOperand(draft.number), config);
+  return CRITERIA_FILTER_MAP[option].fn(attribute, parseNumericOperand(draft.number), config);
 }
 
 function chainRowToFilter(
@@ -303,7 +301,7 @@ function chainRowToFilter(
   config?: FilterConfig,
 ): Filter {
   const option = OP_TO_FILTER_OPTION[row.op as Exclude<NumericConditionOp, 'between'>];
-  return CRITERIA_FILTER_MAP[option]!.fn(attribute, parseNumericOperand(row.number), config);
+  return CRITERIA_FILTER_MAP[option].fn(attribute, parseNumericOperand(row.number), config);
 }
 
 /**

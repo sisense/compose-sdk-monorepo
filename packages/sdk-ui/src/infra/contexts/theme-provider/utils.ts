@@ -1,10 +1,11 @@
-import { ElementStateColors, ElementStates } from '@/types';
+import type { ElementStateColors } from '@/types';
+import { ElementStates } from '@/types';
 
 /**
- * Type guard to check if a value is an ElementStateColors object
+ * Type guard to check if a value is an ElementStateColors object.
  *
- * @param value - The value to check
- * @returns True if the value is an ElementStateColors object, false if it's a string
+ * @param value - The value to check.
+ * @returns True if the value is an ElementStateColors object, false if it's a string.
  */
 export const isElementStateColors = (
   value: string | ElementStateColors,

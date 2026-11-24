@@ -1,8 +1,8 @@
-import { AreamapChartDesignOptions } from '@/domains/visualizations/components/chart/restructured-charts/areamap-chart/types';
-import { StreamgraphChartDesignOptions } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/cartesians/stackable/streamgraph-chart/types';
+import type { AreamapChartDesignOptions } from '@/domains/visualizations/components/chart/restructured-charts/areamap-chart/types';
+import type { StreamgraphChartDesignOptions } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/cartesians/stackable/streamgraph-chart/types';
 
-import { ChartType } from '../../../../../types';
-import {
+import type { ChartType } from '../../../../../types';
+import type {
   AreaChartDesignOptions,
   AreaRangeChartDesignOptions,
   BarChartDesignOptions,
@@ -32,45 +32,45 @@ import {
 export type TextStyle = {
   /**
    * Font family name for the text.
-   * Examples: 'Arial', 'Helvetica', 'Times New Roman', 'sans-serif'
+   * Examples: 'Arial', 'Helvetica', 'Times New Roman', 'sans-serif'.
    */
   fontFamily?: string;
   /**
    * Font size in CSS units (px, em, rem, pt, etc.).
-   * Examples: '12px', '1.2em', '16pt'
+   * Examples: '12px', '1.2em', '16pt'.
    */
   fontSize?: string;
   /**
    * Font weight for text rendering.
-   * Examples: 'normal', 'bold', '100', '200', '300', '400', '500', '600', '700', '800', '900'
+   * Examples: 'normal', 'bold', '100', '200', '300', '400', '500', '600', '700', '800', '900'.
    */
   fontWeight?: string;
   /**
    * Font style for text rendering.
-   * Examples: 'normal', 'italic', 'oblique'
+   * Examples: 'normal', 'italic', 'oblique'.
    */
   fontStyle?: string;
   /**
    * Text color in any valid CSS color format.
-   * Examples: '#FF0000', 'rgb(255, 0, 0)', 'red', 'rgba(255, 0, 0, 0.5)'
+   * Examples: '#FF0000', 'rgb(255, 0, 0)', 'red', 'rgba(255, 0, 0, 0.5)'.
    */
   color?: string;
   /**
    * Text outline/stroke configuration.
    * Defines the outline color and width for text rendering.
-   * Examples: '1px solid black', '2px #333'
+   * Examples: '1px solid black', '2px #333'.
    */
   textOutline?: string;
   /**
    * CSS pointer-events property for text interaction.
    * Controls how the text responds to mouse events.
-   * Examples: 'auto', 'none', 'visible', 'visibleFill', 'visibleStroke'
+   * Examples: 'auto', 'none', 'visible', 'visibleFill', 'visibleStroke'.
    */
   pointerEvents?: string;
   /**
    * Text overflow handling behavior.
    * Controls how text is displayed when it exceeds its container.
-   * Examples: 'clip', 'ellipsis', 'visible', 'hidden'
+   * Examples: 'clip', 'ellipsis', 'visible', 'hidden'.
    */
   textOverflow?: string;
 };
@@ -177,7 +177,7 @@ export const isKpi = (chartType: ChartType): chartType is KpiChartType =>
 
 export const CALENDAR_HEATMAP_CHART_TYPES = ['calendar-heatmap'] as const;
 /**
- * Calendar heatmap chart types
+ * Calendar heatmap chart types.
  *
  * @expandType
  * @public
@@ -194,7 +194,7 @@ export type RangeChartType = (typeof RANGE_CHART_TYPES)[number];
 
 export const SANKEY_CHART_TYPES = ['sankey'] as const;
 /**
- * Sankey chart types
+ * Sankey chart types.
  *
  * @expandType
  * @public
@@ -214,7 +214,7 @@ export type ChartDataType =
   | 'arearange';
 
 /**
- * Design options for a specific chart type
+ * Design options for a specific chart type.
  */
 export type DesignOptions<SpecificChartType extends ChartType = ChartType> =
   SpecificChartType extends 'line'
@@ -257,7 +257,7 @@ export type DesignOptions<SpecificChartType extends ChartType = ChartType> =
     ? SankeyChartDesignOptions
     : never;
 
-/** A unique identifier for a series to be found in {@link ChartDataOptionsInternal} */
+/** A unique identifier for a series to be found in {@link ChartDataOptionsInternal}. */
 type SeriesId = string;
 
 /**

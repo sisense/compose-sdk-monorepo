@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CategoricalChartDataOptions } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { CategoricalChartDataOptions } from '@/domains/visualizations/core/chart-data-options/types.js';
 
 import { dataOptionsTranslators } from './index.js';
 

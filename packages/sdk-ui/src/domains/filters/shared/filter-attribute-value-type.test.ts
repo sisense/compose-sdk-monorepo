@@ -1,4 +1,9 @@
-import { Attribute, createCalculatedAttribute } from '@sisense/sdk-data';
+import type { Attribute } from '@sisense/sdk-data';
+import {
+  createCalculatedAttribute,
+  DateLevels,
+  DimensionalCalculatedLevelAttribute,
+} from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
@@ -38,6 +43,14 @@ describe('getFilterAttributeValueType', () => {
   it('returns null when no editor applies', () => {
     // a date CD would crash the datetime editor, which needs LevelAttribute.setGranularity
     expect(getFilterAttributeValueType(createCdAttribute('datetime'))).toBeNull();
+    // a leveled one is a date even when it carries no `dataType`, so it is not offered text editors
+    const leveledWithoutDataType = new DimensionalCalculatedLevelAttribute(
+      'Plus month',
+      'AddMonths([A1],[B2])',
+      {},
+      DateLevels.Years,
+    );
+    expect(getFilterAttributeValueType(leveledWithoutDataType)).toBeNull();
     // an unrecognized data type is not editable, whether or not it is calculated
     expect(getFilterAttributeValueType(createCdAttribute('blob'))).toBeNull();
     expect(getFilterAttributeValueType({ type: 'blob' } as Attribute)).toBeNull();

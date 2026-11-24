@@ -1,27 +1,21 @@
-import {
-  convertJaqlDataSourceForDto,
-  createFilterFromJaql,
-  DataSource,
-  Filter,
-  FilterJaql,
-  MetadataItem,
-} from '@sisense/sdk-data';
+import type { DataSource, Filter, FilterJaql, MetadataItem } from '@sisense/sdk-data';
+import { convertJaqlDataSourceForDto, createFilterFromJaql } from '@sisense/sdk-data';
 import cloneDeep from 'lodash-es/cloneDeep.js';
 
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
-import { ChartType, WidgetStyleOptions } from '@/types.js';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { ChartType, WidgetStyleOptions } from '@/types.js';
 
 import { isEmptyQueryModel } from '../common/utils.js';
 import { fixRankingFilterJaql } from '../query/fix-ranking-filter-jaql.js';
 import { simplifyMetadataItem } from '../query/index.js';
-import { ChartRecommendations, ExpandedQueryModel, WidgetPropsConfig } from '../types.js';
+import type { ChartRecommendations, ExpandedQueryModel, WidgetPropsConfig } from '../types.js';
 import { getChartOptions } from './chart-options/get-widget-options.js';
 
 /**
  * Gets chart recommendations or default to table.
  *
- * @param chart - chart recommendations
- * @returns chart recommendations or default to table
+ * @param chart - Chart recommendations.
+ * @returns Chart recommendations or default to table.
  */
 const getChartRecommendationsOrDefault = (
   chart: {} | ChartRecommendations,
@@ -40,8 +34,8 @@ const getChartRecommendationsOrDefault = (
 /**
  * Gets filters from metadata.
  *
- * @param metadata - metadata items
- * @return array of Filter objects
+ * @param metadata - Metadata items.
+ * @return Array of Filter objects.
  */
 const getFilters = (metadata: MetadataItem[]): Filter[] => {
   return metadata.map((item) => createFilterFromJaql(item.jaql as FilterJaql));
@@ -50,7 +44,7 @@ const getFilters = (metadata: MetadataItem[]): Filter[] => {
 /**
  * Splits metadata into columns and filters.
  *
- * @param metadata - metadata items
+ * @param metadata - Metadata items.
  */
 const splitMetadata = (
   metadata: MetadataItem[],

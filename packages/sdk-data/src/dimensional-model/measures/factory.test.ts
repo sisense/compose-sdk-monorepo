@@ -1,23 +1,9 @@
 /* eslint-disable vitest/expect-expect */
-
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-
-/* eslint-disable @typescript-eslint/restrict-template-expressions */
-
-/* eslint-disable max-params */
-
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-
-/* eslint-disable vitest/no-identical-title */
 import { createAttribute, DimensionalAttribute } from '../attributes/attributes.js';
 import { normalizeName } from '../base.js';
 import { createDateDimension } from '../dimensions/dimensions.js';
 import * as filterFactory from '../filters/factory.js';
-import { CalculatedMeasure, Element, Measure, MeasureContext } from '../interfaces.js';
+import type { CalculatedMeasure, Element, Measure, MeasureContext } from '../interfaces.js';
 import { AggregationTypes } from '../types.js';
 import * as measureFactory from './factory.js';
 import { DimensionalBaseMeasure, DimensionalCalculatedMeasure } from './measures.js';

@@ -12,7 +12,6 @@ import {
   type Attribute,
   DateLevels,
   DateOperators,
-  DimensionalLevelAttribute,
   type Filter,
   type FilterConfig,
   filterFactory,
@@ -686,18 +685,12 @@ export function levelAttributeAt(
   grain: DateConditionGrain,
   t?: TFunction,
 ): LevelAttribute {
-  if (attribute instanceof DimensionalLevelAttribute) {
-    return createLevelAttribute(attribute, grain, t);
-  }
   if (isLevelAttribute(attribute)) {
     /* `setGranularity` keeps the previous level's name — the filter-panel tile then
-       stays on "Years in Date" after Apply of Months, or collapses to the bare column
-       when createLevelAttribute ran without `t`. Always re-name like List/Calendar. */
-    return createLevelAttribute(
-      new DimensionalLevelAttribute(attribute.name, attribute.expression, attribute.granularity),
-      grain,
-      t,
-    );
+       stays on "Years in Date" after Apply of Months. `createLevelAttribute` re-names like
+       List/Calendar: it rebuilds a level attribute built some other way as a column first, and
+       keeps a leveled calculated dimension's formula. */
+    return createLevelAttribute(attribute, grain, t);
   }
   throw new Error('Date condition requires a datetime level attribute');
 }

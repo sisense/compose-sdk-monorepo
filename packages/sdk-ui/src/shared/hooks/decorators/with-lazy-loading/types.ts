@@ -1,4 +1,4 @@
-import { AnyArray, AnyObject, RestApiHookState } from '@/shared/utils/utility-types';
+import type { AnyArray, AnyObject, RestApiHookState } from '@/shared/utils/utility-types';
 
 export type Slice = {
   count: number;

@@ -52,7 +52,7 @@ All possible color options for data.
 
 > **column**: [`CalculatedColumn`](../../sdk-data/interfaces/interface.CalculatedColumn.md) \| [`Column`](../../sdk-data/interfaces/interface.Column.md)
 
-Wrapped Column or CalculatedColumn (calculated dimension)
+Wrapped Column or CalculatedColumn (calculated dimension).
 
 ***
 
@@ -136,4 +136,4 @@ Configuration for number formatting.
 
 > **sortType**?: [`PivotRowsSort`](../type-aliases/type-alias.PivotRowsSort.md) \| [`SortDirection`](../type-aliases/type-alias.SortDirection.md)
 
-Sorting configuration that represents either [SortDirection](../type-aliases/type-alias.SortDirection.md) or [PivotRowsSort](../type-aliases/type-alias.PivotRowsSort.md) for the pivot table
+Sorting configuration that represents either [SortDirection](../type-aliases/type-alias.SortDirection.md) or [PivotRowsSort](../type-aliases/type-alias.PivotRowsSort.md) for the pivot table.

@@ -1,6 +1,6 @@
-import dayjs from 'dayjs';
+import type dayjs from 'dayjs';
 
-import { RangeSelectorMode } from './calendar-date-selector.js';
+import type { RangeSelectorMode } from './calendar-date-selector.js';
 
 type DayjsDateRange = {
   from: dayjs.Dayjs;

@@ -3,20 +3,11 @@
  *
  * Pure: the caller supplies the columns, the query and the measured rects.
  */
+import type { TFunction } from '@sisense/sdk-common';
+
+import { i18nextInstance } from '@/infra/translation/initialize-i18n';
+
 import type { FormulaColumn } from '../types';
-
-/** Fallback group name for columns the host did not attribute to a table. */
-export const UNGROUPED_TABLE = 'Columns';
-
-/**
- * The mark of a column's type, in the right panel and the autocomplete alike. A date has none: both
- * draw a calendar instead.
- *
- * @param type - The column's type.
- * @returns The glyph.
- */
-export const columnGlyph = (type: FormulaColumn['type']): string =>
-  type === 'text' ? 'T' : type === 'measure' ? 'Σ' : '#';
 
 /**
  * A run of characters matched by the query, for highlighting.
@@ -65,13 +56,21 @@ function findMatch(text: string, query: string): MatchRange | null {
  *
  * @param columns - Every column the browser can list.
  * @param query - The search text as typed; trimmed and matched case-insensitively.
+ * @param t - Translates the name of the group for columns with no table; the editor's own by
+ *   default.
  * @returns One group per table, in the order the tables first appear in `columns`.
  */
-export function buildColumnGroups(columns: FormulaColumn[], query: string): BrowserGroup[] {
+export function buildColumnGroups(
+  columns: FormulaColumn[],
+  query: string,
+  t: TFunction = i18nextInstance.t,
+): BrowserGroup[] {
   const q = query.trim().toLowerCase();
+  // The group for columns the host did not attribute to a table, named as its header reads.
+  const ungrouped = t('formulaEditor.columns.ungroupedTable');
   const byTable = new Map<string, FormulaColumn[]>();
   for (const column of columns) {
-    const table = column.table || UNGROUPED_TABLE;
+    const table = column.table || ungrouped;
     const list = byTable.get(table);
     if (list) list.push(column);
     else byTable.set(table, [column]);

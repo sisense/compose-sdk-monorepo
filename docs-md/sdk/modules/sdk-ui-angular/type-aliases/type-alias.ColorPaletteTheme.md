@@ -14,4 +14,4 @@ Collection of colors used to color various elements.
 
 **variantColors**: [`Color`](type-alias.Color.md)[]
 
-Set of colors used to color chart elements
+Set of colors used to color chart elements.

@@ -4,7 +4,9 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { useCloseOnEscape, useDialogKeys } from './use-dialog-keys';
+import { useCloseOnEscape } from '@/shared/hooks/use-close-on-escape';
+
+import { useDialogKeys } from './use-dialog-keys';
 
 function Layer({ onClose }: { onClose: () => void }) {
   useCloseOnEscape(onClose);
@@ -60,22 +62,6 @@ describe('useDialogKeys', () => {
 
     expect(onCloseLayer).toHaveBeenCalledTimes(1);
     expect(onEscape).not.toHaveBeenCalled();
-  });
-
-  it('closes only the newest of two layers open at once', async () => {
-    const closeOlder = vi.fn();
-    const closeNewer = vi.fn();
-    render(
-      <>
-        <Layer onClose={closeOlder} />
-        <Layer onClose={closeNewer} />
-      </>,
-    );
-
-    await userEvent.setup().keyboard('{Escape}');
-
-    expect(closeNewer).toHaveBeenCalledTimes(1);
-    expect(closeOlder).not.toHaveBeenCalled();
   });
 
   it('keeps Tab to the dialog’s own controls', async () => {

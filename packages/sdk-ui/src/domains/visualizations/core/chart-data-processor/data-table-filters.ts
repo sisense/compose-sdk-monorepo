@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
 import { simpleColumnType } from '@sisense/sdk-data';
 
+import type { ExtendedDatePeriod } from './data-table-date-period.js';
 import {
   DatePeriod,
-  ExtendedDatePeriod,
   isPseudoDatePeriod,
   periodCompareValueForFuturePeriod,
   periodCompareValueForNow,
@@ -11,7 +11,7 @@ import {
   periodCompareValueForSpecificDate,
   toPeriodCompareValue,
 } from './data-table-date-period.js';
-import { DataTable } from './table-processor.js';
+import type { DataTable } from './table-processor.js';
 
 export enum FilterOperator {
   BETWEEN = 'Between',

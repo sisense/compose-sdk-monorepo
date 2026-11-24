@@ -2,10 +2,10 @@
 import { DateLevels } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
-import { CartesianChartDataOptionsInternal } from '../chart-data-options/types';
-import { CartesianChartData } from '../chart-data/types';
+import type { CartesianChartDataOptionsInternal } from '../chart-data-options/types';
+import type { CartesianChartData } from '../chart-data/types';
 import { getCategoriesIndexMapAndPlotBands } from './plot-bands';
-import { DesignOptions } from './translations/types';
+import type { DesignOptions } from './translations/types';
 
 const designOptions = {
   dataLimits: { seriesCapacity: 100, categoriesCapacity: 100 },

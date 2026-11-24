@@ -1,5 +1,4 @@
-/* eslint-disable max-lines */
-import { JaqlDataSourceForDto, LevelAttribute } from '@sisense/sdk-data';
+import type { JaqlDataSourceForDto, LevelAttribute } from '@sisense/sdk-data';
 
 import {
   type ArgInput,
@@ -19,7 +18,7 @@ import {
 import { processNode } from './process-node.js';
 
 /**
- * Checks if a string is a valid ISO date time string
+ * Checks if a string is a valid ISO date time string.
  */
 function isValidIsoDateString(value: string): boolean {
   if (typeof value !== 'string') {
@@ -49,7 +48,7 @@ function isValidIsoDateString(value: string): boolean {
 }
 
 /**
- * Processes an attribute string with validation and helpful error messages
+ * Processes an attribute string with validation and helpful error messages.
  */
 function processAttributeString(
   attrStr: string,
@@ -94,10 +93,10 @@ function processDateDimensionString(
 }
 
 /**
- * Processes a single argument based on its expected type schema
+ * Processes a single argument based on its expected type schema.
  *
- * @param input - The input containing raw argument, schema, and context
- * @returns The processed argument
+ * @param input - The input containing raw argument, schema, and context.
+ * @returns The processed argument.
  */
 export function processArg(input: ArgInput): ProcessedArg {
   const rawArg = input.data;

@@ -156,6 +156,34 @@ describe('interceptors', () => {
       });
     });
 
+    it("keeps the server's reason beside the text, from error.message or a top-level message", async () => {
+      const json = (body: unknown) =>
+        new Response(JSON.stringify(body), {
+          status: 409,
+          statusText: 'Conflict',
+          headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        });
+      const reasonOf = async (response: Response) => {
+        const error: unknown = await getResponseInterceptor(
+          auth,
+          createContext(),
+        )(response).catch((thrown: unknown) => thrown);
+        if (!(error instanceof TranslatableError)) throw new Error('expected a TranslatableError');
+        return { message: error.message, reason: error.interpolationOptions.errorMessage };
+      };
+
+      expect(await reasonOf(json({ error: { message: 'Nested reason.' } }))).toEqual({
+        message: expect.stringMatching(/Request failed with status 409 Conflict/),
+        reason: 'Nested reason.',
+      });
+      expect(
+        await reasonOf(json({ statusCode: 409, message: 'Top-level reason.', error: 'Conflict' })),
+      ).toMatchObject({ reason: 'Top-level reason.' });
+      expect(await reasonOf(json({ message: ['not', 'a', 'string'] }))).toMatchObject({
+        reason: '',
+      });
+    });
+
     it('rejects with the translated error and emits "server" when the JSON body is null', async () => {
       const response = new Response('null', {
         status: 500,

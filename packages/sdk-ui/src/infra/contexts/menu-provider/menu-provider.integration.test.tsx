@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { useCombinedMenu } from '@/infra/contexts/menu-provider/hooks/use-combined-menu.js';
 
 import { MenuProvider } from './menu-provider.js';
-import { MenuOptions } from './types.js';
+import type { MenuOptions } from './types.js';
 
 describe('MenuProvider + useCombinedMenu', () => {
   const TestComponent = ({ menuOptions }: { menuOptions: MenuOptions }) => {

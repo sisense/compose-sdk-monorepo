@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-import { ReactElement } from 'react';
+import type { ReactElement } from 'react';
 
 import ArrowDownward from '@mui/icons-material/ArrowDownward';
 import ArrowForward from '@mui/icons-material/ArrowForward';
@@ -80,7 +80,7 @@ describe('KPI_ICON_ELEMENTS', () => {
     (name) => {
       const registry = render(KPI_ICON_ELEMENTS[name]).container.querySelector('path');
       // Non-null is safe: `name` iterates this map's own keys.
-      const expected = render(EXPECTED_MUI_SOURCES[name]!).container.querySelector('path');
+      const expected = render(EXPECTED_MUI_SOURCES[name]).container.querySelector('path');
       expect(registry?.getAttribute('d')).toBeTruthy();
       expect(registry?.getAttribute('d')).toBe(expected?.getAttribute('d'));
     },

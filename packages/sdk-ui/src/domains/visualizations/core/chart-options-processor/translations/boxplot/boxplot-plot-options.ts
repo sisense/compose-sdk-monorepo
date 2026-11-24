@@ -1,11 +1,11 @@
 import type { DataLabelsOptions } from '@sisense/sisense-charts';
 
 import { prepareDataLabelsOptions } from '@/domains/visualizations/core/chart-options-processor/series-labels.js';
-import { SeriesLabels } from '@/types.js';
+import type { SeriesLabels } from '@/types.js';
 
-import { PlotOptions } from '../../chart-options-service.js';
+import type { PlotOptions } from '../../chart-options-service.js';
 import { applyFormatPlainText, getCompleteNumberFormatConfig } from '../number-format-config.js';
-import { HighchartsDataPointContext } from '../tooltip-utils.js';
+import type { HighchartsDataPointContext } from '../tooltip-utils.js';
 
 const createDataLabelsFormatter = (seriesLabels: SeriesLabels | undefined) => {
   return function (

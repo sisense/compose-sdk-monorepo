@@ -46,19 +46,19 @@ Examples of sorting configurations for various scenarios:
 
 **by**?: `object`
 
-Sorting target configuration, allowing sorting "rows" by the data in a specific "values" column
+Sorting target configuration, allowing sorting "rows" by the data in a specific "values" column.
 
 > #### `by.columnsMembersPath`
 >
 > **columnsMembersPath**?: (`number` \| `string`)[]
 >
-> Path to the target column if selected "columns" items (dimensions) are involved
+> Path to the target column if selected "columns" items (dimensions) are involved.
 >
 > #### `by.valuesIndex`
 >
 > **valuesIndex**?: `number`
 >
-> Index of the target "values" item (measure)
+> Index of the target "values" item (measure).
 >
 >
 
@@ -68,4 +68,4 @@ Sorting target configuration, allowing sorting "rows" by the data in a specific 
 
 **direction**: [`SortDirection`](type-alias.SortDirection.md)
 
-Sorting direction, either in Ascending order, Descending order, or None
+Sorting direction, either in Ascending order, Descending order, or None.

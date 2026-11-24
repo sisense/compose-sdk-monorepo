@@ -12,7 +12,7 @@ State for [useGetNlqResult](../generative-ai/function.useGetNlqResult.md) hook.
 
 > **data**: [`WidgetProps`](../type-aliases/type-alias.WidgetProps.md) \| `undefined`
 
-The result data
+The result data.
 
 ***
 
@@ -20,7 +20,7 @@ The result data
 
 > **error**: `unknown`
 
-The error if any occurred
+The error if any occurred.
 
 ***
 
@@ -28,7 +28,7 @@ The error if any occurred
 
 > **isError**: `boolean`
 
-Whether the data fetching has failed
+Whether the data fetching has failed.
 
 ***
 
@@ -36,7 +36,7 @@ Whether the data fetching has failed
 
 > **isLoading**: `boolean`
 
-Whether the data fetching is loading
+Whether the data fetching is loading.
 
 ***
 
@@ -44,7 +44,7 @@ Whether the data fetching is loading
 
 > **isSuccess**: `boolean`
 
-Whether the data fetching has succeeded
+Whether the data fetching has succeeded.
 
 ***
 
@@ -52,7 +52,7 @@ Whether the data fetching has succeeded
 
 > **refetch**: () => `void`
 
-Callback to trigger a refetch of the data
+Callback to trigger a refetch of the data.
 
 #### Returns
 

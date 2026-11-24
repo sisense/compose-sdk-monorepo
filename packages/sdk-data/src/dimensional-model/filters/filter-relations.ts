@@ -2,11 +2,12 @@ import cloneDeep from 'lodash-es/cloneDeep.js';
 import isArray from 'lodash-es/isArray.js';
 
 import { TranslatableError } from '../../translation/translatable-error.js';
-import { DimensionalLevelAttribute } from '../attributes/attributes.js';
+import { readStoredGranularity } from '../attributes/date-level-jaql.js';
 import type {
   Attribute,
   BaseMeasure,
   CalculatedMeasure,
+  DateLevelJaql,
   Filter,
   FilterRelations,
   FilterRelationsJaql,
@@ -743,6 +744,126 @@ export function isOperatorDescriptionNode(
 }
 
 /**
+ * A quoted string literal (single or double quotes, with backslash escapes) or a bracketed reference
+ * such as `[98300-A00]`. Literals are matched so that a reference-like text inside one is skipped.
+ */
+const LITERAL_OR_REFERENCE = /'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|\[[^\]]*\]/g;
+
+/** The part of a calculated attribute that its compare id reads. */
+type CalculatedAttributeLike = { context?: Record<string, unknown> };
+
+/** A calculated attribute as an SDK element (`expression`) or as raw JAQL (`formula`). */
+type RawCalculatedAttributeLike = CalculatedAttributeLike & {
+  expression?: unknown;
+  formula?: unknown;
+};
+
+/**
+ * Gets the identity of one calculated-attribute context entry, or `undefined` when the entry is
+ * not an attribute or a measure (for example a filter), whose identity this module cannot derive.
+ *
+ * An attribute entry is identified by its column and, when set, its `dateTimePart`: a calculated
+ * dimension's JAQL drops the `level`, `dateTimeLevel` and `bucket` of its context entries, so the
+ * formula operates on the raw column and those do not change the result, while a date-part
+ * extraction is kept. A raw JAQL operand (an entry not built by the SDK, such as one nested inside
+ * a raw calculated dimension) is identified the same way, by its column: see
+ * {@link getRawOperandCompareId}.
+ *
+ * @param entry - The context entry.
+ * @returns The entry's compare id, or `undefined`.
+ */
+function getCalculatedAttributeContextEntryCompareId(entry: unknown): string | undefined {
+  if (MetadataTypes.isMeasure(entry) && typeof (entry as Measure).jaql === 'function') {
+    return getMeasureCompareId(entry as Measure);
+  }
+  if (MetadataTypes.isCalculatedAttribute(entry)) {
+    // An SDK calculated attribute holds its formula in `expression`; a raw JAQL one (optionally
+    // wrapped in `{ jaql }`) holds it in `formula`.
+    const element = entry as RawCalculatedAttributeLike & { jaql?: unknown };
+    const source: RawCalculatedAttributeLike =
+      element.jaql && typeof element.jaql === 'object' ? element.jaql : element;
+    const formula = source.expression || source.formula;
+    return typeof formula === 'string'
+      ? canonicalizeCalculatedAttributeFormula(formula, source.context)
+      : undefined;
+  }
+  if (MetadataTypes.isAttribute(entry)) {
+    const dateTimePart = isLevelAttribute(entry)
+      ? entry.translateGranularityToJaql().dateTimePart
+      : undefined;
+    return entry.expression ? `${entry.expression}${dateTimePart ?? ''}` : undefined;
+  }
+  return getRawOperandCompareId(entry);
+}
+
+/** A raw JAQL operand of a calculated dimension, optionally wrapped in `{ jaql }`. */
+type RawOperand = {
+  dim?: unknown;
+  agg?: unknown;
+  dateTimePart?: unknown;
+  filter?: unknown;
+  formula?: unknown;
+};
+
+/**
+ * Gets the identity of a raw JAQL operand by its column: `dim`, plus its `dateTimePart` when set,
+ * plus `_<agg>` for a raw measure (the shape {@link getMeasureCompareId} gives a base measure). As
+ * for an SDK attribute, the `level`, `dateTimeLevel` and `bucket` that the calculated dimension's
+ * JAQL drops are ignored.
+ *
+ * An operand with a `filter` or a `formula`, or without a `dim`, has no identity derivable here
+ * (two such operands on one column can differ in their filter values), so it keeps its key.
+ *
+ * @param entry - The context entry.
+ * @returns The operand's compare id, or `undefined`.
+ */
+function getRawOperandCompareId(entry: unknown): string | undefined {
+  if (!entry || typeof entry !== 'object') {
+    return undefined;
+  }
+  const wrapped = (entry as { jaql?: unknown }).jaql;
+  const operand: RawOperand = wrapped && typeof wrapped === 'object' ? wrapped : entry;
+  if (typeof operand.dim !== 'string' || 'filter' in operand || 'formula' in operand) {
+    return undefined;
+  }
+  const dateTimePart = typeof operand.dateTimePart === 'string' ? operand.dateTimePart : '';
+  const aggregation = typeof operand.agg === 'string' ? `_${operand.agg}` : '';
+  return `${operand.dim}${dateTimePart}${aggregation}`;
+}
+
+/**
+ * Rewrites a calculated attribute's formula so that each context key is replaced by the identity
+ * of the element it refers to.
+ *
+ * Context keys are arbitrary: Fusion gives every copy of a calculated dimension its own random keys
+ * (`Length([98300-A00])` and `Length([A48D2-DD1])` for the same `Length([Category])`), so the raw
+ * formula cannot tell two copies of one calculated dimension apart from two different ones. A key
+ * whose entry has no derivable identity is left as is. All keys are replaced in one pass, so an
+ * entry identity written into the formula is never itself matched as a key, and text inside a
+ * quoted string literal is never replaced.
+ *
+ * @param formula - The calculated attribute's formula.
+ * @param context - The calculated attribute's context, keyed by the references in the formula.
+ * @returns The formula with resolvable context keys replaced by `{<entry compare id>}`.
+ */
+function canonicalizeCalculatedAttributeFormula(
+  formula: string,
+  context: Record<string, unknown> | undefined,
+): string {
+  const replacements = new Map(
+    Object.entries(context ?? {}).flatMap(([key, entry]): [string, string][] => {
+      const entryId = getCalculatedAttributeContextEntryCompareId(entry);
+      const reference = key.startsWith('[') ? key : `[${key}]`;
+      return entryId === undefined ? [] : [[reference, `{${entryId}}`]];
+    }),
+  );
+  if (replacements.size === 0) {
+    return formula;
+  }
+  return formula.replace(LITERAL_OR_REFERENCE, (token) => replacements.get(token) ?? token);
+}
+
+/**
  * Builds the identity string for an attribute (its `expression` plus optional `granularity`) from
  * the attribute and the JAQL it resolves to.
  *
@@ -751,17 +872,28 @@ export function isOperatorDescriptionNode(
  */
 function buildAttributeCompareId(
   attribute: Attribute,
-  jaql: { dim?: string; formula?: string; datatype?: string } | undefined,
+  jaql:
+    | (DateLevelJaql & RawCalculatedAttributeLike & { dim?: string; datatype?: string })
+    | undefined,
 ): string {
-  // Calculated-dimension (formula) attributes carry neither an `expression` nor a `dim`; their
-  // identity lives in the formula. Falling back to it keeps distinct calculated dimensions apart,
-  // instead of all collapsing to the same compare id and being deduped down to one when merged.
-  const expression = attribute.expression || jaql?.dim || jaql?.formula || '';
+  // A calculated dimension's identity lives in its formula. Falling back to it keeps distinct
+  // calculated dimensions apart, instead of all collapsing to the same compare id and being deduped
+  // down to one when merged. A pass-through (generic) filter on a calculated dimension has no
+  // calculated attribute, so its raw JAQL is read the same way, to keep one identity for both.
+  const isCalculatedAttribute = MetadataTypes.isCalculatedAttribute(attribute);
+  const expression =
+    isCalculatedAttribute || MetadataTypes.isCalculatedAttribute(jaql)
+      ? canonicalizeCalculatedAttributeFormula(
+          attribute.expression || (typeof jaql?.formula === 'string' ? jaql.formula : ''),
+          isCalculatedAttribute ? (attribute as CalculatedAttributeLike).context : jaql?.context,
+        )
+      : attribute.expression ||
+        jaql?.dim ||
+        (typeof jaql?.formula === 'string' ? jaql.formula : '');
+  // Only a level that is stored counts: a datetime element with no level adds nothing
   const granularity =
     (isLevelAttribute(attribute) ? attribute.granularity : '') ||
-    (jaql?.datatype === 'datetime'
-      ? DimensionalLevelAttribute.translateJaqlToGranularity(jaql)
-      : '');
+    (jaql?.datatype === 'datetime' ? readStoredGranularity(jaql) ?? '' : '');
 
   return `${expression}${granularity}`;
 }

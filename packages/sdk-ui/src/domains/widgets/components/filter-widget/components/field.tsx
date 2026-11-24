@@ -148,7 +148,49 @@ const toCss = (width: number | string) => (typeof width === 'number' ? `${width}
 const POPOVER_Z_INDEX = 1301;
 
 /** The gap between a control and its panel. */
-const POPPER_MODIFIERS = [{ name: 'offset', options: { offset: [0, parseInt(panel.offset, 10)] } }];
+/* Room kept between a panel and the window's edge. */
+const VIEWPORT_PADDING = 8;
+
+/**
+ * A panel opens under its field, and above it when there is no room below — a tall panel (the
+ * calendar) under a field low in the window, as in a multi-dimension row's later lines,
+ * ran off the bottom of the editor and the dashboard. When it fits neither way it
+ * is moved back into the window, over its field if need be, rather than cut off.
+ */
+export const POPPER_MODIFIERS = [
+  { name: 'offset', options: { offset: [0, parseInt(panel.offset, 10)] } },
+  {
+    name: 'flip',
+    options: { fallbackPlacements: ['top-start'], padding: VIEWPORT_PADDING },
+  },
+  {
+    name: 'preventOverflow',
+    options: {
+      altAxis: true,
+      tether: false,
+      rootBoundary: 'viewport',
+      padding: VIEWPORT_PADDING,
+    },
+  },
+];
+
+/**
+ * The box's ink, published for its buttons' glyphs: a host's own \`button\` colour — Fusion paints
+ * every native button — reaches a real \`<button>\` however its class is weighted, so the Range's
+ * calendar button showed the host's ink while the Calendar's glyph, in a span, showed Primary Text.
+ * A host rule on \`button\` does not reach the \`svg\` inside it.
+ */
+const FIELD_INK_VAR = '--csdk-fw-field-ink';
+
+/**
+ * @param state - The box's state.
+ * @returns The box's text and glyph colour.
+ */
+function fieldInk(state: string | undefined): string {
+  return state === 'disabled'
+    ? fwVar('textSecondary', fwFallback.textSecondary)
+    : fwVar('textPrimary', fwFallback.textPrimary);
+}
 
 const Root = styled.div<{ $width?: number | string }>`
   position: relative;
@@ -198,10 +240,9 @@ const Box = styled.div<{
   padding: ${({ $size }) => ($size === 'xs' ? '4px' : spacing.inputPaddingY)}
     ${({ $size }) => FIELD_PADDING_X[$size]};
   overflow: hidden;
-  color: ${({ $state }) =>
-    $state === 'disabled'
-      ? fwVar('textSecondary', fwFallback.textSecondary)
-      : fwVar('textPrimary', fwFallback.textPrimary)};
+  color: ${({ $state }) => fieldInk($state)};
+  /* The same ink, for the glyphs of the box's buttons (see \`IconButton\`). */
+  ${FIELD_INK_VAR}: ${({ $state }) => fieldInk($state)};
   background: ${({ $state }) =>
     $state === 'disabled'
       ? fwVar('surfaceMuted', fwFallback.surfaceMuted)
@@ -480,6 +521,13 @@ export const IconButton = styled.button`
      its own colour on this native button instead (see \`FieldInput\` below). */
   && {
     color: inherit;
+  }
+
+  /* Inside a field's box the glyph takes the box's ink itself, on the \`svg\` (which \`Icon\` wraps
+     in a span), where no host \`button\` rule reaches; anywhere else it keeps the button's
+     \`currentColor\`. */
+  & svg {
+    color: var(${FIELD_INK_VAR}, currentColor);
   }
 
   &:hover:not(:disabled) {

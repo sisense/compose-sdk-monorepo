@@ -7,7 +7,8 @@ import {
   MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
   MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
 } from '../../__mocks__/mock-data-sources.js';
-import { FunctionCall, isStyledMeasureColumnJSON, type QueryJSON } from '../types.js';
+import type { FunctionCall } from '../types.js';
+import { isStyledMeasureColumnJSON } from '../types.js';
 import { translateQueryFromJSON } from './translate-query-from-json.js';
 import { translateQueryToJSON } from './translate-query-to-json.js';
 
@@ -654,7 +655,7 @@ describe('translateQueryToJSON', () => {
       };
 
       const translationResult = translateQueryFromJSON({
-        data: originalJSON as QueryJSON,
+        data: originalJSON,
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
           tables: MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
@@ -693,7 +694,7 @@ describe('translateQueryToJSON', () => {
       };
 
       const translationResult = translateQueryFromJSON({
-        data: originalJSON as QueryJSON,
+        data: originalJSON,
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
           tables: MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,

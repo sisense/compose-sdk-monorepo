@@ -19,7 +19,7 @@ export type I18NextInitResult = {
 };
 
 /**
- * Basic i18next instance with default resources
+ * Basic i18next instance with default resources.
  *
  * @type {I18NextInstance}
  */
@@ -39,10 +39,10 @@ const alreadyLoadedNamespaces = new Map<string, I18NextInitResult>();
 alreadyLoadedNamespaces.set('common', basicI18Next);
 
 /**
- * Initialize i18next with the given configuration
+ * Initialize i18next with the given configuration.
  *
- * @param config - i18next configuration
- * @returns i18next instance
+ * @param config - The i18next configuration.
+ * @returns The initialization result: the i18next instance and a promise that resolves to it once initialized.
  */
 export const initI18next = (config: I18NextInstanceConfig): I18NextInitResult => {
   if (alreadyLoadedNamespaces.has(config.namespace)) {
@@ -95,12 +95,12 @@ export const initI18next = (config: I18NextInstanceConfig): I18NextInitResult =>
 };
 
 function insertNamespaceIntoResource(resource: Resource, namespace: string): Resource {
-  return Object.keys(resource).reduce((acc, language) => {
+  return Object.keys(resource).reduce<Resource>((acc, language) => {
     acc[language] = {
       [namespace]: resource[language],
     };
     return acc;
-  }, {} as Resource);
+  }, {});
 }
 
 export { type TFunction, type TOptions } from 'i18next';

@@ -3,16 +3,16 @@ import { useTranslation } from 'react-i18next';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 
-import { ChartType, TableType } from '../../../types';
+import type { ChartType, TableType } from '../../../types';
 import { getNoResultOverlayImage } from './images';
 import styles from './no-results-overlay.module.scss';
 
 /**
- * This component displays `No Results` overlay for visualization (e.g., Chart, Table) with no data
+ * This component displays `No Results` overlay for visualization (e.g., Chart, Table) with no data.
  *
- * @param props - component properties
- * @param props.iconType - icon type related to chart or table
- * @returns A NoResultsOverlay component with specific icon
+ * @param props - Component properties.
+ * @param props.iconType - Icon type related to chart or table.
+ * @returns A NoResultsOverlay component with specific icon.
  */
 export const NoResultsOverlay = ({ iconType }: { iconType: ChartType | TableType }) => {
   const { themeSettings } = useThemeContext();

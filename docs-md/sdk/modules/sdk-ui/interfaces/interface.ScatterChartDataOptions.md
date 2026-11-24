@@ -21,9 +21,7 @@ This must be a descriptive column. If you select descriptive data,
 then the points in the chart are grouped into the members of the column.
 Each member is represented by a different color.
 
-OR
-
-Select a column by which to color the columns in the chart.
+Alternatively, select a column by which to color the columns in the chart.
 This must be a numeric column. If you select numeric data,
 then the point color is a gradient where the highest value is
 the darkest color and the lowest value is the lightest color.

@@ -16,8 +16,8 @@ const isValidWidgetType = (value: unknown): value is WidgetType =>
 /**
  * Validates that widget JSON includes a supported `widgetType`.
  *
- * @param rawInput - Raw widget JSON object
- * @returns Validation error, or `null` when `widgetType` is present and valid
+ * @param rawInput - Raw widget JSON object.
+ * @returns Validation error, or `null` when `widgetType` is present and valid.
  */
 export function validateWidgetType(rawInput: unknown): NlqTranslationError | null {
   if (!isRecordStringUnknown(rawInput)) {

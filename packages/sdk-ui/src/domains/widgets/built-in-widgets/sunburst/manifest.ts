@@ -28,6 +28,9 @@ export const sunburst = defineBuiltInWidget({
         },
         { name: 'value', type: 'measure', minItems: 1, maxItems: 1, canFormat: true },
       ] as const),
+      // The category slot holds the levels of one hierarchy: the clicked level selects.
+      selection: ['category'],
+      selectionMode: 'hierarchyLevel',
     },
   },
   styleOptions: { defaults: SUNBURST_STYLE_DEFAULTS },

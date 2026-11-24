@@ -9,15 +9,28 @@
  *    measures keep their identity.
  */
 
-type NamedElement = {
+/** An attribute or a measure as a chip names it. */
+export type NamedElement = {
   name?: string;
   title?: string;
 };
 
 /**
+ * A chip label that keeps the name as written, for a host that lists the user's own names rather
+ * than cleaned ones, as the formula editor does.
+ *
+ * @param source - The attribute or measure.
+ * @returns Its name, or an empty string when it has none.
+ */
+export function nameAsWritten(source: NamedElement): string {
+  return source.name ?? '';
+}
+
+/**
  * Formats a chip label from a dimensional element or a raw technical/generated name.
- * @param source - Attribute/measure-like `{ name, title }`, or a string with no Friendly Name
- * @returns The chip label
+ *
+ * @param source - Attribute/measure-like `{ name, title }`, or a string with no Friendly Name.
+ * @returns The chip label.
  */
 export function formatChipLabel(source: string | NamedElement): string {
   if (typeof source === 'string') {

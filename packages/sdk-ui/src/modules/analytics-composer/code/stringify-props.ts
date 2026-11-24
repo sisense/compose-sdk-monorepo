@@ -1,16 +1,16 @@
 import { escapeSingleQuotes } from '@sisense/sdk-common';
+import type { MetadataItemJaql } from '@sisense/sdk-data';
 import {
   DimensionalBaseMeasure,
   DimensionalElement,
   JaqlElement,
-  MetadataItemJaql,
   normalizeAttributeName,
 } from '@sisense/sdk-data';
-import { DataSource, Filter, FilterRelations } from '@sisense/sdk-data';
+import type { DataSource, Filter, FilterRelations } from '@sisense/sdk-data';
 import isEqual from 'lodash-es/isEqual';
 
-import { DynamicChartType } from '@/domains/visualizations/core/chart-options-processor/translations/types';
-import { ChartDataOptions } from '@/types';
+import type { DynamicChartType } from '@/domains/visualizations/core/chart-options-processor/translations/types';
+import type { ChartDataOptions } from '@/types';
 
 import { CODE_TEMPLATES_INDENT } from '../common/constants';
 import { isNonEmptyArray, quoteUnsafeKeys, toKebabCase } from '../common/utils';
@@ -58,7 +58,6 @@ const stringifyFormula = (jaql: MetadataItemJaql, indent: number): string => {
   return s;
 };
 
-// eslint-disable-next-line complexity
 const stringifyDimensionOrMeasure = (jaql: MetadataItemJaql): string => {
   const { level, table, column, agg, title } = jaql;
   let elementDef;
@@ -88,12 +87,10 @@ const stringifyJaqlElement = (jaqlElement: JaqlElement, indent: number): string 
   }
 };
 
-// eslint-disable-next-line sonarjs/cognitive-complexity
 export const stringifyProps = (
   props: object | string,
   indent = 0,
   wrapInQuotes = false,
-  // eslint-disable-next-line sonarjs/cognitive-complexity
 ): string => {
   if (!props) {
     return '';

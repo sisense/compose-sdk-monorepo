@@ -1,40 +1,40 @@
 import type { NotificationsCenter } from '@sisense/sdk-common';
-import { DataSource } from '@sisense/sdk-data';
-import { PivotQueryClient } from '@sisense/sdk-pivot-query-client';
-import { QueryClient } from '@sisense/sdk-query-client';
+import type { DataSource } from '@sisense/sdk-data';
+import type { PivotQueryClient } from '@sisense/sdk-pivot-query-client';
+import type { QueryClient } from '@sisense/sdk-query-client';
 import type { DisplayNameConfig } from '@sisense/sdk-query-client/dispatcher';
-import { HttpClient } from '@sisense/sdk-rest-client';
-import { TrackingEventDetails } from '@sisense/sdk-tracking';
+import type { HttpClient } from '@sisense/sdk-rest-client';
+import type { TrackingEventDetails } from '@sisense/sdk-tracking';
 import type { Locale } from 'date-fns';
 
 import type { NotificationsConfig } from '@/infra/notifications/types';
-import { DateConfig, LoadingIndicatorConfig, TranslationConfig } from '@/types';
+import type { DateConfig, LoadingIndicatorConfig, TranslationConfig } from '@/types';
 
 import type { AppSettings } from './settings/settings';
 
 /**
- * Application configuration
+ * Application configuration.
  *
  * @public
  */
 export type AppConfig = {
   /**
-   * A [date-fns Locale](https://date-fns.org/v2.30.0/docs/Locale)
+   * A [date-fns Locale](https://date-fns.org/v2.30.0/docs/Locale).
    */
   locale?: Locale;
 
   /**
-   * Translation Configuration
+   * Translation Configuration.
    */
   translationConfig?: TranslationConfig;
 
   /**
-   * Date Configurations
+   * Date Configurations.
    */
   dateConfig?: DateConfig;
 
   /**
-   * Loading Indicator Configurations
+   * Loading Indicator Configurations.
    */
   loadingIndicatorConfig?: LoadingIndicatorConfig;
 
@@ -48,13 +48,13 @@ export type AppConfig = {
     /**
      * Whether to enable client-side query caching.
      *
-     * If not specified, the default value is `false`
+     * If not specified, the default value is `false`.
      */
     enabled?: boolean;
   };
 
   /**
-   * Query limit (max rows count that will be fetched in query)
+   * Query limit (max rows count that will be fetched in query).
    * @default 20000
    */
   queryLimit?: number;
@@ -70,35 +70,35 @@ export type AppConfig = {
    */
   accessibilityConfig?: {
     /**
-     * Whether to enable accessibility features
+     * Whether to enable accessibility features.
      *
-     * If not specified, the default value is `false`
+     * If not specified, the default value is `false`.
      */
     enabled?: boolean;
   };
 
   /**
-   * Configuration of the tabber widgets feature
+   * Configuration of the tabber widgets feature.
    *
    * Only tabber widgets that are configured using the Fusion UI as documented [here](https://docs.sisense.com/main/SisenseLinux/tabber.htm#Creating) are supported.
    */
   tabberConfig?: {
     /**
-     * Whether to enable tabber widget support
+     * Whether to enable tabber widget support.
      *
-     * If not specified, the default value is `true`
+     * If not specified, the default value is `true`.
      * @deprecated Tabber widgets are now supported by default and this property is no longer needed.
      */
     enabled?: boolean;
   };
   /**
-   * Configuration of the component that is rendered in case of an error
+   * Configuration of the component that is rendered in case of an error.
    */
   errorBoundaryConfig?: {
     /**
-     * Whether to show error text without hovering over the error icon
+     * Whether to show error text without hovering over the error icon.
      *
-     * If not specified, the default value is `false`
+     * If not specified, the default value is `false`.
      */
     alwaysShowErrorText?: boolean;
   };
@@ -128,26 +128,26 @@ export type AppConfig = {
   apiTelemetryHeaders?: Record<string, string>;
 
   /**
-   * Tracking configuration
+   * Tracking configuration.
    */
   trackingConfig?: {
     /**
      * Whether to enable or disable tracking in development or test environment.
      *
-     * If not specified, the default value is `true`
+     * If not specified, the default value is `true`.
      *
      * In production, tracking is always enabled.
      * @internal
      */
     enabled?: boolean;
     /**
-     * Callback to be invoked when tracking event occurs
+     * Callback to be invoked when tracking event occurs.
      */
     onTrackingEvent?: (payload: TrackingEventDetails) => void;
   };
 
   /**
-   * Configuration of the Jump To Dashboard feature
+   * Configuration of the Jump To Dashboard feature.
    *
    * This feature is currently in Beta.
    *
@@ -163,30 +163,30 @@ export type AppConfig = {
    * - 'Reset filters after JTD' is not supported, since changes are never saved to the target dashboard using Compose SDK.
    *
    * The following Jump To Dashboard configuration is supported:
-   *   - Target dashboard set by Id, with configurable display title
-   *   - 'Popup window' display type ('Allow Resize' not supported)
-   *   - Display filter panel on the target dashboard (true/false)
-   *   - Navigation setting (Click / Right click)
+   *   - Target dashboard set by Id, with configurable display title.
+   *   - 'Popup window' display type ('Allow Resize' not supported).
+   *   - Display filter panel on the target dashboard (true/false).
+   *   - Navigation setting (Click / Right click).
    *     - Note: 'Keep changes made by user' is not supported, since changes are never saved to the target dashboard using Compose SDK.
-   *   - Apply filters to the target dashboard (select)
-   *   - Merge target dashboard filters (true/false)
+   *   - Apply filters to the target dashboard (select).
+   *   - Merge target dashboard filters (true/false).
    *
    */
   jumpToDashboardConfig?: {
     /**
-     * Whether to enable or disable the Jump To Dashboard feature
+     * Whether to enable or disable the Jump To Dashboard feature.
      *
-     * If not specified, the default value is `true`
+     * If not specified, the default value is `true`.
      */
     enabled?: boolean;
   };
 
   /**
-   * Configuration of the Narrative feature for widgets
+   * Configuration of the Narrative feature for widgets.
    */
   narrativeConfig?: {
     /**
-     * Whether to enable or disable the Widget Narrative feature
+     * Whether to enable or disable the Widget Narrative feature.
      *
      * When `true`, the Widget Narrative feature is enabled if the Fusion server supports it.
      *
@@ -202,9 +202,9 @@ export type AppConfig = {
    * Global configuration for some specific aspects of data visualizations.
    */
   chartConfig?: {
-    /** `Table` and `PivotTable` configuration */
+    /** `Table` and `PivotTable` configuration. */
     tabular?: {
-      /** Configuration for HTML content in `Table` and `PivotTable` */
+      /** Configuration for HTML content in `Table` and `PivotTable`. */
       htmlContent?: {
         /**
          * If true, the contents of table and pivot table cells are rendered as HTML instead of text.
@@ -220,7 +220,7 @@ export type AppConfig = {
         sanitizeContents?: boolean;
       };
       /**
-       * Boolean flag whether to always show the results per page select
+       * Boolean flag whether to always show the results per page select.
        *
        * If `true`, the results per page select will be shown even if there is only one page of results.
        * Currently only supported for `PivotTable`.
@@ -243,41 +243,41 @@ export type AppConfig = {
 };
 
 /**
- * Stands for a Sisense Client Application which connects to a Sisense Environment
+ * Stands for a Sisense Client Application which connects to a Sisense Environment.
  * @internal
  */
 export interface ClientApplication {
   /**
-   * Gets the underlying HTTP Client
+   * Gets the underlying HTTP Client.
    */
   readonly httpClient: HttpClient;
 
   /**
-   * Gets the underlying Pivot Query Client
+   * Gets the underlying Pivot Query Client.
    */
   readonly pivotQueryClient: PivotQueryClient;
 
   /**
-   * Gets the underlying Query Client
+   * Gets the underlying Query Client.
    */
   readonly queryClient: QueryClient;
 
   /**
-   * Gets the default data source being used as default for child components with no explicitly defined data source
+   * Gets the default data source being used as default for child components with no explicitly defined data source.
    */
   readonly defaultDataSource?: DataSource;
 
   /**
-   * Gets the application settings
+   * Gets the application settings.
    */
   settings: AppSettings;
 
   /**
-   * Gets the module to control query cache
+   * Gets the module to control query cache.
    */
   queryCache: {
     /**
-     * Clears the query cache
+     * Clears the query cache.
      */
     clear: () => void;
   };

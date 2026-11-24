@@ -1,14 +1,5 @@
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnDestroy,
-  Output,
-  ViewChild,
-} from '@angular/core';
+import type { AfterViewInit, ElementRef, OnChanges, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import {
   type FiltersPanelConfig,
   FiltersPanel as FiltersPanelPreact,
@@ -27,7 +18,7 @@ import { SisenseContextService } from '../../services/sisense-context.service';
 import { ThemeService } from '../../services/theme.service';
 import type { Arguments, FiltersPanelChangeEvent } from '../../types';
 
-/** Reexport related types */
+/** Reexport related types. */
 export type { FiltersPanelConfig };
 
 /**
@@ -37,13 +28,13 @@ export type { FiltersPanelConfig };
  */
 export interface FiltersPanelProps extends Omit<FiltersPanelPropsPreact, 'onFiltersChange'> {
   /**
-   * Callback to handle changes in filters
+   * Callback to handle changes in filters.
    */
   filtersChange?: (event: FiltersPanelChangeEvent) => void;
 }
 
 /**
- * Filters panel component that renders a list of filter tiles
+ * Filters panel component that renders a list of filter tiles.
  *
  * @example
  * Here's how to render a filters panel with a set of filters.
@@ -135,18 +126,18 @@ export class FiltersPanelComponent implements AfterViewInit, OnChanges, OnDestro
   /**
    * Constructor for the `FiltersPanelComponent`.
    *
-   * @param sisenseContextService - Sisense context service
-   * @param themeService - Theme service
+   * @param sisenseContextService - Sisense context service.
+   * @param themeService - Theme service.
    */
   constructor(
     /**
-     * Sisense context service
+     * Sisense context service.
      *
      * @category Constructor
      */
     public sisenseContextService: SisenseContextService,
     /**
-     * Theme service
+     * Theme service.
      *
      * @category Constructor
      */

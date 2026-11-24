@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { DataChunk } from '../../types.js';
+import type { DataChunk } from '../../types.js';
 
 export function useDataAccumulation({ shouldBeReset }: { shouldBeReset: boolean }): {
   accumulatedData: DataChunk[];

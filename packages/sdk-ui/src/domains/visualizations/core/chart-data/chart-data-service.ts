@@ -1,10 +1,9 @@
-/* eslint-disable @typescript-eslint/restrict-template-expressions */
 // Given generic data options and source data, translate into an intermediate
 // data format that is suitable for translation into renderable options via highcharts
 import { TranslatableError } from '@/infra/translation/translatable-error';
 
 import type { ChartType } from '../../../../types';
-import {
+import type {
   BoxplotChartDataOptionsInternal,
   CartesianChartDataOptionsInternal,
   CategoricalChartDataOptionsInternal,
@@ -14,7 +13,7 @@ import {
   ScatterChartDataOptionsInternal,
   ScattermapChartDataOptionsInternal,
 } from '../chart-data-options/types';
-import { DataTable } from '../chart-data-processor/table-processor';
+import type { DataTable } from '../chart-data-processor/table-processor';
 import {
   isBoxplot,
   isCartesian,
@@ -32,7 +31,7 @@ import { indicatorData } from './indicator-data';
 import { rangeData as getRangeData } from './range-data';
 import { scatterData } from './scatter-data';
 import { scattermapData } from './scattermap-data';
-import { ChartData } from './types';
+import type { ChartData } from './types';
 
 export const chartDataService = (
   chartType: ChartType,

@@ -12,7 +12,7 @@ title: DataPointsEvent
 
 **nativeEvent**: `MouseEvent`
 
-Native MouseEvent
+Native MouseEvent.
 
 ***
 
@@ -20,4 +20,4 @@ Native MouseEvent
 
 **points**: [`DataPoint`](type-alias.DataPoint.md)[]
 
-Data points that were selected
+Data points that were selected.

@@ -12,7 +12,7 @@ A data point entry that represents a single measure within a multi-dimensional d
 
 > **dataOption**: [`CalculatedMeasureColumn`](../../sdk-data/interfaces/interface.CalculatedMeasureColumn.md) \| [`Column`](../../sdk-data/interfaces/interface.Column.md) \| [`MeasureColumn`](../../sdk-data/interfaces/interface.MeasureColumn.md) \| [`StyledColumn`](interface.StyledColumn.md) \| [`StyledMeasureColumn`](interface.StyledMeasureColumn.md)
 
-The data option associated with this entry
+The data option associated with this entry.
 
 ***
 
@@ -20,7 +20,7 @@ The data option associated with this entry
 
 > **displayValue**?: `string`
 
-The formatted value of the data point
+The formatted value of the data point.
 
 ***
 
@@ -28,7 +28,7 @@ The formatted value of the data point
 
 > **measure**: [`Measure`](../../sdk-data/interfaces/interface.Measure.md)
 
-The measure associated with this data point entry
+The measure associated with this data point entry.
 
 ***
 
@@ -36,4 +36,4 @@ The measure associated with this data point entry
 
 > **value**: `number` \| `string`
 
-The raw value of the data point
+The raw value of the data point.

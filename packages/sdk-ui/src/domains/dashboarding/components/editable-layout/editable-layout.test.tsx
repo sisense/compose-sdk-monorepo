@@ -1,14 +1,15 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { WidgetsPanelLayout } from '@/domains/dashboarding/dashboard-model';
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { WidgetsPanelLayout } from '@/domains/dashboarding/dashboard-model';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { WidgetHeaderMenuTargets } from '@/domains/widgets/shared/widget-header/widget-header-menu-targets';
 import { BuiltInWidgetRegistryProvider } from '@/infra/plugins/__test-helpers__/widget-abilities-registry';
 import type { MenuItem } from '@/shared/types/menu-item';
 
 import * as DM from '../../../../__test-helpers__/sample-ecommerce.js';
-import { EditableLayout, EditableLayoutProps } from './editable-layout.js';
+import type { EditableLayoutProps } from './editable-layout.js';
+import { EditableLayout } from './editable-layout.js';
 
 // Mock dependencies. The header menu items the layout contributes are surfaced as an attribute, so
 // tests can assert which built-in actions a widget is offered.
@@ -17,10 +18,12 @@ vi.mock('@/domains/widgets/components/widget', () => ({
     id,
     widgetType,
     config,
+    onFitHeightChange,
   }: {
     id: string;
     widgetType: string;
     config?: { header?: { menu?: { items?: MenuItem[] } } };
+    onFitHeightChange?: (height: number) => void;
   }) => (
     <div
       data-testid={`widget-${id}`}
@@ -28,6 +31,11 @@ vi.mock('@/domains/widgets/components/widget', () => ({
       data-menu-items={(config?.header?.menu?.items ?? []).map((item) => item.id).join(',')}
     >
       {widgetType} Widget
+      {onFitHeightChange && (
+        <button data-testid={`fit-${id}`} onClick={() => onFitHeightChange(240)}>
+          Fit
+        </button>
+      )}
     </div>
   ),
 }));
@@ -333,6 +341,39 @@ describe('EditableLayout', () => {
       fireEvent.click(screen.getByTestId('resize-row-0,0'));
 
       expect(onLayoutChange).toHaveBeenCalled();
+    });
+
+    it('fits the row of a filter widget asking for a fit to the height its chips report', () => {
+      const chips: WidgetProps = {
+        id: 'chips',
+        widgetType: 'filter',
+        attribute: DM.Commerce.AgeRange,
+        filterType: 'chips',
+        fitHeight: true,
+      };
+      const layout: WidgetsPanelLayout = {
+        columns: [
+          {
+            widthPercentage: 100,
+            rows: [{ cells: [{ widgetId: 'chips', widthPercentage: 100, height: 64 }] }],
+          },
+        ],
+      };
+      const onLayoutChange = vi.fn();
+      render(<EditableLayout layout={layout} widgets={[chips]} onLayoutChange={onLayoutChange} />, {
+        wrapper: BuiltInWidgetRegistryProvider,
+      });
+
+      fireEvent.click(screen.getByTestId('fit-chips'));
+
+      expect(onLayoutChange).toHaveBeenCalledTimes(1);
+      expect(onLayoutChange.mock.calls[0][0].columns[0].rows[0].cells[0].height).toBe(240);
+    });
+
+    it('wires no fit for a widget that does not ask for one', () => {
+      render(<EditableLayout {...defaultProps} />, { wrapper: BuiltInWidgetRegistryProvider });
+
+      expect(screen.queryByTestId('fit-widget1')).not.toBeInTheDocument();
     });
 
     it('should not call onLayoutChange when callback is not provided', () => {

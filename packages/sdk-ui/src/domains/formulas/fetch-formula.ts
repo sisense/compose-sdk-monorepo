@@ -1,19 +1,14 @@
-import {
-  createDimensionalElementFromJaql,
-  DataSource,
-  DimensionalCalculatedMeasure,
-  FormulaJaql,
-  getDataSourceName,
-} from '@sisense/sdk-data';
+import type { DataSource, DimensionalCalculatedMeasure, FormulaJaql } from '@sisense/sdk-data';
+import { createDimensionalElementFromJaql, getDataSourceName } from '@sisense/sdk-data';
 
 import { type ClientApplication } from '../../infra/app/types';
 import { TranslatableError } from '../../infra/translation/translatable-error';
 
 /**
- * Fetch a formula by oid from the default Sisense instance
+ * Fetch a formula by oid from the default Sisense instance.
  *
- * @param oid - Formula identifier in Sisense instance
- * @param app - Client application
+ * @param oid - Formula identifier in Sisense instance.
+ * @param app - Client application.
  */
 export async function fetchFormulaByOid(
   oid: string,
@@ -36,10 +31,10 @@ export async function fetchFormulaByOid(
 }
 
 /**
- * Fetch a shared formula by name and data source from the Sisense instance
+ * Fetch a shared formula by name and data source from the Sisense instance.
  *
- * @param name - Formula name/title in Sisense instance
- * @param dataSource - Data source in Sisense instance
+ * @param name - Formula name/title in Sisense instance.
+ * @param dataSource - Data source in Sisense instance.
  */
 export async function fetchFormula(
   name: string,

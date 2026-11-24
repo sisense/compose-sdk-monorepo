@@ -1,11 +1,5 @@
-import {
-  Attribute,
-  createAttribute,
-  createDateDimension,
-  createDimension,
-  DateDimension,
-  Dimension,
-} from '@sisense/sdk-data';
+import type { Attribute, DateDimension, Dimension } from '@sisense/sdk-data';
+import { createAttribute, createDateDimension, createDimension } from '@sisense/sdk-data';
 
 export const DataSource = 'Sample ECommerce';
 

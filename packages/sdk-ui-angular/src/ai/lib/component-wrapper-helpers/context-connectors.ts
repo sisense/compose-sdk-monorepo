@@ -1,12 +1,14 @@
-import { CustomAiContextProvider, CustomAiContextProviderProps } from '@sisense/sdk-ui-preact/ai';
-import { ContextConnector, DataObserver } from '@sisense/sdk-ui-preact/internal';
+import type { CustomAiContextProviderProps } from '@sisense/sdk-ui-preact/ai';
+import { CustomAiContextProvider } from '@sisense/sdk-ui-preact/ai';
+import type { ContextConnector } from '@sisense/sdk-ui-preact/internal';
+import { DataObserver } from '@sisense/sdk-ui-preact/internal';
 
-import { AiService } from '../services/ai.service';
+import type { AiService } from '../services/ai.service';
 
 /**
- * Creates AI context connector
+ * Creates AI context connector.
  *
- * @param aiService - The AI service
+ * @param aiService - The AI service.
  */
 export const createAiContextConnector = (
   aiService: AiService,

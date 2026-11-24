@@ -15,9 +15,9 @@ type CollapseAcc = {
  * Pinned pills fill the budget first (in display order); remaining slots go to unpinned pills.
  * When pinned count exceeds `maxVisible`, only the first `maxVisible` pinned pills are kept.
  *
- * @param viewModel - Ordered pills and connectors
- * @param maxVisible - Maximum number of pills to keep
- * @returns Indexes of pills that remain visible
+ * @param viewModel - Ordered pills and connectors.
+ * @param maxVisible - Maximum number of pills to keep.
+ * @returns Indexes of pills that remain visible.
  */
 export function selectVisiblePillIndexes(
   viewModel: QueryDefinitionViewModel,
@@ -63,9 +63,9 @@ function nextCollapseAcc(
  * Connectors are kept only between two consecutive visible pills (the last connector that
  * appeared between them), so hiding a middle pill cannot leave a duplicate “by”.
  *
- * @param viewModel - Ordered pills and connectors
- * @param maxVisible - Maximum number of pills to keep; defaults to {@link DEFAULT_MAX_VISIBLE_PILLS}
- * @returns Visible items for the collapsed row, and how many pills are hidden
+ * @param viewModel - Ordered pills and connectors.
+ * @param maxVisible - Maximum number of pills to keep; defaults to {@link DEFAULT_MAX_VISIBLE_PILLS}.
+ * @returns Visible items for the collapsed row, and how many pills are hidden.
  */
 export function splitCollapsedView(
   viewModel: QueryDefinitionViewModel,

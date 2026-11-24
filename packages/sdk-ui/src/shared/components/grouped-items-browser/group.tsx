@@ -5,11 +5,11 @@ import Collapse from '@mui/material/Collapse';
 import List from '@mui/material/List';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 
 import { GroupHeader } from './group-header.js';
 import { ItemRow } from './item-row.js';
-import {
+import type {
   GroupSecondaryActionConfig,
   ItemActionConfig,
   ItemSecondaryActionConfig,

@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 
-import { Filter } from '@sisense/sdk-data';
+import type { Filter } from '@sisense/sdk-data';
 
 import { resolveHeaderMenuItems } from '@/domains/shared/header';
 import type { MenuItem } from '@/shared/types/menu-item';
@@ -13,10 +13,10 @@ import { useFilterTileLockMenuItem } from './use-filter-tile-lock-menu-item';
  * Builds the complete menu items list for a filter tile,
  * conditionally prepending them based on config.
  *
- * @param filter - The current filter
- * @param config - Filter tile configuration
- * @param onChange - Callback invoked when the filter changes (e.g., lock toggle)
- * @returns Filter tile menu items
+ * @param filter - The current filter.
+ * @param config - Filter tile configuration.
+ * @param onChange - Callback invoked when the filter changes (e.g., lock toggle).
+ * @returns Filter tile menu items.
  */
 export function useFilterTileMenuItems<T extends Filter>(
   filter: T,

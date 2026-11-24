@@ -3,14 +3,12 @@ import isNumber from 'lodash-es/isNumber';
 
 import { NOT_AVAILABLE_TEXT } from '@/shared/const';
 
-import { CompleteNumberFormatConfig, NumberFormatConfig } from '../../../../../../types';
-import {
-  ColoringService,
-  getColoringServiceByColorOptions,
-} from '../../../../core/chart-data-options/coloring';
-import { IndicatorChartDataOptions } from '../../../../core/chart-data-options/types';
-import { IndicatorChartData } from '../../../../core/chart-data/types';
-import {
+import type { CompleteNumberFormatConfig, NumberFormatConfig } from '../../../../../../types';
+import type { ColoringService } from '../../../../core/chart-data-options/coloring';
+import { getColoringServiceByColorOptions } from '../../../../core/chart-data-options/coloring';
+import type { IndicatorChartDataOptions } from '../../../../core/chart-data-options/types';
+import type { IndicatorChartData } from '../../../../core/chart-data/types';
+import type {
   IndicatorChartDesignOptions,
   NumericIndicatorSubType,
 } from '../../../../core/chart-options-processor/translations/design-options';
@@ -18,11 +16,9 @@ import {
   applyFormatPlainText,
   getCompleteNumberFormatConfig,
 } from '../../../../core/chart-options-processor/translations/number-format-config';
-import {
-  AllowedIndicatorColoringTypes,
-  getValueColorOptions,
-} from './indicator-legacy-chart-options/override-with-value-color';
-import { LegacyIndicatorChartTypes } from './types';
+import type { AllowedIndicatorColoringTypes } from './indicator-legacy-chart-options/override-with-value-color';
+import { getValueColorOptions } from './indicator-legacy-chart-options/override-with-value-color';
+import type { LegacyIndicatorChartTypes } from './types';
 
 export type IndicatorLegacyChartDataOptions = ReturnType<typeof createLegacyChartDataOptions>;
 
@@ -76,9 +72,9 @@ const getValueConditions = (
  * `Number.isFinite` rather than the lodash guard: `isNumber(NaN)` is true, and an unavailable date
  * bound arrives as NaN, which would otherwise render as an empty label.
  *
- * @param bound - The bound from the chart data, which can be missing or NaN
- * @param fallback - The value to use when the bound is not a usable number
- * @returns The bound when it is a finite number, otherwise the fallback
+ * @param bound - The bound from the chart data, which can be missing or NaN.
+ * @param fallback - The value to use when the bound is not a usable number.
+ * @returns The bound when it is a finite number, otherwise the fallback.
  */
 function usableBound(bound: number | undefined, fallback: number): number {
   return typeof bound === 'number' && Number.isFinite(bound) ? bound : fallback;

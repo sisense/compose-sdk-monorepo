@@ -1,7 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-import { Writer } from './interfaces.js';
+import type { Writer } from './interfaces.js';
 
 export const NEWLINE = '\n';
 
@@ -23,20 +20,6 @@ export function escapeSpecialChars(expression: string) {
 //         stream.write("\t".repeat(ident));
 //     }
 // }
-
-export function template(strings: TemplateStringsArray, ...keys: string[]): any {
-  return function (...values: TemplateStringsArray) {
-    const dict = values[values.length - 1] || {};
-    const result: unknown[] = [strings[0]];
-    keys.forEach(function (key, i) {
-      const value = Number.isInteger(key)
-        ? values[key as unknown as number]
-        : (dict as Record<string, unknown>)[key];
-      result.push(value, strings[i + 1]);
-    });
-    return result.join('');
-  };
-}
 
 export function rnt(idnt: number) {
   return NEWLINE + indent(idnt);

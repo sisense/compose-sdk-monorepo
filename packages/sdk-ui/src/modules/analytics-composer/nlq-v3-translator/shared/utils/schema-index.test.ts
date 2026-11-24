@@ -1,4 +1,4 @@
-import { JaqlDataSourceForDto } from '@sisense/sdk-data';
+import type { JaqlDataSourceForDto } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
 import type { NormalizedTable } from '../../../types.js';

@@ -16,13 +16,13 @@ with a common widget props including corresponding widget type (`Type`).
 >
 > **`readonly`** **id**: `string`
 >
-> Unique identifier of the widget within the container component (dashboard)
+> Unique identifier of the widget within the container component (dashboard).
 >
 > ## `WithCommonWidgetProps.widgetType`
 >
 > **widgetType**: `Type`
 >
-> Widget type
+> Widget type.
 >
 >
 

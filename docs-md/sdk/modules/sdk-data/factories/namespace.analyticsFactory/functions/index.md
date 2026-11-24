@@ -2,7 +2,7 @@
 title: Functions
 ---
 
-Functions to create elements for advanced analytics – for example, attributes and measures for constructing a custom Boxplot chart
+Functions to create elements for advanced analytics – for example, attributes and measures for constructing a custom Boxplot chart.
 
 # Functions
 

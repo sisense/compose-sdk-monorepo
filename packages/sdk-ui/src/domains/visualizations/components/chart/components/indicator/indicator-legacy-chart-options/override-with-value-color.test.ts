@@ -1,13 +1,13 @@
-import { Measure } from '@sisense/sdk-data';
+import type { Measure } from '@sisense/sdk-data';
 import cloneDeep from 'lodash-es/cloneDeep';
 
-import { DataColorOptions, IndicatorChartDataOptions } from '../../../../../../../types';
-import { ColoringService } from '../../../../../core/chart-data-options/coloring';
+import type { DataColorOptions, IndicatorChartDataOptions } from '../../../../../../../types';
+import type { ColoringService } from '../../../../../core/chart-data-options/coloring';
 import '../../../../../core/chart-data-options/coloring';
-import { LegacyIndicatorChartOptions } from '../types';
+import type { LegacyIndicatorChartOptions } from '../types';
 import { numericSimpleLegacyChartOptionsWithDarkTheme } from './__mocks__/legacy-chart-options';
+import type { AllowedIndicatorColoringTypes } from './override-with-value-color';
 import {
-  AllowedIndicatorColoringTypes,
   getValueColorOptions,
   isAllowedIndicatorColorOptions,
   overrideWithValueColor,

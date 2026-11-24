@@ -14,7 +14,7 @@ State of a widget model load that has failed.
 
 **error**: `Error`
 
-Error, if one occurred
+Error, if one occurred.
 
 ***
 
@@ -22,7 +22,7 @@ Error, if one occurred
 
 **isError**: `true`
 
-Whether the widget model load has failed
+Whether the widget model load has failed.
 
 ***
 
@@ -30,7 +30,7 @@ Whether the widget model load has failed
 
 **isLoading**: `false`
 
-Whether the widget model is loading
+Whether the widget model is loading.
 
 ***
 
@@ -38,7 +38,7 @@ Whether the widget model is loading
 
 **isSuccess**: `false`
 
-Whether the widget model load has succeeded
+Whether the widget model load has succeeded.
 
 ***
 
@@ -46,7 +46,7 @@ Whether the widget model load has succeeded
 
 **status**: `"error"`
 
-Loading status
+Loading status.
 
 ***
 
@@ -54,4 +54,4 @@ Loading status
 
 **widget**: `undefined`
 
-Widget model, if the load succeeded
+Widget model, if the load succeeded.

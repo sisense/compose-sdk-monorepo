@@ -8,7 +8,7 @@ import { mockToken, mockUrl, server } from '@/__mocks__/msw';
 import { setup } from '@/__test-helpers__';
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import { SisenseContextProvider } from '@/infra/contexts/sisense-context/sisense-context-provider';
-import { SisenseContextProviderProps } from '@/props';
+import type { SisenseContextProviderProps } from '@/props';
 
 import { FilterEditorContextProvider } from '../filter-editor-context.js';
 import { DatetimeMembersSection } from './datetime-members-section.js';

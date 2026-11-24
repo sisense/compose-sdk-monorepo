@@ -1,5 +1,6 @@
 /** @vitest-environment jsdom */
-import { ReactNode, StrictMode } from 'react';
+import type { ReactNode } from 'react';
+import { StrictMode } from 'react';
 
 import { trackProductEvent } from '@sisense/sdk-tracking';
 import { render } from '@testing-library/react';

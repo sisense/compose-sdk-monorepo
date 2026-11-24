@@ -1,11 +1,10 @@
-import {
+import type {
   Attribute,
   DimensionalLevelAttribute,
   Filter,
-  filterFactory,
-  isMembersFilter,
   MembersFilter,
 } from '@sisense/sdk-data';
+import { filterFactory, isMembersFilter } from '@sisense/sdk-data';
 import cloneDeep from 'lodash-es/cloneDeep.js';
 
 import { TranslatableError } from '@/infra/translation/translatable-error';
@@ -13,7 +12,7 @@ import { TranslatableError } from '@/infra/translation/translatable-error';
 /**
  * Clones a filter with a toggled 'disabled' state.
  *
- * @param filter - Filter to clone
+ * @param filter - Filter to clone.
  */
 export const cloneFilterAndToggleDisabled = <TFilter extends Filter>(filter: TFilter): TFilter => {
   const newFilter = cloneFilter(filter);

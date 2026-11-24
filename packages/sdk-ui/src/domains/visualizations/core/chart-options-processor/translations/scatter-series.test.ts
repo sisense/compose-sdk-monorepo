@@ -1,12 +1,12 @@
-import { StyledMeasureColumn } from '@/index';
+import type { StyledMeasureColumn } from '@/index';
 
 import { createCategoriesMap } from '../../chart-data/scatter-data';
-import { ScatterDataTable } from '../../chart-data/types';
-import { SeriesType } from '../chart-options-service.js';
-import { MarkerSettings } from './marker-section.js';
+import type { ScatterDataTable } from '../../chart-data/types';
+import type { SeriesType } from '../chart-options-service.js';
+import type { MarkerSettings } from './marker-section.js';
 import { buildScatterSeries } from './scatter-series.js';
-import { SeriesPointStructure } from './translations-to-highcharts.js';
-import { ChartDesignOptions } from './types.js';
+import type { SeriesPointStructure } from './translations-to-highcharts.js';
+import type { ChartDesignOptions } from './types.js';
 
 describe('Scatter series builder', () => {
   const xCategories = ['x1', 'x2', 'x3'];

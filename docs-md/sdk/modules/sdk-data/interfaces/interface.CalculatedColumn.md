@@ -17,7 +17,7 @@ categorical/grouping values rather than an aggregated number.
 
 > **context**: [`AttributeContext`](interface.AttributeContext.md)
 
-Formula context
+Formula context.
 
 ***
 
@@ -33,7 +33,7 @@ Expression (formula) representing the element in a [JAQL query](https://develope
 
 > **name**: `string`
 
-Column name
+Column name.
 
 ***
 
@@ -50,4 +50,4 @@ If not specified, the column `name` will be used.
 
 > **type**: `string`
 
-Column type
+Column type.

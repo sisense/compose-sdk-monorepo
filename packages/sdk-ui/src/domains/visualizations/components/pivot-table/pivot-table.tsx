@@ -344,7 +344,8 @@ export const PivotTable = asSisenseComponent({
   const pivotClient = usePivotClient({ pivotQueryClient });
   const pivotBuilder = usePivotBuilder({ pivotClient });
   const isJaqlChanged = useHasChanged(jaql);
-  const isForceReload = refreshCounter > 0 && useHasChanged(refreshCounter);
+  const hasRefreshCounterChanged = useHasChanged(refreshCounter);
+  const isForceReload = refreshCounter > 0 && hasRefreshCounterChanged;
   const isAutoHeight = styleOptions?.isAutoHeight ?? false;
 
   /*

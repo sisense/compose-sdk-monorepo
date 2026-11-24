@@ -20,7 +20,7 @@ React hook that retrieves an existing dashboard model from the Sisense instance.
 
 [`DashboardModelState`](../type-aliases/type-alias.DashboardModelState.md)
 
-Dashboard load state that contains the status of the execution, the result dashboard model, or the error if any
+Dashboard load state that contains the status of the execution, the result dashboard model, or the error if any.
 
 ## Example
 

@@ -94,8 +94,8 @@ const LIST_HEIGHT = 168;
  *   click outside abandons them. On a live dashboard every publish re-queries every
  *   widget, so a reader trying three levels and cancelling would otherwise fire a
  *   refresh storm. The panel is a transaction.
- * @param props - The level and its options, the member page, and the commit callbacks
- * @returns The trigger and its drill-in panel
+ * @param props - The level and its options, the member page, and the commit callbacks.
+ * @returns The trigger and its drill-in panel.
  */
 export function PeriodFilter({
   levelItems,
@@ -368,7 +368,12 @@ export function PeriodFilter({
       width={width}
       controlStyle={controlStyle}
       className={className}
-      value={isPlaceholderShown ? undefined : triggerLabel}
+      /* An empty trigger paints "Set filter" as its value, in primary ink, as the Condition's
+         does (condition-filter-shell): an HTML placeholder lands on secondary, and only a host's
+         fill-colour override had made the List's and the Time Frame's read primary. */
+      value={
+        isPlaceholderShown ? placeholder ?? t('filterWidget.placeholders.setFilter') : triggerLabel
+      }
       names={names}
       placeholder={placeholder ?? t('filterWidget.placeholders.setFilter')}
       title={triggerLabel}

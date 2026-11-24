@@ -1,12 +1,14 @@
-import { filterFactory } from '@sisense/sdk-data';
-import { render, screen } from '@testing-library/react';
+import { type Filter, filterFactory } from '@sisense/sdk-data';
+import { act, render, screen } from '@testing-library/react';
 import type { Mock } from 'vitest';
 import { beforeEach } from 'vitest';
 
 import { MockedSisenseContextProvider } from '@/__test-helpers__';
 import { DashboardContainer } from '@/domains/dashboarding/components/dashboard-container';
 import { Dashboard } from '@/domains/dashboarding/dashboard';
+import type { DashboardController } from '@/domains/dashboarding/state/controller';
 import { useComposedDashboardInternal } from '@/domains/dashboarding/use-composed-dashboard';
+import type { WidgetChangeEvent } from '@/domains/widgets/change-events';
 
 import * as DM from '../../__test-helpers__/sample-ecommerce';
 
@@ -81,11 +83,14 @@ describe('Dashboard', () => {
     DashboardContainerMock.mockImplementation(({ onFiltersChange }) => (
       <div>{onFiltersChange(filters)}</div>
     ));
-    useComposedDashboardInternalMock.mockImplementation((_, { onFiltersChange }) => ({
-      dashboard: { filters: [], widgets: [] },
-      setFilters: onFiltersChange,
-      convertFilterToWidget: convertFilterToWidgetOff,
-    }));
+    // The filters reach `onChange` through the store `Dashboard` owns and hands to the hook.
+    useComposedDashboardInternalMock.mockImplementation(
+      (_, { controller }: { controller: DashboardController }) => ({
+        dashboard: { filters: [], widgets: [] },
+        setFilters: (next: Filter[]) => void controller.setFilters(next),
+        convertFilterToWidget: convertFilterToWidgetOff,
+      }),
+    );
 
     const onChangeMock = vi.fn();
     render(
@@ -153,6 +158,63 @@ describe('Dashboard', () => {
       );
 
       expect(screen.queryByTestId('convert-to-widget-dialog')).not.toBeInTheDocument();
+    });
+  });
+  describe('a FilterWidget date level change', () => {
+    /** Renders the dashboard and returns the widget change handler it gave the hook. */
+    const renderWithWidgetEvents = () => {
+      useComposedDashboardInternalMock.mockImplementation(() => ({
+        dashboard: { filters: [], widgets: [] },
+        convertFilterToWidget: convertFilterToWidgetOff,
+      }));
+      DashboardContainerMock.mockReturnValue(<div />);
+      const onChange = vi.fn();
+      render(
+        <MockedSisenseContextProvider>
+          <Dashboard widgets={[]} onChange={onChange} />
+        </MockedSisenseContextProvider>,
+      );
+      const { calls } = useComposedDashboardInternalMock.mock;
+      const { onWidgetChangeEvent } = calls[calls.length - 1][1] as {
+        onWidgetChangeEvent: (widgetId: string, event: WidgetChangeEvent) => void;
+      };
+      return { onChange, onWidgetChangeEvent };
+    };
+
+    it('tells the host which dimension of a multi-dimension widget moved', () => {
+      const { onChange, onWidgetChangeEvent } = renderWithWidgetEvents();
+
+      act(() => {
+        onWidgetChangeEvent('fw-1', {
+          type: 'dateLevel/changed',
+          payload: { attribute: DM.Commerce.Date.Months, index: 1 },
+        });
+      });
+
+      expect(onChange).toHaveBeenCalledWith({
+        type: 'widget/dateLevelChanged',
+        payload: {
+          widgetId: 'fw-1',
+          levelJaql: DM.Commerce.Date.Months.jaql(true),
+          index: 1,
+        },
+      });
+    });
+
+    it('sends no index for a widget with one dimension', () => {
+      const { onChange, onWidgetChangeEvent } = renderWithWidgetEvents();
+
+      act(() => {
+        onWidgetChangeEvent('fw-1', {
+          type: 'dateLevel/changed',
+          payload: { attribute: DM.Commerce.Date.Months },
+        });
+      });
+
+      expect(onChange).toHaveBeenCalledWith({
+        type: 'widget/dateLevelChanged',
+        payload: { widgetId: 'fw-1', levelJaql: DM.Commerce.Date.Months.jaql(true) },
+      });
     });
   });
 });

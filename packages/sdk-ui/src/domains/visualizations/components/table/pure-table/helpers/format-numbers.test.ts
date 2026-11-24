@@ -1,8 +1,5 @@
-import {
-  TableDataOptions,
-  TableDataOptionsInternal,
-} from '../../../../core/chart-data-options/types.js';
-import { DataTable } from '../../../../core/chart-data-processor/table-processor.js';
+import type { TableDataOptions } from '../../../../core/chart-data-options/types.js';
+import type { DataTable } from '../../../../core/chart-data-processor/table-processor.js';
 import { formatNumbers } from './format-numbers.js';
 
 describe('formatNumbers', () => {
@@ -85,7 +82,7 @@ describe('formatNumbers', () => {
       ],
     };
 
-    expect(formatNumbers(table, chartDataOptions as TableDataOptionsInternal)).toEqual(newTable);
+    expect(formatNumbers(table, chartDataOptions)).toEqual(newTable);
   });
 
   it('should skip formatting for columns without explicit config when defaultNumberFormattingEnabled is false', () => {
@@ -109,7 +106,7 @@ describe('formatNumbers', () => {
       ],
     };
 
-    const result = formatNumbers(table, chartDataOptions as TableDataOptionsInternal, false);
+    const result = formatNumbers(table, chartDataOptions, false);
 
     // price has no explicit config → raw value unchanged
     expect(result.rows[0][0].displayValue).toBe('54321.54321');
@@ -138,7 +135,7 @@ describe('formatNumbers', () => {
       ],
     };
 
-    const result = formatNumbers(table, chartDataOptions as TableDataOptionsInternal);
+    const result = formatNumbers(table, chartDataOptions);
 
     expect(result.rows[0][0]).toStrictEqual({ displayValue: '2010-12-31' });
     // numeric control: the numeric column in the same table is still formatted

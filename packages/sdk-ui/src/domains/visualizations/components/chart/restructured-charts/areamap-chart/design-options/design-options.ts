@@ -1,8 +1,8 @@
 import { BaseDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/base-design-options.js';
-import { AreamapStyleOptions, ChartStyleOptions } from '@/types';
+import type { AreamapStyleOptions, ChartStyleOptions } from '@/types';
 
-import { ChartBuilder } from '../../types.js';
-import { AreamapChartDesignOptions } from '../types.js';
+import type { ChartBuilder } from '../../types.js';
+import type { AreamapChartDesignOptions } from '../types.js';
 
 export const areamapDesignOptionsTranslators: ChartBuilder<'areamap'>['designOptions'] = {
   translateStyleOptionsToDesignOptions: function (

@@ -35,6 +35,20 @@ describe('QueryPill', () => {
     expect(screen.getByText('Sum of Sales')).toBeInTheDocument();
   });
 
+  it('uses 1px vertical padding when compact', () => {
+    const item: QueryPillItem = { type: 'pill', label: '+2 filters', category: 'filter' };
+    const { rerender } = renderWithI18n(<QueryPill item={item} />);
+    expect(screen.getByText('+2 filters')).toHaveClass('csdk-py-1');
+    rerender(
+      <I18nextProvider i18n={i18nextInstance}>
+        <QueryPill item={item} size="compact" />
+      </I18nextProvider>,
+    );
+    const pill = screen.getByText('+2 filters');
+    expect(pill).toHaveClass('csdk-py-px');
+    expect(pill).not.toHaveClass('csdk-py-1');
+  });
+
   it('renders dimension pill', () => {
     const item: QueryPillItem = { type: 'pill', label: 'Region', category: 'dimension' };
     renderWithI18n(<QueryPill item={item} />);
@@ -381,6 +395,28 @@ describe('QueryDefinition', () => {
     );
     expect(screen.getByText('Year')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Show \d+ more/i })).not.toBeInTheDocument();
+  });
+
+  it('renders every pill compact with pillSize="compact"', () => {
+    const attr = createAttribute({
+      name: 'Region',
+      type: 'text-attribute',
+      expression: '[Geography.Region]',
+    });
+    const measure = createMeasure({
+      name: 'Revenue',
+      aggregation: 'sum',
+      attribute: createAttribute({
+        name: 'Revenue',
+        type: 'numeric',
+        expression: '[Commerce.Revenue]',
+      }),
+    });
+    renderWithI18n(
+      <QueryDefinition query={{ measures: [measure], dimensions: [attr] }} pillSize="compact" />,
+    );
+    expect(screen.getByText('Region')).toHaveClass('csdk-py-px');
+    expect(screen.getByText('Revenue')).toHaveClass('csdk-py-px');
   });
 
   it('renders filters with "where" connector', () => {

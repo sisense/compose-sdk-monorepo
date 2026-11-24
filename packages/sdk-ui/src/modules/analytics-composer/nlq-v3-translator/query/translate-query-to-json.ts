@@ -1,15 +1,15 @@
+import type { Measure } from '@sisense/sdk-data';
 import {
   FORECAST_PREFIX,
   isForecastMeasure,
   isTrendMeasure,
-  Measure,
   parseComposeCodeToFunctionCall,
   TREND_PREFIX,
 } from '@sisense/sdk-data';
 
 import type { ExecuteQueryParams } from '@/domains/query-execution/index.js';
 
-import { NlqTranslationError, NlqTranslationResult } from '../../types.js';
+import type { NlqTranslationError, NlqTranslationResult } from '../../types.js';
 import { translateDimensionsToJSON } from '../constructs/dimensions/translate-dimensions-to-json.js';
 import {
   translateFiltersToJSON,
@@ -125,7 +125,7 @@ function collapseMeasuresForJSON(measures: Measure[]): (Measure | StyledMeasureC
 
 /**
  * Translates CSDK ExecuteQueryParams to NLQ JSON format.
- * Direction: CSDK → JSON
+ * Direction: CSDK → JSON.
  *
  * Converts CSDK objects (Attribute[], Measure[], Filter[], FilterRelations) to NLQ FunctionCall format.
  *
@@ -172,8 +172,8 @@ function collapseMeasuresForJSON(measures: Measure[]): (Measure | StyledMeasureC
  * });
  * ```
  *
- * @param query - ExecuteQueryParams object with CSDK objects
- * @returns NlqTranslationResult<QueryJSON> with FunctionCall format or structured errors
+ * @param query - ExecuteQueryParams object with CSDK objects.
+ * @returns NlqTranslationResult<QueryJSON> with FunctionCall format or structured errors.
  * @sisenseInternal
  */
 export function translateQueryToJSON(query: ExecuteQueryParams): NlqTranslationResult<QueryJSON> {

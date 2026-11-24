@@ -2,12 +2,12 @@ import { type Attribute, filterFactory, Sort } from '@sisense/sdk-data';
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
+import type { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
 
 import { normalizeToJumpToDashboardConfig } from './jtd/jtd-config-transformers.js';
 import { getFormulaContextFilters, handleFormulaDuplicateFilters } from './jtd/jtd-filters.js';
 import { getJtdClickHandler } from './jtd/jtd-handlers.js';
-import { JtdConfig, JtdTarget, JumpToDashboardConfig } from './jtd/jtd-types.js';
+import type { JtdConfig, JumpToDashboardConfig } from './jtd/jtd-types.js';
 import { useJtdInternal } from './use-jtd.js';
 
 // Mock filterFactory.members to return proper filter objects
@@ -297,7 +297,7 @@ describe('useJtdInternal', () => {
       const clickHandler = getJtdClickHandler(
         {
           jtdConfig: jtdConfig as JtdConfig,
-          jumpTarget: sampleDrillTarget as unknown as JtdTarget,
+          jumpTarget: sampleDrillTarget,
           widgetProps: sampleWidget as any,
           point: sampleDataPoint as any,
         },
@@ -334,7 +334,7 @@ describe('useJtdInternal', () => {
       const clickHandler = getJtdClickHandler(
         {
           jtdConfig: jtdConfig as JtdConfig,
-          jumpTarget: sampleDrillTarget as unknown as JtdTarget,
+          jumpTarget: sampleDrillTarget,
           widgetProps: sampleWidget as any,
           point: sampleDataPoint as any,
         },
@@ -379,7 +379,7 @@ describe('useJtdInternal', () => {
       const clickHandler = getJtdClickHandler(
         {
           jtdConfig: jtdConfig as JtdConfig,
-          jumpTarget: sampleDrillTarget as unknown as JtdTarget,
+          jumpTarget: sampleDrillTarget,
           widgetProps: sampleWidget as any,
           point: sampleDataPoint as any,
         },
@@ -441,7 +441,7 @@ describe('useJtdInternal', () => {
       const clickHandler = getJtdClickHandler(
         {
           jtdConfig: jtdConfig as JtdConfig,
-          jumpTarget: sampleDrillTarget as unknown as JtdTarget,
+          jumpTarget: sampleDrillTarget,
           widgetProps: sampleWidget as any,
           point: sampleDataPoint as any,
         },
@@ -491,7 +491,7 @@ describe('useJtdInternal', () => {
       const clickHandler = getJtdClickHandler(
         {
           jtdConfig: jtdConfig as JtdConfig,
-          jumpTarget: sampleDrillTarget as unknown as JtdTarget,
+          jumpTarget: sampleDrillTarget,
           widgetProps: sampleWidget as any,
           point: sampleDataPoint as any,
         },
@@ -531,7 +531,7 @@ describe('useJtdInternal', () => {
       const clickHandler = getJtdClickHandler(
         {
           jtdConfig: jtdConfig as JtdConfig,
-          jumpTarget: sampleDrillTarget as unknown as JtdTarget,
+          jumpTarget: sampleDrillTarget,
           widgetProps: sampleWidget as any,
           point: sampleDataPoint as any,
         },
@@ -576,7 +576,7 @@ describe('useJtdInternal', () => {
       const clickHandler = getJtdClickHandler(
         {
           jtdConfig: jtdConfig as JtdConfig,
-          jumpTarget: customDrillTarget as unknown as JtdTarget,
+          jumpTarget: customDrillTarget,
           widgetProps: sampleWidget as any,
           point: sampleDataPoint as any,
         },
@@ -658,7 +658,7 @@ describe('useJtdInternal', () => {
       const clickHandler = getJtdClickHandler(
         {
           jtdConfig: jtdConfig as JtdConfig,
-          jumpTarget: sampleDrillTarget as unknown as JtdTarget,
+          jumpTarget: sampleDrillTarget,
           widgetProps: simpleWidget as any,
           point: sampleDataPoint as any,
         },
@@ -750,7 +750,7 @@ describe('useJtdInternal', () => {
       const clickHandler = getJtdClickHandler(
         {
           jtdConfig: jtdConfig as JtdConfig,
-          jumpTarget: sampleDrillTarget as unknown as JtdTarget,
+          jumpTarget: sampleDrillTarget,
           widgetProps: sampleWidget as any,
           point: dataPointWithEntries as any,
         },
@@ -832,7 +832,7 @@ describe('useJtdInternal', () => {
       const clickHandler = getJtdClickHandler(
         {
           jtdConfig: jtdConfig as JtdConfig,
-          jumpTarget: sampleDrillTarget as unknown as JtdTarget,
+          jumpTarget: sampleDrillTarget,
           widgetProps: sampleWidget as any,
           point: { entries: { category: [], breakBy: [] } } as any, // minimal datapoint
         },
@@ -877,12 +877,12 @@ describe('useJtdInternal', () => {
       const clickHandler = getJtdClickHandler(
         {
           jtdConfig: jtdConfig as JtdConfig,
-          jumpTarget: sampleDrillTarget as unknown as JtdTarget,
+          jumpTarget: sampleDrillTarget,
           widgetProps: sampleWidget as any,
           point: { entries: { category: [], breakBy: [] } } as any, // minimal datapoint
         },
         {
-          dashboardFilters: dashboardFilters as any,
+          dashboardFilters: dashboardFilters,
           originalWidgetFilters: [], // no widget filters
         },
         {
@@ -924,13 +924,13 @@ describe('useJtdInternal', () => {
       const clickHandler = getJtdClickHandler(
         {
           jtdConfig: jtdConfig as JtdConfig,
-          jumpTarget: sampleDrillTarget as unknown as JtdTarget,
+          jumpTarget: sampleDrillTarget,
           widgetProps: sampleWidget as any,
           point: { entries: { category: [], breakBy: [] } } as any, // minimal datapoint
         },
         {
-          dashboardFilters: dashboardFilters as any,
-          originalWidgetFilters: widgetFilters as any,
+          dashboardFilters: dashboardFilters,
+          originalWidgetFilters: widgetFilters,
         },
         {
           openModal: mockOpenModal,

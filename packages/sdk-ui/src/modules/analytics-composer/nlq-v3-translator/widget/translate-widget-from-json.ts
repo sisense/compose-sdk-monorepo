@@ -3,9 +3,10 @@ import { convertDataSource } from '@sisense/sdk-data';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types.js';
 import type { GenericDataOptions } from '@/types.js';
 
-import type { NlqTranslationResult } from '../../types.js';
+import type { NlqTranslationOptions, NlqTranslationResult } from '../../types.js';
 import { translateChartFromJSON } from '../chart/translate-chart-from-json.js';
 import { translatePivotTableFromJSON } from '../pivot-table/translate-pivot-table-from-json.js';
+import { createSchemaIndex } from '../shared/utils/schema-index.js';
 import type { WidgetInput } from '../types.js';
 import {
   hasRequiredWidgetId,
@@ -16,24 +17,44 @@ import {
   translateEnvelopeWidgetFromJSON,
   validateWidgetType,
 } from './helpers/index.js';
+import {
+  customWidgetSlotMetadata,
+  translateCustomDataOptionsFromJSON,
+} from './helpers/translate-custom-data-options.js';
 
 /**
  * Translates NLQ WidgetJSON format to CSDK widget props.
- * Direction: JSON → CSDK
+ * Direction: JSON → CSDK.
  *
  * Dispatches to the appropriate sub-translator based on `widgetType`:
- * - `'chart'` → `translateChartFromJSON`
- * - `'pivot'` → `translatePivotTableFromJSON`
- * - `'text'` → pass-through (no data translation)
- * - `'narrative'` → pass-through (no data translation)
- * - `'custom'` → filters/highlights translated; dataOptions passed through as opaque JSON
+ * - `'chart'` → `translateChartFromJSON`.
+ * - `'pivot'` → `translatePivotTableFromJSON`.
+ * - `'text'` → pass-through (no data translation).
+ * - `'narrative'` → pass-through (no data translation).
+ * - `'custom'` → filters/highlights translated; `dataOptions` is translated by the data slots the
+ *   widget type declares when `options.widgetMetadata` holds its key (`custom:<customWidgetType>`)
+ *   with slots, and passed through as opaque JSON otherwise. Translated, each declared key takes
+ *   dimension or measure item JSON by the type of its slot (by the content of the value for a slot
+ *   that accepts both, each item by its own), a slot with `minItems >= 1` is required, the shape
+ *   of each slot's value is checked as a chart's is, each cross-slot rule of the type asks for at
+ *   least one of the slots it names, and the result holds every declared key in declared order,
+ *   with `[]` for a slot the JSON leaves out. The JSON holds a slot that declares
+ *   `cardinality: 'single'` as ONE ITEM, the shape the composed data options JSON Schema
+ *   describes; the translated props hold it as `[item]`, because a custom widget's data options
+ *   are a `GenericDataOptions`, where every slot's value is a list. A key the type does not
+ *   declare is data a plugin may read, so it is copied through after the declared keys.
  *
  *
- * @param input - WidgetInput containing widgetJSON and data schema context
- * @returns NlqTranslationResult with WidgetProps or errors
+ * @param input - WidgetInput containing widgetJSON and data schema context.
+ * @param options - The widget types the JSON is translated against; without them every custom
+ *   widget's `dataOptions` is read as opaque JSON.
+ * @returns NlqTranslationResult with WidgetProps or errors.
  * @sisenseInternal
  */
-export const translateWidgetFromJSON = (input: WidgetInput): NlqTranslationResult<WidgetProps> => {
+export const translateWidgetFromJSON = (
+  input: WidgetInput,
+  options?: NlqTranslationOptions,
+): NlqTranslationResult<WidgetProps> => {
   const { data: widgetJSON, context } = input;
 
   const widgetTypeError = validateWidgetType(widgetJSON);
@@ -52,6 +73,7 @@ export const translateWidgetFromJSON = (input: WidgetInput): NlqTranslationResul
         context,
         translateChartFromJSON,
         toChartWidgetProps,
+        options,
       );
 
     case 'pivot':
@@ -60,6 +82,7 @@ export const translateWidgetFromJSON = (input: WidgetInput): NlqTranslationResul
         context,
         translatePivotTableFromJSON,
         toPivotTableWidgetProps,
+        options,
       );
 
     case 'text': {
@@ -105,12 +128,29 @@ export const translateWidgetFromJSON = (input: WidgetInput): NlqTranslationResul
         return filtersResult;
       }
 
+      // The widget type's own slots, when the caller's metadata view describes them. Without them
+      // the data options are opaque to the translator and pass through as they always have.
+      const slotMetadata = customWidgetSlotMetadata(options?.widgetMetadata, customWidgetType);
+      let translatedDataOptions = (dataOptions ?? {}) as GenericDataOptions;
+      if (slotMetadata) {
+        const dataOptionsResult = translateCustomDataOptionsFromJSON(
+          dataOptions,
+          slotMetadata,
+          customWidgetType,
+          { dataSource: context.dataSource, schemaIndex: createSchemaIndex(context.tables) },
+        );
+        if (!dataOptionsResult.success) {
+          return dataOptionsResult;
+        }
+        translatedDataOptions = dataOptionsResult.data;
+      }
+
       const customProps: Extract<WidgetProps, { widgetType: 'custom' }> = {
         widgetType: 'custom',
         id,
         customWidgetType,
         dataSource: dataSource !== undefined ? dataSource : convertDataSource(context.dataSource),
-        dataOptions: (dataOptions ?? {}) as GenericDataOptions,
+        dataOptions: translatedDataOptions,
         ...(title !== undefined && { title }),
         ...(description !== undefined && { description }),
         ...(config !== undefined && { config }),

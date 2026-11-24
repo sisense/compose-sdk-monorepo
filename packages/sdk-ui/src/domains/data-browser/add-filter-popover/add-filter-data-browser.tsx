@@ -1,12 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import {
-  DataSource,
-  DataSourceField,
-  Dimension,
-  getDimensionsFromDataSourceFields,
-} from '@sisense/sdk-data';
+import type { DataSource, DataSourceField, Dimension } from '@sisense/sdk-data';
+import { getDimensionsFromDataSourceFields } from '@sisense/sdk-data';
 
 import { useGetDataSourceFields } from '@/domains/data-browser/data-source-dimensional-model/hooks/use-get-data-source-fields.js';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
@@ -16,7 +12,7 @@ import { DimensionsBrowserContainer } from '../data-schema-browser/data-schema-b
 import { DataSourceSelector } from '../data-source-selector/data-source-selector.js';
 import { useDataSourceSelection } from '../data-source-selector/use-data-source-selection.js';
 import { DimensionsBrowser } from '../dimensions-browser/dimensions-browser.js';
-import { AttributiveElement } from '../dimensions-browser/types.js';
+import type { AttributiveElement } from '../dimensions-browser/types.js';
 import { SearchInput } from '../search-input/search-input.js';
 
 type AddFilterDataBrowserProps = {

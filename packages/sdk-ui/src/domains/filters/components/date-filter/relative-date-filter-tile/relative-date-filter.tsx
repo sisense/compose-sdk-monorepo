@@ -1,20 +1,19 @@
-/* eslint-disable security/detect-object-injection */
-
-/* eslint-disable sonarjs/no-duplicate-string */
-
-/* eslint-disable @typescript-eslint/ban-types */
-
-/* eslint-disable @typescript-eslint/no-use-before-define */
-import { FunctionComponent, useMemo, useRef, useState } from 'react';
+import type { FunctionComponent } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import {
+import type {
   BaseFilterConfig,
+  LevelAttribute,
+  RelativeDateFilter as RelativeDateFilterType,
+} from '@sisense/sdk-data';
+import {
+  asCalculatedLevelAttribute,
   DateLevels,
   DateOperators,
   DimensionalLevelAttribute,
   filterFactory,
-  RelativeDateFilter as RelativeDateFilterType,
+  isDimensionalCalculatedLevelAttribute,
 } from '@sisense/sdk-data';
 import dayjs from 'dayjs';
 import isToday from 'dayjs/plugin/isToday';
@@ -24,7 +23,8 @@ import { TranslatableError } from '@/infra/translation/translatable-error.js';
 import { Popover } from '@/shared/components/popover.js';
 
 import { isVertical } from '../../common/filter-utils.js';
-import { BasicInput, DateRangeFieldButton, Dropdown, FilterVariant } from '../../common/index.js';
+import type { FilterVariant } from '../../common/index.js';
+import { BasicInput, DateRangeFieldButton, Dropdown } from '../../common/index.js';
 import { DEFAULT_FORMAT } from '../consts.js';
 import { CalendarDateSelector } from '../date-filter/calendar-date-selector.js';
 import { createAnchorDateFromRelativeDateFilter } from './helpers.js';
@@ -48,7 +48,7 @@ export const RelativeDateFilter: FunctionComponent<RelativeDateFilterProps> = (p
   const { filter, arrangement = 'horizontal', onUpdate, disabled, limit } = props;
   const operator = filter.operator;
   const count = filter.count;
-  const levelAttr = filter.attribute as DimensionalLevelAttribute;
+  const levelAttr = filter.attribute as LevelAttribute;
   const anchor = useMemo(() => createAnchorDateFromRelativeDateFilter(filter), [filter]);
   const dateLimits = {
     maxDate: limit ? dayjs(limit.maxDate) : undefined,
@@ -75,7 +75,11 @@ export const RelativeDateFilter: FunctionComponent<RelativeDateFilterProps> = (p
       maybeAnchor = dayjs(maybeAnchor);
     }
     const newAnchor = maybeAnchor ?? anchor;
-    const newLevelAttr = new DimensionalLevelAttribute(newLevel, levelAttr.expression, newLevel);
+    // A calculated dimension has a formula, not a column: it keeps its formula at the new level,
+    // with no format, as a column does here
+    const newLevelAttr: LevelAttribute = isDimensionalCalculatedLevelAttribute(levelAttr)
+      ? asCalculatedLevelAttribute(levelAttr, newLevel)
+      : new DimensionalLevelAttribute(newLevel, levelAttr.expression, newLevel);
     let newFilter: RelativeDateFilterType;
     switch (newOperator) {
       case DateOperators.Last:

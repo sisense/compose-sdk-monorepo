@@ -1,8 +1,12 @@
-import { Attribute, CalculatedColumn, Column, MetadataTypes } from '@sisense/sdk-data';
-import { PointClickEventObject } from '@sisense/sisense-charts';
+import type { Attribute, CalculatedColumn, Column } from '@sisense/sdk-data';
+import { MetadataTypes } from '@sisense/sdk-data';
+import type { PointClickEventObject } from '@sisense/sisense-charts';
 import camelCase from 'lodash-es/camelCase';
 
-import { getSelectableWidgetAttributes } from '@/domains/dashboarding/common-filters/selection-utils';
+import {
+  getSelectableWidgetAttributes,
+  widgetSelectionOfKey,
+} from '@/domains/dashboarding/common-filters/selection-utils';
 import {
   isMeasureColumn,
   translateColumnToAttribute,
@@ -17,23 +21,23 @@ import {
 } from '@/domains/visualizations/core/chart-options-processor/translations/types';
 import { abilitiesOfAnyKey } from '@/domains/widgets/widget-identity';
 import { isSameAttribute } from '@/shared/utils/filters';
-import {
+import type {
   CartesianChartDataOptions,
   DrilldownSelection,
   SankeyChartDataOptions,
   ScatterDataPoint,
   StyledColumn,
 } from '@/types';
-import { ChartDataOptions, ChartType, DataPoint, ScatterChartDataOptions } from '@/types';
+import type { ChartDataOptions, ChartType, DataPoint, ScatterChartDataOptions } from '@/types';
 
-import { AnyColumn } from '../visualizations/core/chart-data-options/types';
-import { Hierarchy } from './hierarchy-model';
+import type { AnyColumn } from '../visualizations/core/chart-data-options/types';
+import type { Hierarchy } from './hierarchy-model';
 
 export function getDrilldownInitialDimension(
   chartType: ChartType,
   dataOptions: ChartDataOptions,
 ): Attribute | undefined {
-  return getSelectableWidgetAttributes(chartType, dataOptions)[0];
+  return getSelectableWidgetAttributes(widgetSelectionOfKey(chartType), dataOptions)[0];
 }
 
 /**
@@ -53,7 +57,7 @@ function isValidChartConfigurationForDrilldown(
 ) {
   // Drilldown requires the chart to have at least one "selectable" attribute (target category)
   // When multiple selectable attributes exist, the first one is used
-  return getSelectableWidgetAttributes(chartType, dataOptions).length >= 1;
+  return getSelectableWidgetAttributes(widgetSelectionOfKey(chartType), dataOptions).length >= 1;
 }
 
 export function isDrilldownApplicableToChart(chartType: ChartType, dataOptions: ChartDataOptions) {
@@ -110,7 +114,7 @@ export function applyDrilldownDimension(
       return {
         ...dataOptions,
         category: [drilldownDimension],
-      } as ChartDataOptions;
+      };
     }
   } else if (isScatter(chartType)) {
     const scatterDataOptions = dataOptions as ScatterChartDataOptions;
@@ -128,7 +132,7 @@ export function applyDrilldownDimension(
         return {
           ...scatterDataOptions,
           [drilldownTargetDataOptionKey]: drilldownDimension,
-        } as ScatterChartDataOptions;
+        };
       }
     }
   }
@@ -137,7 +141,7 @@ export function applyDrilldownDimension(
 }
 
 /**
- * Returns true when a scatter data-option is eligible as a drilldown target
+ * Returns true when a scatter data-option is eligible as a drilldown target.
  */
 function isScatterDataOptionDrillable(dataOption: AnyColumn | undefined): boolean {
   return (
@@ -188,9 +192,9 @@ export function prepareDrilldownSelectionPoints(
 
 /**
  * Collects the available drilldown paths based on the provided paths and currently selected attributes.
- * @param drilldownPaths - The available drilldown paths (attributes or hierarchies)
- * @param selectedAttributes - The currently selected attributes in the drilldown chain
- * @returns Filtered drilldown paths that are still available for selection
+ * @param drilldownPaths - The available drilldown paths (attributes or hierarchies).
+ * @param selectedAttributes - The currently selected attributes in the drilldown chain.
+ * @returns Filtered drilldown paths that are still available for selection.
  */
 export function getAvailableDrilldownPaths(
   drilldownPaths: (Attribute | Hierarchy)[],
@@ -216,9 +220,9 @@ export function getAvailableDrilldownPaths(
 
 /**
  * Collects the currently selected attributes in the drilldown chain.
- * @param initialDimension - The initial dimension
- * @param drilldownSelections - The drilldown selections
- * @returns The currently selected attributes in the drilldown chain
+ * @param initialDimension - The initial dimension.
+ * @param drilldownSelections - The drilldown selections.
+ * @returns The currently selected attributes in the drilldown chain.
  */
 export function getSelectedDrilldownAttributes(
   initialDimension: Attribute | Column | StyledColumn,

@@ -1,16 +1,16 @@
 import flow from 'lodash-es/flow';
 
-import { SisenseChartDataPointsEventHandler } from '@/domains/visualizations/components/chart/components/sisense-chart/types.js';
-import { SisenseChartDataPointEventHandler } from '@/domains/visualizations/components/chart/components/sisense-chart/types.js';
+import type { SisenseChartDataPointsEventHandler } from '@/domains/visualizations/components/chart/components/sisense-chart/types.js';
+import type { SisenseChartDataPointEventHandler } from '@/domains/visualizations/components/chart/components/sisense-chart/types.js';
 import { withEventHandlers } from '@/domains/visualizations/core/chart-options-processor/apply-event-handlers.js';
-import { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
+import type { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
 import { withCommonHighchartsOptions } from '@/domains/visualizations/core/chart-options-processor/common-highcharts-option-service.js';
 import { withThemeOptions } from '@/domains/visualizations/core/chart-options-processor/theme-option-service.js';
-import { BeforeRenderHandler } from '@/props';
+import type { BeforeRenderHandler } from '@/props';
 
-import { TypedDataOptionsInternal, TypedDesignOptions } from '../../types.js';
-import { TypedChartData } from '../../types.js';
-import { BuildContext, HighchartBasedChartTypes, HighchartsOptionsBuilder } from '../types.js';
+import type { TypedDataOptionsInternal, TypedDesignOptions } from '../../types.js';
+import type { TypedChartData } from '../../types.js';
+import type { BuildContext, HighchartBasedChartTypes, HighchartsOptionsBuilder } from '../types.js';
 
 export const buildHighchartsOptions = <CT extends HighchartBasedChartTypes>({
   highchartsOptionsBuilder: builder,

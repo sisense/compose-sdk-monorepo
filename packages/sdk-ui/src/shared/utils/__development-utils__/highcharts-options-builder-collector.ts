@@ -3,7 +3,7 @@
  * This enables comprehensive runtime data collection for all builder methods,
  * making it easier to generate unit tests and understand builder behavior.
  */
-import {
+import type {
   HighchartBasedChartTypes,
   HighchartsOptionsBuilder,
 } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/types.js';
@@ -12,13 +12,13 @@ import { withInputOutputCollection } from './input-output-collector.js';
 
 /**
  * Generic decorator that wraps all methods of an object with input/output collection.
- * Uses currying pattern: withMethodsInputOutputCollection(config)(objectToDecorate)
+ * Uses currying pattern: withMethodsInputOutputCollection(config)(objectToDecorate).
  *
  * This enables comprehensive runtime data collection for all object methods,
  * making it easier to generate unit tests and understand object behavior.
  *
- * @param options - Configuration options for the collection behavior
- * @returns Function that takes the object to decorate and returns the decorated object
+ * @param options - Configuration options for the collection behavior.
+ * @returns Function that takes the object to decorate and returns the decorated object.
  *
  * @example
  * ```ts
@@ -33,9 +33,9 @@ import { withInputOutputCollection } from './input-output-collector.js';
  * ```
  */
 export function withMethodsInputOutputCollection<T extends Record<string, any>>(options: {
-  /** Name identifier for the object (used in collection namespacing) */
+  /** Name identifier for the object (used in collection namespacing). */
   objectName: string;
-  /** Maximum number of unique snapshots to collect per method (default: 100) */
+  /** Maximum number of unique snapshots to collect per method (default: 100). */
   maxSnapshots?: number;
 }) {
   const { objectName, maxSnapshots = 100 } = options;
@@ -62,13 +62,13 @@ export function withMethodsInputOutputCollection<T extends Record<string, any>>(
 
 /**
  * Specific decorator for HighchartsOptionsBuilder that follows the generic pattern.
- * Uses currying pattern: withHighchartsOptionsBuilderCollection(config)(builderToDecorate)
+ * Uses currying pattern: withHighchartsOptionsBuilderCollection(config)(builderToDecorate).
  *
  * Each method gets its own collection namespace (e.g., "barBuilder.getChart", "barBuilder.getSeries")
  * to enable granular analysis of how different parts of the chart configuration are built.
  *
- * @param options - Configuration options for the collection behavior
- * @returns Function that takes the builder to decorate and returns the decorated builder
+ * @param options - Configuration options for the collection behavior.
+ * @returns Function that takes the builder to decorate and returns the decorated builder.
  *
  * @example
  * ```ts
@@ -84,9 +84,9 @@ export function withMethodsInputOutputCollection<T extends Record<string, any>>(
 export function withHighchartsOptionsBuilderDataCollection<
   CT extends HighchartBasedChartTypes,
 >(options: {
-  /** Name identifier for the builder (used in collection namespacing) */
+  /** Name identifier for the builder (used in collection namespacing). */
   builderName: string;
-  /** Maximum number of unique snapshots to collect per method (default: 100) */
+  /** Maximum number of unique snapshots to collect per method (default: 100). */
   maxSnapshots?: number;
 }) {
   return function decorator(builder: HighchartsOptionsBuilder<CT>): HighchartsOptionsBuilder<CT> {

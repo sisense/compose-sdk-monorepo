@@ -1,4 +1,4 @@
-import { FormulaContext, FormulaJaql } from '../../types.js';
+import type { FormulaContext, FormulaJaql } from '../../types.js';
 
 type RequireOnlyOne<T, Keys extends keyof T = keyof T> = Pick<T, Exclude<keyof T, Keys>> &
   {
@@ -10,7 +10,7 @@ export type JaqlContext = Record<string, Partial<FilterJaqlInternal>>;
 export type Id = string;
 
 /**
- * Data source as specified in the jaql
+ * Data source as specified in the jaql.
  *
  * @internal
  */
@@ -28,7 +28,7 @@ export type JaqlDataSource = {
 
 /**
  * Data source as specified in the jaql
- * but with required filelds
+ * but with required filelds.
  *
  * @internal
  */

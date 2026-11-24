@@ -1,5 +1,4 @@
-/* eslint-disable max-lines */
-import { FunctionContext, NodeInput, ProcessedArg, QueryElement } from '../../types.js';
+import type { FunctionContext, NodeInput, ProcessedArg, QueryElement } from '../../types.js';
 import { findBestMatch, SUGGESTION_THRESHOLD } from '../utils/fuzzy-match.js';
 import { executeFunction } from './execute-function.js';
 import { getCustomProcessor } from './factory-function-processors.js';
@@ -15,7 +14,7 @@ import { processArg } from './process-arg.js';
  * Recursively processes a parsed JSON object to execute filterFactory and measureFactory functions.
  * It includes comprehensive validation based on function schemas.
  *
- * @param input - The input containing parsed object and context
+ * @param input - The input containing parsed object and context.
  * @returns The result of the executed function or the processed nested structure.
  */
 export function processNode(input: NodeInput): QueryElement {

@@ -49,8 +49,8 @@ Constructor for the `Chart` component.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service |
-| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service |
+| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service. |
+| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service. |
 
 #### Returns
 
@@ -77,7 +77,7 @@ connects to the data source, executes a query, and loads the data as specified i
 To learn more about using data from a Sisense data source, see the
 [Compose SDK Charts Guide](/guides/sdk/guides/charts/guide-compose-sdk-charts.html#sisense-data).
 
-OR
+OR.
 
 (2) Explicit [`Data`](../../sdk-data/interfaces/interface.Data.md), which is made up of an array of
 [`Column`](../../sdk-data/interfaces/interface.Column.md) objects and a two-dimensional array of row data. This approach
@@ -86,7 +86,7 @@ allows the chart component to be used with any data you provide.
 To learn more about using data from an external data source, see the
 [Compose SDK Charts Guide](/guides/sdk/guides/charts/guide-compose-sdk-charts.html#explicit-data).
 
-Example data in the proper format:
+The example below shows data in the proper format.
 
 ```ts
 const sampleData = {
@@ -203,7 +203,7 @@ This callback is not supported for Areamap Chart, Scattermap Chart, Table, and P
 
 > **dataPointClick**: `EventEmitter`\< [`ChartDataPointClickEvent`](../type-aliases/type-alias.ChartDataPointClickEvent.md) \>
 
-Click handler callback for a data point
+Click handler callback for a data point.
 
 ***
 
@@ -211,7 +211,7 @@ Click handler callback for a data point
 
 > **dataPointContextMenu**: `EventEmitter`\< [`ChartDataPointContextMenuEvent`](../type-aliases/type-alias.ChartDataPointContextMenuEvent.md) \>
 
-Context menu handler callback for a data point
+Context menu handler callback for a data point.
 
 ***
 
@@ -219,7 +219,7 @@ Context menu handler callback for a data point
 
 > **dataPointsSelect**: `EventEmitter`\< [`ChartDataPointsEvent`](../type-aliases/type-alias.ChartDataPointsEvent.md) \>
 
-Handler callback for selection of multiple data points
+Handler callback for selection of multiple data points.
 
 ***
 
@@ -236,7 +236,7 @@ It can be used to inject modification of queried data.
 
 > **sisenseContextService**: [`SisenseContextService`](../contexts/class.SisenseContextService.md)
 
-Sisense context service
+Sisense context service.
 
 ***
 
@@ -244,4 +244,4 @@ Sisense context service
 
 > **themeService**: [`ThemeService`](../contexts/class.ThemeService.md)
 
-Theme service
+Theme service.

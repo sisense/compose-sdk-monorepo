@@ -1,11 +1,7 @@
-import {
-  createFilterFromJaql,
-  FilterJaql,
-  IncludeAllFilterJaql,
-  IncludeMembersFilterJaql,
-} from '@sisense/sdk-data';
+import type { FilterJaql, IncludeAllFilterJaql, IncludeMembersFilterJaql } from '@sisense/sdk-data';
+import { createFilterFromJaql } from '@sisense/sdk-data';
 
-import { Panel, PanelItem } from './types.js';
+import type { Panel, PanelItem } from './types.js';
 
 /**
  * Extracts filter model components from a FilterJaql object.

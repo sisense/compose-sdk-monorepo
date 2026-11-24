@@ -56,7 +56,7 @@ export type UseCustomWidgetExcelDownloadResult = {
  * **Repeat rows** sets `mergeRows: false`; **Merge rows** sets `mergeRows: true`.
  *
  * @param props - Custom widget data plus `baseHeaderConfig` (typically from {@link useCustomWidgetCsvDownload}).
- * @returns Header config for {@link WidgetContainer}
+ * @returns Header config for {@link WidgetContainer}.
  */
 export function useCustomWidgetExcelDownload(
   props: UseCustomWidgetExcelDownloadParams,

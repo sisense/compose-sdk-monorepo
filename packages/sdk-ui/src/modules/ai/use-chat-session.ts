@@ -7,7 +7,7 @@ import { useLastNlqResponseFromHistory } from '@/modules/ai/use-last-nlq-respons
 
 import { useChatHistory } from './api/chat-history';
 import { useSendChatMessage } from './api/hooks';
-import {
+import type {
   ChatContextDetails,
   ChatMessage,
   NlqMessage,
@@ -46,8 +46,8 @@ export const isTextMessage = (message: ChatMessage | null | undefined): message 
  *
  * If a chat session does not already exist, then one is created.
  *
- * @param {string} contextTitle - the title of the data model or perspective
- * @param {ChatContextDetails} [contextDetails] - optional chat context details
+ * @param {string} contextTitle - The title of the data model or perspective.
+ * @param {ChatContextDetails} [contextDetails] - Optional chat context details.
  * @internal
  */
 export const useChatSession = (

@@ -3,18 +3,19 @@ import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { type TFunction } from '@sisense/sdk-common';
-import { Attribute, Column, filterFactory, MembersFilter } from '@sisense/sdk-data';
+import type { Attribute, Column, MembersFilter } from '@sisense/sdk-data';
+import { filterFactory } from '@sisense/sdk-data';
 import last from 'lodash-es/last';
 
 import { translateColumnToAttribute } from '@/domains/visualizations/core/chart-data-options/utils';
 import { TranslatableError } from '@/infra/translation/translatable-error';
 import { useSyncedState } from '@/shared/hooks/use-synced-state';
 import { isSameAttribute } from '@/shared/utils/filters';
-import { ChartDataPoint, DataPoint, DrilldownSelection, StyledColumn } from '@/types.js';
+import type { ChartDataPoint, DataPoint, DrilldownSelection, StyledColumn } from '@/types.js';
 
 import { getAvailableDrilldownPaths, getSelectedDrilldownAttributes } from '../drilldown-utils.js';
 import '../drilldown.scss';
-import { Hierarchy } from '../hierarchy-model';
+import type { Hierarchy } from '../hierarchy-model';
 
 type UseDrilldownCoreParams = {
   drilldownPaths?: (Attribute | Hierarchy)[];

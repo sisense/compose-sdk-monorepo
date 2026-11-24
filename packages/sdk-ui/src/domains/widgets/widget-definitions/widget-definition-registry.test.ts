@@ -1,9 +1,10 @@
 import { TabberButtonsWidget } from '@/domains/widgets/components/tabber-buttons-widget';
+import { toLegacyWidgetDefinition } from '@/infra/plugins/widget-plugins/to-legacy-widget-definition';
 
 import { BUILT_IN_WIDGETS } from '../built-in-widgets';
 import { PLUGIN_ABILITY_DEFAULTS } from '../widget-identity/ability-defaults';
 import type { BuiltInWidgetKey } from '../widget-identity/types';
-import { isBuiltInWidgetKey } from '../widget-identity/widget-key';
+import { customWidgetKey, isBuiltInWidgetKey } from '../widget-identity/widget-key';
 import type { WidgetKey } from '../widget-identity/widget-key';
 import type { BuiltInWidget } from '../widget-metadata/built-in-widget';
 import { loadingSkeletonOf } from '../widget-metadata/loading-skeleton';
@@ -33,45 +34,56 @@ describe('WidgetDefinitionRegistry', () => {
       registry.subscribe(listener);
       const component = createMockComponent();
 
-      registry.registerComponent('chart-a', component, 'legacy');
-      registry.registerComponent('chart-a', component, 'legacy');
-      registry.registerComponent('tabber-buttons', component, 'legacy');
-      registry.unregisterComponent('missing', 'legacy');
+      registry.register(toLegacyWidgetDefinition('chart-a', component), 'legacy');
+      registry.register(toLegacyWidgetDefinition('chart-a', component), 'legacy');
+      registry.register(toLegacyWidgetDefinition('tabber-buttons', component), 'legacy');
+      registry.unregister(customWidgetKey('missing'), 'legacy');
       expect(registry.getVersion()).toBe(1);
 
-      registry.unregisterComponent('chart-a', 'legacy');
+      registry.unregister(customWidgetKey('chart-a'), 'legacy');
       expect(registry.getVersion()).toBe(2);
       expect(listener).toHaveBeenCalledTimes(2);
+    });
+
+    it('bumps the version before it notifies, so a listener reads the new one', () => {
+      const registry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
+      const seenVersions: number[] = [];
+      registry.subscribe(() => seenVersions.push(registry.getVersion()));
+
+      registry.register(toLegacyWidgetDefinition('chart-a', createMockComponent()), 'legacy');
+      registry.unregister(customWidgetKey('chart-a'), 'legacy');
+
+      expect(seenVersions).toEqual([1, 2]);
     });
 
     it('shares its contents, version and root with every view', () => {
       const registry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
       const view = registry.view();
 
-      view.registerComponent('chart-a', createMockComponent(), 'legacy');
+      view.register(toLegacyWidgetDefinition('chart-a', createMockComponent()), 'legacy');
 
       expect(view).not.toBe(registry);
-      expect(registry.hasComponent('chart-a')).toBe(true);
+      expect(registry.has(customWidgetKey('chart-a'))).toBe(true);
       expect(registry.getVersion()).toBe(view.getVersion());
       expect(view.root).toBe(registry);
     });
   });
 
-  describe('compatibility accessors', () => {
+  describe('legacy custom widget registrations', () => {
     it('should register and retrieve a component', () => {
       const registry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
       const component = createMockComponent();
 
-      registry.registerComponent('my-widget', component, 'legacy');
+      registry.register(toLegacyWidgetDefinition('my-widget', component), 'legacy');
 
-      expect(registry.hasComponent('my-widget')).toBe(true);
-      expect(registry.getComponent('my-widget')).toBe(component);
+      expect(registry.has(customWidgetKey('my-widget'))).toBe(true);
+      expect(registry.get(customWidgetKey('my-widget'))?.visualization.Component).toBe(component);
     });
 
     it('should give a component registration the plugin default abilities', () => {
       const registry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
 
-      registry.registerComponent('my-widget', createMockComponent(), 'legacy');
+      registry.register(toLegacyWidgetDefinition('my-widget', createMockComponent()), 'legacy');
 
       expect(registry.get('custom:my-widget')?.abilities).toBe(PLUGIN_ABILITY_DEFAULTS);
     });
@@ -79,56 +91,58 @@ describe('WidgetDefinitionRegistry', () => {
     it('should return undefined for unregistered widget type', () => {
       const registry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
 
-      expect(registry.hasComponent('unknown')).toBe(false);
-      expect(registry.getComponent('unknown')).toBeUndefined();
+      expect(registry.has(customWidgetKey('unknown'))).toBe(false);
+      expect(registry.get(customWidgetKey('unknown'))?.visualization.Component).toBeUndefined();
     });
 
     it('should unregister legacy entry by type name and source', () => {
       const registry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
       const component = createMockComponent();
 
-      registry.registerComponent('my-widget', component, 'legacy');
-      expect(registry.hasComponent('my-widget')).toBe(true);
+      registry.register(toLegacyWidgetDefinition('my-widget', component), 'legacy');
+      expect(registry.has(customWidgetKey('my-widget'))).toBe(true);
 
-      registry.unregisterComponent('my-widget', 'legacy');
-      expect(registry.hasComponent('my-widget')).toBe(false);
-      expect(registry.getComponent('my-widget')).toBeUndefined();
+      registry.unregister(customWidgetKey('my-widget'), 'legacy');
+      expect(registry.has(customWidgetKey('my-widget'))).toBe(false);
+      expect(registry.get(customWidgetKey('my-widget'))?.visualization.Component).toBeUndefined();
     });
 
     it('should not unregister when source does not match', () => {
       const registry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
       const component = createMockComponent();
 
-      registry.registerComponent('my-widget', component, 'plugin');
-      registry.unregisterComponent('my-widget', 'legacy');
+      registry.register(toLegacyWidgetDefinition('my-widget', component), 'plugin');
+      registry.unregister(customWidgetKey('my-widget'), 'legacy');
 
-      expect(registry.hasComponent('my-widget')).toBe(true);
-      expect(registry.getComponent('my-widget')).toBe(component);
+      expect(registry.has(customWidgetKey('my-widget'))).toBe(true);
+      expect(registry.get(customWidgetKey('my-widget'))?.visualization.Component).toBe(component);
     });
 
     it.each<RuntimeWidgetDefinitionSource>(['plugin', 'legacy'])(
-      'should resolve getComponent("x") through the custom:x key (%s)',
+      'should register a legacy definition under the custom:x key (%s)',
       (source) => {
         const registry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
         const component = createMockComponent();
 
-        registry.registerComponent('x', component, source);
+        registry.register(toLegacyWidgetDefinition('x', component), source);
 
         expect(registry.get('custom:x')).toMatchObject({
           key: 'custom:x',
           displayName: 'x',
           visualization: { Component: component },
         });
-        expect(registry.getComponent('x')).toBe(component);
-        expect(registry.getComponent('x', source)).toBe(component);
+        expect(registry.get(customWidgetKey('x'))?.visualization.Component).toBe(component);
+        expect(registry.get(customWidgetKey('x'), source)?.visualization.Component).toBe(component);
       },
     );
 
     it('should resolve the built-in tabber through the static map', () => {
       const registry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
 
-      expect(registry.hasComponent('tabber-buttons')).toBe(true);
-      expect(registry.getComponent('tabber-buttons')).toBe(TabberButtonsWidget);
+      expect(registry.has(customWidgetKey('tabber-buttons'))).toBe(true);
+      expect(registry.get(customWidgetKey('tabber-buttons'))?.visualization.Component).toBe(
+        TabberButtonsWidget,
+      );
     });
   });
 
@@ -160,47 +174,114 @@ describe('WidgetDefinitionRegistry', () => {
         const incomingComponent = createMockComponent();
 
         if (existing === 'plugin' || existing === 'legacy') {
-          registry.registerComponent(customWidgetType, existingComponent, existing);
+          registry.register(
+            toLegacyWidgetDefinition(customWidgetType, existingComponent),
+            existing,
+          );
         }
-        registry.registerComponent(customWidgetType, incomingComponent, incoming);
+        registry.register(toLegacyWidgetDefinition(customWidgetType, incomingComponent), incoming);
 
         const winningExistingComponent =
           existing === 'internal' ? TabberButtonsWidget : existingComponent;
         const expectedComponent =
           winner === 'incoming' ? incomingComponent : winningExistingComponent;
         const expectedSource = winner === 'incoming' || existing === 'none' ? incoming : existing;
-        expect(registry.getComponent(customWidgetType)).toBe(expectedComponent);
+        expect(registry.get(customWidgetKey(customWidgetType))?.visualization.Component).toBe(
+          expectedComponent,
+        );
         expect(registry.has(`custom:${customWidgetType}`, expectedSource)).toBe(true);
       },
     );
 
+    it('should reveal the legacy definition again when the shadowing plugin is unregistered', () => {
+      const registry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
+      const legacyComponent = createMockComponent();
+      const pluginComponent = createMockComponent();
+      registry.register(toLegacyWidgetDefinition('widget', legacyComponent), 'legacy');
+      registry.register(toLegacyWidgetDefinition('widget', pluginComponent), 'plugin');
+      expect(registry.get('custom:widget')?.visualization.Component).toBe(pluginComponent);
+
+      registry.unregister('custom:widget', 'plugin');
+
+      expect(registry.get('custom:widget')?.visualization.Component).toBe(legacyComponent);
+      expect(registry.has('custom:widget', 'legacy')).toBe(true);
+      expect(registry.has('custom:widget', 'plugin')).toBe(false);
+    });
+
+    it('should keep the legacy tier readable while a plugin shadows the key', () => {
+      const registry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
+      const legacyComponent = createMockComponent();
+      const pluginComponent = createMockComponent();
+      registry.register(toLegacyWidgetDefinition('widget', pluginComponent), 'plugin');
+      registry.register(toLegacyWidgetDefinition('widget', legacyComponent), 'legacy');
+
+      expect(registry.get('custom:widget')?.visualization.Component).toBe(pluginComponent);
+      expect(registry.get('custom:widget', 'legacy')?.visualization.Component).toBe(
+        legacyComponent,
+      );
+      expect(registry.getAll().filter((definition) => definition.key === 'custom:widget')).toEqual([
+        registry.get('custom:widget', 'plugin'),
+      ]);
+    });
+
+    it('should not notify when a write lands in a tier the plugin shadows', () => {
+      const registry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
+      const listener = vi.fn();
+      const pluginComponent = createMockComponent();
+      registry.register(toLegacyWidgetDefinition('widget', pluginComponent), 'plugin');
+      const version = registry.getVersion();
+      registry.subscribe(listener);
+
+      registry.register(toLegacyWidgetDefinition('widget', createMockComponent()), 'legacy');
+      expect(registry.getVersion()).toBe(version);
+      expect(registry.has('custom:widget', 'legacy')).toBe(true);
+      expect(registry.get('custom:widget')?.visualization.Component).toBe(pluginComponent);
+
+      registry.unregister('custom:widget', 'legacy');
+
+      expect(registry.getVersion()).toBe(version);
+      expect(listener).not.toHaveBeenCalled();
+      expect(registry.get('custom:widget')?.visualization.Component).toBe(pluginComponent);
+      expect(registry.has('custom:widget', 'legacy')).toBe(false);
+    });
+
     it('should ignore a plugin on a built-in key with one [Plugin] warning', () => {
       const registry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
 
-      registry.registerComponent('tabber-buttons', createMockComponent(), 'plugin');
+      registry.register(
+        toLegacyWidgetDefinition('tabber-buttons', createMockComponent()),
+        'plugin',
+      );
 
       expect(consoleWarnSpy).toHaveBeenCalledTimes(1);
       expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('[Plugin]'));
       expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('custom:tabber-buttons'));
-      expect(registry.getComponent('tabber-buttons')).toBe(TabberButtonsWidget);
-      expect(registry.hasComponent('tabber-buttons', 'plugin')).toBe(false);
+      expect(registry.get(customWidgetKey('tabber-buttons'))?.visualization.Component).toBe(
+        TabberButtonsWidget,
+      );
+      expect(registry.has(customWidgetKey('tabber-buttons'), 'plugin')).toBe(false);
     });
 
     it('should silently ignore the legacy tabber seed (Angular and Vue mounts)', () => {
       const registry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
 
-      registry.registerComponent('tabber-buttons', createMockComponent(), 'legacy');
+      registry.register(
+        toLegacyWidgetDefinition('tabber-buttons', createMockComponent()),
+        'legacy',
+      );
 
       expect(consoleWarnSpy).not.toHaveBeenCalled();
-      expect(registry.hasComponent('tabber-buttons', 'legacy')).toBe(false);
-      expect(registry.getComponent('tabber-buttons')).toBe(TabberButtonsWidget);
+      expect(registry.has(customWidgetKey('tabber-buttons'), 'legacy')).toBe(false);
+      expect(registry.get(customWidgetKey('tabber-buttons'))?.visualization.Component).toBe(
+        TabberButtonsWidget,
+      );
     });
 
     it('should store a plugin named like a built-in key under custom:<name>', () => {
       const registry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
       const component = createMockComponent();
 
-      registry.registerComponent('line', component, 'plugin');
+      registry.register(toLegacyWidgetDefinition('line', component), 'plugin');
 
       expect(registry.get('custom:line')?.visualization.Component).toBe(component);
       // The bare key stays the built-in line chart.
@@ -234,8 +315,8 @@ describe('WidgetDefinitionRegistry', () => {
 
     it('should scope unregister to the given tier', () => {
       const registry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
-      registry.registerComponent('legacy-widget', createMockComponent(), 'legacy');
-      registry.registerComponent('plugin-widget', createMockComponent(), 'plugin');
+      registry.register(toLegacyWidgetDefinition('legacy-widget', createMockComponent()), 'legacy');
+      registry.register(toLegacyWidgetDefinition('plugin-widget', createMockComponent()), 'plugin');
 
       registry.unregister('custom:legacy-widget', 'plugin');
       registry.unregister('custom:plugin-widget', 'legacy');
@@ -254,7 +335,7 @@ describe('WidgetDefinitionRegistry', () => {
         const registry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
 
         registry.unregister('custom:tabber-buttons', source);
-        registry.unregisterComponent('tabber-buttons', source);
+        registry.unregister(customWidgetKey('tabber-buttons'), source);
 
         expect(registry.has('custom:tabber-buttons', 'internal')).toBe(true);
       },
@@ -262,8 +343,8 @@ describe('WidgetDefinitionRegistry', () => {
 
     it('should list each tier with getAll', () => {
       const registry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
-      registry.registerComponent('plugin-widget', createMockComponent(), 'plugin');
-      registry.registerComponent('legacy-widget', createMockComponent(), 'legacy');
+      registry.register(toLegacyWidgetDefinition('plugin-widget', createMockComponent()), 'plugin');
+      registry.register(toLegacyWidgetDefinition('legacy-widget', createMockComponent()), 'legacy');
 
       const keysOf = (source?: 'internal' | RuntimeWidgetDefinitionSource): WidgetKey[] =>
         registry.getAll(source).map((definition) => definition.key);
@@ -276,6 +357,23 @@ describe('WidgetDefinitionRegistry', () => {
         'custom:plugin-widget',
         'custom:legacy-widget',
       ]);
+    });
+
+    it('lists a shadowed legacy definition under its own tier, and once overall', () => {
+      const registry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
+      const legacy = toLegacyWidgetDefinition('shared-widget', createMockComponent());
+      const plugin = toLegacyWidgetDefinition('shared-widget', createMockComponent());
+      registry.register(legacy, 'legacy');
+      registry.register(plugin, 'plugin');
+
+      expect(registry.getAll('legacy')).toEqual([legacy]);
+      expect(registry.getAll('plugin')).toEqual([plugin]);
+      // Unfiltered, the key is reported once, through the tier it resolves to.
+      expect(
+        registry
+          .getAll()
+          .filter((definition) => definition.key === customWidgetKey('shared-widget')),
+      ).toEqual([plugin]);
     });
 
     it('should register a full definition unchanged and record its tier', () => {

@@ -1,7 +1,7 @@
 import { type FunctionComponent } from 'react';
 
 import { asSisenseComponent } from '../../../infra/decorators/component-decorators/as-sisense-component';
-import { ExecuteQueryProps } from '../../../props';
+import type { ExecuteQueryProps } from '../../../props';
 import { usePrevious } from '../../../shared/hooks/use-previous';
 import { useExecuteQueryInternal } from '../hooks/use-execute-query';
 
@@ -38,8 +38,8 @@ import { useExecuteQueryInternal } from '../hooks/use-execute-query';
  * }
  * </ExecuteQuery>
  * ```
- * @param props - ExecuteQuery properties
- * @returns ExecuteQuery component
+ * @param props - ExecuteQuery properties.
+ * @returns ExecuteQuery component.
  * @group Queries
  * @public
  */

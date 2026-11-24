@@ -14,7 +14,7 @@ Event of a data point on a KPI card.
 
 **nativeEvent**: `MouseEvent`
 
-Native MouseEvent
+Native MouseEvent.
 
 ***
 
@@ -22,4 +22,4 @@ Native MouseEvent
 
 **point**: [`KpiDataPoint`](type-alias.KpiDataPoint.md)
 
-Data point that was clicked or right-clicked
+Data point that was clicked or right-clicked.

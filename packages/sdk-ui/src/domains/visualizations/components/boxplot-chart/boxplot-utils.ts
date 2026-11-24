@@ -1,4 +1,4 @@
-import {
+import type {
   Attribute,
   DataSource,
   Filter,
@@ -9,9 +9,9 @@ import {
 import isNull from 'lodash-es/isNull';
 
 import { type ClientApplication } from '../../../../infra/app/types.js';
-import { executeQuery as executeQueryFunction } from '../../../query-execution/core/execute-query.js';
+import type { executeQuery as executeQueryFunction } from '../../../query-execution/core/execute-query.js';
 import { translateBoxplotDataOptions } from '../../core/chart-data-options/translate-boxplot-data-options.js';
-import {
+import type {
   BoxplotChartCustomDataOptions,
   BoxplotChartDataOptionsInternal,
   StyledColumn,

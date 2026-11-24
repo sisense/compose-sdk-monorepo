@@ -1,9 +1,9 @@
-import { Data } from '@sisense/sdk-data';
+import type { Data } from '@sisense/sdk-data';
 
 import { withBlurredRows } from '../__test-helpers__';
 import { Chart } from '../domains/visualizations/components/chart';
-import { BoxplotChartProps } from '../props';
-import { BoxplotStyleOptions } from '../types';
+import type { BoxplotChartProps } from '../props';
+import type { BoxplotStyleOptions } from '../types';
 import { templateForComponent } from './template';
 
 const template = templateForComponent(Chart);

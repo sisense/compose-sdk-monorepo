@@ -1,10 +1,10 @@
-import {
+import type {
   CategoricalChartDataOptions,
   CategoricalChartDataOptionsInternal,
 } from '@/domains/visualizations/core/chart-data-options/types';
-import { CategoricalChartData } from '@/domains/visualizations/core/chart-data/types';
-import { FunnelChartDesignOptions as FunnelDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
-import { FunnelStyleOptions } from '@/types';
+import type { CategoricalChartData } from '@/domains/visualizations/core/chart-data/types';
+import type { FunnelChartDesignOptions as FunnelDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
+import type { FunnelStyleOptions } from '@/types';
 
 /**
  * Funnel chart specific type aliases for better readability.

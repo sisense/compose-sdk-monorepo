@@ -1,11 +1,11 @@
 import { resolveHeaderMenuItems } from '@/domains/shared/header';
 
-import { WidgetHeaderMenuConfig } from './widget-header-config.js';
+import type { WidgetHeaderMenuConfig } from './widget-header-config.js';
 import { WidgetMenuButton } from './widget-menu-button.js';
 
 export interface WidgetHeaderMenuProps {
   /**
-   * Configuration options for the widget header menu
+   * Configuration options for the widget header menu.
    */
   config?: WidgetHeaderMenuConfig;
   /**

@@ -277,7 +277,6 @@ export function sisenseFusionPlugin(options: SisenseFusionPluginOptions): Plugin
     apply: 'build' as const,
     buildStart() {
       const folderToClean = mode === 'fusion' ? distFusionFolder : distFolder;
-      // eslint-disable-next-line security/detect-non-literal-fs-filename
       rmSync(resolve(process.cwd(), folderToClean), { recursive: true, force: true });
     },
   };

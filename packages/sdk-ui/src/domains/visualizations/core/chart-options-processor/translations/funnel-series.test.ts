@@ -1,10 +1,10 @@
 import { createAttribute } from '@sisense/sdk-data';
 
-import { CategoricalChartDataOptionsInternal } from '../../chart-data-options/types';
-import { CategoricalChartData } from '../../chart-data/types';
-import { SeriesType } from '../chart-options-service.js';
+import type { CategoricalChartDataOptionsInternal } from '../../chart-data-options/types';
+import type { CategoricalChartData } from '../../chart-data/types';
+import type { SeriesType } from '../chart-options-service.js';
 import { BaseDesignOptions } from './base-design-options.js';
-import { FunnelChartDesignOptions } from './design-options.js';
+import type { FunnelChartDesignOptions } from './design-options.js';
 import { formatFunnelChartData } from './funnel-series.js';
 
 describe('formatFunnelChartData', () => {

@@ -1,4 +1,5 @@
-import { RefObject, SyntheticEvent, useCallback, useEffect, useState } from 'react';
+import type { RefObject, SyntheticEvent } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import type { DropdownInputProps, DropdownItem } from '../../types';
 

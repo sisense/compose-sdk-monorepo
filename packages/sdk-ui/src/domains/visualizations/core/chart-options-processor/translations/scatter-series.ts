@@ -1,28 +1,30 @@
-/* eslint-disable max-params */
-
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
 import { isNumber } from '@sisense/sdk-data';
 
 import { seriesSliceWarning } from '@/shared/utils/data-limit-warning';
 
-import { CompleteThemeSettingsInternal, SeriesWithAlerts } from '../../../../../types';
+import type { CompleteThemeSettingsInternal, SeriesWithAlerts } from '../../../../../types';
 import { getPaletteColor } from '../../chart-data-options/coloring/utils';
-import {
+import type {
   ScatterChartDataOptionsInternal,
   StyledColumn,
   StyledMeasureColumn,
 } from '../../chart-data-options/types';
 import { getDataOptionTitle, isMeasureColumn } from '../../chart-data-options/utils';
 import { compareValues, SortDirectionValue } from '../../chart-data-processor/row-comparator';
-import { ComparableData } from '../../chart-data-processor/table-processor';
-import { DataColorOptions, legendColor } from '../../chart-data/data-coloring';
+import type { ComparableData } from '../../chart-data-processor/table-processor';
+import type { DataColorOptions } from '../../chart-data/data-coloring';
+import { legendColor } from '../../chart-data/data-coloring';
 import { createDataColoringFunction } from '../../chart-data/data-coloring/create-data-coloring-function';
-import { ScatterAxisCategoriesMap, ScatterDataRow, ScatterDataTable } from '../../chart-data/types';
-import { SeriesType } from '../chart-options-service';
+import type {
+  ScatterAxisCategoriesMap,
+  ScatterDataRow,
+  ScatterDataTable,
+} from '../../chart-data/types';
+import type { SeriesType } from '../chart-options-service';
 import { prepareDataLabelsOptions } from '../series-labels';
-import { MarkerSettings } from './marker-section';
-import { SeriesPointStructure } from './translations-to-highcharts';
-import { ChartDesignOptions } from './types';
+import type { MarkerSettings } from './marker-section';
+import type { SeriesPointStructure } from './translations-to-highcharts';
+import type { ChartDesignOptions } from './types';
 
 const defaultSeriesColor = '#00cee6';
 
@@ -87,8 +89,8 @@ const getComputedProperties = (
  * Fills colors for scatter chart data series.
  *
  * @param data - The scatter chart data table.
- * @param dataOptions - scatter chart data options.
- * @param themeSettings - theme settings.
+ * @param dataOptions - Scatter chart data options.
+ * @param themeSettings - Theme settings.
  * @returns A map of sorted scatter series colors.
  */
 const fillColors = (
@@ -259,7 +261,7 @@ const fillSeriesWithPoints = (
 /**
  * Retrieves the name of a single series based on the provided scatter data options.
  *
- * @param dataOptions - data options object.
+ * @param dataOptions - Data options object.
  * @returns - The name of the single series, or an empty string if no series name is found.
  */
 const getSingleSeriesName = (dataOptions?: ScatterChartDataOptionsInternal) => {

@@ -1,6 +1,6 @@
 import type { SVGProps } from 'react';
 
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 
 export const ArrowIcon = (
   props: Pick<SVGProps<SVGElement>, 'className' | 'width' | 'height' | 'fill' | 'onClick'> & {

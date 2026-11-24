@@ -5,10 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TabberButtonsWidget } from '@/domains/widgets/components/tabber-buttons-widget';
 import {
+  type ReadonlyWidgetDefinitionRegistry,
   useWidgetDefinitionRegistry,
-  type WidgetDefinitionRegistry,
 } from '@/domains/widgets/widget-definitions';
 import { abilitiesOfKey } from '@/domains/widgets/widget-identity';
+import { customWidgetKey } from '@/domains/widgets/widget-identity';
 
 import { SisenseContextProvider } from '../contexts/sisense-context/sisense-context-provider.js';
 import { CustomPluginContextProvider } from './custom-plugin-context-provider.js';
@@ -38,7 +39,10 @@ const widgetPlugin = (
   ...overrides,
 });
 
-type Probe = { registry: WidgetDefinitionRegistry; hasPlugin: (name: string) => boolean };
+type Probe = {
+  registry: ReadonlyWidgetDefinitionRegistry;
+  hasPlugin: (name: string) => boolean;
+};
 
 /** The two mount points; `CustomPluginContextProvider` is what the Angular/Vue connector mounts. */
 const MOUNT_POINTS = [
@@ -101,13 +105,17 @@ describe.each(MOUNT_POINTS)('$name', ({ mount }) => {
     const { registry } = await renderProbe([]);
 
     expect(registry.get('line', 'internal')?.key).toBe('line');
-    expect(registry.getComponent('tabber-buttons')).toBe(TabberButtonsWidget);
+    expect(registry.get(customWidgetKey('tabber-buttons'))?.visualization.Component).toBe(
+      TabberButtonsWidget,
+    );
   });
 
   it('keeps the built-in tabber over a plugin named tabber-buttons, with one warning', async () => {
     const { registry } = await renderProbe([widgetPlugin('tabber-buttons')]);
 
-    expect(registry.getComponent('tabber-buttons')).toBe(TabberButtonsWidget);
+    expect(registry.get(customWidgetKey('tabber-buttons'))?.visualization.Component).toBe(
+      TabberButtonsWidget,
+    );
     expect(consoleWarnSpy).toHaveBeenCalledTimes(1);
     expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('[Plugin]'));
   });

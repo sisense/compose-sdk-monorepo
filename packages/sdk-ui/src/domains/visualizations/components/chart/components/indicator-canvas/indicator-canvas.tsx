@@ -4,16 +4,16 @@ import { useTranslation } from 'react-i18next';
 import { NOT_AVAILABLE_TEXT } from '@/shared/const';
 
 import { useThemeContext } from '../../../../../../infra/contexts/theme-provider';
-import { IndicatorDataPointEventHandler } from '../../../../../../props';
-import { DataPointEntry, IndicatorDataPoint } from '../../../../../../types';
-import {
+import type { IndicatorDataPointEventHandler } from '../../../../../../props';
+import type { IndicatorDataPoint } from '../../../../../../types';
+import type {
   ChartDataOptionsInternal,
   IndicatorChartDataOptionsInternal,
 } from '../../../../core/chart-data-options/types';
-import { IndicatorChartData } from '../../../../core/chart-data/types';
-import { ChartData } from '../../../../core/chart-data/types';
+import type { IndicatorChartData } from '../../../../core/chart-data/types';
+import type { ChartData } from '../../../../core/chart-data/types';
 import { getDataPointMetadata } from '../../../../core/chart-options-processor/data-points';
-import {
+import type {
   GaugeSpecificDesignOptions,
   IndicatorChartDesignOptions,
 } from '../../../../core/chart-options-processor/translations/design-options';
@@ -21,18 +21,16 @@ import {
   applyFormatPlainText,
   getCompleteNumberFormatConfig,
 } from '../../../../core/chart-options-processor/translations/number-format-config';
-import { DesignOptions } from '../../../../core/chart-options-processor/translations/types';
-import { ChartRendererProps } from '../../types';
+import type { DesignOptions } from '../../../../core/chart-options-processor/translations/types';
+import type { ChartRendererProps } from '../../types';
 import { Indicator } from '../indicator/chart/indicator';
-import {
-  createLegacyChartDataOptions,
-  IndicatorLegacyChartDataOptions,
-} from '../indicator/indicator-legacy-chart-data-options';
+import type { IndicatorLegacyChartDataOptions } from '../indicator/indicator-legacy-chart-data-options';
+import { createLegacyChartDataOptions } from '../indicator/indicator-legacy-chart-data-options';
 import { createIndicatorLegacyChartOptions } from '../indicator/indicator-legacy-chart-options';
+import type { IndicatorRenderOptions } from '../indicator/indicator-render-options';
 import {
   applyIndicatorRenderOptions,
   buildRenderOptionsFromLegacyOptions,
-  IndicatorRenderOptions,
 } from '../indicator/indicator-render-options';
 
 /** Legacy chart options produced for the indicator chart. */
@@ -77,7 +75,7 @@ const createIndicatorDataPoint = (
       ...getDataPointMetadata(dataOptions.value[0]),
       value: chartData.value ?? 0,
       displayValue: createDisplayValue(chartData.value, dataOptions.value[0], chartData.valueText),
-    } as DataPointEntry;
+    };
   }
 
   if (
@@ -93,7 +91,7 @@ const createIndicatorDataPoint = (
         dataOptions.secondary[0],
         chartData.secondaryText,
       ),
-    } as DataPointEntry;
+    };
   }
 
   if (dataOptions.min && dataOptions.min.length > 0 && chartData.min !== undefined) {
@@ -101,7 +99,7 @@ const createIndicatorDataPoint = (
       ...getDataPointMetadata(dataOptions.min[0]),
       value: chartData.min,
       displayValue: createDisplayValue(chartData.min, dataOptions.min[0], chartData.minText),
-    } as DataPointEntry;
+    };
   }
 
   if (dataOptions.max && dataOptions.max.length > 0 && chartData.max !== undefined) {
@@ -109,7 +107,7 @@ const createIndicatorDataPoint = (
       ...getDataPointMetadata(dataOptions.max[0]),
       value: chartData.max,
       displayValue: createDisplayValue(chartData.max, dataOptions.max[0], chartData.maxText),
-    } as DataPointEntry;
+    };
   }
 
   return { entries };

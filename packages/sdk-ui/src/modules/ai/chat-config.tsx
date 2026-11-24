@@ -1,7 +1,8 @@
-import { createContext, ReactNode, useContext } from 'react';
+import type { ReactNode } from 'react';
+import { createContext, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { ChatContextDetails, ChatMode } from '@/modules/ai/api/types';
+import type { ChatContextDetails, ChatMode } from '@/modules/ai/api/types';
 
 /** @public */
 export interface ChatConfig {
@@ -13,7 +14,7 @@ export interface ChatConfig {
   enableFollowupQuestions: boolean;
 
   /**
-   * Number of recommended queries that should initially be shown in a chat session
+   * Number of recommended queries that should initially be shown in a chat session.
    *
    * If not specified, the default value is `4`.
    *
@@ -22,17 +23,17 @@ export interface ChatConfig {
   numOfRecommendations: number;
 
   /**
-   * Pass a custom prompt to AI when generating query recommendations
+   * Pass a custom prompt to AI when generating query recommendations.
    *
-   * e.g. "Focus on age range"
+   * e.g. "Focus on age range".
    *
    */
   customPrompt?: string;
 
   /**
-   * Number of recent prompts that should be shown in a chat session
+   * Number of recent prompts that should be shown in a chat session.
    *
-   * If not specified, the default value is `5`
+   * If not specified, the default value is `5`.
    */
   numOfRecentPrompts: number;
 
@@ -51,7 +52,7 @@ export interface ChatConfig {
    */
   chatMode?: ChatMode;
 
-  /** The input prompt text to show in the chat input box */
+  /** The input prompt text to show in the chat input box. */
   inputPromptText?: string;
 
   /**

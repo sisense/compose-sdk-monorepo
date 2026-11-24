@@ -12,7 +12,7 @@ Parameters for [useGetWidgetModel](../fusion-assets/function.useGetWidgetModel.m
 
 > **dashboardOid**: `string`
 
-Identifier of the dashboard that contains the widget
+Identifier of the dashboard that contains the widget.
 
 ***
 
@@ -20,9 +20,9 @@ Identifier of the dashboard that contains the widget
 
 > **enabled**?: `boolean`
 
-Boolean flag to control if the hook is executed
+Boolean flag to control if the hook is executed.
 
-If not specified, the default value is `true`
+If not specified, the default value is `true`.
 
 ***
 
@@ -30,4 +30,4 @@ If not specified, the default value is `true`
 
 > **widgetOid**: `string`
 
-Identifier of the widget to be retrieved
+Identifier of the widget to be retrieved.

@@ -131,8 +131,8 @@ export const FUNCTION_PROCESSORS: Record<string, CustomFunctionProcessor> = {
 /**
  * Utility function to check if a function has custom processing.
  *
- * @param functionPath - The function path to check
- * @returns True if the function has custom processing
+ * @param functionPath - The function path to check.
+ * @returns True if the function has custom processing.
  */
 export function hasCustomProcessing(functionPath: string): boolean {
   return `${functionPath}` in FUNCTION_PROCESSORS;
@@ -141,8 +141,8 @@ export function hasCustomProcessing(functionPath: string): boolean {
 /**
  * Utility function to get the custom processor for a function.
  *
- * @param functionPath - The function path to get processor for
- * @returns The processor function or undefined if no custom processing
+ * @param functionPath - The function path to get processor for.
+ * @returns The processor function or undefined if no custom processing.
  */
 export function getCustomProcessor(functionPath: string): CustomFunctionProcessor | undefined {
   return FUNCTION_PROCESSORS[`${functionPath}`];
@@ -151,7 +151,7 @@ export function getCustomProcessor(functionPath: string): CustomFunctionProcesso
 /**
  * Get all function paths that have custom processing.
  *
- * @returns Array of function paths with custom processors
+ * @returns Array of function paths with custom processors.
  */
 export function getFunctionsWithCustomProcessing(): string[] {
   return Object.keys(FUNCTION_PROCESSORS);

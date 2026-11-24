@@ -4,11 +4,11 @@ import styled from '@emotion/styled';
 import get from 'lodash-es/get';
 
 import { ThemeProvider, useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types.js';
-import { WidgetContainerStyleOptions } from '@/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types.js';
+import type { WidgetContainerStyleOptions } from '@/types';
 
 import { WidgetErrorsAndWarningsProvider } from '../widget-errors-and-warnings-context.js';
-import { WidgetHeaderConfig } from '../widget-header/types.js';
+import type { WidgetHeaderConfig } from '../widget-header/types.js';
 import { WidgetHeader } from '../widget-header/widget-header.js';
 import { getShadowValue, WidgetCornerRadius, WidgetSpaceAround } from '../widget-style-utils.js';
 

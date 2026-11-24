@@ -4,7 +4,7 @@ import {
   prepareSunburstTooltip,
 } from '@/domains/visualizations/core/chart-options-processor/translations/sunburst/sunburst-options.js';
 
-import { HighchartsOptionsBuilder } from '../../../types.js';
+import type { HighchartsOptionsBuilder } from '../../../types.js';
 
 export const sunburstHighchartsOptionsBuilder: HighchartsOptionsBuilder<'sunburst'> = {
   getChart: () => ({

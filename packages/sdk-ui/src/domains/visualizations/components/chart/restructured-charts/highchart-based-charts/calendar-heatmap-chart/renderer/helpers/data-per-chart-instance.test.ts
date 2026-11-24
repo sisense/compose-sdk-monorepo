@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { CalendarHeatmapChartData } from '../../data.js';
+import type { CalendarHeatmapChartData } from '../../data.js';
 import { getDataPerChartInstance } from './data-per-chart-instance.js';
-import { MonthInfo } from './view-helpers.js';
+import type { MonthInfo } from './view-helpers.js';
 
 // Mock the prepareChartDataForMonth function
 vi.mock('./data-helpers.js', () => ({

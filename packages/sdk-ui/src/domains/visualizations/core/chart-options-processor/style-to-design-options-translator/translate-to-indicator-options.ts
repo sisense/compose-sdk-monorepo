@@ -1,6 +1,6 @@
-import { IndicatorStyleOptions } from '../../../../../types';
+import type { IndicatorStyleOptions } from '../../../../../types';
 import { BaseDesignOptions } from '../translations/base-design-options';
-import {
+import type {
   GaugeSpecificDesignOptions,
   IndicatorChartDesignOptions,
   NumericSpecificDesignOptions,
@@ -25,7 +25,7 @@ export function getIndicatorChartDesignOptions(
         ...(styleOptions.tickerBarHeight
           ? { tickerBarHeight: styleOptions.tickerBarHeight }
           : null),
-      } as GaugeSpecificDesignOptions;
+      };
       break;
   }
 

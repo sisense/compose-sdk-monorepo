@@ -1,4 +1,4 @@
-import { MetadataItem } from '@sisense/sdk-data';
+import type { MetadataItem } from '@sisense/sdk-data';
 
 import { MOCK_METADATA } from '../__mocks__/mock-metadata.js';
 import { normalizeLastRowSorting, preparePivotRowJaqlSortOptions } from './pivot-query-utils.js';

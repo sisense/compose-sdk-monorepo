@@ -1,13 +1,10 @@
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { isDatetime, isNumber } from '@sisense/sdk-data';
 import isObject from 'lodash-es/isObject';
 
 import { NOT_AVAILABLE_DATA_VALUE } from '@/shared/const';
 import { parseISOWithTimezoneCheck } from '@/shared/utils/parseISOWithTimezoneCheck';
 
-import { Column, ComparableData, CompareValue, Row, Value } from './table-processor';
+import type { Column, ComparableData, CompareValue, Row, Value } from './table-processor';
 
 export const createCompareValue = (
   displayValue: string | undefined | null,
@@ -84,7 +81,6 @@ export enum SortDirectionValue {
  * @param type - The data type of comparison to perform. Defaults to 'string'.
  * @returns {number} Returns -1 if data1 is smaller, 1 if data1 is larger, or 0 if they are equal.
  */
-// eslint-disable-next-line max-params
 export function compareValues(
   data1: ComparableValue,
   data2: ComparableValue,

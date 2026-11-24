@@ -1,11 +1,11 @@
-import {
+import type {
   SupportedChartType,
   TypedLoadDataFunction,
 } from '@/domains/visualizations/components/chart/restructured-charts/types';
-import { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor';
+import type { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor';
 
 import { getCategoricalChartDataFromTable, loadCategoricalData } from '../../helpers/data';
-import { FunnelChartData, FunnelChartDataOptionsInternal } from '../types';
+import type { FunnelChartData, FunnelChartDataOptionsInternal } from '../types';
 
 /**
  * Maximum number of data points allowed for funnel charts.

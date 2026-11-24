@@ -27,9 +27,9 @@ export type UseChartTableToggleOptions = {
 /**
  * In-memory chart↔table toggle for a single chart widget.
  *
- * @param chartType - Original chart type
- * @param options - Data options, labels, reset key, and disabled flag
- * @returns `showToggle`, `isTableView`, `applyOverride`, `toggleButton`, and `withChartTableToggle`
+ * @param chartType - Original chart type.
+ * @param options - Data options, labels, reset key, and disabled flag.
+ * @returns `showToggle`, `isTableView`, `applyOverride`, `toggleButton`, and `withChartTableToggle`.
  * @example
  * ```tsx
  * const { applyOverride, withChartTableToggle } = useChartTableToggle(props.chartType, {

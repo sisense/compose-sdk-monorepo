@@ -3,7 +3,7 @@
 /**
  * Comprehensive schema definitions for validating arguments to measureFactory and filterFactory functions.
  */
-import { ArgSchema } from '../../types.js';
+import type { ArgSchema } from '../../types.js';
 
 // Function schema registry mapping function paths to their argument schemas
 export const FACTORY_FUNCTION_SCHEMAS: Record<string, ArgSchema[]> = {
@@ -514,18 +514,18 @@ export const FACTORY_FUNCTION_SCHEMAS: Record<string, ArgSchema[]> = {
 };
 
 /**
- * Utility functions for working with function schemas
+ * Utility functions for working with function schemas.
  */
 
 /**
- * Get the schema for a specific function path
+ * Get the schema for a specific function path.
  */
 export function getFunctionSchema(functionPath: string): ArgSchema[] | undefined {
   return FACTORY_FUNCTION_SCHEMAS[`${functionPath}`];
 }
 
 /**
- * Get required argument count for a function
+ * Get required argument count for a function.
  */
 export function getRequiredArgCount(functionPath: string): number {
   const schema = getFunctionSchema(functionPath);
@@ -533,7 +533,7 @@ export function getRequiredArgCount(functionPath: string): number {
 }
 
 /**
- * Get maximum argument count for a function
+ * Get maximum argument count for a function.
  */
 export function getMaxArgCount(functionPath: string): number {
   const schema = getFunctionSchema(functionPath);

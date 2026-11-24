@@ -1,4 +1,4 @@
-import { Attribute, DateDimension, Dimension } from '@sisense/sdk-data';
+import type { Attribute, DateDimension, Dimension } from '@sisense/sdk-data';
 
 /**
  * Properties for the `DimensionsBrowser` component.
@@ -45,6 +45,22 @@ export type DimensionsBrowserProps = {
    * Whether to collapse all dimensions by default.
    */
   collapseAll?: boolean;
+
+  /**
+   * The attribute picked before, for a browser that reopens on a pick: marked, and scrolled into
+   * view.
+   */
+  selectedAttributeConfig?: SelectedAttributeConfig;
+};
+
+/**
+ * Config for marking the attribute picked before.
+ */
+export type SelectedAttributeConfig = {
+  /** Whether the attribute is the one picked before. */
+  isSelected(this: void, attribute: AttributiveElement): boolean;
+  /** What was picked on it — an aggregation, `Sum` — shown on its row. */
+  label?: string;
 };
 
 /**

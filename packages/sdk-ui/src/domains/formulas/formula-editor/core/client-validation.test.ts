@@ -46,6 +46,18 @@ describe('validateFormula', () => {
     ]);
   });
 
+  it('reads a bracket inside a text value as text, and still checks the token after it', () => {
+    expect(validateFormula("'a[b' + [Cost]", catalog, columns)).toEqual([]);
+    expect(validateFormula("'a[b' + [Costs]", catalog, columns)).toEqual([
+      expect.objectContaining({
+        from: 8,
+        to: 15,
+        severity: 'warning',
+        message: 'Unknown column [Costs]',
+      }),
+    ]);
+  });
+
   it('knows a column only by its exact name, as the context resolves it', () => {
     expect(validateFormula('[cost]', catalog, columns)).toEqual([
       expect.objectContaining({ severity: 'warning', message: 'Unknown column [cost]' }),
@@ -74,5 +86,50 @@ describe('validateFormula', () => {
     expect(errors('Sum([Cost)')).toEqual(['Unclosed bracket']);
     expect(errors('Sum(Cost])')).toEqual(['Unmatched "]"']);
     expect(errors('Sum([Cost]))')).toEqual(['Unmatched ")"']);
+  });
+});
+
+describe('validateFormula and the output type', () => {
+  const concat: FunctionEntry = {
+    name: 'Concat',
+    displayName: 'Concat',
+    group: 'text',
+    signatures: [],
+    description: '',
+  };
+  const allFunctions = [...catalog, concat];
+  const messages = (
+    text: string,
+    offered: FunctionEntry[],
+    outputType: 'measure' | 'calculatedDimension',
+  ) =>
+    validateFormula(text, offered, columns, { allFunctions, outputType })
+      .filter((d) => d.severity === 'error')
+      .map((d) => d.message);
+
+  it('names a function the other output type has as not available here', () => {
+    // A calculated dimension offers no aggregations, a measure no text functions.
+    expect(messages('Sum([Cost])', [concat], 'calculatedDimension')).toEqual([
+      'Sum is not available in a calculated dimension',
+    ]);
+    expect(messages("Concat([Cost], 'x')", catalog, 'measure')).toEqual([
+      'Concat is not available in a measure',
+    ]);
+  });
+
+  it('names Like as not available in a measure: Like( is a call, not a keyword', () => {
+    const like: FunctionEntry = { ...concat, name: 'Like', displayName: 'Like' };
+    expect(
+      validateFormula("Sum(Like([Cost], 'A%'))", catalog, columns, {
+        allFunctions: [...allFunctions, like],
+        outputType: 'measure',
+      }).map((d) => d.message),
+    ).toEqual(['Like is not available in a measure']);
+  });
+
+  it('still calls a name no catalogue has unknown', () => {
+    expect(messages('Summ([Cost])', [concat], 'calculatedDimension')).toEqual([
+      'Unknown function "Summ"',
+    ]);
   });
 });

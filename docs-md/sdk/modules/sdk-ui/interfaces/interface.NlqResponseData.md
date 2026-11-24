@@ -4,7 +4,7 @@ title: NlqResponseData
 
 # Interface NlqResponseData
 
-Response data for NLQ request
+Response data for NLQ request.
 
 ## Properties
 
@@ -12,7 +12,7 @@ Response data for NLQ request
 
 > **detailedDescription**: `string`
 
-Detailed description of the response
+Detailed description of the response.
 
 ***
 
@@ -20,7 +20,7 @@ Detailed description of the response
 
 > **followupQuestions**?: `string`[]
 
-An array of suggested followup questions
+An array of suggested followup questions.
 
 ***
 
@@ -28,7 +28,7 @@ An array of suggested followup questions
 
 > **nlqPrompt**: `string`
 
-NLQ prompt used in the request
+NLQ prompt used in the request.
 
 ***
 
@@ -36,7 +36,7 @@ NLQ prompt used in the request
 
 > **userMsg**: `string`
 
-The response message for the chat
+The response message for the chat.
 
 ***
 
@@ -44,4 +44,4 @@ The response message for the chat
 
 > **widgetProps**?: [`WidgetProps`](../type-aliases/type-alias.WidgetProps.md)
 
-Suggested widget props
+Suggested widget props.

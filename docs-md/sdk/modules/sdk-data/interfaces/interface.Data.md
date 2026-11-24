@@ -15,7 +15,7 @@ This structure can be used for user-provided data in [Chart components](../../sd
 
 > **columns**: [`Column`](interface.Column.md)[]
 
-Array of [columns](interface.Column.md)
+Array of [columns](interface.Column.md).
 
 ***
 
@@ -23,4 +23,4 @@ Array of [columns](interface.Column.md)
 
 > **rows**: ([`Cell`](interface.Cell.md) \| `number` \| `string`)[][]
 
-Two-dimensional array of data cells, each of which is either a string, number, or type [Cell](interface.Cell.md)
+Two-dimensional array of data cells, each of which is either a string, number, or type [Cell](interface.Cell.md).

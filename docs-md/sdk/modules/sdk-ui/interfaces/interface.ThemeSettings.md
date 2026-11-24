@@ -12,7 +12,7 @@ Theme settings defining the look and feel of components.
 
 > **aiChat**?: [`AiChatThemeSettings`](interface.AiChatThemeSettings.md)
 
-Theme settings specific to the AI Chatbot component
+Theme settings specific to the AI Chatbot component.
 
 ***
 
@@ -20,7 +20,7 @@ Theme settings specific to the AI Chatbot component
 
 > **chart**?: [`ChartThemeSettings`](interface.ChartThemeSettings.md)
 
-Chart theme settings
+Chart theme settings.
 
 ***
 
@@ -28,7 +28,7 @@ Chart theme settings
 
 > **filter**?: [`FilterThemeSettings`](../type-aliases/type-alias.FilterThemeSettings.md)
 
-Filter theme settings
+Filter theme settings.
 
 ***
 
@@ -36,7 +36,7 @@ Filter theme settings
 
 > **general**?: [`GeneralThemeSettings`](interface.GeneralThemeSettings.md)
 
-General theme settings
+General theme settings.
 
 ***
 
@@ -44,7 +44,7 @@ General theme settings
 
 > **palette**?: [`ColorPaletteTheme`](../type-aliases/type-alias.ColorPaletteTheme.md)
 
-Collection of colors used to color various elements
+Collection of colors used to color various elements.
 
 ***
 
@@ -52,7 +52,7 @@ Collection of colors used to color various elements
 
 > **typography**?: [`TypographyThemeSettings`](interface.TypographyThemeSettings.md)
 
-Text theme settings
+Text theme settings.
 
 ***
 
@@ -60,4 +60,4 @@ Text theme settings
 
 > **widget**?: [`WidgetThemeSettings`](../type-aliases/type-alias.WidgetThemeSettings.md)
 
-Widget theme settings
+Widget theme settings.

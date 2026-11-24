@@ -1,19 +1,19 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import {
+import type {
   SisenseChartDataPointEventHandler,
   SisenseChartDataPointsEventHandler,
 } from '@/domains/visualizations/components/chart/components/sisense-chart/types.js';
-import { ChartRendererProps } from '@/domains/visualizations/components/chart/types.js';
-import { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
+import type { ChartRendererProps } from '@/domains/visualizations/components/chart/types.js';
+import type { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
 import { HighchartsRenderer } from '@/domains/visualizations/core/highcharts-renderer';
-import { BeforeRenderHandler } from '@/props';
+import type { BeforeRenderHandler } from '@/props';
 import AlertBox from '@/shared/components/alert-box/alert-box.js';
-import { ContainerSize } from '@/shared/components/dynamic-size-container/dynamic-size-container.js';
+import type { ContainerSize } from '@/shared/components/dynamic-size-container/dynamic-size-container.js';
 
-import { TypedChartData, TypedDataOptionsInternal, TypedDesignOptions } from '../../types.js';
-import { BuildContext, HighchartBasedChartTypes, HighchartsOptionsBuilder } from '../types.js';
+import type { TypedChartData, TypedDataOptionsInternal, TypedDesignOptions } from '../../types.js';
+import type { BuildContext, HighchartBasedChartTypes, HighchartsOptionsBuilder } from '../types.js';
 import { buildHighchartsOptions } from './build-highchart-options.js';
 import { useExtraConfig } from './use-extra-config.js';
 import { isHighchartsBasedChart } from './utils.js';
@@ -139,9 +139,9 @@ export function createHighchartsBasedChartRenderer<CT extends HighchartBasedChar
 }
 
 /**
- * Type guard to check if a value is a valid props object for the HighchartsBasedChartRenderer component
- * @param value - The value to check
- * @returns True if the value is a valid HighchartsBasedChartRendererProps, false otherwise
+ * Type guard to check if a value is a valid props object for the HighchartsBasedChartRenderer component.
+ * @param value - The value to check.
+ * @returns True if the value is a valid HighchartsBasedChartRendererProps, false otherwise.
  */
 export function isHighchartsBasedChartRendererProps<CT extends HighchartBasedChartTypes>(
   props: ChartRendererProps,

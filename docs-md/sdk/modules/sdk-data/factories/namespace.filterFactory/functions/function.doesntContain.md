@@ -20,20 +20,20 @@ You can optionally use wildcard characters for pattern matching, as described in
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `attribute` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Text attribute to filter on |
-| `value` | `string` | Value to filter by |
-| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter |
+| `attribute` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Text attribute to filter on. |
+| `value` | `string` | Value to filter by. |
+| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter. |
 
 ## Returns
 
 [`Filter`](../../../interfaces/interface.Filter.md)
 
-A filter instance
+A filter instance.
 
 ## Example
 
 Filter for categories in the Sample ECommerce data model where the category name doesn't contain
-'digital'. This filter matches categories not like 'Digital Cameras' and 'MP3 & Digital Media Players'.
+'digital'. This filter excludes categories like 'Digital Cameras' and 'MP3 & Digital Media Players'.
 ```ts
-filterFactory.contains(DM.Category.Category, 'digital')
+filterFactory.doesntContain(DM.Category.Category, 'digital')
 ```

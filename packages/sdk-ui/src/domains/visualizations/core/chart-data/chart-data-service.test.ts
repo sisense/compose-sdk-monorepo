@@ -1,6 +1,6 @@
-import { ChartType } from '../../../../types';
-import { ChartDataOptionsInternal } from '../chart-data-options/types';
-import { DataTable } from '../chart-data-processor/table-processor';
+import type { ChartType } from '../../../../types';
+import type { ChartDataOptionsInternal } from '../chart-data-options/types';
+import type { DataTable } from '../chart-data-processor/table-processor';
 import { chartDataService } from './chart-data-service';
 import { indicatorData } from './indicator-data';
 

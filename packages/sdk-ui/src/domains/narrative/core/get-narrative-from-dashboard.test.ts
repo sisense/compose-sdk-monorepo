@@ -11,6 +11,11 @@ import {
   type DashboardNarrativeQuery,
   type DashboardNarrativeResponseDto,
 } from '@/infra/api/narrative/dashboard-narrative-endpoints.js';
+import {
+  createTestWidgetRegistry,
+  customWidgetProps,
+  DEFAULT_PLUGIN,
+} from '@/infra/plugins/__test-helpers__/widget-abilities-registry';
 
 import {
   getNarrativeFromDashboard,
@@ -51,7 +56,7 @@ type UnsavedDashboard = Extract<
 /** The queries sent for an unsaved dashboard. */
 async function queriesFor(
   dashboard: UnsavedDashboard,
-  options?: { includeFilters?: boolean },
+  options?: Parameters<typeof getNarrativeFromDashboard>[2],
 ): Promise<DashboardNarrativeQuery[]> {
   const { post, httpClient } = client(response);
   await getNarrativeFromDashboard(httpClient, { dashboard }, options);
@@ -164,6 +169,20 @@ describe('getNarrativeFromDashboard', () => {
     );
 
     expect(filterDims(query)).toEqual([]);
+  });
+
+  it('resolves plugin widgets through the registry, as the rendered dashboard does', async () => {
+    const plugin = customWidgetProps(DEFAULT_PLUGIN, {
+      dataOptions: { category: [{ column: DM.Commerce.AgeRange }], value: [] },
+    });
+    const queries = await queriesFor(
+      { widgets: [chart('c1'), plugin], filters: [genderFilter] },
+      { widgetRegistry: createTestWidgetRegistry() },
+    );
+
+    // The plugin takes the dashboard filters but is not narrated; the chart keeps its filter.
+    expect(queries).toHaveLength(1);
+    expect(filterDims(queries[0])).toEqual(['[Commerce.Gender]']);
   });
 
   it('does not apply a filter the widget ignores', async () => {

@@ -8,7 +8,7 @@ import {
   RadialGradientPresets,
 } from '@/shared/utils/gradient';
 
-import { LegendOptions } from '../../../../../types';
+import type { LegendOptions } from '../../../../../types';
 import { AreaChart } from '../../../components/area-chart';
 import { AreaRangeChart } from '../../../components/area-range-chart';
 import { BarChart } from '../../../components/bar-chart';
@@ -20,7 +20,7 @@ import { PieChart } from '../../../components/pie-chart';
 import { PolarChart } from '../../../components/polar-chart';
 import { ScatterChart } from '../../../components/scatter-chart';
 import { SunburstChart } from '../../../components/sunburst-chart';
-import { HighchartsOptions } from '../chart-options-service';
+import type { HighchartsOptions } from '../chart-options-service';
 import { getLegendSettings } from './legend-section';
 
 // Mock Highcharts

@@ -1,9 +1,9 @@
-import { Filter } from '@sisense/sdk-data';
+import type { Filter } from '@sisense/sdk-data';
 import { fireEvent, render } from '@testing-library/react';
 
 import { mockToken, mockUrl } from '@/__mocks__/msw';
 import { MockedSisenseContextProvider } from '@/__test-helpers__';
-import { SisenseContextProviderProps } from '@/props';
+import type { SisenseContextProviderProps } from '@/props';
 
 import { UnsupportedFilterTile } from './unsupported-filter-tile.js';
 

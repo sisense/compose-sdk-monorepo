@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import type { FormulaColumn } from '../types';
-import { placeRowMenu } from './anchor-position';
 import { buildColumnGroups, isGroupOpen } from './column-browser';
 
 const col = (
@@ -81,30 +80,5 @@ describe('isGroupOpen', () => {
 
   it('expands even a collapsed group while searching — a hidden hit is useless', () => {
     expect(isGroupOpen('Commerce', 'coun', new Set(['Commerce']))).toBe(true);
-  });
-});
-
-describe('placeRowMenu', () => {
-  // The button at the right end of a row, in a rail on the left of a wide screen.
-  const button = { top: 300, bottom: 324, left: 260, right: 284 };
-  const size = { width: 214, height: 277 };
-  const viewport = { width: 1600, height: 900 };
-
-  it('hangs below the button, right-aligned to it', () => {
-    expect(placeRowMenu(button, size, viewport)).toEqual({ top: 326, left: 284 - 214 });
-  });
-
-  it('flips above the button when there is no room below', () => {
-    const low = { ...button, top: 800, bottom: 824 };
-
-    expect(placeRowMenu(low, size, viewport).top).toBe(800 - 2 - 277);
-  });
-
-  it('never leaves the viewport on either axis', () => {
-    const atEdge = { top: 10, bottom: 34, left: 8, right: 32 };
-    const { top, left } = placeRowMenu(atEdge, size, { width: 300, height: 200 });
-
-    expect(left).toBeGreaterThanOrEqual(15);
-    expect(top).toBeGreaterThanOrEqual(15);
   });
 });

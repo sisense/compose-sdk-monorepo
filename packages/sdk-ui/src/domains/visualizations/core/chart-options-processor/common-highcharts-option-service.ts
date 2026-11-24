@@ -2,7 +2,7 @@ import { merge } from 'ts-deepmerge';
 
 import type { CompleteThemeSettingsInternal } from '@/types';
 
-import { HighchartsOptionsInternal } from './chart-options-service';
+import type { HighchartsOptionsInternal } from './chart-options-service';
 
 // Highcharts default is 1000ms
 export const DEFAULT_ANIMATION_DURATION_MS_INIT = 600;

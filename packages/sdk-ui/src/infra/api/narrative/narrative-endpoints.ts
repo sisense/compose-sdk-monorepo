@@ -69,10 +69,10 @@ async function fetchUnifiedNarrativeWithFallback(
  * When `fallbackRequestOn400` is provided and the primary request returns a 400, the request is
  * retried once with the fallback payload.
  *
- * @param httpClient - HttpClient instance
- * @param request - Narrative request payload
- * @param options - Optional; `canGenerateNarrativeViaAI` (typically from `app.settings.narrative`)
- * @returns Promise that resolves with narrative JSON or `undefined` (same semantics as `HttpClient.post`)
+ * @param httpClient - HttpClient instance.
+ * @param request - Narrative request payload.
+ * @param options - Optional; `canGenerateNarrativeViaAI` (typically from `app.settings.narrative`).
+ * @returns Promise that resolves with narrative JSON or `undefined` (same semantics as `HttpClient.post`).
  */
 export async function getNarrative(
   httpClient: HttpClient,

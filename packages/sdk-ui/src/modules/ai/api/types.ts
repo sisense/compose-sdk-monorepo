@@ -1,9 +1,9 @@
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import type {
   GetNlgInsightsResponse as GetNlgInsightsResponseInfra,
   SendAiFeedbackRequest,
 } from '@/infra/api/narrative/narrative-api-types.js';
-import { ExpandedQueryModel } from '@/modules/analytics-composer';
+import type { ExpandedQueryModel } from '@/modules/analytics-composer';
 
 export interface ChatContext {
   /** Identity name of the data model, used for chats and queries. */
@@ -71,25 +71,25 @@ interface ErrorResponse {
 }
 
 /**
- * Response data for NLQ request
+ * Response data for NLQ request.
  *
  * @public
  */
 export interface NlqResponseData extends ExpandedQueryModel {
-  /** Detailed description of the response */
+  /** Detailed description of the response. */
   detailedDescription: string;
-  /** An array of suggested followup questions  */
+  /** An array of suggested followup questions. */
   followupQuestions?: string[];
-  /** NLQ prompt used in the request  */
+  /** NLQ prompt used in the request. */
   nlqPrompt: string;
-  /** Suggested widget props*/
+  /** Suggested widget props. */
   widgetProps?: WidgetProps | undefined;
-  /** The response message for the chat  */
+  /** The response message for the chat. */
   userMsg: string;
   /** @internal */
   clarification?: string;
   /**
-   * Unique timestamp identifier for the response, used for memoization
+   * Unique timestamp identifier for the response, used for memoization.
    *
    * @internal
    */
@@ -111,7 +111,7 @@ export interface QueryRecommendationConfig {
 export type NlqResult = Omit<NlqResponseData, 'followupQuestions'>;
 
 /**
- * AI-generated recommended query you can run on your data model
+ * AI-generated recommended query you can run on your data model.
  *
  * @public
  */
@@ -148,9 +148,9 @@ export interface GetNlqResultRequest {
 export type SendFeedbackRequest = SendAiFeedbackRequest;
 
 /**
- * The chat mode to use for a chat session
+ * The chat mode to use for a chat session.
  *
- * analyze: Enable business users to uncover data insights
- * develop: Enable developers to build queries and charts for embedded analytics
+ * - `analyze`: business users uncover data insights.
+ * - `develop`: developers build queries and charts for embedded analytics.
  */
 export type ChatMode = 'analyze' | 'develop';

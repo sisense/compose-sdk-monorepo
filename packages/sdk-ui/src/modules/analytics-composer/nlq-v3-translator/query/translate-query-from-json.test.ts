@@ -1,10 +1,8 @@
+import type { CalculatedMeasure, FilterRelations, Measure } from '@sisense/sdk-data';
 import {
-  CalculatedMeasure,
-  FilterRelations,
   isFilterRelations,
   isLevelAttribute,
   isMembersFilter,
-  Measure,
   Sort,
   withoutGuids,
 } from '@sisense/sdk-data';
@@ -18,7 +16,7 @@ import {
   MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
   MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
 } from '../../__mocks__/mock-data-sources.js';
-import { NlqTranslationErrorResult } from '../../types.js';
+import type { NlqTranslationErrorResult } from '../../types.js';
 import { getSuccessData } from '../shared/utils/translation-helpers.js';
 import { flattenFilters } from '../shared/validation/flatten-filters.js';
 import type { QueryJSON } from '../types.js';
@@ -75,7 +73,7 @@ describe('translateQueryFromJSON', () => {
     };
 
     const result = translateQueryFromJSON({
-      data: mockQueryJSON as QueryJSON,
+      data: mockQueryJSON,
       context: {
         dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
         tables: MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
@@ -109,7 +107,7 @@ describe('translateQueryFromJSON', () => {
     };
 
     const result = translateQueryFromJSON({
-      data: mockQueryJSON as QueryJSON,
+      data: mockQueryJSON,
       context: {
         dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
         tables: MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
@@ -204,7 +202,7 @@ describe('translateQueryFromJSON', () => {
       };
 
       const result = translateQueryFromJSON({
-        data: mockQueryJSON as QueryJSON,
+        data: mockQueryJSON,
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
           tables: MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
@@ -254,7 +252,7 @@ describe('translateQueryFromJSON', () => {
       };
 
       const result = translateQueryFromJSON({
-        data: mockQueryJSON as QueryJSON,
+        data: mockQueryJSON,
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
           tables: MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
@@ -288,7 +286,7 @@ describe('translateQueryFromJSON', () => {
       expect(dimensions).toEqual([]);
       expect(queryFilters).toEqual([]);
 
-      const measure = measures![0]!;
+      const measure = measures![0];
       expect(measure.name).toBe('Revenue (Female and Male)');
       expect(measure.composeCode).toContain('measureFactory.measuredValue');
       expect(measure.composeCode).toContain('filterFactory.members');
@@ -326,7 +324,7 @@ describe('translateQueryFromJSON', () => {
       };
 
       const result = translateQueryFromJSON({
-        data: mockQueryJSON as QueryJSON,
+        data: mockQueryJSON,
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
           tables: MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
@@ -365,7 +363,7 @@ describe('translateQueryFromJSON', () => {
       };
 
       const result = translateQueryFromJSON({
-        data: mockQueryJSON as QueryJSON,
+        data: mockQueryJSON,
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
           tables: MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
@@ -473,7 +471,7 @@ describe('translateQueryFromJSON', () => {
       };
 
       const result = translateQueryFromJSON({
-        data: mockQueryJSON as QueryJSON,
+        data: mockQueryJSON,
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
           tables: MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
@@ -502,7 +500,7 @@ describe('translateQueryFromJSON', () => {
       };
 
       const result = translateQueryFromJSON({
-        data: mockQueryJSON as QueryJSON,
+        data: mockQueryJSON,
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
           tables: MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
@@ -533,7 +531,7 @@ describe('translateQueryFromJSON', () => {
       };
 
       const result = translateQueryFromJSON({
-        data: mockQueryJSON as QueryJSON,
+        data: mockQueryJSON,
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
           tables: MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
@@ -568,7 +566,7 @@ describe('translateQueryFromJSON', () => {
       };
 
       const result = translateQueryFromJSON({
-        data: mockQueryJSON as QueryJSON,
+        data: mockQueryJSON,
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
           tables: MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
@@ -631,7 +629,7 @@ describe('translateQueryFromJSON', () => {
       };
 
       const result = translateQueryFromJSON({
-        data: mockQueryJSON as QueryJSON,
+        data: mockQueryJSON,
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
           tables: MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
@@ -708,7 +706,7 @@ describe('translateQueryFromJSON', () => {
       };
 
       const result = translateQueryFromJSON({
-        data: mockQueryJSON as QueryJSON,
+        data: mockQueryJSON,
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
           tables: MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
@@ -829,7 +827,7 @@ describe('translateQueryFromJSON', () => {
       };
 
       const result = translateQueryFromJSON({
-        data: mockQueryJSON as QueryJSON,
+        data: mockQueryJSON,
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
           tables: MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
@@ -904,7 +902,7 @@ describe('translateQueryFromJSON', () => {
       };
 
       const result = translateQueryFromJSON({
-        data: mockQueryJSON as QueryJSON,
+        data: mockQueryJSON,
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
           tables: MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
@@ -975,7 +973,7 @@ describe('translateQueryFromJSON', () => {
       };
 
       const result = translateQueryFromJSON({
-        data: mockQueryJSON as QueryJSON,
+        data: mockQueryJSON,
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
           tables: MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
@@ -1122,7 +1120,7 @@ describe('translateQueryFromJSON', () => {
       };
 
       const result = translateQueryFromJSON({
-        data: mockQueryJSON as QueryJSON,
+        data: mockQueryJSON,
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
           tables: MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
@@ -1156,7 +1154,7 @@ describe('translateQueryFromJSON', () => {
       };
 
       const result = translateQueryFromJSON({
-        data: mockQueryJSON as QueryJSON,
+        data: mockQueryJSON,
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
           tables: MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,

@@ -1,13 +1,5 @@
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  Input,
-  OnChanges,
-  OnDestroy,
-  ViewChild,
-} from '@angular/core';
-// eslint-disable-next-line import/no-extraneous-dependencies
+import type { AfterViewInit, ElementRef, OnChanges, OnDestroy } from '@angular/core';
+import { Component, Input, ViewChild } from '@angular/core';
 import {
   createPluginContextConnector,
   createSisenseContextConnector,
@@ -106,25 +98,25 @@ export class ChatbotComponent implements AfterViewInit, OnChanges, OnDestroy {
   /**
    * Constructor for the `ChatbotComponent`.
    *
-   * @param sisenseContextService - Sisense context service
-   * @param themeService - Theme service
-   * @param aiService - AI service
+   * @param sisenseContextService - Sisense context service.
+   * @param themeService - Theme service.
+   * @param aiService - AI service.
    */
   constructor(
     /**
-     * Sisense context service
+     * Sisense context service.
      *
      * @category Constructor
      */
     public sisenseContextService: SisenseContextService,
     /**
-     * Theme service
+     * Theme service.
      *
      * @category Constructor
      */
     public themeService: ThemeService,
     /**
-     * AI service
+     * AI service.
      *
      * @category Constructor
      */

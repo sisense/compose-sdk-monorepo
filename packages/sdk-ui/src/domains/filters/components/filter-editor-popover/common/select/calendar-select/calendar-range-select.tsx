@@ -2,17 +2,19 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 
 import ClickAwayListener from '@mui/material/ClickAwayListener';
 
-import {
-  CalendarDateSelector,
+import type {
   DayjsDateRange,
-  isRangeSelectorMode,
   RangeSelectorMode,
   SelectorMode,
+} from '@/domains/filters/components/date-filter/date-filter/calendar-date-selector';
+import {
+  CalendarDateSelector,
+  isRangeSelectorMode,
 } from '@/domains/filters/components/date-filter/date-filter/calendar-date-selector';
 import { Popper } from '@/shared/components/popper';
 
 import { CalendarSelectField } from './calendar-select-field';
-import { CalendarRangeValue, CalendarSelectLimits } from './types';
+import type { CalendarRangeValue, CalendarSelectLimits } from './types';
 import { toLocalCalendarDate, toUtcCalendarDate } from './utils';
 
 type CalendarRangeSelectProps = {
@@ -103,7 +105,12 @@ export function CalendarRangeSelect({
             onClick={() => openFor('toSelector')}
           />
         </div>
-        <Popper open={open} anchorEl={containerRef.current} preventClickPropagation={true}>
+        <Popper
+          open={open}
+          anchorEl={containerRef.current}
+          onClose={() => setOpen(false)}
+          preventClickPropagation={true}
+        >
           <CalendarDateSelector
             selectorMode={activeMode}
             limit={normalizedLimits}

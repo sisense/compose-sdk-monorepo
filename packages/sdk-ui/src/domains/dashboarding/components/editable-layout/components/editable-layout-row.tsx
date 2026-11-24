@@ -1,10 +1,10 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import styled from '@emotion/styled';
 
-import { WidgetsPanelRow } from '@/domains/dashboarding/dashboard-model';
+import type { WidgetsPanelRow } from '@/domains/dashboarding/dashboard-model';
 import { checkForAutoHeight } from '@/domains/dashboarding/utils';
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { useWidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
 
 import { WIDGET_HEADER_HEIGHT } from '../const';

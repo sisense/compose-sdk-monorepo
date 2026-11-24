@@ -1,4 +1,4 @@
-import { WidgetDto } from '../types.js';
+import type { WidgetDto } from '../types.js';
 
 export const textWidgetDTO: WidgetDto = {
   _id: '66d9a146ab28a90032b5b495',

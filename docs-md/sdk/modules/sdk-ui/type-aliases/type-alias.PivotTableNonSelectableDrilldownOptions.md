@@ -6,7 +6,7 @@ title: PivotTableNonSelectableDrilldownOptions
 
 > **PivotTableNonSelectableDrilldownOptions**: `object`
 
-Configuration for the pivot table drilldown without initial target and selections
+Configuration for the pivot table drilldown without initial target and selections.
 
 ## Type declaration
 
@@ -14,7 +14,7 @@ Configuration for the pivot table drilldown without initial target and selection
 
 **drilldownPaths**?: ([`Attribute`](../../sdk-data/interfaces/interface.Attribute.md) \| [`Hierarchy`](../interfaces/interface.Hierarchy.md) \| [`HierarchyId`](type-alias.HierarchyId.md))[]
 
-Dimensions and hierarchies available for drilldown on
+Dimensions and hierarchies available for drilldown on.
 
 ***
 
@@ -22,7 +22,7 @@ Dimensions and hierarchies available for drilldown on
 
 **drilldownSelections**?: `never`
 
-Current selections for multiple drilldowns
+Current selections for multiple drilldowns.
 
 ***
 
@@ -30,4 +30,4 @@ Current selections for multiple drilldowns
 
 **drilldownTarget**?: `never`
 
-Current pivot table data option target for the drilldown
+Current pivot table data option target for the drilldown.

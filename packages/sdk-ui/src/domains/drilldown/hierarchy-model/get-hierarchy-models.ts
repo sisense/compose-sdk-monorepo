@@ -1,12 +1,12 @@
-import { DataSource } from '@sisense/sdk-data';
-import { HttpClient } from '@sisense/sdk-rest-client';
+import type { DataSource } from '@sisense/sdk-data';
+import type { HttpClient } from '@sisense/sdk-rest-client';
 
 import { RestApi } from '@/infra/api/rest-api';
 
-import { HierarchyDto } from '../../widgets/components/widget-by-id/types';
-import { HierarchyModel } from './hierarchy-model';
+import type { HierarchyDto } from '../../widgets/components/widget-by-id/types';
+import type { HierarchyModel } from './hierarchy-model';
 import { fromHierarchyDto as hierarchyModelTranslator } from './hierarchy-model-translator';
-import { GetHierarchiesOptions } from './types';
+import type { GetHierarchiesOptions } from './types';
 
 /**
  * Options for retrieving hierarchy models.

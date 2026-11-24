@@ -1,4 +1,4 @@
-import { MenuAlignment, MenuItemSection, MenuPosition } from '@/types';
+import type { MenuAlignment, MenuItemSection, MenuPosition } from '@/types';
 
 export type MenuOptions = {
   readonly id?: string;

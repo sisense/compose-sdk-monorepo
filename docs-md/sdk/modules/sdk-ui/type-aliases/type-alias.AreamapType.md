@@ -6,4 +6,4 @@ title: AreamapType
 
 > **AreamapType**: `"usa"` \| `"world"`
 
-Type of map to display on the AreamapChart component
+Type of map to display on the AreamapChart component.

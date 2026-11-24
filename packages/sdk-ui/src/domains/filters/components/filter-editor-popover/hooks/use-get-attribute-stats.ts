@@ -1,15 +1,8 @@
-import {
-  Attribute,
-  convertDataSource,
-  DataSource,
-  Filter,
-  isText,
-  measureFactory,
-  QueryResultData,
-} from '@sisense/sdk-data';
+import type { Attribute, DataSource, Filter, QueryResultData } from '@sisense/sdk-data';
+import { convertDataSource, isText, measureFactory } from '@sisense/sdk-data';
 
 import { useExecuteQueryInternal } from '@/domains/query-execution/hooks/use-execute-query';
-import { HookEnableParam } from '@/shared/hooks/types';
+import type { HookEnableParam } from '@/shared/hooks/types';
 
 const extractAttributeStats = (queryResult: QueryResultData) => {
   const [countCell, minCell, maxCell] = queryResult?.rows[0] || [];
@@ -23,7 +16,7 @@ const extractAttributeStats = (queryResult: QueryResultData) => {
 interface UseGetAttributeStatsParams extends HookEnableParam {
   attribute: Attribute;
   filters?: Filter[];
-  /** Default data source to use if attribute does not have one */
+  /** Default data source to use if attribute does not have one. */
   defaultDataSource?: DataSource;
 }
 

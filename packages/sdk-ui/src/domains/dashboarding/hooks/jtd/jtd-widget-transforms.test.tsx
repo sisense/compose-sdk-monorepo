@@ -60,9 +60,8 @@ vi.mock('./jtd-formatters', () => ({
 }));
 
 const cursorOf = (widgetProps: WidgetProps) =>
-  (widgetProps as { onBeforeRender?: BeforeRenderHandler }).onBeforeRender?.(
-    {} as HighchartsOptions,
-  )?.plotOptions?.series?.cursor;
+  (widgetProps as { onBeforeRender?: BeforeRenderHandler }).onBeforeRender?.({})?.plotOptions
+    ?.series?.cursor;
 
 describe('jtd-widget-transforms', () => {
   const mockChartWidgetProps: WidgetProps = {
@@ -194,7 +193,7 @@ describe('jtd-widget-transforms', () => {
       };
       const options = result.onBeforeRender?.({
         plotOptions: { series: { animation: false }, column: { borderWidth: 1 } },
-      } as HighchartsOptions);
+      });
 
       expect(onBeforeRender).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -317,9 +316,9 @@ describe('jtd-widget-transforms', () => {
         isCaptionCell: false,
         isTotalCell: false,
         entries: {
-          rows: [{ dataOption: { name: 'Category' } as any, value: 'Electronics' }],
-          columns: [{ dataOption: { name: 'Quarter' } as any, value: 'Q1' }],
-          values: [{ dataOption: { name: 'Revenue' } as any, value: 100 }],
+          rows: [{ dataOption: { name: 'Category' }, value: 'Electronics' }],
+          columns: [{ dataOption: { name: 'Quarter' }, value: 'Q1' }],
+          values: [{ dataOption: { name: 'Revenue' }, value: 100 }],
         },
       };
 
@@ -494,7 +493,7 @@ describe('jtd-widget-transforms', () => {
 
     it.each<WidgetProps>([
       { id: 'filter-1', widgetType: 'filter' } as WidgetProps,
-      { id: 'narrative-1', widgetType: 'narrative' } as WidgetProps,
+      { id: 'narrative-1', widgetType: 'narrative' },
       chartWidgetOf('table'),
       { id: 'custom-1', widgetType: 'custom', customWidgetType: 'my-widget' } as WidgetProps,
     ])(

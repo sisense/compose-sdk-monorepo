@@ -1,6 +1,6 @@
-import { Measure } from '@sisense/sdk-data';
+import type { Measure } from '@sisense/sdk-data';
 
-import { ConditionalDataColorOptions } from '../../../../../types';
+import type { ConditionalDataColorOptions } from '../../../../../types';
 import {
   getColorConditionMeasures,
   getConditionalColoringFunction,

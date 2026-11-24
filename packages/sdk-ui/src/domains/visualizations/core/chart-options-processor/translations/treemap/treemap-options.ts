@@ -1,13 +1,12 @@
-/* eslint-disable max-params */
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 
 import { getDataOptionTitle } from '@/domains/visualizations/core/chart-data-options/utils';
 
-import { CompleteThemeSettingsInternal } from '../../../../../../types';
-import { CategoricalChartDataOptionsInternal } from '../../../chart-data-options/types';
-import { CategoricalChartData } from '../../../chart-data/types';
-import { HighchartsOptionsInternal } from '../../chart-options-service';
-import { TreemapChartDesignOptions } from '../design-options';
+import type { CompleteThemeSettingsInternal } from '../../../../../../types';
+import type { CategoricalChartDataOptionsInternal } from '../../../chart-data-options/types';
+import type { CategoricalChartData } from '../../../chart-data/types';
+import type { HighchartsOptionsInternal } from '../../chart-options-service';
+import type { TreemapChartDesignOptions } from '../design-options';
 import { prepareTreemapLevels } from './treemap-labels';
 import { prepareTreemapDataItems } from './treemap-series';
 import { getTreemapTooltipSettings } from './treemap-tooltip';

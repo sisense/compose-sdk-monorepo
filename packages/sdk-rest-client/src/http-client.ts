@@ -5,7 +5,7 @@ import { isFusionAuthenticator } from './fusion-authenticator.js';
 import { addQueryParamsToUrl, appendHeaders, validateUrl } from './helpers.js';
 import type { HttpClientOptions, HttpRequestContext } from './http-error-event.js';
 import { getErrorInterceptor, getResponseInterceptor } from './interceptors.js';
-import { Authenticator } from './interfaces.js';
+import type { Authenticator } from './interfaces.js';
 import { isSsoAuthenticator } from './sso-authenticator.js';
 
 export interface HttpClientRequestConfig {
@@ -30,13 +30,12 @@ export class HttpClient {
 
   /**
    * Creates an `HttpClient`.
-   * @param url - Base URL of the Sisense instance
-   * @param auth - Authenticator used to authenticate and sign requests
-   * @param env - Environment identifier sent as the `trc` tracking query param
-   * @param customHeaders - Extra headers appended to every request. Defaults to none
-   * @param options - Optional behavior for this client, such as the `onError` listener
+   * @param url - Base URL of the Sisense instance.
+   * @param auth - Authenticator used to authenticate and sign requests.
+   * @param env - Environment identifier sent as the `trc` tracking query param.
+   * @param customHeaders - Extra headers appended to every request. Defaults to none.
+   * @param options - Optional behavior for this client, such as the `onError` listener.
    */
-  // eslint-disable-next-line max-params
   constructor(
     url: string,
     auth: Authenticator,
@@ -113,7 +112,6 @@ export class HttpClient {
     ) as T;
   }
 
-  // eslint-disable-next-line max-params
   post<T = unknown>(
     endpoint: string,
     data: unknown,

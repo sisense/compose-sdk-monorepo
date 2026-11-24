@@ -1,7 +1,8 @@
-import { Filter, filterFactory } from '@sisense/sdk-data';
+import type { Filter } from '@sisense/sdk-data';
+import { filterFactory } from '@sisense/sdk-data';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
-import { FilterRelationsRules } from '@/shared/utils/filter-relations';
+import type { FilterRelationsRules } from '@/shared/utils/filter-relations';
 
 const countryFilter = filterFactory.members(DM.Country.Country, []);
 const yearsFilter = filterFactory.members(DM.Commerce.Date.Years, []);

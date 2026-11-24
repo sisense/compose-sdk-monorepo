@@ -1,14 +1,10 @@
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
 /** @vitest-environment jsdom */
 import { type HttpClient } from '@sisense/sdk-rest-client';
 
 import { isWidgetModel } from '@/domains/widgets/widget-model/widget-model.js';
-import { DashboardDto } from '@/infra/api/types/dashboard-dto.js';
-import { PaletteDto } from '@/infra/api/types/palette-dto.js';
-import { CompleteThemeSettingsInternal } from '@/types.js';
+import type { DashboardDto } from '@/infra/api/types/dashboard-dto.js';
+import type { PaletteDto } from '@/infra/api/types/palette-dto.js';
+import type { CompleteThemeSettingsInternal } from '@/types.js';
 
 import {
   dashboardWithSharedFormulas,

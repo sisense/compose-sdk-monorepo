@@ -1,4 +1,4 @@
-import { NumericSimpleOptions } from '../../types.js';
+import type { NumericSimpleOptions } from '../../types.js';
 
 export const numericSimpleLegacyChartOptionsWithDarkTheme: NumericSimpleOptions = {
   fontFamily: 'impact',

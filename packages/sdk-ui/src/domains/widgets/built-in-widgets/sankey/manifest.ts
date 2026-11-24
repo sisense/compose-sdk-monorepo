@@ -40,6 +40,7 @@ export const sankey = defineBuiltInWidget({
           canFormat: true,
         },
       ] as const),
+      selection: ['category'],
     },
   },
   styleOptions: { defaults: SANKEY_STYLE_DEFAULTS },

@@ -6,4 +6,4 @@ title: EndCapType
 
 > **EndCapType**: `"Round"` \| `"Square"`
 
-Configuration that defines line end cap type
+Configuration that defines line end cap type.

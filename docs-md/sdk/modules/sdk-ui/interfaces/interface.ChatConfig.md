@@ -10,9 +10,9 @@ title: ChatConfig
 
 > **customPrompt**?: `string`
 
-Pass a custom prompt to AI when generating query recommendations
+Pass a custom prompt to AI when generating query recommendations.
 
-e.g. "Focus on age range"
+e.g. "Focus on age range".
 
 ***
 
@@ -61,7 +61,7 @@ This flag is deprecated and will be removed in a future version. Use [@sisense/s
 
 > **inputPromptText**?: `string`
 
-The input prompt text to show in the chat input box
+The input prompt text to show in the chat input box.
 
 ***
 
@@ -69,9 +69,9 @@ The input prompt text to show in the chat input box
 
 > **numOfRecentPrompts**: `number`
 
-Number of recent prompts that should be shown in a chat session
+Number of recent prompts that should be shown in a chat session.
 
-If not specified, the default value is `5`
+If not specified, the default value is `5`.
 
 ***
 
@@ -79,7 +79,7 @@ If not specified, the default value is `5`
 
 > **numOfRecommendations**: `number`
 
-Number of recommended queries that should initially be shown in a chat session
+Number of recommended queries that should initially be shown in a chat session.
 
 If not specified, the default value is `4`.
 

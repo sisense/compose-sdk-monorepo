@@ -1,8 +1,8 @@
 import { isNumber } from '@sisense/sdk-data';
 
-import { TableDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
+import type { TableDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
 import { createCompareValue } from '@/domains/visualizations/core/chart-data-processor/row-comparator';
-import { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor';
+import type { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor';
 import {
   applyFormatPlainText,
   getCompleteNumberFormatConfig,

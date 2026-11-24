@@ -1,4 +1,4 @@
-import { SeriesValueData } from '../types.js';
+import type { SeriesValueData } from '../types.js';
 import { createDataColoringFunction } from './create-data-coloring-function.js';
 
 export const seriesDataColoringFunction = createDataColoringFunction({

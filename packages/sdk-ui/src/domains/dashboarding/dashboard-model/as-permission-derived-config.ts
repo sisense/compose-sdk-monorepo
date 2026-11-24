@@ -19,8 +19,8 @@ type PermissionReader = (userAuth: DashboardUserAuth) => boolean | undefined;
  * Inverts a permission that expresses a restriction rather than a grant, keeping an absent
  * permission absent so the flag still stays out of the derived defaults.
  *
- * @param restricted - The permission that withholds the affordance, absent when not reported
- * @returns The granting sense of the permission, or `undefined` when the restriction is absent
+ * @param restricted - The permission that withholds the affordance, absent when not reported.
+ * @returns The granting sense of the permission, or `undefined` when the restriction is absent.
  */
 const inverted = (restricted: boolean | undefined): boolean | undefined =>
   restricted === undefined ? undefined : !restricted;
@@ -30,9 +30,9 @@ const inverted = (restricted: boolean | undefined): boolean | undefined =>
  * single denial settles the result, and otherwise a missing permission leaves the flag out of the
  * derived defaults rather than guessing at the conjunction.
  *
- * @param permissions - The permissions Fusion requires together, each absent when not reported
+ * @param permissions - The permissions Fusion requires together, each absent when not reported.
  * @returns `false` when any permission denies, `undefined` when none deny but one is absent, and
- * `true` only when every permission grants
+ * `true` only when every permission grants.
  */
 const allGranted = (...permissions: readonly (boolean | undefined)[]): boolean | undefined => {
   if (permissions.includes(false)) {
@@ -234,8 +234,8 @@ export const PERMISSION_MAPPINGS: readonly PermissionMapping[] = [
  * of that key as "the host controls edit state", so emitting it would take the runtime edit toggle
  * away from every consumer.
  *
- * @param userAuth - The dashboard's user authorization, when the server provided one
- * @returns Configuration defaults implied by the permissions, or an empty object when unavailable
+ * @param userAuth - The dashboard's user authorization, when the server provided one.
+ * @returns Configuration defaults implied by the permissions, or an empty object when unavailable.
  */
 export function asPermissionDerivedConfig(userAuth?: DashboardUserAuth): Partial<DashboardConfig> {
   if (!userAuth) {
@@ -260,8 +260,8 @@ export function asPermissionDerivedConfig(userAuth?: DashboardUserAuth): Partial
  * Only flags in {@link PERMISSION_MAPPINGS} are touched, so keys whose mere presence carries meaning
  * — `widgetsPanel.editMode.isEditing`, which hands edit state to the host — keep working as before.
  *
- * @param config - The developer's configuration, used as the highest-priority merge layer
- * @returns The same configuration without the no-preference flags
+ * @param config - The developer's configuration, used as the highest-priority merge layer.
+ * @returns The same configuration without the no-preference flags.
  */
 export function withoutUndefinedDerivedFlags<T extends Partial<DashboardConfig>>(config: T): T {
   // `has` distinguishes a key that is present and set to `undefined` from one that is simply

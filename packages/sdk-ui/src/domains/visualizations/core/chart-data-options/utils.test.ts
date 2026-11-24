@@ -1,16 +1,18 @@
-import {
-  attributeFactory,
+import type {
   CalculatedMeasureColumn,
   Column,
+  LevelAttribute,
+  MeasureColumn,
+} from '@sisense/sdk-data';
+import {
+  attributeFactory,
   createDateDimension,
   DateLevels,
   DimensionalLevelAttribute,
-  LevelAttribute,
-  MeasureColumn,
   measureFactory,
 } from '@sisense/sdk-data';
 
-import { CategoryStyle, StyledColumn, StyledMeasureColumn } from './types.js';
+import type { CategoryStyle, StyledColumn, StyledMeasureColumn } from './types.js';
 import {
   getDataOptionGranularity,
   getDataOptionTitle,
@@ -171,9 +173,7 @@ describe('Chart Data Options Utils', () => {
       );
 
       expect(isMeasureColumn(calculatedDimension as unknown as Column)).toBe(false);
-      expect(isMeasureColumn({ column: calculatedDimension } as unknown as StyledColumn)).toBe(
-        false,
-      );
+      expect(isMeasureColumn({ column: calculatedDimension })).toBe(false);
     });
   });
 
@@ -192,7 +192,7 @@ describe('Chart Data Options Utils', () => {
         column: {
           ...thisMeasure,
           title: 'Custom Title',
-        } as MeasureColumn,
+        },
       };
 
       expect(getDataOptionTitle(styledColumn)).toBe('Custom Title');

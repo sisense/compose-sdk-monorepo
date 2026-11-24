@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { FunctionContext } from '../../types.js';
+import type { FunctionContext } from '../../types.js';
 import { createSchemaIndex } from '../utils/schema-index.js';
 import { executeFunction } from './execute-function.js';
 import { getCustomProcessor } from './factory-function-processors.js';
@@ -35,7 +35,7 @@ vi.mock('./process-arg.js', () => ({
 
 describe('processNode', () => {
   const mockContext: FunctionContext = {
-    dataSource: { id: 'test', title: 'Test', address: 'localhost' } as any,
+    dataSource: { id: 'test', title: 'Test', address: 'localhost' },
     schemaIndex: createSchemaIndex([]),
     pathPrefix: 'test',
   };

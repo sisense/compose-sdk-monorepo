@@ -72,7 +72,7 @@ describe('widget-props-preact-translator', () => {
           value: [],
         },
         dataPointClick: mockDataPointClick,
-      } as WidgetPropsAngular;
+      };
 
       const resultPreact = toPreactWidgetProps(angularProps) as WithCommonWidgetProps<
         ChartWidgetPropsPreact,
@@ -105,7 +105,7 @@ describe('widget-props-preact-translator', () => {
           value: [],
         },
         dataPointContextMenu: mockDataPointContextMenu,
-      } as WidgetPropsAngular;
+      };
 
       const result = toPreactWidgetProps(angularProps) as WithCommonWidgetProps<
         ChartWidgetPropsPreact,
@@ -171,7 +171,7 @@ describe('widget-props-preact-translator', () => {
           category: [],
           value: [],
         },
-      } as WidgetPropsAngular;
+      };
 
       const result = toPreactWidgetProps(angularProps) as WithCommonWidgetProps<
         ChartWidgetPropsPreact,
@@ -269,10 +269,11 @@ describe('widget-props-preact-translator', () => {
       expect(result.dataPointClick).toBeDefined();
       expect(typeof result.dataPointClick).toBe('function');
 
-      const mockPoint = { category: 'Test', value: 100 };
+      // Not a real data point shape; the handler only forwards it.
+      const mockPoint: any = { category: 'Test', value: 100 };
       const mockNativeEvent = new MouseEvent('click');
 
-      result.dataPointClick?.({ point: mockPoint as any, nativeEvent: mockNativeEvent });
+      result.dataPointClick?.({ point: mockPoint, nativeEvent: mockNativeEvent });
 
       expect(mockOnDataPointClick).toHaveBeenCalledWith(mockPoint, mockNativeEvent);
     });

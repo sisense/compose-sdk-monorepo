@@ -1,32 +1,25 @@
-/* eslint-disable max-params */
-
-/* eslint-disable @typescript-eslint/no-use-before-define */
 import { seriesSliceWarning } from '@/shared/utils/data-limit-warning';
 
-import {
+import type {
   CompleteThemeSettingsInternal,
   SeriesWithAlerts,
   ValueToColorMap,
 } from '../../../../../types';
 import { getPaletteColor } from '../../chart-data-options/coloring/utils';
-import { CategoricalChartDataOptionsInternal } from '../../chart-data-options/types';
-import {
+import type { CategoricalChartDataOptionsInternal } from '../../chart-data-options/types';
+import type {
   CategoricalChartData,
   CategoricalSeriesValues,
   CategoricalXValues,
 } from '../../chart-data/types';
 import { fromFraction } from '../../chart-data/utils';
-import { SeriesType } from '../chart-options-service';
-import { FunnelChartDesignOptions } from './design-options';
-import {
-  formatSeries,
-  getColorSetting,
-  HighchartsSeriesValues,
-  SeriesPointStructure,
-} from './translations-to-highcharts';
+import type { SeriesType } from '../chart-options-service';
+import type { FunnelChartDesignOptions } from './design-options';
+import type { HighchartsSeriesValues, SeriesPointStructure } from './translations-to-highcharts';
+import { formatSeries, getColorSetting } from './translations-to-highcharts';
 
 /**
- * Convert categorical chart data into renderable highcharts funnel series. *
+ * Convert categorical chart data into renderable highcharts funnel series. *.
  *
  * @param chartData
  * @param dataOptions
@@ -92,9 +85,9 @@ export const formatFunnelChartData = (
 /**
  * Calculate alerts for funnel chart based on data limits.
  *
- * @param chartData - The categorical chart data
- * @param designOptions - The funnel chart design options
- * @returns Array of alert messages
+ * @param chartData - The categorical chart data.
+ * @param designOptions - The funnel chart design options.
+ * @returns Array of alert messages.
  */
 export function getAlerts(
   chartData: CategoricalChartData,

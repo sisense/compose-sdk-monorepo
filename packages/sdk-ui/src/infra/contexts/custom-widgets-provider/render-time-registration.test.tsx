@@ -7,6 +7,7 @@ import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { WidgetHeaderMenuTargets } from '@/domains/widgets/shared/widget-header/widget-header-menu-targets';
 import {
   type ErasedWidgetDefinition,
+  type ReadonlyWidgetDefinitionRegistry,
   useWidgetDefinitionRegistry,
   useWidgetDefinitionRegistryRoot,
   type WidgetDefinitionRegistry,
@@ -56,7 +57,8 @@ const WidgetProbe = ({ seen }: { seen: Seen[] }) => {
     widgets: [legacyWidgetProps],
     config: editModeConfig,
   }).dashboard.widgets[0];
-  const body = useWidgetDefinitionRegistry().getComponent(LEGACY_TYPE);
+  const body = useWidgetDefinitionRegistry().get(customWidgetKey(LEGACY_TYPE))?.visualization
+    .Component;
   seen.push({
     duplicate: (widget?.config?.header?.menu?.items ?? []).some(
       ({ id }) => id === WidgetHeaderMenuTargets.DuplicateWidget,
@@ -136,7 +138,9 @@ describe('registration during render', () => {
     await flushRegistryUpdate();
 
     const root = roots[0];
-    expect(root?.getComponent(LEGACY_TYPE, 'legacy')).toBe(LegacyWidget);
+    expect(root?.get(customWidgetKey(LEGACY_TYPE), 'legacy')?.visualization.Component).toBe(
+      LegacyWidget,
+    );
     expect(root?.getVersion()).toBe(1);
     expect(consoleError).not.toHaveBeenCalled();
   });
@@ -152,9 +156,11 @@ describe('deferred registry view updates', () => {
 
   /** Mounts a provider with a view reader that counts its renders. */
   const renderViewReader = () => {
-    const views: WidgetDefinitionRegistry[] = [];
+    const views: ReadonlyWidgetDefinitionRegistry[] = [];
+    const roots: WidgetDefinitionRegistry[] = [];
     const ViewReader = () => {
       views.push(useWidgetDefinitionRegistry());
+      roots.push(useWidgetDefinitionRegistryRoot());
       return null;
     };
     const Providers = ({ children }: { children: ReactNode }) => (
@@ -167,7 +173,7 @@ describe('deferred registry view updates', () => {
         <ViewReader />
       </Providers>,
     );
-    const root = views[0]?.root;
+    const root = roots[0];
     if (!root) throw new Error('The view reader did not render');
     return { views, root, unmount: view.unmount };
   };

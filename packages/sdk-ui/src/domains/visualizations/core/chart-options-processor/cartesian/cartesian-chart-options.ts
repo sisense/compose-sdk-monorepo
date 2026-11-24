@@ -1,23 +1,19 @@
-/* eslint-disable import/no-extraneous-dependencies */
-
-/* eslint-disable max-params */
-
 /* eslint-disable @typescript-eslint/no-unnecessary-type-assertion */
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 import merge from 'deepmerge';
 import flow from 'lodash-es/flow';
 
 import { TranslatableError } from '@/infra/translation/translatable-error';
 import { categoriesSliceWarning, seriesSliceWarning } from '@/shared/utils/data-limit-warning';
 
-import { ChartType, CompleteThemeSettingsInternal } from '../../../../../types';
-import { OptionsWithAlerts } from '../../../../../types';
-import { CartesianChartDataOptionsInternal } from '../../chart-data-options/types';
-import { ChartData } from '../../chart-data/types';
-import { HighchartsOptionsInternal, Stacking } from '../chart-options-service';
+import type { ChartType, CompleteThemeSettingsInternal } from '../../../../../types';
+import type { OptionsWithAlerts } from '../../../../../types';
+import type { CartesianChartDataOptionsInternal } from '../../chart-data-options/types';
+import type { ChartData } from '../../chart-data/types';
+import type { HighchartsOptionsInternal, Stacking } from '../chart-options-service';
 import { chartOptionsDefaults } from '../defaults/cartesian';
 import { withScrollerEvent } from '../translations/axis-section';
-import {
+import type {
   LineChartDesignOptions,
   StackableChartDesignOptions,
 } from '../translations/design-options';
@@ -26,7 +22,7 @@ import { getMarkerSettings } from '../translations/marker-section';
 import { getNavigator, setInitialScrollerPosition } from '../translations/navigator';
 import { getCartesianTooltipSettings } from '../translations/tooltip';
 import { determineHighchartsChartType } from '../translations/translations-to-highcharts';
-import { ChartDesignOptions } from '../translations/types';
+import type { ChartDesignOptions } from '../translations/types';
 import {
   getDataLabelsSettings,
   getPolarDataLabelsSettings,
@@ -67,11 +63,11 @@ const DEFAULT_CHART_SPACING = 20;
  * Convert intermediate chart data, data options, and design options
  * into pure highcharts config data.
  *
- * @param chartData - the data for the chart in an intermediate format
- * @param chartType -
- * @param chartDesignOptions -
- * @param dataOptions -
- * @param themeSettings -
+ * @param chartData - The data for the chart in an intermediate format.
+ * @param chartType -.
+ * @param chartDesignOptions -.
+ * @param dataOptions -.
+ * @param themeSettings -.
  * @param dateFormatter
  */
 export const getCartesianChartOptions = (

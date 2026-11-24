@@ -1,4 +1,4 @@
-import { RangeDataColorOptions } from '../../../../../types';
+import type { RangeDataColorOptions } from '../../../../../types';
 import { DEFAULT_COLOR } from './consts';
 import { getRangeColoringFunction } from './range-coloring';
 

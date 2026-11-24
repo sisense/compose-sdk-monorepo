@@ -22,7 +22,7 @@ Apply mode for common filters: 'highlight' or 'filter'.
 
 **forceApplyBackgroundFilters**?: `boolean`
 
-Boolean flag whether to apply all background filters as slice filters ignoring "disabled" state and "ignoreFilters" rules
+Boolean flag whether to apply all background filters as slice filters ignoring "disabled" state and "ignoreFilters" rules.
 
 If not specified, the default value is `true`.
 

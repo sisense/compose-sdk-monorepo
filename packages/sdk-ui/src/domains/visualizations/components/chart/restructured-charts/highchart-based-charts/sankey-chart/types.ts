@@ -1,7 +1,7 @@
-import { SankeyChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
-import { ChartData } from '@/domains/visualizations/core/chart-data/types';
-import { SankeyChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
-import { SankeyStyleOptions } from '@/types';
+import type { SankeyChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
+import type { ChartData } from '@/domains/visualizations/core/chart-data/types';
+import type { SankeyChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
+import type { SankeyStyleOptions } from '@/types';
 
 /**
  * A single flow link between two Sankey nodes.

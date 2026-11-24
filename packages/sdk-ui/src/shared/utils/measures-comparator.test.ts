@@ -1,4 +1,5 @@
-import { CalculatedMeasure, filterFactory, Measure, measureFactory } from '@sisense/sdk-data';
+import type { CalculatedMeasure, Measure } from '@sisense/sdk-data';
+import { filterFactory, measureFactory } from '@sisense/sdk-data';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 

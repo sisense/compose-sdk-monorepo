@@ -304,8 +304,8 @@ const boxplotWidget: WidgetDto = {
       { name: 'filters', items: [] },
     ],
   },
-  style: boxplotStyle as unknown as WidgetStyle,
-} as WidgetDto;
+  style: boxplotStyle,
+};
 
 const fixtures: ReadonlyArray<readonly [family: string, widget: WidgetDto]> = [
   ['cartesian (line)', withStyle(mockWidget(7), lineStyle)],

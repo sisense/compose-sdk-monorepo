@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 
 import { HeaderItemCell } from './header-item-cell.js';
-import { ResolvedHeaderItem } from './types.js';
+import type { ResolvedHeaderItem } from './types.js';
 
 const HeaderItemsRow = styled('div', {
   shouldForwardProp: (prop) => prop !== 'gap',

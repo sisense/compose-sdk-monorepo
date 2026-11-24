@@ -6,7 +6,7 @@ import Breadcrumbs from '@mui/material/Breadcrumbs';
 import Button from '@mui/material/Button';
 
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
-import { DrilldownBreadcrumbsProps } from '@/props';
+import type { DrilldownBreadcrumbsProps } from '@/props';
 
 import { DrilldownBreadcrumbsNavigation } from './drilldown-breadcrumbs-navigation.js';
 import useButtons from './use-buttons.js';
@@ -150,7 +150,7 @@ const DrillButton: React.FC<DrillButtonProps> = ({
 };
 
 /**
- * Drilldown breadcrumbs component
+ * Drilldown breadcrumbs component.
  *
  * @example
  * Used as the `breadcrumbsComponent` in a {@link DrilldownWidget} config, so the breadcrumbs

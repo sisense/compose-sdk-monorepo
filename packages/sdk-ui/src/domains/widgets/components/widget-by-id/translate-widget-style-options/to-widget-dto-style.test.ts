@@ -30,7 +30,6 @@ import type {
   SunburstStyleOptions,
   TableStyleOptions,
   TreemapStyleOptions,
-  WidgetStyleOptions,
 } from '@/types.js';
 
 import type {
@@ -456,8 +455,8 @@ describe('to-widget-dto-style', () => {
       const areaDto = {
         ...cloneDeep(advancedLineChartWidgetDto),
         type: 'chart/area',
-        subtype: 'area/basic' as WidgetSubtype,
-      } as WidgetDto;
+        subtype: 'area/basic',
+      };
       const styleOptions = extractStyleOptions('chart/area', areaDto);
       const restored = toAreaWidgetStyle(styleOptions as AreaStyleOptions, 'area/basic');
 
@@ -621,10 +620,7 @@ describe('to-widget-dto-style', () => {
     it('returns undefined when styleOptions has no widget container fields', () => {
       expect(toWidgetDesign({}, customWidgetTheme)).toBeUndefined();
       expect(
-        toWidgetDesign(
-          { legend: { enabled: true, position: 'bottom' } } as WidgetStyleOptions,
-          customWidgetTheme,
-        ),
+        toWidgetDesign({ legend: { enabled: true, position: 'bottom' } }, customWidgetTheme),
       ).toBeUndefined();
     });
 
@@ -728,7 +724,7 @@ describe('to-widget-dto-style', () => {
       const result = toIndicatorWidgetStyle({
         ...gaugeStyle,
         skin: 2,
-      } as GaugeIndicatorStyleOptions) as IndicatorWidgetStyle;
+      }) as IndicatorWidgetStyle;
       expect(result.skin).toBe('2');
     });
 
@@ -1038,8 +1034,8 @@ describe('to-widget-dto-style', () => {
       const barDto = {
         ...cloneDeep(advancedLineChartWidgetDto),
         type: 'chart/bar',
-        subtype: 'bar/classic' as WidgetSubtype,
-      } as WidgetDto;
+        subtype: 'bar/classic',
+      };
       const styleOptions = extractStyleOptions('chart/bar', barDto);
       const restored = toBarWidgetStyle(styleOptions as StackableStyleOptions, 'bar/classic');
 
@@ -1609,7 +1605,7 @@ describe('to-widget-dto-style', () => {
           decimals: true,
           ...DEFAULT_CATEGORICAL_FUSION_LABEL_FORMATTING,
         },
-      } as FunnelWidgetStyle;
+      };
       const widgetDto = {
         type: 'chart/funnel',
         subtype: 'chart/funnel' as WidgetSubtype,
@@ -1813,7 +1809,7 @@ describe('to-widget-dto-style', () => {
         metadata: { panels: [] },
       } as unknown as WidgetDto;
 
-      expect((toKpiWidgetStyle(styleOptions) as KpiWidgetStyle).value).toEqual(styleOptions.value);
+      expect(toKpiWidgetStyle(styleOptions).value).toEqual(styleOptions.value);
       expect((extractStyleOptions('kpi', widgetDto) as KpiStyleOptions).value).toEqual(
         styleOptions.value,
       );
@@ -2063,6 +2059,53 @@ describe('to-widget-dto-style', () => {
       expect(toTableWidgetStyle({ isAutoHeight: false }).automaticHeight).toBe(false);
     });
 
+    it('maps header and rows wordWrap to the wordwrap keys, leaving unset ones out', () => {
+      const style = toTableWidgetStyle({});
+      expect('wordwrap/headers' in style).toBe(false);
+      expect('wordwrap/rows' in style).toBe(false);
+      expect(
+        toTableWidgetStyle({ header: { wordWrap: true }, rows: { wordWrap: false } }),
+      ).toMatchObject({ 'wordwrap/headers': true, 'wordwrap/rows': false });
+      expect(
+        toTableWidgetStyle({ header: { wordWrap: false }, rows: { wordWrap: true } }),
+      ).toMatchObject({ 'wordwrap/headers': false, 'wordwrap/rows': true });
+    });
+
+    it.each([
+      { headers: true, rows: false },
+      { headers: false, rows: true },
+    ])('round-trips wordwrap/headers $headers and wordwrap/rows $rows', ({ headers, rows }) => {
+      const widgetDto = {
+        type: 'tablewidget',
+        subtype: '' as WidgetSubtype,
+        style: { 'wordwrap/headers': headers, 'wordwrap/rows': rows, pageSize: 25 },
+        metadata: { panels: [] },
+      } as unknown as WidgetDto;
+
+      const restored = toTableWidgetStyle(
+        extractStyleOptions('tablewidget', widgetDto) as TableStyleOptions,
+      );
+
+      expect(restored['wordwrap/headers']).toBe(headers);
+      expect(restored['wordwrap/rows']).toBe(rows);
+    });
+
+    it('keeps absent wordwrap keys absent through a round trip', () => {
+      const widgetDto = {
+        type: 'tablewidget',
+        subtype: '' as WidgetSubtype,
+        style: { pageSize: 25 },
+        metadata: { panels: [] },
+      } as unknown as WidgetDto;
+
+      const restored = toTableWidgetStyle(
+        extractStyleOptions('tablewidget', widgetDto) as TableStyleOptions,
+      );
+
+      expect('wordwrap/headers' in restored).toBe(false);
+      expect('wordwrap/rows' in restored).toBe(false);
+    });
+
     it('omits automaticHeight when isAutoHeight is undefined', () => {
       expect('automaticHeight' in toTableWidgetStyle({})).toBe(false);
     });
@@ -2091,6 +2134,66 @@ describe('to-widget-dto-style', () => {
 
         expect(extracted.isAutoHeight).toBe(automaticHeight);
         expect(restored.automaticHeight).toBe(automaticHeight);
+      },
+    );
+
+    const noBordersMode = {
+      'borders/all': false,
+      'borders/grid': false,
+      'borders/rows': false,
+      'borders/columns': false,
+    };
+
+    it('omits borders/* when borders is undefined', () => {
+      expect(Object.keys(toTableWidgetStyle({})).some((key) => key.startsWith('borders/'))).toBe(
+        false,
+      );
+    });
+
+    it.each([
+      { borders: { outer: true, rows: true, columns: true }, mode: 'borders/all' },
+      { borders: {}, mode: 'borders/all' },
+      { borders: { outer: false, rows: true, columns: true }, mode: 'borders/grid' },
+      { borders: { rows: true, columns: false }, mode: 'borders/rows' },
+      { borders: { rows: false }, mode: 'borders/columns' },
+    ])('maps exact borders $borders to Fusion $mode', ({ borders, mode }) => {
+      expect(toTableWidgetStyle({ borders })).toMatchObject({ ...noBordersMode, [mode]: true });
+    });
+
+    it.each([
+      // Fusion has no frameless mode with only one direction of inner borders
+      { borders: { outer: false, rows: true, columns: false }, mode: 'borders/grid' },
+      { borders: { outer: false, rows: false, columns: true }, mode: 'borders/grid' },
+      { borders: { outer: false, rows: false, columns: false }, mode: 'borders/grid' },
+      // Fusion has no frame-only mode
+      { borders: { outer: true, rows: false, columns: false }, mode: 'borders/all' },
+    ])('maps borders $borders without an exact Fusion mode to $mode', ({ borders, mode }) => {
+      expect(toTableWidgetStyle({ borders })).toMatchObject({ ...noBordersMode, [mode]: true });
+    });
+
+    it.each(['borders/all', 'borders/grid', 'borders/rows', 'borders/columns'])(
+      'round-trips Fusion %s for a table widget',
+      (mode) => {
+        const originalStyle = {
+          'colors/columns': false,
+          'colors/headers': true,
+          'colors/rows': false,
+          'width/content': true,
+          'width/window': false,
+          pageSize: 25,
+          ...noBordersMode,
+          [mode]: true,
+        } as TableWidgetStyle;
+        const widgetDto = {
+          type: 'tablewidget',
+          subtype: '' as WidgetSubtype,
+          style: originalStyle,
+          metadata: { panels: [] },
+        } as unknown as WidgetDto;
+
+        const extracted = extractStyleOptions('tablewidget', widgetDto) as TableStyleOptions;
+
+        expect(toTableWidgetStyle(extracted)).toMatchObject({ ...noBordersMode, [mode]: true });
       },
     );
   });

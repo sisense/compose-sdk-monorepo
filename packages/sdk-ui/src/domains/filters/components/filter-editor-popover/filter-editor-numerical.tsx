@@ -117,6 +117,7 @@ export const FilterEditorNumerical = (props: FilterEditorNumericalProps) => {
         <NotSupportedSection selected={selectedSection === FilterSections.NOT_SUPPORTED} />
       )}
       <Stack
+        data-row="include-all"
         direction="row"
         spacing={2}
         sx={{

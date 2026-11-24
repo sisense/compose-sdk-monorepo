@@ -1,4 +1,5 @@
-import { type FunctionComponent, PropsWithChildren } from 'react';
+import type { PropsWithChildren } from 'react';
+import { type FunctionComponent } from 'react';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 

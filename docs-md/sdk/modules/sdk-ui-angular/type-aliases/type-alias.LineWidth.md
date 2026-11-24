@@ -6,7 +6,7 @@ title: LineWidth
 
 > **LineWidth**: `object`
 
-Configuration that defines line width
+Configuration that defines line width.
 
 ## Type declaration
 
@@ -14,4 +14,4 @@ Configuration that defines line width
 
 **width**: `"bold"` \| `"thick"` \| `"thin"`
 
-Line width type
+Line width type.

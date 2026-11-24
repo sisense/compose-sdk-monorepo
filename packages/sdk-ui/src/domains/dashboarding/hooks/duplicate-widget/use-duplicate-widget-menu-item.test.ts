@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import type { WidgetsPanelLayout } from '@/domains/dashboarding/dashboard-model';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types.js';
 import { WidgetHeaderMenuTargets } from '@/domains/widgets/shared/widget-header/widget-header-menu-targets.js';
 import { BUILT_IN_WIDGET_DEFINITIONS } from '@/domains/widgets/widget-definitions/built-in-definitions';
@@ -19,6 +20,7 @@ import { toWidgetDefinition } from '@/infra/plugins/widget-plugins/to-widget-def
 import { findMenuActionByPath } from '@/shared/types/__test-helpers__/find-menu-item.js';
 
 import {
+  type AddDuplicatedWidget,
   useDuplicateWidgetMenuItem,
   type UseDuplicateWidgetMenuItemParams,
 } from './use-duplicate-widget-menu-item.js';
@@ -33,6 +35,8 @@ vi.mock('react-i18next', async (importOriginal) => {
   };
 });
 
+const COPY_ID = /^w1-copy-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const createMinimalWidget = (overrides?: Partial<WidgetProps>): WidgetProps =>
   ({
     id: 'widget-1',
@@ -42,7 +46,7 @@ const createMinimalWidget = (overrides?: Partial<WidgetProps>): WidgetProps =>
     ...overrides,
   } as WidgetProps);
 
-const createLayout = (widgetId: string) => ({
+const createLayout = (widgetId: string): WidgetsPanelLayout => ({
   columns: [
     {
       widthPercentage: 100,
@@ -55,25 +59,44 @@ const createLayout = (widgetId: string) => ({
   ],
 });
 
-function getDuplicateMenuItemOnClick(widget: WidgetProps): (() => void) | undefined {
+const createAddWidget = () =>
+  vi.fn<AddDuplicatedWidget>((widget) => Promise.resolve({ widgetId: widget.id }));
+
+function getDuplicateMenuItemOnClick(widget: WidgetProps | undefined): (() => void) | undefined {
   return findMenuActionByPath(
-    widget.config?.header?.menu?.items,
+    widget?.config?.header?.menu?.items,
     WidgetHeaderMenuTargets.DuplicateWidget,
   )?.onClick;
+}
+
+/** Renders the hook and clicks "Duplicate widget" on the first widget. */
+async function duplicateFirstWidget(params: UseDuplicateWidgetMenuItemParams) {
+  const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
+    wrapper: BuiltInWidgetRegistryProvider,
+  });
+  const onClick = getDuplicateMenuItemOnClick(result.current.widgets[0]);
+  expect(onClick).toBeDefined();
+  // Lets the `addWidget(...).catch` continuation run inside act.
+  await act(() => Promise.resolve(onClick?.()));
+}
+
+/** The arguments of the single `addWidget` call. */
+function onlyCall(addWidget: ReturnType<typeof createAddWidget>) {
+  expect(addWidget).toHaveBeenCalledTimes(1);
+  const [call] = addWidget.mock.calls;
+  if (!call) throw new Error('addWidget was not called');
+  const [widget, options] = call;
+  return { widget, options };
 }
 
 describe('useDuplicateWidgetMenuItem', () => {
   it('returns widgets unchanged when enabled is false', () => {
     const widgets = [createMinimalWidget({ id: 'w1' })];
-    const setWidgets = vi.fn();
-    const setWidgetsLayout = vi.fn();
-    const setWidgetsOptions = vi.fn();
     const params: UseDuplicateWidgetMenuItemParams = {
       widgets,
-      setWidgets,
       widgetsLayout: createLayout('w1'),
-      setWidgetsLayout,
-      setWidgetsOptions,
+      addWidget: createAddWidget(),
+      enabled: false,
     };
 
     const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
@@ -86,15 +109,10 @@ describe('useDuplicateWidgetMenuItem', () => {
 
   it('returns widgets with duplicate menu item when enabled is true', () => {
     const widgets = [createMinimalWidget({ id: 'w1' })];
-    const setWidgets = vi.fn();
-    const setWidgetsLayout = vi.fn();
-    const setWidgetsOptions = vi.fn();
     const params: UseDuplicateWidgetMenuItemParams = {
       widgets,
-      setWidgets,
       widgetsLayout: createLayout('w1'),
-      setWidgetsLayout,
-      setWidgetsOptions,
+      addWidget: createAddWidget(),
       enabled: true,
     };
 
@@ -104,9 +122,10 @@ describe('useDuplicateWidgetMenuItem', () => {
 
     expect(result.current.widgets).not.toBe(widgets);
     expect(result.current.widgets).toHaveLength(1);
-    const menuItems = result.current.widgets[0]!.config?.header?.menu?.items ?? [];
-    const duplicateItem = findMenuActionByPath(menuItems, WidgetHeaderMenuTargets.DuplicateWidget);
-    expect(duplicateItem).toBeDefined();
+    const duplicateItem = findMenuActionByPath(
+      result.current.widgets[0]?.config?.header?.menu?.items,
+      WidgetHeaderMenuTargets.DuplicateWidget,
+    );
     expect(duplicateItem).toMatchObject({
       type: 'action',
       id: WidgetHeaderMenuTargets.DuplicateWidget,
@@ -115,388 +134,99 @@ describe('useDuplicateWidgetMenuItem', () => {
     expect(typeof duplicateItem?.onClick).toBe('function');
   });
 
-  it('when duplicate is clicked and widget has no layout location, does not call setters', async () => {
-    const widgets = [createMinimalWidget({ id: 'w1' })];
-    const setWidgets = vi.fn();
-    const setWidgetsLayout = vi.fn();
-    const setWidgetsOptions = vi.fn();
-    const layoutWithoutWidget = createLayout('other-widget');
-    const params: UseDuplicateWidgetMenuItemParams = {
-      widgets,
-      setWidgets,
-      widgetsLayout: layoutWithoutWidget,
-      setWidgetsLayout,
-      setWidgetsOptions,
+  it('when the widget has no layout location, does not call addWidget', async () => {
+    const addWidget = createAddWidget();
+
+    await duplicateFirstWidget({
+      widgets: [createMinimalWidget({ id: 'w1' })],
+      widgetsLayout: createLayout('other-widget'),
+      addWidget,
       enabled: true,
-    };
-
-    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
-      wrapper: BuiltInWidgetRegistryProvider,
-    });
-    const onClick = getDuplicateMenuItemOnClick(result.current.widgets[0]!);
-    expect(onClick).toBeDefined();
-
-    await act(async () => {
-      onClick?.();
     });
 
-    expect(setWidgets).not.toHaveBeenCalled();
-    expect(setWidgetsLayout).not.toHaveBeenCalled();
-    expect(setWidgetsOptions).not.toHaveBeenCalled();
+    expect(addWidget).not.toHaveBeenCalled();
   });
 
-  it('when persistence addWidget resolves and setWidgets updater receives prev without original widget, returns prev unchanged', async () => {
-    const widgets = [createMinimalWidget({ id: 'w1' })];
-    let capturedUpdater: ((prev: WidgetProps[]) => WidgetProps[]) | null = null;
-    const setWidgets = vi.fn(
-      (updater: ((prev: WidgetProps[]) => WidgetProps[]) | WidgetProps[]) => {
-        if (typeof updater === 'function') {
-          capturedUpdater = updater as (prev: WidgetProps[]) => WidgetProps[];
-        }
-      },
-    );
-    const setWidgetsLayout = vi.fn();
-    const setWidgetsOptions = vi.fn();
-    const addWidget = vi.fn().mockResolvedValue({
-      widget: createMinimalWidget({ id: 'server-oid' }),
-      widgetsPanelLayout: createLayout('server-oid'),
-      widgetOptions: {},
-    });
-    const params: UseDuplicateWidgetMenuItemParams = {
-      widgets,
-      setWidgets,
+  it('adds a clone with a new id in a new cell of the same row', async () => {
+    const original = createMinimalWidget({ id: 'w1', title: 'Original' });
+    const addWidget = createAddWidget();
+
+    await duplicateFirstWidget({
+      widgets: [original],
       widgetsLayout: createLayout('w1'),
-      setWidgetsLayout,
-      setWidgetsOptions,
+      addWidget,
       enabled: true,
-      persistence: { addWidget },
-    };
-
-    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
-      wrapper: BuiltInWidgetRegistryProvider,
-    });
-    const onClick = getDuplicateMenuItemOnClick(result.current.widgets[0]!);
-
-    await act(async () => {
-      onClick?.();
     });
 
-    expect(capturedUpdater).not.toBeNull();
-    const prevWithoutOriginal: WidgetProps[] = [createMinimalWidget({ id: 'other' })];
-    const updated = capturedUpdater!(prevWithoutOriginal);
-    expect(updated).toBe(prevWithoutOriginal);
-    expect(updated).toHaveLength(1);
-    expect(updated[0]!.id).toBe('other');
+    const { widget, options } = onlyCall(addWidget);
+    expect(widget.id).toMatch(COPY_ID);
+    expect(widget).toEqual({ ...original, id: widget.id });
+    const cells = options.widgetsPanelLayout.columns[0]?.rows[0]?.cells ?? [];
+    expect(cells.map(({ widgetId }) => widgetId)).toEqual(['w1', widget.id]);
+    expect(options.widgetOptions).toBeUndefined();
+    expect(options.tabberConfig).toBeUndefined();
   });
 
-  it('when duplicate is clicked without persistence, adds cloned widget and updates layout and options', async () => {
-    const widgets = [createMinimalWidget({ id: 'w1', title: 'Original' })];
-    const setWidgets = vi.fn();
-    const setWidgetsLayout = vi.fn();
-    const setWidgetsOptions = vi.fn();
-    const layout = createLayout('w1');
-    const params: UseDuplicateWidgetMenuItemParams = {
-      widgets,
-      setWidgets,
-      widgetsLayout: layout,
-      setWidgetsLayout,
-      setWidgetsOptions,
-      enabled: true,
-    };
+  it("passes the original widget's options to addWidget", async () => {
+    const addWidget = createAddWidget();
+    const w1Options = { filtersOptions: { applyMode: 'filter' as const } };
 
-    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
-      wrapper: BuiltInWidgetRegistryProvider,
-    });
-    const onClick = getDuplicateMenuItemOnClick(result.current.widgets[0]!);
-    expect(onClick).toBeDefined();
-
-    await act(async () => {
-      onClick?.();
-    });
-
-    expect(setWidgets).toHaveBeenCalledTimes(1);
-    const updater = setWidgets.mock.calls[0]![0] as (prev: WidgetProps[]) => WidgetProps[];
-    const newWidgets = updater(widgets);
-    expect(newWidgets).toHaveLength(2);
-    expect(newWidgets[0]).toEqual(widgets[0]);
-    expect(newWidgets[1]!.id).toMatch(
-      /^w1-copy-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
-    );
-    expect(newWidgets[1]).toMatchObject({ title: 'Original' });
-
-    expect(setWidgetsLayout).toHaveBeenCalledTimes(1);
-    const newLayout = setWidgetsLayout.mock.calls[0]![0];
-    expect(newLayout.columns[0]!.rows[0]!.cells).toHaveLength(2);
-    expect(newLayout.columns[0]!.rows[0]!.cells[0]!.widgetId).toBe('w1');
-    expect(newLayout.columns[0]!.rows[0]!.cells[1]!.widgetId).toMatch(
-      /^w1-copy-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
-    );
-
-    expect(setWidgetsOptions).toHaveBeenCalledTimes(1);
-    const optionsUpdater = setWidgetsOptions.mock.calls[0]![0] as (
-      prev: Record<string, unknown>,
-    ) => Record<string, unknown>;
-    const newOptions = optionsUpdater({});
-    expect(Object.keys(newOptions)).toHaveLength(1);
-    expect(Object.keys(newOptions)[0]).toMatch(
-      /^w1-copy-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
-    );
-  });
-
-  it('when duplicate is clicked with widgetsOptions, passes original widget options to setWidgetsOptions', async () => {
-    const widgets = [createMinimalWidget({ id: 'w1' })];
-    const setWidgets = vi.fn();
-    const setWidgetsLayout = vi.fn();
-    const setWidgetsOptions = vi.fn();
-    const widgetsOptions = { w1: {} };
-    const params: UseDuplicateWidgetMenuItemParams = {
-      widgets,
-      setWidgets,
+    await duplicateFirstWidget({
+      widgets: [createMinimalWidget({ id: 'w1' })],
       widgetsLayout: createLayout('w1'),
-      setWidgetsLayout,
-      setWidgetsOptions,
-      widgetsOptions,
+      widgetsOptions: { w1: w1Options, other: {} },
+      addWidget,
       enabled: true,
-    };
-
-    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
-      wrapper: BuiltInWidgetRegistryProvider,
-    });
-    const onClick = getDuplicateMenuItemOnClick(result.current.widgets[0]!);
-
-    await act(async () => {
-      onClick?.();
     });
 
-    const optionsUpdater = setWidgetsOptions.mock.calls[0]![0] as (
-      prev: Record<string, unknown>,
-    ) => Record<string, unknown>;
-    const newOptions = optionsUpdater({});
-    const duplicateKey = Object.keys(newOptions).find((k) => k.startsWith('w1-copy-'));
-    expect(duplicateKey).toBeDefined();
-    expect(newOptions[duplicateKey!]).toEqual({});
+    expect(onlyCall(addWidget).options.widgetOptions).toBe(w1Options);
   });
 
-  it('when duplicate is clicked with persistence, calls addWidget and updates state with stored id and layout', async () => {
-    const widgets = [createMinimalWidget({ id: 'w1' })];
-    const setWidgets = vi.fn();
-    const setWidgetsLayout = vi.fn();
-    const setWidgetsOptions = vi.fn();
-    const layout = createLayout('w1');
-    const storedLayout = {
-      columns: [
-        {
-          widthPercentage: 100,
-          rows: [
-            {
-              cells: [
-                { widthPercentage: 50, widgetId: 'w1' },
-                { widthPercentage: 50, widgetId: 'server-widget-oid' },
-              ],
-            },
-          ],
-        },
-      ],
-    };
-    const addWidget = vi.fn().mockResolvedValue({
-      widget: createMinimalWidget({ id: 'server-widget-oid' }),
-      widgetsPanelLayout: storedLayout,
-      widgetOptions: { storedOption: true },
-    });
-    const params: UseDuplicateWidgetMenuItemParams = {
-      widgets,
-      setWidgets,
-      widgetsLayout: layout,
-      setWidgetsLayout,
-      setWidgetsOptions,
-      enabled: true,
-      persistence: { addWidget },
-    };
+  it("passes the original tabber's config to addWidget", async () => {
+    const addWidget = createAddWidget();
+    const tabberConfig = { tabs: [{ displayWidgetIds: ['a', 'b'] }, { displayWidgetIds: ['c'] }] };
 
-    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
-      wrapper: BuiltInWidgetRegistryProvider,
-    });
-    const onClick = getDuplicateMenuItemOnClick(result.current.widgets[0]!);
-
-    await act(async () => {
-      onClick?.();
-    });
-
-    expect(addWidget).toHaveBeenCalledTimes(1);
-    expect(addWidget).toHaveBeenCalledWith(
-      expect.objectContaining({
-        id: expect.stringMatching(
-          /^w1-copy-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
-        ),
-      }),
-      expect.any(Object),
-      undefined,
-      undefined,
-    );
-
-    expect(setWidgets).toHaveBeenCalledTimes(1);
-    const updater = setWidgets.mock.calls[0]![0] as (prev: WidgetProps[]) => WidgetProps[];
-    const newWidgets = updater(widgets);
-    expect(newWidgets).toHaveLength(2);
-    expect(newWidgets[1]!.id).toBe('server-widget-oid');
-
-    expect(setWidgetsLayout).toHaveBeenCalledWith(storedLayout);
-    expect(setWidgetsOptions).toHaveBeenCalledTimes(1);
-    const optionsUpdater = setWidgetsOptions.mock.calls[0]![0] as (
-      prev: Record<string, unknown>,
-    ) => Record<string, unknown>;
-    const newOptions = optionsUpdater({});
-    expect(newOptions['server-widget-oid']).toEqual({ storedOption: true });
-  });
-
-  it('without persistence, copies the source tabber config to the cloned widget id', async () => {
-    const widgets = [createMinimalWidget({ id: 'w1' })];
-    const setWidgetsOptions = vi.fn();
-    const setTabbersConfig = vi.fn();
-    const tabbersConfig = {
-      w1: { tabs: [{ displayWidgetIds: ['a', 'b'] }, { displayWidgetIds: ['c'] }] },
-    };
-    const params: UseDuplicateWidgetMenuItemParams = {
-      widgets,
-      setWidgets: vi.fn(),
+    await duplicateFirstWidget({
+      widgets: [createMinimalWidget({ id: 'w1' })],
       widgetsLayout: createLayout('w1'),
-      setWidgetsLayout: vi.fn(),
-      setWidgetsOptions,
-      tabbersConfig,
-      setTabbersConfig,
+      tabbersConfig: { w1: tabberConfig },
+      addWidget,
       enabled: true,
-    };
-
-    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
-      wrapper: BuiltInWidgetRegistryProvider,
-    });
-    const onClick = getDuplicateMenuItemOnClick(result.current.widgets[0]!);
-
-    await act(async () => {
-      onClick?.();
     });
 
-    expect(setTabbersConfig).toHaveBeenCalledTimes(1);
-    const tabbersUpdater = setTabbersConfig.mock.calls[0]![0] as (
-      prev: Record<string, unknown>,
-    ) => Record<string, unknown>;
-    const newTabbers = tabbersUpdater({});
-    const duplicateKey = Object.keys(newTabbers).find((k) => k.startsWith('w1-copy-'));
-    expect(duplicateKey).toBeDefined();
-    expect(newTabbers[duplicateKey!]).toEqual(tabbersConfig.w1);
+    expect(onlyCall(addWidget).options.tabberConfig).toBe(tabberConfig);
   });
 
-  it('does not touch tabbers config when the duplicated widget is not a tabber', async () => {
-    const widgets = [createMinimalWidget({ id: 'w1' })];
-    const setTabbersConfig = vi.fn();
-    const params: UseDuplicateWidgetMenuItemParams = {
-      widgets,
-      setWidgets: vi.fn(),
+  it('passes no tabber config when the duplicated widget is not a tabber', async () => {
+    const addWidget = createAddWidget();
+
+    await duplicateFirstWidget({
+      widgets: [createMinimalWidget({ id: 'w1' })],
       widgetsLayout: createLayout('w1'),
-      setWidgetsLayout: vi.fn(),
-      setWidgetsOptions: vi.fn(),
       // a different widget owns a tabber config; the duplicated 'w1' is not a tabber
       tabbersConfig: { 'some-tabber': { tabs: [{ displayWidgetIds: ['w1'] }] } },
-      setTabbersConfig,
+      addWidget,
       enabled: true,
-    };
-
-    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
-      wrapper: BuiltInWidgetRegistryProvider,
-    });
-    const onClick = getDuplicateMenuItemOnClick(result.current.widgets[0]!);
-
-    await act(async () => {
-      onClick?.();
     });
 
-    expect(setTabbersConfig).not.toHaveBeenCalled();
+    expect(onlyCall(addWidget).options.tabberConfig).toBeUndefined();
   });
 
-  it('with persistence, forwards the tabber config to addWidget and stores the returned config under the new id', async () => {
-    const widgets = [createMinimalWidget({ id: 'w1' })];
-    const setTabbersConfig = vi.fn();
-    const tabberConfig = { tabs: [{ displayWidgetIds: ['a', 'b'] }] };
-    const addWidget = vi.fn().mockResolvedValue({
-      widget: createMinimalWidget({ id: 'server-widget-oid' }),
-      widgetsPanelLayout: createLayout('server-widget-oid'),
-      widgetOptions: {},
-      tabberConfig,
-    });
-    const params: UseDuplicateWidgetMenuItemParams = {
-      widgets,
-      setWidgets: vi.fn(),
-      widgetsLayout: createLayout('w1'),
-      setWidgetsLayout: vi.fn(),
-      setWidgetsOptions: vi.fn(),
-      tabbersConfig: { w1: tabberConfig },
-      setTabbersConfig,
-      enabled: true,
-      persistence: { addWidget },
-    };
-
-    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
-      wrapper: BuiltInWidgetRegistryProvider,
-    });
-    const onClick = getDuplicateMenuItemOnClick(result.current.widgets[0]!);
-
-    await act(async () => {
-      onClick?.();
-    });
-
-    // The source tabber config is passed as the 4th addWidget argument.
-    expect(addWidget).toHaveBeenCalledWith(
-      expect.any(Object),
-      expect.any(Object),
-      undefined,
-      tabberConfig,
-    );
-
-    expect(setTabbersConfig).toHaveBeenCalledTimes(1);
-    const tabbersUpdater = setTabbersConfig.mock.calls[0]![0] as (
-      prev: Record<string, unknown>,
-    ) => Record<string, unknown>;
-    const newTabbers = tabbersUpdater({});
-    expect(newTabbers['server-widget-oid']).toEqual(tabberConfig);
-  });
-
-  it('when persistence addWidget rejects, leaves local state untouched and logs the failure', async () => {
-    const widgets = [createMinimalWidget({ id: 'w1' })];
-    const setWidgets = vi.fn();
-    const setWidgetsLayout = vi.fn();
-    const setWidgetsOptions = vi.fn();
-    const setTabbersConfig = vi.fn();
+  it('logs a failed addWidget', async () => {
     const error = new Error('server rejected the widget');
-    const addWidget = vi.fn().mockRejectedValue(error);
+    const addWidget = vi.fn<AddDuplicatedWidget>().mockRejectedValue(error);
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const params: UseDuplicateWidgetMenuItemParams = {
-      widgets,
-      setWidgets,
+
+    await duplicateFirstWidget({
+      widgets: [createMinimalWidget({ id: 'w1' })],
       widgetsLayout: createLayout('w1'),
-      setWidgetsLayout,
-      setWidgetsOptions,
-      setTabbersConfig,
+      addWidget,
       enabled: true,
-      persistence: { addWidget },
-    };
-
-    const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
-      wrapper: BuiltInWidgetRegistryProvider,
-    });
-    const onClick = getDuplicateMenuItemOnClick(result.current.widgets[0]!);
-
-    await act(async () => {
-      onClick?.();
     });
 
     expect(addWidget).toHaveBeenCalledTimes(1);
-    // The clone is never added locally, so the dashboard does not show a widget the server rejected.
-    expect(setWidgets).not.toHaveBeenCalled();
-    expect(setWidgetsLayout).not.toHaveBeenCalled();
-    expect(setWidgetsOptions).not.toHaveBeenCalled();
-    expect(setTabbersConfig).not.toHaveBeenCalled();
     expect(consoleError).toHaveBeenCalledWith(
-      '[useDuplicateWidgetMenuItem] Failed to persist duplicated widget:',
+      '[useDuplicateWidgetMenuItem] Failed to duplicate widget:',
       error,
     );
 
@@ -507,10 +237,8 @@ describe('useDuplicateWidgetMenuItem', () => {
     const widgets = [createMinimalWidget({ id: 'w1' })];
     const params: UseDuplicateWidgetMenuItemParams = {
       widgets,
-      setWidgets: vi.fn(),
       widgetsLayout: createLayout('w1'),
-      setWidgetsLayout: vi.fn(),
-      setWidgetsOptions: vi.fn(),
+      addWidget: createAddWidget(),
     };
 
     const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {
@@ -525,15 +253,13 @@ describe('useDuplicateWidgetMenuItem', () => {
     'adds no duplicate menu item to a %s widget while the chart beside it gets one',
     (widgetType) => {
       const widgets = [
-        createMinimalWidget({ id: 'w1', widgetType } as Partial<WidgetProps>),
+        createMinimalWidget({ id: 'w1', widgetType }),
         createMinimalWidget({ id: 'w2' }),
       ];
       const params: UseDuplicateWidgetMenuItemParams = {
         widgets,
-        setWidgets: vi.fn(),
         widgetsLayout: createLayout('w1'),
-        setWidgetsLayout: vi.fn(),
-        setWidgetsOptions: vi.fn(),
+        addWidget: createAddWidget(),
         enabled: true,
       };
 
@@ -552,10 +278,8 @@ describe('useDuplicateWidgetMenuItem', () => {
       const widgets = [customWidgetProps(customWidgetType, { id: 'w1' })];
       const params: UseDuplicateWidgetMenuItemParams = {
         widgets,
-        setWidgets: vi.fn(),
         widgetsLayout: createLayout('w1'),
-        setWidgetsLayout: vi.fn(),
-        setWidgetsOptions: vi.fn(),
+        addWidget: createAddWidget(),
         enabled: true,
       };
       const registry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
@@ -572,10 +296,8 @@ describe('useDuplicateWidgetMenuItem', () => {
   it('adds no duplicate menu item to an unregistered plugin', () => {
     const params: UseDuplicateWidgetMenuItemParams = {
       widgets: [customWidgetProps('unregistered-plugin', { id: 'w1' })],
-      setWidgets: vi.fn(),
       widgetsLayout: createLayout('w1'),
-      setWidgetsLayout: vi.fn(),
-      setWidgetsOptions: vi.fn(),
+      addWidget: createAddWidget(),
       enabled: true,
     };
 
@@ -588,15 +310,13 @@ describe('useDuplicateWidgetMenuItem', () => {
 
   it('adds no duplicate menu item to a widget without a widget key (it renders only an error)', () => {
     const widgets = [
-      createMinimalWidget({ id: 'w1', chartType: undefined } as Partial<WidgetProps>),
+      createMinimalWidget({ id: 'w1', chartType: undefined }),
       createMinimalWidget({ id: 'w2', chartType: 'image' } as Partial<WidgetProps>),
     ];
     const params: UseDuplicateWidgetMenuItemParams = {
       widgets,
-      setWidgets: vi.fn(),
       widgetsLayout: createLayout('w1'),
-      setWidgetsLayout: vi.fn(),
-      setWidgetsOptions: vi.fn(),
+      addWidget: createAddWidget(),
       enabled: true,
     };
 
@@ -612,10 +332,8 @@ describe('useDuplicateWidgetMenuItem', () => {
       const widgets = [customWidgetProps(customWidgetType, { id: 'w1' })];
       const params: UseDuplicateWidgetMenuItemParams = {
         widgets,
-        setWidgets: vi.fn(),
         widgetsLayout: createLayout('w1'),
-        setWidgetsLayout: vi.fn(),
-        setWidgetsOptions: vi.fn(),
+        addWidget: createAddWidget(),
         enabled: true,
       };
       const { result } = renderHook(() => useDuplicateWidgetMenuItem(params), {

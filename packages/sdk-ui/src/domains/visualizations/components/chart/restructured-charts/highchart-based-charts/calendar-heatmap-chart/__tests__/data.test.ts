@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { CalendarHeatmapChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
-import { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor.js';
+import type { CalendarHeatmapChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor.js';
 
 import { getCalendarHeatmapChartData } from '../data.js';
 

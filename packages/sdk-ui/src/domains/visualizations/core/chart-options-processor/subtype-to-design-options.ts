@@ -1,12 +1,12 @@
-import { AreamapType } from '../../../../types';
-import { BoxplotType, IndicatorStyleType, PolarType } from './translations/design-options';
-import { PieType } from './translations/pie-plot-options';
-import { LineType, StackType } from './translations/translations-to-highcharts';
+import type { AreamapType } from '../../../../types';
+import type { BoxplotType, IndicatorStyleType, PolarType } from './translations/design-options';
+import type { PieType } from './translations/pie-plot-options';
+import type { LineType, StackType } from './translations/translations-to-highcharts';
 
 /**
- * Property of {@link LineStyleOptions}
+ * Property of {@link LineStyleOptions}.
  *
- * Subtype of LineChart
+ * Subtype of LineChart.
  *
  * **Values**
  *
@@ -19,9 +19,9 @@ import { LineType, StackType } from './translations/translations-to-highcharts';
 export type LineSubtype = 'line/spline' | 'line/basic' | 'line/step';
 
 /**
- * Property of {@link AreaStyleOptions}
+ * Property of {@link AreaStyleOptions}.
  *
- * Subtype of AreaChart
+ * Subtype of AreaChart.
  *
  * **Values**
  *
@@ -43,9 +43,9 @@ export type AreaSubtype =
   | 'area/stackedspline100';
 
 /**
- * Property of {@link AreaRangeStyleOptions}
+ * Property of {@link AreaRangeStyleOptions}.
  *
- * Subtype of AreaRangeChart
+ * Subtype of AreaRangeChart.
  *
  * **Values**
  *
@@ -57,9 +57,9 @@ export type AreaSubtype =
 export type AreaRangeSubtype = 'arearange/spline' | 'arearange/basic';
 
 /**
- * Property of {@link StackableSubtype}
+ * Property of {@link StackableSubtype}.
  *
- * Subtype of BarChart
+ * Subtype of BarChart.
  *
  *  **Values**
  * - `bar/classic` - y axis values displayed vertically.
@@ -80,9 +80,9 @@ export type StackableSubtype =
   | 'column/stackedcolumn100';
 
 /**
- * Property of {@link PieStyleOptions}
+ * Property of {@link PieStyleOptions}.
  *
- * Subtype of PieChart
+ * Subtype of PieChart.
  *
  * **Values**
  *
@@ -95,9 +95,9 @@ export type StackableSubtype =
 export type PieSubtype = 'pie/classic' | 'pie/donut' | 'pie/ring';
 
 /**
- * Property of {@link PolarStyleOptions}
+ * Property of {@link PolarStyleOptions}.
  *
- * Subtype of PolarChart
+ * Subtype of PolarChart.
  *
  * **Values**
  *
@@ -111,7 +111,7 @@ export type PolarSubtype = 'polar/column' | 'polar/area' | 'polar/line';
 
 /**
  *
- * Subtype of IndicatorChart
+ * Subtype of IndicatorChart.
  *
  * **Values**
  *
@@ -122,7 +122,7 @@ export type IndicatorSubtype = 'indicator/numeric' | 'indicator/gauge';
 
 /**
  *
- * Subtype of {@link @sisense/sdk-ui!TreemapChart | `TreemapChart`}
+ * Subtype of {@link @sisense/sdk-ui!TreemapChart | `TreemapChart`}.
  *
  * **Values**
  *

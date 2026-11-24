@@ -1,8 +1,8 @@
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 import { PanelType, UserType } from '@sisense/sdk-pivot-query-client';
 import get from 'lodash-es/get';
 
-import { PivotTableDataOptions } from '@/domains/visualizations/core/chart-data-options/types';
+import type { PivotTableDataOptions } from '@/domains/visualizations/core/chart-data-options/types';
 import { resources } from '@/infra/translation/resources';
 
 import { createHeaderCellTotalsFormatter } from './header-cell-totals-formatter';

@@ -13,10 +13,10 @@ import type { DashboardPersistenceManager } from './types.js';
 
 /**
  * Creates a {@link DashboardPersistenceManager} that forwards add/update operations through
- * the same `dispatchChanges` function returned by {@link useDashboardModelInternal} /
+ * the same `dispatchChanges` function returned by {@link useDashboardModelInternal} /.
  *
- * @param dispatchDashboardModelChanges - Dashboard model dispatch (e.g. `dispatchChanges` from `useDashboardModelInternal`)
- * @returns Persistence manager for the composition layer
+ * @param dispatchDashboardModelChanges - Dashboard model dispatch (e.g. `dispatchChanges` from `useDashboardModelInternal`).
+ * @returns Persistence manager for the composition layer.
  * @sisenseInternal
  */
 export function createDashboardPersistenceManager(

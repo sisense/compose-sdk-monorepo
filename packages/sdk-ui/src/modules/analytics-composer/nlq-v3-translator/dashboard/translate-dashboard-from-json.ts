@@ -1,11 +1,15 @@
-import { Filter, FilterRelations } from '@sisense/sdk-data';
+import type { Filter, FilterRelations } from '@sisense/sdk-data';
 
 import type { WidgetsOptions } from '@/domains/dashboarding/dashboard-model/types.js';
-import { DashboardProps } from '@/domains/dashboarding/types.js';
+import type { DashboardProps } from '@/domains/dashboarding/types.js';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types.js';
 
 import type { DataSchemaContext } from '../../types.js';
-import type { NlqTranslationError, NlqTranslationResult } from '../../types.js';
+import type {
+  NlqTranslationError,
+  NlqTranslationOptions,
+  NlqTranslationResult,
+} from '../../types.js';
 import { translateFiltersFromJSON } from '../constructs/filters/translate-filters-from-json.js';
 import { mapTranslationErrors, withWidgetsArrayPath } from '../shared/utils/error-path.js';
 import { mergeTranslatedFilters } from '../shared/utils/merge-translated-filters.js';
@@ -19,8 +23,8 @@ import { translateWidgetFromJSON } from '../widget/translate-widget-from-json.js
  * single-element array each filter tile is translated as) to `filters[<filterIndex>]...` (the
  * tile's actual position in the dashboard's top-level `filters` array).
  *
- * @param filterIndex - Position of the filter tile in the dashboard's top-level `filters` array
- * @returns A function that remaps a translation error's path to that position
+ * @param filterIndex - Position of the filter tile in the dashboard's top-level `filters` array.
+ * @returns A function that remaps a translation error's path to that position.
  */
 function remapSingleFilterErrorPath(
   filterIndex: number,
@@ -54,7 +58,7 @@ function resolveDataSchemaContext(
 
 /**
  * Translates NLQ DashboardJSON format to CSDK DashboardProps.
- * Direction: JSON → CSDK
+ * Direction: JSON → CSDK.
  *
  * Translates each widget using `translateWidgetFromJSON` (which requires each widget JSON to
  * have an `id`). Each widget is resolved against the {@link DataSchemaContext} matching its own
@@ -68,12 +72,16 @@ function resolveDataSchemaContext(
  * Translation fails if any widget or filter translation fails, or if a widget's or a filter's
  * data source doesn't match any supplied context.
  *
- * @param input - DashboardInput containing dashboardJSON and the multi-data-source schema context
- * @returns NlqTranslationResult with DashboardProps or errors
+ * @param input - DashboardInput containing dashboardJSON and the multi-data-source schema context.
+ * @param options - The widget types the JSON is translated against, passed to every widget
+ *   whatever its data source; without them every custom widget's `dataOptions` is read as opaque
+ *   JSON.
+ * @returns NlqTranslationResult with DashboardProps or errors.
  * @sisenseInternal
  */
 export const translateDashboardFromJSON = (
   input: DashboardInput,
+  options?: NlqTranslationOptions,
 ): NlqTranslationResult<DashboardProps> => {
   const { data: dashboardJSON, context: contexts } = input;
 
@@ -105,7 +113,7 @@ export const translateDashboardFromJSON = (
         return;
       }
 
-      const widgetResult = translateWidgetFromJSON({ data: widgetJSON, context });
+      const widgetResult = translateWidgetFromJSON({ data: widgetJSON, context }, options);
       if (!widgetResult.success) {
         translationErrors.push(
           ...mapTranslationErrors(widgetResult.errors, withWidgetsArrayPath(widgetIndex)),

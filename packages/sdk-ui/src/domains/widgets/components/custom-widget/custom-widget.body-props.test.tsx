@@ -6,20 +6,17 @@ import { render } from '@testing-library/react';
 import type { Mock } from 'vitest';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
-import { useWidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
+import { WidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
 import {
   PLUGIN_ABILITY_DEFAULTS,
   withAbilityOverrides,
 } from '@/domains/widgets/widget-identity/ability-defaults';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
+import { withWidgetRegistry } from '@/infra/plugins/__test-helpers__/widget-abilities-registry';
 
 import { CustomWidget } from './custom-widget';
 import type { CustomWidgetProps } from './types';
 
-vi.mock('@/domains/widgets/widget-definitions', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/domains/widgets/widget-definitions')>()),
-  useWidgetDefinitionRegistry: vi.fn(),
-}));
 vi.mock('@/infra/contexts/sisense-context/sisense-context');
 
 const bodyMock = vi.fn((_props: Record<string, unknown>) => null);
@@ -30,6 +27,8 @@ const lastBodyProps = (): Record<string, unknown> => {
 };
 
 describe('CustomWidget body props (characterization)', () => {
+  let registry: WidgetDefinitionRegistry;
+
   beforeEach(() => {
     bodyMock.mockClear();
     (useSisenseContext as unknown as Mock).mockReturnValue({
@@ -37,19 +36,18 @@ describe('CustomWidget body props (characterization)', () => {
       app: { defaultDataSource: DM.DataSource },
       errorBoundary: { showErrorBox: true },
     });
-    (useWidgetDefinitionRegistry as unknown as Mock).mockReturnValue({
-      getComponent: (key: string) => (key === 'my-widget' ? bodyMock : undefined),
-      get: (key: string) =>
-        key === 'custom:my-widget'
-          ? {
-              key,
-              displayName: 'My widget',
-              abilities: withAbilityOverrides(PLUGIN_ABILITY_DEFAULTS, {
-                layout: { defaultSize: { width: 300, height: 200 } },
-              }),
-            }
-          : undefined,
-    });
+    registry = new WidgetDefinitionRegistry(new Map());
+    registry.register(
+      {
+        key: 'custom:my-widget',
+        displayName: 'My widget',
+        abilities: withAbilityOverrides(PLUGIN_ABILITY_DEFAULTS, {
+          layout: { defaultSize: { width: 300, height: 200 } },
+        }),
+        visualization: { Component: bodyMock },
+      },
+      'plugin',
+    );
   });
 
   const baseProps: CustomWidgetProps = {
@@ -64,7 +62,9 @@ describe('CustomWidget body props (characterization)', () => {
 
   it('passes the widget props, the resolved data source and the measured size', () => {
     const onDataPointClick = vi.fn();
-    render(<CustomWidget {...baseProps} onDataPointClick={onDataPointClick} />);
+    render(<CustomWidget {...baseProps} onDataPointClick={onDataPointClick} />, {
+      wrapper: withWidgetRegistry(registry),
+    });
 
     expect(lastBodyProps()).toEqual({
       ...baseProps,
@@ -77,22 +77,30 @@ describe('CustomWidget body props (characterization)', () => {
   });
 
   it('passes the widget data source when the widget has one', () => {
-    render(<CustomWidget {...baseProps} dataSource="Other" />);
+    render(<CustomWidget {...baseProps} dataSource="Other" />, {
+      wrapper: withWidgetRegistry(registry),
+    });
 
     expect(lastBodyProps().dataSource).toBe('Other');
   });
 
   it('passes the description only when it is set', () => {
-    render(<CustomWidget {...baseProps} description="About" />);
+    render(<CustomWidget {...baseProps} description="About" />, {
+      wrapper: withWidgetRegistry(registry),
+    });
     expect(lastBodyProps().description).toBe('About');
 
-    render(<CustomWidget {...baseProps} description="" />);
+    render(<CustomWidget {...baseProps} description="" />, {
+      wrapper: withWidgetRegistry(registry),
+    });
     expect(lastBodyProps()).not.toHaveProperty('description');
   });
 
   it('adapts onChange to visualization state updates, and leaves it out without a listener', () => {
     const onChange = vi.fn();
-    render(<CustomWidget {...baseProps} onChange={onChange} />);
+    render(<CustomWidget {...baseProps} onChange={onChange} />, {
+      wrapper: withWidgetRegistry(registry),
+    });
 
     const bodyOnChange = lastBodyProps().onChange as (update: unknown) => void;
     expect(bodyOnChange).not.toBe(onChange);
@@ -102,12 +110,14 @@ describe('CustomWidget body props (characterization)', () => {
       payload: { styleOptions: { color: 'red' } },
     });
 
-    render(<CustomWidget {...baseProps} />);
+    render(<CustomWidget {...baseProps} />, { wrapper: withWidgetRegistry(registry) });
     expect(lastBodyProps()).not.toHaveProperty('onChange');
   });
 
   it('gives the size precedence over the widget width and height', () => {
-    render(<CustomWidget {...baseProps} styleOptions={{ width: 800, height: 600 }} />);
+    render(<CustomWidget {...baseProps} styleOptions={{ width: 800, height: 600 }} />, {
+      wrapper: withWidgetRegistry(registry),
+    });
 
     expect(lastBodyProps().styleOptions).toEqual({ width: 300, height: 200 });
   });

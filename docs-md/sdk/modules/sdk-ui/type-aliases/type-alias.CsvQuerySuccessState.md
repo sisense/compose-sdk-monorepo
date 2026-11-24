@@ -14,7 +14,7 @@ State of a query execution that has succeeded.
 
 **data**: `Blob` \| `string`
 
-The result data if the query has succeeded
+The result data if the query has succeeded.
 
 ***
 
@@ -22,7 +22,7 @@ The result data if the query has succeeded
 
 **error**: `undefined`
 
-The error if any occurred
+The error if any occurred.
 
 ***
 
@@ -30,7 +30,7 @@ The error if any occurred
 
 **isError**: `false`
 
-Whether the query has failed
+Whether the query has failed.
 
 ***
 
@@ -38,7 +38,7 @@ Whether the query has failed
 
 **isLoading**: `false`
 
-Whether the query is loading
+Whether the query is loading.
 
 ***
 
@@ -46,7 +46,7 @@ Whether the query is loading
 
 **isSuccess**: `true`
 
-Whether the query has succeeded
+Whether the query has succeeded.
 
 ***
 
@@ -54,4 +54,4 @@ Whether the query has succeeded
 
 **status**: `"success"`
 
-The status of the query execution
+The status of the query execution.

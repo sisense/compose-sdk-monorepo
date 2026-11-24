@@ -1,5 +1,3 @@
-/* eslint-disable max-params */
-/* eslint-disable @typescript-eslint/restrict-plus-operands */
 export class IndicatorHelper {
   /**
    * Converts degrees to radians.

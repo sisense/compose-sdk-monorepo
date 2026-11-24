@@ -1,37 +1,26 @@
-/* eslint-disable @typescript-eslint/no-floating-promises */
-
 /* eslint-disable @typescript-eslint/unbound-method */
+import type { Attribute, Filter, Measure, QueryResultData } from '@sisense/sdk-data';
 import {
-  Attribute,
   createAttribute,
   DimensionalAttribute,
   EMPTY_PIVOT_QUERY_RESULT_DATA,
-  Filter,
-  Measure,
-  QueryResultData,
 } from '@sisense/sdk-data';
-import { PivotQueryClient } from '@sisense/sdk-pivot-query-client';
-import { HttpClient } from '@sisense/sdk-rest-client';
+import type { PivotQueryClient } from '@sisense/sdk-pivot-query-client';
+import type { HttpClient } from '@sisense/sdk-rest-client';
 import type { Mocked } from 'vitest';
 
-import {
-  ExecuteJaqlTestDataset,
-  getExecuteJaqlTestDataset,
-} from './__test-helpers__/execute-jaql-test-dataset-loader.js';
-import {
-  ExecutePivotJaqlTestDataset,
-  getExecutePivotJaqlTestDataset,
-} from './__test-helpers__/execute-pivot-jaql-test-dataset-loader.js';
-import {
-  DatasourceFieldsTestDataset,
-  getDatasourceFieldsTestDataset,
-} from './__test-helpers__/get-datasource-fields-test-dataset-loader.js';
+import type { ExecuteJaqlTestDataset } from './__test-helpers__/execute-jaql-test-dataset-loader.js';
+import { getExecuteJaqlTestDataset } from './__test-helpers__/execute-jaql-test-dataset-loader.js';
+import type { ExecutePivotJaqlTestDataset } from './__test-helpers__/execute-pivot-jaql-test-dataset-loader.js';
+import { getExecutePivotJaqlTestDataset } from './__test-helpers__/execute-pivot-jaql-test-dataset-loader.js';
+import type { DatasourceFieldsTestDataset } from './__test-helpers__/get-datasource-fields-test-dataset-loader.js';
+import { getDatasourceFieldsTestDataset } from './__test-helpers__/get-datasource-fields-test-dataset-loader.js';
 import {
   DimensionalQueryClient,
   QUERY_DEFAULT_LIMIT,
   validateQueryDescription,
 } from './query-client.js';
-import { JaqlQueryPayload, PivotQueryDescription, QueryDescription } from './types.js';
+import type { JaqlQueryPayload, PivotQueryDescription, QueryDescription } from './types.js';
 
 describe('DimensionalQueryClient', () => {
   let httpClientMock: Mocked<HttpClient>;

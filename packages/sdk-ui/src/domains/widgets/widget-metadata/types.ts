@@ -1,3 +1,5 @@
+import type { JSONSchema7 } from 'json-schema';
+
 import { allFieldsOf } from '@/shared/utils/all-fields-of';
 import type { ChartType } from '@/types';
 
@@ -105,9 +107,10 @@ export interface DataPanelInput {
    * `camelCase(name) === name` (for example `breakBy` rather than `break-by`), stays the same after
    * a save and load; any other name is replaced by its camelCase form.
    *
-   * Input names are unique within a widget plugin. Because the name is the key under which the
-   * items are passed in `dataOptions` and stored in a saved widget, two inputs with the same name
-   * share one key, and their items cannot be told apart.
+   * Input names are unique within a widget plugin, compared by their camelCase form — the key the
+   * items are saved under. Two inputs whose names share that form, such as `break by` and
+   * `break-by`, share one key, and their items cannot be told apart; such a configuration is not
+   * supported.
    *
    * Hosts reserve the names `filters` and `color` for their own use, so an input whose name has
    * either of them as its camelCase form (for example `Filters`) is not supported.
@@ -161,15 +164,20 @@ export interface DataPanelInput {
    */
   maxItems?: number;
   /**
-   * Whether the input holds a list of items (`'array'`, the default) or at most one item
-   * (`'single'`).
+   * The shape of the data options key the input fills:
    *
-   * For a fixed number of items, use `'array'` with `minItems` and `maxItems`.
+   * - `'array'` (the default) — a list of items. For a fixed number of items, use it with
+   *   `minItems` and `maxItems`, as a tuple whose element is optional (`[T?]`, the box plot's
+   *   `category`), which is an empty list while the input has no items.
+   * - `'single'` — at most one item, and `undefined` while the input has none.
+   * - `'optional-tuple'` — an optional key holding a one-item tuple (`[T]?`, the area map's
+   *   `color`): `undefined` while the input has no items, a one-item list otherwise. Declare it
+   *   with `maxItems: 1`.
    *
    * @sisenseInternal
    * @example 'single'
    */
-  cardinality?: 'array' | 'single';
+  cardinality?: 'array' | 'single' | 'optional-tuple';
   /**
    * Whether the input accepts range measures (a lower and an upper value per data point).
    *
@@ -271,11 +279,14 @@ export interface DataPanelInput {
 }
 
 /**
- * A JSON Schema object (draft 7 or later), as plain data.
+ * A JSON Schema (draft 7) object, as plain data.
+ *
+ * Identical to `JSONSchema7`, so a schema the SDK returns is accepted anywhere that type is
+ * expected. The SDK names the type itself because the draft version is a detail of it.
  *
  * @sisenseInternal
  */
-export type JsonSchema = Readonly<Record<string, unknown>>;
+export type JsonSchema = JSONSchema7;
 
 /**
  * Configuration of a widget type's data panel.
@@ -297,13 +308,31 @@ export interface DataPanelConfig {
   /**
    * JSON Schema of the data options that are not slots (for example a mode selector). A setting
    * can show or hide slots through their `visibleWhen`.
+   *
+   * Every setting a `required` array names declares a `default`: the value a new widget of the
+   * type starts with. An optional setting may declare one too.
    */
   readonly settings?: JsonSchema;
   /**
-   * Names of the inputs whose items drive cross-filter selection. Names only existing dimension
-   * inputs. Default: every dimension input.
+   * Names of the inputs whose items drive cross-filter selection, in the order a clicked point's
+   * entries are read. Names only existing inputs that can hold a dimension: an input of
+   * `type: 'dimension'`, or any input with `acceptsBoth`. Measure items of a named input never
+   * select. Default: every data options key whose items include a non-measure column.
    */
   readonly selection?: readonly string[];
+  /**
+   * How a clicked point's entries in the selection inputs become selections. Default: `'items'`,
+   * every non-measure entry of every selection input.
+   *
+   * `'hierarchyLevel'`: the selection input holds the levels of one hierarchy, so the clicked
+   * level selects and every other level is cleared. `'identifyingPath'`: a point is identified by
+   * the full path of its selection inputs when it carries a measure entry, and by the deepest
+   * entry of each of them when it does not.
+   *
+   * A host ignores a value it does not know and reads the widget type as `'items'`, so a later
+   * version can add a mode without breaking it.
+   */
+  readonly selectionMode?: 'items' | 'hierarchyLevel' | 'identifyingPath';
 }
 
 /**
@@ -341,7 +370,9 @@ export interface WidgetDataOptionsMapping {
  *
  * Plain data without functions, so it survives `JSON.stringify`, `structuredClone` and
  * `postMessage` unchanged. Fields may be added in later versions; readers ignore fields they do not
- * know.
+ * know. A plugin's entry holds what its manifest declares, made plain when the plugin registers:
+ * anything in its data panel configuration that is not plain data is dropped there, with a console
+ * warning naming it.
  *
  * @typeParam K - Key of the widget type. Built-in types use `BuiltInWidgetKey`.
  * @example
@@ -358,7 +389,9 @@ export interface WidgetDataOptionsMapping {
 export interface WidgetMetadata<K extends WidgetKey = WidgetKey> {
   /**
    * Key of the widget type: a built-in widget key, or `custom:<customWidgetType>` for a custom
-   * widget.
+   * widget. It identifies the type and is passed back as it is; it is not parsed. The family is
+   * {@link WidgetMetadata.widgetType} and a custom type's name {@link
+   * WidgetMetadata.customWidgetType}.
    */
   readonly key: K;
   /** English name of the widget type, in Title Case (for example `'Line Chart'`). */
@@ -368,10 +401,18 @@ export interface WidgetMetadata<K extends WidgetKey = WidgetKey> {
    * sentences, at most 160 characters. Set for every built-in type.
    */
   readonly description?: string;
-  /** Widget type family, the `widgetType` of the widget's props. Set for every built-in type. */
+  /**
+   * Widget type family, the `widgetType` of the widget's props: set for every type, `'custom'` for
+   * a plugin, a `useCustomWidgets` type and the SDK's tabber.
+   */
   readonly widgetType?: WidgetType;
   /** Chart type, set only when `widgetType` is `'chart'`. */
   readonly chartType?: ChartType;
+  /**
+   * Name of a custom widget type, the `customWidgetType` of the widget's props, without the
+   * registry prefix. Set exactly when `widgetType` is `'custom'`.
+   */
+  readonly customWidgetType?: string;
   /** Canonical `type` of the widget in a dashboard. Absent for types that have none. */
   readonly fusionType?: FusionWidgetType;
   /** Other dashboard widget `type` values read as this widget type. */
@@ -420,6 +461,7 @@ export const METADATA_FIELDS = allFieldsOf<WidgetMetadata>()([
   'description',
   'widgetType',
   'chartType',
+  'customWidgetType',
   'fusionType',
   'fusionTypeAliases',
   'dataPanel',

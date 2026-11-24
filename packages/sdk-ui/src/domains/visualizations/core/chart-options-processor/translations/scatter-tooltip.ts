@@ -1,12 +1,9 @@
 import DOMPurify from 'dompurify';
 
-import { ScatterChartDataOptionsInternal } from '../../chart-data-options/types';
+import type { ScatterChartDataOptionsInternal } from '../../chart-data-options/types';
 import { getDataOptionTitle } from '../../chart-data-options/utils';
-import {
-  formatTooltipValue,
-  HighchartsDataPointContext,
-  TooltipSettings,
-} from './tooltip-utils.js';
+import type { HighchartsDataPointContext, TooltipSettings } from './tooltip-utils.js';
+import { formatTooltipValue } from './tooltip-utils.js';
 
 export interface ScatterTooltipElements {
   x: string;

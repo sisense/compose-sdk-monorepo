@@ -6,4 +6,4 @@ title: PivotTableDrilldownOptions
 
 > **PivotTableDrilldownOptions**: [`PivotTableNonSelectableDrilldownOptions`](type-alias.PivotTableNonSelectableDrilldownOptions.md) \| [`PivotTableSelectableDrilldownOptions`](type-alias.PivotTableSelectableDrilldownOptions.md)
 
-Configuration for the pivot table drilldown
+Configuration for the pivot table drilldown.

@@ -1,24 +1,25 @@
-import { SeriesPieOptions } from '@sisense/sisense-charts';
+import type { SeriesPieOptions } from '@sisense/sisense-charts';
 
 import { seriesSliceWarning } from '@/shared/utils/data-limit-warning';
-import { ContextfulTransformer } from '@/shared/utils/utility-types/transformer';
+import type { ContextfulTransformer } from '@/shared/utils/utility-types/transformer';
 
-import {
+import type {
   CompleteThemeSettingsInternal,
   Convolution,
   SeriesWithAlerts,
   ValueToColorMap,
 } from '../../../../../types';
 import { getPaletteColor } from '../../chart-data-options/coloring/utils';
-import { CategoricalChartDataOptionsInternal } from '../../chart-data-options/types';
-import {
+import type { CategoricalChartDataOptionsInternal } from '../../chart-data-options/types';
+import type {
   CategoricalChartData,
   CategoricalSeriesValues,
   CategoricalXValues,
 } from '../../chart-data/types';
-import { SeriesType } from '../chart-options-service';
-import { PieChartDesignOptions } from './design-options';
-import { formatSeries, getColorSetting, SeriesPointStructure } from './translations-to-highcharts';
+import type { SeriesType } from '../chart-options-service';
+import type { PieChartDesignOptions } from './design-options';
+import type { SeriesPointStructure } from './translations-to-highcharts';
+import { formatSeries, getColorSetting } from './translations-to-highcharts';
 
 const CONVOLUTION_OTHERS_NAME = 'Other';
 const CONVOLUTION_OTHERS_ID = 'Others';
@@ -29,13 +30,13 @@ type FormattedPieChartData = SeriesWithAlerts<SeriesType[]> & {
 };
 
 /**
- * Pure function to sum series point values
+ * Pure function to sum series point values.
  */
 const sumValues = (accumulator: number, d: SeriesPointStructure): number =>
   accumulator + (d.y ?? 0);
 
 /**
- * Pure function to check if a slice should be kept based on percentage
+ * Pure function to check if a slice should be kept based on percentage.
  */
 const keepSliceByPercentage = (
   d: SeriesPointStructure,
@@ -44,7 +45,7 @@ const keepSliceByPercentage = (
 ): boolean => (d.y ?? 0) / total >= minPercentage;
 
 /**
- * Pure function to create convolution series data
+ * Pure function to create convolution series data.
  */
 const createConvolutionSeries = (data: readonly SeriesPointStructure[]): SeriesPieOptions[] => [
   {
@@ -56,7 +57,7 @@ const createConvolutionSeries = (data: readonly SeriesPointStructure[]): SeriesP
 ];
 
 /**
- * Pure function to create "Other" slice from aggregated data
+ * Pure function to create "Other" slice from aggregated data.
  */
 const createOtherSlice = (
   otherSeriesData: readonly SeriesPointStructure[],
@@ -69,7 +70,7 @@ const createOtherSlice = (
 });
 
 /**
- * Transformer that applies percentage-based convolution to pie series
+ * Transformer that applies percentage-based convolution to pie series.
  */
 const withConvolutionByPercentage: ContextfulTransformer<
   { series: SeriesType[]; convolutionSeries: SeriesPieOptions[] },
@@ -106,7 +107,7 @@ const withConvolutionByPercentage: ContextfulTransformer<
   };
 
 /**
- * Transformer that applies count-based convolution to pie series
+ * Transformer that applies count-based convolution to pie series.
  */
 const withConvolutionBySlicesCount: ContextfulTransformer<
   { series: SeriesType[]; convolutionSeries: SeriesPieOptions[] },
@@ -310,11 +311,11 @@ export const getPieConvolutionSeries = ({
 /**
  * Convert categorical chart data into renderable highcharts pie series.
  *
- * @param chartData - The source categorical chart data
- * @param dataOptions - Chart data configuration options
- * @param designOptions - Design and styling options including convolution settings
- * @param themeSettings - Theme configuration for colors and styling
- * @returns Formatted pie chart data with series, alerts, and convolution series
+ * @param chartData - The source categorical chart data.
+ * @param dataOptions - Chart data configuration options.
+ * @param designOptions - Design and styling options including convolution settings.
+ * @param themeSettings - Theme configuration for colors and styling.
+ * @returns Formatted pie chart data with series, alerts, and convolution series.
  */
 export const formatCategoricalChartData = (
   chartData: CategoricalChartData,

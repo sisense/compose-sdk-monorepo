@@ -1,7 +1,7 @@
 import { overrideWithCustomSettings } from '@/shared/utils/override-with-custom-settings';
-import { ThemeSettings } from '@/types';
+import type { ThemeSettings } from '@/types';
 
-import { LegacyIndicatorChartOptions } from '../types.js';
+import type { LegacyIndicatorChartOptions } from '../types.js';
 
 export function overrideWithThemeSettings(
   themeSettings: ThemeSettings,

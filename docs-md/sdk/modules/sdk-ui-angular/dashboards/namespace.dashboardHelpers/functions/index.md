@@ -2,7 +2,7 @@
 title: Functions
 ---
 
-Utility functions to manipulate `DashboardProps`
+Utility functions to manipulate `DashboardProps`.
 
 # Functions
 

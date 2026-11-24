@@ -13,6 +13,8 @@ export const narrative = defineBuiltInWidget({
   abilities: withAbilityOverrides(NO_QUERY_ABILITIES, {
     // A dashboard holds at most one narrative.
     duplicable: false,
+    // Reports readiness once the generation has settled, ready or error.
+    signalsReady: true,
     layout: { autoHeight: true },
   }),
   loadingSkeleton: 'narrative',

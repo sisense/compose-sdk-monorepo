@@ -1,16 +1,5 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-
-/* eslint-disable max-params */
-
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
-/* eslint-disable @typescript-eslint/restrict-plus-operands */
-
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-import { IndicatorLegacyChartDataOptions } from '../indicator-legacy-chart-data-options.js';
-import {
+import type { IndicatorLegacyChartDataOptions } from '../indicator-legacy-chart-data-options.js';
+import type {
   BaseMeasure,
   FitSecondaryMeasure,
   FitTitleMeasure,
@@ -70,14 +59,8 @@ function getBiggestPossibleBaseMeasure(
   for (let index = 0; index < gaugeHeights.length; index++) {
     const item = gaugeHeights[index];
     const gaugeHeight = item.value;
-    const valueSectionHeight = getFloorValue(
-      gaugeHeight,
-      measures.valueSectionHeight as { value: number; decimals: number },
-    );
-    const indicatorMargin = getFloorValue(
-      gaugeHeight,
-      measures.indicatorMargin as { value: number; decimals: number },
-    );
+    const valueSectionHeight = getFloorValue(gaugeHeight, measures.valueSectionHeight);
+    const indicatorMargin = getFloorValue(gaugeHeight, measures.indicatorMargin);
     const verticalMargins = Math.ceil(indicatorMargin * 1.5);
     let neededHeight = gaugeHeight + valueSectionHeight + verticalMargins;
 
@@ -332,7 +315,6 @@ export class Gauge {
     data: IndicatorLegacyChartDataOptions,
     options: LegacyIndicatorChartOptions | any,
   ) {
-    // eslint-disable-next-line no-console
     this.clearCanvas(ctx, options);
 
     if (data.showTitle) {
@@ -580,7 +562,6 @@ export class Gauge {
       let angleRad4 = NaN;
       const offset = 0.25;
 
-      // eslint-disable-next-line default-case
       switch (condition.operator) {
         case '<':
           if (value <= min) {

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { ChartRendererProps } from '@/domains/visualizations/components/chart/types.js';
-import { KpiChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
-import { KpiChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
-import { DesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
+import type { ChartRendererProps } from '@/domains/visualizations/components/chart/types.js';
+import type { KpiChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { KpiChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
+import type { DesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
 import { useThemeContext } from '@/infra/contexts/theme-provider/index.js';
 import { NoResultsOverlay } from '@/shared/components/no-results-overlay/no-results-overlay.js';
 import { useDateFormatter } from '@/shared/hooks/useDateFormatter.js';
@@ -12,7 +12,8 @@ import type { KpiBeforeRenderHandler, KpiDataPointEventHandler } from '@/types.j
 
 import { isDateCategory, isKpiChartDataOptionsInternal } from '../data-options/index.js';
 import { resolveComparisonColor, resolveSeriesColor } from '../data/value-colors.js';
-import { isKpiChartData, KpiChartData } from '../types.js';
+import type { KpiChartData } from '../types.js';
+import { isKpiChartData } from '../types.js';
 import {
   comparisonMeasureNumberFormatConfig,
   computeHeadlineMaxHeightPx,

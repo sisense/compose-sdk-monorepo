@@ -1,6 +1,6 @@
 import { Chart } from '../domains/visualizations/components/chart';
-import { PieChartProps } from '../props';
-import { NumberFormatConfig, PieStyleOptions } from '../types';
+import type { PieChartProps } from '../props';
+import type { NumberFormatConfig, PieStyleOptions } from '../types';
 import { templateForComponent } from './template';
 
 const template = templateForComponent(Chart);
@@ -154,7 +154,7 @@ export const BreakByConvolutionPercent = template({
       selectedConvolutionType: 'byPercentage',
       minimalIndependentSlicePercentage: 12.5,
     },
-  } as PieStyleOptions,
+  },
 });
 
 export const BreakByConvolutionCount = template({
@@ -176,7 +176,7 @@ export const BreakByConvolutionCount = template({
       selectedConvolutionType: 'bySlicesCount',
       independentSlicesCount: 1,
     },
-  } as PieStyleOptions,
+  },
 });
 
 export const ValuesConvolutionCount = template({
@@ -193,7 +193,7 @@ export const ValuesConvolutionCount = template({
       selectedConvolutionType: 'bySlicesCount',
       independentSlicesCount: 2,
     },
-  } as PieStyleOptions,
+  },
 });
 
 export const ValuesConvolutionPercent = template({
@@ -210,7 +210,7 @@ export const ValuesConvolutionPercent = template({
       selectedConvolutionType: 'byPercentage',
       minimalIndependentSlicePercentage: 15,
     },
-  } as PieStyleOptions,
+  },
 });
 
 export const CustomColorPerDataPoint = template({

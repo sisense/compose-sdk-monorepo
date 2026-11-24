@@ -49,11 +49,11 @@ const schemaWithDateTime = createSchemaIndex([
       },
     ],
   },
-] as any);
+]);
 
 describe('processCustomFormula', () => {
   const mockProcessingContext: FunctionContext = {
-    dataSource: { id: 'test', title: 'Test', address: 'localhost' } as any,
+    dataSource: { id: 'test', title: 'Test', address: 'localhost' },
     schemaIndex: createSchemaIndex([
       {
         name: 'Commerce',
@@ -72,7 +72,7 @@ describe('processCustomFormula', () => {
           },
         ],
       },
-    ] as any),
+    ]),
     pathPrefix: 'test',
   };
 

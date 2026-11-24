@@ -1,22 +1,24 @@
 import { getSelectedConditionOption } from './condition-filter-util.js';
 import { getCorrectTimeLevel } from './date-time-filter-util.js';
-import {
+import type {
   AnyTypeFilterJaql,
   BackgroundFilterExtraProps,
   ConditionFilterJaql,
+  FilterJaqlInternal,
+  FilterJaqlWrapperWithType,
+  FilterType,
+  IncludeAllFilterJaql,
+  PeriodFilterJaql,
+  RangeFilterJaql,
+  SpecificItemsFilterJaql,
+} from './types.js';
+import {
   ConditionFilterType,
   DatetimeLevel,
   DEFAULT_FILTER_JAQL_WRAPPER,
   FILTER_TYPES,
-  FilterJaqlInternal,
-  FilterJaqlWrapperWithType,
   FilterModalType,
-  FilterType,
-  IncludeAllFilterJaql,
   nonSupportedMinutesBuckets,
-  PeriodFilterJaql,
-  RangeFilterJaql,
-  SpecificItemsFilterJaql,
 } from './types.js';
 
 const isIncludeAllFilter = (filter: AnyTypeFilterJaql): boolean =>
@@ -111,11 +113,11 @@ export const getFilterType = (
 };
 
 /**
- * Extracts Filter Type from Filter Jaql
+ * Extracts Filter Type from Filter Jaql.
  *
- * @param jaql - jaql
- * @param dataType - data type
- * @return FilterJaqlWrapperType
+ * @param jaql - Jaql.
+ * @param dataType - Data type.
+ * @return FilterJaqlWrapperType.
  * @internal
  */
 export const extractFilterTypeFromFilterJaql = (

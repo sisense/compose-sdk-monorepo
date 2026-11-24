@@ -6,9 +6,9 @@ title: PieSubtype
 
 > **PieSubtype**: `"pie/classic"` \| `"pie/donut"` \| `"pie/ring"`
 
-Property of [PieStyleOptions](../interfaces/interface.PieStyleOptions.md)
+Property of [PieStyleOptions](../interfaces/interface.PieStyleOptions.md).
 
-Subtype of PieChart
+Subtype of PieChart.
 
 **Values**
 

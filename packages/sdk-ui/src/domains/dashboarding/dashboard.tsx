@@ -1,7 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-
-import type { Filter, FilterRelations } from '@sisense/sdk-data';
 
 import { DashboardContainer } from '@/domains/dashboarding/components/dashboard-container';
 import { DashboardHeaderTargets } from '@/domains/dashboarding/components/dashboard-header/dashboard-header-targets';
@@ -13,22 +11,28 @@ import { ThemeProvider } from '@/infra/contexts/theme-provider';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
 import { CONTEXT_MENU_SELECTED_WITH_DOT_CLASS } from '@/shared/components/menu/context-menu/context-menu';
 import { useDefaults } from '@/shared/hooks/use-defaults';
-import { useSyncedState } from '@/shared/hooks/use-synced-state';
 
 import type { MenuItemSection } from '../..';
-import {
-  findDeletedWidgetsFromLayout,
-  updateColumnsCountInLayout,
-} from './components/editable-layout/helpers';
+import { updateColumnsCountInLayout } from './components/editable-layout/helpers';
 import { EditToggle } from './components/toolbar/edit-toggle';
 import { FilterToggle } from './components/toolbar/filter-toggle';
 import { DEFAULT_DASHBOARD_CONFIG } from './constants';
 import { useDashboardHeaderMenuItem } from './hooks/use-dashboard-header-menu-item';
 import { useEditModeWithHistory } from './hooks/use-edit-mode-with-history';
 import { useFiltersPanelCollapsedState } from './hooks/use-filters-panel-collapsed-state';
+import { getDashboardControllerInternals } from './state/controller';
+import type { DashboardStoreState } from './state/types';
+import { useDashboardRuntime } from './state/use-dashboard-runtime';
+import { useDashboardStoreSelector } from './state/use-dashboard-store-selector';
 import { useComposedDashboardInternal } from './use-composed-dashboard';
 import { useDashboardThemeInternal } from './use-dashboard-theme';
-import { getDefaultWidgetsPanelLayout, isDashboardHeaderVisible } from './utils';
+import { isDashboardHeaderVisible } from './utils';
+
+const selectDocumentLayout = (state: DashboardStoreState) => state.document.layout;
+
+const logDashboardError = (error: unknown) => {
+  console.error('[Dashboard] Dashboard change failed:', error);
+};
 
 enum DashboardMode {
   VIEW = 'view',
@@ -86,11 +90,33 @@ export const Dashboard = asSisenseComponent({
     styleOptions,
     onChange,
     persistence,
+    onControllerReady,
+    userAuth,
   }: DashboardProps) => {
     const config = useDefaults(propConfig, DEFAULT_DASHBOARD_CONFIG);
     const { t } = useTranslation();
 
-    const [internalLayout, setInternalLayout] = useSyncedState(layoutOptions?.widgetsPanel);
+    const dashboardProps = {
+      id,
+      title,
+      filters,
+      widgets,
+      widgetsOptions,
+      layoutOptions,
+      config: propConfig,
+      defaultDataSource,
+      styleOptions,
+    };
+    // The dashboard state lives in a per-instance store, created here so the edit-mode history
+    // below reads the same layout the composition hook renders.
+    const { store, controller } = useDashboardRuntime(dashboardProps, {
+      persistence,
+      onChange,
+      onControllerReady,
+      userAuth,
+    });
+    const documentLayout = useDashboardStoreSelector(store, selectDocumentLayout);
+    const { dispatch } = getDashboardControllerInternals(controller);
 
     const [mode, setMode] = useState<DashboardMode>(DashboardMode.VIEW);
     const editMode = config?.widgetsPanel?.editMode;
@@ -101,9 +127,14 @@ export const Dashboard = asSisenseComponent({
     );
     const isHistoryEnabled = Boolean(isEditModeEnabled && editMode?.applyChangesAsBatch?.enabled);
 
-    const updatedLayout = useMemo(() => {
-      return internalLayout ?? getDefaultWidgetsPanelLayout(widgets);
-    }, [internalLayout, widgets]);
+    // Mirror the edit mode the view decided into the store, so the controller's state tells the truth.
+    useEffect(() => {
+      // A StrictMode replay runs this against the controller being replaced; the next one syncs.
+      if (controller.isDisposed) return;
+      dispatch({ type: 'editMode/set', payload: { isEditing: isEditMode } }).catch(
+        logDashboardError,
+      );
+    }, [controller, dispatch, isEditMode]);
 
     const handleModeChange = useCallback(
       (newMode: DashboardMode) => {
@@ -121,7 +152,7 @@ export const Dashboard = asSisenseComponent({
       setLayout: setEditModeLayoutWithHistory,
       toolbar: editModeToolbar,
     } = useEditModeWithHistory({
-      initialLayout: updatedLayout,
+      initialLayout: documentLayout,
       historyCapacity: editMode?.applyChangesAsBatch?.historyLimit,
       onApply: () => {
         handleLayoutChange(editModeLayoutWithHistory);
@@ -129,25 +160,18 @@ export const Dashboard = asSisenseComponent({
       },
       onCancel: () => handleModeChange(DashboardMode.VIEW),
     });
-    const editingLayout = isHistoryEnabled ? editModeLayoutWithHistory : updatedLayout;
+    const editingLayout = isHistoryEnabled ? editModeLayoutWithHistory : documentLayout;
 
+    // The store announces `widgetsPanel/layout/updated` and `widgets/deleted` (and `filters/updated`
+    // when a deleted FilterWidget takes its filter along). The layout comes from the editable layout,
+    // so it is trusted as is (an internal dispatch, not validated).
     const handleLayoutChange = useCallback(
       (changedLayout: WidgetsPanelLayout) => {
-        const deletedWidgets = findDeletedWidgetsFromLayout(updatedLayout, changedLayout);
-        setInternalLayout(changedLayout);
-
-        onChange?.({
-          type: 'widgetsPanel/layout/updated',
-          payload: changedLayout,
-        });
-        if (deletedWidgets.length > 0) {
-          onChange?.({
-            type: 'widgets/deleted',
-            payload: deletedWidgets,
-          });
-        }
+        dispatch({ type: 'layout/set', payload: { layout: changedLayout } }).catch(
+          logDashboardError,
+        );
       },
-      [onChange, updatedLayout, setInternalLayout],
+      [dispatch],
     );
 
     const currentColumnsCount = editingLayout.columns.length;
@@ -227,13 +251,6 @@ export const Dashboard = asSisenseComponent({
 
     const menuItem = useDashboardHeaderMenuItem(headerToolbarMenuItemSections);
 
-    const innerLayoutOptions = useMemo(() => {
-      return {
-        ...layoutOptions,
-        widgetsPanel: editingLayout,
-      };
-    }, [layoutOptions, editingLayout]);
-
     const {
       dashboard: {
         filters: dashboardFilters = [],
@@ -247,46 +264,31 @@ export const Dashboard = asSisenseComponent({
       setFilters,
       filterWidgetLinkedIds,
       convertFilterToWidget,
-    } = useComposedDashboardInternal(
-      {
-        id,
-        title,
-        filters,
-        widgets,
-        widgetsOptions,
-        layoutOptions: innerLayoutOptions,
-        config: propConfig,
-        defaultDataSource,
-        styleOptions,
-      },
-      {
-        onFiltersChange: useCallback(
-          (filters: Filter[] | FilterRelations) => {
-            onChange?.({ type: 'filters/updated', payload: filters });
-          },
-          [onChange],
-        ),
-        onWidgetChangeEvent: useCallback(
-          (widgetId: string, event: WidgetChangeEvent) => {
-            // Forward FilterWidget date-granularity changes so the host (e.g. Fusion)
-            // can sync the widget's dimension metadata to the new level — otherwise
-            // the widget's stored level and its backing filter drift apart across modes.
-            if (event.type === 'dateLevel/changed') {
-              onChange?.({
-                type: 'widget/dateLevelChanged',
-                payload: {
-                  widgetId,
-                  levelJaql: event.payload.attribute.jaql(true) as Record<string, unknown>,
-                },
-              });
-            }
-          },
-          [onChange],
-        ),
-        persistence,
-        isEditing: isEditMode,
-      },
-    );
+    } = useComposedDashboardInternal(dashboardProps, {
+      controller,
+      // The batch edit buffer is shown, not committed, until Apply.
+      layoutOverride: isHistoryEnabled ? editModeLayoutWithHistory : undefined,
+      onWidgetChangeEvent: useCallback(
+        (widgetId: string, event: WidgetChangeEvent) => {
+          // Forward FilterWidget date-granularity changes so the host (e.g. Fusion)
+          // can sync the widget's dimension metadata to the new level — otherwise
+          // the widget's stored level and its backing filter drift apart across modes.
+          if (event.type === 'dateLevel/changed') {
+            onChange?.({
+              type: 'widget/dateLevelChanged',
+              payload: {
+                widgetId,
+                levelJaql: event.payload.attribute.jaql(true) as Record<string, unknown>,
+                // Which dimension of a multi-dimension widget moved.
+                ...(event.payload.index !== undefined ? { index: event.payload.index } : {}),
+              },
+            });
+          }
+        },
+        [onChange],
+      ),
+      isEditing: isEditMode,
+    });
 
     // Theme and config are derived from the composed dashboard so that module customizations
     // to styleOptions and config are reflected in the rendered output.

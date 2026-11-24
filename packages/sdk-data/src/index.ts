@@ -29,7 +29,7 @@ export * from './dimensional-model/parse-compose-code.js';
  *
  * + Filter explicit queries by query components or query functions
  * + Filter or highlight queries used by UI components, such as charts
- * + Set the filters of filter components
+ * + Set the filters of filter components.
  *
  * @example
  * Example of using React hook `useExecuteQuery` to query the `Sample ECommerce` data source.
@@ -111,7 +111,7 @@ export * as attributeFactory from './dimensional-model/attributes/factory.js';
 export * from './dimensional-model/simple-column-types.js';
 
 /**
- * Functions to create elements for advanced analytics – for example, attributes and measures for constructing a custom Boxplot chart
+ * Functions to create elements for advanced analytics – for example, attributes and measures for constructing a custom Boxplot chart.
  *
  * @group Factories
  */

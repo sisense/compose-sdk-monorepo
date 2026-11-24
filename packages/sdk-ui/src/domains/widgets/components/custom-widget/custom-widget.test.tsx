@@ -1,33 +1,71 @@
 import type React from 'react';
+import { useEffect } from 'react';
 
-import { render, screen } from '@testing-library/react';
-import { Mock } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import type { Mock } from 'vitest';
 
 import { setup } from '@/__test-helpers__';
 import * as DM from '@/__test-helpers__/sample-ecommerce';
-import { useWidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
+import {
+  useWidgetDefinitionRegistryRoot,
+  WidgetDefinitionRegistry,
+  WidgetDefinitionRegistryProvider,
+} from '@/domains/widgets/widget-definitions';
 import {
   PLUGIN_ABILITY_DEFAULTS,
   withAbilityOverrides,
 } from '@/domains/widgets/widget-identity/ability-defaults';
-import type { WidgetMetadata } from '@/domains/widgets/widget-metadata/types';
+import type { WidgetAbilities } from '@/domains/widgets/widget-identity/types';
 import { MenuProvider } from '@/infra/contexts/menu-provider/menu-provider';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
+import { withWidgetRegistry } from '@/infra/plugins/__test-helpers__/widget-abilities-registry';
+import { toLegacyWidgetDefinition } from '@/infra/plugins/widget-plugins/to-legacy-widget-definition';
+import type { GenericDataOptions } from '@/types';
 
 import { CustomWidget } from './custom-widget';
 
-vi.mock('@/domains/widgets/widget-definitions', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/domains/widgets/widget-definitions')>()),
-  useWidgetDefinitionRegistry: vi.fn(),
-}));
 vi.mock('@/infra/contexts/sisense-context/sisense-context');
 
+/** A registry mount with no built-in definitions: the test registers everything it needs. */
+const EMPTY_INTERNAL_DEFINITIONS = new Map<never, never>();
+
 describe('CustomWidget', () => {
-  const mockUseWidgetDefinitionRegistry = useWidgetDefinitionRegistry as unknown as Mock;
   const mockUseSisenseContext = useSisenseContext as unknown as Mock;
 
-  const customWidgetMap = new Map<string, (props: unknown) => React.JSX.Element>();
-  const metadataMap = new Map<string, WidgetMetadata>();
+  let registry: WidgetDefinitionRegistry;
+
+  /**
+   * Registers a custom widget body, as a plugin or a legacy registration does.
+   *
+   * @param customWidgetType - The custom widget type.
+   * @param Component - The body component.
+   * @param abilities - Abilities to override on the plugin defaults.
+   */
+  const registerCustomWidget = (
+    customWidgetType: string,
+    Component: (props: never) => React.JSX.Element | null,
+    abilities?: Partial<WidgetAbilities>,
+  ) => {
+    const definition = toLegacyWidgetDefinition(
+      customWidgetType,
+      Component as Parameters<typeof toLegacyWidgetDefinition>[1],
+    );
+    registry.register(
+      abilities
+        ? { ...definition, abilities: withAbilityOverrides(PLUGIN_ABILITY_DEFAULTS, abilities) }
+        : definition,
+      'legacy',
+    );
+  };
+
+  /**
+   * Renders a tree inside a real widget definition registry.
+   *
+   * @param ui - The tree to render.
+   * @returns The render result.
+   */
+  const renderWithRegistry = (ui: React.ReactElement) =>
+    render(ui, { wrapper: withWidgetRegistry(registry) });
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -42,16 +80,11 @@ describe('CustomWidget', () => {
       },
     });
 
-    customWidgetMap.clear();
-    metadataMap.clear();
-    mockUseWidgetDefinitionRegistry.mockReturnValue({
-      getComponent: (key: string) => customWidgetMap.get(key),
-      get: (key: string) => metadataMap.get(key),
-    });
+    registry = new WidgetDefinitionRegistry(new Map());
   });
 
   it('renders an error if custom widget is not found', () => {
-    const { getByRole } = render(
+    const { getByRole } = renderWithRegistry(
       <CustomWidget customWidgetType="unknown-custom-widget" dataOptions={{}} title={''} />,
     );
 
@@ -60,17 +93,12 @@ describe('CustomWidget', () => {
   });
 
   it('sizes the widget from the abilities its plugin declares', () => {
-    const customWidgetComponentMock = vi.fn((_props: unknown) => <div>Custom Widget Content</div>);
-    customWidgetMap.set('sized-widget', customWidgetComponentMock);
-    metadataMap.set('custom:sized-widget', {
-      key: 'custom:sized-widget',
-      displayName: 'Sized',
-      abilities: withAbilityOverrides(PLUGIN_ABILITY_DEFAULTS, {
-        layout: { defaultSize: { width: 300, height: 200 } },
-      }),
+    const customWidgetComponentMock = vi.fn((_props: never) => <div>Custom Widget Content</div>);
+    registerCustomWidget('sized-widget', customWidgetComponentMock, {
+      layout: { autoHeight: false, defaultSize: { width: 300, height: 200 } },
     });
 
-    render(<CustomWidget customWidgetType="sized-widget" dataOptions={{}} />);
+    renderWithRegistry(<CustomWidget customWidgetType="sized-widget" dataOptions={{}} />);
 
     expect(customWidgetComponentMock.mock.calls[0]?.[0]).toMatchObject({
       styleOptions: { width: 300, height: 200 },
@@ -81,22 +109,68 @@ describe('CustomWidget', () => {
   // No metadata is registered here: the size comes from the tabber manifest, which the lookup reads
   // before the registry.
   it('sizes the tabber as its manifest declares', () => {
-    const customWidgetComponentMock = vi.fn((_props: unknown) => <div>Tabber</div>);
-    customWidgetMap.set('tabber-buttons', customWidgetComponentMock);
+    const customWidgetComponentMock = vi.fn((_props: never) => <div>Tabber</div>);
+    registerCustomWidget('tabber-buttons', customWidgetComponentMock);
 
-    render(<CustomWidget customWidgetType="tabber-buttons" dataOptions={{}} />);
+    renderWithRegistry(<CustomWidget customWidgetType="tabber-buttons" dataOptions={{}} />);
 
     expect(customWidgetComponentMock.mock.calls[0]?.[0]).toMatchObject({
       styleOptions: { width: 512, height: 32 },
     });
   });
 
+  // A plugin may replace a legacy registration with the same component (registry precedence), and
+  // MR1b's plugin-tier reconcile re-creates definition objects: the wrapper is keyed on the body
+  // component, so a new definition holding the same body keeps the body mounted and its state.
+  it('keeps the body mounted when the same component is registered again', async () => {
+    let mounts = 0;
+    const Body = () => {
+      useEffect(() => {
+        mounts += 1;
+      }, []);
+      return <div>Body</div>;
+    };
+    const definitionOfBody = (source: 'legacy' | 'plugin') => () =>
+      registry.register(
+        toLegacyWidgetDefinition(
+          'my-custom-widget',
+          Body as Parameters<typeof toLegacyWidgetDefinition>[1],
+        ),
+        source,
+      );
+    const roots: WidgetDefinitionRegistry[] = [];
+    const RootProbe = () => {
+      roots.push(useWidgetDefinitionRegistryRoot());
+      return null;
+    };
+    render(
+      <WidgetDefinitionRegistryProvider internalDefinitions={EMPTY_INTERNAL_DEFINITIONS}>
+        <RootProbe />
+        <CustomWidget customWidgetType="my-custom-widget" dataOptions={{}} />
+      </WidgetDefinitionRegistryProvider>,
+    );
+    const root = roots[0];
+    if (!root) throw new Error('The root probe did not render');
+    registry = root;
+
+    act(definitionOfBody('legacy'));
+    // The registry view update is deferred to a microtask after the change.
+    await act(async () => {});
+    expect(mounts).toBe(1);
+
+    // The same component under the same key, in a definition object of its own.
+    act(definitionOfBody('plugin'));
+    await act(async () => {});
+
+    expect(mounts).toBe(1);
+  });
+
   it('renders custom widget when custom widget is found', () => {
     const customWidgetComponentMock = vi.fn(() => <div>Custom Widget Content</div>);
-    // Add a custom widget to the map that just returns some text
-    customWidgetMap.set('my-custom-widget', customWidgetComponentMock);
+    // Register a custom widget that just returns some text
+    registerCustomWidget('my-custom-widget', customWidgetComponentMock);
 
-    const { getByText, queryByRole } = render(
+    const { getByText, queryByRole } = renderWithRegistry(
       <CustomWidget
         customWidgetType="my-custom-widget"
         dataOptions={{ someProp: [] }}
@@ -121,19 +195,22 @@ describe('CustomWidget', () => {
   });
 
   it('emits a committed rename as a title/changed event through onChange', async () => {
-    customWidgetMap.set('my-custom-widget', () => <div>Custom Widget Content</div>);
+    registerCustomWidget('my-custom-widget', () => <div>Custom Widget Content</div>);
     const onChange = vi.fn();
 
+    const Wrapper = withWidgetRegistry(registry);
     const { user } = setup(
-      <MenuProvider>
-        <CustomWidget
-          customWidgetType="my-custom-widget"
-          dataOptions={{}}
-          title="Custom Title"
-          config={{ header: { title: { editing: { enabled: true } } } }}
-          onChange={onChange}
-        />
-      </MenuProvider>,
+      <Wrapper>
+        <MenuProvider>
+          <CustomWidget
+            customWidgetType="my-custom-widget"
+            dataOptions={{}}
+            title="Custom Title"
+            config={{ header: { title: { editing: { enabled: true } } } }}
+            onChange={onChange}
+          />
+        </MenuProvider>
+      </Wrapper>,
     );
 
     await user.click(await screen.findByRole('button', { name: 'widget header menu' }));
@@ -150,11 +227,11 @@ describe('CustomWidget', () => {
   });
 
   it('wraps a plugin state update into a visualizationState/changed event', () => {
-    const customWidgetComponentMock = vi.fn((_props: unknown) => <div>Custom Widget Content</div>);
-    customWidgetMap.set('my-custom-widget', customWidgetComponentMock);
+    const customWidgetComponentMock = vi.fn((_props: never) => <div>Custom Widget Content</div>);
+    registerCustomWidget('my-custom-widget', customWidgetComponentMock);
     const onChange = vi.fn();
 
-    render(
+    renderWithRegistry(
       <CustomWidget
         customWidgetType="my-custom-widget"
         dataOptions={{}}
@@ -178,11 +255,122 @@ describe('CustomWidget', () => {
     });
   });
 
-  it('passes no onChange to the plugin when the widget has none', () => {
-    const customWidgetComponentMock = vi.fn((_props: unknown) => <div>Custom Widget Content</div>);
-    customWidgetMap.set('my-custom-widget', customWidgetComponentMock);
+  describe('readiness', () => {
+    /**
+     * A plugin body that reports readiness in every state it renders — with data, with no data
+     * and in its own error state — as a plugin declaring `signalsReady` is expected to.
+     */
+    const ReadinessBody = ({
+      dataOptions,
+      customOptions,
+      onReady,
+    }: {
+      dataOptions: GenericDataOptions;
+      customOptions?: { failed?: boolean };
+      onReady?: () => void;
+    }) => {
+      const failed = customOptions?.failed === true;
+      const hasData = Object.keys(dataOptions).length > 0;
+      // The dependencies are what decides the rendered state, so the signal arrives once per
+      // state and again on each transition, not on every render.
+      useEffect(() => {
+        onReady?.();
+      }, [onReady, failed, hasData]);
+      if (failed) return <div>Plugin error</div>;
+      return <div>{hasData ? 'Plugin chart' : 'No data'}</div>;
+    };
 
-    render(<CustomWidget customWidgetType="my-custom-widget" dataOptions={{}} title="Custom" />);
+    type ReadinessProps = {
+      dataOptions?: GenericDataOptions;
+      customOptions?: { failed?: boolean };
+    };
+
+    const readinessWidget = (props: ReadinessProps, onReady: () => void) => (
+      <CustomWidget
+        customWidgetType="ready-widget"
+        dataOptions={props.dataOptions ?? {}}
+        customOptions={props.customOptions}
+        onReady={onReady}
+      />
+    );
+
+    const renderReadinessPlugin = (props: ReadinessProps, onReady: () => void) =>
+      renderWithRegistry(readinessWidget(props, onReady));
+
+    beforeEach(() => {
+      registerCustomWidget('ready-widget', ReadinessBody, { signalsReady: true });
+    });
+
+    it('passes the host callback to a plugin that declares the readiness ability', () => {
+      const onReady = vi.fn();
+
+      const { getByText } = renderReadinessPlugin({ dataOptions: { value: [] } }, onReady);
+
+      expect(getByText('Plugin chart')).toBeInTheDocument();
+      // The plugin calls back once it has drawn; the transition case below covers later states.
+      expect(onReady).toHaveBeenCalled();
+    });
+
+    it.each([
+      ['its no-data state', {}, 'No data'],
+      ['its error state', { customOptions: { failed: true } }, 'Plugin error'],
+    ])('reaches the plugin in %s too', (_, props, text) => {
+      const onReady = vi.fn();
+
+      const { getByText } = renderReadinessPlugin(props, onReady);
+
+      expect(getByText(text)).toBeInTheDocument();
+      expect(onReady).toHaveBeenCalled();
+    });
+
+    it('reaches the plugin again when it moves from one state to another', () => {
+      const onReady = vi.fn();
+      const { rerender, getByText } = renderReadinessPlugin(
+        { dataOptions: { value: [] } },
+        onReady,
+      );
+      expect(getByText('Plugin chart')).toBeInTheDocument();
+      // Only what follows the transition counts: a signal fired once on mount is not enough.
+      onReady.mockClear();
+
+      rerender(
+        readinessWidget({ dataOptions: { value: [] }, customOptions: { failed: true } }, onReady),
+      );
+
+      expect(getByText('Plugin error')).toBeInTheDocument();
+      expect(onReady).toHaveBeenCalled();
+    });
+
+    it('passes no onReady to a plugin that does not declare the ability', () => {
+      const body = vi.fn((_props: never) => <div>Custom Widget Content</div>);
+      registerCustomWidget('silent-widget', body);
+      const onReady = vi.fn();
+
+      renderWithRegistry(
+        <CustomWidget customWidgetType="silent-widget" dataOptions={{}} onReady={onReady} />,
+      );
+
+      expect(body.mock.calls[0]?.[0]).not.toHaveProperty('onReady');
+      expect(onReady).not.toHaveBeenCalled();
+    });
+
+    it('passes no onReady to a declaring plugin when the host waits for nothing', () => {
+      const body = vi.fn((_props: never) => <div>Custom Widget Content</div>);
+      registerCustomWidget('quiet-widget', body, { signalsReady: true });
+
+      renderWithRegistry(<CustomWidget customWidgetType="quiet-widget" dataOptions={{}} />);
+
+      expect(body.mock.calls[0]?.[0]).not.toHaveProperty('onReady');
+    });
+  });
+
+  it('passes no onChange to the plugin when the widget has none', () => {
+    const customWidgetComponentMock = vi.fn((_props: never) => <div>Custom Widget Content</div>);
+    registerCustomWidget('my-custom-widget', customWidgetComponentMock);
+
+    renderWithRegistry(
+      <CustomWidget customWidgetType="my-custom-widget" dataOptions={{}} title="Custom" />,
+    );
 
     const pluginProps = customWidgetComponentMock.mock.calls[0]?.[0] as Record<string, unknown>;
     expect(pluginProps).not.toHaveProperty('onChange');

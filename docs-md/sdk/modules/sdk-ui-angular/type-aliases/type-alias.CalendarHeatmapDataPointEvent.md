@@ -12,7 +12,7 @@ title: CalendarHeatmapDataPointEvent
 
 **nativeEvent**: `PointerEvent`
 
-Native PointerEvent
+Native PointerEvent.
 
 ***
 
@@ -20,4 +20,4 @@ Native PointerEvent
 
 **point**: [`CalendarHeatmapDataPoint`](type-alias.CalendarHeatmapDataPoint.md)
 
-Data point that was clicked
+Data point that was clicked.

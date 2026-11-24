@@ -351,8 +351,8 @@ function asDates(value: Date | readonly Date[] | null | undefined): Date[] {
 
 /**
  * Renders the date picker's calendar.
- * @param props - Mode, the chosen day(s), the data bounds and the visible month
- * @returns The quick chips and one month grid
+ * @param props - Mode, the chosen day(s), the data bounds and the visible month.
+ * @returns The quick chips and one month grid.
  */
 export function CalendarGrid({
   mode,

@@ -2,19 +2,19 @@ import cloneDeep from 'lodash-es/cloneDeep';
 import flow from 'lodash-es/flow';
 import { merge } from 'ts-deepmerge';
 
-import { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
 import { getDefaultStyleOptions } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
 import { getDesignOptionsPerSeries } from '@/domains/visualizations/core/chart-options-processor/style-to-design-options-translator/prepare-design-options.js';
 import { getCartesianChartStyle } from '@/domains/visualizations/core/chart-options-processor/style-to-design-options-translator/translate-to-highcharts-options.js';
-import { Marker } from '@/domains/visualizations/core/chart-options-processor/translations/marker-section.js';
+import type { Marker } from '@/domains/visualizations/core/chart-options-processor/translations/marker-section.js';
 import { STREAMGRAPH_STYLE_DEFAULTS } from '@/domains/widgets/built-in-widgets/streamgraph/style-defaults';
-import { ChartStyleOptions, LineWidth, Markers, StreamgraphStyleOptions } from '@/types';
+import type { ChartStyleOptions, LineWidth, Markers, StreamgraphStyleOptions } from '@/types';
 
 import { shouldHaveY2Axis } from '../../../helpers/data-options.js';
-import { StreamgraphChartDesignOptions } from '../types.js';
+import type { StreamgraphChartDesignOptions } from '../types.js';
 
 /**
- * Pure function to convert LineWidth to numeric value
+ * Pure function to convert LineWidth to numeric value.
  */
 const convertLineWidthToNumber = (lineWidth: LineWidth): number => {
   const widthMap: Record<LineWidth['width'], number> = {
@@ -26,7 +26,7 @@ const convertLineWidthToNumber = (lineWidth: LineWidth): number => {
 };
 
 /**
- * Pure function to convert Markers to internal Marker format
+ * Pure function to convert Markers to internal Marker format.
  */
 const convertMarkersToInternal = (markers: Markers): Marker => ({
   enabled: markers.enabled,
@@ -35,7 +35,7 @@ const convertMarkersToInternal = (markers: Markers): Marker => ({
 });
 
 /**
- * Gets base cartesian design options
+ * Gets base cartesian design options.
  */
 const getBasicCartesianDesignOptions = (
   styleOptions: StreamgraphStyleOptions,
@@ -44,7 +44,7 @@ const getBasicCartesianDesignOptions = (
   getCartesianChartStyle(styleOptions, shouldHaveY2Axis(dataOptionsInternal));
 
 /**
- * Creates transformer to apply streamgraph-specific styles (width and markers)
+ * Creates transformer to apply streamgraph-specific styles (width and markers).
  */
 const withStreamgraphSpecificStyles =
   (styleOptions: StreamgraphStyleOptions) =>
@@ -68,7 +68,7 @@ const withStreamgraphSpecificStyles =
   });
 
 /**
- * Creates transformer to apply design per series configuration
+ * Creates transformer to apply design per series configuration.
  */
 const withDesignPerSeries =
   (styleOptions: StreamgraphStyleOptions, dataOptionsInternal: CartesianChartDataOptionsInternal) =>
@@ -85,7 +85,7 @@ const withDesignPerSeries =
   };
 
 /**
- * Creates transformer to apply series labels defaults
+ * Creates transformer to apply series labels defaults.
  */
 const withSeriesLabelsDefaults =
   (styleOptions: StreamgraphStyleOptions) =>
@@ -107,7 +107,7 @@ const withSeriesLabelsDefaults =
   };
 
 /**
- * Translates StreamgraphStyleOptions to StreamgraphChartDesignOptions using functional composition
+ * Translates StreamgraphStyleOptions to StreamgraphChartDesignOptions using functional composition.
  */
 export function translateStreamgraphStyleOptionsToDesignOptions(
   styleOptions: StreamgraphStyleOptions,

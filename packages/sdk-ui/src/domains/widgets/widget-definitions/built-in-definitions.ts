@@ -47,8 +47,21 @@ const asBuiltInDefinition = <Props extends VisualizationLikeProps, K extends Wid
 ): ErasedWidgetDefinition & { readonly key: K } =>
   Object.freeze({ ...eraseWidgetDefinition<Props>(definition), key: definition.key });
 
+/**
+ * Built-in widget types without a body, so without a definition: text, filter and narrative have
+ * manifests only.
+ */
+export const BUILT_IN_WIDGET_KEYS_WITHOUT_DEFINITION = [
+  'text',
+  'filter',
+  'narrative',
+] as const satisfies readonly BuiltInWidgetKey[];
+
 /** Built-in widget types with a visualization: every chart type and the pivot. */
-type VisualizationWidgetKey = Exclude<BuiltInWidgetKey, 'text' | 'filter' | 'narrative'>;
+type VisualizationWidgetKey = Exclude<
+  BuiltInWidgetKey,
+  (typeof BUILT_IN_WIDGET_KEYS_WITHOUT_DEFINITION)[number]
+>;
 
 /**
  * One definition per {@link VisualizationWidgetKey}, in `BUILT_IN_WIDGETS` key order: a missing type,

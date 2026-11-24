@@ -1,8 +1,5 @@
-import {
-  DataSource,
-  DEFAULT_PIVOT_GRAND_TOTALS,
-  getFilterListAndRelationsJaql,
-} from '@sisense/sdk-data';
+import type { DataSource } from '@sisense/sdk-data';
+import { DEFAULT_PIVOT_GRAND_TOTALS, getFilterListAndRelationsJaql } from '@sisense/sdk-data';
 import {
   getPivotJaqlQueryPayload,
   type PivotQueryDescription,
@@ -12,13 +9,13 @@ import omit from 'lodash-es/omit';
 
 import { getPivotQueryOptions } from '@/domains/visualizations/components/pivot-table/hooks/use-get-pivot-table-query.js';
 import { translatePivotTableDataOptions } from '@/domains/visualizations/core/chart-data-options/translate-data-options.js';
-import { TableDataOptions } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { TableDataOptions } from '@/domains/visualizations/core/chart-data-options/types.js';
 import {
   isMeasureColumn,
   safeCombine,
 } from '@/domains/visualizations/core/chart-data-options/utils.js';
 import { isTable } from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
-import { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
+import type { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
 import type { PivotTableWidgetProps } from '@/domains/widgets/components/pivot-table-widget/types';
 import {
   isChartWidgetProps,
@@ -44,10 +41,10 @@ import {
  * Converts ChartWidgetProps to {@link NarrativeQueryParams} by extracting dimensions and measures
  * from the chart data options.
  *
- * @param props - ChartWidgetProps to convert. `config.narrative` supplies {@link WidgetNarrativeConfig}. Defaults are calculated via {@link getCompleteWidgetNarrativeConfig}
- * @param defaultDataSource - Optional default data source to use if props.dataSource is undefined
- * @returns Params ready for {@link prepareNarrativeRequest}
- * @throws If neither `props.dataSource` nor `defaultDataSource` is set
+ * @param props - ChartWidgetProps to convert. `config.narrative` supplies {@link WidgetNarrativeConfig}. Defaults are calculated via {@link getCompleteWidgetNarrativeConfig}.
+ * @param defaultDataSource - Optional default data source to use if props.dataSource is undefined.
+ * @returns Params ready for {@link prepareNarrativeRequest}.
+ * @throws If neither `props.dataSource` nor `defaultDataSource` is set.
  */
 export function convertChartWidgetPropsToNarrativeParams(
   props: ChartWidgetProps,
@@ -87,10 +84,10 @@ export function convertChartWidgetPropsToNarrativeParams(
  * execution ({@link getPivotJaqlQueryPayload}).
  *
  * @param props - Pivot widget props (`widgetType: 'pivot'`); `config.narrative` supplies
- *   {@link WidgetNarrativeConfig} via {@link getWidgetNarrativeConfigFromWidgetProps}
- * @param defaultDataSource - Used when `props.dataSource` is undefined
- * @returns Request ready for `getNarrative`
- * @throws If data source cannot be resolved, or pivot query description is invalid
+ *   {@link WidgetNarrativeConfig} via {@link getWidgetNarrativeConfigFromWidgetProps}.
+ * @param defaultDataSource - Used when `props.dataSource` is undefined.
+ * @returns Request ready for `getNarrative`.
+ * @throws If data source cannot be resolved, or pivot query description is invalid.
  */
 export function convertPivotWidgetPropsToNarrativeRequest(
   props: WithCommonWidgetProps<PivotTableWidgetProps, 'pivot'>,
@@ -159,10 +156,10 @@ export const convertChartWidgetPropsToUseGetNlgInsightsParams =
 /**
  * Builds a {@link NarrativeRequest} from chart or pivot widget props (including `id` / `widgetType`).
  *
- * @param props - Chart or pivot {@link WidgetProps}
- * @param defaultDataSource - Used when `props.dataSource` is undefined
- * @returns Request ready for {@link getNarrative}
- * @throws If widget type is not chart or pivot, data source cannot be resolved, or conversion fails
+ * @param props - Chart or pivot {@link WidgetProps}.
+ * @param defaultDataSource - Used when `props.dataSource` is undefined.
+ * @returns Request ready for {@link getNarrative}.
+ * @throws If widget type is not chart or pivot, data source cannot be resolved, or conversion fails.
  */
 export function convertWidgetPropsToNarrativeParams(
   props:
@@ -184,8 +181,8 @@ export function convertWidgetPropsToNarrativeParams(
 /**
  * Completes widget narrative options from chart/pivot `WidgetProps` for NLG (`config.narrative`).
  *
- * @param props - Widget props (chart, pivot, or other)
- * @returns Complete narrative defaults for non-chart/pivot types
+ * @param props - Widget props (chart, pivot, or other).
+ * @returns Complete narrative defaults for non-chart/pivot types.
  */
 export function getCompleteWidgetNarrativeConfigFromWidgetProps(
   props: WidgetProps,
@@ -247,14 +244,14 @@ function withNarrativeIncludeTrendForecastDisabled<P extends WidgetProps>(props:
         includeTrendAndForecast: false,
       },
     },
-  } as P;
+  };
 }
 
 /**
  * Builds a primary narrative request and, when useful, a fallback request with trend/forecast
  * stripped — both from the same widget props in a single call.
  *
- * @param props - Chart or pivot widget props
+ * @param props - Chart or pivot widget props.
  * @param defaultDataSource - Used when `props.dataSource` is undefined.
  * @returns `{ supported, narrativeRequest, narrativeFallbackRequest }`. `supported` is `false`
  *   when the widget type is unsupported, when no data source can be resolved for chart/pivot, or

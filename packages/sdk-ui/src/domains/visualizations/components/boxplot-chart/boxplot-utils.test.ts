@@ -1,4 +1,5 @@
-import { createAttribute, type Data, Measure, type QueryResultData } from '@sisense/sdk-data';
+import type { Measure } from '@sisense/sdk-data';
+import { createAttribute, type Data, type QueryResultData } from '@sisense/sdk-data';
 import isObject from 'lodash-es/isObject';
 
 import { type ClientApplication } from '../../../../infra/app/types.js';
@@ -99,8 +100,8 @@ describe('Boxplot Utils', () => {
   describe('boxWhiskerProcessResult', () => {
     it('should combine "boxWhisker" and "outliers" data into single dataset', () => {
       const result = boxWhiskerProcessResult(
-        normalizeDataset(boxWhiskerDataSet) as QueryResultData,
-        normalizeDataset(outliersDataSet) as QueryResultData,
+        normalizeDataset(boxWhiskerDataSet),
+        normalizeDataset(outliersDataSet),
       );
 
       expect(result).toEqual(normalizeDataset(fullDataSet));
@@ -135,8 +136,8 @@ describe('Boxplot Utils', () => {
 
     it('should return original "boxWhisker" data in case of incorrect "outliers" configuration specified in data options', () => {
       const result = boxWhiskerProcessResult(
-        normalizeDataset(boxWhiskerDataSet) as QueryResultData,
-        normalizeDataset(outliersDataSet) as QueryResultData,
+        normalizeDataset(boxWhiskerDataSet),
+        normalizeDataset(outliersDataSet),
         {
           category: [fullDataSet.columns[0]],
           value: fullDataSet.columns.slice(1, 7),
@@ -164,8 +165,8 @@ describe('Boxplot Utils', () => {
         };
       };
       const result = boxWhiskerProcessResult(
-        normalizeDataset(withoutCategoryColumn(boxWhiskerDataSet)) as QueryResultData,
-        normalizeDataset(withoutCategoryColumn(outliersDataSet)) as QueryResultData,
+        normalizeDataset(withoutCategoryColumn(boxWhiskerDataSet)),
+        normalizeDataset(withoutCategoryColumn(outliersDataSet)),
         {
           category: [],
           value: fullDataSet.columns.slice(1, 7),

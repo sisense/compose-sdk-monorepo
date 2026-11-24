@@ -12,7 +12,7 @@ title: BoxplotDataPointsEvent
 
 **nativeEvent**: `MouseEvent`
 
-Native MouseEvent
+Native MouseEvent.
 
 ***
 
@@ -20,4 +20,4 @@ Native MouseEvent
 
 **points**: [`BoxplotDataPoint`](type-alias.BoxplotDataPoint.md)[]
 
-Data point that were selected
+Data point that were selected.

@@ -1,6 +1,6 @@
-import { CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 
-import { HeaderItemFill, HeaderItemSize } from './types.js';
+import type { HeaderItemFill, HeaderItemSize } from './types.js';
 
 /**
  * Default size (in pixels) for a header item dimension that is not specified.
@@ -36,7 +36,7 @@ export const resolveHeaderItemSize = (
  * always laid out at a fixed pixel width.
  *
  * `height` is applied as a fixed pixel height (provided or defaulted). Every cell uses
- * `align-items: center`, so an item shorter than the cell is centered vertically;
+ * `align-items: center`, so an item shorter than the cell is centered vertically.
  */
 export const getHeaderItemStyle = (
   size: Required<HeaderItemSize>,

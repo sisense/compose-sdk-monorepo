@@ -6,7 +6,7 @@ title: TreeNode
 
 > **TreeNode**: `object`
 
-Tree node representing data in a pivot table
+Tree node representing data in a pivot table.
 
 ## Type declaration
 
@@ -14,7 +14,7 @@ Tree node representing data in a pivot table
 
 **children**?: [`TreeNode`](type-alias.TreeNode.md)[]
 
-List of children of this node
+List of children of this node.
 
 ***
 
@@ -22,7 +22,7 @@ List of children of this node
 
 **data**?: `any`[]
 
-Data list for rows nodes
+Data list for rows nodes.
 
 ***
 
@@ -30,7 +30,7 @@ Data list for rows nodes
 
 **index**?: `number`
 
-Index in data list for columns nodes
+Index in data list for columns nodes.
 
 ***
 
@@ -38,4 +38,4 @@ Index in data list for columns nodes
 
 **value**?: `string`
 
-Raw data
+Raw data.

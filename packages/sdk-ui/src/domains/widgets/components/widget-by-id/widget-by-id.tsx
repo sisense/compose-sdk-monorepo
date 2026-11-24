@@ -360,7 +360,7 @@ function withStyleOptionsFromProps(
 function withRestExternalProps(restExternalProps: Partial<WidgetProps>): WidgetPropsTransformer {
   return (widgetProps: WidgetProps) => {
     const nonEmptyExternalProps = omitBy(restExternalProps, isUndefined);
-    return { ...widgetProps, ...nonEmptyExternalProps } as WidgetProps;
+    return { ...widgetProps, ...nonEmptyExternalProps };
   };
 }
 

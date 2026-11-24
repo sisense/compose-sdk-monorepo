@@ -21,6 +21,8 @@ export const table = defineBuiltInWidget({
     highlights: false,
     // Already a table.
     tableView: false,
+    // No chart builder: the renderer reports no paint, so the chart's `onReady` never fires.
+    signalsReady: false,
     layout: { autoHeight: true, defaultSize: DEFAULT_TABLE_SIZE },
   }),
   dataPanel: {
@@ -37,6 +39,8 @@ export const table = defineBuiltInWidget({
           canFormat: true,
         },
       ] as const),
+      // A table emits no selections: dashboard selections always filter it.
+      selection: [],
     },
   },
   loadingSkeleton: 'table',

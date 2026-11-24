@@ -1,16 +1,16 @@
-import { QueryResultData } from '@sisense/sdk-data';
-import { QueryExecutionConfig } from '@sisense/sdk-query-client';
+import type { QueryResultData } from '@sisense/sdk-data';
+import type { QueryExecutionConfig } from '@sisense/sdk-query-client';
 
+import type { QueryDescription } from '@/domains/query-execution/core/execute-query';
 import {
   executeQueryWithCache,
   executeQuery as executeQueryWithoutCache,
-  QueryDescription,
 } from '@/domains/query-execution/core/execute-query';
 import { executeBoxplotQuery } from '@/domains/visualizations/components/boxplot-chart/boxplot-utils';
 import { type ClientApplication } from '@/infra/app/types';
-import { ChartType } from '@/types';
+import type { ChartType } from '@/types';
 
-import {
+import type {
   BoxplotChartDataOptionsInternal,
   ChartDataOptionsInternal,
 } from '../../../core/chart-data-options/types';
@@ -25,11 +25,11 @@ export type LoadDataFunction = (options: {
 }) => Promise<QueryResultData>;
 
 /**
- * Get the load data function based on the chart type
+ * Get the load data function based on the chart type.
  */
 export function getLoadDataFunction(
   chartType: ChartType,
-  /** Indicates if the chart is a forecast or trend chart for temporal routing between legacy and restructured charts processing */
+  /** Indicates if the chart is a forecast or trend chart for temporal routing between legacy and restructured charts processing. */
   isForecastOrTrendChart: boolean,
 ): LoadDataFunction {
   if (isRestructuredChartType(chartType) && !isForecastOrTrendChart) {

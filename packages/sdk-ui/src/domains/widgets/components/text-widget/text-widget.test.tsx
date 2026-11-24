@@ -6,7 +6,7 @@ import { getHeaderItemTestId, HEADER_ITEM_TESTID_PREFIX } from '@/domains/shared
 
 import { WidgetHeaderTargets } from '../../shared/widget-header/widget-header-targets';
 import { isTextWidgetProps, TextWidget } from './text-widget';
-import { TextWidgetProps } from './types';
+import type { TextWidgetProps } from './types';
 
 vi.mock('@/infra/decorators/component-decorators/as-sisense-component', () => ({
   asSisenseComponent: () => (Component: any) => Component,

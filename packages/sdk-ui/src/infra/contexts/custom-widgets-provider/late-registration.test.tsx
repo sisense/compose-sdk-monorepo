@@ -13,9 +13,11 @@ import {
   WidgetDefinitionRegistryProvider,
 } from '@/domains/widgets/widget-definitions';
 import { BUILT_IN_WIDGET_DEFINITIONS } from '@/domains/widgets/widget-definitions/built-in-definitions';
+import { customWidgetKey } from '@/domains/widgets/widget-identity';
 import { MenuProvider } from '@/infra/contexts/menu-provider/menu-provider';
 import { ModalProvider } from '@/infra/contexts/modal-provider/modal-provider';
 import { ModuleProvider } from '@/infra/modules';
+import { toLegacyWidgetDefinition } from '@/infra/plugins/widget-plugins/to-legacy-widget-definition';
 
 import { CustomWidgetsProviderAdapter } from './custom-widgets-provider-adapter';
 import type { CustomWidgetComponent } from './types';
@@ -146,15 +148,15 @@ describe('late legacy widget registration', () => {
     const initial = result.current;
     const registry = initial?.root;
 
-    act(() => registry?.registerComponent(LEGACY_TYPE, LegacyWidget, 'legacy'));
+    act(() => registry?.register(toLegacyWidgetDefinition(LEGACY_TYPE, LegacyWidget), 'legacy'));
     await flushRegistryUpdate();
     const afterFirst = result.current;
     expect(afterFirst).not.toBe(initial);
     expect(afterFirst?.root).toBe(registry);
 
     act(() => {
-      registry?.registerComponent(LEGACY_TYPE, LegacyWidget, 'legacy');
-      registry?.unregisterComponent('never-registered', 'legacy');
+      registry?.register(toLegacyWidgetDefinition(LEGACY_TYPE, LegacyWidget), 'legacy');
+      registry?.unregister(customWidgetKey('never-registered'), 'legacy');
     });
     await flushRegistryUpdate();
 

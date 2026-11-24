@@ -7,7 +7,7 @@ import type { Mock } from 'vitest';
 import { type ClientApplication } from '../../../../infra/app/types.js';
 import { useSisenseContextMock } from '../../../../infra/contexts/sisense-context/__mocks__/sisense-context.js';
 import { executeCsvQueryMock } from '../../core/__mocks__/execute-query.js';
-import { ExecuteQueryParams } from '../../types.js';
+import type { ExecuteQueryParams } from '../../types.js';
 import { useExecuteCsvQuery } from './use-execute-csv-query.js';
 
 vi.mock('../../core/execute-query');

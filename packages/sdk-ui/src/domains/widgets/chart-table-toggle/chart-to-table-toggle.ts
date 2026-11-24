@@ -142,14 +142,14 @@ export function applyChartTableOverride<T extends ChartPropsLike>(
     dataOptions: isPlainObject(props.dataOptions)
       ? toTableDataOptions(props.dataOptions)
       : { columns: [] },
-  } as T;
+  };
 }
 
 /**
  * Normalizes a value to a primitive reset identity.
  *
- * @param value - Candidate reset key
- * @returns The value when it is a string, number, boolean, or null; otherwise `undefined`
+ * @param value - Candidate reset key.
+ * @returns The value when it is a string, number, boolean, or null; otherwise `undefined`.
  */
 export function toResetIdentity(value: unknown): string | number | boolean | null | undefined {
   if (value == null || typeof value === 'string' || typeof value === 'boolean') {

@@ -4,7 +4,7 @@ title: ChartThemeSettings
 
 # Interface ChartThemeSettings
 
-Chart theme settings
+Chart theme settings.
 
 ## Properties
 
@@ -12,7 +12,7 @@ Chart theme settings
 
 > **animation**?: `object`
 
-Animation options
+Animation options.
 
 #### Type declaration
 
@@ -20,7 +20,7 @@ Animation options
 >
 > **init**?: `object`
 >
-> Chart initialization animation options
+> Chart initialization animation options.
 >
 > > ###### `init.duration`
 > >
@@ -35,7 +35,7 @@ Animation options
 >
 > **redraw**?: `object`
 >
-> Chart redraw animation options
+> Chart redraw animation options.
 >
 > > ###### `redraw.duration`
 > >
@@ -54,7 +54,7 @@ Animation options
 
 > **backgroundColor**?: `string`
 
-Background color
+Background color.
 
 ***
 
@@ -62,7 +62,7 @@ Background color
 
 > **secondaryTextColor**?: `string`
 
-Secondary text color - e.g., for the indicator chart's secondary value title
+Secondary text color - e.g., for the indicator chart's secondary value title.
 
 ***
 
@@ -70,4 +70,4 @@ Secondary text color - e.g., for the indicator chart's secondary value title
 
 > **textColor**?: `string`
 
-Text color
+Text color.

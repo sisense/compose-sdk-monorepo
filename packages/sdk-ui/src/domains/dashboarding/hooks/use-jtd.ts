@@ -35,14 +35,14 @@ import { getDefaultThemeSettings } from '@/infra/contexts/theme-provider/default
 
 /**
  * Shared function to apply JTD functionality to a widget.
- * Extracted to avoid code duplication between use-jtd.ts and use-jtd-widget.ts
+ * Extracted to avoid code duplication between use-jtd.ts and use-jtd-widget.ts.
  *
  * Widgets that JTD does not apply to at run time in the config's trigger mode (see
  * `canJumpToDashboard`), and configs without a trigger mode, are returned unchanged.
  *
- * @param widgetProps - The widget props to enhance
- * @param config - JTD application configuration
- * @returns Enhanced widget props with JTD functionality
+ * @param widgetProps - The widget props to enhance.
+ * @param config - JTD application configuration.
+ * @returns Enhanced widget props with JTD functionality.
  */
 export const applyJtdToWidget = (
   widgetProps: WidgetProps,
@@ -119,13 +119,13 @@ export const applyJtdToWidget = (
  * Implements the JTD functionality for each widget with JTD config.
  * Supports both legacy JtdConfig and new JumpToDashboardConfig formats.
  *
- * @param config - The configuration object
- * @param config.widgetOptions - The widget options of the dashboard
- * @param config.dashboardFilters - The dashboard filters to use
- * @param config.widgetFilters - The widget filters to use
- * @param config.extraFilters - Extra filters to apply with highest priority
- * @param config.openMenu - The open menu function to use
- * @returns The connect to widget props function
+ * @param config - The configuration object.
+ * @param config.widgetOptions - The widget options of the dashboard.
+ * @param config.dashboardFilters - The dashboard filters to use.
+ * @param config.widgetFilters - The widget filters to use.
+ * @param config.extraFilters - Extra filters to apply with highest priority.
+ * @param config.openMenu - The open menu function to use.
+ * @returns The connect to widget props function.
  */
 export const useJtdInternal = ({
   widgetOptions,

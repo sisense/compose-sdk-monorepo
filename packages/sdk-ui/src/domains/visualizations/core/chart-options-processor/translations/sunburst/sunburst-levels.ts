@@ -1,12 +1,12 @@
-import { PointLabelObject } from '@sisense/sisense-charts';
+import type { PointLabelObject } from '@sisense/sisense-charts';
 
 import { prepareDataLabelsOptions } from '@/domains/visualizations/core/chart-options-processor/series-labels';
 import { getDarkFactor, toColor } from '@/shared/utils/color';
 
-import { CompleteThemeSettingsInternal } from '../../../../../../types';
-import { CategoricalChartDataOptionsInternal } from '../../../chart-data-options/types';
-import { CategoricalChartData } from '../../../chart-data/types';
-import { SunburstChartDesignOptions } from '../design-options';
+import type { CompleteThemeSettingsInternal } from '../../../../../../types';
+import type { CategoricalChartDataOptionsInternal } from '../../../chart-data-options/types';
+import type { CategoricalChartData } from '../../../chart-data/types';
+import type { SunburstChartDesignOptions } from '../design-options';
 import { formatNumberWithFallback } from '../number-format-config';
 import { tooltipSeparator } from '../scatter-tooltip';
 

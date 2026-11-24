@@ -23,10 +23,12 @@ export {
   officialPluginByFusionType,
   widgetKeyOfFusionType,
 } from './descriptors';
-export type { CustomWidgetKey, WidgetKey } from './widget-key';
+export type { CustomWidgetKey, CustomWidgetTypeOfKey, WidgetKey } from './widget-key';
 export {
   customWidgetKey,
+  customWidgetTypeOfKey,
   familyOfKey,
+  isBuiltInChartKey,
   isBuiltInWidgetKey,
   isCustomWidgetKey,
   widgetKeyOf,

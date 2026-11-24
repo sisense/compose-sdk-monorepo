@@ -7,10 +7,10 @@ import { useQueryParamsChanged } from '@/domains/query-execution/hooks/shared/qu
 import { useSisenseContext } from '../../../../infra/contexts/sisense-context/sisense-context.js';
 import { withTracking } from '../../../../infra/decorators/hook-decorators/index.js';
 import { TranslatableError } from '../../../../infra/translation/translatable-error.js';
+import { dataLoadStateReducer } from '../../../../shared/hooks/data-load-state-reducer.js';
 import { useShouldLoad } from '../../../../shared/hooks/use-should-load.js';
 import { executeCsvQuery } from '../../core/execute-query.js';
-import { CsvQueryState, ExecuteCsvQueryParams } from '../../types.js';
-import { downloadCsvQueryStateReducer } from './csv-query-state-reducer.js';
+import type { CsvQueryState, ExecuteCsvQueryParams } from '../../types.js';
 
 /**
  * React hook that executes a CSV data query.
@@ -81,7 +81,7 @@ import { downloadCsvQueryStateReducer } from './csv-query-state-reducer.js';
  }
  return null;
  ```
- * @returns Query state that contains the status of the query execution, the result data, or the error if any occurred
+ * @returns Query state that contains the status of the query execution, the result data, or the error if any occurred.
  * @group Queries
  * @public
  */
@@ -90,13 +90,13 @@ export const useExecuteCsvQuery = withTracking('useExecuteCsvQuery')(useExecuteC
 /**
  * {@link useExecuteQuery} without tracking to be used inside other hooks or components in Compose SDK.
  *
- * @param params - Parameters of the query
+ * @param params - Parameters of the query.
  * @internal
  */
 export function useExecuteCsvQueryInternal(params: ExecuteCsvQueryParams): CsvQueryState {
   const isQueryParamsChanged = useQueryParamsChanged(params);
   const shouldLoad = useShouldLoad(params, isQueryParamsChanged);
-  const [queryState, dispatch] = useReducer(downloadCsvQueryStateReducer, {
+  const [queryState, dispatch] = useReducer(dataLoadStateReducer<Blob | string>, {
     isLoading: true,
     isError: false,
     isSuccess: false,
@@ -161,7 +161,7 @@ export function useExecuteCsvQueryInternal(params: ExecuteCsvQueryParams): CsvQu
   // Return the loading state on the first render, before the loading action is
   // dispatched in useEffect().
   if (queryState.data && isQueryParamsChanged) {
-    return downloadCsvQueryStateReducer(queryState, { type: 'loading' });
+    return dataLoadStateReducer<Blob | string>(queryState, { type: 'loading' });
   }
 
   return queryState;

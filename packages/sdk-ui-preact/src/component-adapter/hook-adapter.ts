@@ -1,8 +1,7 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { ComponentAdapter } from './component-adapter';
-import { ContextConnector } from './context-connector';
+import type { ContextConnector } from './context-connector';
 import { HookWrapperComponent } from './hook-wrapper-component';
-import { AnyHookFunction, ContextData } from './types';
+import type { AnyHookFunction, ContextData } from './types';
 import { DataObserver } from './utils';
 
 /** @internal */

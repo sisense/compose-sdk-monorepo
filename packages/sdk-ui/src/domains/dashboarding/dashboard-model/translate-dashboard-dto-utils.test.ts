@@ -1,10 +1,14 @@
-import type { FilterJaql, MembersFilter } from '@sisense/sdk-data';
+import type { DateLevelJaql, FilterJaql, MembersFilter } from '@sisense/sdk-data';
 import { createFilterFromJaql, filterFactory, measureFactory } from '@sisense/sdk-data';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import { filterToFilterDto } from '@/domains/dashboarding/dashboard-model/translate-dashboard-dto-utils';
 import { layoutToLayoutDto } from '@/domains/dashboarding/dashboard-model/translate-dashboard-dto-utils';
-import type { CascadingFilterDto, FilterDto } from '@/infra/api/types/dashboard-dto';
+import {
+  type CascadingFilterDto,
+  type FilterDto,
+  isCascadingFilterDto,
+} from '@/infra/api/types/dashboard-dto';
 
 describe('baseFilterToFilterDto', () => {
   it('should return correctly translated simple filter', () => {
@@ -117,6 +121,32 @@ describe('baseFilterToFilterDto', () => {
     expect(result.jaql.filter.filter).toMatchSnapshot();
   });
 
+  it('should keep the selection and turned-off members of an exclude filter with a background filter', () => {
+    const filter = filterFactory.members(DM.Commerce.Gender, ['Female'], {
+      excludeMembers: true,
+      deactivatedMembers: ['Male'],
+      backgroundFilter: filterFactory.members(DM.Commerce.Gender, [
+        'Female',
+        'Male',
+        'Unspecified',
+      ]),
+    });
+
+    const result = filterToFilterDto(filter);
+    if (isCascadingFilterDto(result)) throw new Error('A members filter must not be cascading');
+    const clause: unknown = result.jaql.filter;
+    if (typeof clause !== 'object' || clause === null || !('and' in clause)) {
+      throw new Error('A members filter with a background filter must be an `and`');
+    }
+    if (!Array.isArray(clause.and)) throw new Error('The `and` of the filter must be a list');
+
+    expect(clause.and[0]).toEqual({ exclude: { members: ['Female', 'Male'] } });
+    expect(result.jaql.filter.filter).toMatchObject({
+      members: ['Female', 'Male', 'Unspecified'],
+      filter: { exclude: { members: ['Male'] }, turnedOff: true },
+    });
+  });
+
   it('should return correctly translated ranking filter', () => {
     const filter = filterFactory.bottomRanking(
       DM.Commerce.AgeRange,
@@ -162,6 +192,85 @@ describe('baseFilterToFilterDto', () => {
     for (const level of result.levels) {
       expect(level).not.toHaveProperty('locked');
     }
+  });
+});
+
+describe('filterToFilterDto with a datetime calculated dimension', () => {
+  // A datetime calculated dimension filter as Fusion stores it. FilterJaql has no date level
+  // fields, so the stored shape is asserted; the level fields and the filter are typed.
+  const cdFilterJaql = (levelFields: DateLevelJaql, filter: FilterJaql['filter']) =>
+    ({
+      type: 'calculated_dimension',
+      title: 'Plus month',
+      formula: 'AddMonths([A1],[B2])',
+      context: {
+        '[A1]': { dim: '[Commerce.Date]', datatype: 'datetime', title: 'Date' },
+        '[B2]': { dim: '[Commerce.Quantity]', datatype: 'numeric', title: 'Quantity' },
+      },
+      datatype: 'datetime',
+      ...levelFields,
+      filter,
+    } as unknown as FilterJaql);
+
+  it('keeps the level of a members filter and writes no table or column', () => {
+    const filter = createFilterFromJaql(
+      cdFilterJaql({ level: 'years' }, { members: ['2013-01-01T00:00:00'] }),
+      'cd-members',
+    );
+    const result = filterToFilterDto(filter) as FilterDto;
+
+    expect(result.jaql).toMatchObject({
+      type: 'calculated_dimension',
+      formula: 'AddMonths([A1],[B2])',
+      level: 'years',
+      filter: { members: ['2013-01-01T00:00:00'] },
+    });
+    expect(result.jaql).not.toHaveProperty('table');
+    expect(result.jaql).not.toHaveProperty('column');
+  });
+
+  it('saves a sub-day (pass-through) filter as it was read', () => {
+    const debug = vi.spyOn(console, 'debug').mockImplementation(() => {});
+    const jaql = cdFilterJaql(
+      { dateTimeLevel: 'minutes', bucket: '60' },
+      { members: ['2013-01-01T10:00:00'] },
+    );
+    const result = filterToFilterDto(createFilterFromJaql(jaql, 'cd-hours')) as FilterDto;
+
+    expect(result.jaql).toMatchObject({ dateTimeLevel: 'minutes', bucket: '60' });
+    expect(result.jaql).not.toHaveProperty('table');
+    expect(result.jaql).not.toHaveProperty('column');
+    debug.mockRestore();
+  });
+
+  it('saves a pass-through filter on a column, which has no attribute expression, as it was read', () => {
+    const debug = vi.spyOn(console, 'debug').mockImplementation(() => {});
+    // a sub-day members filter on a date column is not translated: it stays a pass-through filter
+    const jaql = {
+      dim: '[Commerce.Date (Calendar)]',
+      datatype: 'datetime',
+      dateTimeLevel: 'minutes',
+      bucket: '60',
+      title: 'Hours in Date',
+      filter: { members: ['2013-01-01T10:00:00'] },
+    } as unknown as FilterJaql;
+    const result = filterToFilterDto(createFilterFromJaql(jaql, 'column-hours')) as FilterDto;
+
+    expect(result.jaql).toMatchObject({
+      dim: '[Commerce.Date (Calendar)]',
+      dateTimeLevel: 'minutes',
+      bucket: '60',
+      filter: { members: ['2013-01-01T10:00:00'] },
+    });
+    expect(result.jaql).not.toHaveProperty('table');
+    debug.mockRestore();
+  });
+
+  it('still writes the table and column of a date column filter', () => {
+    const filter = filterFactory.members(DM.Commerce.Date.Years, ['2013-01-01T00:00:00']);
+    const result = filterToFilterDto(filter) as FilterDto;
+
+    expect(result.jaql).toMatchObject({ table: 'Commerce', column: 'Date', level: 'years' });
   });
 });
 
@@ -828,7 +937,6 @@ describe('layoutToLayoutDto', () => {
 function withoutInstanceId<T extends FilterDto | CascadingFilterDto>(
   filter: T,
 ): Omit<T, 'instanceid'> {
-  // eslint-disable-next-line no-unused-vars
   const { instanceid, ...rest } = filter;
   return rest;
 }

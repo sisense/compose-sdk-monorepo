@@ -27,7 +27,7 @@ All possible color options for data.
 
 > **connectNulls**?: `boolean`
 
-Boolean flag whether to connect a graph line across null points or render a gap
+Boolean flag whether to connect a graph line across null points or render a gap.
 
 ***
 
@@ -43,7 +43,7 @@ Boolean flag whether to display data bars for this measure in the pivot table.
 
 > **dataBarsColor**?: [`ConditionalDataColorOptions`](../type-aliases/type-alias.ConditionalDataColorOptions.md) \| [`UniformDataColorOptions`](../type-aliases/type-alias.UniformDataColorOptions.md) \| `string`
 
-Color options for data bars for this measure in the pivot table
+Color options for data bars for this measure in the pivot table.
 
 ***
 
@@ -106,7 +106,7 @@ on the right axis (`true`) or on the left axis (`false`).
 
 > **sortType**?: [`SortDirection`](../type-aliases/type-alias.SortDirection.md)
 
-Sorting direction, either in Ascending order, Descending order, or None
+Sorting direction, either in Ascending order, Descending order, or None.
 
 ***
 
@@ -128,7 +128,11 @@ Calculation for the totals of this measure in the pivot table.
 
 > **treatNullDataAsZeros**?: `boolean`
 
-Boolean flag whether null values are treated as zeros in the chart
+Boolean flag whether null values are treated as zeros in the chart.
+
+On the `value` of a KPI chart, it applies to the sparkline only: a null value is drawn as zero
+and, for a date `category`, so is every date bucket between the first and the last one that
+the query returned no row for. The headline value and its comparison are unaffected.
 
 ***
 

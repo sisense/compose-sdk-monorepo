@@ -2,14 +2,14 @@
 import isString from 'lodash-es/isString';
 
 import { CALENDAR_HEATMAP_DEFAULTS } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/calendar-heatmap-chart/constants.js';
-import {
+import type {
   FunnelDirection,
   FunnelSize,
   FunnelType,
 } from '@/domains/visualizations/core/chart-options-processor/translations/funnel-plot-options.js';
 import { LEGACY_DESIGN_TYPES } from '@/infra/themes/legacy-design-settings';
 import { TranslatableError } from '@/infra/translation/translatable-error.js';
-import {
+import type {
   AlignmentTypes,
   AreamapStyleOptions,
   AreamapType,
@@ -52,7 +52,7 @@ import {
   WidgetStyleOptions,
 } from '@/types.js';
 
-import {
+import type {
   AxisStyle,
   BoxplotWidgetStyle,
   CalendarHeatmapWidgetStyle,
@@ -60,7 +60,6 @@ import {
   FunnelWidgetStyle,
   FusionWidgetType,
   IndicatorWidgetStyle,
-  isValidScrollerLocation,
   KpiWidgetStyle,
   Panel,
   PieWidgetStyle,
@@ -74,12 +73,12 @@ import {
   TableWidgetStyle,
   TextWidgetDtoStyle,
   TreemapWidgetStyle,
-  WidgetDashboardFilterMode,
   WidgetDesign,
   WidgetDto,
   WidgetStyle,
   WidgetSubtype,
 } from '../types.js';
+import { isValidScrollerLocation, WidgetDashboardFilterMode } from '../types.js';
 import { getChartSubtype, getEnabledPanelItems } from '../utils.js';
 import {
   buildFunnelSeriesLabelsFromFusionLabels,
@@ -95,7 +94,7 @@ import {
 import { extractTabberButtonsWidgetStyleOptions } from './tabber.js';
 
 /**
- * Helper function to extract axis style options from WidgetDto
+ * Helper function to extract axis style options from WidgetDto.
  */
 function extractAxisStyleOptions(widgetAxisStyleOptions?: AxisStyle): AxisLabel {
   const {
@@ -127,7 +126,7 @@ function extractAxisStyleOptions(widgetAxisStyleOptions?: AxisStyle): AxisLabel 
 type AxisStyleOptions = Pick<BaseAxisStyleOptions, 'xAxis' | 'yAxis' | 'y2Axis'>;
 
 /**
- * Helper function to extract cartesian chart axis options from WidgetDto
+ * Helper function to extract cartesian chart axis options from WidgetDto.
  */
 function extractCartesianChartAxisOptions(
   widgetType: FusionWidgetType,
@@ -213,7 +212,7 @@ function extractCartesianChartAxisOptions(
 }
 
 /**
- * Helper function to extract polar chart axis options from WidgetDto
+ * Helper function to extract polar chart axis options from WidgetDto.
  */
 function extractPolarChartAxisOptions(
   widgetStyle: PolarWidgetStyle,
@@ -241,7 +240,7 @@ function extractPolarChartAxisOptions(
     title: {
       enabled: false,
     },
-  } as AxisLabel;
+  };
 
   return axisOptions;
 }
@@ -283,7 +282,7 @@ function extractScatterChartAxisOptions(
 }
 
 /**
- * Helper function to extract boxplot chart axis options from WidgetDto
+ * Helper function to extract boxplot chart axis options from WidgetDto.
  */
 function extractBoxplotChartAxisOptions(
   widgetStyle: BoxplotWidgetStyle,
@@ -336,7 +335,7 @@ function getFusionSeriesLabelsRotation(
 }
 
 /**
- * Helper function to extract values (series labels) chart labels options from WidgetDto
+ * Helper function to extract values (series labels) chart labels options from WidgetDto.
  */
 function extractValueLabelsOptions(
   widgetSubtype: WidgetSubtype,
@@ -384,7 +383,7 @@ function extractValueLabelsOptions(
 }
 
 /**
- * Helper function to extract chart subtype
+ * Helper function to extract chart subtype.
  */
 function extractChartSubtype(widgetSubtype: WidgetSubtype): { subtype?: string } {
   const chartSubtype = getChartSubtype(widgetSubtype);
@@ -392,7 +391,7 @@ function extractChartSubtype(widgetSubtype: WidgetSubtype): { subtype?: string }
 }
 
 /**
- * Helper function to extract navigator options with scroller location from WidgetDto
+ * Helper function to extract navigator options with scroller location from WidgetDto.
  */
 function extractNavigatorOptions(
   widgetStyle: WidgetStyle,
@@ -414,7 +413,7 @@ function extractNavigatorOptions(
 }
 
 /**
- * Helper function to extract legend options from WidgetDto
+ * Helper function to extract legend options from WidgetDto.
  */
 function extractLegendOptions(widgetStyle: WidgetStyle): Pick<BaseStyleOptions, 'legend'> {
   if ('legend' in widgetStyle && widgetStyle.legend) {
@@ -434,7 +433,7 @@ function extractLegendOptions(widgetStyle: WidgetStyle): Pick<BaseStyleOptions, 
 }
 
 /**
- * Helper function to extract data limits options from WidgetDto
+ * Helper function to extract data limits options from WidgetDto.
  */
 function extractDataLimitsOptions(
   widgetStyle: WidgetStyle,
@@ -453,7 +452,7 @@ function extractDataLimitsOptions(
 }
 
 /**
- * Helper function to extract line width options from WidgetDto
+ * Helper function to extract line width options from WidgetDto.
  */
 function extractLineWidthOptions(
   widgetStyle: CartesianWidgetStyle,
@@ -541,7 +540,7 @@ function extractLineDashOptions(widgetStyle: CartesianWidgetStyle): Pick<LineSty
 }
 
 /**
- * Helper function to extract markers options from WidgetDto
+ * Helper function to extract markers options from WidgetDto.
  */
 function extractMarkersOptions(
   widgetStyle: CartesianWidgetStyle,
@@ -594,7 +593,7 @@ const extractFunnelLabelsOptions = (
   extractCategoricalLabelsOptions(widgetStyle, buildFunnelSeriesLabelsFromFusionLabels);
 
 /**
- * Common function to extract base cartesian chart style options (without navigator)
+ * Common function to extract base cartesian chart style options (without navigator).
  */
 function extractBaseCartesianStyleOptions(
   widgetType: FusionWidgetType,
@@ -612,7 +611,7 @@ function extractBaseCartesianStyleOptions(
 }
 
 /**
- * Extract style options for line charts
+ * Extract style options for line charts.
  */
 function extractLineChartStyleOptions(widget: WidgetDto): CartesianStyleOptions {
   const widgetSubtype = widget.subtype as WidgetSubtype;
@@ -634,7 +633,7 @@ function extractLineChartStyleOptions(widget: WidgetDto): CartesianStyleOptions 
 }
 
 /**
- * Extract style options for area charts
+ * Extract style options for area charts.
  */
 function extractAreaChartStyleOptions(widget: WidgetDto): CartesianStyleOptions {
   const widgetSubtype = widget.subtype as WidgetSubtype;
@@ -656,7 +655,7 @@ function extractAreaChartStyleOptions(widget: WidgetDto): CartesianStyleOptions 
 }
 
 /**
- * Extract style options for bar charts
+ * Extract style options for bar charts.
  */
 function extractBarChartStyleOptions(widget: WidgetDto): CartesianStyleOptions {
   const widgetSubtype = widget.subtype as WidgetSubtype;
@@ -674,7 +673,7 @@ function extractBarChartStyleOptions(widget: WidgetDto): CartesianStyleOptions {
 }
 
 /**
- * Extract style options for column charts
+ * Extract style options for column charts.
  */
 function extractColumnChartStyleOptions(widget: WidgetDto): CartesianStyleOptions {
   const widgetSubtype = widget.subtype as WidgetSubtype;
@@ -706,7 +705,7 @@ function extractPolarChartStyleOptions(
 }
 
 /**
- * Helper function to extract scatter chart style options from WidgetDto
+ * Helper function to extract scatter chart style options from WidgetDto.
  */
 function extractScatterChartStyleOptions(
   widgetSubtype: WidgetSubtype,
@@ -731,7 +730,7 @@ function extractScatterChartStyleOptions(
 }
 
 /**
- * Helper function to extract table chart style options from WidgetDto
+ * Helper function to extract table chart style options from WidgetDto.
  */
 export function extractTableChartStyleOptions(widgetStyle: TableWidgetStyle): TableStyleOptions {
   return {
@@ -744,11 +743,13 @@ export function extractTableChartStyleOptions(widgetStyle: TableWidgetStyle): Ta
       color: {
         enabled: widgetStyle['colors/headers'],
       },
+      wordWrap: widgetStyle['wordwrap/headers'],
     },
     rows: {
       alternatingColor: {
         enabled: widgetStyle['colors/rows'],
       },
+      wordWrap: widgetStyle['wordwrap/rows'],
     },
     columns: {
       alternatingColor: {
@@ -760,11 +761,35 @@ export function extractTableChartStyleOptions(widgetStyle: TableWidgetStyle): Ta
         ? 'auto'
         : undefined,
     },
+    ...withTableBorders(widgetStyle),
   };
 }
 
 /**
- * Helper function to extract funnel chart style options from WidgetDto
+ * Maps the Fusion table borders mode (a radio group of `borders/*` keys) to table borders options.
+ *
+ * @param widgetStyle - Fusion table widget style.
+ * @returns The `borders` style option, or an empty object when no mode is set, so the table keeps
+ * its default borders.
+ */
+function withTableBorders(widgetStyle: TableWidgetStyle): Pick<TableStyleOptions, 'borders'> {
+  if (widgetStyle['borders/grid']) {
+    return { borders: { outer: false, rows: true, columns: true } };
+  }
+  if (widgetStyle['borders/rows']) {
+    return { borders: { outer: true, rows: true, columns: false } };
+  }
+  if (widgetStyle['borders/columns']) {
+    return { borders: { outer: true, rows: false, columns: true } };
+  }
+  if (widgetStyle['borders/all']) {
+    return { borders: { outer: true, rows: true, columns: true } };
+  }
+  return {};
+}
+
+/**
+ * Helper function to extract funnel chart style options from WidgetDto.
  */
 function extractFunnelChartStyleOptions(
   widgetSubtype: WidgetSubtype,
@@ -835,7 +860,7 @@ export const getIndicatorTypeSpecificOptions = (
 };
 
 /**
- * Helper function to extract indicator chart style options from WidgetDto
+ * Helper function to extract indicator chart style options from WidgetDto.
  */
 function extractIndicatorChartStyleOptions(
   widgetSubtype: WidgetSubtype,
@@ -867,7 +892,7 @@ function extractIndicatorChartStyleOptions(
 }
 
 /**
- * Helper function to extract treemap chart style options from WidgetDto
+ * Helper function to extract treemap chart style options from WidgetDto.
  */
 function extractTreemapChartStyleOptions(widgetStyle: TreemapWidgetStyle): TreemapStyleOptions {
   return {
@@ -885,7 +910,7 @@ function extractTreemapChartStyleOptions(widgetStyle: TreemapWidgetStyle): Treem
 }
 
 /**
- * Helper function to extract sankey chart style options from WidgetDto
+ * Helper function to extract sankey chart style options from WidgetDto.
  */
 function extractSankeyChartStyleOptions(widgetStyle: SankeyWidgetStyle): SankeyStyleOptions {
   return {
@@ -903,8 +928,8 @@ function extractSankeyChartStyleOptions(widgetStyle: SankeyWidgetStyle): SankeyS
  * Extracts kpi chart style options from WidgetDto. Covers only the Design-tab-editable
  * subset of {@link KpiStyleOptions} — see {@link KpiWidgetStyle}.
  *
- * @param widgetStyle - Fusion DTO style for a `'kpi'` widget
- * @returns The Design-tab-editable subset of KPI style options
+ * @param widgetStyle - Fusion DTO style for a `'kpi'` widget.
+ * @returns The Design-tab-editable subset of KPI style options.
  */
 function extractKpiChartStyleOptions(widgetStyle: KpiWidgetStyle): KpiStyleOptions {
   return {
@@ -918,7 +943,7 @@ function extractKpiChartStyleOptions(widgetStyle: KpiWidgetStyle): KpiStyleOptio
 }
 
 /**
- * Helper function to extract sunburst chart style options from WidgetDto
+ * Helper function to extract sunburst chart style options from WidgetDto.
  */
 function extractSunburstChartStyleOptions(widgetStyle: SunburstWidgetStyle): SunburstStyleOptions {
   return {
@@ -933,7 +958,7 @@ function extractSunburstChartStyleOptions(widgetStyle: SunburstWidgetStyle): Sun
 }
 
 /**
- * Helper function to extract boxplot chart style options from WidgetDto
+ * Helper function to extract boxplot chart style options from WidgetDto.
  */
 function extractBoxplotChartStyleOptions(widget: WidgetDto): BoxplotStyleOptions {
   const widgetSubtype = widget.subtype as WidgetSubtype;
@@ -950,7 +975,7 @@ function extractBoxplotChartStyleOptions(widget: WidgetDto): BoxplotStyleOptions
 }
 
 /**
- * Helper function to extract scattermap chart style options from WidgetDto
+ * Helper function to extract scattermap chart style options from WidgetDto.
  */
 function extractScattermapChartStyleOptions(
   widgetSubtype: WidgetSubtype,
@@ -971,7 +996,7 @@ function extractScattermapChartStyleOptions(
 }
 
 /**
- * Helper function to extract areamap chart style options from WidgetDto
+ * Helper function to extract areamap chart style options from WidgetDto.
  */
 function extractAreamapChartStyleOptions(widgetSubtype: WidgetSubtype): AreamapStyleOptions {
   let mapType: AreamapType;
@@ -991,7 +1016,7 @@ function extractAreamapChartStyleOptions(widgetSubtype: WidgetSubtype): AreamapS
 }
 
 /**
- * Helper function to extract calendar heatmap chart style options from WidgetDto
+ * Helper function to extract calendar heatmap chart style options from WidgetDto.
  */
 function extractCalendarHeatmapChartStyleOptions(
   widgetStyle: CalendarHeatmapWidgetStyle,
@@ -1059,7 +1084,7 @@ function extractCalendarHeatmapChartStyleOptions(
 }
 
 /**
- * Helper function to extract pivot table chart style options from WidgetDto
+ * Helper function to extract pivot table chart style options from WidgetDto.
  */
 export function extractPivotTableStyleOptions(widget: WidgetDto): PivotTableStyleOptions {
   const widgetStyle = widget.style as PivotWidgetStyle;
@@ -1080,7 +1105,7 @@ export function extractPivotTableStyleOptions(widget: WidgetDto): PivotTableStyl
 }
 
 /**
- * Helper function to extract style options from WidgetDto
+ * Helper function to extract style options from WidgetDto.
  */
 export function extractStyleOptions<WType extends FusionWidgetType>(
   widgetType: WType,
@@ -1152,7 +1177,7 @@ export function extractStyleOptions<WType extends FusionWidgetType>(
     case 'filter':
       // Filter widgets extract all relevant data directly from the DTO in toFilterWidgetProps;
       // dataOptions/styleOptions produced here are unused.
-      return {} as ChartStyleOptions;
+      return {};
     default:
       throw new TranslatableError('errors.unsupportedWidgetType', { widgetType });
   }
@@ -1177,12 +1202,12 @@ export const getFlattenWidgetDesign = (widgetDesign: WidgetDesign) => {
 };
 
 /**
- * Merges the widget style with the widget design
+ * Merges the widget style with the widget design.
  *
- * @param widgetStyle - The widget style
- * @param widgetDesign - The widget design
- * @param isWidgetDesignStyleEnabled - The flag to enable the widget design style
- * @returns The merged widget style
+ * @param widgetStyle - The widget style.
+ * @param widgetDesign - The widget design.
+ * @param isWidgetDesignStyleEnabled - The flag to enable the widget design style.
+ * @returns The merged widget style.
  */
 export function getStyleWithWidgetDesign(
   widgetStyle:
@@ -1193,7 +1218,7 @@ export function getStyleWithWidgetDesign(
   widgetDesign?: WidgetDesign,
   isWidgetDesignStyleEnabled?: boolean,
 ): WidgetStyleOptions {
-  if (!widgetDesign || !isWidgetDesignStyleEnabled) return widgetStyle as WidgetStyleOptions;
+  if (!widgetDesign || !isWidgetDesignStyleEnabled) return widgetStyle;
   const flattenedWidgetDesign = getFlattenWidgetDesign(widgetDesign);
 
   return {

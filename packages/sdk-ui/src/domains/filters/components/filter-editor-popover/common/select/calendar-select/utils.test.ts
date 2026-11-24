@@ -6,7 +6,7 @@ import { formatDateValue } from '@/domains/query-execution/core/date-formats';
 import { getDefaultDateMask } from '@/domains/query-execution/core/date-formats/apply-date-format';
 import { formatDatetimeString } from '@/shared/formatters/format-datetime-string';
 
-import { DatetimeFormatter } from '../../../hooks/use-datetime-formatter';
+import type { DatetimeFormatter } from '../../../hooks/use-datetime-formatter';
 import {
   getCalendarSelectedItemsDisplayValue,
   toLocalCalendarDate,

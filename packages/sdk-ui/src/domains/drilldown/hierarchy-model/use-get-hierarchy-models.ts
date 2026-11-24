@@ -3,13 +3,15 @@ import { useEffect, useReducer } from 'react';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 import { withTracking } from '@/infra/decorators/hook-decorators/index';
 import { TranslatableError } from '@/infra/translation/translatable-error';
-import { dataLoadStateReducer, DataState } from '@/shared/hooks/data-load-state-reducer';
-import { HookEnableParam } from '@/shared/hooks/types';
+import type { DataState } from '@/shared/hooks/data-load-state-reducer';
+import { dataLoadStateReducer } from '@/shared/hooks/data-load-state-reducer';
+import type { HookEnableParam } from '@/shared/hooks/types';
 import { useHasChanged } from '@/shared/hooks/use-has-changed';
 import { useShouldLoad } from '@/shared/hooks/use-should-load';
 
-import { getHierarchyModels, GetHierarchyModelsOptions } from './get-hierarchy-models';
-import { HierarchyModel } from './hierarchy-model';
+import type { GetHierarchyModelsOptions } from './get-hierarchy-models';
+import { getHierarchyModels } from './get-hierarchy-models';
+import type { HierarchyModel } from './hierarchy-model';
 
 /**
  * Parameters for {@link useGetHierarchyModels} hook.
@@ -34,17 +36,17 @@ export type HierarchyModelsState =
  * @public
  */
 export type HierarchyModelsLoadingState = {
-  /** Whether the hierarchy models is loading */
+  /** Whether the hierarchy models is loading. */
   isLoading: true;
-  /** Whether the hierarchy models load has failed */
+  /** Whether the hierarchy models load has failed. */
   isError: false;
-  /** Whether the hierarchy models load has succeeded */
+  /** Whether the hierarchy models load has succeeded. */
   isSuccess: false;
-  /** Error, if one occurred */
+  /** Error, if one occurred. */
   error: undefined;
-  /** Hierarchy models, if the load succeeded */
+  /** Hierarchy models, if the load succeeded. */
   hierarchies: HierarchyModel[] | undefined;
-  /** Loading status */
+  /** Loading status. */
   status: 'loading';
 };
 
@@ -54,17 +56,17 @@ export type HierarchyModelsLoadingState = {
  * @public
  */
 export type HierarchyModelsErrorState = {
-  /** Whether the hierarchy models is loading */
+  /** Whether the hierarchy models is loading. */
   isLoading: false;
-  /** Whether the hierarchy models load has failed */
+  /** Whether the hierarchy models load has failed. */
   isError: true;
-  /** Whether the hierarchy models load has succeeded */
+  /** Whether the hierarchy models load has succeeded. */
   isSuccess: false;
-  /** Error, if one occurred */
+  /** Error, if one occurred. */
   error: Error;
-  /** Hierarchy models, if the load succeeded */
+  /** Hierarchy models, if the load succeeded. */
   hierarchies: undefined;
-  /** Loading status */
+  /** Loading status. */
   status: 'error';
 };
 
@@ -74,17 +76,17 @@ export type HierarchyModelsErrorState = {
  * @public
  */
 export type HierarchyModelsSuccessState = {
-  /** Whether the hierarchy models is loading */
+  /** Whether the hierarchy models is loading. */
   isLoading: false;
-  /** Whether the hierarchy models load has failed */
+  /** Whether the hierarchy models load has failed. */
   isError: false;
-  /** Whether the hierarchy models load has succeeded */
+  /** Whether the hierarchy models load has succeeded. */
   isSuccess: true;
-  /** Error, if one occurred */
+  /** Error, if one occurred. */
   error: undefined;
-  /** Hierarchy models, if the load succeeded */
+  /** Hierarchy models, if the load succeeded. */
   hierarchies: HierarchyModel[];
-  /** Loading status */
+  /** Loading status. */
   status: 'success';
 };
 
@@ -110,7 +112,7 @@ export type HierarchyModelsSuccessState = {
   }
   return null;
  ```
- * @returns Load state that contains the status of the execution, the result hierarchy models, or the error if one has occurred
+ * @returns Load state that contains the status of the execution, the result hierarchy models, or the error if one has occurred.
  * @group Fusion Assets
  * @fusionEmbed
  * @public
@@ -122,7 +124,7 @@ export const useGetHierarchyModels = withTracking('useGetHierarchyModels')(
 /**
  * {@link useGetHierarchyModels} without tracking to be used inside other hooks or components in Compose SDK.
  *
- * @param params - Parameters of the hierarchies to be retrieved
+ * @param params - Parameters of the hierarchies to be retrieved.
  */
 export function useGetHierarchyModelsInternal(
   params: GetHierarchyModelsParams,

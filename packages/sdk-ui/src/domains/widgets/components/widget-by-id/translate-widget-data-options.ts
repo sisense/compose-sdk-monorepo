@@ -1,25 +1,28 @@
 import {
-  BaseJaql,
   createDimensionalElementFromJaql,
-  DimensionalAttribute,
-  DimensionalCalculatedMeasure,
   getSortType,
   isDateMeasure,
   isSortDirection,
-  JaqlDataSource,
   MetadataTypes,
   normalizeName,
-  PivotJaql,
   Sort,
 } from '@sisense/sdk-data';
-import type { SortDirection } from '@sisense/sdk-data';
+import type {
+  BaseJaql,
+  DimensionalAttribute,
+  DimensionalCalculatedMeasure,
+  JaqlDataSource,
+  PivotJaql,
+  SortDirection,
+} from '@sisense/sdk-data';
 import camelCase from 'lodash-es/camelCase';
 import findKey from 'lodash-es/findKey';
 import isEqual from 'lodash-es/isEqual';
 
-import { WidgetDataOptions } from '@/domains/widgets/widget-model';
+import type { BoxWhiskerType } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { WidgetDataOptions } from '@/domains/widgets/widget-model';
 
-import {
+import type {
   AreamapChartDataOptions,
   BoxplotChartDataOptions,
   CalendarHeatmapChartDataOptions,
@@ -28,7 +31,7 @@ import {
   TableDataOptions,
 } from '../../../../domains/visualizations/core/chart-data-options/types.js';
 import { TranslatableError } from '../../../../infra/translation/translatable-error.js';
-import {
+import type {
   CartesianChartDataOptions,
   CategoricalChartDataOptions,
   Color,
@@ -50,11 +53,10 @@ import {
   createValueToColorMultiColumnsMap,
 } from './translate-panel-color-format.js';
 import { applyStatisticalModels, createStatisticalModels } from './translate-statistical-models.js';
-import {
+import type {
   BoxplotWidgetStyle,
   CartesianWidgetType,
   CategoricalWidgetType,
-  CurrencyPosition,
   DatetimeMask,
   FusionWidgetType,
   KpiWidgetStyle,
@@ -65,6 +67,7 @@ import {
   TableWidgetStyle,
   WidgetStyle,
 } from './types.js';
+import { CurrencyPosition } from './types.js';
 import {
   getEnabledPanelItems,
   getRootPanelItem,
@@ -108,7 +111,7 @@ function extractNumberFormat(item: PanelItem): NumberFormatConfig | null {
       prefix: numberFormat.currency?.position === CurrencyPosition.PRE,
       symbol: numberFormat.currency?.symbol,
       name: getNumberFormatName(numberFormat),
-    } as NumberFormatConfig;
+    };
   }
 
   return null;
@@ -157,7 +160,7 @@ type LeveledJaql = { level?: string; dateTimeLevel?: string; datatype?: string }
  * @param jaql - The panel item's jaql.
  * @returns The level the mask is keyed by, or `undefined` when the item carries none.
  */
-const datetimeLevelKey = (jaql: PanelItem['jaql']): string | undefined => {
+export const datetimeLevelKey = (jaql: PanelItem['jaql']): string | undefined => {
   const direct = jaql as LeveledJaql;
   if (direct.dateTimeLevel || direct.level) {
     return direct.dateTimeLevel || direct.level;
@@ -171,6 +174,18 @@ const datetimeLevelKey = (jaql: PanelItem['jaql']): string | undefined => {
 
   return dates.length === 1 ? dates[0].dateTimeLevel || dates[0].level : undefined;
 };
+
+/**
+ * Whether an item's own jaql carries `dateTimeLevel`, the level every sub-day granularity is sent
+ * as. Fusion keys such an item's mask under `dateAndTime` rather than under the granularity, so
+ * the writer fills that key too. A level borrowed from a formula's datetime operand does not
+ * count: Fusion reads the item's own jaql.
+ *
+ * @param jaql - The panel item's jaql.
+ * @returns Whether the item is keyed under `dateAndTime` by Fusion.
+ */
+export const hasOwnDatetimeLevel = (jaql: PanelItem['jaql']): boolean =>
+  !!(jaql as LeveledJaql).dateTimeLevel;
 
 const extractDatetimeFormat = (item: PanelItem) => {
   const mask = item.format?.mask as DatetimeMask | undefined;
@@ -318,12 +333,22 @@ export function createPanelItem(column: StyledColumn | StyledMeasureColumn): Pan
   // Datetime mask uses the jaql level (or `dateTimeLevel`) as the key, matching how
   // `DimensionalLevelAttribute.jaql()` writes `format.mask[level] = <format>`. A measure needs it
   // too, or reading a widget and saving it back loses the mask the user had.
+  //
+  // An item whose own jaql carries `dateTimeLevel` (every sub-day granularity) is written under
+  // `dateAndTime` as well, because Fusion keys such an item's mask under `dateAndTime` and not
+  // under the granularity — `dateTimeLevel` present selects `dateAndTime`, otherwise the level —
+  // and that key is what the widget draws with. The granularity key stays because it is where
+  // `DimensionalLevelAttribute.jaql()` and every widget the SDK has already written put the
+  // format, and where the reader looks first (`extractDatetimeFormat`); writing both keys is what
+  // lets Fusion render the format without making those widgets unreadable. The duplicated entry
+  // is the deliberate cost.
   const levelKey = datetimeLevelKey(baseItem.jaql);
   if (column.dateFormat && levelKey) {
-    formatPatch.mask = {
-      ...(formatPatch.mask as Partial<DatetimeMask> | undefined),
-      [levelKey]: column.dateFormat,
-    } as DatetimeMask;
+    const maskKeys = hasOwnDatetimeLevel(baseItem.jaql) ? [levelKey, 'dateAndTime'] : [levelKey];
+    formatPatch.mask = maskKeys.reduce(
+      (mask, key) => ({ ...mask, [key]: column.dateFormat }),
+      formatPatch.mask,
+    );
   }
 
   if (Object.keys(formatPatch).length > 0) {
@@ -475,8 +500,8 @@ function extractCategoricalChartDataOptions(
  * {@link ValueToColorMap}. Otherwise returns a {@link MultiColumnValueToColorMap}
  * keyed by `normalizeName(item.jaql.title)` per stage.
  *
- * @param panels - Fusion widget panels
- * @returns Flat or multi-column hand-picked color map, or `undefined` when none
+ * @param panels - Fusion widget panels.
+ * @returns Flat or multi-column hand-picked color map, or `undefined` when none.
  */
 function extractSankeySeriesToColorMap(panels: Panel[]) {
   const categoryItems = getEnabledPanelItems(panels, 'category');
@@ -512,9 +537,9 @@ function extractSankeySeriesToColorMap(panels: Panel[]) {
 /**
  * Translates Fusion Sankey panels into {@link SankeyChartDataOptions}.
  *
- * @param panels - Fusion widget panels
- * @param paletteColors - Optional palette colors for column styling
- * @returns Sankey chart data options including optional hand-picked series colors
+ * @param panels - Fusion widget panels.
+ * @param paletteColors - Optional palette colors for column styling.
+ * @returns Sankey chart data options including optional hand-picked series colors.
  */
 function extractSankeyChartDataOptions(
   panels: Panel[],
@@ -540,18 +565,18 @@ function extractSankeyChartDataOptions(
  *   beside the headline with no delta maths
  * - `kpi/previous-period` reads no panel — the baseline is the category bucket preceding the
  *   last one, so the comparison is fully determined by the subtype
- * - `kpi/standard` (or no subtype) has no comparison
+ * - `kpi/standard` (or no subtype) has no comparison.
  *
  * A `'previous-period'` comparison needs {@link KpiChartDataOptions.category} to have a
  * baseline to read. It is still returned when the `category` panel is empty: the data layer
  * resolves it to no comparison rather than erroring, so the card degrades to a plain value
  * instead of failing to render.
  *
- * @param panels - Fusion widget panels (`target` for kpi/goal, `comparisonValue` for kpi/trend)
+ * @param panels - Fusion widget panels (`target` for kpi/goal, `comparisonValue` for kpi/trend).
  * @param widgetSubtype - The kpi Fusion subtype (`kpi/standard`, `kpi/goal`, `kpi/trend`, or
- * `kpi/previous-period`)
- * @param paletteColors - Optional custom palette colors for column coloring
- * @returns The comparison data option, or `undefined` when the subtype has none
+ * `kpi/previous-period`).
+ * @param paletteColors - Optional custom palette colors for column coloring.
+ * @returns The comparison data option, or `undefined` when the subtype has none.
  */
 function extractKpiComparison(
   panels: Panel[],
@@ -589,16 +614,19 @@ function extractKpiComparison(
  * trend category, and a comparison shaped by the widget's subtype (`kpi/standard`,
  * `kpi/goal`, `kpi/trend`, or `kpi/previous-period`) — see {@link extractKpiComparison}.
  *
+ * The `value` item's `format.nullzero` ("Display Missing Values as Zeros") becomes the value's
+ * `treatNullDataAsZeros`, which draws the sparkline's missing buckets as zero.
+ *
  * `valueMode` is read from the DTO style rather than from a panel: it has no panel of its own,
  * the same way boxplot's `boxType` / `outliersEnabled` are lifted out of `BoxplotWidgetStyle`
  * — see {@link KpiWidgetStyle.valueMode}. It is omitted when unset so the chart's own `'last'`
  * default applies, rather than being baked in here.
  *
- * @param panels - Fusion widget panels (`value`, optional `category`)
- * @param widgetSubtype - The kpi Fusion subtype, used to select the comparison shape
- * @param widgetStyle - Fusion DTO style for the widget, read for `valueMode`
- * @param paletteColors - Optional custom palette colors for column coloring
- * @returns KPI chart data options
+ * @param panels - Fusion widget panels (`value`, optional `category`).
+ * @param widgetSubtype - The kpi Fusion subtype, used to select the comparison shape.
+ * @param widgetStyle - Fusion DTO style for the widget, read for `valueMode`.
+ * @param paletteColors - Optional custom palette colors for column coloring.
+ * @returns KPI chart data options.
  */
 function extractKpiChartDataOptions(
   panels: Panel[],
@@ -609,9 +637,10 @@ function extractKpiChartDataOptions(
   const [value] = createColumnsFromPanelItems<StyledMeasureColumn>(panels, 'value', paletteColors);
   const [category] = createColumnsFromPanelItems<StyledColumn>(panels, 'category', paletteColors);
   const comparison = extractKpiComparison(panels, widgetSubtype, paletteColors);
+  const nullAsZero = getEnabledPanelItems(panels, 'value')[0]?.format?.nullzero;
 
   return {
-    value,
+    value: nullAsZero === undefined ? value : { ...value, treatNullDataAsZeros: nullAsZero },
     ...(category && { category }),
     ...(comparison && { comparison }),
     ...(widgetStyle.valueMode && { valueMode: widgetStyle.valueMode }),
@@ -666,11 +695,11 @@ function extractIndicatorChartDataOptions(
  *
  * Returns `[]` when `colResize.columns` is missing or its length does not match
  * enabled column panel items. Invalid, non-positive, or non-numeric entries are
- * `undefined` so callers can fall back via `widths[index] ?? column.width`.
+ * `undefined`, so callers can fall back to `column.width` for those entries.
  *
- * @param panels - JAQL panels with column definitions
- * @param style - Table widget style
- * @returns Parsed widths in display order, or `[]` on count mismatch
+ * @param panels - JAQL panels with column definitions.
+ * @param style - Table widget style.
+ * @returns Parsed widths in display order, or `[]` on count mismatch.
  */
 function extractTableColumnWidths(
   panels: Panel[],
@@ -696,7 +725,6 @@ function extractTableChartDataOptions(
 
   return {
     columns: columns.map((column, index) => {
-      // eslint-disable-next-line security/detect-object-injection
       const width = widths[index] ?? column.width;
       return width === undefined ? column : { ...column, width };
     }),
@@ -707,9 +735,9 @@ function extractTableChartDataOptions(
  * Translate JAQL of rows, columns, and values of a pivot table into columns of a regular table.
  * Essentially, columns are treated as rows.
  *
- * @param panels - JAQL panels
- * @param paletteColors - palette colors
- * @returns - table data options
+ * @param panels - JAQL panels.
+ * @param paletteColors - Palette colors.
+ * @returns - Table data options.
  */
 
 function extractPivotTableChartDataOptions(
@@ -799,20 +827,24 @@ function extractPivotTableChartDataOptions(
 /**
  * Extracts the box type of a boxplot widget from its style.
  *
+ * A style with no whisker option selected reads as the interquartile range, the box type a new
+ * boxplot widget starts with and the default its manifest declares. The box type is required: a
+ * boxplot computes its box metrics per box type, so it has no data options without one. Writing
+ * the style back defaults to the same box type.
+ *
  * @param style - The boxplot widget style.
  * @returns The box type of the boxplot.
  */
-export function extractBoxplotBoxType(style: BoxplotWidgetStyle) {
+export function extractBoxplotBoxType(style: BoxplotWidgetStyle): BoxWhiskerType {
   const widgetBoxTypesMapping = {
     'whisker/iqr': 'iqr',
     'whisker/extremums': 'extremums',
     'whisker/deviation': 'standardDeviation',
   } as const;
-  const widgetBoxType = findKey(
-    style.whisker,
-    (selected) => selected,
-  ) as keyof BoxplotWidgetStyle['whisker'];
-  return widgetBoxTypesMapping[widgetBoxType];
+  const widgetBoxType = findKey(style.whisker, (selected) => selected) as
+    | keyof BoxplotWidgetStyle['whisker']
+    | undefined;
+  return widgetBoxType ? widgetBoxTypesMapping[widgetBoxType] : 'iqr';
 }
 
 function extractBoxplotChartDataOptions(
@@ -838,7 +870,7 @@ function createGeoColumnsFromPanelItems(panels: Panel[], customPaletteColors?: C
     .map(getRootPanelItem)
     .map((item) => {
       const column = createDataColumn(item, customPaletteColors) as StyledColumn;
-      return 'geoLevel' in item ? ({ ...column, geoLevel: item.geoLevel } as StyledColumn) : column;
+      return 'geoLevel' in item ? { ...column, geoLevel: item.geoLevel } : column;
     });
 }
 
@@ -879,11 +911,11 @@ function extractAreamapChartDataOptions(
 }
 
 /**
- * Extract data options for calendar heatmap from WidgetDto
+ * Extract data options for calendar heatmap from WidgetDto.
  *
- * @param panels - Panels
- * @param paletteColors - Palette colors
- * @returns Calendar heatmap chart data options
+ * @param panels - Panels.
+ * @param paletteColors - Palette colors.
+ * @returns Calendar heatmap chart data options.
  */
 function extractCaledarHeatmapChartDataOptions(
   panels: Panel[],
@@ -896,7 +928,7 @@ function extractCaledarHeatmapChartDataOptions(
 }
 
 /**
- * Recursive helper function for attachDataSourceToPanels
+ * Recursive helper function for attachDataSourceToPanels.
  */
 function attachDataSourceToPanelItem(item: PanelItem, dataSource: JaqlDataSource): PanelItem {
   const updatedItem =

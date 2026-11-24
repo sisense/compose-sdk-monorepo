@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
-import React, { JSX } from 'react';
+import type { JSX } from 'react';
+import React from 'react';
 
 import RcTooltip from '@rc-component/tooltip';
 import type { TooltipProps } from '@rc-component/tooltip/lib/Tooltip';

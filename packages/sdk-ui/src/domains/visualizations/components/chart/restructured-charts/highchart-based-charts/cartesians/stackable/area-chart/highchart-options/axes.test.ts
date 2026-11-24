@@ -1,17 +1,16 @@
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 import flow from 'lodash-es/flow';
 import { describe, expect, test, vi } from 'vitest';
 
-import { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
 import {
   withXAxisLabelPositioning,
   withYAxisLabelPositioning,
 } from '@/domains/visualizations/core/chart-options-processor/cartesian/utils/chart-configuration.js';
-import { AxisSettings } from '@/domains/visualizations/core/chart-options-processor/translations/axis-section.js';
-import { StackableChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
-import { CompleteThemeSettingsInternal } from '@/types';
+import type { AxisSettings } from '@/domains/visualizations/core/chart-options-processor/translations/axis-section.js';
+import type { StackableChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
+import type { CompleteThemeSettingsInternal } from '@/types';
 
-import { BuildContext } from '../../../../types.js';
+import type { BuildContext } from '../../../../types.js';
 // Import the mocked functions
 import { getCartesianXAxis } from '../../../helpers/highchart-options/axis.js';
 import { getBasicYAxisSettings } from '../../../helpers/highchart-options/y-axis.js';
@@ -77,7 +76,7 @@ describe('axes', () => {
           },
         ],
         breakBy: [],
-      } as CartesianChartDataOptionsInternal,
+      },
       designOptions: {
         stackType,
         totalLabels: { enabled: showTotal, rotation: totalLabelRotation },
@@ -481,7 +480,7 @@ describe('axes', () => {
 
     describe('edge cases', () => {
       test('should handle undefined totalLabelRotation', () => {
-        const ctx = createMockBuildContext('stack100', true, undefined as any);
+        const ctx = createMockBuildContext('stack100', true, undefined);
 
         expect(() => getAxes(ctx)).not.toThrow();
       });

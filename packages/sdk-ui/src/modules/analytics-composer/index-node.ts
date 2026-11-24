@@ -1,5 +1,5 @@
 /**
- * Node.js compatible exports for analytics-composer
+ * Node.js compatible exports for analytics-composer.
  *
  * This module exports only the functions that work in Node.js environment
  * without any browser dependencies like DOM, React components, or chart libraries.
@@ -33,7 +33,16 @@ export type {
   VisualizationSkeletonVariant,
   WidgetMetadata,
 } from '@/domains/widgets/widget-metadata/types';
-export type { Condition } from '@/domains/widgets/widget-metadata/condition';
+export {
+  evaluateCondition,
+  isDataPanelInputVisible,
+  isValidCondition,
+} from '@/domains/widgets/widget-metadata/condition';
+export type {
+  Condition,
+  ConditionContext,
+  WithVisibleWhen,
+} from '@/domains/widgets/widget-metadata/condition';
 export type {
   FusionPluginWidgetType,
   FusionWidgetType,

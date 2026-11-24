@@ -7,19 +7,23 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import styled from '@emotion/styled';
 
+import { useCloseOnEscape } from '@/shared/hooks/use-close-on-escape';
+
+import { type Placement, placeSubmenu } from '../core/anchor-position';
 import {
   type AggregationGroup,
   type AggregationOption,
   sameOption,
 } from '../core/column-aggregations';
-import { useCloseOnEscape } from '../hooks/use-dialog-keys';
+import { usePopupFrame } from '../hooks/use-popup-frame';
 import { tokens as T } from '../tokens';
+import { AggregationGlyph } from './aggregation-glyph';
 import { CheckIcon, ChevronRightIcon } from './icons';
 
 /**
- * Width the caller must reserve when placing the menu.
+ * The menu's width, its border included: what the caller places it against.
  */
-export const AGG_MENU_WIDTH = 220;
+export const AGG_MENU_WIDTH = 222;
 
 /**
  * Marks the control that opens a menu. A press on it is not "outside": without this the press would
@@ -28,26 +32,17 @@ export const AGG_MENU_WIDTH = 220;
  */
 export const AGG_MENU_TRIGGER_ATTR = 'data-agg-menu-trigger';
 
-const SUBMENU_WIDTH = 172;
-/** How far the submenu overlaps its menu, so the pointer crosses into it without a gap. */
-const SUBMENU_OVERLAP = 10;
+const SUBMENU_WIDTH = 174;
 /** CSDK's own menu row height (`MenuItem`), so the editor's menus read like the rest of CSDK. */
 const ITEM_HEIGHT = 29;
+/** A group label: 16px of text under 6px and over 4px of padding. */
+const LABEL_HEIGHT = 26;
+/** A divider: 1px with 4px above and below. */
+const DIVIDER_HEIGHT = 9;
 
 /**
- * How far right the menu can reach from its left edge: its width, or — when an option opens a
- * submenu, which opens past the menu's right edge — as far as that submenu goes.
- *
- * @param groups - The groups the menu will show.
- * @returns The menu's reach in px.
- */
-export function aggregationMenuReach(groups: AggregationGroup[]): number {
-  const hasSubmenu = groups.some((group) => group.options.some((o) => o.submenu?.length));
-  return hasSubmenu ? AGG_MENU_WIDTH - SUBMENU_OVERLAP + SUBMENU_WIDTH : AGG_MENU_WIDTH;
-}
-
-/**
- * Height the menu will occupy, so the caller can flip it above a button near the viewport edge.
+ * Height the menu will occupy, so the caller can hang it above its element when there is no room
+ * below.
  *
  * @param groups - The groups the menu will show.
  * @returns The menu's height in px: a row per option, plus its group labels, dividers and border.
@@ -55,7 +50,8 @@ export function aggregationMenuReach(groups: AggregationGroup[]): number {
 export function aggregationMenuHeight(groups: AggregationGroup[]): number {
   const rows = groups.reduce((total, group) => total + group.options.length, 0);
   const chrome = groups.reduce(
-    (total, group) => total + (group.label ? 22 : 0) + (group.divider ? 9 : 0),
+    (total, group) =>
+      total + (group.label ? LABEL_HEIGHT : 0) + (group.divider ? DIVIDER_HEIGHT : 0),
     2,
   );
   return rows * ITEM_HEIGHT + chrome;
@@ -67,10 +63,15 @@ export function aggregationMenuHeight(groups: AggregationGroup[]): number {
 export interface AggregationMenuProps {
   /** The aggregations to offer, in display order. */
   groups: AggregationGroup[];
-  /** Viewport-fixed placement, from `placeRowMenu`. */
-  position: { top: number; left: number };
+  /** Viewport-fixed placement, from `placeOnEdge`; a `maxHeight` makes its entries scroll. */
+  position: Placement;
   /** The option currently in force, ticked in the list. */
   current?: AggregationOption;
+  /**
+   * The control that opened the menu. The menu takes the focus when it opens, and gives it back to
+   * the control when it closes holding it, so the keyboard carries on from where it was.
+   */
+  trigger?: HTMLElement | null;
   /** Called with the option picked; an entry that opens a submenu is not itself pickable. */
   onSelect: (option: AggregationOption) => void;
   /** Called on Escape, or when a press lands outside the menu. */
@@ -81,8 +82,37 @@ export interface AggregationMenuProps {
 }
 
 /**
+ * Moves the focus through a list of menu entries: ArrowDown and ArrowUp to the next and the
+ * previous, around the ends, Home and End to the first and the last.
+ *
+ * @param event - A key pressed in the list, `event.currentTarget`.
+ * @returns Whether the key moved the focus.
+ */
+export function moveFocus(event: React.KeyboardEvent<HTMLElement>): boolean {
+  const entries = Array.from(
+    event.currentTarget.querySelectorAll<HTMLElement>('[role^="menuitem"]'),
+  );
+  const at = entries.indexOf(event.target as HTMLElement);
+  const last = entries.length - 1;
+  const next = {
+    ArrowDown: at === last ? 0 : at + 1,
+    ArrowUp: at <= 0 ? last : at - 1,
+    Home: 0,
+    End: last,
+  }[event.key];
+  if (next === undefined || last < 0) return false;
+  event.preventDefault();
+  entries[next].focus();
+  return true;
+}
+
+/**
  * A viewport-fixed menu of aggregations, grouped as the design groups them (a date shows its levels
  * above its aggregates, with `Time` opening a submenu to the side).
+ *
+ * It takes the focus when it opens, onto the option in force or the first. The arrows move through
+ * its entries, Enter or Space picks one, ArrowRight opens `Time` and ArrowLeft leaves it; Escape and
+ * Tab close it, and the focus goes back to its `trigger`.
  *
  * Aggregations only. Fusion put a filter at the bottom of this menu; a filter is not an
  * aggregation, so it lives in the card instead, on the rows that can have one.
@@ -91,20 +121,47 @@ export interface AggregationMenuProps {
  * @returns The menu, with the open submenu (if any) beside it.
  */
 export function AggregationMenu(props: AggregationMenuProps) {
-  const { groups, position, current, onSelect, onClose, onMouseEnter, onMouseLeave } = props;
-  // Which submenu is open, and the vertical offset it opens at (aligned to its parent row). Opened
-  // from the keyboard, it records the row it came from: it takes the focus, and ArrowLeft gives it
-  // back to that row.
+  const { groups, position, current, trigger, onSelect, onClose, onMouseEnter, onMouseLeave } =
+    props;
+  // Which submenu is open, the side it opens on and its top, level with its entry (`placeSubmenu`).
+  // Opened from the keyboard, it records the row it came from: it takes the focus, and ArrowLeft
+  // gives it back to that row.
   const [submenu, setSubmenu] = useState<{
     option: AggregationOption;
+    side: 'left' | 'right';
     top: number;
     from?: HTMLElement;
   } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const submenuRef = useRef<HTMLDivElement>(null);
+  const frame = usePopupFrame();
+  const openSubmenu = (option: AggregationOption, row: HTMLElement, from?: HTMLElement) => {
+    const menu = rootRef.current;
+    if (!menu) return;
+    const size = { width: SUBMENU_WIDTH, height: (option.submenu?.length ?? 0) * ITEM_HEIGHT + 2 };
+    const placed = placeSubmenu(
+      row.getBoundingClientRect(),
+      menu.getBoundingClientRect(),
+      size,
+      frame.getBounds(),
+    );
+    setSubmenu({ option, from, ...placed });
+  };
   useEffect(() => {
     if (submenu?.from) submenuRef.current?.querySelector<HTMLElement>('[tabindex]')?.focus();
   }, [submenu]);
+  // In a layout effect, so the focus goes back before the commit that closes the menu hides a row's
+  // ⋮ — which, focused, then stays shown.
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    (
+      root?.querySelector<HTMLElement>('[aria-checked="true"]') ??
+      root?.querySelector<HTMLElement>('[role^="menuitem"]')
+    )?.focus();
+    return () => {
+      if (root?.contains(document.activeElement)) trigger?.focus();
+    };
+  }, [trigger]);
   // The latest `onClose`, for the document listener below, which subscribes once. Written after
   // each commit, never during render, so it is current before any press can reach the listener.
   const onCloseRef = useRef(onClose);
@@ -114,6 +171,20 @@ export function AggregationMenu(props: AggregationMenuProps) {
 
   // Escape closes the menu only: the card or the dialog under it stays.
   useCloseOnEscape(onClose);
+
+  // A menu that closes under the pointer — a pick closes it — gets no mouseleave, so it reports the
+  // leave itself: the card it belongs to counts the pointer in and out, and would wait for it.
+  const pointerInside = useRef(false);
+  const onMouseLeaveRef = useRef(onMouseLeave);
+  useLayoutEffect(() => {
+    onMouseLeaveRef.current = onMouseLeave;
+  });
+  useEffect(
+    () => () => {
+      if (pointerInside.current) onMouseLeaveRef.current?.();
+    },
+    [],
+  );
 
   // A press anywhere else closes the menu — including one on the card underneath it, which would
   // otherwise leave the menu stranded until the user pressed outside the card entirely.
@@ -132,31 +203,55 @@ export function AggregationMenu(props: AggregationMenuProps) {
   return (
     <Menu
       ref={rootRef}
-      style={position}
+      style={{ top: position.top, left: position.left }}
       role="menu"
       onMouseDown={(event) => event.stopPropagation()}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
+      onMouseEnter={() => {
+        pointerInside.current = true;
+        onMouseEnter?.();
+      }}
+      onMouseLeave={() => {
+        pointerInside.current = false;
+        onMouseLeave?.();
+      }}
+      // Tab leaves the menu: it closes, and the focus moves on from its trigger.
+      onKeyDown={(event) => event.key === 'Tab' && onClose()}
     >
-      {groups.map((group, index) => (
-        <div key={group.label ?? `group-${index}`}>
-          {group.divider && <Divider />}
-          {group.label && <GroupLabel>{group.label}</GroupLabel>}
-          {group.options.map((option) => (
-            <MenuItem
-              key={option.name}
-              option={option}
-              checked={sameOption(current, option)}
-              onSelect={onSelect}
-              onOpenSubmenu={(top, from) => setSubmenu({ option, top, from })}
-              onCloseSubmenu={() => setSubmenu(null)}
-            />
-          ))}
-        </div>
-      ))}
+      {/* Its border is the menu's, so it scrolls in 2px less than the menu may take. */}
+      <MenuEntries
+        style={{ maxHeight: position.maxHeight === undefined ? undefined : position.maxHeight - 2 }}
+        // Off `Time`, its submenu closes: it is open only beside the entry the keyboard is on.
+        onKeyDown={(event) => moveFocus(event) && setSubmenu(null)}
+      >
+        {groups.map((group, index) => (
+          <div key={group.label ?? `group-${index}`}>
+            {group.divider && <Divider />}
+            {group.label && <GroupLabel>{group.label}</GroupLabel>}
+            {group.options.map((option) => (
+              <MenuItem
+                key={option.name}
+                option={option}
+                checked={sameOption(current, option)}
+                onSelect={onSelect}
+                onOpenSubmenu={(row, from) => openSubmenu(option, row, from)}
+                onCloseSubmenu={() => setSubmenu(null)}
+              />
+            ))}
+          </div>
+        ))}
+      </MenuEntries>
 
       {submenu && (
-        <Submenu ref={submenuRef} style={{ top: submenu.top }} role="menu">
+        <Submenu
+          ref={submenuRef}
+          style={
+            submenu.side === 'right'
+              ? { top: submenu.top, left: '100%' }
+              : { top: submenu.top, right: '100%' }
+          }
+          role="menu"
+          onKeyDown={moveFocus}
+        >
           {submenu.option.submenu?.map((option) => (
             <MenuItem
               key={option.name}
@@ -186,8 +281,8 @@ function MenuItem({
   option: AggregationOption;
   checked: boolean;
   onSelect: (option: AggregationOption) => void;
-  /** Opens this row's submenu at `top`; `from` is the row when the keyboard opened it. */
-  onOpenSubmenu?: (top: number, from?: HTMLElement) => void;
+  /** Opens this row's submenu beside `row`; `from` is the row when the keyboard opened it. */
+  onOpenSubmenu?: (row: HTMLElement, from?: HTMLElement) => void;
   onCloseSubmenu?: () => void;
   /** A submenu entry's way back to its row (ArrowLeft). */
   onBack?: () => void;
@@ -195,7 +290,7 @@ function MenuItem({
   const hasSubmenu = !!option.submenu?.length;
   // A row with a submenu opens it, by pointer or key alike; any other row is picked.
   const choose = (row: HTMLElement, viaKeyboard: boolean) => {
-    if (hasSubmenu) onOpenSubmenu?.(row.offsetTop, viaKeyboard ? row : undefined);
+    if (hasSubmenu) onOpenSubmenu?.(row, viaKeyboard ? row : undefined);
     else onSelect(option);
   };
   return (
@@ -203,9 +298,10 @@ function MenuItem({
       role={hasSubmenu ? 'menuitem' : 'menuitemradio'}
       aria-haspopup={hasSubmenu ? 'menu' : undefined}
       aria-checked={hasSubmenu ? undefined : checked}
-      tabIndex={0}
+      // The arrows move between entries; Tab leaves the menu.
+      tabIndex={-1}
       onMouseEnter={(event) => {
-        if (hasSubmenu) onOpenSubmenu?.(event.currentTarget.offsetTop);
+        if (hasSubmenu) onOpenSubmenu?.(event.currentTarget);
         else onCloseSubmenu?.();
       }}
       onClick={(event) => choose(event.currentTarget, false)}
@@ -223,7 +319,11 @@ function MenuItem({
         }
       }}
     >
-      {option.glyph && <Glyph>{option.glyph}</Glyph>}
+      {option.glyph && (
+        <Glyph>
+          <AggregationGlyph glyph={option.glyph} />
+        </Glyph>
+      )}
       <ItemName>{option.name}</ItemName>
       {hasSubmenu && <ChevronRightIcon size={13} color={T.textSecondary} />}
       {checked && !hasSubmenu && <CheckIcon size={14} color={T.brand800} />}
@@ -234,6 +334,7 @@ function MenuItem({
 const Menu = styled.div`
   position: fixed;
   z-index: 1502;
+  box-sizing: border-box;
   width: ${AGG_MENU_WIDTH}px;
   background: ${T.bgPrimary};
   border: 1px solid ${T.borderDefault};
@@ -241,9 +342,14 @@ const Menu = styled.div`
   box-shadow: ${T.shadowMd};
   font-family: ${T.fontUi};
 `;
+/** The entries; they scroll when the editor's frame leaves the menu less room than it needs. */
+const MenuEntries = styled.div`
+  overflow-y: auto;
+`;
+/** Edge to edge with the menu: `left`/`right: 100%` lays its border over the menu's. */
 const Submenu = styled.div`
   position: absolute;
-  left: ${AGG_MENU_WIDTH - SUBMENU_OVERLAP}px;
+  box-sizing: border-box;
   width: ${SUBMENU_WIDTH}px;
   background: ${T.bgPrimary};
   border: 1px solid ${T.borderDefault};
@@ -264,7 +370,7 @@ const Item = styled.div`
   background: transparent;
 
   &:hover {
-    background: rgba(19, 29, 36, 0.04);
+    background: ${T.hover};
   }
 `;
 /** The menu's leading gutter. A submenu entry has none — its parent row already said what it is. */
@@ -275,7 +381,7 @@ const Glyph = styled.span`
   width: 18px;
   flex: none;
   font-family: ${T.fontCode};
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1;
   color: ${T.textSecondary};
 `;

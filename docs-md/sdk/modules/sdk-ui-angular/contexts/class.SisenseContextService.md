@@ -36,7 +36,7 @@ Retrieves the current [SisenseContextConfig](../interfaces/interface.SisenseCont
 
 [`SisenseContextConfig`](../interfaces/interface.SisenseContextConfig.md) \| `undefined`
 
-The current configuration object, or undefined if not yet configured
+The current configuration object, or undefined if not yet configured.
 
 ***
 
@@ -53,13 +53,13 @@ It could be used as runtime alternative to [SISENSE_CONTEXT_CONFIG_TOKEN](variab
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `config` | [`SisenseContextConfig`](../interfaces/interface.SisenseContextConfig.md) | Configuration object |
+| `config` | [`SisenseContextConfig`](../interfaces/interface.SisenseContextConfig.md) | Configuration object. |
 
 #### Returns
 
 `Promise`\< `void` \>
 
-Promise that resolves when configuration is complete (success or failure)
+Promise that resolves when configuration is complete (success or failure).
 
 #### Example
 

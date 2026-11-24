@@ -3,26 +3,26 @@ import flow from 'lodash-es/flow';
 import { prepareStackLabels } from '@/domains/visualizations/core/chart-options-processor/stack-labels';
 import { isPolar } from '@/domains/visualizations/core/chart-options-processor/translations/types';
 
-import {
+import type {
   ChartType,
   CompleteNumberFormatConfig,
   CompleteThemeSettingsInternal,
   TotalLabels,
 } from '../../../../../../../types';
-import {
+import type {
   CartesianChartDataOptionsInternal,
   ChartDataOptionsInternal,
 } from '../../../../chart-data-options/types';
-import { Stacking } from '../../../chart-options-service';
+import type { Stacking } from '../../../chart-options-service';
 import { stackTotalFontStyleDefault } from '../../../defaults/cartesian';
-import { AxisSettings } from '../../../translations/axis-section';
+import type { AxisSettings } from '../../../translations/axis-section';
 import {
   applyFormatPlainText,
   getCompleteNumberFormatConfig,
 } from '../../../translations/number-format-config';
 
 /**
- * Configuration interface for stacking transformer
+ * Configuration interface for stacking transformer.
  */
 export interface StackingConfig {
   stacking?: Stacking;
@@ -33,10 +33,10 @@ export interface StackingConfig {
 
 /**
  * Transformer to apply top title positioning for polar charts
- * Places the axis title at the top center of the chart
+ * Places the axis title at the top center of the chart.
  *
- * @param axisSettings - Array of axis settings to transform
- * @returns Transformed axis settings with top title positioning
+ * @param axisSettings - Array of axis settings to transform.
+ * @returns Transformed axis settings with top title positioning.
  */
 const withTopTitle = (axisSettings: AxisSettings[]): AxisSettings[] => {
   return axisSettings.map((axis) => ({
@@ -52,10 +52,10 @@ const withTopTitle = (axisSettings: AxisSettings[]): AxisSettings[] => {
 
 /**
  * Transformer to remove label rotation for polar charts
- * Sets rotation to 0 for better readability in polar charts
+ * Sets rotation to 0 for better readability in polar charts.
  *
- * @param axisSettings - Array of axis settings to transform
- * @returns Transformed axis settings without label rotation
+ * @param axisSettings - Array of axis settings to transform.
+ * @returns Transformed axis settings without label rotation.
  */
 const withoutLabelsRotation = (axisSettings: AxisSettings[]): AxisSettings[] => {
   return axisSettings.map((axis) => ({
@@ -69,7 +69,7 @@ const withoutLabelsRotation = (axisSettings: AxisSettings[]): AxisSettings[] => 
 
 /**
  * Transformer that combines polar-specific axis transformations
- * Applies both top title positioning and removes label rotation
+ * Applies both top title positioning and removes label rotation.
  */
 export const withPolarSpecificAxisSettings = flow(withTopTitle, withoutLabelsRotation);
 
@@ -78,8 +78,8 @@ export const withPolarSpecificAxisSettings = flow(withTopTitle, withoutLabelsRot
  * This transformer adds stacking-related properties (stack labels, total labels, formatting)
  * to basic Y-axis settings for stackable charts.
  *
- * @param config - Stacking configuration containing stacking type, totalLabels options and formatting options
- * @returns A function that transforms basic Y-axis settings to include stacking support
+ * @param config - Stacking configuration containing stacking type, totalLabels options and formatting options.
+ * @returns A function that transforms basic Y-axis settings to include stacking support.
  *
  * @example
  * ```typescript
@@ -154,11 +154,11 @@ export const withStacking =
   };
 
 /**
- * Applies chart-specific axis settings to the axis settings array
+ * Applies chart-specific axis settings to the axis settings array.
  *
- * @param chartType - Chart type
- * @param axisSettings - Array of axis settings
- * @returns Array of axis settings with chart-specific settings applied
+ * @param chartType - Chart type.
+ * @param axisSettings - Array of axis settings.
+ * @returns Array of axis settings with chart-specific settings applied.
  */
 export const withChartSpecificAxisSettings =
   (chartType: ChartType) =>

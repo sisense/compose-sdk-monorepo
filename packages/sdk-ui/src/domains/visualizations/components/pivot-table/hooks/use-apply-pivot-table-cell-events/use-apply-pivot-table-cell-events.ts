@@ -1,11 +1,10 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useCallback } from 'react';
 
 import { type PivotTableDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
-import { PivotTableDataPointEventHandler } from '@/props';
+import type { PivotTableDataPointEventHandler } from '@/props';
 
 import { getPivotTableDataPoint } from './get-pivot-table-data-point';
-import { PivotTableCellPayload } from './types';
+import type { PivotTableCellPayload } from './types';
 
 type UseApplyPivotTableCellEventsProps = {
   dataOptions: PivotTableDataOptionsInternal;

@@ -8,9 +8,9 @@ Configurations and authentication for Sisense Context.
 
 Use one of the following to authenticate:
 
-- [ssoEnabled](interface.SisenseContextProviderProps.md#ssoenabled)
-- [token](interface.SisenseContextProviderProps.md#token)
-- [wat](interface.SisenseContextProviderProps.md#wat)
+- [ssoEnabled](interface.SisenseContextProviderProps.md#ssoenabled).
+- [token](interface.SisenseContextProviderProps.md#token).
+- [wat](interface.SisenseContextProviderProps.md#wat).
 
 ## Properties
 
@@ -44,7 +44,7 @@ Array of modules to register.
 
 > **url**: `string`
 
-URL of the Sisense environment the app connects to
+URL of the Sisense environment the app connects to.
 
 ### Sisense App Error Handling
 

@@ -1,45 +1,36 @@
-/* eslint-disable @typescript-eslint/no-throw-literal */
-
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
-/* eslint-disable @typescript-eslint/restrict-template-expressions */
-import {
+import type {
   BaseMeasure,
   DateDimension,
   Dimension,
-  DimensionalDataModel,
   Element,
   MeasureTemplate,
-  MetadataTypes,
 } from '@sisense/sdk-data';
+import { DimensionalDataModel, MetadataTypes } from '@sisense/sdk-data';
 import { createWriteStream } from 'fs';
 import path from 'path';
 
 import { compileTsCode } from './utils/compile-ts-code.js';
 import { createInMemoryDuplexStream } from './utils/create-in-memory-duplex-stream.js';
 import { formatCode } from './utils/format-code.js';
-import { ElementWriter, NEWLINE } from './writers/base.js';
+import type { ElementWriter } from './writers/base.js';
+import { NEWLINE } from './writers/base.js';
 import { DataSourceWriter } from './writers/datasource.js';
 import { DateDimensionWriter, DimensionWriter } from './writers/dimensions.js';
 import { ImportsWriter } from './writers/imports.js';
-import { Writer } from './writers/interfaces.js';
+import type { Writer } from './writers/interfaces.js';
 import { BaseMeasureWriter, MeasureTemplateWriter } from './writers/measures.js';
 
 function getMetadataWriter(item: Element): ElementWriter<Element> {
   if (MetadataTypes.isDateDimension(item.type)) {
-    return new DateDimensionWriter(<DateDimension>item, false);
+    return new DateDimensionWriter(item as DateDimension, false);
   } else if (MetadataTypes.isDimension(item.type)) {
-    return new DimensionWriter(<Dimension>item, false);
+    return new DimensionWriter(item as Dimension, false);
   } else if (MetadataTypes.isMeasureTemplate(item)) {
-    return new MeasureTemplateWriter(<MeasureTemplate>item, false);
+    return new MeasureTemplateWriter(item as MeasureTemplate, false);
   } else if (MetadataTypes.isCalculatedMeasure(item)) {
     throw 'not implemented'; //return new SCalculatedMeasure(<CalculatedMeasure>item);
   } else if (MetadataTypes.isBaseMeasure(item)) {
-    return new BaseMeasureWriter(<BaseMeasure>item, false);
+    return new BaseMeasureWriter(item as BaseMeasure, false);
   }
 
   throw 'unsupported metadata type';

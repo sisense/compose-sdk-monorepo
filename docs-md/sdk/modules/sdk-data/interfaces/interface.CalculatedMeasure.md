@@ -22,13 +22,13 @@ Formats the measure according to the given `format` definition.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `format` | `string` | Format string |
+| `format` | `string` | Format string. |
 
 #### Returns
 
 [`Measure`](interface.Measure.md)
 
-A formatted instance of this measure
+A formatted instance of this measure.
 
 ***
 
@@ -42,7 +42,7 @@ Gets the formatting string of this measure.
 
 `string` \| `undefined`
 
-Formatting string
+Formatting string, or `undefined` if no format is set.
 
 ***
 
@@ -68,13 +68,13 @@ Sorts the measure by the given `sort` definition.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `sort` | [`Sort`](../enumerations/enumeration.Sort.md) | Sort definition |
+| `sort` | [`Sort`](../enumerations/enumeration.Sort.md) | Sort definition. |
 
 #### Returns
 
 [`Measure`](interface.Measure.md)
 
-A sorted instance of measure
+A sorted instance of measure.
 
 ## Properties
 
@@ -82,7 +82,7 @@ A sorted instance of measure
 
 > **context**: [`MeasureContext`](interface.MeasureContext.md)
 
-Context of the calculated measure
+Context of the calculated measure.
 
 ***
 
@@ -90,7 +90,7 @@ Context of the calculated measure
 
 > **expression**: `string`
 
-Expression of the calculated measure
+Expression of the calculated measure.
 
 ***
 
@@ -114,4 +114,4 @@ Label displayed in UI.
 
 > **`readonly`** **type**: `string`
 
-Element type
+Element type.

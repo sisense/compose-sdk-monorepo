@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 
-import { CalendarHeatmapChartData } from '../../data.js';
-import { MonthData } from '../helpers/view-helpers.js';
+import type { CalendarHeatmapChartData } from '../../data.js';
+import type { MonthData } from '../helpers/view-helpers.js';
 import { useCalendarHeatmapPagination } from './use-calendar-heatmap-pagination.js';
 
 describe('useCalendarHeatmapPagination', () => {
@@ -78,7 +78,7 @@ describe('useCalendarHeatmapPagination', () => {
             startMonth,
           }),
         {
-          initialProps: { startMonth: initialStartMonth as Date | undefined },
+          initialProps: { startMonth: initialStartMonth },
         },
       );
 
@@ -124,7 +124,7 @@ describe('useCalendarHeatmapPagination', () => {
             startMonth,
           }),
         {
-          initialProps: { startMonth: initialStartMonth as Date | undefined },
+          initialProps: { startMonth: initialStartMonth },
         },
       );
 

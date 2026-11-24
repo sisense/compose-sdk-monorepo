@@ -1,11 +1,11 @@
 import DOMPurify from 'dompurify';
 
-import { ScattermapChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { ScattermapChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
 import {
   getDataOptionTitle,
   isMeasureColumn,
 } from '@/domains/visualizations/core/chart-data-options/utils.js';
-import { ScattermapChartLocation } from '@/domains/visualizations/core/chart-data/types';
+import type { ScattermapChartLocation } from '@/domains/visualizations/core/chart-data/types';
 import { formatTooltipValue } from '@/domains/visualizations/core/chart-options-processor/translations/tooltip-utils.js';
 import { NOT_AVAILABLE_TEXT } from '@/shared/const';
 
@@ -77,7 +77,6 @@ const formatLoaderIndicatorHtml = () => {
   return spanSegment(loadingIconSvg);
 };
 
-// eslint-disable-next-line max-lines-per-function
 export const createScattermapTooltip = (
   location: ScattermapChartLocation,
   dataOptions: ScattermapChartDataOptionsInternal,

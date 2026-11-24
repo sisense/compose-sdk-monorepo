@@ -19,7 +19,7 @@ Specifying a query is similar to providing parameters to a [useExecuteQuery](../
 
 [`UseGetNlgInsightsState`](../interfaces/interface.UseGetNlgInsightsState.md)
 
-Response object containing a text summary
+Response object containing a text summary.
 
 ## Example
 

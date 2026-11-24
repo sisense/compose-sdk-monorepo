@@ -48,7 +48,16 @@ export type {
   VisualizationSkeletonVariant,
   WidgetMetadata,
 } from '@/domains/widgets/widget-metadata/types';
-export type { Condition } from '@/domains/widgets/widget-metadata/condition';
+export {
+  evaluateCondition,
+  isDataPanelInputVisible,
+  isValidCondition,
+} from '@/domains/widgets/widget-metadata/condition';
+export type {
+  Condition,
+  ConditionContext,
+  WithVisibleWhen,
+} from '@/domains/widgets/widget-metadata/condition';
 export type {
   FusionPluginWidgetType,
   FusionWidgetType,

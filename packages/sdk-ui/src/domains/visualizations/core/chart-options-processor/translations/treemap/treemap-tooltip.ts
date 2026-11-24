@@ -1,12 +1,12 @@
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 
 import { getDataOptionTitle } from '@/domains/visualizations/core/chart-data-options/utils';
 
 import { colorChineseSilver, colorWhite } from '../../../chart-data-options/coloring/consts';
-import { CategoricalChartDataOptionsInternal } from '../../../chart-data-options/types';
-import { TreemapChartDesignOptions } from '../design-options.js';
+import type { CategoricalChartDataOptionsInternal } from '../../../chart-data-options/types';
+import type { TreemapChartDesignOptions } from '../design-options.js';
 import { formatNumberWithFallback } from '../number-format-config.js';
-import {
+import type {
   HighchartsDataPointContext,
   HighchartsDataPointContextNode,
   TooltipSettings,

@@ -1,14 +1,17 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import styled from '@emotion/styled';
-import { BaseMeasure, DataSource, Measure } from '@sisense/sdk-data';
+import type { BaseMeasure, DataSource, Measure } from '@sisense/sdk-data';
+import { isDimensionalCalculatedMeasure } from '@sisense/sdk-data';
 
 import { AddMeasurePopover } from '@/domains/data-browser/add-measure-popover/add-measure-popover';
 import { getRankingMeasureDisplayName } from '@/domains/data-browser/add-measure-popover/measure-ranking-title';
 import { MenuIcon } from '@/domains/filters/components/icons/menu-icon.js';
+import { FormulaMark } from '@/domains/formulas/formula-editor/components/formula-mark';
+import { tokens as formulaTokens } from '@/domains/formulas/formula-editor/tokens';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 
 import { Input } from '../../common/input.js';
 import { SingleSelect } from '../../common/select/single-select.js';
@@ -37,12 +40,12 @@ const RankedByLabel = styled.span<Themable>`
   color: ${({ theme }) => theme.general.popover.input.textColor};
 `;
 
-const RankedByField = styled.button<Themable & { disabled?: boolean }>`
+const RankedByField = styled.button<Themable & { disabled?: boolean; $wide?: boolean }>`
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   position: relative;
-  width: 160px;
+  width: ${({ $wide }) => ($wide ? 232 : 160)}px;
   height: 28px;
   background: ${({ theme }) => theme.general.popover.input.backgroundColor};
   border-radius: 4px;
@@ -81,29 +84,59 @@ const RankedByFieldIcon = styled(MenuIcon)`
   flex-shrink: 0;
 `;
 
+// The field opens a level of the host's own, not a popover: it ends in a chevron.
+const RankedByFieldChevron = styled.svg<Themable>`
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+
+  path {
+    fill: ${({ theme }) => theme.general.popover.input.textColor};
+  }
+`;
+
+/** A formula the ranking ranks by: `fx`, then the formula, as the formula editor writes them. */
+const RankedByMark = styled(FormulaMark)`
+  margin-right: 5px;
+`;
+
+const FormulaText = styled.span<Themable>`
+  font-family: ${formulaTokens.fontCode};
+  font-size: 12px;
+  color: ${({ theme }) => theme.general.popover.input.textColor};
+`;
+
 /**
  * Props for the ranking count, date level, and ranked-by measure controls.
- *
- * @property count - Current ranking count (minimum 1).
- * @property measure - Selected measure used to rank members, or null when unset.
- * @property onCountChange - Called when the user changes the ranking count.
- * @property onMeasureChange - Called when the user selects a measure from the popover.
- * @property showRankedBy - Whether to render the ranked-by measure selector (default true).
- * @property showDateLevel - Whether to render the date level selector (default false).
- * @property dateLevel - Current date granularity when `showDateLevel` is true.
- * @property onDateLevelChange - Called when the user changes the date level.
- * @property disabled - Disables count input and ranked-by selector when true.
  */
 export type RankingConditionControlsProps = {
+  /** Current ranking count (minimum 1). */
   count: number;
+  /** Selected measure used to rank members, or null when unset. */
   measure: Measure | null;
+  /** Called when the user changes the ranking count. */
   onCountChange: (count: number) => void;
+  /** Called when the user selects a measure from the popover, or from the ranking host. */
   onMeasureChange: (measure: Measure) => void;
+  /** Whether to render the ranked-by measure selector (default true). */
   showRankedBy?: boolean;
+  /** Whether to render the date level selector (default false). */
   showDateLevel?: boolean;
+  /** Current date granularity when `showDateLevel` is true. */
   dateLevel?: string;
+  /** Called when the user changes the date level. */
   onDateLevelChange?: (granularity: string) => void;
+  /** Disables count input and ranked-by selector when true. */
   disabled?: boolean;
+  /**
+   * Whether the controls' section is the selected one; a ranking host is told while it waits for a
+   * measure.
+   */
+  active?: boolean;
 };
 
 /**
@@ -112,20 +145,22 @@ export type RankingConditionControlsProps = {
  * @param props - Ranking control state and change handlers.
  * @returns Fragment containing ranking UI controls.
  */
-export const RankingConditionControls = ({
-  count,
-  measure,
-  onCountChange,
-  onMeasureChange,
-  showRankedBy = true,
-  showDateLevel = false,
-  dateLevel,
-  onDateLevelChange,
-  disabled = false,
-}: RankingConditionControlsProps) => {
+export const RankingConditionControls = (props: RankingConditionControlsProps) => {
+  const {
+    count,
+    measure,
+    onCountChange,
+    onMeasureChange,
+    showRankedBy = true,
+    showDateLevel = false,
+    dateLevel,
+    onDateLevelChange,
+    disabled = false,
+    active = false,
+  } = props;
   const { t } = useTranslation();
   const { themeSettings } = useThemeContext();
-  const { dataSources } = useFilterEditorContext();
+  const { dataSources, rankingMeasureHost: host } = useFilterEditorContext();
   const [measurePopoverAnchor, setMeasurePopoverAnchor] = useState<HTMLElement | null>(null);
   const [measurePopoverOpen, setMeasurePopoverOpen] = useState(false);
 
@@ -141,6 +176,14 @@ export const RankingConditionControls = ({
   );
 
   const rankedByDisplayName = useMemo(() => getRankingMeasureDisplayName(measure, t), [measure, t]);
+  // A host that picks the measure itself says why Apply is off while the ranking has none.
+  const waiting = active && !measure && showRankedBy;
+  useEffect(() => {
+    if (!host?.onWaitingChange) return;
+    host.onWaitingChange(waiting);
+    return () => host.onWaitingChange?.(false);
+  }, [host, waiting]);
+  const rankedByFormula = Boolean(host && measure && isDimensionalCalculatedMeasure(measure));
 
   const handleCountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const parsed = parseInt(e.target.value, 10);
@@ -175,19 +218,40 @@ export const RankingConditionControls = ({
           <RankedByField
             type="button"
             theme={themeSettings}
+            $wide={rankedByFormula}
             disabled={disabled || resolvedDataSources.length === 0}
             onClick={(event) => {
+              if (host) {
+                host.pick({
+                  current: measure,
+                  dataSources: resolvedDataSources,
+                  onPick: onMeasureChange,
+                });
+                return;
+              }
               setMeasurePopoverAnchor(event.currentTarget);
               setMeasurePopoverOpen(true);
             }}
             aria-label="Select ranked by measure"
+            title={rankedByFormula ? rankedByDisplayName : undefined}
           >
+            {rankedByFormula && <RankedByMark />}
             <RankedByFieldText theme={themeSettings} isPlaceholder={!measure}>
-              {rankedByDisplayName || t('filterEditor.labels.selectField')}
+              {rankedByFormula ? (
+                <FormulaText theme={themeSettings}>{rankedByDisplayName}</FormulaText>
+              ) : (
+                rankedByDisplayName || t('filterEditor.labels.selectField')
+              )}
             </RankedByFieldText>
-            <RankedByFieldIcon aria-hidden="true" />
+            {host ? (
+              <RankedByFieldChevron aria-hidden="true" viewBox="0 0 24 24" theme={themeSettings}>
+                <path d="M13.34 12.5l-2.72-3.175a.5.5 0 1 1 .76-.65l2.998 3.5a.5.5 0 0 1 0 .65l-2.998 3.5a.5.5 0 1 1-.76-.65l2.72-3.175z" />
+              </RankedByFieldChevron>
+            ) : (
+              <RankedByFieldIcon aria-hidden="true" />
+            )}
           </RankedByField>
-          {measurePopoverAnchor && resolvedDataSources.length > 0 && (
+          {!host && measurePopoverAnchor && resolvedDataSources.length > 0 && (
             <AddMeasurePopover
               anchorEl={measurePopoverAnchor}
               isOpen={measurePopoverOpen}
@@ -195,7 +259,7 @@ export const RankingConditionControls = ({
               dataSources={resolvedDataSources}
               initialDataSource={resolvedDataSources[0]}
               onMeasureCreated={(createdMeasure: BaseMeasure) => {
-                onMeasureChange(createdMeasure as Measure);
+                onMeasureChange(createdMeasure);
                 setMeasurePopoverOpen(false);
               }}
             />

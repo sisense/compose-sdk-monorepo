@@ -42,27 +42,27 @@ const SEARCH_VALUE_UPDATE_DELAY = 300;
  * @public
  */
 export interface MemberFilterTileProps {
-  /** Title for the filter tile, which is rendered into the header */
+  /** Title for the filter tile, which is rendered into the header. */
   title: string;
   /**
-   * Data source the query is run against - e.g. `Sample ECommerce`
+   * Data source the query is run against - e.g. `Sample ECommerce`.
    *
    * If not specified, the query will use the `defaultDataSource` specified in the parent Sisense Context.
    */
   dataSource?: DataSource;
-  /** Attribute to filter on. A query will run to fetch all this attribute's members */
+  /** Attribute to filter on. A query will run to fetch all this attribute's members. */
   attribute: Attribute;
-  /** Source filter object. Caller is responsible for keeping track of filter state */
+  /** Source filter object. Caller is responsible for keeping track of filter state. */
   filter: Filter | null;
-  /** Callback indicating when the source members filter should be updated */
+  /** Callback indicating when the source members filter should be updated. */
   onChange: (filter: Filter | null) => void;
-  /** Filter delete callback */
+  /** Filter delete callback. */
   onDelete?: () => void;
-  /** Filter edit callback */
+  /** Filter edit callback. */
   onEdit?: () => void;
-  /** List of filters this filter is dependent on */
+  /** List of filters this filter is dependent on. */
   parentFilters?: Filter[];
-  /** Design options for the tile @internal */
+  /** Design options for the tile. @internal */
   tileDesignOptions?: FilterTileDesignOptions;
   /**
    * Configuration for the filter tile.
@@ -70,7 +70,7 @@ export interface MemberFilterTileProps {
   config?: FilterTileConfig;
 
   /**
-   * Render header title
+   * Render header title.
    *
    * @internal
    */
@@ -104,8 +104,8 @@ export interface MemberFilterTileProps {
  * ```
  *
  * <img src="media://member-filter-tile-example-1.png" width="300px" />
- * @param props - Member filter tile props
- * @returns Member filter tile component
+ * @param props - Member filter tile props.
+ * @returns Member filter tile component.
  * @group Filter Tiles
  * @public
  */

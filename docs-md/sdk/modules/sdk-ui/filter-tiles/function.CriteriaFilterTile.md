@@ -15,13 +15,13 @@ The arrangement prop determines whether the filter is rendered vertically or hor
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`CriteriaFilterTileProps`](../interfaces/interface.CriteriaFilterTileProps.md) | Criteria filter tile props |
+| `props` | [`CriteriaFilterTileProps`](../interfaces/interface.CriteriaFilterTileProps.md) | Criteria filter tile props. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Criteria filter tile component
+Criteria filter tile component.
 
 ## Example
 

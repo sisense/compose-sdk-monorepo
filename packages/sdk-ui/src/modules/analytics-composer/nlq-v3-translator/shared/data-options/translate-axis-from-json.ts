@@ -30,12 +30,12 @@ export type TranslatedAxis = (Attribute | StyledColumn)[] | (Measure | StyledMea
 /**
  * Translates a single axis from JSON to CSDK format.
  *
- * @param axisKey - The axis key (e.g. 'category', 'value', 'rows', 'columns')
- * @param axisValue - The axis value (array or single item)
- * @param axisType - Whether the axis contains dimensions or measures
- * @param context - Schema context for translation
- * @param translationErrors - Array to collect errors into
- * @returns Translated array or null if translation failed
+ * @param axisKey - The axis key (e.g. 'category', 'value', 'rows', 'columns').
+ * @param axisValue - The axis value (array or single item).
+ * @param axisType - Whether the axis contains dimensions or measures.
+ * @param context - Schema context for translation.
+ * @param translationErrors - Array to collect errors into.
+ * @returns Translated array or null if translation failed.
  */
 export function translateSingleAxisFromJSON(
   axisKey: string,

@@ -18,18 +18,18 @@ Creates a custom numeric filter that filters for given attribute values.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `attribute` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Numeric attribute to filter |
-| `operatorA`? | `string` | First operator |
-| `valueA`? | `number` | First value |
-| `operatorB`? | `string` | Second operator |
-| `valueB`? | `number` | Second value |
-| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter |
+| `attribute` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Numeric attribute to filter. |
+| `operatorA`? | `string` | First operator. |
+| `valueA`? | `number` | First value. |
+| `operatorB`? | `string` | Second operator. |
+| `valueB`? | `number` | Second value. |
+| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter. |
 
 ## Returns
 
 [`Filter`](../../../interfaces/interface.Filter.md)
 
-A custom numeric filter of the given attribute
+A custom numeric filter of the given attribute.
 
 ## Example
 

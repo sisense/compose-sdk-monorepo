@@ -1,10 +1,5 @@
-import {
-  DIMENSIONAL_NAME_PREFIX,
-  FunctionContext,
-  isFunctionCall,
-  isRecordStringUnknown,
-  ProcessedArg,
-} from '../../../types.js';
+import type { FunctionContext, ProcessedArg } from '../../../types.js';
+import { DIMENSIONAL_NAME_PREFIX, isFunctionCall, isRecordStringUnknown } from '../../../types.js';
 import { createAttributeFromName } from '../../utils/schema-index.js';
 import { getRequiredDateLevel, getXDiffFormulaFunctions } from '../formula-function-schemas.js';
 import { processNode } from '../process-node.js';
@@ -12,22 +7,22 @@ import { parseXDiffCalls, validateCustomFormula } from './validate-custom-formul
 
 /**
  * Custom processor for measureFactory.customFormula that:
- * - Validates formula bracket references match context keys
- * - Validates all context keys are used in the formula (when context is provided)
- * - Validates context is not empty only when formula contains bracket references
- * - Allows empty context when formula has no bracket references (e.g., MOD(10, 7))
- * - Validates formula is not empty
- * - Transforms context items by executing nested function calls
- * - Converts attribute strings to actual attribute objects
- * - Accepts optional 4th argument (format) and optional 5th argument (description) for LLM context (ignored during processing)
+ * - Validates formula bracket references match context keys.
+ * - Validates all context keys are used in the formula (when context is provided).
+ * - Validates context is not empty only when formula contains bracket references.
+ * - Allows empty context when formula has no bracket references (e.g., MOD(10, 7)).
+ * - Validates formula is not empty.
+ * - Transforms context items by executing nested function calls.
+ * - Converts attribute strings to actual attribute objects.
+ * - Accepts optional 4th argument (format) and optional 5th argument (description) for LLM context (ignored during processing).
  *
- * @param processedArgs - [title: string, formula: string, context: Record<string, unknown>, format?: string, description?: string]
- * @param context - Processing context with error prefix and other metadata
+ * @param processedArgs - [title: string, formula: string, context: Record<string, unknown>, format?: string, description?: string].
+ * @param context - Processing context with error prefix and other metadata.
  * @param options - Processing options. `requireAggregative` (default `true`) demands that a formula
  * referencing raw attributes wrap them in an aggregative function; a calculated dimension groups
- * rather than aggregates, so it passes `false`
- * @returns New args array with `processedContext` at index 2 (does not mutate `processedArgs`)
- * @throws Error with descriptive message if validation fails
+ * rather than aggregates, so it passes `false`.
+ * @returns New args array with `processedContext` at index 2 (does not mutate `processedArgs`).
+ * @throws Error with descriptive message if validation fails.
  */
 export function processCustomFormula(
   processedArgs: ProcessedArg[],

@@ -1,8 +1,8 @@
-import { ChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
-import { ChartData } from '@/domains/visualizations/core/chart-data/types.js';
-import { ChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
-import { BeforeRenderHandler } from '@/props.js';
-import {
+import type { ChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
+import type { ChartData } from '@/domains/visualizations/core/chart-data/types.js';
+import type { ChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
+import type { BeforeRenderHandler } from '@/props.js';
+import type {
   BoxplotChartType,
   BoxplotDataPoint,
   CalendarHeatmapDataPoint,

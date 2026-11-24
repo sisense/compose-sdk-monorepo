@@ -12,7 +12,7 @@ Parameters for retrieving filter members.
 
 > **defaultDataSource**?: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-Default data source to use if filter does not have one
+Default data source to use if filter does not have one.
 
 ***
 
@@ -20,7 +20,7 @@ Default data source to use if filter does not have one
 
 > **filter**: [`Filter`](../../sdk-data/interfaces/interface.Filter.md)
 
-Provided members filter
+Provided members filter.
 
 ***
 
@@ -28,4 +28,4 @@ Provided members filter
 
 > **parentFilters**?: [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-List of filters this filter is dependent on
+List of filters this filter is dependent on.

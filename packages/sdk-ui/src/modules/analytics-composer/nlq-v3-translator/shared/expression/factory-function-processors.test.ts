@@ -3,7 +3,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 
-import { FunctionContext, ProcessedArg } from '../../types.js';
+import type { FunctionContext, ProcessedArg } from '../../types.js';
 import { createSchemaIndex } from '../utils/schema-index.js';
 import {
   FUNCTION_PROCESSORS,

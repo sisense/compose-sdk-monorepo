@@ -52,7 +52,7 @@ Roughly speaking, there are 10 steps to transform chart props to highcharts opti
   10. Apply themeSettings to highcharts options
 */
 
-/** Function to check if chart type is rerendered on resize */
+/** Function to check if chart type is rerendered on resize. */
 const shouldRerenderOnResize = (chartType: ChartType) => {
   return chartType === 'indicator';
 };
@@ -90,7 +90,7 @@ export const RegularChart = (props: RegularChartProps) => {
     [width, height],
   );
 
-  /** Indicates if the chart is a forecast or trend chart for routing between legacy and restructured charts processing */
+  /** Indicates if the chart is a forecast or trend chart for routing between legacy and restructured charts processing. */
   const isForecastOrTrendChart = hasForecastOrTrend(chartDataOptions, chartType);
 
   const {
@@ -100,7 +100,7 @@ export const RegularChart = (props: RegularChartProps) => {
     dataColumnNamesMapping,
   } = useTranslatedDataOptions(chartDataOptions, chartType, isForecastOrTrendChart);
 
-  /** Indicates if the provided data options has no dimensions */
+  /** Indicates if the provided data options has no dimensions. */
   const hasNoDimensions = attributes.length === 0 && measures.length === 0;
 
   const loadData = useMemo(() => {
@@ -266,7 +266,7 @@ export const RegularChart = (props: RegularChartProps) => {
   );
 };
 
-/** Type guard for Data */
+/** Type guard for Data. */
 export function isData(data: any): data is Data {
   return (
     data &&

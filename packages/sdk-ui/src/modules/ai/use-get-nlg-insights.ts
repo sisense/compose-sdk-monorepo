@@ -21,23 +21,23 @@ export { prepareGetNlgInsightsPayload, type UseGetNlgInsightsParams };
  * @public
  */
 export interface UseGetNlgInsightsState {
-  /** Whether the data fetching is loading */
+  /** Whether the data fetching is loading. */
   isLoading: boolean;
-  /** Whether the data fetching has failed */
+  /** Whether the data fetching has failed. */
   isError: boolean;
-  /** Whether the data fetching has succeeded */
+  /** Whether the data fetching has succeeded. */
   isSuccess: boolean;
-  /** The result data */
+  /** The result data. */
   data: string | undefined;
-  /** The error if any occurred */
+  /** The error if any occurred. */
   error: unknown;
-  /** Callback to trigger a refetch of the data */
+  /** Callback to trigger a refetch of the data. */
   refetch: () => void;
 }
 
 /**
- * @param params - {@link UseGetNlgInsightsParams}
- * @param enabled - boolean flag to enable/disable this hook
+ * @param params - {@link UseGetNlgInsightsParams}.
+ * @param enabled - Boolean flag to enable/disable this hook.
  */
 export const useGetNlgInsightsInternal = (
   params: GetNlgInsightsProps | GetNlgInsightsRequest,
@@ -104,7 +104,7 @@ const useGetNlgInsightsWithoutTracking = (params: UseGetNlgInsightsParams) => {
  *
  * return <p>{data}</p>;
  * ```
- * @returns Response object containing a text summary
+ * @returns Response object containing a text summary.
  * @group Generative AI
  * @public
  */

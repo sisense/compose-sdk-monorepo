@@ -22,6 +22,9 @@ const contextProviderProps: SisenseContextProviderProps = {
   },
 };
 
+// The members load on the first expand; a loaded CI runner can exceed the 1 s default wait
+const QUERY_WAIT = { timeout: 3000 };
+
 describe('MemberFilterTile', () => {
   it('should render a MemberFilterTile component', async () => {
     expect.assertions(3);
@@ -75,7 +78,7 @@ describe('MemberFilterTile', () => {
     // The members query runs on the first expand; its error box replaces the members list
     fireEvent.click(await screen.findByTestId('expand-collapse-button'));
 
-    expect(await screen.findByLabelText('error-box')).toBeInTheDocument();
+    expect(await screen.findByLabelText('error-box', {}, QUERY_WAIT)).toBeInTheDocument();
   });
 
   it('should render a MemberFilterTile component with excluded members', async () => {
@@ -179,7 +182,7 @@ describe('MemberFilterTile', () => {
       expect(container.querySelectorAll('input[type="radio"]').length).toBe(
         jaqlAgeRange.values.length,
       );
-    });
+    }, QUERY_WAIT);
 
     const radio = container.querySelectorAll('input[type="radio"]');
 
@@ -226,7 +229,7 @@ describe('MemberFilterTile', () => {
 
     // The tile renders a contained error box and keeps its header, rather than
     // crashing (a thrown hooks-order error would replace the whole tile).
-    const errorBox = await screen.findByLabelText('error-box');
+    const errorBox = await screen.findByLabelText('error-box', {}, QUERY_WAIT);
     expect(screen.getByText(filterTitle)).toBeInTheDocument();
 
     fireEvent.mouseEnter(errorBox);
@@ -386,7 +389,7 @@ describe('MemberFilterTile', () => {
 
       const expandButton = screen.getByTestId('expand-collapse-button');
       fireEvent.click(expandButton);
-      expect(await screen.findByText('19-24')).toBeInTheDocument();
+      expect(await screen.findByText('19-24', {}, QUERY_WAIT)).toBeInTheDocument();
 
       fireEvent.click(expandButton);
       fireEvent.click(expandButton);
@@ -402,7 +405,7 @@ describe('MemberFilterTile', () => {
         }) as MembersFilter,
       );
 
-      expect(await screen.findByText('19-24')).toBeInTheDocument();
+      expect(await screen.findByText('19-24', {}, QUERY_WAIT)).toBeInTheDocument();
       expect(jaqlRequestCount).toBe(1);
     });
   });

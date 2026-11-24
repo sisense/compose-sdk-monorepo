@@ -1,14 +1,12 @@
 import { useMemo } from 'react';
 
-import { Data } from '@sisense/sdk-data';
+import type { Data } from '@sisense/sdk-data';
 
 import { useSisenseContext } from '../../../../../infra/contexts/sisense-context/sisense-context';
 import { applyDateFormats } from '../../../../query-execution/core/query-result-date-formatting';
-import { TableDataOptionsInternal } from '../../../core/chart-data-options/types';
-import {
-  DataColumnNamesMapping,
-  validateDataOptionsAgainstData,
-} from '../../../core/chart-data-options/validate-data-options';
+import type { TableDataOptionsInternal } from '../../../core/chart-data-options/types';
+import type { DataColumnNamesMapping } from '../../../core/chart-data-options/validate-data-options';
+import { validateDataOptionsAgainstData } from '../../../core/chart-data-options/validate-data-options';
 import { createDataTableFromData } from '../../../core/chart-data-processor/table-creators';
 import { filterAndAggregateChartData } from '../../../core/chart-data/filter-and-aggregate-chart-data';
 import { tableData } from '../../../core/chart-data/table-data';

@@ -11,7 +11,7 @@
     "Sisense",
     "Compose SDK"
   ],
-  "version": "2.40.0",
+  "version": "2.41.0",
   "type": "module",
   "exports": {
     ".": {
@@ -56,6 +56,12 @@
       "import": "./dist/sisense-internal.js",
       "default": "./dist/sisense-internal.js"
     },
+    "./widget-schemas": {
+      "types": "./dist/widget-schemas.d.ts",
+      "require": "./dist/widget-schemas.cjs",
+      "import": "./dist/widget-schemas.js",
+      "default": "./dist/widget-schemas.js"
+    },
     "./translations/*": {
       "types": "./dist/translations/*.d.ts",
       "require": "./dist/translations/*.cjs",
@@ -85,6 +91,9 @@
       ],
       "sisense-internal": [
         "./dist/sisense-internal.d.ts"
+      ],
+      "widget-schemas": [
+        "./dist/widget-schemas.d.ts"
       ],
       "translations/*": [
         "./dist/translations/*.d.ts"
@@ -120,6 +129,7 @@
     "@sisense/sdk-tracking": "workspace:*",
     "@sisense/sisense-charts": "5.2.5",
     "@tanstack/react-query": "4.43.0",
+    "@types/json-schema": "^7.0.15",
     "classnames": "^2.3.2",
     "colorjs.io": "^0.4.3",
     "date-fns": "^2.29.3",
@@ -132,6 +142,7 @@
     "hash-it": "^6.0.0",
     "highcharts-react-official": "^3.2.1",
     "highcharts-rounded-corners": "^1.0.7",
+    "i18next": "23.3.0",
     "immer": "^10.0.2",
     "leaflet": "^1.9.4",
     "lodash-es": "^4.17.21",
@@ -146,6 +157,7 @@
     "superjson": "^2.2.2",
     "ts-deepmerge": "^8.0.0",
     "ts-essentials": "^9.3.0",
+    "use-sync-external-store": "^1.5.0",
     "uuid": "^13.0.0",
     "yaml": "^2.4.5"
   },
@@ -154,6 +166,8 @@
     "public-api-check": "node ./scripts/public-api-check/index.cjs",
     "size-check": "size-limit",
     "node-entry-check": "node ./scripts/node-entry-check/index.mjs",
+    "widget-schemas:generate": "node ./scripts/generate-widget-schemas/index.mjs",
+    "widget-schemas:check": "node ./scripts/generate-widget-schemas/index.mjs --check",
     "type-check": "tsc --noEmit",
     "build": "run type-check && vite build --mode development",
     "build:prod": "run type-check && vite build",
@@ -205,7 +219,9 @@
     "@types/react-plotly.js": "^2.6.0",
     "@types/semver": "^7.7.1",
     "@types/stylis": "4.2.7",
+    "@types/use-sync-external-store": "^1.5.0",
     "@vitejs/plugin-react-swc": "^3.8.0",
+    "ajv": "^8.20.0",
     "autoprefixer": "^10.4.14",
     "blob-polyfill": "^7.0.20220408",
     "canvas": "^3.2.3",
@@ -229,6 +245,7 @@
     "size-limit": "^12.1.0",
     "storybook": "9.1.6",
     "tailwindcss": "^3.3.1",
+    "ts-json-schema-generator": "^2.9.0",
     "typescript": "5.5.4",
     "vite": "5.4.19",
     "vite-plugin-checker": "^0.6.1",

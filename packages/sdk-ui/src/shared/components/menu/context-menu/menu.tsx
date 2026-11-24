@@ -1,9 +1,11 @@
-import { ReactNode, useMemo } from 'react';
+import type { ReactNode } from 'react';
+import { useMemo } from 'react';
 
-import MuiMenu, { MenuProps as MuiMenuProps } from '@mui/material/Menu';
+import type { MenuProps as MuiMenuProps } from '@mui/material/Menu';
+import MuiMenu from '@mui/material/Menu';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider/theme-context';
-import { MenuAlignment, MenuPosition } from '@/types';
+import type { MenuAlignment, MenuPosition } from '@/types';
 
 type MenuProps = {
   children: ReactNode;

@@ -1,33 +1,35 @@
-import {
+import type {
   Attribute,
-  convertJaqlDataSource,
   DataSource,
-  DEFAULT_PIVOT_GRAND_TOTALS,
   Filter,
   FilterRelationsJaql,
-  getDateMeasureAggregation,
-  isDateMeasure,
-  isPivotAttribute,
-  isPivotMeasure,
   Measure,
   MetadataItem,
   PivotAttribute,
   PivotGrandTotals,
   PivotMeasure,
 } from '@sisense/sdk-data';
+import {
+  convertJaqlDataSource,
+  DEFAULT_PIVOT_GRAND_TOTALS,
+  getDateMeasureAggregation,
+  isDateMeasure,
+  isPivotAttribute,
+  isPivotMeasure,
+} from '@sisense/sdk-data';
 import { v4 as uuid } from 'uuid';
 
-import {
+import type {
   JaqlQueryPayload,
   PivotQueryDescription,
   QueryDescription,
   QueryOptions,
 } from '../types.js';
 import { applyHighlightFilters, matchHighlightsWithAttributes } from './metadata/highlights.js';
+import type { PivotMetadataStats } from './pivot/pivot-query-utils.js';
 import {
   getPivotMetadataStats,
   normalizeLastRowSorting,
-  PivotMetadataStats,
   preparePivotRowJaqlSortOptions,
 } from './pivot/pivot-query-utils.js';
 
@@ -115,7 +117,7 @@ function prepareFilterMetadata(
 }
 
 /**
- * WORKAROUND
+ * WORKAROUND.
  *
  * Ensures that any `text`-typed context fields with `agg: "count"`
  * in analytic functions like `trend` or `forecast` are converted to `numeric`.
@@ -191,7 +193,7 @@ export function prepareQueryOptions(
  *
  * @param pivotQueryDescription
  * @param shouldSkipHighlightsWithoutAttributes
- * @returns jaql query payload
+ * @returns Jaql query payload.
  */
 export function getPivotJaqlQueryPayload(
   pivotQueryDescription: PivotQueryDescription,
@@ -371,7 +373,7 @@ function jaqlPivotMeasure(m: Measure | PivotMeasure, panel: string, index: numbe
  *
  * @param pivotMetadataDescription
  * @param shouldSkipHighlightsWithoutAttributes
- * @returns array of metadata items of the JAQL payload
+ * @returns Array of metadata items of the JAQL payload.
  */
 function preparePivotQueryMetadata(
   pivotMetadataDescription: PivotMetadataDescription,

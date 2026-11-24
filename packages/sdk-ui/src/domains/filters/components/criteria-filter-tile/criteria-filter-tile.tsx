@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Filter, Measure } from '@sisense/sdk-data';
+import type { Filter, Measure } from '@sisense/sdk-data';
 
 import { getRankingMeasureDisplayName } from '@/domains/data-browser/add-measure-popover/measure-ranking-title';
 import { useSynchronizedFilter } from '@/domains/filters/hooks/use-synchronized-filter.js';
@@ -10,15 +10,16 @@ import { useSyncedState } from '@/shared/hooks/use-synced-state.js';
 
 import { asSisenseComponent } from '../../../../infra/decorators/component-decorators/as-sisense-component';
 import { useFilterTileMenuItems } from '../../shared/use-filter-tile-menu-items/use-filter-tile-menu-items.js';
-import { FilterVariant, isVertical } from '../common/filter-utils.js';
-import { FilterTileContainer, FilterTileDesignOptions } from '../filter-tile-container.js';
+import type { FilterVariant } from '../common/filter-utils.js';
+import { isVertical } from '../common/filter-utils.js';
+import type { FilterTileDesignOptions } from '../filter-tile-container.js';
+import { FilterTileContainer } from '../filter-tile-container.js';
 import type { FilterTileConfig } from '../filter-tile/types.js';
 import { CriteriaFilterDisplay } from './criteria-filter-display.js';
 import { CriteriaFilterMenu } from './criteria-filter-menu.js';
+import type { CriteriaFilterValueType, FilterInfo } from './criteria-filter-operations.js';
 import {
   CRITERIA_FILTER_MAP,
-  CriteriaFilterValueType,
-  FilterInfo,
   filterToDefaultValues,
   filterToOption,
   valuesToDisplayValues,
@@ -30,22 +31,22 @@ import {
  * @public
  */
 export interface CriteriaFilterTileProps {
-  /** Title for the filter tile, which is rendered into the header */
+  /** Title for the filter tile, which is rendered into the header. */
   title: string;
-  /** Text or numeric filter object to initialize filter type and default values */
+  /** Text or numeric filter object to initialize filter type and default values. */
   filter: Filter;
-  /** Arrangement of the filter inputs. Use vertical for standard filter tiles and horizontal for toolbars */
+  /** Arrangement of the filter inputs. Use vertical for standard filter tiles and horizontal for toolbars. */
   arrangement?: FilterVariant;
-  /** Callback returning updated filter object*/
+  /** Callback called with the updated filter object. */
   onUpdate: (filter: Filter) => void;
-  /** Filter delete callback */
+  /** Filter delete callback. */
   onDelete?: () => void;
-  /** Filter edit callback */
+  /** Filter edit callback. */
   onEdit?: () => void;
   /** List of available measures to rank by. Required only for ranking filters. */
   measures?: Measure[];
   /**
-   * Design options for the filter tile component
+   * Design options for the filter tile component.
    *
    * @internal
    */
@@ -56,7 +57,7 @@ export interface CriteriaFilterTileProps {
   config?: FilterTileConfig;
 
   /**
-   * Render header title
+   * Render header title.
    *
    * @internal
    */
@@ -90,8 +91,8 @@ export interface CriteriaFilterTileProps {
  * ```
  *
  * <img src="media://criteria-filter-tile-example-1.png" width="300px" />
- * @param props - Criteria filter tile props
- * @returns Criteria filter tile component
+ * @param props - Criteria filter tile props.
+ * @returns Criteria filter tile component.
  * @group Filter Tiles
  * @public
  */

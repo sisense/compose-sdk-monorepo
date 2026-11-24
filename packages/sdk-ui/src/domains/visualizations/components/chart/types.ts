@@ -1,8 +1,8 @@
-import { DataSource } from '@sisense/sdk-data';
+import type { DataSource } from '@sisense/sdk-data';
 
 import { type ChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
-import { ChartData } from '@/domains/visualizations/core/chart-data/types';
-import { DesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/types';
+import type { ChartData } from '@/domains/visualizations/core/chart-data/types';
+import type { DesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/types';
 import { type ChartProps } from '@/props.js';
 import { type ChartType } from '@/types.js';
 

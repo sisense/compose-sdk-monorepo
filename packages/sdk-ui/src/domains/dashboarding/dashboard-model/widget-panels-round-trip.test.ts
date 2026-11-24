@@ -12,7 +12,12 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { JumpToDashboardConfigForPivot } from '@/domains/dashboarding/hooks/jtd/jtd-types';
 import type { CartesianChartDataOptions } from '@/domains/visualizations/core/chart-data-options/types';
-import type { Panel, PanelItem, WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
+import type {
+  DatetimeMask,
+  Panel,
+  PanelItem,
+  WidgetDto,
+} from '@/domains/widgets/components/widget-by-id/types';
 import {
   fromWidgetDto,
   toWidgetDto,
@@ -74,7 +79,7 @@ const editDataOptions =
   <T extends object>(edit: (dataOptions: T) => T) =>
   (model: WidgetModel): WidgetModel => ({
     ...model,
-    dataOptions: edit(model.dataOptions as T) as WidgetModel['dataOptions'],
+    dataOptions: edit(model.dataOptions as T),
   });
 
 // JAQL in the shape the SDK writes it (no `table` / `column`), so a round trip compares equal.
@@ -107,6 +112,23 @@ const jaqlShapes = {
     datatype: 'numeric',
     agg: 'sum',
     title: 'Total Quantity',
+  },
+  months: {
+    dim: '[Commerce.Date (Calendar)]',
+    datatype: 'datetime',
+    level: 'months',
+    title: 'Months in Date',
+  },
+  monthsOfCalculated: {
+    type: 'calculated_dimension',
+    formula: 'AddMonths([A1],[B2])',
+    context: {
+      '[A1]': { dim: '[Commerce.Date (Calendar)]', datatype: 'datetime', title: 'Date' },
+      '[B2]': { dim: '[Commerce.Quantity]', datatype: 'numeric', title: 'Quantity' },
+    },
+    datatype: 'datetime',
+    level: 'months',
+    title: 'Months in Shifted Date',
   },
 };
 const jaql = jaqlShapes as unknown as Record<keyof typeof jaqlShapes, PanelItem['jaql']>;
@@ -222,7 +244,7 @@ describe('widget panels round trip', () => {
       const drilled: PanelItem = {
         jaql: jaql.country,
         instanceid: 'DRILL-TOP',
-        through: through as PanelItem,
+        through: through,
         parent: { jaql: jaql.ageRange, instanceid: 'DRILL-ROOT' },
       };
       const widget = widgetWith({ type: 'chart/column', subtype: 'column/classic' }, [
@@ -557,8 +579,82 @@ describe('widget panels round trip', () => {
     });
   });
 
+  describe('date items', () => {
+    // A date mask as Fusion saves it: an entry for every level and the flag that says the user
+    // never changed it. The model holds only the current level's entry.
+    const savedMask = {
+      isdefault: true,
+      years: 'yyyy',
+      quarters: 'yyyy Q',
+      months: 'MM/yyyy',
+      weeks: 'ww yyyy',
+      days: 'shortDate',
+      minutes: 'HH:mm',
+      seconds: 'HH:mm:ss',
+      type: 'date',
+    };
+    const dateItem = (dateJaql: PanelItem['jaql']): PanelItem => ({
+      jaql: dateJaql,
+      instanceid: 'DATE-1',
+      format: { mask: cloneDeep(savedMask) as DatetimeMask },
+    });
+    const dateChart = (dateJaql: PanelItem['jaql']): WidgetDto =>
+      widgetWith({ type: 'chart/column', subtype: 'column/classic' }, [
+        { name: 'categories', items: [dateItem(dateJaql)] },
+        { name: 'values', items: [{ jaql: jaql.revenue, instanceid: 'VAL-1' }] },
+        { name: 'break by', items: [] },
+      ]);
+    const maskOf = (widget: WidgetDto, panelName: string) =>
+      panelOf(widget, panelName).items[0].format?.mask;
+
+    it('keeps every level of a saved mask on an unchanged date column', () => {
+      expect(maskOf(rebuild(dateChart(jaql.months)), 'categories')).toEqual(savedMask);
+    });
+
+    it('keeps every level of a saved mask on a datetime calculated dimension', () => {
+      expect(maskOf(rebuild(dateChart(jaql.monthsOfCalculated)), 'categories')).toEqual(savedMask);
+    });
+
+    it('keeps every level of a saved mask on a pivot row', () => {
+      const pivot = widgetWith({ type: 'pivot2', subtype: 'pivot2', style: {} }, [
+        { name: 'rows', items: [{ ...dateItem(jaql.months), panel: 'rows' }] },
+        { name: 'columns', items: [] },
+        {
+          name: 'values',
+          items: [{ jaql: jaql.revenue, instanceid: 'VAL-1', panel: 'measures' }],
+        },
+      ]);
+
+      expect(maskOf(rebuild(pivot), 'rows')).toEqual(savedMask);
+    });
+
+    it('writes a changed date format for the current level only, with isdefault false', () => {
+      const rebuilt = rebuild(
+        dateChart(jaql.months),
+        editDataOptions<CartesianChartDataOptions>((dataOptions) => ({
+          ...dataOptions,
+          category: [
+            { ...dataOptions.category[0], dateFormat: 'MMM yy' },
+          ] as CartesianChartDataOptions['category'],
+        })),
+      );
+
+      expect(maskOf(rebuilt, 'categories')).toEqual({
+        ...savedMask,
+        months: 'MMM yy',
+        isdefault: false,
+      });
+    });
+
+    it('writes the current level alone when there is no snapshot, as today', () => {
+      expect(maskOf(rebuildWithoutSnapshot(dateChart(jaql.months)), 'categories')).toEqual({
+        months: 'MM/yyyy',
+      });
+    });
+  });
+
   describe('pivot field numbering', () => {
-    it('keeps a sort by measure: the writer owns field, rows and columns carry none', () => {
+    it('keeps a sort by measure: field is numbered across rows, columns and values', () => {
       const sortDetails = { dir: 'desc', field: 2, measurePath: {} };
       const pivot = widgetWith({ type: 'pivot2', subtype: 'pivot2', style: {} }, [
         {
@@ -605,19 +701,29 @@ describe('widget panels round trip', () => {
       expect(rowsSortOf(rebuilt)).toEqual(rowsSortOf(pivot));
       expect(rowsSortOf(rebuilt)).toMatchObject({ by: { valuesIndex: 0 } });
       const row = panelOf(rebuilt, 'rows').items[0];
-      expect(row.field).toBeUndefined();
+      // Fusion numbers `field` across rows, then columns, then values, and reads
+      // `sortDetails.field` against that numbering.
+      expect(row.field).toEqual({ id: '[Commerce.Gender]', index: 0 });
       expect(row.instanceid).toBe('ROW-1');
       expect(row.handlers).toEqual([{ name: 'h' }]);
-      expect(panelOf(rebuilt, 'columns').items[0].field).toBeUndefined();
-      expect(panelOf(rebuilt, 'values').items[0]).toMatchObject({
+      expect(panelOf(rebuilt, 'columns').items[0].field).toEqual({
+        id: '[Commerce.Age Range]',
+        index: 1,
+      });
+      const value = panelOf(rebuilt, 'values').items[0];
+      expect(value).toMatchObject({
         instanceid: 'VAL-1',
-        field: { id: '0', index: 0 },
+        field: { id: '[Commerce.Cost]_sum', index: 2 },
+      });
+      expect(value.jaql).toMatchObject({
+        sort: 'desc',
+        sortDetails: { dir: 'desc', field: 2, initialized: true, sortingLastDimension: true },
       });
     });
   });
 
   describe('pivot field numbering with a disabled value', () => {
-    it('drops the saved field of a disabled item, so the copy keeps one numbering', () => {
+    it('renumbers over the merged panels, so a restored disabled item keeps the sort valid', () => {
       const sortDetails = { dir: 'asc', field: 3, measurePath: {} };
       const pivot = widgetWith({ type: 'pivot2', subtype: 'pivot2', style: {} }, [
         {
@@ -656,18 +762,147 @@ describe('widget panels round trip', () => {
 
       const rebuilt = rebuild(pivot);
 
+      // One numbering over every item the merge produced, the restored disabled one counted,
+      // in Fusion's rows → columns → values order.
       const fieldIndexes = rebuilt.metadata.panels
         .flatMap((panel) => panel.items)
         .flatMap((item) => (item.field ? [item.field.index] : []));
-      expect(fieldIndexes).toEqual([0]);
+      expect(fieldIndexes).toEqual([0, 1, 2]);
       expect(
         panelOf(rebuilt, 'values').items.map((item) => [item.instanceid, item.disabled]),
       ).toEqual([
         ['VAL-OFF', true],
         ['VAL-1', undefined],
       ]);
+      const value = panelOf(rebuilt, 'values').items[1];
+      // The writer numbered the sorted value 1 (no disabled item yet); putting the disabled
+      // item back moved it to 2, and the sort reference moved with it.
+      expect(value.field).toEqual({ id: '[Commerce.Cost]_sum', index: 2 });
+      expect(value.jaql).toMatchObject({ sort: 'asc', sortDetails: { dir: 'asc', field: 2 } });
       expect(rowsSortOf(rebuilt)).toEqual(rowsSortOf(pivot));
       expect(rowsSortOf(rebuilt)).toMatchObject({ by: { valuesIndex: 0 } });
+    });
+  });
+
+  describe('pivot field numbering with a disabled row', () => {
+    it('re-keys measurePath when the merged pass shifts the column numbering', () => {
+      const sortDetails = { dir: 'asc', field: 3, measurePath: { 2: 'Male' } };
+      const pivot = widgetWith({ type: 'pivot2', subtype: 'pivot2', style: {} }, [
+        {
+          name: 'rows',
+          items: [
+            {
+              jaql: jaql.gender,
+              instanceid: 'ROW-OFF',
+              field: { id: '[Commerce.Gender]', index: 0 },
+              disabled: true,
+              panel: 'rows',
+            },
+            {
+              jaql: jaql.country,
+              instanceid: 'ROW-1',
+              field: { id: '[Country.Country]', index: 1 },
+              panel: 'rows',
+            },
+          ],
+        },
+        {
+          name: 'columns',
+          items: [
+            {
+              jaql: jaql.ageRange,
+              instanceid: 'COL-1',
+              field: { id: '[Commerce.Age Range]', index: 2 },
+              panel: 'columns',
+            },
+          ],
+        },
+        {
+          name: 'values',
+          items: [
+            {
+              jaql: { ...jaql.cost, sortDetails } as PanelItem['jaql'],
+              instanceid: 'VAL-1',
+              field: { id: '[Commerce.Cost]', index: 3 },
+              panel: 'measures',
+            },
+          ],
+        },
+      ]);
+
+      const rebuilt = rebuild(pivot);
+
+      // The writer saw one row, so it numbered the column 1; putting the disabled row back
+      // moved the column to 2, and every `measurePath` key names a column item.
+      expect(
+        panelOf(rebuilt, 'rows').items.map((item) => [item.instanceid, item.disabled]),
+      ).toEqual([
+        ['ROW-OFF', true],
+        ['ROW-1', undefined],
+      ]);
+      const columnIndex = panelOf(rebuilt, 'columns').items[0].field?.index;
+      expect(columnIndex).toBe(2);
+      const value = panelOf(rebuilt, 'values').items[0];
+      expect(value.jaql).toMatchObject({
+        sort: 'asc',
+        sortDetails: {
+          dir: 'asc',
+          field: 3,
+          sortingLastDimension: true,
+          measurePath: { [columnIndex as number]: 'Male' },
+        },
+      });
+    });
+
+    it('leaves the sort of a restored disabled row alone: its reference is not the writer’s', () => {
+      const pivot = widgetWith({ type: 'pivot2', subtype: 'pivot2', style: {} }, [
+        {
+          name: 'rows',
+          items: [
+            {
+              jaql: {
+                ...jaql.gender,
+                sort: 'desc',
+                sortDetails: { dir: 'desc', field: 0, initialized: true },
+              } as unknown as PanelItem['jaql'],
+              instanceid: 'ROW-OFF',
+              field: { id: '[Commerce.Gender]', index: 0 },
+              disabled: true,
+              panel: 'rows',
+            },
+            {
+              jaql: jaql.country,
+              instanceid: 'ROW-1',
+              field: { id: '[Country.Country]', index: 1 },
+              panel: 'rows',
+            },
+          ],
+        },
+        { name: 'columns', items: [] },
+        {
+          name: 'values',
+          items: [
+            {
+              jaql: jaql.cost,
+              instanceid: 'VAL-1',
+              field: { id: '[Commerce.Cost]', index: 2 },
+              panel: 'measures',
+            },
+          ],
+        },
+      ]);
+
+      const rebuilt = rebuild(pivot);
+
+      // The overlay restores a disabled item without `field`, so its `sortDetails.field` is
+      // still Fusion's own numbering, not the one the writer gave the enabled items. It is
+      // left as saved rather than read against the writer's map.
+      const disabledRow = panelOf(rebuilt, 'rows').items[0];
+      expect(disabledRow.instanceid).toBe('ROW-OFF');
+      expect(disabledRow.jaql).toMatchObject({
+        sort: 'desc',
+        sortDetails: { dir: 'desc', field: 0, initialized: true },
+      });
     });
   });
 

@@ -4,7 +4,7 @@ title: PieStyleOptions
 
 # Interface PieStyleOptions
 
-Configuration options that define functional style of the various elements of Pie chart
+Configuration options that define functional style of the various elements of Pie chart.
 
 ## Properties
 
@@ -21,7 +21,7 @@ hide part of the data under the single category "Others".
 
 > **dataLimits**?: [`DataLimits`](interface.DataLimits.md)
 
-Data limit for series or categories that will be plotted
+Data limit for series or categories that will be plotted.
 
 ***
 
@@ -32,7 +32,7 @@ Data limit for series or categories that will be plotted
 Total height of the component, which is considered in the following order of priority:
 
 1. Value passed to this property (in pixels).
-2. Height of the container wrapping this component
+2. Height of the container wrapping this component.
 3. Default value of 400px (for component without header) or 425px (for component with header).
 
 ***
@@ -41,10 +41,10 @@ Total height of the component, which is considered in the following order of pri
 
 > **labels**?: [`Labels`](../type-aliases/type-alias.Labels.md)
 
-Configuration that defines behavior of data labels on Pie chart
+Configuration that defines behavior of data labels on Pie chart.
 
 ::: warning Deprecated
-Use seriesLabels instead
+Use seriesLabels instead.
 :::
 
 ***
@@ -53,7 +53,7 @@ Use seriesLabels instead
 
 > **legend**?: [`LegendOptions`](../type-aliases/type-alias.LegendOptions.md)
 
-Configuration for legend - a key that provides information about the data series or colors used in chart
+Configuration for legend - a key that provides information about the data series or colors used in chart.
 
 ***
 
@@ -61,7 +61,7 @@ Configuration for legend - a key that provides information about the data series
 
 > **semiCircle**?: `boolean`
 
-Boolean flag that defines if the pie chart should be displayed as a semi-circle
+Boolean flag that defines if the pie chart should be displayed as a semi-circle.
 
 ***
 
@@ -69,7 +69,7 @@ Boolean flag that defines if the pie chart should be displayed as a semi-circle
 
 > **seriesLabels**?: [`PieSeriesLabels`](../type-aliases/type-alias.PieSeriesLabels.md)
 
-Configuration for series labels - titles/names identifying data series in a chart
+Configuration for series labels - titles/names identifying data series in a chart.
 
 ***
 
@@ -77,7 +77,7 @@ Configuration for series labels - titles/names identifying data series in a char
 
 > **subtype**?: [`PieSubtype`](../type-aliases/type-alias.PieSubtype.md)
 
-Subtype of Pie chart
+Subtype of Pie chart.
 
 ***
 
@@ -87,6 +87,6 @@ Subtype of Pie chart
 
 Total width of the component, which is considered in the following order of priority:
 
-1. Value passed to this property (in pixels)
-2. Width of the container wrapping this component
-3. Default value of 400px
+1. Value passed to this property (in pixels).
+2. Width of the container wrapping this component.
+3. Default value of 400px.

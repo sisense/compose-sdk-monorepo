@@ -16,13 +16,13 @@ offers an alternative approach to the [useExecuteQuery](function.useExecuteQuery
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`ExecuteQueryProps`](../interfaces/interface.ExecuteQueryProps.md) | ExecuteQuery properties |
+| `props` | [`ExecuteQueryProps`](../interfaces/interface.ExecuteQueryProps.md) | ExecuteQuery properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-ExecuteQuery component
+ExecuteQuery component.
 
 ## Example
 

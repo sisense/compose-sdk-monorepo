@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/unbound-method */
 
 /** @vitest-environment jsdom */
-import { Attribute } from '@sisense/sdk-data';
+import type { Attribute } from '@sisense/sdk-data';
 import { type ClientApplication, getHierarchyModels } from '@sisense/sdk-ui-preact/internal';
-import { Mock, Mocked } from 'vitest';
+import type { Mock, Mocked } from 'vitest';
 
 import { HierarchyService } from './hierarchy.service';
-import { SisenseContextService } from './sisense-context.service';
+import type { SisenseContextService } from './sisense-context.service';
 
 vi.mock('../decorators/trackable.decorator', () => ({
   TrackableService: (_target: any, _key: string, descriptor: PropertyDescriptor) => descriptor,

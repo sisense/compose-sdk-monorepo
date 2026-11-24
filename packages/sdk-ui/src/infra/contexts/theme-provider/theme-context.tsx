@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 
-import { CompleteThemeSettingsInternal, ThemeConfig } from '@/types';
+import type { CompleteThemeSettingsInternal, ThemeConfig } from '@/types';
 
 import { getDefaultThemeSettings } from './default-theme-settings';
 
@@ -14,7 +14,7 @@ export const ThemeContext = createContext<{
 /**
  * Hook to get the current theme settings.
  *
- * @returns The current theme settings
+ * @returns The current theme settings.
  *
  * @sisenseInternal
  */

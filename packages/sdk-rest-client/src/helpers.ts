@@ -37,11 +37,11 @@ export const addQueryParamsToUrl = (url: string, params: { [key: string]: string
 };
 
 /**
- * Checks if API token or WAT token is pending (e.g., being generated)
+ * Checks if API token or WAT token is pending (e.g., being generated).
  *
- * @param token - API token
- * @param wat - WAT token
- * @returns true if the token is pending
+ * @param token - API token.
+ * @param wat - WAT token.
+ * @returns True if the token is pending.
  */
 export const isAuthTokenPending = (token?: string | null, wat?: string | null): boolean => {
   return token === null || wat === null;
@@ -51,9 +51,9 @@ export const isAuthTokenPending = (token?: string | null, wat?: string | null): 
  * Validates that a URL is safe from SSRF attacks by ensuring it only points to the allowed origin.
  * This ensures URLs are within the expected domain, preventing requests to unauthorized origins.
  *
- * @param url - The URL to validate
- * @param allowedOrigin - The allowed origin (protocol + hostname + port) that requests must match
- * @throws Error if the URL is invalid or represents an SSRF risk
+ * @param url - The URL to validate.
+ * @param allowedOrigin - The allowed origin (protocol + hostname + port) that requests must match.
+ * @throws Error if the URL is invalid or represents an SSRF risk.
  */
 export const validateUrl = (url: string, allowedOrigin: string): void => {
   if (!url || typeof url !== 'string') {

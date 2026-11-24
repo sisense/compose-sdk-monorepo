@@ -1,4 +1,4 @@
-import { SeriesLabels } from '../../../../types';
+import type { SeriesLabels } from '../../../../types';
 import { prepareDataLabelsOptions } from './series-labels';
 
 describe('prepareDataLabelsOptions', () => {

@@ -46,6 +46,7 @@ export const polar = defineBuiltInWidget({
           visibleWhen: { not: { slot: 'value', minItems: 2 } },
         },
       ] as const),
+      selection: ['category'],
     },
   },
   loadingSkeleton: 'polar',

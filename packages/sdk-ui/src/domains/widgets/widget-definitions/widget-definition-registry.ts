@@ -1,7 +1,4 @@
-import type { AnyCustomVisualization } from '@/infra/plugins/widget-plugins/types';
-
-import { PLUGIN_ABILITY_DEFAULTS } from '../widget-identity/ability-defaults';
-import { customWidgetKey, type WidgetKey } from '../widget-identity/widget-key';
+import type { WidgetKey } from '../widget-identity/widget-key';
 import type { ErasedWidgetDefinition } from './types';
 
 /**
@@ -23,18 +20,66 @@ export type RuntimeWidgetDefinitionSource = Exclude<WidgetDefinitionSource, 'int
  */
 export type InternalWidgetDefinitions = ReadonlyMap<WidgetKey, ErasedWidgetDefinition>;
 
-/** A runtime registry entry: the definition and the tier it was registered into. */
-type RuntimeEntry = {
-  readonly definition: ErasedWidgetDefinition;
-  readonly source: RuntimeWidgetDefinitionSource;
-};
+/**
+ * What a reader of the registry can do: look definitions up, never change them. The view handed to
+ * render-time readers is typed as this, so a definition is registered only through the root, which
+ * the writers take from their own context.
+ */
+export interface ReadonlyWidgetDefinitionRegistry {
+  /**
+   * Looks a widget definition up: with no tier the one its highest present tier holds (internal
+   * over plugin over legacy), otherwise the one that tier holds.
+   *
+   * @param key - The registry key.
+   * @param source - When set, returns the definition only if that tier holds the key.
+   * @returns The definition, or `undefined` when none matches.
+   */
+  get(key: WidgetKey, source?: WidgetDefinitionSource): ErasedWidgetDefinition | undefined;
+  /**
+   * Checks whether a widget definition is registered.
+   *
+   * @param key - The registry key.
+   * @param source - When set, checks only this tier.
+   * @returns `true` when a definition is registered under the key.
+   */
+  has(key: WidgetKey, source?: WidgetDefinitionSource): boolean;
+  /**
+   * Lists the widget definitions visible through the registry, one per key.
+   *
+   * @param source - When set, lists only this tier.
+   * @returns The matching definitions.
+   */
+  getAll(source?: WidgetDefinitionSource): readonly ErasedWidgetDefinition[];
+}
 
 /**
- * State the views of one registry share: the runtime entries, the change listeners, a version
- * that counts the changes to the entries, and the first registry (the stable handle writers keep).
+ * The runtime slots of one registry key: at most one definition per runtime tier. A plugin
+ * definition shadows a legacy one on the same key instead of replacing it, so removing the plugin
+ * reveals the legacy definition again.
+ */
+type RuntimeSlots = {
+  readonly [source in RuntimeWidgetDefinitionSource]?: ErasedWidgetDefinition;
+};
+
+/** The runtime tiers, highest precedence first: a key resolves to the first tier that holds it. */
+const RUNTIME_TIERS_BY_PRECEDENCE: readonly RuntimeWidgetDefinitionSource[] = ['plugin', 'legacy'];
+
+/**
+ * Resolves the runtime slots of a key to the definition the registry serves for it.
+ *
+ * @param slots - The slots of the key, or `undefined` when it holds none.
+ * @returns The definition of the highest present tier, or `undefined` when there is none.
+ */
+const visibleOf = (slots: RuntimeSlots | undefined): ErasedWidgetDefinition | undefined =>
+  slots && RUNTIME_TIERS_BY_PRECEDENCE.map((tier) => slots[tier]).find(Boolean);
+
+/**
+ * State the views of one registry share: the runtime slots by key, the change listeners, a version
+ * that counts the changes to the visible definitions, and the first registry (the stable handle
+ * writers keep).
  */
 type SharedRegistryState = {
-  readonly entries: Map<WidgetKey, RuntimeEntry>;
+  readonly entries: Map<WidgetKey, RuntimeSlots>;
   readonly listeners: Set<() => void>;
   readonly root: WidgetDefinitionRegistry;
   version: number;
@@ -43,30 +88,29 @@ type SharedRegistryState = {
 const includesInternal = (source: WidgetDefinitionSource | undefined): boolean =>
   source === undefined || source === 'internal';
 
-const matchesRuntimeSource = (
-  entry: RuntimeEntry,
-  source: WidgetDefinitionSource | undefined,
-): boolean => source === undefined || entry.source === source;
-
 /**
  * Registry of widget definitions, one per `WidgetDefinitionRegistryProvider`.
  *
- * Its contents change at runtime (plugin, legacy or late registration, unregistration). Each change
- * that alters an entry bumps {@link WidgetDefinitionRegistry.getVersion} and notifies the
- * subscribers; a registration that changes nothing does neither. Its `view` method returns a new
- * object over the same contents, which the provider hands out on each change so that memos keyed on
- * the registry re-run.
+ * It keeps one slot per tier per key: the static built-ins (`'internal'`) it was created with, and
+ * the runtime `'plugin'` and `'legacy'` tiers it is registered into. A key resolves to the highest
+ * tier that holds it — internal over plugin, plugin over legacy — so a plugin registered on a key
+ * the legacy tier already holds shadows it rather than replacing it, and unregistering the plugin
+ * reveals the legacy definition again. Within a tier the first registration wins.
  *
- * Lookups read the internal definitions it was created with (`'internal'`) first, then the runtime entries this
- * instance holds (`'plugin'` and `'legacy'`). Built-in definitions take precedence over plugins, and
- * plugins over legacy custom widgets; within a tier, the first registration wins.
+ * Its contents change at runtime (plugin, legacy or late registration, unregistration). Each change
+ * to the definition a key RESOLVES to bumps {@link WidgetDefinitionRegistry.getVersion} and notifies
+ * the subscribers; a change only to a shadowed tier, like registering a legacy definition under a
+ * plugin-held key, does neither, since the definition every key resolves to is unchanged — a
+ * tier-scoped read such as `getAll('legacy')` does see it, and sees it without a re-render. Its `view` method
+ * returns a new object over the same contents, which the provider hands out on each change so that
+ * memos keyed on the registry re-run.
  */
-export class WidgetDefinitionRegistry {
+export class WidgetDefinitionRegistry implements ReadonlyWidgetDefinitionRegistry {
   /** State shared with every view of this registry; its entries are the plugin and legacy tiers. */
   private readonly shared: SharedRegistryState;
 
   /**
-   * @param internalDefinitions - The static `'internal'` tier, read before the runtime entries. Held
+   * @param internalDefinitions - The static `'internal'` tier, read before the runtime tiers. Held
    *   by reference: pass a module-level map, not a copy.
    * @param shared - Internal: the state of the registry this one is a view of.
    */
@@ -77,14 +121,31 @@ export class WidgetDefinitionRegistry {
     this.shared = shared ?? { entries: new Map(), listeners: new Set(), root: this, version: 0 };
   }
 
-  private get entries(): Map<WidgetKey, RuntimeEntry> {
+  private get entries(): Map<WidgetKey, RuntimeSlots> {
     return this.shared.entries;
   }
 
-  /** Bumps the version and notifies the subscribers: called on every change to the entries. */
+  /** Bumps the version and notifies the subscribers: called when a key resolves to another definition. */
   private notifyChange(): void {
     this.shared.version += 1;
     this.shared.listeners.forEach((listener) => listener());
+  }
+
+  /**
+   * Writes the runtime slots of a key, dropping the key once it holds none, and notifies when the
+   * definition the key resolves to changed.
+   *
+   * @param key - The registry key.
+   * @param slots - The slots the key must hold.
+   */
+  private setSlots(key: WidgetKey, slots: RuntimeSlots): void {
+    const before = visibleOf(this.entries.get(key));
+    if (visibleOf(slots)) {
+      this.entries.set(key, slots);
+    } else {
+      this.entries.delete(key);
+    }
+    if (visibleOf(slots) !== before) this.notifyChange();
   }
 
   /**
@@ -101,7 +162,8 @@ export class WidgetDefinitionRegistry {
   };
 
   /**
-   * Returns the number of changes to the registry's contents so far.
+   * Returns the number of changes to the resolved definitions so far: a write that leaves every
+   * key's visible definition unchanged does not count.
    *
    * @returns The version.
    */
@@ -128,12 +190,13 @@ export class WidgetDefinitionRegistry {
   }
 
   /**
-   * Registers a widget definition into a runtime tier.
+   * Registers a widget definition into a runtime tier. The first registration into that tier wins:
+   * a tier that already holds the key keeps its definition. The other tier is untouched, so the
+   * registration may shadow a lower tier's definition, or be shadowed by a higher one.
    *
-   * A key held by a built-in definition is never replaced: a plugin registration there is ignored
-   * with a warning, a legacy one is ignored silently (Angular and Vue seed the built-in tabber as a
-   * legacy widget on every mount). A plugin registration replaces a legacy entry; any other
-   * registration on an existing key is ignored.
+   * A key held by a built-in definition is never registered into: a plugin registration there is
+   * ignored with a warning, a legacy one is ignored silently (Angular and Vue seed the built-in
+   * tabber as a legacy widget on every mount).
    *
    * @param definition - The definition to register; its `key` is the registry key.
    * @param source - The runtime tier to register into.
@@ -150,34 +213,32 @@ export class WidgetDefinitionRegistry {
       return;
     }
 
-    const existing = this.entries.get(key);
-    if (existing && !(existing.source === 'legacy' && source === 'plugin')) {
-      return;
-    }
+    const slots = this.entries.get(key);
+    if (slots?.[source]) return;
 
-    this.entries.set(key, { definition, source });
-    this.notifyChange();
+    this.setSlots(key, { ...slots, [source]: definition });
   }
 
   /**
-   * Removes a runtime entry. Only removes it when it belongs to the given tier; built-in
-   * definitions cannot be removed.
+   * Removes a runtime entry from the given tier only, revealing the next tier's definition when it
+   * holds one. Built-in definitions cannot be removed.
    *
    * @param key - The registry key.
-   * @param source - The runtime tier the entry must belong to.
+   * @param source - The runtime tier to remove from.
    */
   unregister(key: WidgetKey, source: RuntimeWidgetDefinitionSource): void {
-    if (this.entries.get(key)?.source === source) {
-      this.entries.delete(key);
-      this.notifyChange();
-    }
+    const slots = this.entries.get(key);
+    if (!slots?.[source]) return;
+
+    this.setSlots(key, { ...slots, [source]: undefined });
   }
 
   /**
-   * Looks up a widget definition, reading the built-in definitions first.
+   * Looks up a widget definition: with no tier the one its highest present tier holds, otherwise
+   * the one that tier holds.
    *
    * @param key - The registry key.
-   * @param source - When set, returns the definition only if it belongs to this tier.
+   * @param source - When set, returns the definition only if that tier holds the key.
    * @returns The definition, or `undefined` when none matches.
    */
   get(key: WidgetKey, source?: WidgetDefinitionSource): ErasedWidgetDefinition | undefined {
@@ -185,12 +246,14 @@ export class WidgetDefinitionRegistry {
     if (builtIn) {
       return includesInternal(source) ? builtIn : undefined;
     }
-    const entry = this.entries.get(key);
-    return entry && matchesRuntimeSource(entry, source) ? entry.definition : undefined;
+    const slots = this.entries.get(key);
+    if (source === undefined) return visibleOf(slots);
+    return source === 'internal' ? undefined : slots?.[source];
   }
 
   /**
-   * Checks whether a widget definition is registered.
+   * Checks whether a widget definition is registered. With a tier it answers for that tier alone,
+   * so a key the legacy tier holds under a shadowing plugin still answers `true` for `'legacy'`.
    *
    * @param key - The registry key.
    * @param source - When set, checks only this tier.
@@ -201,79 +264,22 @@ export class WidgetDefinitionRegistry {
   }
 
   /**
-   * Lists the widget definitions visible through this registry: built-ins first, then runtime
-   * entries in registration order.
+   * Lists the widget definitions visible through this registry: built-ins first, then the runtime
+   * keys in registration order, each one through the tier it resolves to — a shadowed definition is
+   * not listed beside the one shadowing it.
    *
    * @param source - When set, lists only this tier.
    * @returns The matching definitions.
    */
   getAll(source?: WidgetDefinitionSource): readonly ErasedWidgetDefinition[] {
     const builtIns = includesInternal(source) ? [...this.internalDefinitions.values()] : [];
-    const runtime = [...this.entries.values()]
-      .filter((entry) => matchesRuntimeSource(entry, source))
-      .map((entry) => entry.definition);
+    const runtime =
+      source === 'internal'
+        ? []
+        : [...this.entries.values()].flatMap((slots) => {
+            const definition = source === undefined ? visibleOf(slots) : slots[source];
+            return definition ? [definition] : [];
+          });
     return [...builtIns, ...runtime];
-  }
-
-  /**
-   * Registers a custom widget component under its `customWidgetType`, with the plugin default
-   * abilities. Compatibility accessor over {@link WidgetDefinitionRegistry.register}.
-   *
-   * @param customWidgetType - The custom widget type name, without the `custom:` prefix.
-   * @param component - The component rendering the custom widget.
-   * @param source - The runtime tier to register into.
-   */
-  registerComponent(
-    customWidgetType: string,
-    component: AnyCustomVisualization,
-    source: RuntimeWidgetDefinitionSource,
-  ): void {
-    this.register(
-      {
-        key: customWidgetKey(customWidgetType),
-        displayName: customWidgetType,
-        abilities: PLUGIN_ABILITY_DEFAULTS,
-        visualization: { Component: component },
-      },
-      source,
-    );
-  }
-
-  /**
-   * Removes a custom widget registered under its `customWidgetType`.
-   * Compatibility accessor over {@link WidgetDefinitionRegistry.unregister}.
-   *
-   * @param customWidgetType - The custom widget type name, without the `custom:` prefix.
-   * @param source - The runtime tier the entry must belong to.
-   */
-  unregisterComponent(customWidgetType: string, source: RuntimeWidgetDefinitionSource): void {
-    this.unregister(customWidgetKey(customWidgetType), source);
-  }
-
-  /**
-   * Gets the component of a custom widget by its `customWidgetType`, including the built-in tabber.
-   * Compatibility accessor over {@link WidgetDefinitionRegistry.get}.
-   *
-   * @param customWidgetType - The custom widget type name, without the `custom:` prefix.
-   * @param source - When set, returns the component only if its entry belongs to this tier.
-   * @returns The component, or `undefined` when none matches.
-   */
-  getComponent(
-    customWidgetType: string,
-    source?: RuntimeWidgetDefinitionSource,
-  ): AnyCustomVisualization | undefined {
-    return this.get(customWidgetKey(customWidgetType), source)?.visualization.Component;
-  }
-
-  /**
-   * Checks whether a custom widget is registered under its `customWidgetType`.
-   * Compatibility accessor over {@link WidgetDefinitionRegistry.has}.
-   *
-   * @param customWidgetType - The custom widget type name, without the `custom:` prefix.
-   * @param source - When set, checks only this tier.
-   * @returns `true` when a matching entry exists.
-   */
-  hasComponent(customWidgetType: string, source?: RuntimeWidgetDefinitionSource): boolean {
-    return this.has(customWidgetKey(customWidgetType), source);
   }
 }

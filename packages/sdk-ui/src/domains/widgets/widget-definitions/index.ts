@@ -19,9 +19,13 @@ export {
   isDataPanelInputVisible,
   isValidCondition,
 } from '../widget-metadata/condition';
-export { eraseWidgetDefinition, renderWidgetBody } from './erase-widget-definition';
+export { eraseWidgetDefinition, widgetBodyAs } from './erase-widget-definition';
+export { useBuiltInWidgetDefinition } from './use-built-in-widget-definition';
+export { useCustomWidgetDefinition } from './use-custom-widget-definition';
+export { useWidgetMetadata } from './use-widget-metadata';
 export {
   type InternalWidgetDefinitions,
+  type ReadonlyWidgetDefinitionRegistry,
   type RuntimeWidgetDefinitionSource,
   type WidgetDefinitionSource,
   WidgetDefinitionRegistry,

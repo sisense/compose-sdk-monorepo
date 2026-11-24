@@ -1,14 +1,14 @@
-import { Filter, FilterRelations } from '@sisense/sdk-data';
+import type { Filter, FilterRelations } from '@sisense/sdk-data';
 
-import {
+import type {
   DashboardModel,
   SpecificWidgetOptions,
   WidgetsPanelLayout,
 } from '@/domains/dashboarding/dashboard-model';
-import { TabberConfig } from '@/domains/dashboarding/hooks/use-tabber';
+import type { TabberConfig } from '@/domains/dashboarding/hooks/use-tabber';
 import type { WidgetPropsUpdate } from '@/domains/dashboarding/persistence/update-types.js';
 import type { WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
-import { WidgetModel } from '@/domains/widgets/widget-model';
+import type { WidgetModel } from '@/domains/widgets/widget-model';
 
 export type UseDashboardModelState = DashboardModel | null;
 
@@ -157,7 +157,7 @@ export type UseDashboardModelLayoutUpdateAction = {
 
 /**
  * Widgets delete action for the dashboard model state used in {@link useDashboardModel}.
- * {@link UseDashboardWidgetsDeleteAction} is dispatched with
+ * It is dispatched with
  * {@link UseDashboardModelActionType.WIDGETS_DELETE}.
  */
 export type UseDashboardWidgetsDeleteAction = {

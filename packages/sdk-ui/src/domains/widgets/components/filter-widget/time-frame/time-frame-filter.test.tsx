@@ -52,11 +52,12 @@ const setup = (props: Partial<React.ComponentProps<typeof TimeFrameFilter>> = {}
 };
 
 describe('TimeFrameFilter — closed trigger', () => {
-  it('reads the placeholder when nothing is selected', () => {
+  it('reads "Set filter" as its value when nothing is selected', () => {
     setup();
-    // The trigger is a Selector input; its value is empty and placeholder is the shared key.
+    // "Set filter" is the empty trigger's value, in primary ink, as the List's and the
+    // Condition's; the placeholder still carries it for an assistive reader.
     const trigger = screen.getByTestId('filter-widget-time-frame-trigger');
-    expect(trigger).toHaveValue('');
+    expect(trigger).toHaveValue('filterWidget.placeholders.setFilter');
     expect(trigger).toHaveAttribute('placeholder', 'filterWidget.placeholders.setFilter');
   });
 
@@ -69,7 +70,7 @@ describe('TimeFrameFilter — closed trigger', () => {
   it('treats an unknown / withdrawn selectedKey as nothing-selected', () => {
     setup({ selectedKey: 'last:99:Decade' });
     const trigger: HTMLInputElement = screen.getByTestId('filter-widget-time-frame-trigger');
-    expect(trigger.value).toBe('');
+    expect(trigger.value).toBe('filterWidget.placeholders.setFilter');
   });
 });
 

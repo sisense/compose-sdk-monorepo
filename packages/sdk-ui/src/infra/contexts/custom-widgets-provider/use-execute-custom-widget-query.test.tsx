@@ -1,6 +1,7 @@
-import { measureFactory, QueryResultData } from '@sisense/sdk-data';
+import type { QueryResultData } from '@sisense/sdk-data';
+import { measureFactory } from '@sisense/sdk-data';
 import { renderHook } from '@testing-library/react';
-import { Mock } from 'vitest';
+import type { Mock } from 'vitest';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import { useExecuteQuery } from '@/domains/query-execution/hooks/use-execute-query';
@@ -8,7 +9,7 @@ import {
   applyFormatPlainText,
   getCompleteNumberFormatConfig,
 } from '@/domains/visualizations/core/chart-options-processor/translations/number-format-config';
-import { GenericDataOptions } from '@/types';
+import type { GenericDataOptions } from '@/types';
 
 import {
   extractDimensionsAndMeasures,

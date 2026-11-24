@@ -1,7 +1,7 @@
-import { Mock } from 'vitest';
+import type { Mock } from 'vitest';
 
 import { withCalculatedDimensionParseCache } from './calculated-dimension-datatype-cache.js';
-import { ParseCalculatedDimensionFn } from './enrich-calculated-dimension-datatypes.js';
+import type { ParseCalculatedDimensionFn } from './enrich-calculated-dimension-datatypes.js';
 
 const DATA_SOURCE = 'Sample ECommerce';
 const FORMULA = 'right([ageRange], 1)';

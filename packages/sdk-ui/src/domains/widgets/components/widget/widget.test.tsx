@@ -4,7 +4,7 @@ import { render } from '@testing-library/react';
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 
 import { CommonWidget } from '../common-widget';
-import { WidgetProps } from './types';
+import type { WidgetProps } from './types';
 import { Widget } from './widget';
 
 // Mock the CommonWidget component

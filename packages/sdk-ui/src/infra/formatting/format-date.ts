@@ -30,7 +30,7 @@ export type FormatDateOptions = {
  * provided format mask.
  *
  * Accepts standard [date-fns format tokens](https://date-fns.org/v2.30.0/docs/format)
- * plus the SDK's extended Angular-style masks (locale-aware; examples use en-US):
+ * plus the SDK's extended Angular-style masks, listed below (locale-aware; examples use en-US).
  *
  * ```
  * shortDate   → '3/15/26'                  (M/d/yy)
@@ -76,7 +76,7 @@ export function formatDate(
 }
 
 /**
- * Returns a default date-format mask for a given granularity level from {@link @sisense/sdk-data!DateLevels | `DateLevels`}
+ * Returns a default date-format mask for a given granularity level from {@link @sisense/sdk-data!DateLevels | `DateLevels`}.
  *
  * Falls back to default `'fullDate'` for unknown or absent granularities.
  *

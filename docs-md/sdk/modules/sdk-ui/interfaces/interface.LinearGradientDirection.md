@@ -21,7 +21,7 @@ const direction: LinearGradientDirection = {
 
 > **x1**: `number`
 
-X coordinate of the start point (0-1)
+X coordinate of the start point (0-1).
 
 ***
 
@@ -29,7 +29,7 @@ X coordinate of the start point (0-1)
 
 > **x2**: `number`
 
-X coordinate of the end point (0-1)
+X coordinate of the end point (0-1).
 
 ***
 
@@ -37,7 +37,7 @@ X coordinate of the end point (0-1)
 
 > **y1**: `number`
 
-Y coordinate of the start point (0-1)
+Y coordinate of the start point (0-1).
 
 ***
 
@@ -45,4 +45,4 @@ Y coordinate of the start point (0-1)
 
 > **y2**: `number`
 
-Y coordinate of the end point (0-1)
+Y coordinate of the end point (0-1).

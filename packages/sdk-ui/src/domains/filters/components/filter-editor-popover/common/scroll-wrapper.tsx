@@ -1,4 +1,5 @@
-import { CSSProperties, ReactNode, useCallback, useEffect, useMemo, useRef } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import styled from '@emotion/styled';
 import throttle from 'lodash-es/throttle';

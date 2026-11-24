@@ -1,10 +1,9 @@
-import {
-  AreamapChartDataOptions,
+import type {
   ChartDataOptions,
   PivotTableDataOptions,
   TableDataOptions,
 } from '@/domains/visualizations/core/chart-data-options/types.js';
-import { DynamicChartType } from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
+import type { DynamicChartType } from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
 
 // A union of top-level data options types we might return
 export type WidgetDataOptions = ChartDataOptions | TableDataOptions | PivotTableDataOptions;
@@ -48,7 +47,7 @@ export function getWidgetTypeDefaultDataOptions(
     // Geo charts
     case 'areamap':
       // 'geo' is required in AreamapChartDataOptions. Leave defaults empty as a Partial.
-      return {} as Partial<AreamapChartDataOptions>;
+      return {};
     case 'scattermap':
       return { geo: [] };
 

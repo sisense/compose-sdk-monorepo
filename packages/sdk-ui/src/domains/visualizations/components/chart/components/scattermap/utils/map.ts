@@ -1,6 +1,7 @@
-import leaflet, { type FitBoundsOptions } from 'leaflet';
+import type leaflet from 'leaflet';
+import { type FitBoundsOptions } from 'leaflet';
 
-import { CompleteThemeSettingsInternal } from '@/types.js';
+import type { CompleteThemeSettingsInternal } from '@/types.js';
 
 const DEFAULT_ANIMATION_DURATION = 250;
 

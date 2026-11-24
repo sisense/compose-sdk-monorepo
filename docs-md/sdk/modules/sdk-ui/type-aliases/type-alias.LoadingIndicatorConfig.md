@@ -6,7 +6,7 @@ title: LoadingIndicatorConfig
 
 > **LoadingIndicatorConfig**: `object`
 
-A config that defines the behavior of the loading indicator
+A config that defines the behavior of the loading indicator.
 
 ## Type declaration
 
@@ -24,7 +24,7 @@ Applies to both kinds of load, unless `initial.delay` or `refresh.delay` overrid
 
 **enabled**?: `boolean`
 
-Boolean flag that defines if the loading indicator should be shown
+Boolean flag that defines if the loading indicator should be shown.
 
 ***
 

@@ -4,7 +4,7 @@ title: FunnelStyleOptions
 
 # Interface FunnelStyleOptions
 
-Configuration options that define functional style of the various elements of FunnelChart
+Configuration options that define functional style of the various elements of FunnelChart.
 
 ## Properties
 
@@ -12,7 +12,7 @@ Configuration options that define functional style of the various elements of Fu
 
 > **dataLimits**?: [`DataLimits`](interface.DataLimits.md)
 
-Data limit for series or categories that will be plotted
+Data limit for series or categories that will be plotted.
 
 ***
 
@@ -20,7 +20,7 @@ Data limit for series or categories that will be plotted
 
 > **funnelDirection**?: `"inverted"` \| `"regular"`
 
-Direction of FunnelChart narrowing
+Direction of FunnelChart narrowing.
 
 ***
 
@@ -28,7 +28,7 @@ Direction of FunnelChart narrowing
 
 > **funnelSize**?: `"narrow"` \| `"regular"` \| `"wide"`
 
-Visual size of the lowest slice (degree of funnel narrowing from highest to lowest slices)
+Visual size of the lowest slice (degree of funnel narrowing from highest to lowest slices).
 
 ***
 
@@ -36,7 +36,7 @@ Visual size of the lowest slice (degree of funnel narrowing from highest to lowe
 
 > **funnelType**?: `"pinched"` \| `"regular"`
 
-Visual type of the lowest slice of FunnelChart
+Visual type of the lowest slice of FunnelChart.
 
 ***
 
@@ -47,7 +47,7 @@ Visual type of the lowest slice of FunnelChart
 Total height of the component, which is considered in the following order of priority:
 
 1. Value passed to this property (in pixels).
-2. Height of the container wrapping this component
+2. Height of the container wrapping this component.
 3. Default value of 400px (for component without header) or 425px (for component with header).
 
 ***
@@ -56,10 +56,10 @@ Total height of the component, which is considered in the following order of pri
 
 > **labels**?: [`Labels`](../type-aliases/type-alias.Labels.md)
 
-Configuration that defines behavior of data labels on FunnelChart
+Configuration that defines behavior of data labels on FunnelChart.
 
 ::: warning Deprecated
-Use seriesLabels instead
+Use seriesLabels instead.
 :::
 
 ***
@@ -68,7 +68,7 @@ Use seriesLabels instead
 
 > **legend**?: [`LegendOptions`](../type-aliases/type-alias.LegendOptions.md)
 
-Configuration for legend - a key that provides information about the data series or colors used in chart
+Configuration for legend - a key that provides information about the data series or colors used in chart.
 
 ***
 
@@ -76,7 +76,7 @@ Configuration for legend - a key that provides information about the data series
 
 > **seriesLabels**?: [`FunnelSeriesLabels`](interface.FunnelSeriesLabels.md)
 
-Configuration for series labels
+Configuration for series labels.
 
 ***
 
@@ -84,7 +84,7 @@ Configuration for series labels
 
 > **subtype**?: `undefined`
 
-Subtype of FunnelChart
+Subtype of FunnelChart.
 
 ***
 
@@ -94,6 +94,6 @@ Subtype of FunnelChart
 
 Total width of the component, which is considered in the following order of priority:
 
-1. Value passed to this property (in pixels)
-2. Width of the container wrapping this component
-3. Default value of 400px
+1. Value passed to this property (in pixels).
+2. Width of the container wrapping this component.
+3. Default value of 400px.

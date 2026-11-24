@@ -1,8 +1,8 @@
 import { createContext, useContext } from 'react';
 
-import { TrackingEventDetails } from '@sisense/sdk-tracking';
+import type { TrackingEventDetails } from '@sisense/sdk-tracking';
 
-import { SisenseContextProviderProps } from '../../..';
+import type { SisenseContextProviderProps } from '../../..';
 import type { LoadingIndicatorConfig } from '../../../types';
 import { type ClientApplication } from '../../app/types';
 

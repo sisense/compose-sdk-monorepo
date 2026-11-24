@@ -66,7 +66,8 @@ export type PlanChipsInput = {
  * @returns The ids to show.
  */
 function surface(leading: readonly string[], selected: string | null): string[] {
-  if (!selected || leading.length === 0 || leading.includes(selected)) {
+  /* `null`, not falsy: an empty-string value is a real item (value chips) and is surfaced too. */
+  if (selected === null || leading.length === 0 || leading.includes(selected)) {
     return [...leading];
   }
   return [...leading.slice(0, -1), selected];

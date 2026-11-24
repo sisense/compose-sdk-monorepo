@@ -12,7 +12,7 @@ title: ScatterDataPointsEvent
 
 **nativeEvent**: `MouseEvent`
 
-Native MouseEvent
+Native MouseEvent.
 
 ***
 
@@ -20,4 +20,4 @@ Native MouseEvent
 
 **points**: [`ScatterDataPoint`](type-alias.ScatterDataPoint.md)[]
 
-Data points that were selected
+Data points that were selected.

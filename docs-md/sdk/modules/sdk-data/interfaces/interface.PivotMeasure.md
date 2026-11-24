@@ -4,7 +4,7 @@ title: PivotMeasure
 
 # Interface PivotMeasure
 
-Wrapped measure with additional options for pivot table
+Wrapped measure with additional options for pivot table.
 
 ## Properties
 

@@ -1,7 +1,9 @@
 import { Inject, Injectable, InjectionToken, Optional } from '@angular/core';
 import type { SisenseContextProviderProps } from '@sisense/sdk-ui-preact';
-import { ClientApplication, createClientApplication } from '@sisense/sdk-ui-preact/internal';
-import { concat, firstValueFrom, Observable, of, ReplaySubject } from 'rxjs';
+import type { ClientApplication } from '@sisense/sdk-ui-preact/internal';
+import { createClientApplication } from '@sisense/sdk-ui-preact/internal';
+import type { Observable } from 'rxjs';
+import { concat, firstValueFrom, of, ReplaySubject } from 'rxjs';
 
 /**
  * Configurations and authentication for Sisense Context.
@@ -10,7 +12,7 @@ import { concat, firstValueFrom, Observable, of, ReplaySubject } from 'rxjs';
  *
  * - {@link @sisense/sdk-ui-angular!SisenseContextConfig.ssoEnabled | `ssoEnabled`}
  * - {@link @sisense/sdk-ui-angular!SisenseContextConfig.token | `token`}
- * - {@link @sisense/sdk-ui-angular!SisenseContextConfig.wat | `wat`}
+ * - {@link @sisense/sdk-ui-angular!SisenseContextConfig.wat | `wat`}.
  *
  * @public
  */
@@ -21,18 +23,18 @@ export interface SisenseContextConfig extends Omit<SisenseContextProviderProps, 
  */
 type AppState =
   | {
-      /** Successfully initialized client application */
+      /** Successfully initialized client application. */
       readonly app: ClientApplication;
       readonly error?: never;
     }
   | {
-      /** Error that occurred during initialization or connection */
+      /** Error that occurred during initialization or connection. */
       readonly error: Error;
       readonly app?: never;
     };
 
 /**
- * Token used to inject {@link SisenseContextConfig} into your application
+ * Token used to inject {@link SisenseContextConfig} into your application.
  *
  * @example
  * Example of importing {@link SdkUiModule} and injecting {@link SisenseContextConfig} into your application:
@@ -116,8 +118,8 @@ export class SisenseContextService {
    * It waits for the latest state from the reactive stream and either returns
    * the application or throws the error if initialization failed.
    *
-   * @returns Promise that resolves to the ClientApplication instance
-   * @throws {Error} When the service is not initialized or when application creation failed
+   * @returns Promise that resolves to the ClientApplication instance.
+   * @throws {Error} When the service is not initialized or when application creation failed.
    *
    * @internal
    */
@@ -144,7 +146,7 @@ export class SisenseContextService {
    * If the service is not initialized, it immediately emits an error state
    * followed by any future state changes once initialization occurs.
    *
-   * @returns Observable stream of AppState changes
+   * @returns Observable stream of AppState changes.
    *
    * @internal
    */
@@ -162,7 +164,7 @@ export class SisenseContextService {
   /**
    * Retrieves the current {@link SisenseContextConfig} configuration object.
    *
-   * @returns The current configuration object, or undefined if not yet configured
+   * @returns The current configuration object, or undefined if not yet configured.
    */
   getConfig(): SisenseContextConfig | undefined {
     return this.config;
@@ -174,8 +176,8 @@ export class SisenseContextService {
    * This method allows to establish a connection to a Sisense instance.
    * It could be used as runtime alternative to {@link SISENSE_CONTEXT_CONFIG_TOKEN} based configuration.
    *
-   * @param config - Configuration object
-   * @returns Promise that resolves when configuration is complete (success or failure)
+   * @param config - Configuration object.
+   * @returns Promise that resolves when configuration is complete (success or failure).
    *
    * @example
    * Basic configuration:

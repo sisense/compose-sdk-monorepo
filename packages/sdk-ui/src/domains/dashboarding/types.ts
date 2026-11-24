@@ -3,6 +3,8 @@ import type { DataSource, Filter, FilterRelations } from '@sisense/sdk-data';
 import type { DashboardHeaderConfig } from '@/domains/dashboarding/components/dashboard-header/dashboard-header-config';
 import type {
   DashboardStyleOptions,
+  DashboardUserAuth,
+  SpecificWidgetOptions,
   WidgetsOptions,
   WidgetsPanelLayout,
 } from '@/domains/dashboarding/dashboard-model';
@@ -13,6 +15,7 @@ import type { HeaderItem } from '@/domains/shared/header';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 
 import type { DashboardPersistenceManager } from './persistence/types.js';
+import type { DashboardController } from './state/controller.js';
 
 export type {
   DashboardStyleOptions,
@@ -36,9 +39,9 @@ export type {
  * @public
  */
 export interface DashboardFiltersUpdatedEvent {
-  /** Event type */
+  /** Event type. */
   type: 'filters/updated';
-  /** New filters or filter relations after the update*/
+  /** New filters or filter relations after the update. */
   payload: Filter[] | FilterRelations;
 }
 
@@ -48,7 +51,7 @@ export interface DashboardFiltersUpdatedEvent {
  * @public
  */
 export interface DashboardFiltersPanelCollapseChangedEvent {
-  /** Event type */
+  /** Event type. */
   type: 'filtersPanel/collapse/changed';
   /** Is the filters panel collapsed? */
   payload: boolean;
@@ -66,9 +69,9 @@ export interface DashboardFiltersPanelCollapseChangedEvent {
  * @public
  */
 export interface DashboardWidgetsPanelLayoutUpdatedEvent {
-  /** Event type */
+  /** Event type. */
   type: 'widgetsPanel/layout/updated';
-  /** The new widgets panel layout */
+  /** The new widgets panel layout. */
   payload: WidgetsPanelLayout;
 }
 
@@ -78,7 +81,7 @@ export interface DashboardWidgetsPanelLayoutUpdatedEvent {
  * @public
  */
 export interface DashboardWidgetsPanelIsEditingChangedEvent {
-  /** Event type */
+  /** Event type. */
   type: 'widgetsPanel/editMode/isEditing/changed';
   /** Is the widgets panel layout in editing state? */
   payload: boolean;
@@ -100,7 +103,7 @@ export interface DashboardWidgetsDeletedEvent {
    * Event type.
    */
   type: 'widgets/deleted';
-  /** The oids of the widgets deleted */
+  /** The oids of the widgets deleted. */
   payload: string[];
 }
 
@@ -113,23 +116,68 @@ export interface DashboardWidgetsDeletedEvent {
  * @beta
  */
 export interface DashboardWidgetDateLevelChangedEvent {
-  /** Event type */
+  /** Event type. */
   type: 'widget/dateLevelChanged';
-  /** Widget oid and the JAQL level descriptor of the new granularity */
+  /** Widget oid and the JAQL level descriptor of the new granularity. */
   payload: {
-    /** The oid of the changed widget */
+    /** The oid of the changed widget. */
     widgetId: string;
-    /** JAQL of the attribute at the new date level */
+    /** JAQL of the attribute at the new date level. */
     levelJaql: {
-      /** Dimension expression (e.g. `[Commerce.Date (Calendar)]`) */
+      /** Dimension expression (e.g. `[Commerce.Date (Calendar)]`). */
       dim?: string;
-      /** Date level of aggregated datetime attributes (e.g. `years`) */
+      /** Date level of aggregated datetime attributes (e.g. `years`). */
       level?: string;
-      /** Date level of non-aggregated datetime attributes */
+      /** Date level of non-aggregated datetime attributes. */
       dateTimeLevel?: string;
-      /** Bucket size in minutes for the `minutes` level */
+      /** Bucket size in minutes for the `minutes` level. */
       bucket?: string;
     } & Record<string, unknown>;
+    /**
+     * The place of the dimension that moved, for a filter widget with several `dimensions`.
+     * Omitted for a widget with one.
+     */
+    index?: number;
+  };
+}
+
+/**
+ * Event triggered when a widget is added to the dashboard, for example by duplicating a widget.
+ *
+ * @remarks
+ * A host that owns `widgets` must apply this event (add the widget, adopt the layout and the
+ * widget options) or the widget is dropped on the next props change.
+ *
+ * @beta
+ */
+export interface DashboardWidgetsAddedEvent {
+  /** Event type. */
+  type: 'widgets/added';
+  /** The added widget and where it was placed. */
+  payload: {
+    /** The added widget, with its persisted id when the dashboard is persisted. */
+    widget: WidgetProps;
+    /** The widgets panel layout including the added widget. */
+    widgetsPanelLayout: WidgetsPanelLayout;
+    /** The dashboard-level options of the added widget. */
+    widgetOptions?: SpecificWidgetOptions;
+  };
+}
+
+/**
+ * Event triggered when a widget's props are updated, for example when it is renamed.
+ *
+ * @beta
+ */
+export interface DashboardWidgetUpdatedEvent {
+  /** Event type. */
+  type: 'widget/updated';
+  /** The updated widget and the changed props. */
+  payload: {
+    /** The id of the updated widget. */
+    widgetId: string;
+    /** The changed props. */
+    delta: Partial<WidgetProps>;
   };
 }
 
@@ -152,7 +200,9 @@ export type DashboardChangeEvent =
   | DashboardWidgetsPanelLayoutUpdatedEvent
   | DashboardWidgetsPanelIsEditingChangedEvent
   | DashboardWidgetsDeletedEvent
-  | DashboardWidgetDateLevelChangedEvent;
+  | DashboardWidgetDateLevelChangedEvent
+  | DashboardWidgetsAddedEvent
+  | DashboardWidgetUpdatedEvent;
 
 /**
  * Props of the {@link DashboardById} component.
@@ -169,6 +219,14 @@ export interface DashboardByIdProps {
    * The configuration for the dashboard.
    */
   config?: DashboardByIdConfig;
+
+  /**
+   * Receives the dashboard's controller when it is ready, and `null` when it is disposed (on
+   * unmount or when another dashboard is loaded).
+   *
+   * @sisenseInternal
+   */
+  onControllerReady?: (controller: DashboardController | null) => void;
 }
 
 /**
@@ -530,7 +588,7 @@ export interface DashboardProps {
    * @internal
    */
   id?: string;
-  /** The title of the dashboard */
+  /** The title of the dashboard. */
   title?: string;
   /**
    * Dashboard layout options.
@@ -540,25 +598,43 @@ export interface DashboardProps {
    * The configuration for the dashboard.
    */
   config?: DashboardConfig;
-  /** The widgets to render in the dashboard */
+  /** The widgets to render in the dashboard. */
   widgets: WidgetProps[];
-  /** The dashboard filters to be applied to each of the widgets based on the widget filter options */
+  /** The dashboard filters to be applied to each of the widgets based on the widget filter options. */
   filters?: Filter[] | FilterRelations;
-  /** The default data source to use for the dashboard */
+  /** The default data source to use for the dashboard. */
   defaultDataSource?: DataSource;
-  /** The options for each of the widgets */
+  /** The options for each of the widgets. */
   widgetsOptions?: WidgetsOptions;
-  /** The style options for the dashboard */
+  /** The style options for the dashboard. */
   styleOptions?: DashboardStyleOptions;
   /**
    * Callback to receive changes.
    *
    * This callback is invoked when the dashboard state changes, such as filter updates,
    * layout changes, or widget deletions. See {@link DashboardChangeEvent} for all possible event types.
+   * A host that owns `widgets` must apply `widgets/added`, or pass server-backed props
+   * (`DashboardById`).
    *
    * @param event The event that occurred.
    */
   onChange?: (event: DashboardChangeEvent) => void;
+
+  /**
+   * Receives the dashboard's controller when it is ready, and `null` when it is disposed (on
+   * unmount or when the dashboard identity changes). A host that owns `widgets` must apply the
+   * `widgets/added` change event, or pass server-backed props as `DashboardById` does.
+   *
+   * @sisenseInternal
+   */
+  onControllerReady?: (controller: DashboardController | null) => void;
+
+  /**
+   * The current user's rights on the dashboard, exposed through the controller's state.
+   *
+   * @internal
+   */
+  userAuth?: DashboardUserAuth;
   /**
    * Persistence manager for the dashboard.
    * @sisenseInternal

@@ -1,6 +1,6 @@
 import { colorChineseSilver, colorWhite } from '../../chart-data-options/coloring/consts';
-import { AxisSettings } from './axis-section.js';
-import { HighchartsType } from './translations-to-highcharts.js';
+import type { AxisSettings } from './axis-section.js';
+import type { HighchartsType } from './translations-to-highcharts.js';
 
 type Navigator = {
   series: { type: HighchartsType; dataGrouping: { enabled: boolean } };

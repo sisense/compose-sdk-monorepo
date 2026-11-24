@@ -6,4 +6,4 @@ title: SankeyChartType
 
 > **SankeyChartType**: `"sankey"`
 
-Sankey chart types
+Sankey chart types.

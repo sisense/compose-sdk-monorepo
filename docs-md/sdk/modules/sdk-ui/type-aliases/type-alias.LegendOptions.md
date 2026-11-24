@@ -14,7 +14,7 @@ Options that define legend - a key that provides information about the data seri
 
 **align**?: `"center"` \| `"left"` \| `"right"`
 
-Horizontal alignment of the legend
+Horizontal alignment of the legend.
 
 ***
 
@@ -22,7 +22,7 @@ Horizontal alignment of the legend
 
 **backgroundColor**?: [`GradientColor`](type-alias.GradientColor.md) \| `string`
 
-Background color of the legend
+Background color of the legend.
 
 ***
 
@@ -30,7 +30,7 @@ Background color of the legend
 
 **borderColor**?: [`GradientColor`](type-alias.GradientColor.md) \| `string`
 
-Color of the legend border
+Color of the legend border.
 
 ***
 
@@ -52,7 +52,7 @@ Border radius in pixels applied to the legend border, if visible.
 
 **borderWidth**?: `number`
 
-Width of the legend border in pixels
+Width of the legend border in pixels.
 
 ***
 
@@ -60,7 +60,7 @@ Width of the legend border in pixels
 
 **enabled**: `boolean`
 
-Boolean flag that defines if legend should be shown on the chart
+Boolean flag that defines if legend should be shown on the chart.
 
 ***
 
@@ -82,7 +82,7 @@ false
 
 **items**?: [`LegendItemsOptions`](../interfaces/interface.LegendItemsOptions.md)
 
-Configuration for legend items
+Configuration for legend items.
 
 ***
 
@@ -90,7 +90,7 @@ Configuration for legend items
 
 **margin**?: `number`
 
-Margin in pixels between the legend and the axis labels or plot area
+Margin in pixels between the legend and the axis labels or plot area.
 
 ***
 
@@ -99,7 +99,7 @@ Margin in pixels between the legend and the axis labels or plot area
 **maxHeight**?: `number`
 
 Maximum height of the legend in pixels.
-When the maximum height is exceeded by the number of items in the legend, scroll navigation arrows will appear
+When the maximum height is exceeded by the number of items in the legend, scroll navigation arrows will appear.
 
 ***
 
@@ -107,7 +107,7 @@ When the maximum height is exceeded by the number of items in the legend, scroll
 
 **padding**?: `number`
 
-Padding inside the legend, in pixels
+Padding inside the legend, in pixels.
 
 ***
 
@@ -115,10 +115,10 @@ Padding inside the legend, in pixels
 
 **position**?: [`LegendPosition`](type-alias.LegendPosition.md)
 
-Position of the legend
+Position of the legend.
 
 ::: warning Deprecated
-Please use `align`, `verticalAlign` and `items.layout` properties instead
+Please use `align`, `verticalAlign` and `items.layout` properties instead.
 :::
 
 ***
@@ -155,7 +155,7 @@ false
 
 **shadow**?: `boolean`
 
-Whether to show shadow on the legend
+Whether to show shadow on the legend.
 
 ***
 
@@ -163,7 +163,7 @@ Whether to show shadow on the legend
 
 **symbols**?: [`LegendSymbolsOptions`](../interfaces/interface.LegendSymbolsOptions.md)
 
-Configuration for legend symbols in pixels
+Configuration for legend symbols in pixels.
 
 ***
 
@@ -171,7 +171,7 @@ Configuration for legend symbols in pixels
 
 **title**?: [`LegendTitleOptions`](../interfaces/interface.LegendTitleOptions.md)
 
-Configuration for the legend title
+Configuration for the legend title.
 
 ***
 
@@ -179,7 +179,7 @@ Configuration for the legend title
 
 **verticalAlign**?: `"bottom"` \| `"middle"` \| `"top"`
 
-Vertical alignment of the legend
+Vertical alignment of the legend.
 
 ***
 
@@ -187,7 +187,7 @@ Vertical alignment of the legend
 
 **width**?: `number` \| `string`
 
-Width of the legend, specified in pixels e.g. `200` or percentage of the chart width e.g. `'30%'`
+Width of the legend, specified in pixels e.g. `200` or percentage of the chart width e.g. `'30%'`.
 
 ***
 

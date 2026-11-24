@@ -18,9 +18,9 @@ type GroupedFilterTooltipProps = {
 /**
  * Grouped-filter tooltip body: bold column names, collapse after 10 rows.
  *
- * @param lines - Filter rows to list (`column` bold, then value)
- * @param open - Whether the hosting pill tooltip is open; expansion resets when this becomes false
- * @returns Tooltip body, or `null` when `lines` is empty
+ * @param lines - Filter rows to list (`column` bold, then value).
+ * @param open - Whether the hosting pill tooltip is open; expansion resets when this becomes false.
+ * @returns Tooltip body, or `null` when `lines` is empty.
  */
 export const GroupedFilterTooltip: FunctionComponent<GroupedFilterTooltipProps> = ({
   lines,

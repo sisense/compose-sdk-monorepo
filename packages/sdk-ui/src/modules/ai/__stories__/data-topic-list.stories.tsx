@@ -1,4 +1,4 @@
-import { Meta } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 
 import { templateForComponent } from '../../../__stories__/template';
 import { DataTopicList as DataTopicListComponent } from '../data-topics';

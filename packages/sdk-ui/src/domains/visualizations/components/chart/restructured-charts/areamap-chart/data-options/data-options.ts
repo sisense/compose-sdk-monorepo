@@ -1,7 +1,7 @@
-import { Attribute, Measure } from '@sisense/sdk-data';
+import type { Attribute, Measure } from '@sisense/sdk-data';
 import isArray from 'lodash-es/isArray.js';
 
-import {
+import type {
   AreamapChartDataOptions,
   AreamapChartDataOptionsInternal,
   ChartDataOptions,
@@ -13,7 +13,7 @@ import {
   normalizeMeasureColumn,
 } from '@/domains/visualizations/core/chart-data-options/utils.js';
 
-import { ChartBuilder } from '../../types.js';
+import type { ChartBuilder } from '../../types.js';
 
 export const dataOptionsTranslators: ChartBuilder<'areamap'>['dataOptions'] = {
   translateDataOptionsToInternal: function (

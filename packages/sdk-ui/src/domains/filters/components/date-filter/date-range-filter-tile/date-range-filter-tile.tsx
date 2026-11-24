@@ -26,15 +26,15 @@ import { useDateLimits } from './use-date-limits';
  */
 export interface DateRangeFilterTileProps {
   /**
-   * Filter tile title
+   * Filter tile title.
    */
   title: string;
   /**
-   * Date level attribute the filter is based on
+   * Date level attribute the filter is based on.
    */
   attribute: LevelAttribute;
   /**
-   * Data source the query is run against - e.g. `Sample ECommerce`
+   * Data source the query is run against - e.g. `Sample ECommerce`.
    *
    * If not specified, the query will use the `defaultDataSource` specified in the parent Sisense Context.
    */
@@ -58,12 +58,12 @@ export interface DateRangeFilterTileProps {
   /**
    * Callback function that is called when the date range filter object should be updated.
    *
-   * @param filter - Date range filter
+   * @param filter - Date range filter.
    */
   onChange: (filter: Filter) => void;
-  /** Filter delete callback */
+  /** Filter delete callback. */
   onDelete?: () => void;
-  /** Filter edit callback */
+  /** Filter edit callback. */
   onEdit?: () => void;
   /**
    * List of filters this filter is dependent on.
@@ -79,7 +79,7 @@ export interface DateRangeFilterTileProps {
   tiled?: boolean;
 
   /**
-   * Design options for the filter tile component
+   * Design options for the filter tile component.
    *
    * @internal
    */
@@ -90,7 +90,7 @@ export interface DateRangeFilterTileProps {
   config?: FilterTileConfig;
 
   /**
-   * Render header title
+   * Render header title.
    *
    * @internal
    */
@@ -126,8 +126,8 @@ export interface DateRangeFilterTileProps {
  * ```
  *
  * <img src="media://date-filter-example-1.png" width="800px" />
- * @param props - Date Range Filter Tile Props
- * @returns Date Range Filter Tile component
+ * @param props - Date Range Filter Tile Props.
+ * @returns Date Range Filter Tile component.
  * @group Filter Tiles
  * @public
  */

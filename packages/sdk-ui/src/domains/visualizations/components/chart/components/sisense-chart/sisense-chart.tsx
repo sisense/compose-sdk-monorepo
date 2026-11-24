@@ -3,13 +3,13 @@ import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { formatDateValue } from '@/domains/query-execution/core/date-formats/index.js';
-import { ChartRendererProps } from '@/domains/visualizations/components/chart/types';
+import type { ChartRendererProps } from '@/domains/visualizations/components/chart/types';
 import { applyEventHandlersToChart } from '@/domains/visualizations/core/chart-options-processor/apply-event-handlers.js';
-import {
+import type {
   HighchartsOptions,
   HighchartsOptionsInternal,
-  highchartsOptionsService,
 } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
+import { highchartsOptionsService } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
 import { applyCommonHighchartsOptions } from '@/domains/visualizations/core/chart-options-processor/common-highcharts-option-service.js';
 import { applyThemeToChart } from '@/domains/visualizations/core/chart-options-processor/theme-option-service.js';
 import {
@@ -23,9 +23,9 @@ import { HighchartsRenderer } from '@/domains/visualizations/core/highcharts-ren
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 import AlertBox from '@/shared/components/alert-box/alert-box.js';
-import { ChartType } from '@/types';
+import type { ChartType } from '@/types';
 
-import { SisenseChartProps, SisenseChartType } from './types.js';
+import type { SisenseChartProps, SisenseChartType } from './types.js';
 
 const defaultOnBeforeRender = (options: HighchartsOptions) => options;
 

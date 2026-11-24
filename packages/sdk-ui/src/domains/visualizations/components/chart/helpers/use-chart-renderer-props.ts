@@ -1,14 +1,15 @@
 import { useMemo } from 'react';
 
-import { Data, DataSource, isDataSource } from '@sisense/sdk-data';
+import type { Data, DataSource } from '@sisense/sdk-data';
+import { isDataSource } from '@sisense/sdk-data';
 
-import { ChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
-import { ChartData } from '@/domains/visualizations/core/chart-data/types.js';
-import { DesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
-import { ChartProps } from '@/props';
-import { ChartType } from '@/types';
+import type { ChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { ChartData } from '@/domains/visualizations/core/chart-data/types.js';
+import type { DesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
+import type { ChartProps } from '@/props';
+import type { ChartType } from '@/types';
 
-import { ChartRendererProps } from '../types.js';
+import type { ChartRendererProps } from '../types.js';
 
 type UnpreparedInternalChartProps = {
   dataSet?: DataSource | Data;
@@ -28,8 +29,8 @@ type UnpreparedInternalChartProps = {
 /**
  * Prepares the props for the chart renderer.
  *
- * @param internalProps - unprepared internal chart props.
- * @returns Chart renderer props or null if the chart props is not ready yet
+ * @param internalProps - Unprepared internal chart props.
+ * @returns Chart renderer props or null if the chart props is not ready yet.
  */
 export function useChartRendererProps(
   internalProps: UnpreparedInternalChartProps,

@@ -1,8 +1,8 @@
 import { normalizeName } from '@sisense/sdk-data';
 
-import { StyledColumn } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { StyledColumn } from '@/domains/visualizations/core/chart-data-options/types.js';
 import { getDataOptionTitle } from '@/domains/visualizations/core/chart-data-options/utils.js';
-import { MultiColumnValueToColorMap, ValueToColorMap } from '@/types';
+import type { MultiColumnValueToColorMap, ValueToColorMap } from '@/types';
 
 /**
  * Type guard that distinguishes a flat value→color map from a column→nested-map structure.

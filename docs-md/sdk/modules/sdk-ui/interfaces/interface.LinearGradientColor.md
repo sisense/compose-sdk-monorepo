@@ -26,7 +26,7 @@ const linearGradient: LinearGradientColor = {
 
 > **direction**: [`LinearGradientDirection`](interface.LinearGradientDirection.md)
 
-Direction of the linear gradient
+Direction of the linear gradient.
 
 ***
 
@@ -34,7 +34,7 @@ Direction of the linear gradient
 
 > **stops**: *readonly* [`GradientStop`](interface.GradientStop.md)[]
 
-Color stops along the gradient
+Color stops along the gradient.
 
 ***
 
@@ -42,4 +42,4 @@ Color stops along the gradient
 
 > **type**: `"linear"`
 
-Type discriminator for linear gradients
+Type discriminator for linear gradients.

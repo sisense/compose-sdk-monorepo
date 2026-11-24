@@ -1,4 +1,9 @@
-import { measureFactory } from '@sisense/sdk-data';
+import {
+  DateLevels,
+  DimensionalCalculatedLevelAttribute,
+  type LevelAttribute,
+  measureFactory,
+} from '@sisense/sdk-data';
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -51,6 +56,7 @@ const baseParams: UseChartWidgetCsvDownloadParams = {
 describe('useChartWidgetCsvDownload', () => {
   beforeEach(() => {
     mockExecute.mockClear();
+    vi.mocked(getTranslatedDataOptions).mockClear();
     vi.mocked(getTranslatedDataOptions).mockReturnValue({
       dataOptions: {},
       attributes: [],
@@ -65,6 +71,24 @@ describe('useChartWidgetCsvDownload', () => {
     expect(findCsvOnClick(result.current.headerConfig)).toBeUndefined();
     expect(mockExecute).not.toHaveBeenCalled();
   });
+
+  // The hook runs during the host's render, so a throw here replaces the whole widget with an
+  // error box; the host would otherwise render the unsupported widget box for such a chart type.
+  it.each(['no-such-chart', 'pivot', 'text'])(
+    'does not translate the data options for %s, which names no chart',
+    (chartType) => {
+      const { result } = renderHook(() =>
+        useChartWidgetCsvDownload({
+          ...baseParams,
+          chartType: chartType as UseChartWidgetCsvDownloadParams['chartType'],
+          dataOptions: { category: [DM.Commerce.Gender], value: [], breakBy: [] },
+        }),
+      );
+
+      expect(getTranslatedDataOptions).not.toHaveBeenCalled();
+      expect(findCsvOnClick(result.current.headerConfig)).toBeUndefined();
+    },
+  );
 
   it('adds CSV menu and calls loader execute with query params when download is allowed', async () => {
     vi.mocked(getTranslatedDataOptions).mockReturnValue({
@@ -90,6 +114,32 @@ describe('useChartWidgetCsvDownload', () => {
         filename: 'Revenue.csv',
       }),
     );
+  });
+
+  it('gives date levels, a datetime calculated dimension too, the unformatted date format', () => {
+    const cd = new DimensionalCalculatedLevelAttribute(
+      'Plus month',
+      'AddMonths([A1],[B2])',
+      {},
+      DateLevels.Years,
+      'yyyy',
+    );
+    vi.mocked(getTranslatedDataOptions).mockReturnValue({
+      dataOptions: {},
+      attributes: [DM.Commerce.Date.Years, cd],
+      measures: [measureFactory.sum(DM.Commerce.Revenue, 'Total Revenue')],
+      dataColumnNamesMapping: {},
+    });
+
+    const { result } = renderHook(() => useChartWidgetCsvDownload(baseParams));
+    act(() => {
+      findCsvOnClick(result.current.headerConfig)?.();
+    });
+
+    const [dateColumn, calculated] = mockExecute.mock.calls[0][0].dimensions as LevelAttribute[];
+    expect(dateColumn.getFormat()).toBe('YYYY-MM-DD HH:mm:ss.S');
+    expect(calculated.getFormat()).toBe('YYYY-MM-DD HH:mm:ss.S');
+    expect(calculated.expression).toBe('AddMonths([A1],[B2])');
   });
 
   it('gives a date measure its display format, so the CSV reads as a date', async () => {

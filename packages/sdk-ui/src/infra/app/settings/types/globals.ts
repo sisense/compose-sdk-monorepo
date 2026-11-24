@@ -1,10 +1,10 @@
-import { LegacyDesignSettings } from '../../../themes/legacy-design-settings.js';
-import { Brand } from './brand.js';
-import { DeploymentProps } from './deployment-props.js';
-import { EcmProps } from './ecm-props.js';
-import { Features } from './features.js';
-import { Globalization } from './globalization.js';
-import { User } from './user.js';
+import type { LegacyDesignSettings } from '../../../themes/legacy-design-settings.js';
+import type { Brand } from './brand.js';
+import type { DeploymentProps } from './deployment-props.js';
+import type { EcmProps } from './ecm-props.js';
+import type { Features } from './features.js';
+import type { Globalization } from './globalization.js';
+import type { User } from './user.js';
 
 export type GlobalsObject = {
   platform: string;

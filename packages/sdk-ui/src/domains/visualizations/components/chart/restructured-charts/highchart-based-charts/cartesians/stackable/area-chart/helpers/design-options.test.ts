@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
-import { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
-import { AreaStyleOptions, AreaSubtype, ChartStyleOptions } from '@/types';
+import type { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { AreaStyleOptions, AreaSubtype, ChartStyleOptions } from '@/types';
 
 import { isAreaStyleOptions, translateAreaStyleOptionsToDesignOptions } from './design-options.js';
 

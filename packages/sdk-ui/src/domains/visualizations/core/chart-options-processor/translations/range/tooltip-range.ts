@@ -1,16 +1,12 @@
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 
 import { getDataOptionTitle } from '@/domains/visualizations/core/chart-data-options/utils';
 
 import { colorChineseSilver, colorWhite } from '../../../chart-data-options/coloring/consts';
-import { RangeChartDataOptionsInternal } from '../../../chart-data-options/types';
+import type { RangeChartDataOptionsInternal } from '../../../chart-data-options/types';
 import { spanSegment, tooltipSeparator, tooltipWrapper } from '../scatter-tooltip.js';
-import {
-  formatTooltipValue,
-  HighchartsDataPointContext,
-  isTooltipPercentValueSupported,
-  TooltipSettings,
-} from '../tooltip-utils.js';
+import type { HighchartsDataPointContext, TooltipSettings } from '../tooltip-utils.js';
+import { formatTooltipValue, isTooltipPercentValueSupported } from '../tooltip-utils.js';
 import { cartesianDataFormatter } from '../tooltip.js';
 
 export const getRangeTooltipSettings = (

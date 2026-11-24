@@ -1,5 +1,5 @@
 import { fontStyleDefault } from '../defaults/cartesian.js';
-import { Axis, AxisSettings } from './axis-section.js';
+import type { Axis, AxisSettings } from './axis-section.js';
 import {
   commonColor,
   getScatterXAxisSettings,

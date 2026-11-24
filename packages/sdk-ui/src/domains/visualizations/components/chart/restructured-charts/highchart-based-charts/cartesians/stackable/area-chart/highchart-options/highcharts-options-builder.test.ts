@@ -1,12 +1,11 @@
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 import omit from 'lodash-es/omit';
 import { describe, expect, test, vi } from 'vitest';
 
-import { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
-import { StackableChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
-import { CompleteThemeSettingsInternal } from '@/types';
+import type { StackableChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
+import type { CompleteThemeSettingsInternal } from '@/types';
 
-import { BuildContext } from '../../../../types.js';
+import type { BuildContext } from '../../../../types.js';
 // Import mocked functions
 import { getLegacyCartesianChartOptions } from '../../../helpers/highchart-options/get-legacy-cartesian-chart-options.js';
 import { getBasicCartesianLegend } from '../../../helpers/highchart-options/legend.js';
@@ -70,7 +69,7 @@ describe('areaHighchartsOptionsBuilder', () => {
         },
       ],
       breakBy: [],
-    } as CartesianChartDataOptionsInternal,
+    },
     designOptions: {
       stackType,
       totalLabels: { enabled: showTotal, rotation: 0 },
@@ -554,7 +553,7 @@ describe('areaHighchartsOptionsBuilder', () => {
 
     test('should handle undefined context properties', () => {
       const ctx = createMockBuildContext();
-      ctx.designOptions.legend = undefined as any;
+      ctx.designOptions.legend = undefined;
 
       expect(() => areaHighchartsOptionsBuilder.getLegend(ctx)).not.toThrow();
       expect(getBasicCartesianLegend).toHaveBeenCalledWith(undefined);

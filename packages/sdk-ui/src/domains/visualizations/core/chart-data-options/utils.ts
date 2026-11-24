@@ -1,22 +1,24 @@
-import {
+import type {
   Attribute,
   CalculatedColumn,
   CalculatedMeasureColumn,
   Column,
-  DateLevels,
   DimensionalLevelAttribute,
-  getDefaultDateMeasureFormat,
-  isDateMeasure,
-  isDatetime,
   JaqlElement,
   LevelAttribute,
   Measure,
   MeasureColumn,
+} from '@sisense/sdk-data';
+import {
+  DateLevels,
+  getDefaultDateMeasureFormat,
+  isDateMeasure,
+  isDatetime,
   MetadataTypes,
 } from '@sisense/sdk-data';
 import isUndefined from 'lodash-es/isUndefined';
 
-import {
+import type {
   AnyColumn,
   CategoryStyle,
   DerivedResultColumn,
@@ -48,7 +50,7 @@ export const safeMerge = <T extends AnyObject, S extends AnyObject>(
 };
 
 /**
- * Combines two objects into a single one with saving prototype inheritance of "sourceWithInheritance" argument
+ * Combines two objects into a single one with saving prototype inheritance of "sourceWithInheritance" argument.
  *
  * @param sourceWithInheritance - The object that has own and inherited properties.
  * @param sourceToAbsorb - The object whose properties will be copied as own properties.
@@ -74,9 +76,10 @@ export const splitColumn = <C extends AnyColumn>(targetColumn: C) => {
     };
   }
 
+  const noStyle: CategoryStyle | ValueStyle = {};
   return {
     column: targetColumn,
-    style: {} as CategoryStyle | ValueStyle,
+    style: noStyle,
   };
 };
 
@@ -231,7 +234,7 @@ export function normalizeMeasureColumn(
     column: safeMerge(column, {
       title: column.title ?? column.name,
       aggregation: (column as MeasureColumn).aggregation ?? 'sum',
-    }) as MeasureColumn,
+    }),
     enabled: true,
   };
 
@@ -248,5 +251,5 @@ export function normalizeAnyColumn(
 ) {
   return isMeasureColumn(targetColumn)
     ? normalizeMeasureColumn(targetColumn, defaultStyle as ValueStyle)
-    : normalizeColumn(targetColumn, defaultStyle as CategoryStyle);
+    : normalizeColumn(targetColumn, defaultStyle);
 }

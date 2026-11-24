@@ -1,12 +1,12 @@
-import { DataSource, Filter, FilterRelations } from '@sisense/sdk-data';
+import type { DataSource, Filter, FilterRelations } from '@sisense/sdk-data';
 
 import type { CustomWidgetChangeEvent } from '@/domains/widgets/change-events';
-import { CustomWidgetEventProps, CustomWidgetStyleOptions, GenericDataOptions } from '@/types';
+import type { CustomWidgetEventProps, CustomWidgetStyleOptions, GenericDataOptions } from '@/types';
 
-import { CustomWidgetConfig } from '../widget/widget-config';
+import type { CustomWidgetConfig } from '../widget/widget-config';
 
 /**
- * Props for the Custom Widget component
+ * Props for the Custom Widget component.
  *
  * @public
  */
@@ -19,7 +19,7 @@ export interface CustomWidgetProps extends CustomWidgetEventProps {
   customWidgetType: string;
 
   /**
-   * Data source the query is run against - e.g. `Sample ECommerce`
+   * Data source the query is run against - e.g. `Sample ECommerce`.
    *
    * If not specified, the query will use the `defaultDataSource` specified in the parent Sisense Context.
    *
@@ -28,21 +28,21 @@ export interface CustomWidgetProps extends CustomWidgetEventProps {
   dataSource?: DataSource;
 
   /**
-   * Filters that will slice query results
+   * Filters that will slice query results.
    *
    * @category Data
    */
   filters?: Filter[] | FilterRelations;
 
   /**
-   * Filters that will highlight query results
+   * Filters that will highlight query results.
    *
    * @category Data
    */
   highlights?: Filter[];
 
   /**
-   * Configurations for how to interpret and present the data passed to the table
+   * Configurations for how to interpret and present the data passed to the table.
    *
    * @category Chart
    */
@@ -56,21 +56,21 @@ export interface CustomWidgetProps extends CustomWidgetEventProps {
   styleOptions?: CustomWidgetStyleOptions;
 
   /**
-   * Configuration of the widget
+   * Configuration of the widget.
    *
    * @category Widget
    */
   config?: CustomWidgetConfig;
 
   /**
-   * Title of the widget
+   * Title of the widget.
    *
    * @category Widget
    */
   title?: string;
 
   /**
-   * Widget identifier
+   * Widget identifier.
    *
    * Used to identify the widget when exporting its data (for example, the "Download as Excel" action).
    *
@@ -79,7 +79,7 @@ export interface CustomWidgetProps extends CustomWidgetEventProps {
   id?: string;
 
   /**
-   *  Description of the widget
+   *  Description of the widget.
    *
    * @category Widget
    */
@@ -104,4 +104,17 @@ export interface CustomWidgetProps extends CustomWidgetEventProps {
    * @internal
    */
   onChange?: (event: CustomWidgetChangeEvent) => void;
+
+  /**
+   * Called when the widget has finished rendering, the same signal the built-in charts emit.
+   * A host that waits for its widgets — for a screenshot or an export — waits for this call.
+   *
+   * It reaches the custom visualization only when the registered plugin declares
+   * `abilities.signalsReady: true`; a widget whose plugin declares otherwise never calls it, so
+   * a host reads the ability before it waits.
+   *
+   * @category Widget
+   * @internal
+   */
+  onReady?: () => void;
 }

@@ -10,7 +10,7 @@ title: GetQueryRecommendationsParams
 
 > **contextTitle**: `string`
 
-Data model title or perspective title
+Data model title or perspective title.
 
 ***
 
@@ -18,9 +18,9 @@ Data model title or perspective title
 
 > **count**?: `number`
 
-Number of recommendations that should be returned
+Number of recommendations that should be returned.
 
-If not specified, the default value is `4`
+If not specified, the default value is `4`.
 
 ***
 
@@ -28,6 +28,6 @@ If not specified, the default value is `4`
 
 > **customPrompt**?: `string`
 
-Pass a custom prompt to AI when generating query recommendations
+Pass a custom prompt to AI when generating query recommendations.
 
-e.g. "Focus on age range"
+e.g. "Focus on age range".

@@ -4,7 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { FontFaceMock } from '@/__mocks__/font-face-polyfill';
 import { FontsLoader } from '@/infra/contexts/theme-provider/fonts-loader/fonts-loader';
-import { ThemeSettingsFont } from '@/types';
+import type { ThemeSettingsFont } from '@/types';
 
 // Just an example font for tests:
 const FONT_MOCK: ThemeSettingsFont = {

@@ -24,7 +24,6 @@ import type { Attribute, Filter, LevelAttribute, RelativeDateFilter } from '@sis
 import {
   DateLevels,
   DateOperators,
-  DimensionalLevelAttribute,
   filterFactory,
   isLevelAttribute,
   isRelativeDateFilter,
@@ -193,19 +192,11 @@ export function filterToTimeFrame(
  */
 function levelAttributeAt(attribute: Attribute, grain: RangeGrain, t?: TFunction): LevelAttribute {
   const granularity = GRAIN_TO_LEVEL[grain];
-  if (attribute instanceof DimensionalLevelAttribute) {
-    return createLevelAttribute(attribute, granularity, t);
-  }
   if (isLevelAttribute(attribute)) {
-    // A LevelAttribute that is not a DimensionalLevelAttribute: rebuild it as one so
-    // `createLevelAttribute` can rename it with the house naming; without this the
-    // filter-panel tile keeps the previous level's name after re-level (a bug the
-    // condition-date branch already fixes the same way).
-    return createLevelAttribute(
-      new DimensionalLevelAttribute(attribute.name, attribute.expression, attribute.granularity),
-      granularity,
-      t,
-    );
+    // `createLevelAttribute` keeps a leveled calculated dimension's formula, and rebuilds any other
+    // level attribute as a column first, so the filter-panel tile gets the new level's name
+    // instead of keeping the previous one (the same as the condition-date branch).
+    return createLevelAttribute(attribute, granularity, t);
   }
   throw new Error('Time Frame requires a datetime level attribute');
 }

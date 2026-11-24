@@ -13,7 +13,7 @@ You can optionally configure size, config e.g. data topics, recommendations, UI 
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`ChatbotProps`](../interfaces/interface.ChatbotProps.md) | [ChatbotProps](../interfaces/interface.ChatbotProps.md) |
+| `props` | [`ChatbotProps`](../interfaces/interface.ChatbotProps.md) | [ChatbotProps](../interfaces/interface.ChatbotProps.md). |
 
 ## Returns
 

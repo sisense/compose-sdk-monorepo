@@ -17,7 +17,7 @@ import type { NarrativeRequest } from '@/infra/api/narrative/narrative-api-types
 import { sendAiFeedback } from '@/infra/api/narrative/send-ai-feedback.js';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 import { useHover } from '@/shared/hooks/use-hover';
 
 import { NarrativeCollapsible } from './narrative-collapsible.js';

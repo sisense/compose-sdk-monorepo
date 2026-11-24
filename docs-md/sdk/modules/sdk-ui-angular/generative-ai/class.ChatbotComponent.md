@@ -62,9 +62,9 @@ Constructor for the `ChatbotComponent`.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service |
-| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service |
-| `aiService` | [`AiService`](class.AiService.md) | AI service |
+| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service. |
+| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service. |
+| `aiService` | [`AiService`](class.AiService.md) | AI service. |
 
 #### Returns
 
@@ -78,7 +78,7 @@ Constructor for the `ChatbotComponent`.
 
 > **aiService**: [`AiService`](class.AiService.md)
 
-AI service
+AI service.
 
 ***
 
@@ -86,7 +86,7 @@ AI service
 
 > **sisenseContextService**: [`SisenseContextService`](../contexts/class.SisenseContextService.md)
 
-Sisense context service
+Sisense context service.
 
 ***
 
@@ -94,7 +94,7 @@ Sisense context service
 
 > **themeService**: [`ThemeService`](../contexts/class.ThemeService.md)
 
-Theme service
+Theme service.
 
 ### Other
 
@@ -102,7 +102,7 @@ Theme service
 
 > **config**: `Partial`\< [`ChatConfig`](../interfaces/interface.ChatConfig.md) \> \| `undefined`
 
-Various configuration options for the chatbot
+Various configuration options for the chatbot.
 
 ***
 
@@ -110,7 +110,7 @@ Various configuration options for the chatbot
 
 > **height**: `Height`\< `number` \| `string` \> \| `undefined`
 
-Total height of the chatbot
+Total height of the chatbot.
 
 If not specified, a default height of `900px` will be used.
 
@@ -120,6 +120,6 @@ If not specified, a default height of `900px` will be used.
 
 > **width**: `Width`\< `number` \| `string` \> \| `undefined`
 
-Total width of the chatbot
+Total width of the chatbot.
 
 If not specified, a default width of `500px` will be used.

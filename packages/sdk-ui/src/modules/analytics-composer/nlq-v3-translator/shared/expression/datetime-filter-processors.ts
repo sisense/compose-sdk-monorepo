@@ -1,6 +1,6 @@
-import { Attribute, LevelAttribute } from '@sisense/sdk-data';
+import type { Attribute, LevelAttribute } from '@sisense/sdk-data';
 
-import { FunctionContext, ProcessedArg } from '../../types.js';
+import type { FunctionContext, ProcessedArg } from '../../types.js';
 import { isDateLevelAttribute } from '../utils/attribute-helpers.js';
 import { validateDatetimeMemberStrings } from '../validation/datetime-member-validation.js';
 import {

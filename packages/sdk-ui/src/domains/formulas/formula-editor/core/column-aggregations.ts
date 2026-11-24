@@ -7,7 +7,14 @@
  *
  * An option can carry a JAQL function, a date LEVEL, or both: `Years` inserts the column at its
  * years level, `# of years` counts the distinct values of that level.
+ *
+ * What the menus show is translated; what an option does — its function, level, glyph and the label
+ * it gives a generated token name — is not.
  */
+import type { TFunction } from '@sisense/sdk-common';
+
+import { i18nextInstance } from '@/infra/translation/initialize-i18n';
+
 import type { FormulaColumn } from '../types';
 
 /** Calendar levels a date column can be inserted at, matching `DateDimension`'s level attributes. */
@@ -23,6 +30,7 @@ export type DateLevel = (typeof DATE_LEVELS)[number] | (typeof TIME_LEVELS)[numb
  * One entry in the aggregation menu.
  */
 export interface AggregationOption {
+  /** What the menus and the token's card call it. */
   name: string;
   /**
    * Monospaced mark shown in the menu's gutter. Submenu entries carry none — the parent row has
@@ -53,34 +61,53 @@ export interface AggregationGroup {
 }
 
 /**
+ * An option of the editor's own, its name read from the dictionary each time it is shown: a token
+ * keeps the option it is bound under, and its card says it in the language in force.
+ *
+ * @param key - The name's key under `formulaEditor.columns.aggregation`.
+ * @param option - What the option does.
+ * @returns The option.
+ */
+function named(key: string, option: Omit<AggregationOption, 'name'>): AggregationOption {
+  return {
+    ...option,
+    get name() {
+      return i18nextInstance.t(`formulaEditor.columns.aggregation.${key}`);
+    },
+  };
+}
+
+/**
  * The *All items* option — the column as raw data. The one aggregation every column offers, and
  * the only one that can carry a filter.
  */
-export const ALL_ITEMS: AggregationOption = { name: 'All items', glyph: '#', fn: null };
+export const ALL_ITEMS: AggregationOption = named('allItems', { glyph: '#', fn: null });
+
+/** *All items* for a text column, glyphed `T`. */
+const ALL_TEXT_ITEMS: AggregationOption = named('allItems', { glyph: 'T', fn: null });
 
 /**
  * The *All items* option for one column — the glyph follows the data type, so the entry reads as
  * the kind of raw data it produces.
  *
  * @param column - The column the option is for; only its data type is read.
- * @returns The shared {@link ALL_ITEMS} entry, or a copy of it glyphed `T` when the column holds
- * text.
+ * @returns The shared {@link ALL_ITEMS} entry, or its twin glyphed `T` when the column holds text.
  */
 export function allItemsFor(column: Pick<FormulaColumn, 'type'>): AggregationOption {
-  return column.type === 'text' ? { ...ALL_ITEMS, glyph: 'T' } : ALL_ITEMS;
+  return column.type === 'text' ? ALL_TEXT_ITEMS : ALL_ITEMS;
 }
 
 /** The nine numeric aggregations, in the design's order (Variance before Standard deviation). */
 const NUMERIC: AggregationOption[] = [
-  { name: 'Sum', glyph: 'Σ', fn: 'SUM' },
-  { name: 'Count all', glyph: '#', fn: 'COUNTALL' },
-  { name: 'Count unique', glyph: '|#|', fn: 'COUNTDISTINCT' },
-  { name: 'Min', glyph: '↓', fn: 'MIN' },
-  { name: 'Max', glyph: '↑', fn: 'MAX' },
-  { name: 'Average', glyph: '⌀', fn: 'AVG' },
-  { name: 'Median', glyph: '~', fn: 'MEDIAN' },
-  { name: 'Variance', glyph: 'σ²', fn: 'VAR' },
-  { name: 'Standard deviation', glyph: 'σ', fn: 'STDEV' },
+  named('sum', { glyph: 'Σ', fn: 'SUM' }),
+  named('countAll', { glyph: '#', fn: 'COUNTALL' }),
+  named('countUnique', { glyph: '|#|', fn: 'COUNTDISTINCT' }),
+  named('min', { glyph: '↓', fn: 'MIN' }),
+  named('max', { glyph: '↑', fn: 'MAX' }),
+  named('average', { glyph: '⌀', fn: 'AVG' }),
+  named('median', { glyph: '~', fn: 'MEDIAN' }),
+  named('variance', { glyph: 'σ²', fn: 'VAR' }),
+  named('standardDeviation', { glyph: 'σ', fn: 'STDEV' }),
 ];
 
 /** Count unique is the one aggregation a text or merged column offers. */
@@ -94,41 +121,25 @@ const LEVEL_GLYPHS: Readonly<Record<(typeof DATE_LEVELS)[number], string>> = {
   Days: 'D',
 };
 
-/** Continuous levels — read the column AT that level. */
-const DATE_CONTINUOUS: AggregationOption[] = DATE_LEVELS.map((level) => ({
-  name: level,
-  glyph: LEVEL_GLYPHS[level],
-  fn: null,
-  level,
-}));
+/** Continuous levels — read the column AT that level: `Years`, its name under `years`. */
+const DATE_CONTINUOUS: AggregationOption[] = DATE_LEVELS.map((level) =>
+  named(level.toLowerCase(), { glyph: LEVEL_GLYPHS[level], fn: null, level }),
+);
 
-/** "# of years" etc. — the distinct count of that level. */
-const DATE_COUNTS: AggregationOption[] = DATE_LEVELS.map((level) => ({
-  name: `# of ${level.toLowerCase()}`,
-  glyph: '|#|',
-  fn: 'COUNTDISTINCT',
-  level,
-}));
+/** "# of years" etc. — the distinct count of that level, its name under `countOfYears`. */
+const DATE_COUNTS: AggregationOption[] = DATE_LEVELS.map((level) =>
+  named(`countOf${level}`, { glyph: '|#|', fn: 'COUNTDISTINCT', level }),
+);
 
 /** The `Time` submenu: sub-day levels, each rounded differently. */
 const TIME_SUBMENU: AggregationOption[] = [
-  { name: 'Every minute', fn: null, level: 'Minutes', tokenLabel: 'Minutes' },
-  {
-    name: 'Round to 15 min',
-    fn: null,
-    level: 'MinutesRoundTo15',
-    tokenLabel: '15 Minutes',
-  },
-  {
-    name: 'Round to 30 min',
-    fn: null,
-    level: 'MinutesRoundTo30',
-    tokenLabel: '30 Minutes',
-  },
-  { name: 'Hours', fn: null, level: 'Hours', tokenLabel: 'Hours' },
+  named('everyMinute', { fn: null, level: 'Minutes', tokenLabel: 'Minutes' }),
+  named('roundTo15Min', { fn: null, level: 'MinutesRoundTo15', tokenLabel: '15 Minutes' }),
+  named('roundTo30Min', { fn: null, level: 'MinutesRoundTo30', tokenLabel: '30 Minutes' }),
+  named('hours', { fn: null, level: 'Hours', tokenLabel: 'Hours' }),
 ];
 
-const TIME: AggregationOption = { name: 'Time', glyph: 'T', fn: null, submenu: TIME_SUBMENU };
+const TIME: AggregationOption = named('time', { glyph: 'T', fn: null, submenu: TIME_SUBMENU });
 
 /**
  * Whether a column enters a formula as a value by default. Only an unmerged numeric column does:
@@ -162,15 +173,21 @@ export function withMergedFlag(column: FormulaColumn): FormulaColumn {
  * numeric aggregations; anything else (text, or a merged key) offers raw data plus a unique count.
  *
  * @param column - The column the menu is for, by its data type and its `merged` flag.
+ * @param t - Translates the group labels; the editor's own by default.
  * @returns The menu's option groups, in display order.
  */
 export function aggregationsForColumn(
   column: Pick<FormulaColumn, 'type' | 'merged'>,
+  t: TFunction = i18nextInstance.t,
 ): AggregationGroup[] {
   if (column.type === 'datetime') {
     return [
-      { label: 'Continuous', options: DATE_CONTINUOUS },
-      { divider: true, label: 'Aggregated', options: [TIME, ...DATE_COUNTS] },
+      { label: t('formulaEditor.columns.aggregationGroup.continuous'), options: DATE_CONTINUOUS },
+      {
+        divider: true,
+        label: t('formulaEditor.columns.aggregationGroup.aggregated'),
+        options: [TIME, ...DATE_COUNTS],
+      },
     ];
   }
   if (isAggregatable(column)) {
@@ -248,5 +265,5 @@ export function sameOption(a: AggregationOption | undefined, b: AggregationOptio
  * @returns The option's name, or `All items` when there is no option.
  */
 export function aggregationLabel(option: AggregationOption | undefined): string {
-  return option?.name ?? 'All items';
+  return option?.name ?? ALL_ITEMS.name;
 }

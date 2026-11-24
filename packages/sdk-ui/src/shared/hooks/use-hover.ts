@@ -1,4 +1,5 @@
-import { Ref, useCallback, useRef, useState } from 'react';
+import type { Ref } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 /**
  * Track whether an element is being hovered over.

@@ -9,8 +9,9 @@ import {
 } from '@/infra/api/narrative/narrative-endpoints.js';
 
 import { AiTestWrapper } from './__mocks__/index.js';
-import { GetNlgInsightsResponse } from './api/types.js';
-import GetNlgInsights, { GetNlgInsightsProps } from './get-nlg-insights.js';
+import type { GetNlgInsightsResponse } from './api/types.js';
+import type { GetNlgInsightsProps } from './get-nlg-insights.js';
+import GetNlgInsights from './get-nlg-insights.js';
 
 const nlgRequest: GetNlgInsightsProps = {
   dataSource: 'Sample ECommerce',

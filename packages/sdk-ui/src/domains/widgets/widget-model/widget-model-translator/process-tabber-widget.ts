@@ -1,20 +1,20 @@
 import { createDataOptionsFromPanels } from '@/domains/widgets/components/widget-by-id/translate-widget-data-options.js';
 import { extractStyleOptions } from '@/domains/widgets/components/widget-by-id/translate-widget-style-options';
 import { extractTabberButtonsWidgetCustomOptions } from '@/domains/widgets/components/widget-by-id/translate-widget-style-options/tabber.js';
-import {
+import type {
   Panel,
   TabberWidgetDto,
   WidgetDto,
 } from '@/domains/widgets/components/widget-by-id/types.js';
-import { GenericDataOptions, TabberButtonsWidgetStyleOptions } from '@/types.js';
+import type { GenericDataOptions, TabberButtonsWidgetStyleOptions } from '@/types.js';
 
 /**
  * Processes officially supported tabber custom widgets (WidgetsTabber).
  * Pure function that creates data and style options for the TabberButtonsWidget.
  * Maps from DTO widget type ('WidgetsTabber') to CSDK widget type ('tabber-buttons').
  *
- * @param params - Parameters for processing tabber widget
- * @returns Object containing fusion type, custom type, data options, style options, and custom options
+ * @param params - Parameters for processing tabber widget.
+ * @returns Object containing fusion type, custom type, data options, style options, and custom options.
  */
 export const processTabberWidget = (params: {
   panels: Panel[];

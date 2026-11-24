@@ -4,7 +4,8 @@ import { merge } from 'ts-deepmerge';
 
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 import { getThemeSettingsByOid } from '@/infra/themes/theme-loader';
-import { CompleteThemeSettingsInternal, isThemeOid, ThemeOid, ThemeSettings } from '@/types';
+import type { CompleteThemeSettingsInternal, ThemeOid, ThemeSettings } from '@/types';
+import { isThemeOid } from '@/types';
 
 import { useThemeContext } from './theme-context';
 
@@ -20,8 +21,8 @@ import { useThemeContext } from './theme-context';
  * inherited theme settings (the parent provider's, or the default ones at the root), and the failure
  * is surfaced through `error` for the caller to report.
  *
- * @param userTheme Theme OID or theme settings object
- * @returns The effective theme settings, and the theme loading error if one occurred
+ * @param userTheme Theme OID or theme settings object.
+ * @returns The effective theme settings, and the theme loading error if one occurred.
  */
 export function useThemeSettings(userTheme?: ThemeOid | ThemeSettings): {
   themeSettings: CompleteThemeSettingsInternal;

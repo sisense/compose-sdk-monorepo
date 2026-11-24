@@ -1,10 +1,10 @@
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { useCombinedMenu } from '@/infra/contexts/menu-provider/hooks/use-combined-menu';
 import { MenuIds } from '@/infra/contexts/menu-provider/menu-ids';
-import { MenuOptions } from '@/infra/contexts/menu-provider/types';
+import type { MenuOptions } from '@/infra/contexts/menu-provider/types';
 import { useModal } from '@/infra/contexts/modal-provider/use-modal';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
@@ -12,9 +12,10 @@ import { withTracking } from '@/infra/decorators/hook-decorators';
 import { combineHandlers } from '@/shared/utils/combine-handlers';
 
 import { normalizeToJtdConfig } from './jtd/jtd-config-transformers.js';
-import { JumpToDashboardConfig } from './jtd/jtd-types.js';
+import type { JumpToDashboardConfig } from './jtd/jtd-types.js';
 // Import the shared JTD application logic
-import { applyJtdToWidget, JumpToDashboardConfigForPivot } from './use-jtd.js';
+import type { JumpToDashboardConfigForPivot } from './use-jtd.js';
+import { applyJtdToWidget } from './use-jtd.js';
 
 function isDrilldownMenu(options: MenuOptions): boolean {
   return options.id === MenuIds.WIDGET_POINTS_DRILLDOWN;
@@ -63,9 +64,9 @@ function combineWidgetMenus(menusOptions: MenuOptions[]): MenuOptions {
  * Note: dashboard-only 'includeDashboardFilters' is not supported and would just be ignored, since we do not have a dashboard in the current context.
  *
  * This hook enhances the provided widget props with JTD navigation capabilities, including:
- * - Click and right-click event handlers for navigation
- * - Hyperlink styling for actionable pivot cells (when applicable)
- * - JTD icon display in widget headers
+ * - Click and right-click event handlers for navigation.
+ * - Hyperlink styling for actionable pivot cells (when applicable).
+ * - JTD icon display in widget headers.
  *
  * @example
  * Basic JTD configuration with right-click navigation.
@@ -110,7 +111,7 @@ function combineWidgetMenus(menusOptions: MenuOptions[]): MenuOptions {
  * const widgetWithJtd = useJtdWidget(chartProps, jtdConfig);
  * ```
  *
- * @returns Enhanced widget props with JTD navigation capabilities, menu combination, and styling applied
+ * @returns Enhanced widget props with JTD navigation capabilities, menu combination, and styling applied.
  *
  * @group Dashboards
  * @public

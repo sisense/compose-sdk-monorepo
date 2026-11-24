@@ -15,49 +15,39 @@ import { WidgetHeaderMenuTargets } from '@/domains/widgets/shared/widget-header/
 import { useWidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
 import { abilitiesOf } from '@/domains/widgets/widget-identity';
 
-import type { DashboardPersistenceManager } from '../../persistence/types.js';
 import {
   getWidgetCellLocation,
   withNewCellInsertedToTheSameRow,
 } from './duplicate-widget-utils.js';
 
-/** Setter for widgets array (e.g. React setState or updater function). */
-export type SetWidgets = React.Dispatch<React.SetStateAction<WidgetProps[]>>;
-
-/** Setter for widgets options array (e.g. React setState or updater function). */
-export type SetWidgetsOptions = React.Dispatch<React.SetStateAction<WidgetsOptions>>;
-
-/** Setter for the dashboard-level tabbers config (e.g. React setState or updater function). */
-export type SetTabbersConfig = React.Dispatch<React.SetStateAction<TabbersConfig>>;
-
-/** Setter for widgets panel layout. */
-export type SetWidgetsLayout = (newLayout: WidgetsPanelLayout) => void;
+/** Adds a widget to the dashboard; resolves with the id it was stored under. */
+export type AddDuplicatedWidget = (
+  widget: WidgetProps,
+  options: {
+    widgetsPanelLayout: WidgetsPanelLayout;
+    widgetOptions?: SpecificWidgetOptions;
+    tabberConfig?: TabberConfig;
+  },
+) => Promise<{ widgetId: string }>;
 
 /** Options for the duplicate widget middleware hook. */
 export type UseDuplicateWidgetMenuItemParams = {
   /** Current widgets. */
   widgets: WidgetProps[];
-  /** Setter to update widgets (e.g. from parent state). */
-  setWidgets: SetWidgets;
   /** Current widgets panel layout. */
   widgetsLayout: WidgetsPanelLayout;
-  /** Setter to update widgets layout (e.g. from parent state). */
-  setWidgetsLayout: SetWidgetsLayout;
 
   /** When false, returns widgets unchanged (no menu item added). */
   enabled?: boolean;
 
-  /** Dashboard-level widget options (applied to cloned widget when persisting). */
+  /** Dashboard-level widget options (copied to the cloned widget). */
   widgetsOptions?: WidgetsOptions;
-  /** Setter to update widgets options (e.g. from parent state). */
-  setWidgetsOptions: SetWidgetsOptions;
 
   /** Dashboard-level tabbers config (copied to the cloned widget so its tab show/hide mapping survives). */
   tabbersConfig?: TabbersConfig;
-  /** Setter to update the tabbers config (e.g. from parent state). */
-  setTabbersConfig?: SetTabbersConfig;
 
-  persistence?: Pick<DashboardPersistenceManager, 'addWidget'>;
+  /** Adds the clone to the dashboard (and persists it when the dashboard persists changes). */
+  addWidget: AddDuplicatedWidget;
 };
 
 /** Output of the duplicate widget middleware. */
@@ -67,25 +57,21 @@ export type DuplicateWidgetMiddlewareOutput = {
 
 /**
  * Middleware hook that adds a "Duplicate widget" header menu item to each widget.
- * On click, clones the widget and updates the layout (inserts new cell in the same row).
+ * On click, clones the widget, inserts a new cell for it in the same row and adds it through
+ * `addWidget`, carrying the original's widget options and tabber config.
  *
- * @param options - Options containing widgets, layout, setters, and enabled flag.
+ * @param params - Widgets, layout, options, tabbers config, the enabled flag and `addWidget`.
  * @returns Updated props with widgets augmented with the duplicate menu item (or unchanged when disabled).
  *
  * @example
  * ```ts
- * const [widgets, setWidgets] = useSyncedState(initialWidgets);
- * const [widgetsLayout, setWidgetsLayout] = useSyncedState(initialLayout);
- * const { widgets: widgetsWithDuplicate, widgetsLayout: widgetsLayoutWithDuplicate } = useDuplicateWidgetMenuItem({
+ * const { widgets: widgetsWithDuplicate } = useDuplicateWidgetMenuItem({
  *   widgets,
- *   setWidgets,
  *   widgetsLayout,
- *   setWidgetsLayout,
+ *   widgetsOptions,
+ *   tabbersConfig,
  *   enabled: true,
- * });
- * const { layout: widgetsLayout, setLayout: setWidgetsLayout } = useWidgetsLayoutManagement({
- *   layout: widgetsLayoutWithDuplicate,
- *   layoutManagers: [tabberLayoutManager],
+ *   addWidget,
  * });
  * ```
  */
@@ -94,22 +80,18 @@ export function useDuplicateWidgetMenuItem(
 ): DuplicateWidgetMiddlewareOutput {
   const {
     widgets,
-    setWidgets,
     widgetsLayout,
-    setWidgetsLayout,
     enabled = false,
     widgetsOptions,
-    setWidgetsOptions,
     tabbersConfig,
-    setTabbersConfig,
-    persistence,
+    addWidget,
   } = params;
 
   const { t } = useTranslation();
   const widgetRegistry = useWidgetDefinitionRegistry();
 
   const duplicateWidget = useCallback(
-    async (widgetId: string) => {
+    (widgetId: string) => {
       const location = getWidgetCellLocation(widgetsLayout, widgetId);
       if (!location) {
         return;
@@ -126,49 +108,14 @@ export function useDuplicateWidgetMenuItem(
       // tabber widget's id — carry it so the duplicated tabber keeps controlling its widgets.
       const tabberConfig: TabberConfig | undefined = tabbersConfig?.[widgetId];
 
-      if (persistence) {
-        try {
-          // Persistence layer may return the persisted widget (with guaranteed storage-layer uniqueness), layout and options.
-          // We need to use the returned values to update the temporal local id-related state.
-          const {
-            widget: storedWidget,
-            widgetsPanelLayout: storedWidgetsPanelLayout,
-            widgetOptions: storedWidgetOptions,
-            tabberConfig: storedTabberConfig,
-          } = await persistence.addWidget(clonedWidget, newLayout, widgetOptions, tabberConfig);
-          setWidgets((prev) => {
-            const orig = prev.find((w) => w.id === widgetId);
-            if (!orig) return prev;
-            return [...prev, storedWidget];
-          });
-          setWidgetsLayout(storedWidgetsPanelLayout);
-          setWidgetsOptions((prev) => ({ ...prev, [storedWidget.id]: storedWidgetOptions ?? {} }));
-          if (storedTabberConfig && setTabbersConfig) {
-            setTabbersConfig((prev) => ({ ...prev, [storedWidget.id]: storedTabberConfig }));
-          }
-        } catch (error) {
-          console.error('[useDuplicateWidgetMenuItem] Failed to persist duplicated widget:', error);
-        }
-      } else {
-        setWidgets((prev) => [...prev, clonedWidget]);
-        setWidgetsLayout(newLayout);
-        setWidgetsOptions((prev) => ({ ...prev, [tempWidgetId]: widgetOptions ?? {} }));
-        if (tabberConfig && setTabbersConfig) {
-          setTabbersConfig((prev) => ({ ...prev, [tempWidgetId]: tabberConfig }));
-        }
-      }
+      // With persistence the clone is stored first and committed under its persisted id.
+      addWidget(clonedWidget, { widgetsPanelLayout: newLayout, widgetOptions, tabberConfig }).catch(
+        (error: unknown) => {
+          console.error('[useDuplicateWidgetMenuItem] Failed to duplicate widget:', error);
+        },
+      );
     },
-    [
-      widgets,
-      widgetsLayout,
-      widgetsOptions,
-      tabbersConfig,
-      setWidgets,
-      setWidgetsLayout,
-      setWidgetsOptions,
-      setTabbersConfig,
-      persistence,
-    ],
+    [widgets, widgetsLayout, widgetsOptions, tabbersConfig, addWidget],
   );
 
   const widgetsWithDuplicateMenuItem = useMemo(
@@ -183,7 +130,7 @@ export function useDuplicateWidgetMenuItem(
                   type: 'action',
                   id: WidgetHeaderMenuTargets.DuplicateWidget,
                   caption: t('widgetHeader.menu.duplicateWidget'),
-                  onClick: () => void duplicateWidget(widget.id),
+                  onClick: () => duplicateWidget(widget.id),
                 })(widget),
           )
         : [...widgets],

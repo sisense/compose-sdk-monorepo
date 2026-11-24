@@ -5,7 +5,7 @@ import {
   MOCK_CODE_EXECUTE_PIVOT_QUERY_REACT_1,
   MOCK_CODE_EXECUTE_QUERY_REACT_2,
 } from '../__mocks__/mock-code-for-queries';
-import { ExecutePivotQueryCodeParams, ExecuteQueryCodeParams } from '../types';
+import type { ExecutePivotQueryCodeParams, ExecuteQueryCodeParams } from '../types';
 import * as executeQueryComposer from './execute-query-composer';
 
 describe('executeQueryComposer', () => {

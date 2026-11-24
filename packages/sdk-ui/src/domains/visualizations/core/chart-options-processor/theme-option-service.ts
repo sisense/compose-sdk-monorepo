@@ -1,9 +1,9 @@
 import { merge } from 'ts-deepmerge';
 
-import { CompleteThemeSettingsInternal } from '../../../../types';
-import { HighchartsOptionsInternal } from './chart-options-service';
-import { AxisPlotBand } from './translations/axis-section';
-import { LegendSettings } from './translations/legend-section';
+import type { CompleteThemeSettingsInternal } from '../../../../types';
+import type { HighchartsOptionsInternal } from './chart-options-service';
+import type { AxisPlotBand } from './translations/axis-section';
+import type { LegendSettings } from './translations/legend-section';
 
 export const applyThemeToChart = (
   chartOptions: HighchartsOptionsInternal,

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { ContextMenuProps, MenuItemSection } from '../../../../props.js';
+import type { ContextMenuProps, MenuItemSection } from '../../../../props.js';
 import './context-menu.scss';
 import { MenuItem } from './menu-item.js';
 import { MenuSection } from './menu-section.js';
@@ -10,7 +10,7 @@ import { NestedMenuItem } from './nested-menu-item.js';
 export const CONTEXT_MENU_SELECTED_WITH_DOT_CLASS = 'csdk-context-menu-selected-with-dot';
 
 /**
- * Context menu
+ * Context menu.
  *
  * @example
  * ```tsx

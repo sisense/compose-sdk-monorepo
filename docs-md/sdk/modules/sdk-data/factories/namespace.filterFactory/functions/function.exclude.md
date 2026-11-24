@@ -16,16 +16,16 @@ from all items or from items matching the optional input filter.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `filter` | [`Filter`](../../../interfaces/interface.Filter.md) | Filter to exclude |
+| `filter` | [`Filter`](../../../interfaces/interface.Filter.md) | Filter to exclude. |
 | `input`? | [`Filter`](../../../interfaces/interface.Filter.md) | Input filter to exclude from, on the same attribute. If not provided, the filter excludes from all items. |
-| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter |
+| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter. |
 
 ## Returns
 
 [`Filter`](../../../interfaces/interface.Filter.md)
 
 A filter representing an exclusion of the given filter
-from all attribute members or from the optional input filter
+from all attribute members or from the optional input filter.
 
 ## Example
 

@@ -13,13 +13,13 @@ Specifying a query is similar to providing parameters to a [useExecuteQuery](../
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`GetNlgInsightsProps`](../interfaces/interface.GetNlgInsightsProps.md) | [GetNlgInsightsProps](../interfaces/interface.GetNlgInsightsProps.md) |
+| `props` | [`GetNlgInsightsProps`](../interfaces/interface.GetNlgInsightsProps.md) | [GetNlgInsightsProps](../interfaces/interface.GetNlgInsightsProps.md). |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Collapsible container wrapping a text summary
+Collapsible container wrapping a text summary.
 
 ## Example
 

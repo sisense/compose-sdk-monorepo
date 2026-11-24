@@ -2,7 +2,7 @@ import { type ButtonHTMLAttributes, type FunctionComponent } from 'react';
 
 import styled from '@emotion/styled';
 
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 import { DEFAULT_BACKGROUND_COLOR } from '@/shared/const';
 import { getSlightlyDifferentColor } from '@/shared/utils/color';
 

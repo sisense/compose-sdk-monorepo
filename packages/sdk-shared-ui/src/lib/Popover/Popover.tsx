@@ -1,4 +1,5 @@
-import React, { JSX } from 'react';
+import type { JSX } from 'react';
+import React from 'react';
 import ReactDOM from 'react-dom';
 
 import type { TooltipProps } from '@rc-component/tooltip/lib/Tooltip';

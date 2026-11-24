@@ -7,7 +7,11 @@
 
 // Dashboard change event for FilterWidget date-granularity changes (referenced
 // by the public DashboardChangeEvent union).
-export type { DashboardWidgetDateLevelChangedEvent } from '../domains/dashboarding';
+export type {
+  DashboardWidgetDateLevelChangedEvent,
+  DashboardWidgetsAddedEvent,
+  DashboardWidgetUpdatedEvent,
+} from '../domains/dashboarding';
 
 // Modules infrastructure — for registering modules via `SisenseContextProvider`'s `modules` prop
 export type { Module, ModuleRequirement } from '../infra/modules/types.js';
@@ -40,6 +44,7 @@ export { useSyncedState, type UseSyncedStateOptions } from '../shared/hooks/use-
 // @alpha (alpha.ts) until it is ready for pro-code use.
 export type {
   FilterWidgetProps,
+  FilterWidgetDimension,
   FilterWidgetFilterType,
   FilterWidgetStyleOptions,
   FilterWidgetControlStyleOptions,

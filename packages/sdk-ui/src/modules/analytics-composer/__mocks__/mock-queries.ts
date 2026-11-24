@@ -1,4 +1,4 @@
-import { ExpandedQueryModel, SimpleQueryModel } from '../types.js';
+import type { ExpandedQueryModel, SimpleQueryModel } from '../types.js';
 
 export const MOCK_EXPANDED_QUERY_MODEL = {
   jaql: {

@@ -1,10 +1,10 @@
-import {
+import type {
   CompleteThemeSettingsInternal,
   RangeDataColorOptions,
   UniformDataColorOptions,
 } from '@/types';
 
-import { CalendarHeatmapChartData } from '../data.js';
+import type { CalendarHeatmapChartData } from '../data.js';
 import {
   getCalendarHeatmapDefaultColorOptions,
   withCalendarHeatmapDataColoring,

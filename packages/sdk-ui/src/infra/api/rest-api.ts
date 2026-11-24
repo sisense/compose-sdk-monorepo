@@ -1,22 +1,21 @@
 import { useMemo } from 'react';
 
+import type { DataSourceField, DimensionalLevelAttribute } from '@sisense/sdk-data';
 import {
   type DataSource,
-  DataSourceField,
-  DimensionalLevelAttribute,
   getColumnNameFromAttribute,
   getDataSourceName,
   getTableNameFromAttribute,
 } from '@sisense/sdk-data';
 import { type DisplayNameConfig, QueryApiDispatcher } from '@sisense/sdk-query-client/dispatcher';
-import { HttpClient } from '@sisense/sdk-rest-client';
-import { FeatureCollection as GeoJsonFeatureCollection } from 'geojson';
+import type { HttpClient } from '@sisense/sdk-rest-client';
+import type { FeatureCollection as GeoJsonFeatureCollection } from 'geojson';
 import isUndefined from 'lodash-es/isUndefined';
 
-import { GetHierarchiesOptions } from '@/domains/drilldown/hierarchy-model/types';
-import { PaletteDto } from '@/infra/api/types/palette-dto';
+import type { GetHierarchiesOptions } from '@/domains/drilldown/hierarchy-model/types';
+import type { PaletteDto } from '@/infra/api/types/palette-dto';
 
-import {
+import type {
   HierarchyDto,
   SharedFormulaDto,
   WidgetDto,
@@ -74,7 +73,7 @@ export class RestApi {
   }
 
   /**
-   * Get all dashboards
+   * Get all dashboards.
    */
   public getDashboards = async (options: GetDashboardsOptions = {}) => {
     const { fields, expand, searchByTitle } = options;
@@ -107,7 +106,7 @@ export class RestApi {
   };
 
   /**
-   * Get a specific dashboard
+   * Get a specific dashboard.
    */
   public getDashboard = (dashboardOid: string, options: GetDashboardOptions = {}) => {
     const { fields, expand, sharedMode, adminAccess } = options;
@@ -127,7 +126,7 @@ export class RestApi {
   };
 
   /**
-   * Get a specific dashboard using the legacy API version
+   * Get a specific dashboard using the legacy API version.
    */
   public getDashboardLegacy = (dashboardOid: string, options: GetDashboardOptions = {}) => {
     const { adminAccess, skipErrorNotification } = options;
@@ -143,7 +142,7 @@ export class RestApi {
   };
 
   /**
-   * Get all widgets of a specific dashboard
+   * Get all widgets of a specific dashboard.
    */
   public getDashboardWidgets = (dashboardOid: string, sharedMode?: boolean) => {
     const queryParams = new URLSearchParams({
@@ -160,7 +159,7 @@ export class RestApi {
   };
 
   /**
-   * Get a specific widget from a dashboard
+   * Get a specific widget from a dashboard.
    */
   public getWidget = (widgetOid: string, dashboardOid: string, sharedMode?: boolean) => {
     const queryParams = new URLSearchParams({
@@ -180,28 +179,28 @@ export class RestApi {
   };
 
   /**
-   * Get a GeoJSON data for all countries
+   * Get a GeoJSON data for all countries.
    */
   public getCountriesGeoJson = () => {
     return this.httpClient.get<GeoJsonFeatureCollection>(`api/v1/geo/geojson/world`);
   };
 
   /**
-   * Get a GeoJSON data for all USA states
+   * Get a GeoJSON data for all USA states.
    */
   public getUsaStatesGeoJson = () => {
     return this.httpClient.get<GeoJsonFeatureCollection>(`api/v1/geo/geojson/usa`);
   };
 
   /**
-   * Get all palettes
+   * Get all palettes.
    */
   public getPalettes = () => {
     return this.httpClient.get<PaletteDto[]>(`api/palettes`);
   };
 
   /**
-   * Get hierarchies
+   * Get hierarchies.
    */
   public getHierarchies = ({
     dataSource = this.defaultDataSource,
@@ -247,7 +246,7 @@ export class RestApi {
   };
 
   /**
-   * Partially update a dashboard
+   * Partially update a dashboard.
    */
   public patchDashboard = (
     dashboardOid: string,
@@ -265,7 +264,7 @@ export class RestApi {
   };
 
   /**
-   * Add widget to a dashboard
+   * Add widget to a dashboard.
    */
   public addWidgetToDashboard = (
     dashboardOid: string,
@@ -283,7 +282,7 @@ export class RestApi {
   };
 
   /**
-   * Delete widget from a dashboard
+   * Delete widget from a dashboard.
    */
   public deleteWidgetFromDashboard = (
     dashboardOid: string,
@@ -319,27 +318,29 @@ export class RestApi {
   };
 
   /**
-   * Get shared formulas by ids
+   * Get shared formulas by ids.
    *
-   * @param sharedFormulasIds - An array of shared formulas ids
-   * @returns A dictionary of shared formulas
+   * @param sharedFormulasIds - An array of shared formulas ids.
+   * @returns A dictionary of shared formulas.
    */
   public getSharedFormulas = async (
     sharedFormulasIds: string[],
   ): Promise<Record<string, SharedFormulaDto>> => {
     const sharedFormulas = await Promise.all(sharedFormulasIds.map(this.getSharedFormula));
-    return sharedFormulas.filter(isSharedFormulaDto).reduce((acc, sharedFormula) => {
-      acc[sharedFormula.oid] = sharedFormula;
-      return acc;
-    }, {} as Record<string, SharedFormulaDto>);
+    return sharedFormulas
+      .filter(isSharedFormulaDto)
+      .reduce<Record<string, SharedFormulaDto>>((acc, sharedFormula) => {
+        acc[sharedFormula.oid] = sharedFormula;
+        return acc;
+      }, {});
   };
 
   /**
    * Get a shared formula by id.
    * Uses flat=true so nested formula references are inlined in the response context.
    *
-   * @param sharedFormulaId - A shared formula id
-   * @returns A shared formula
+   * @param sharedFormulaId - A shared formula id.
+   * @returns A shared formula.
    */
   public getSharedFormula = async (sharedFormulaId: string) => {
     return this.httpClient.get<SharedFormulaDto>(`api/v1/formulas/${sharedFormulaId}?flat=true`);
@@ -351,9 +352,9 @@ export class RestApi {
    * Delegates to {@link QueryApiDispatcher}. Pass `displayNameConfig` from
    * app settings (`AppSettings.displayNameConfig`) at the call site when available.
    *
-   * @param dataSource - A datasource name
-   * @param options - Paging, search term, and optional live / displayNameConfig
-   * @returns A list of datasource fields
+   * @param dataSource - A datasource name.
+   * @param options - Paging, search term, and optional live / displayNameConfig.
+   * @returns A list of datasource fields.
    */
   public getDataSourceFields = (
     dataSource: string,
@@ -387,8 +388,8 @@ export class RestApi {
   /**
    * Export JAQL query results as an XLSX file (binary response).
    *
-   * @param body - JSON payload for the JAQL export API
-   * @returns XLSX file as a {@link Blob}
+   * @param body - JSON payload for the JAQL export API.
+   * @returns XLSX file as a {@link Blob}.
    */
   public exportJaqlToXlsx = (body: object) => {
     return this.httpClient.post<Blob>('api/v1/export/jaql/xlsx', body, {}, undefined, {

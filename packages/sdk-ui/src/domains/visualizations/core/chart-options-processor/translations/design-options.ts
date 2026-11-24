@@ -1,6 +1,6 @@
-import { CalendarDayOfWeek } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/calendar-heatmap-chart/utils';
+import type { CalendarDayOfWeek } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/calendar-heatmap-chart/utils';
 
-import {
+import type {
   CalendarHeatmapSubtype,
   CalendarHeatmapViewType,
   Convolution,
@@ -15,17 +15,18 @@ import {
   ScattermapMarkers,
   SeriesLabels,
   SunburstStyleOptions,
+  TableStyleOptions,
   TotalLabels,
   TreemapStyleOptions,
 } from '../../../../../types';
-import { DataColorOptions } from '../../chart-data/data-coloring';
-import { Axis } from './axis-section';
-import { FunnelDirection, FunnelSize, FunnelType } from './funnel-plot-options';
-import { Marker } from './marker-section';
-import { PieType } from './pie-plot-options';
-import { ScatterMarkerSize } from './scatter-plot-options';
-import { LineType, StackType } from './translations-to-highcharts';
-import { DesignPerSeries, TextStyle } from './types';
+import type { DataColorOptions } from '../../chart-data/data-coloring';
+import type { Axis } from './axis-section';
+import type { FunnelDirection, FunnelSize, FunnelType } from './funnel-plot-options';
+import type { Marker } from './marker-section';
+import type { PieType } from './pie-plot-options';
+import type { ScatterMarkerSize } from './scatter-plot-options';
+import type { LineType, StackType } from './translations-to-highcharts';
+import type { DesignPerSeries, TextStyle } from './types';
 
 type DataLimits = {
   seriesCapacity: number;
@@ -38,7 +39,7 @@ export type BaseDesignOptionsType = {
   lineType: LineType;
   /**
    * @deprecated
-   * Use line.width instead
+   * Use line.width instead.
    */
   lineWidth: number;
   marker: Marker;
@@ -68,7 +69,7 @@ export type StackableChartDesignOptions = CartesianChartDesignOptions & {
 };
 
 export type LineChartDesignOptions = CartesianChartDesignOptions & {
-  /** Step type for step line charts: left, center, or right */
+  /** Step type for step line charts: left, center, or right. */
   step?: 'left' | 'center' | 'right';
   line?: LineOptions;
 };
@@ -227,63 +228,67 @@ export type ScatterChartDesignOptions = BaseDesignOptionsType & {
 };
 
 /**
- * Configuration for Table color options
+ * Configuration for Table color options.
  *
  * @public
  */
 export type TableColorOptions = {
   /**
-   * Boolean flag whether to fill with color
+   * Boolean flag whether to fill with color.
    */
   enabled: boolean;
   /**
-   * Color used for background fill
+   * Color used for background fill.
    */
   backgroundColor?: string;
   /**
-   * Color used for text
+   * Color used for text.
    */
   textColor?: string;
 };
 
 /**
- * Configuration for Table design options
+ * Configuration for Table design options.
  *
  */
 export type TableDesignOptions = {
   /**
    * Vertical padding around whole table
-   * Default value is 8
+   * Default value is 8.
    *
    */
   paddingVertical?: number;
   /**
    * Horizontal padding around whole table
-   * Default value is 8
+   * Default value is 8.
    *
    */
   paddingHorizontal?: number;
   /**
-   * Header options
+   * Header options.
    */
   header?: {
     /**
-     * Color of header
+     * Color of header.
      */
     color?: TableColorOptions;
+    /**
+     * Whether long column titles wrap onto several lines, growing the header row to fit.
+     */
+    wordWrap?: boolean;
   };
   /**
-   * Columns options
+   * Columns options.
    */
   columns?: {
     /**
-     * Alternating color for columns
+     * Alternating color for columns.
      */
     alternatingColor?: TableColorOptions;
     /**
      * Modes of columns width
      * 'auto' - all columns will have the same width and fit the table width (no horizontal scroll)
-     * 'content' - columns width will be based on content (default option)
+     * 'content' - columns width will be based on content (default option).
      *
      * In `'auto'` mode the even column width takes precedence over any per-column `width` set in
      * `dataOptions`, and interactive resizing is disabled regardless of `resizable` configuration.
@@ -319,15 +324,28 @@ export type TableDesignOptions = {
     onColumnsResize?: (widths: number[]) => void;
   };
   /**
-   * Rows options
+   * Rows options.
    */
   rows?: {
     /**
-     * Alternating color for rows
+     * Alternating color for rows.
      */
     alternatingColor?: TableColorOptions;
+    /**
+     * Whether long cell values wrap onto several lines, growing each row to fit.
+     */
+    wordWrap?: boolean;
   };
+  /**
+   * Borders options. Every border is shown by default.
+   */
+  borders?: TableBordersOptions;
 };
+
+/**
+ * Table borders visibility, the same shape as the public `TableStyleOptions.borders`.
+ */
+export type TableBordersOptions = NonNullable<TableStyleOptions['borders']>;
 
 export type IndicatorStyleType = 'numeric' | 'gauge';
 export type NumericIndicatorSubType = 'numericSimple' | 'numericBar';
@@ -339,26 +357,26 @@ export type IndicatorSkin = 'vertical' | 'horizontal' | 1 | 2;
  * @public
  */
 export type IndicatorComponents = {
-  /** The main title of the indicator chart */
+  /** The main title of the indicator chart. */
   title?: {
-    /** Whether the title should be shown */
+    /** Whether the title should be shown. */
     shouldBeShown: boolean;
-    /** The text of the title */
+    /** The text of the title. */
     text?: string;
   };
-  /** The secondary title of the indicator chart to be shown when `secondary` is specified in {@link IndicatorChartDataOptions} */
+  /** The secondary title of the indicator chart to be shown when `secondary` is specified in {@link IndicatorChartDataOptions}. */
   secondaryTitle?: {
-    /** The text of the secondary title */
+    /** The text of the secondary title. */
     text?: string;
   };
-  /** The ticks displayed on the indicator chart */
+  /** The ticks displayed on the indicator chart. */
   ticks?: {
-    /** Whether the ticks should be shown */
+    /** Whether the ticks should be shown. */
     shouldBeShown: boolean;
   };
-  /** The value labels of the indicator chart */
+  /** The value labels of the indicator chart. */
   labels?: {
-    /** Whether the labels should be shown */
+    /** Whether the labels should be shown. */
     shouldBeShown: boolean;
   };
 };
@@ -398,6 +416,6 @@ export type ScattermapChartDesignOptions = BaseDesignOptionsType & {
 };
 
 export type AreaRangeChartDesignOptions = BaseDesignOptionsType & {
-  /** Configuration that defines line style */
+  /** Configuration that defines line style. */
   line?: LineOptions;
 };

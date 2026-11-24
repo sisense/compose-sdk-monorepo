@@ -12,13 +12,13 @@ Gets the dimensions of a data source.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `params` | [`GetDataSourceDimensionsParams`](../interfaces/interface.GetDataSourceDimensionsParams.md) | The parameters for getting the dimensions |
+| `params` | [`GetDataSourceDimensionsParams`](../interfaces/interface.GetDataSourceDimensionsParams.md) | The parameters for getting the dimensions. |
 
 ## Returns
 
 [`DataSourceDimensionsState`](../type-aliases/type-alias.DataSourceDimensionsState.md)
 
-The dimensions state
+The dimensions state.
 
 ## Example
 

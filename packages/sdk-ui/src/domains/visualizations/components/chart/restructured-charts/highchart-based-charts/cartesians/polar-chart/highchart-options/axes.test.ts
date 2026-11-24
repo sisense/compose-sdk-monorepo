@@ -1,6 +1,6 @@
 import { withPolarSpecificAxisSettings } from '@/domains/visualizations/core/chart-options-processor/cartesian/utils/axis/axis-transformers.js';
 
-import { BuildContext } from '../../../types.js';
+import type { BuildContext } from '../../../types.js';
 import { getCartesianXAxis } from '../../helpers/highchart-options/axis.js';
 import { getBasicYAxisSettings } from '../../helpers/highchart-options/y-axis.js';
 import { getAxes } from './axes.js';

@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Popover } from '@/shared/components/popover.js';
 
-import { ModalContext, ModalInstance, ModalOptions, useModalContext } from './modal-context.js';
+import type { ModalInstance, ModalOptions } from './modal-context.js';
+import { ModalContext, useModalContext } from './modal-context.js';
 
 export interface ModalProviderProps {
   children?: React.ReactNode;

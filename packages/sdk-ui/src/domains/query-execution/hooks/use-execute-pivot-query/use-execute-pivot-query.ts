@@ -1,18 +1,17 @@
-/* eslint-disable max-lines-per-function */
 import { useEffect, useReducer, useRef } from 'react';
 
-import { getFilterListAndRelationsJaql } from '@sisense/sdk-data';
+import { getFilterListAndRelationsJaql, type PivotQueryResultData } from '@sisense/sdk-data';
 
 import { isFiltersChanged } from '@/shared/utils/filters-comparator';
 
 import { useSisenseContext } from '../../../../infra/contexts/sisense-context/sisense-context';
 import { withTracking } from '../../../../infra/decorators/hook-decorators';
 import { TranslatableError } from '../../../../infra/translation/translatable-error';
+import { dataLoadStateReducer } from '../../../../shared/hooks/data-load-state-reducer';
 import { useHasChanged } from '../../../../shared/hooks/use-has-changed';
 import { useShouldLoad } from '../../../../shared/hooks/use-should-load';
 import { startPivotQuery } from '../../core/execute-query';
-import { ExecutePivotQueryParams, PivotQueryState } from '../../types';
-import { pivotQueryStateReducer } from './pivot-query-state-reducer';
+import type { ExecutePivotQueryParams, PivotQueryState } from '../../types';
 
 type RunningPivotQuery = { cancel: () => void };
 
@@ -60,7 +59,7 @@ type RunningPivotQuery = { cancel: () => void };
  *
  * <img src="media://use-execute-pivot-query-example-1.png" width="700px" />
  *
- * @returns Query state that contains the status of the query execution, the result data, or the error if any occurred
+ * @returns Query state that contains the status of the query execution, the result data, or the error if any occurred.
  * @group Queries
  * @public
  */
@@ -71,13 +70,13 @@ export const useExecutePivotQuery = withTracking('useExecutePivotQuery')(
 /**
  * {@link useExecutePivotQuery} without tracking to be used inside other hooks or components in Compose SDK.
  *
- * @param params - Parameters of the query
+ * @param params - Parameters of the query.
  * @internal
  */
 export function useExecutePivotQueryInternal(params: ExecutePivotQueryParams): PivotQueryState {
   const isPivotQueryParamsChanged = usePivotQueryParamsChanged(params);
   const shouldLoad = useShouldLoad(params, isPivotQueryParamsChanged);
-  const [queryState, dispatch] = useReducer(pivotQueryStateReducer, {
+  const [queryState, dispatch] = useReducer(dataLoadStateReducer<PivotQueryResultData>, {
     isLoading: true,
     isError: false,
     isSuccess: false,
@@ -159,13 +158,13 @@ export function useExecutePivotQueryInternal(params: ExecutePivotQueryParams): P
   // Return the loading state on the first render, before the loading action is
   // dispatched in useEffect().
   if (queryState.data && isPivotQueryParamsChanged) {
-    return pivotQueryStateReducer(queryState, { type: 'loading' });
+    return dataLoadStateReducer<PivotQueryResultData>(queryState, { type: 'loading' });
   }
 
   return queryState;
 }
 
-/** List of parameters that can be compared by deep comparison */
+/** List of parameters that can be compared by deep comparison. */
 const simplySerializableParamNames: (keyof ExecutePivotQueryParams)[] = [
   'dataSource',
   'rows',
@@ -180,7 +179,7 @@ const simplySerializableParamNames: (keyof ExecutePivotQueryParams)[] = [
 /**
  * Checks if the query parameters have changed by deep comparison.
  *
- * @param params - New query parameters
+ * @param params - New query parameters.
  */
 export function usePivotQueryParamsChanged(params: ExecutePivotQueryParams) {
   return useHasChanged(params, simplySerializableParamNames, (params, prev) => {

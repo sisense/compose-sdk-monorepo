@@ -14,7 +14,7 @@ State of a hierarchy models load that has failed.
 
 **error**: `Error`
 
-Error, if one occurred
+Error, if one occurred.
 
 ***
 
@@ -22,7 +22,7 @@ Error, if one occurred
 
 **hierarchies**: `undefined`
 
-Hierarchy models, if the load succeeded
+Hierarchy models, if the load succeeded.
 
 ***
 
@@ -30,7 +30,7 @@ Hierarchy models, if the load succeeded
 
 **isError**: `true`
 
-Whether the hierarchy models load has failed
+Whether the hierarchy models load has failed.
 
 ***
 
@@ -38,7 +38,7 @@ Whether the hierarchy models load has failed
 
 **isLoading**: `false`
 
-Whether the hierarchy models is loading
+Whether the hierarchy models is loading.
 
 ***
 
@@ -46,7 +46,7 @@ Whether the hierarchy models is loading
 
 **isSuccess**: `false`
 
-Whether the hierarchy models load has succeeded
+Whether the hierarchy models load has succeeded.
 
 ***
 
@@ -54,4 +54,4 @@ Whether the hierarchy models load has succeeded
 
 **status**: `"error"`
 
-Loading status
+Loading status.

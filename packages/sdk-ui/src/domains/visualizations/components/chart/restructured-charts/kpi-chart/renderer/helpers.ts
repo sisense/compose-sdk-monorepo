@@ -21,7 +21,7 @@ import type {
   NumberFormatConfig,
 } from '@/types.js';
 
-import { KpiChartData, KpiComparisonData } from '../types.js';
+import type { KpiChartData, KpiComparisonData } from '../types.js';
 
 /**
  * Caps the displayed percent difference so a near-zero baseline doesn't blow up the readout.
@@ -402,8 +402,8 @@ export function toKpiRenderOptions(
  * Reads the comparison's own measure column -- the one queried alongside the headline -- or
  * `undefined` when the comparison has none (`'previous-period'`, or a fixed-number `'target'`).
  *
- * @param comparison - Internal comparison config to read the measure from
- * @returns The comparison's measure column, or `undefined` when it has none
+ * @param comparison - Internal comparison config to read the measure from.
+ * @returns The comparison's measure column, or `undefined` when it has none.
  */
 export function comparisonMeasureColumn(
   comparison: KpiComparisonInternal | undefined,
@@ -428,8 +428,8 @@ export function comparisonMeasureColumn(
  * `'previous-period'`'s `baseline` is deliberately excluded: it's a prior bucket of the headline
  * measure, not a measure of its own, and has no data option to hang an entry off.
  *
- * @param comparison - Public comparison info to read the queried value from
- * @returns The comparison measure's queried value, or `undefined` when it has no measure
+ * @param comparison - Public comparison info to read the queried value from.
+ * @returns The comparison measure's queried value, or `undefined` when it has no measure.
  */
 function comparisonMeasureValue(comparison: KpiComparisonInfo): number | undefined {
   switch (comparison.type) {
@@ -447,9 +447,9 @@ function comparisonMeasureValue(comparison: KpiComparisonInfo): number | undefin
 /**
  * Builds a measure-backed entry, formatted with that measure's own config.
  *
- * @param measure - Measure column the entry describes
- * @param value - Queried value of that measure
- * @returns The data point entry for the measure
+ * @param measure - Measure column the entry describes.
+ * @param value - Queried value of that measure.
+ * @returns The data point entry for the measure.
  */
 function toMeasureEntry(measure: StyledMeasureColumn, value: number): DataPointEntry {
   return {
@@ -468,10 +468,10 @@ function toMeasureEntry(measure: StyledMeasureColumn, value: number): DataPointE
  * category cell of the bucket the query resolved (`KpiChartData.categoryValue`), since
  * `onBeforeRender` can only restate the period as an epoch, not as the attribute's own value.
  *
- * @param renderOptions - Render options the card was painted from
- * @param dataOptions - Internal KPI data options supplying each entry's column metadata
- * @param categoryValue - Raw category value of the bucket the headline was read from
- * @returns The public data point passed to click/context-menu handlers
+ * @param renderOptions - Render options the card was painted from.
+ * @param dataOptions - Internal KPI data options supplying each entry's column metadata.
+ * @param categoryValue - Raw category value of the bucket the headline was read from.
+ * @returns The public data point passed to click/context-menu handlers.
  */
 export function toKpiDataPoint(
   renderOptions: KpiRenderOptions,

@@ -1,4 +1,4 @@
-import { Measure } from '@sisense/sdk-data';
+import type { Measure } from '@sisense/sdk-data';
 
 /**
  * All possible color options for data.
@@ -28,7 +28,7 @@ export type DataColorOptions =
  */
 export type UniformDataColorOptions = {
   /**
-   * Color options type
+   * Color options type.
    */
   type: 'uniform';
   /**
@@ -36,7 +36,7 @@ export type UniformDataColorOptions = {
    */
   color: string;
   /**
-   * Color index in the palette colors array
+   * Color index in the palette colors array.
    *
    * @internal
    */
@@ -71,31 +71,31 @@ export type UniformDataColorOptions = {
  */
 export type RangeDataColorOptions = {
   /**
-   * Color options type
+   * Color options type.
    */
   type: 'range';
   /**
-   * Distinct number of colors in the range
+   * Distinct number of colors in the range.
    */
   steps?: number;
   /**
-   * Start color of the range
+   * Start color of the range.
    */
   minColor?: string;
   /**
-   * End color of the range
+   * End color of the range.
    */
   maxColor?: string;
   /**
-   * Minimum value explicitly set to override the minimum value of the data
+   * Minimum value explicitly set to override the minimum value of the data.
    */
   minValue?: number;
   /**
-   * Middle value explicitly set to override the middle value of the data
+   * Middle value explicitly set to override the middle value of the data.
    */
   midValue?: number;
   /**
-   * Maximum value explicitly set to override the maximum value of the data
+   * Maximum value explicitly set to override the maximum value of the data.
    */
   maxValue?: number;
 };
@@ -126,15 +126,15 @@ export type RangeDataColorOptions = {
  */
 export type ConditionalDataColorOptions = {
   /**
-   * Color options type
+   * Color options type.
    */
   type: 'conditional';
   /**
-   * Array of color conditions
+   * Array of color conditions.
    */
   conditions?: DataColorCondition[];
   /**
-   * Default color when no condition is met
+   * Default color when no condition is met.
    */
   defaultColor?: string;
 };
@@ -148,15 +148,15 @@ export type ConditionalDataColorOptions = {
  */
 export type DataColorCondition = {
   /**
-   * Color for this condition
+   * Color for this condition.
    */
   color: string;
   /**
-   * Expression representing the data value
+   * Expression representing the data value.
    */
   expression: string;
   /**
-   * Supported operators for `expression`
+   * Supported operators for `expression`.
    */
   operator: '<' | '>' | '≤' | '<=' | '≥' | '>=' | '=' | '≠' | '!=';
   /**

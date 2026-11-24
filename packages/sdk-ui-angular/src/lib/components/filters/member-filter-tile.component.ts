@@ -1,14 +1,5 @@
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnDestroy,
-  Output,
-  ViewChild,
-} from '@angular/core';
+import type { AfterViewInit, ElementRef, OnChanges, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import {
   MemberFilterTile as MemberFilterTilePreact,
   type MemberFilterTileProps as MemberFilterTilePropsPreact,
@@ -37,7 +28,7 @@ export interface MemberFilterTileProps extends Omit<MemberFilterTilePropsPreact,
 }
 
 /**
- * Member Filter Tile Component
+ * Member Filter Tile Component.
  *
  * @example
  * ```html
@@ -130,18 +121,18 @@ export class MemberFilterTileComponent implements AfterViewInit, OnChanges, OnDe
   /**
    * Constructor for the `MemberFilterTileComponent`.
    *
-   * @param sisenseContextService - Sisense context service
-   * @param themeService - Theme service
+   * @param sisenseContextService - Sisense context service.
+   * @param themeService - Theme service.
    */
   constructor(
     /**
-     * Sisense context service
+     * Sisense context service.
      *
      * @category Constructor
      */
     public sisenseContextService: SisenseContextService,
     /**
-     * Theme service
+     * Theme service.
      *
      * @category Constructor
      */

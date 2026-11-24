@@ -47,7 +47,7 @@ describe('downloadBlobAsFile', () => {
         static createObjectURL = urlMocks.createObjectURL;
 
         static revokeObjectURL = urlMocks.revokeObjectURL;
-      } as typeof URL,
+      },
     );
 
     const originalCreate = document.createElement.bind(document);

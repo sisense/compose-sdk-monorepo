@@ -1,4 +1,4 @@
-import {
+import type {
   Filter,
   FilterRelations,
   FilterRelationsDescription,
@@ -6,6 +6,8 @@ import {
   FilterRelationsJaqlNode,
   FilterRelationsRuleNode,
   FilterRelationsRules,
+} from '@sisense/sdk-data';
+import {
   findFilterByGuid,
   getFilterCompareId,
   isRelationsRule,
@@ -53,9 +55,7 @@ export function hasOrOperator(relations: FilterRelationsRules): boolean {
     return false;
   }
   return (
-    relations.operator === 'OR' ||
-    hasOrOperator(relations.left as FilterRelationsRules) ||
-    hasOrOperator(relations.right as FilterRelationsRules)
+    relations.operator === 'OR' || hasOrOperator(relations.left) || hasOrOperator(relations.right)
   );
 }
 

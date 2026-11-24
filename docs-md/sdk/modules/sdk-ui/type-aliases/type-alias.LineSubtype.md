@@ -6,9 +6,9 @@ title: LineSubtype
 
 > **LineSubtype**: `"line/basic"` \| `"line/spline"` \| `"line/step"`
 
-Property of [LineStyleOptions](../interfaces/interface.LineStyleOptions.md)
+Property of [LineStyleOptions](../interfaces/interface.LineStyleOptions.md).
 
-Subtype of LineChart
+Subtype of LineChart.
 
 **Values**
 

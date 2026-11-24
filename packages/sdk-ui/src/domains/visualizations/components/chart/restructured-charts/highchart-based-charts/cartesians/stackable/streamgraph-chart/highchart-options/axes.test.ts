@@ -1,14 +1,13 @@
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 import { describe, expect, test, vi } from 'vitest';
 
-import { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
-import { AxisSettings } from '@/domains/visualizations/core/chart-options-processor/translations/axis-section.js';
-import { CompleteThemeSettingsInternal } from '@/types';
+import type { AxisSettings } from '@/domains/visualizations/core/chart-options-processor/translations/axis-section.js';
+import type { CompleteThemeSettingsInternal } from '@/types';
 
-import { BuildContext } from '../../../../types.js';
+import type { BuildContext } from '../../../../types.js';
 import { getCartesianXAxis } from '../../../helpers/highchart-options/axis.js';
 import { getBasicYAxisSettings } from '../../../helpers/highchart-options/y-axis.js';
-import { StreamgraphChartDesignOptions } from '../types.js';
+import type { StreamgraphChartDesignOptions } from '../types.js';
 import { getAxes } from './axes.js';
 
 // Mock the dependencies
@@ -45,7 +44,7 @@ describe('axes', () => {
           },
         ],
         breakBy: [{ column: { name: 'Category', type: 'string' } }],
-      } as CartesianChartDataOptionsInternal,
+      },
       designOptions: {
         xAxis: {
           type: 'linear',

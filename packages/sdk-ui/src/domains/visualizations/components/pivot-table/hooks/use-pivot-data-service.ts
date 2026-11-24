@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import type { DataService } from '@sisense/sdk-pivot-query-client';
-import { PivotBuilder, PivotClient } from '@sisense/sdk-pivot-ui';
+import type { PivotBuilder, PivotClient } from '@sisense/sdk-pivot-ui';
 
 /**
  * Hook that recreates a new data service when new jaql request is needed to sent

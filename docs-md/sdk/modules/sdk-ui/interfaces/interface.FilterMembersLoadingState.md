@@ -12,7 +12,7 @@ State of a filter members load that is loading.
 
 > **data**: [`GetFilterMembersData`](interface.GetFilterMembersData.md)
 
-The result data
+The result data.
 
 ***
 
@@ -20,7 +20,7 @@ The result data
 
 > **error**: `undefined`
 
-The error if any occurred
+The error if any occurred.
 
 ***
 
@@ -28,7 +28,7 @@ The error if any occurred
 
 > **isError**: `false`
 
-Whether the data fetching has failed
+Whether the data fetching has failed.
 
 ***
 
@@ -36,7 +36,7 @@ Whether the data fetching has failed
 
 > **isLoading**: `true`
 
-Whether the data fetching is loading
+Whether the data fetching is loading.
 
 ***
 
@@ -44,7 +44,7 @@ Whether the data fetching is loading
 
 > **isSuccess**: `false`
 
-Whether the data fetching has succeeded
+Whether the data fetching has succeeded.
 
 ***
 
@@ -52,4 +52,4 @@ Whether the data fetching has succeeded
 
 > **status**: `"loading"`
 
-The status of the data fetching execution
+The status of the data fetching execution.

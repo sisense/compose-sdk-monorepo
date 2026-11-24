@@ -2,7 +2,7 @@ import React from 'react';
 
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import { TabberButtonsWidgetProps } from '@/props';
+import type { TabberButtonsWidgetProps } from '@/props';
 
 import { TabberButtonsWidget, tabsIntervalToCss, tabsSizeToCss } from './tabber-buttons-widget.js';
 import type { TabberButtonsWidgetCustomOptions, TabberButtonsWidgetStyleOptions } from './types.js';

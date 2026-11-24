@@ -1,5 +1,5 @@
 import cloneDeep from 'lodash-es/cloneDeep';
-import { DeepPartial } from 'ts-essentials';
+import type { DeepPartial } from 'ts-essentials';
 
 import { getTreemapChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/style-to-design-options-translator/translate-to-highcharts-options.js';
 import { TREEMAP_STYLE_DEFAULTS } from '@/domains/widgets/built-in-widgets/treemap/style-defaults';

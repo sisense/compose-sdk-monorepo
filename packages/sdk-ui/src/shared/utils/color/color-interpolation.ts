@@ -123,11 +123,11 @@ export const getSlightlyDifferentColor = (
 };
 
 /**
- * Applies opacity to a color
+ * Applies opacity to a color.
  *
- * @param color - color to apply opacity to
- * @param opacity - opacity to apply (from 0 to 1)
- * @returns - color with opacity applied
+ * @param color - Color to apply opacity to.
+ * @param opacity - Opacity to apply (from 0 to 1).
+ * @returns - Color with opacity applied.
  */
 export const applyOpacity = (color: string, opacity: number) => {
   const colorObj = toColor(color);
@@ -136,12 +136,12 @@ export const applyOpacity = (color: string, opacity: number) => {
 };
 
 /**
- * Give an array of color steps in provided range
+ * Give an array of color steps in provided range.
  *
- * @param minColor - start range color
- * @param maxColor - end range color
- * @param steps - count of color steps
- * @returns - array with color steps
+ * @param minColor - Start range color.
+ * @param maxColor - End range color.
+ * @param steps - Count of color steps.
+ * @returns - Array with color steps.
  */
 export const getExplicitColorSteps = (minColor: string, maxColor: string, steps: number) => {
   return Color.steps(new Color(minColor), new Color(maxColor), { steps }).map((color) =>

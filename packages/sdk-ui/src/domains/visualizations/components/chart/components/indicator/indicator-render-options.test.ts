@@ -5,10 +5,10 @@ import {
   legacyChartDataOptions as legacyChartDataOptionsMock,
   legacyChartOptions as legacyChartOptionsMock,
 } from './__mocks__/indicator-mocks.js';
+import type { IndicatorRenderOptions } from './indicator-render-options.js';
 import {
   applyIndicatorRenderOptions,
   buildRenderOptionsFromLegacyOptions,
-  IndicatorRenderOptions,
 } from './indicator-render-options.js';
 
 describe('indicator-render-options', () => {

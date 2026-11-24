@@ -1,5 +1,5 @@
-import { WidgetsPanelLayout, WidgetsPanelRow } from '@/domains/dashboarding/dashboard-model';
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { WidgetsPanelLayout, WidgetsPanelRow } from '@/domains/dashboarding/dashboard-model';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { WidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
 import { BUILT_IN_WIDGET_DEFINITIONS } from '@/domains/widgets/widget-definitions/built-in-definitions';
 import {
@@ -23,12 +23,14 @@ import {
   getRowHeight,
   getRowMaxHeight,
   getRowMinHeight,
+  isValidWidgetsPanelLayout,
   updateColumnsCountInLayout,
   updateLayoutAfterDragAndDrop,
   updateLayoutWidths,
   updateRowHeight,
 } from './helpers.js';
-import { DropType, EditableLayoutDropData } from './types.js';
+import type { EditableLayoutDropData } from './types.js';
+import { DropType } from './types.js';
 
 /** A registry with no plugin or legacy widgets: built-in widget types only. */
 const builtInsOnly = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
@@ -2687,5 +2689,54 @@ describe('getRowHeight with widget abilities', () => {
     };
 
     expect(getRowHeight(row, [tabber], registry)).toBe(64);
+  });
+});
+
+describe('isValidWidgetsPanelLayout', () => {
+  const known = new Set(['a', 'b']);
+  const layoutOf = (
+    cells: { widgetId: string; widthPercentage: number }[][],
+  ): WidgetsPanelLayout => ({
+    columns: [{ widthPercentage: 100, rows: cells.map((rowCells) => ({ cells: rowCells })) }],
+  });
+
+  it('accepts a layout placing known widgets once with valid widths', () => {
+    expect(
+      isValidWidgetsPanelLayout(
+        layoutOf([
+          [
+            { widgetId: 'a', widthPercentage: 50 },
+            { widgetId: 'b', widthPercentage: 50 },
+          ],
+        ]),
+        known,
+      ),
+    ).toBe(true);
+  });
+
+  it('rejects unknown or repeated widgets, invalid widths and empty rows', () => {
+    expect(
+      isValidWidgetsPanelLayout(layoutOf([[{ widgetId: 'x', widthPercentage: 100 }]]), known),
+    ).toBe(false);
+    expect(
+      isValidWidgetsPanelLayout(
+        layoutOf([
+          [{ widgetId: 'a', widthPercentage: 100 }],
+          [{ widgetId: 'a', widthPercentage: 100 }],
+        ]),
+        known,
+      ),
+    ).toBe(false);
+    expect(
+      isValidWidgetsPanelLayout(layoutOf([[{ widgetId: 'a', widthPercentage: 0 }]]), known),
+    ).toBe(false);
+    expect(
+      isValidWidgetsPanelLayout(layoutOf([[{ widgetId: 'a', widthPercentage: 101 }]]), known),
+    ).toBe(false);
+    expect(isValidWidgetsPanelLayout(layoutOf([[]]), known)).toBe(false);
+  });
+
+  it('accepts a layout with no columns, as the translator gives for a dashboard without a layout', () => {
+    expect(isValidWidgetsPanelLayout({ columns: [] }, known)).toBe(true);
   });
 });

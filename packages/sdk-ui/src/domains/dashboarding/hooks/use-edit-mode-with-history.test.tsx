@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { WidgetsPanelLayout } from '@/domains/dashboarding/dashboard-model';
+import type { WidgetsPanelLayout } from '@/domains/dashboarding/dashboard-model';
 
 import { useEditModeWithHistory } from './use-edit-mode-with-history.js';
 

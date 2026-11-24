@@ -1,14 +1,14 @@
 import { useCallback, useRef } from 'react';
 
-import { ClientApplication } from '../../infra/app/types.js';
+import type { ClientApplication } from '../../infra/app/types.js';
 
 /**
  * Hook that generates a function for testing whether or not load
- *  should be performed for this render
+ *  should be performed for this render.
  *
- * @param params - the component or hook params object
- * @param isParamsChanged - have the params changed from previous invocation
- * @returns generated render checking function
+ * @param params - The component or hook params object.
+ * @param isParamsChanged - Have the params changed from previous invocation.
+ * @returns Generated render checking function.
  */
 export function useShouldLoad<T extends { enabled?: boolean }>(
   { enabled }: T,

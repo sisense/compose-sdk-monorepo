@@ -1,5 +1,6 @@
 /** @vitest-environment jsdom */
-import { Filter, filterFactory, isDateRangeFilter } from '@sisense/sdk-data';
+import type { Filter } from '@sisense/sdk-data';
+import { filterFactory, isDateRangeFilter } from '@sisense/sdk-data';
 import { screen, within } from '@testing-library/react';
 
 import { setup, setupI18nMock } from '@/__test-helpers__';

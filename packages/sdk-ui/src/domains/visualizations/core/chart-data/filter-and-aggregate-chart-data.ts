@@ -1,5 +1,4 @@
-/* eslint-disable max-params */
-import {
+import type {
   CalculatedColumn,
   CalculatedMeasureColumn,
   Column,
@@ -9,10 +8,10 @@ import union from 'lodash-es/union';
 
 import { TranslatableError } from '@/infra/translation/translatable-error';
 
-import { DataColumnNamesMapping } from '../chart-data-options/validate-data-options';
+import type { DataColumnNamesMapping } from '../chart-data-options/validate-data-options';
 import { rownumColumnName } from '../chart-data-processor/table-creators';
+import type { DataTable } from '../chart-data-processor/table-processor';
 import {
-  DataTable,
   emptyTable,
   getColumnByName,
   getColumnsByName,

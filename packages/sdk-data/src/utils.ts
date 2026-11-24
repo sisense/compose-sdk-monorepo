@@ -2,9 +2,12 @@ import cloneDeep from 'lodash-es/cloneDeep.js';
 import mapValues from 'lodash-es/mapValues.js';
 
 import {
+  asCalculatedLevelAttribute,
   DimensionalAttribute,
   DimensionalLevelAttribute,
+  isDimensionalCalculatedAttribute,
 } from './dimensional-model/attributes/attributes.js';
+import { readCalculatedDimensionGranularity } from './dimensional-model/attributes/date-level-jaql.js';
 import * as attributeFactory from './dimensional-model/attributes/factory.js';
 import { isCascadingFilter } from './dimensional-model/filters/filters.js';
 import { createFilterFromJaqlInternal } from './dimensional-model/filters/utils/filter-from-jaql-util.js';
@@ -164,8 +167,22 @@ export const getFilterListAndRelationsJaql = (
   return { filters: Array.from(filters), relations };
 };
 
-function isFilter(node: FilterRelationsNode | FilterRelationsJaqlNode): node is Filter {
-  return 'config' in node && 'guid' in node.config;
+/**
+ * Checks whether a value is a {@link Filter} (an object whose `config` carries a `guid`).
+ *
+ * @param node - The value to check, for example a filter relations node.
+ * @returns True when the value is a filter.
+ * @internal
+ */
+export function isFilter(node: unknown): node is Filter {
+  return (
+    typeof node === 'object' &&
+    node !== null &&
+    'config' in node &&
+    typeof node.config === 'object' &&
+    node.config !== null &&
+    'guid' in node.config
+  );
 }
 
 /**
@@ -445,25 +462,25 @@ export const createAttributeHelper = ({
   indexed,
   merged,
 }: {
-  /** Dimension expression */
+  /** Dimension expression. */
   expression: string;
-  /** Data type */
+  /** Data type. */
   dataType: string;
-  /** Date granularity */
+  /** Date granularity. */
   granularity?: string;
-  /** Format */
+  /** Datetime format; ignored for other attributes. Defaults to the granularity's format. */
   format?: string;
-  /** Sort */
+  /** Sort. */
   sort?: string;
-  /** Attribute title */
+  /** Attribute title. */
   title?: string;
-  /** Panel */
+  /** Panel. */
   panel?: string;
-  /** Jaql data source */
+  /** Jaql data source. */
   dataSource?: JaqlDataSource;
-  /** Indexed */
+  /** Indexed. */
   indexed?: boolean;
-  /** Merged */
+  /** Merged. */
   merged?: boolean;
 }): Attribute | LevelAttribute => {
   const column = parseExpression(expression).column;
@@ -531,25 +548,25 @@ export const createMeasureHelper = ({
   indexed,
   merged,
 }: {
-  /** Dimension expression */
+  /** Dimension expression. */
   expression: string;
-  /** Data type */
+  /** Data type. */
   dataType: string;
-  /** Aggregation function */
+  /** Aggregation function. */
   agg: string;
-  /** Date granularity */
+  /** Date granularity. */
   granularity?: string;
-  /** Format */
+  /** Format. */
   format?: string;
-  /** Sort */
+  /** Sort of the underlying attribute. The returned measure is not sorted. */
   sort?: string;
-  /** Measure title */
+  /** Measure title. */
   title?: string;
-  /** Jaql data source */
+  /** Jaql data source. */
   dataSource?: JaqlDataSource;
-  /** Indexed */
+  /** Indexed. */
   indexed?: boolean;
-  /** Merged */
+  /** Merged. */
   merged?: boolean;
 }): BaseMeasure => {
   const attribute = createAttributeHelper({
@@ -723,10 +740,15 @@ export const asCalculatedDimensionContextEntry = <T extends object>(entry: T): T
 /**
  * Creates a calculated attribute (a calculated dimension) from the provided JAQL.
  *
+ * @param jaql - The calculated dimension JAQL.
+ * @param datetimeFormat - Mask the saved widget carried for the level of a datetime calculated dimension.
  * @returns Calculated attribute.
  * @internal
  */
-export const createCalculatedAttributeHelper = (jaql: FormulaJaql): Attribute => {
+export const createCalculatedAttributeHelper = (
+  jaql: FormulaJaql,
+  datetimeFormat?: string,
+): Attribute => {
   const context: AttributeContext = mapValues(jaql.context ?? {}, (jaqlContextValue) => {
     if (typeof jaqlContextValue === 'string') {
       return jaqlContextValue;
@@ -744,12 +766,19 @@ export const createCalculatedAttributeHelper = (jaql: FormulaJaql): Attribute =>
     isCalculatedAttributeDataType(jaql.datatype) ? jaql.datatype : undefined,
   );
 
+  // A datetime calculated dimension stored at a date level keeps its level and mask
+  const granularity = readCalculatedDimensionGranularity(jaql);
+  const leveled =
+    granularity && isDimensionalCalculatedAttribute(attribute)
+      ? asCalculatedLevelAttribute(attribute, granularity, datetimeFormat)
+      : attribute;
+
   // Apply sort if present in the JAQL
   if (jaql.sort) {
-    return attribute.sort(convertSort(jaql.sort));
+    return leveled.sort(convertSort(jaql.sort));
   }
 
-  return attribute;
+  return leveled;
 };
 
 /**
@@ -774,7 +803,7 @@ export function createDimensionalElementFromJaql(
   // calculated-measure branch below to avoid being created as a measure.
   const isCalculatedDimensionJaql = (jaql as FormulaJaql).type === CALCULATED_DIMENSION_JAQL_TYPE;
   if (isCalculatedDimensionJaql) {
-    return createCalculatedAttributeHelper(jaql as FormulaJaql);
+    return createCalculatedAttributeHelper(jaql as FormulaJaql, datetimeFormat);
   }
 
   const isFormulaJaql = 'formula' in jaql;

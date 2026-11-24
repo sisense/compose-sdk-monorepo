@@ -1,27 +1,28 @@
 import isUndefined from 'lodash-es/isUndefined';
 
-import {
+import type {
   WidgetsPanelCell,
   WidgetsPanelColumn,
   WidgetsPanelColumnLayout,
   WidgetsPanelLayout,
   WidgetsPanelRow,
 } from '@/domains/dashboarding/dashboard-model';
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { abilitiesOf, type WidgetMetadataLookup } from '@/domains/widgets/widget-identity';
 
 import { MAX_COLUMN_WIDTH, MAX_ROW_HEIGHT, MIN_COLUMN_WIDTH, MIN_ROW_HEIGHT } from './const.js';
-import { DropType, EditableLayoutDragData, EditableLayoutDropData } from './types.js';
+import type { EditableLayoutDragData, EditableLayoutDropData } from './types.js';
+import { DropType } from './types.js';
 
 /**
  * Updates the height of all cells in a specific row within a column layout.
  *
- * @param layout - The current layout to modify
- * @param height - The new height to set for the cells
- * @param columnIndex - The index of the column containing the row to update
- * @param rowIndex - The index of the row to update
+ * @param layout - The current layout to modify.
+ * @param height - The new height to set for the cells.
+ * @param columnIndex - The index of the column containing the row to update.
+ * @param rowIndex - The index of the row to update.
  *
- * @returns A new layout with updated cell heights
+ * @returns A new layout with updated cell heights.
  */
 export function updateRowHeight(
   layout: WidgetsPanelColumnLayout,
@@ -59,12 +60,12 @@ export function updateRowHeight(
 /**
  * Updates the width percentages of columns or cells within a layout.
  *
- * @param layout - The current layout to modify
- * @param widths - Array of width percentages to apply
- * @param parentColumnIndex - Optional index of the parent column when updating cell widths
- * @param parentRowIndex - Optional index of the parent row when updating cell widths
+ * @param layout - The current layout to modify.
+ * @param widths - Array of width percentages to apply.
+ * @param parentColumnIndex - Optional index of the parent column when updating cell widths.
+ * @param parentRowIndex - Optional index of the parent row when updating cell widths.
  *
- * @returns A new layout with updated width percentages
+ * @returns A new layout with updated width percentages.
  */
 export function updateLayoutWidths(
   layout: WidgetsPanelLayout,
@@ -121,11 +122,11 @@ export function updateLayoutWidths(
 /**
  * Swaps the positions of two widgets in the layout.
  *
- * @param layout - The current layout to modify
- * @param widgetAId - ID of the first widget to swap
- * @param widgetBId - ID of the second widget to swap
+ * @param layout - The current layout to modify.
+ * @param widgetAId - ID of the first widget to swap.
+ * @param widgetBId - ID of the second widget to swap.
  *
- * @returns A new layout with swapped widget positions, or the original layout if swap failed
+ * @returns A new layout with swapped widget positions, or the original layout if swap failed.
  */
 function swapWidgetsInLayout(layout: WidgetsPanelLayout, widgetAId: string, widgetBId: string) {
   let isWidgetASwapped = false;
@@ -168,11 +169,11 @@ function swapWidgetsInLayout(layout: WidgetsPanelLayout, widgetAId: string, widg
 /**
  * Adds a new row with a cell to a column, either at the end or at a specific row index.
  *
- * @param cell - The cell to add
- * @param column - The column to add the cell to
- * @param destinationRowIndex - Optional index where to insert the new row
+ * @param cell - The cell to add.
+ * @param column - The column to add the cell to.
+ * @param destinationRowIndex - Optional index where to insert the new row.
  *
- * @returns A new column with the added cell
+ * @returns A new column with the added cell.
  */
 function addCellInNewColumnRow(
   cell: WidgetsPanelCell,
@@ -205,11 +206,11 @@ function addCellInNewColumnRow(
 /**
  * Removes a widget from a specific row in a column.
  *
- * @param column - The column containing the widget
- * @param widgetId - ID of the widget to remove
- * @param rowIndex - Index of the row containing the widget
+ * @param column - The column containing the widget.
+ * @param widgetId - ID of the widget to remove.
+ * @param rowIndex - Index of the row containing the widget.
  *
- * @returns A new column with the widget removed
+ * @returns A new column with the widget removed.
  */
 function removeWidgetFromLayoutColumn(
   column: WidgetsPanelColumn,
@@ -230,14 +231,14 @@ function removeWidgetFromLayoutColumn(
 /**
  * Moves a widget to a new row in a different column.
  *
- * @param layout - The current layout to modify
- * @param widgetId - ID of the widget to move
- * @param fromColumnIndex - Source column index
- * @param fromRowIndex - Source row index
- * @param toColumnIndex - Destination column index
- * @param toRowIndex - Optional destination row index
+ * @param layout - The current layout to modify.
+ * @param widgetId - ID of the widget to move.
+ * @param fromColumnIndex - Source column index.
+ * @param fromRowIndex - Source row index.
+ * @param toColumnIndex - Destination column index.
+ * @param toRowIndex - Optional destination row index.
  *
- * @returns A new layout with the widget moved
+ * @returns A new layout with the widget moved.
  */
 function moveWidgetInNewRow(
   layout: WidgetsPanelLayout,
@@ -279,10 +280,10 @@ function moveWidgetInNewRow(
 /**
  * Removes a widget from a row and redistributes its width to remaining cells.
  *
- * @param row - The row containing the widget
- * @param widgetId - ID of the widget to remove
+ * @param row - The row containing the widget.
+ * @param widgetId - ID of the widget to remove.
  *
- * @returns A new row with the widget removed and widths adjusted
+ * @returns A new row with the widget removed and widths adjusted.
  */
 function removeWidgetsFromLayoutRow(row: WidgetsPanelRow, widgetIds: string[]) {
   const widgetsToRemove = row.cells.filter((cell) => widgetIds.includes(cell.widgetId));
@@ -302,9 +303,9 @@ function removeWidgetsFromLayoutRow(row: WidgetsPanelRow, widgetIds: string[]) {
 /**
  * Removes empty rows from a column.
  *
- * @param column - The column to clean
+ * @param column - The column to clean.
  *
- * @returns A new column with empty rows removed
+ * @returns A new column with empty rows removed.
  */
 function clearColumnFromEmptyRows(column: WidgetsPanelColumn) {
   return {
@@ -316,16 +317,16 @@ function clearColumnFromEmptyRows(column: WidgetsPanelColumn) {
 /**
  * Moves a widget to be positioned next to another widget.
  *
- * @param layout - The current layout to modify
- * @param side - Whether to place the widget to the 'left' or 'right' of the target
- * @param widgetId - ID of the widget to move
- * @param fromColumnIndex - Source column index
- * @param fromRowIndex - Source row index
- * @param toWidgetId - ID of the target widget
- * @param toColumnIndex - Destination column index
- * @param toRowIndex - Destination row index
+ * @param layout - The current layout to modify.
+ * @param side - Whether to place the widget to the 'left' or 'right' of the target.
+ * @param widgetId - ID of the widget to move.
+ * @param fromColumnIndex - Source column index.
+ * @param fromRowIndex - Source row index.
+ * @param toWidgetId - ID of the target widget.
+ * @param toColumnIndex - Destination column index.
+ * @param toRowIndex - Destination row index.
  *
- * @returns A new layout with the widget moved
+ * @returns A new layout with the widget moved.
  */
 function moveWidgetAsideAnother(
   layout: WidgetsPanelLayout,
@@ -401,12 +402,12 @@ function moveWidgetAsideAnother(
 /**
  * Deletes a widget from a layout.
  *
- * @param layout - The current layout to modify
- * @param columnIndex - Index of the column containing the widget
- * @param rowIndex - Index of the row containing the widget
- * @param widgetId - ID of the widget to delete
+ * @param layout - The current layout to modify.
+ * @param columnIndex - Index of the column containing the widget.
+ * @param rowIndex - Index of the row containing the widget.
+ * @param widgetId - ID of the widget to delete.
  *
- * @returns A new layout with the widget removed
+ * @returns A new layout with the widget removed.
  */
 export function deleteWidgetFromLayout(
   layout: WidgetsPanelLayout,
@@ -436,10 +437,10 @@ export function deleteWidgetFromLayout(
 /**
  * Deletes widgets from a layout.
  *
- * @param layout - The current layout to modify
- * @param widgetIds - IDs of the widgets to delete
+ * @param layout - The current layout to modify.
+ * @param widgetIds - IDs of the widgets to delete.
  *
- * @returns A new layout with the widgets removed
+ * @returns A new layout with the widgets removed.
  */
 export function deleteWidgetsFromLayout(layout: WidgetsPanelLayout, widgetIds: string[]) {
   return {
@@ -458,10 +459,10 @@ export function deleteWidgetsFromLayout(layout: WidgetsPanelLayout, widgetIds: s
 /**
  * Finds widgets that were deleted from a layout.
  *
- * @param previousLayout - The previous layout
- * @param newLayout - The new layout
+ * @param previousLayout - The previous layout.
+ * @param newLayout - The new layout.
  *
- * @returns An array of widget IDs that were deleted
+ * @returns An array of widget IDs that were deleted.
  */
 export function findDeletedWidgetsFromLayout(
   previousLayout: WidgetsPanelLayout,
@@ -479,9 +480,9 @@ export function findDeletedWidgetsFromLayout(
 /**
  * Distribute equal width to all cells in a row.
  *
- * @param row - The row to distribute the width to
+ * @param row - The row to distribute the width to.
  *
- * @returns A new row with the width distributed
+ * @returns A new row with the width distributed.
  */
 function distributeEqualWidthToCells(row: WidgetsPanelRow) {
   return {
@@ -493,11 +494,11 @@ function distributeEqualWidthToCells(row: WidgetsPanelRow) {
 /**
  * Distributes equal width to all cells in a row.
  *
- * @param layout - The current layout to modify
- * @param columnIndex - Index of the column containing the row
- * @param rowIndex - Index of the row to distribute the width to
+ * @param layout - The current layout to modify.
+ * @param columnIndex - Index of the column containing the row.
+ * @param rowIndex - Index of the row to distribute the width to.
  *
- * @returns A new layout with the width distributed
+ * @returns A new layout with the width distributed.
  */
 export const distributeEqualWidthInRow = (
   layout: WidgetsPanelLayout,
@@ -526,11 +527,11 @@ export const distributeEqualWidthInRow = (
 /**
  * Updates the layout based on drag and drop operations.
  *
- * @param layout - The current layout to modify
- * @param dragData - Data about the dragged widget
- * @param dropData - Data about the drop target and operation type
+ * @param layout - The current layout to modify.
+ * @param dragData - Data about the dragged widget.
+ * @param dropData - Data about the drop target and operation type.
  *
- * @returns A new layout reflecting the drag and drop operation
+ * @returns A new layout reflecting the drag and drop operation.
  */
 export function updateLayoutAfterDragAndDrop(
   layout: WidgetsPanelLayout,
@@ -569,10 +570,10 @@ export function updateLayoutAfterDragAndDrop(
 /**
  * Updates the layout based on column change.
  *
- * @param layout - The current layout to modify
- * @param columnCount - The number of columns to update
+ * @param layout - The current layout to modify.
+ * @param columnCount - The number of columns to update.
  *
- * @returns A new layout with the columns updated
+ * @returns A new layout with the columns updated.
  */
 export function updateColumnsCountInLayout(layout: WidgetsPanelLayout, columnCount: number) {
   const currentCount = layout.columns.length;
@@ -682,4 +683,40 @@ export function getColumnMaxWidths(row: WidgetsPanelRow) {
     }
     return MAX_COLUMN_WIDTH;
   });
+}
+
+const isValidWidthPercentage = (width: unknown) =>
+  typeof width === 'number' && width > 0 && width <= 100;
+
+/**
+ * Checks that a widgets panel layout is well-formed: a `columns` array, every row with at least one
+ * cell, every width in `(0, 100]`, and every cell referencing a known widget at most once. No columns
+ * is valid: the translator gives `{ columns: [] }` for a dashboard saved without a layout.
+ *
+ * @param layout - The layout to check.
+ * @param knownWidgetIds - Ids of the widgets the layout may reference.
+ * @returns True when the layout is valid.
+ */
+export function isValidWidgetsPanelLayout(
+  layout: WidgetsPanelLayout,
+  knownWidgetIds: ReadonlySet<string>,
+): boolean {
+  if (!Array.isArray(layout?.columns)) return false;
+  const seen = new Set<string>();
+  return layout.columns.every(
+    (column) =>
+      isValidWidthPercentage(column.widthPercentage) &&
+      Array.isArray(column.rows) &&
+      column.rows.every(
+        (row) =>
+          Array.isArray(row.cells) &&
+          row.cells.length > 0 &&
+          row.cells.every((cell) => {
+            if (!isValidWidthPercentage(cell.widthPercentage)) return false;
+            if (!knownWidgetIds.has(cell.widgetId) || seen.has(cell.widgetId)) return false;
+            seen.add(cell.widgetId);
+            return true;
+          }),
+      ),
+  );
 }

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ChartData } from '@/domains/visualizations/core/chart-data/types';
-import { ChartType } from '@/types';
+import type { ChartData } from '@/domains/visualizations/core/chart-data/types';
+import type { ChartType } from '@/types';
 
 import { hasNoResults } from '../../components/regular-chart/has-no-results.js';
 import { isRendererDataReady, isRendererReady } from './readiness.js';

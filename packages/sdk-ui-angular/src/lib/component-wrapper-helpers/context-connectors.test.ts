@@ -1,14 +1,10 @@
 /** @vitest-environment jsdom */
-import {
-  ClientApplication,
-  CustomSisenseContext,
-  CustomSisenseContextProvider,
-  CustomThemeProvider,
-} from '@sisense/sdk-ui-preact/internal';
+import type { ClientApplication, CustomSisenseContext } from '@sisense/sdk-ui-preact/internal';
+import { CustomSisenseContextProvider, CustomThemeProvider } from '@sisense/sdk-ui-preact/internal';
 import { BehaviorSubject, of } from 'rxjs';
-import { Mocked } from 'vitest';
+import type { Mocked } from 'vitest';
 
-import { ThemeService } from '../services';
+import type { ThemeService } from '../services';
 import { type SisenseContextService } from '../services/sisense-context.service';
 import { createSisenseContextConnector, createThemeContextConnector } from './context-connectors';
 

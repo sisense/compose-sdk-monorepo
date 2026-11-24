@@ -4,7 +4,7 @@ title: FiltersPanelComponent
 
 # Class FiltersPanelComponent
 
-Filters panel component that renders a list of filter tiles
+Filters panel component that renders a list of filter tiles.
 
 ## Example
 
@@ -63,8 +63,8 @@ Constructor for the `FiltersPanelComponent`.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service |
-| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service |
+| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service. |
+| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service. |
 
 #### Returns
 
@@ -78,7 +78,7 @@ Constructor for the `FiltersPanelComponent`.
 
 > **sisenseContextService**: [`SisenseContextService`](../contexts/class.SisenseContextService.md)
 
-Sisense context service
+Sisense context service.
 
 ***
 
@@ -86,7 +86,7 @@ Sisense context service
 
 > **themeService**: [`ThemeService`](../contexts/class.ThemeService.md)
 
-Theme service
+Theme service.
 
 ### Other
 
@@ -94,7 +94,7 @@ Theme service
 
 > **config**: [`FiltersPanelConfig`](../interfaces/interface.FiltersPanelConfig.md) \| `undefined`
 
-The configuration for the filters panel
+The configuration for the filters panel.
 
 ***
 
@@ -102,7 +102,7 @@ The configuration for the filters panel
 
 > **defaultDataSource**: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md) \| `undefined`
 
-Default data source used for filter tiles
+Default data source used for filter tiles.
 
 ***
 
@@ -110,7 +110,7 @@ Default data source used for filter tiles
 
 > **filters**: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Array of filters to display
+Array of filters to display.
 
 ***
 
@@ -118,4 +118,4 @@ Array of filters to display
 
 > **filtersChange**: `EventEmitter`\< [`FiltersPanelChangeEvent`](../type-aliases/type-alias.FiltersPanelChangeEvent.md) \>
 
-Callback to handle changes in filters
+Callback to handle changes in filters.

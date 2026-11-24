@@ -39,27 +39,27 @@ const RightZone = styled.div`
 `;
 
 /**
- * Props for the CellDropOverlay component
+ * Props for the CellDropOverlay component.
  */
 type CellDropOverlayProps = {
   /**
-   * The unique identifier for the cell drop overlay
+   * The unique identifier for the cell drop overlay.
    */
   id: string;
   /**
-   * The ID of the widget related to the cell drop overlay
+   * The ID of the widget related to the cell drop overlay.
    */
   widgetId: string;
   /**
-   * The index of the column the widget is in
+   * The index of the column the widget is in.
    */
   columnIndex: number;
   /**
-   * The index of the row the widget is in
+   * The index of the row the widget is in.
    */
   rowIndex: number;
   /**
-   * Whether to disable the side zones
+   * Whether to disable the side zones.
    */
   disableSideZones?: boolean;
 };

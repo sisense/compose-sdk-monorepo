@@ -1,4 +1,4 @@
-import { type Column } from '@sisense/sdk-data';
+import { CALCULATED_DIMENSION_JAQL_TYPE, type Column, type DateLevelJaql } from '@sisense/sdk-data';
 import { type JaqlPanel, UserType } from '@sisense/sdk-pivot-query-client';
 import { type PivotTreeNode } from '@sisense/sdk-pivot-ui';
 
@@ -11,8 +11,9 @@ import {
   formatNumberWithFallback,
 } from '@/domains/visualizations/core/chart-options-processor/translations/number-format-config.js';
 import { NOT_AVAILABLE_DATA_VALUE } from '@/shared/const.js';
-import { DateFormatter } from '@/shared/formatters/create-date-formatter.js';
+import type { DateFormatter } from '@/shared/formatters/create-date-formatter.js';
 import { formatDatetimeString } from '@/shared/formatters/format-datetime-string';
+import { parseCalculatedDimensionDateText } from '@/shared/formatters/parse-calculated-dimension-date-text';
 
 import type { HeaderCellFormatter } from '../types.js';
 import { getDateFormatConfig, getPivotDataOptionByJaqlIndex } from '../utils.js';
@@ -54,9 +55,19 @@ export const createHeaderCellValueFormatter = (
             );
         break;
       }
-      case 'datetime':
-        cell.content = formatDatetimeString(cell.value!, dateFormatter, dateFormat);
+      case 'datetime': {
+        // A datetime calculated dimension at a date level comes back as the engine's day-first
+        // text, not ISO. One with no stored level is left as it was: it has no level to format at.
+        const panelJaql: (DateLevelJaql & { type?: string }) | undefined = jaqlPanelItem?.jaql;
+        const isLeveledCalculatedDimension =
+          panelJaql?.type === CALCULATED_DIMENSION_JAQL_TYPE &&
+          Boolean(panelJaql.level || panelJaql.dateTimeLevel || panelJaql.dateTimePart);
+        const value =
+          (isLeveledCalculatedDimension && parseCalculatedDimensionDateText(cell.value)) ||
+          (cell.value ?? '');
+        cell.content = formatDatetimeString(value, dateFormatter, dateFormat);
         break;
+      }
       default:
         cell.content = cell.value;
     }

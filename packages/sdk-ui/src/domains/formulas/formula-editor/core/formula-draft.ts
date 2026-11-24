@@ -1,17 +1,24 @@
+import type { TFunction } from '@sisense/sdk-common';
 import {
   type Attribute,
+  attributeFactory,
   type CalculatedMeasure,
   type Filter,
+  isIncludeAllMembersFilter,
   type Measure,
   measureFactory,
   MetadataTypes,
 } from '@sisense/sdk-data';
 
+import { i18nextInstance } from '@/infra/translation/initialize-i18n';
+
 import type { FormulaColumn, FormulaDraft } from '../types';
 import { FORMULA_KEYWORDS } from './client-validation';
+import { fieldTokens } from './formula-highlight';
 
 /**
- * Extracts the distinct bracket-token names referenced by an expression.
+ * Extracts the distinct bracket-token names referenced by an expression. The formula is read as the
+ * editor reads it, so a bracket inside a text value is the text's own and hides no token after it.
  *
  * @param expression - The formula text.
  * @returns The names inside its `[…]` tokens, without the brackets, each once and in order of first
@@ -19,10 +26,8 @@ import { FORMULA_KEYWORDS } from './client-validation';
  */
 export function extractTokenNames(expression: string): string[] {
   const names = new Set<string>();
-  const re = /\[([^\]\n]+)\]/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(expression)) !== null) {
-    names.add(m[1]);
+  for (const { name, closed } of fieldTokens(expression)) {
+    if (closed && name) names.add(name);
   }
   return [...names];
 }
@@ -195,10 +200,14 @@ function wrapFieldOccurrences(
  * Applies each column filter to the base expression by scoping the filtered field's own
  * aggregation (measured-value syntax `(FUNC([field]), [filter])`), matching how Fusion filters a
  * referenced field rather than the whole formula. Recomputed from the base expression on every
- * build, so toggling filters never accretes or corrupts parentheses.
+ * build, so toggling filters never accretes or corrupts parentheses. The filter has to scope an
+ * aggregation: the query engine ignores a filter kept inside a field that is a plain operand —
+ * `SUM([Revenue])` with `[Revenue]` filtered returns the unfiltered sum — and applies one only as a
+ * measured value's filter, as Fusion's own formulas use a filtered field.
  *
  * @param expression - The base expression, without any filter scoping.
- * @param columnFilters - The filters to embed, keyed by the token name of the field each scopes.
+ * @param columnFilters - The filters to embed, keyed by the token name of the field each scopes. A
+ * filter whose token the expression no longer has is left out: it scopes nothing.
  * @returns The scoped expression, plus the filters keyed the way it references them
  * (`csdkFilter0`, `csdkFilter1`, …, skipping any key the expression already holds) for merging into
  * the measure's context.
@@ -211,11 +220,14 @@ export function applyFieldScopedFilters(
   const filterContext: Record<string, Filter> = {};
   // A key already in the formula — a filter kept as written, which reading it back did not lift —
   // stays its own; reusing it would replace that filter in the merged context.
-  const taken = new Set(extractTokenNames(expression));
+  const tokens = new Set(extractTokenNames(expression));
   let index = 0;
   for (const [fieldName, filter] of Object.entries(columnFilters)) {
-    if (!filter) continue;
-    while (taken.has(`csdkFilter${index}`)) index += 1;
+    // Include all constrains nothing, so the formula carries no filter for it. Nor does a token
+    // deleted with its filter on: the editor keeps the filter so Undo brings it back with the token,
+    // and the whole-formula fallback below is only for a token still in the formula.
+    if (!filter || isIncludeAllMembersFilter(filter) || !tokens.has(fieldName)) continue;
+    while (tokens.has(`csdkFilter${index}`)) index += 1;
     const key = `csdkFilter${index}`;
     index += 1;
     const wrapped = wrapFieldOccurrences(expr, fieldName, key);
@@ -287,10 +299,34 @@ export function liftFieldScopedFilters(
     for (const span of [...spans].reverse()) {
       text = text.slice(0, span.start) + span.inner + text.slice(span.end);
     }
-    columnFilters[field] = filter;
+    // An Include all filter comes off the formula and does not come back as a token filter.
+    if (!isIncludeAllMembersFilter(filter)) columnFilters[field] = filter;
     delete nextContext[key];
   }
   return { expression: text, context: nextContext, columnFilters };
+}
+
+/**
+ * Converts an editor draft into a calculated dimension — sdk-data's calculated attribute, via
+ * `attributeFactory.customFormula` — to list its values. Its tokens carry no filters: a calculated
+ * dimension's token offers none.
+ *
+ * @param draft - The editor's current formula.
+ * @param columns - The columns the draft's tokens can resolve against.
+ * @param t - Translates the default title; the editor's own by default.
+ * @returns The calculated attribute, titled `Custom formula` (in the user's language) when the
+ * draft's title is blank.
+ */
+export function draftToAttribute(
+  draft: FormulaDraft,
+  columns: FormulaColumn[],
+  t: TFunction = i18nextInstance.t,
+): Attribute {
+  return attributeFactory.customFormula(
+    draft.title.trim() || t('formulaEditor.common.customFormula'),
+    draft.expression,
+    buildContext(draft.expression, columns, draft.context),
+  );
 }
 
 /**
@@ -299,16 +335,22 @@ export function liftFieldScopedFilters(
  *
  * @param draft - The editor's current formula.
  * @param columns - The columns the draft's tokens can resolve against.
- * @returns The calculated measure, titled `Custom formula` when the draft's title is blank.
+ * @param t - Translates the default title; the editor's own by default.
+ * @returns The calculated measure, titled `Custom formula` (in the user's language) when the
+ * draft's title is blank.
  */
-export function draftToMeasure(draft: FormulaDraft, columns: FormulaColumn[]): CalculatedMeasure {
+export function draftToMeasure(
+  draft: FormulaDraft,
+  columns: FormulaColumn[],
+  t: TFunction = i18nextInstance.t,
+): CalculatedMeasure {
   const baseContext = buildContext(draft.expression, columns, draft.context);
   const { expression, filterContext } = applyFieldScopedFilters(
     draft.expression,
     draft.columnFilters ?? {},
   );
   return measureFactory.customFormula(
-    draft.title.trim() || 'Custom formula',
+    draft.title.trim() || t('formulaEditor.common.customFormula'),
     expression,
     { ...baseContext, ...filterContext },
     draft.format,

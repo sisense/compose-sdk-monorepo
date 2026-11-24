@@ -12,7 +12,7 @@ Props of the [RelativeDateFilterTileComponent](../filter-tiles/class.RelativeDat
 
 > **arrangement**?: [`FilterVariant`](../type-aliases/type-alias.FilterVariant.md)
 
-Arrangement of the filter inputs. Use vertical for standard filter tiles and horizontal for toolbars
+Arrangement of the filter inputs. Use vertical for standard filter tiles and horizontal for toolbars.
 
 ***
 
@@ -76,7 +76,7 @@ Limit of the date range that can be selected.
 
 > **onDelete**?: () => `void`
 
-Filter delete callback
+Filter delete callback.
 
 #### Returns
 
@@ -88,7 +88,7 @@ Filter delete callback
 
 > **onEdit**?: () => `void`
 
-Filter edit callback
+Filter edit callback.
 
 #### Returns
 

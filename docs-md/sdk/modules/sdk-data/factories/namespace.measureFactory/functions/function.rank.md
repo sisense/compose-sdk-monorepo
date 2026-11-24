@@ -34,17 +34,17 @@ The rank type options are:
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `measure` | [`Measure`](../../../interfaces/interface.Measure.md) | Measure to apply the ranking logic to |
-| `name`? | `string` | Name for the new measure |
+| `measure` | [`Measure`](../../../interfaces/interface.Measure.md) | Measure to apply the ranking logic to. |
+| `name`? | `string` | Name for the new measure. |
 | `sort`? | `string` | Sorting for ranking. By default sort order is descending, where the largest number is ranked first. |
 | `rankType`? | `string` | How to handle equally ranked items. By default the type is standard competition ranking. |
-| `groupBy`? | [`Attribute`](../../../interfaces/interface.Attribute.md)[] | Rank partition attributes |
+| `groupBy`? | [`Attribute`](../../../interfaces/interface.Attribute.md)[] | Rank partition attributes. |
 
 ## Returns
 
 [`CalculatedMeasure`](../../../interfaces/interface.CalculatedMeasure.md)
 
-A calculated measure instance
+A calculated measure instance.
 
 ## Example
 

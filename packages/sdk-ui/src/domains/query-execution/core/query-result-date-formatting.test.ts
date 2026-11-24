@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import {
   DateLevels,
   DimensionalAttribute,
@@ -335,7 +334,7 @@ describe('applyDateFormats', () => {
 
       const dataOut = applyDateFormats(dataIn, {
         columns: [{ column: measureFactory.max(dateDays, 'Max Date'), dateFormat: 'yyyy-MM-dd' }],
-      }) as Data;
+      });
 
       expect(dataOut.rows).toStrictEqual([['not-a-date-at-all']]);
     });
@@ -402,7 +401,7 @@ describe('applyDateFormats', () => {
         [optionName]: [dateMeasureOption(names[columnIndex])],
       }) as QueryResultData;
 
-      expect((dataOut.rows[0][columnIndex] as Cell).text).toBe(
+      expect(dataOut.rows[0][columnIndex].text).toBe(
         columnIndex === 0 || columnIndex === 3 ? '2013-12-04' : '2009-01-01',
       );
     });
@@ -417,7 +416,7 @@ describe('applyDateFormats', () => {
         max: [dateMeasureOption('Range End')],
       }) as QueryResultData;
 
-      expect(dataOut.rows[0].map((cell) => (cell as Cell).text)).toStrictEqual([
+      expect(dataOut.rows[0].map((cell) => cell.text)).toStrictEqual([
         '2013-12-04',
         '2009-01-01',
         '2009-01-01',
@@ -432,7 +431,7 @@ describe('applyDateFormats', () => {
         value: dateMeasureOption('Max Date'),
       }) as QueryResultData;
 
-      expect((dataOut.rows[0][0] as Cell).text).toBe('2013-12-04');
+      expect(dataOut.rows[0][0].text).toBe('2013-12-04');
     });
   });
 });

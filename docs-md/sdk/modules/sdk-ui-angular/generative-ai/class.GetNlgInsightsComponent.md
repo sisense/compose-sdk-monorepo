@@ -63,9 +63,9 @@ Constructor for the `GetNlgInsightsProps`.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service |
-| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service |
-| `aiService` | [`AiService`](class.AiService.md) | AI service |
+| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service. |
+| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service. |
+| `aiService` | [`AiService`](class.AiService.md) | AI service. |
 
 #### Returns
 
@@ -79,7 +79,7 @@ Constructor for the `GetNlgInsightsProps`.
 
 > **aiService**: [`AiService`](class.AiService.md)
 
-AI service
+AI service.
 
 ***
 
@@ -87,7 +87,7 @@ AI service
 
 > **sisenseContextService**: [`SisenseContextService`](../contexts/class.SisenseContextService.md)
 
-Sisense context service
+Sisense context service.
 
 ***
 
@@ -95,7 +95,7 @@ Sisense context service
 
 > **themeService**: [`ThemeService`](../contexts/class.ThemeService.md)
 
-Theme service
+Theme service.
 
 ### Other
 
@@ -103,7 +103,7 @@ Theme service
 
 > **dataSource**: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-The data source that the query targets - e.g. `Sample ECommerce`
+The data source that the query targets - e.g. `Sample ECommerce`.
 
 ***
 
@@ -111,7 +111,7 @@ The data source that the query targets - e.g. `Sample ECommerce`
 
 > **dimensions**: [`Attribute`](../../sdk-data/interfaces/interface.Attribute.md)[] \| `undefined`
 
-Dimensions of the query
+Dimensions of the query.
 
 ***
 
@@ -119,7 +119,7 @@ Dimensions of the query
 
 > **filters**: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[] \| `undefined`
 
-Filters of the query
+Filters of the query.
 
 ***
 
@@ -127,7 +127,7 @@ Filters of the query
 
 > **measures**: [`Measure`](../../sdk-data/interfaces/interface.Measure.md)[] \| `undefined`
 
-Measures of the query
+Measures of the query.
 
 ***
 
@@ -135,4 +135,4 @@ Measures of the query
 
 > **verbosity**: `"High"` \| `"Low"` \| `undefined`
 
-The verbosity of the NLG summarization
+The verbosity of the NLG summarization.

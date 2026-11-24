@@ -2,7 +2,8 @@ import { simpleColumnType } from '@sisense/sdk-data';
 
 import type { DataTable } from '../../../../core/chart-data-processor/table-processor.js';
 import {
-  DATA_PADDING,
+  CELL_BORDERS_WIDTH,
+  CELL_CONTENT_HORIZONTAL_PADDING,
   HEADER_PADDING,
   HEADER_TYPE_ICON_SPACING,
   MAX_WIDTH,
@@ -50,7 +51,12 @@ export const calcColumnWidths = (
   // get pixel width of headers
   const columnNameWidths = dataTable.columns.map((column) => {
     const pixelForValue = ctx.measureText(column.name).width;
-    return pixelForValue + HEADER_PADDING + (isShowFieldTypeIcon ? HEADER_TYPE_ICON_SPACING : 0);
+    return (
+      pixelForValue +
+      HEADER_PADDING +
+      CELL_BORDERS_WIDTH +
+      (isShowFieldTypeIcon ? HEADER_TYPE_ICON_SPACING : 0)
+    );
   });
 
   const numericDigitWidth = ctx.measureText('0').width;
@@ -71,7 +77,9 @@ export const calcColumnWidths = (
           : ctx.measureText(value).width;
       return Math.max(longestWidth, currentWidth);
     }, 0);
-    return DATA_PADDING + pixelForValue;
+    // Reserve the space the rendered cell really takes, so the value that sizes its column fits on
+    // one line instead of being cut off (or, with word wrap, wrapped).
+    return CELL_CONTENT_HORIZONTAL_PADDING + CELL_BORDERS_WIDTH + pixelForValue;
   });
   // get max pixel between data or header for each column
   return columnNameWidths.map((nameWidth, index) => {

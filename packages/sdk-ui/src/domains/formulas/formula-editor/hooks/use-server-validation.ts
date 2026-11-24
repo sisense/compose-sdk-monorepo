@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { type CalculatedMeasure, type DataSource, getDataSourceName } from '@sisense/sdk-data';
 
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
+import { i18nextInstance } from '@/infra/translation/initialize-i18n';
 
 import type { FormulaDiagnostic } from '../types';
 
@@ -19,6 +20,12 @@ interface ParseResponse {
 export interface ServerValidationState {
   isValidating: boolean;
   serverDiagnostic: FormulaDiagnostic | null;
+  /**
+   * The type the server reads the formula as (`numeric`, `text`, `datetime`), from its answer for
+   * the formula as it is now. `undefined` while that answer is pending, when the server turned the
+   * formula down or could not be asked, and when it named no type.
+   */
+  dataType?: string;
 }
 
 /**
@@ -89,8 +96,8 @@ function sameDeps(a: readonly unknown[], b: readonly unknown[]): boolean {
  * or on an infrastructure error it degrades silently (no diagnostic, never blocks the user).
  *
  * @param params - What to validate, and how; see {@link ServerValidationParams}.
- * @returns Whether a validation is pending, and the server's error for the formula, if it
- *   reported one.
+ * @returns Whether a validation is pending, the server's error for the formula, if it reported one,
+ *   and the type it reads the formula as.
  */
 export function useServerValidation(params: ServerValidationParams): ServerValidationState {
   const {
@@ -129,8 +136,9 @@ export function useServerValidation(params: ServerValidationParams): ServerValid
   if (!sameDeps(startedFor, runDeps)) {
     setStartedFor(runDeps);
     if (isActive) {
-      // The previous diagnostic stays up until the server answers for the new formula.
-      setState((prev) => ({ ...prev, isValidating: true }));
+      // The previous diagnostic stays up until the server answers for the new formula; its type
+      // does not: it is the old formula's.
+      setState((prev) => ({ ...prev, isValidating: true, dataType: undefined }));
     } else {
       setState({ isValidating: false, serverDiagnostic: null });
     }
@@ -161,9 +169,13 @@ export function useServerValidation(params: ServerValidationParams): ServerValid
                   from: 0,
                   to: expressionLength,
                   severity: 'error',
-                  message: response.message || 'Invalid formula.',
+                  // The server's own message as it is; ours only when it sent none.
+                  message:
+                    response.message ||
+                    i18nextInstance.t('formulaEditor.formulaCard.status.invalidFormula'),
                 }
               : null,
+            dataType: (response && !response.error && response.dataType) || undefined,
           });
         })
         .catch(() => {

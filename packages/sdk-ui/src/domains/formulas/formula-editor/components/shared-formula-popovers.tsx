@@ -1,70 +1,156 @@
-/* eslint-disable i18next/no-literal-string -- design impl: user-facing strings pending i18n wiring */
-import styled from '@emotion/styled';
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Trans } from 'react-i18next';
 
-import type { AnchorRect } from '../core/anchor-position';
+import { keyframes } from '@emotion/react';
+import styled from '@emotion/styled';
+import { AbstractTranslatableError, type TFunction } from '@sisense/sdk-common';
+
 import {
   describeReferences,
   type FormulaUsage,
-  isDeletable,
+  type UsageGroupKey,
   type UsageItem,
 } from '../core/formula-usage';
+import { useDialogKeys } from '../hooks/use-dialog-keys';
+import { useEditorTranslation } from '../hooks/use-editor-translation';
+import { useFormulaUsage } from '../hooks/use-formula-usage';
+import { useFormulaEditorThemeVars } from '../theme-vars';
 import { tokens as T } from '../tokens';
+import type { SharedFormulaDeleteDialogProps } from '../types';
 import { scrollArea, spin } from './common-styles';
-import { CloseIcon, ExternalLinkIcon, WarningIcon } from './icons';
-import { RowPopover } from './row-popover';
+import {
+  AlertIcon,
+  CloseIcon,
+  DashboardIcon,
+  ExternalLinkIcon,
+  FxIcon,
+  WarningIcon,
+  WidgetIcon,
+} from './icons';
 
-/** Props for {@link PopoverHeader}. */
-interface PopoverHeaderProps {
+/** Props for {@link DialogHeader}. */
+interface DialogHeaderProps {
   /** Heading. */
   title: string;
-  /** A line under the heading, if any. */
-  subtitle?: React.ReactNode;
   /** Called when ✕ is pressed. */
   onClose: () => void;
 }
 
 /**
- * The heading row shared by the popovers: title, an optional line under it, and ✕.
+ * The dialog's title bar: title and ✕.
  *
  * @param props - Component props.
  * @returns The header row.
  */
-function PopoverHeader(props: PopoverHeaderProps) {
-  const { title, subtitle, onClose } = props;
+function DialogHeader(props: DialogHeaderProps) {
+  const { title, onClose } = props;
+  const { t } = useEditorTranslation();
+  const close = t('formulaEditor.common.close');
   return (
     <Header>
       <HeaderMain>
         <Title>{title}</Title>
-        {subtitle && <Subtitle>{subtitle}</Subtitle>}
       </HeaderMain>
-      <IconButton type="button" title="Close" aria-label="Close" onClick={onClose}>
-        <CloseIcon size={14} color={T.iconPrimary} />
+      <IconButton type="button" title={close} aria-label={close} onClick={onClose}>
+        <CloseIcon size={16} color={T.iconPrimary} />
       </IconButton>
     </Header>
   );
 }
 
+// What a row of Used in is, told by its icon as the shared formula's tooltip does — no group heading.
+// 16px, as the Columns and Functions lists' icons are.
+const KINDS: Record<UsageGroupKey, { nameKey: string; glyph: ReactNode }> = {
+  dashboards: {
+    nameKey: 'formulaEditor.sharedFormulas.usedIn.dashboard',
+    glyph: <DashboardIcon size={16} />,
+  },
+  widgets: {
+    nameKey: 'formulaEditor.sharedFormulas.usedIn.widget',
+    glyph: <WidgetIcon size={16} />,
+  },
+  // The same fx mark the Formulas list puts on a shared formula.
+  formulas: {
+    nameKey: 'formulaEditor.sharedFormulas.usedIn.sharedFormula',
+    glyph: <FxIcon size={16} />,
+  },
+  alerts: { nameKey: 'formulaEditor.sharedFormulas.usedIn.alert', glyph: <AlertIcon size={16} /> },
+};
+
+/** Props of {@link FormulaName}. */
+interface FormulaNameProps {
+  /** The formula's name. */
+  text: string;
+}
+
+/**
+ * The formula's name in bold, in a sentence `Trans` builds around it. A component rather than
+ * `<strong>{name}</strong>`, whose text `Trans` would replace with the tag's (none).
+ *
+ * @param props - The name.
+ * @returns The name in bold.
+ */
+function FormulaName(props: FormulaNameProps) {
+  const { text } = props;
+  return <strong>{text}</strong>;
+}
+
 function UsageRow({
+  kind,
   item,
   dashboardHref,
 }: {
+  kind: UsageGroupKey;
   item: UsageItem;
   dashboardHref?: (oid: string) => string;
 }) {
+  const { t } = useEditorTranslation();
+  // A place the instance names none of is still listed, in the language in force.
+  const name = item.name || t('formulaEditor.common.untitled');
+  const nameRef = useRef<HTMLSpanElement | null>(null);
+  // How far a name too long for its row slides while the pointer is on the row; null at rest.
+  const [slide, setSlide] = useState<number | null>(null);
+  // Whether the row cuts the name: a row with no link to focus then lets the name take the focus.
+  const [cut, setCut] = useState(false);
+  useLayoutEffect(() => setCut(hiddenWidth(nameRef.current) > 0), [name]);
   const href = item.dashboardOid ? dashboardHref?.(item.dashboardOid) : undefined;
+  const { nameKey, glyph } = KINDS[kind];
+  const kindName = t(nameKey);
+  const openLabel = t('formulaEditor.sharedFormulas.usedIn.open', {
+    name: item.where ?? name,
+    interpolation: { escapeValue: false },
+  });
+  // A name the row cuts slides across it to its end and back while the pointer is on the row.
+  const startSlide = () => {
+    const overflow = hiddenWidth(nameRef.current);
+    if (overflow > 0 && !prefersReducedMotion()) setSlide(overflow);
+  };
+  const stopSlide = () => setSlide(null);
   return (
-    <Row>
-      <UsageName>{item.name}</UsageName>
-      <UsageWhere>{item.where && `in ${item.where}`}</UsageWhere>
+    <Row onMouseEnter={startSlide} onMouseLeave={stopSlide}>
+      <Kind role="img" aria-label={kindName} title={kindName}>
+        {glyph}
+      </Kind>
+      <UsageName
+        ref={nameRef}
+        data-usage-name
+        // The whole name without motion too: under the pointer, and wrapped while the row has focus.
+        title={name}
+        // A cut name in a row with no link to focus takes the focus itself.
+        tabIndex={cut && !href ? 0 : undefined}
+      >
+        {slide === null ? name : <SlidingName $distance={slide}>{name}</SlidingName>}
+      </UsageName>
       {href && (
         <OpenLink
+          data-open-link
           href={href}
           target="_blank"
           rel="noreferrer"
-          title={`Open ${item.where ?? item.name} in a new tab`}
-          aria-label={`Open ${item.where ?? item.name} in a new tab`}
+          title={openLabel}
+          aria-label={openLabel}
         >
-          <ExternalLinkIcon color={T.textLink} />
+          <ExternalLinkIcon size={14} />
         </OpenLink>
       )}
     </Row>
@@ -72,209 +158,369 @@ function UsageRow({
 }
 
 /**
- * Props for {@link SharedFormulaUsagePopover}.
+ * How much of an element's content its box cuts off.
+ *
+ * @param element - The element, if it is on the page.
+ * @returns The hidden width in pixels; 0 when it all shows.
  */
-export interface SharedFormulaUsagePopoverProps {
-  /** Viewport rect of the row, or the token, it belongs to. */
-  anchor: DOMRect;
-  /** The ⋯ button of the row menu it was opened from; it then opens where that menu did. */
-  button?: AnchorRect;
-  /** Name of the shared formula, shown under the heading. */
-  name: string;
-  /** What references the formula, grouped by kind. */
+function hiddenWidth(element: HTMLElement | null): number {
+  return element ? Math.max(0, element.scrollWidth - element.clientWidth) : 0;
+}
+
+/**
+ * Whether the user asked the system for less motion.
+ *
+ * @returns True when animations should be left out.
+ */
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+/** How fast a cut name slides, in pixels a second. */
+const SLIDE_SPEED = 40;
+
+/**
+ * One way of a cut name's slide, its pauses at either end included: the slide itself at
+ * {@link SLIDE_SPEED}, but never quicker than a second, so a name a few pixels too long still reads.
+ *
+ * @param distance - How far the name slides, in pixels.
+ * @returns The duration in seconds.
+ */
+function slideSeconds(distance: number): number {
+  // The slide takes 70% of the time (see `slideAcross`); the rest is the pauses.
+  return Math.max(1, distance / SLIDE_SPEED) / 0.7;
+}
+
+/**
+ * Props for {@link SharedFormulaUsageList}.
+ */
+export interface SharedFormulaUsageListProps {
+  /** What references the formula, by kind. */
   usage: FormulaUsage;
-  /** Whether the references are still loading; a spinner stands in for the list and the count. */
+  /** Whether the references are still loading; a spinner stands in for the list. */
   isLoading: boolean;
   /** Builds a dashboard URL, so every reference can be opened in a new tab. */
   dashboardHref?: (oid: string) => string;
-  /** Called when the popover is dismissed. */
-  onClose: () => void;
+  /**
+   * How many places show before *Show all N*, as the shared formula's card has it; every place when
+   * left out. Show all lists the rest, scrolling past {@link USAGE_ROWS_OPEN} rows.
+   */
+  limit?: number;
+  /**
+   * Every place, in a list that scrolls past this many rows — the shared formula's card, which has
+   * no room to grow. Takes the place of {@link SharedFormulaUsageListProps.limit}.
+   */
+  maxRows?: number;
 }
 
+/** Places a list opened by *Show all* holds before it scrolls. */
+export const USAGE_ROWS_OPEN = 7;
+
 /**
- * "Where used" — the list, not the count, in a popover beside the row. Grouped by kind; widgets,
- * formulas and alerts show the dashboard they sit in, since they have no address of their own. The
- * list scrolls, so fifty references read the same as three.
+ * Where a shared formula is used — the list, not the count. One list sorted by kind (dashboards,
+ * widgets, shared formulas, alerts): each row is its kind's icon, the name across the row and, for a
+ * place on a dashboard, a link that opens the dashboard in a new tab. No tooltip: a name too long for
+ * its row slides across it under the pointer, to its end and back.
  *
  * @param props - Component props.
- * @returns The popover listing every reference to the formula.
+ * @returns The list, a spinner while it loads, or a line saying why there is none.
  */
-export function SharedFormulaUsagePopover(props: SharedFormulaUsagePopoverProps) {
-  const { anchor, button, name, usage, isLoading, dashboardHref, onClose } = props;
-  const references = usage.total === 1 ? '1 reference' : `${usage.total} references`;
+export function SharedFormulaUsageList(props: SharedFormulaUsageListProps) {
+  const { usage, isLoading, dashboardHref, limit, maxRows } = props;
+  const { t } = useEditorTranslation();
+  const [showAll, setShowAll] = useState(false);
+  // Show all takes its own button away: a focus on that button moves to the list it opened.
+  const focusOpened = useRef(false);
+  if (isLoading) {
+    return (
+      <Loading>
+        <Spinner role="status" aria-label={t('formulaEditor.sharedFormulas.usedIn.loading')} />
+      </Loading>
+    );
+  }
+  if (usage.unknown) return <Hint>{t('formulaEditor.sharedFormulas.usedIn.loadFailed')}</Hint>;
+  if (usage.total === 0) {
+    return <Hint>{t('formulaEditor.sharedFormulas.usedIn.notUsed')}</Hint>;
+  }
+  // The groups come in the kinds' order (normalizeUsage), so one pass keeps the list sorted by kind.
+  const places = usage.groups.flatMap((group) =>
+    group.items.map((item, index) => ({ kind: group.key, item, index })),
+  );
+  const cut = maxRows === undefined && limit !== undefined && !showAll && places.length > limit;
+  const rows = (cut ? places.slice(0, limit) : places).map(({ kind, item, index }) => (
+    <UsageRow
+      key={`${kind}-${item.name}-${index}`}
+      kind={kind}
+      item={item}
+      dashboardHref={dashboardHref}
+    />
+  ));
+  if (maxRows !== undefined) {
+    return (
+      <ScrollRows
+        role="group"
+        aria-label={t('formulaEditor.sharedFormulas.usedIn.title')}
+        $rows={maxRows}
+      >
+        {rows}
+      </ScrollRows>
+    );
+  }
   return (
-    <RowPopover anchor={anchor} button={button} label="Where used" onClose={onClose}>
-      <PopoverHeader
-        title="Where used"
-        subtitle={
-          <>
-            <Fx>fx</Fx>
-            {name}
-            {/* The count appears only once known, so the line never rewrites itself. */}
-            {!isLoading && !usage.unknown && ` · ${references}`}
-          </>
-        }
-        onClose={onClose}
-      />
-      <List>
-        {isLoading && (
-          <Loading>
-            <Spinner role="status" aria-label="Loading references" />
-          </Loading>
-        )}
-        {!isLoading && usage.unknown && <Hint>Could not load what references this formula.</Hint>}
-        {!isLoading && !usage.unknown && usage.total === 0 && (
-          <Hint>
-            Nothing references this formula — no dashboard, widget, alert or other shared formula.
-          </Hint>
-        )}
-        {!isLoading &&
-          usage.groups.map((group) => (
-            <div key={group.key}>
-              <GroupHeading>
-                <GroupLabel>{group.label}</GroupLabel>
-                <GroupCount>{group.items.length}</GroupCount>
-              </GroupHeading>
-              {group.items.map((item, index) => (
-                <UsageRow key={`${item.name}-${index}`} item={item} dashboardHref={dashboardHref} />
-              ))}
-            </div>
-          ))}
-      </List>
-    </RowPopover>
+    <div>
+      {showAll ? (
+        <OpenRows
+          ref={(node) => {
+            if (node && focusOpened.current) {
+              focusOpened.current = false;
+              node.focus();
+            }
+          }}
+          role="group"
+          aria-label={t('formulaEditor.sharedFormulas.usedIn.title')}
+          tabIndex={-1}
+        >
+          {rows}
+        </OpenRows>
+      ) : (
+        rows
+      )}
+      {cut && (
+        <ShowAll
+          type="button"
+          onClick={(event) => {
+            focusOpened.current = event.currentTarget === document.activeElement;
+            setShowAll(true);
+          }}
+        >
+          {t('formulaEditor.sharedFormulas.usedIn.showAll', { total: places.length })}
+        </ShowAll>
+      )}
+    </div>
   );
 }
 
-SharedFormulaUsagePopover.displayName = 'SharedFormulaUsagePopover';
+SharedFormulaUsageList.displayName = 'SharedFormulaUsageList';
+
+/** The key of what a failed delete says when it brings no reason of its own. */
+export const DELETE_FAILED = 'formulaEditor.sharedFormulas.delete.failed';
 
 /**
- * Props for {@link SharedFormulaDeletePopover}.
+ * Why a delete failed, as the dialog says it. A Compose SDK error carries the server's own reason
+ * beside a text of its own, so the reason is read when there is one. A failed response without
+ * one reads only "Request failed with status 409", so it gets the generic line; any other Compose
+ * SDK error (access denied, an expired session, the network) says its own text in the editor's
+ * language, or in English, the language its message is made in, where its package has no other.
+ * A host error keeps its text.
+ *
+ * @param reason - What `onDelete` rejected with.
+ * @param t - Translates the generic line and a Compose SDK error's own text.
+ * @returns The line to show.
  */
-export interface SharedFormulaDeletePopoverProps {
-  /** Viewport rect of the row it belongs to. */
-  anchor: DOMRect;
-  /** The ⋯ button of the row menu it was opened from; it then opens where that menu did. */
-  button?: AnchorRect;
-  /** Name of the shared formula, shown in the message. */
-  name: string;
-  /** What references the formula; anything referenced, or unknown, blocks the delete. */
+function deleteFailure(reason: unknown, t: TFunction): string {
+  if (reason instanceof AbstractTranslatableError) {
+    const { errorMessage } = reason.interpolationOptions;
+    if (errorMessage) return errorMessage;
+    if (reason.key === 'errors.responseError') return t(DELETE_FAILED);
+    // The options name the error's namespace.
+    return t(reason.key, { ...reason.interpolationOptions, defaultValue: reason.message });
+  }
+  return reason instanceof Error && reason.message ? reason.message : t(DELETE_FAILED);
+}
+
+/**
+ * Delete, asked in a modal centred on the whole screen over the design system's grey scrim. Use does
+ * not stop it: the instance leaves every place that uses the formula a copy of its definition, so the
+ * dialog says where it is used and what those places keep. It loads that itself, runs `onDelete`,
+ * and shows the delete running and why it failed. The focus starts on Cancel, so Enter never deletes,
+ * and Tab stays inside. It needs a Sisense context, which the usage is read through.
+ *
+ * @example
+ * ```tsx
+ * const [deleting, setDeleting] = useState<{ oid: string; name: string } | null>(null);
+ *
+ * return deleting ? (
+ *   <SharedFormulaDeleteDialog
+ *     formula={deleting}
+ *     onDelete={({ oid }) => shared.remove(oid)}
+ *     onClose={() => setDeleting(null)}
+ *   />
+ * ) : null;
+ * ```
+ * @param props - Component props.
+ * @returns The grey layer over the screen, with the dialog centred on it.
+ * @sisenseInternal
+ */
+export function SharedFormulaDeleteDialog(props: SharedFormulaDeleteDialogProps) {
+  const { usage, isLoading } = useFormulaUsage(props.formula.oid);
+  return <DeleteDialog {...props} usage={usage} isLoading={isLoading} />;
+}
+
+SharedFormulaDeleteDialog.displayName = 'SharedFormulaDeleteDialog';
+
+/** Props for {@link DeleteDialog}: the delete dialog's, with the usage it reports. */
+interface DeleteDialogProps extends SharedFormulaDeleteDialogProps {
+  /** Where the formula is used, as far as it has loaded. */
   usage: FormulaUsage;
-  /** Whether the references are still being checked; Delete stays inactive until they are known. */
+  /** Whether the usage is still loading: the note says so, and Delete waits. */
   isLoading: boolean;
-  /** Whether the delete is in flight; Delete is inactive and reads "Deleting…". */
-  busy?: boolean;
-  /** Why the last delete failed; shown above the buttons, which stay so the user can retry. */
-  error?: string | null;
-  /** Opens the "where used" list; offered only when a known reference blocks the delete. */
-  onSeeUsage: () => void;
-  /** Called when Delete is pressed while the formula may be deleted. */
-  onConfirm: () => void;
-  /** Called when the popover is dismissed without deleting. */
-  onClose: () => void;
 }
 
 /**
- * Delete, in a popover beside the row, following Fusion's rule: a referenced formula cannot be
- * deleted. It explains why BEFORE the attempt — Delete stays visible but inactive so the rule is
- * legible and the buttons do not move — and becomes an ordinary destructive confirmation once
- * nothing references the formula.
+ * {@link SharedFormulaDeleteDialog} for a host that has loaded the usage already, as the editor's
+ * Manage has for Used in: the dialog opens with its note in place and does not ask a second time.
  *
  * @param props - Component props.
- * @returns The delete confirmation, or the explanation of why the formula cannot be deleted.
+ * @returns The grey layer over the screen, with the dialog centred on it.
  */
-export function SharedFormulaDeletePopover(props: SharedFormulaDeletePopoverProps) {
-  const {
-    anchor,
-    button,
-    name,
-    usage,
-    isLoading,
-    busy = false,
-    error,
-    onSeeUsage,
-    onConfirm,
-    onClose,
-  } = props;
-  const blocked = !isLoading && !isDeletable(usage);
-  const canDelete = !isLoading && !blocked && !busy;
+export function DeleteDialog(props: DeleteDialogProps) {
+  const { formula, onDelete, onClose, usage, isLoading } = props;
+  const { t, i18n } = useEditorTranslation();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // Outside the editor, as on a page that lists shared formulas, it takes the app's colours itself.
+  const themeVars = useFormulaEditorThemeVars();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  // A delete in flight is already sent: the dialog stays to say how it ends.
+  const dismiss = () => {
+    if (!busy) onClose();
+  };
+
+  const confirm = () => {
+    setBusy(true);
+    setError(null);
+    // A host that throws at once rejects it too, so the dialog says why instead of staying busy.
+    new Promise<void>((resolve) => resolve(onDelete(formula)))
+      // Gone: it closes still reading Deleting…, with no Delete flashing back first.
+      .then(onClose)
+      .catch((reason: unknown) => {
+        setBusy(false);
+        setError(deleteFailure(reason, t));
+      });
+  };
+
+  // On the document, so Escape and Tab keep to the dialog even when the focus is lost: a Delete
+  // button that turns inactive while the delete runs drops it. The editor under it lets go of the keys.
+  useDialogKeys(dialogRef, dismiss);
+
+  // The focus goes back where it was when the dialog closes, when that element is still on the page.
+  useEffect(() => {
+    const previous = document.activeElement;
+    cancelRef.current?.focus();
+    return () => {
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
+    };
+  }, []);
 
   return (
-    <RowPopover
-      anchor={anchor}
-      button={button}
-      label="Delete shared formula"
-      role="alertdialog"
-      onClose={onClose}
+    <Scrim
+      style={themeVars}
+      onMouseDown={(event) => {
+        // A press on the grey itself; one inside the dialog belongs to its controls.
+        if (event.target !== event.currentTarget) return;
+        event.preventDefault();
+        event.stopPropagation();
+        dismiss();
+      }}
+      onClick={(event) => event.stopPropagation()}
     >
-      <PopoverHeader title="Delete shared formula" onClose={onClose} />
-      <Body>
-        {isLoading && (
-          <Loading>
-            <Spinner role="status" aria-label="Checking references" />
-          </Loading>
-        )}
-        {!isLoading && blocked && (
-          <>
-            <BodyText>
-              <strong>{name}</strong>{' '}
-              {usage.unknown
-                ? 'cannot be deleted right now.'
-                : 'cannot be deleted while it is in use.'}
-            </BodyText>
-            <BlockedBox>
-              <BoxIcon size={14} color={T.negative} />
-              <span>
-                {usage.unknown
-                  ? 'Its references could not be checked, so it is not safe to remove it yet.'
-                  : `${describeReferences(
-                      usage,
-                    )} Remove those references first, or edit the formula instead.`}
-              </span>
-            </BlockedBox>
-          </>
-        )}
-        {!isLoading && !blocked && (
-          <>
-            <BodyText>
-              <strong>{name}</strong> will be removed from the library. This cannot be undone.
-            </BodyText>
-            <SafeBox>Not used by any dashboard, widget, alert or other shared formula.</SafeBox>
-            {error && (
-              <BlockedBox role="alert">
-                <BoxIcon size={14} color={T.negative} />
-                <span>{error}</span>
-              </BlockedBox>
+      <Dialog
+        ref={dialogRef}
+        role="alertdialog"
+        aria-modal="true"
+        aria-label={t('formulaEditor.sharedFormulas.delete.title')}
+      >
+        <DialogHeader title={t('formulaEditor.sharedFormulas.delete.title')} onClose={dismiss} />
+        <Body>
+          <BodyText>
+            <Trans
+              t={t}
+              i18n={i18n}
+              i18nKey="formulaEditor.sharedFormulas.delete.body"
+              // Keyed: Trans renders its components in a list.
+              components={{ name: <FormulaName key="name" text={formula.name} /> }}
+            />
+          </BodyText>
+          {/* The live region stays while its content changes, so the result of the check is read out. */}
+          <NoteSlot role="status">
+            {isLoading ? (
+              <CheckingBox>
+                <InlineSpinner aria-hidden="true" />
+                {t('formulaEditor.sharedFormulas.delete.checking')}
+              </CheckingBox>
+            ) : usage.unknown || usage.total > 0 ? (
+              <NoticeBox>
+                <BoxIcon size={14} color={T.warning} />
+                <span>
+                  {usage.unknown
+                    ? t('formulaEditor.sharedFormulas.delete.usageUnknown')
+                    : describeReferences(usage, t)}
+                </span>
+              </NoticeBox>
+            ) : (
+              <SafeBox>{t('formulaEditor.sharedFormulas.delete.notUsed')}</SafeBox>
             )}
-          </>
-        )}
-      </Body>
-      <Footer>
-        {blocked && usage.total > 0 && (
-          <LinkButton type="button" onClick={onSeeUsage}>
-            See where it is used
-          </LinkButton>
-        )}
-        <Spacer />
-        <SecondaryButton type="button" onClick={onClose}>
-          {blocked ? 'Close' : 'Cancel'}
-        </SecondaryButton>
-        <DestructiveButton type="button" disabled={!canDelete} onClick={onConfirm}>
-          {busy ? 'Deleting…' : 'Delete'}
-        </DestructiveButton>
-      </Footer>
-    </RowPopover>
+          </NoteSlot>
+          {error && (
+            <BlockedBox role="alert">
+              <BoxIcon size={14} color={T.negative} />
+              <span>{error}</span>
+            </BlockedBox>
+          )}
+        </Body>
+        <Footer>
+          <SecondaryButton ref={cancelRef} type="button" onClick={dismiss}>
+            {t('formulaEditor.common.cancel')}
+          </SecondaryButton>
+          <PrimaryButton type="button" disabled={isLoading || busy} onClick={confirm}>
+            {busy
+              ? t('formulaEditor.sharedFormulas.delete.deleting')
+              : t('formulaEditor.common.delete')}
+          </PrimaryButton>
+        </Footer>
+      </Dialog>
+    </Scrim>
   );
 }
 
-SharedFormulaDeletePopover.displayName = 'SharedFormulaDeletePopover';
+DeleteDialog.displayName = 'DeleteDialog';
 
-const Header = styled.div`
-  flex: none;
+/** The design system's grey over the whole screen, the editor included; the dialog sits centred on it. */
+const Scrim = styled.div`
+  position: fixed;
+  inset: 0;
+  /* Above the editor and its menus. */
+  z-index: 1500;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 10px 10px 10px 14px;
-  border-bottom: 1px solid ${T.borderSubtle};
+  justify-content: center;
+  padding: 16px;
+  background: ${T.scrim};
+`;
+const Dialog = styled.div`
+  width: 440px;
+  max-width: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  background: ${T.bgPrimary};
+  border: 1px solid ${T.borderDefault};
+  border-radius: ${T.radiusModal};
+  box-shadow: ${T.shadowFloating};
+`;
+const Header = styled.div`
+  flex: none;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 0 16px;
+  border-bottom: 1px solid ${T.borderDefault};
 `;
 const HeaderMain = styled.div`
   flex: 1;
@@ -283,24 +529,13 @@ const HeaderMain = styled.div`
 const Title = styled.div`
   font-family: ${T.fontDisplay};
   font-weight: 600;
-  font-size: 13px;
+  font-size: 15px;
+  line-height: 20px;
   color: ${T.textStrong};
 `;
-const Subtitle = styled.div`
-  margin-top: 2px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-family: ${T.fontDisplay};
-  font-size: 12px;
-  color: ${T.textSecondary};
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-`;
 const IconButton = styled.button`
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   flex: none;
   border: none;
   background: transparent;
@@ -309,173 +544,241 @@ const IconButton = styled.button`
   align-items: center;
   justify-content: center;
   cursor: pointer;
-`;
-/** About ten references, then the list scrolls inside the popover. */
-const List = styled.div`
-  max-height: 360px;
-  overflow-y: auto;
-  ${scrollArea}
+
+  &:hover {
+    background: ${T.hover};
+  }
 `;
 const Body = styled.div`
-  padding: 12px 14px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 `;
 const Footer = styled.div`
+  flex: none;
+  min-height: 52px;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
-  padding: 10px 12px;
-  background: ${T.bgSubtle};
-  border-top: 1px solid ${T.borderSubtle};
-`;
-const Spacer = styled.div`
-  flex: 1;
+  padding: 10px 16px;
+  border-top: 1px solid ${T.borderDefault};
 `;
 const BodyText = styled.div`
   font-family: ${T.fontDisplay};
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: 13px;
+  line-height: 19px;
   color: ${T.textPrimary};
 `;
 const Box = styled.div`
   display: flex;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 9px 11px;
   border-radius: ${T.radiusS};
   font-family: ${T.fontDisplay};
-  font-size: 12px;
-  line-height: 17px;
+  font-size: 13px;
+  line-height: 18px;
   color: ${T.textPrimary};
 `;
 const BlockedBox = styled(Box)`
   background: ${T.negativeBg};
-  border: 1px solid #f5cccc;
+  border: 1px solid ${T.negativeBorder};
 `;
 const SafeBox = styled(Box)`
   background: ${T.bgSubtle};
   border: 1px solid ${T.borderSubtle};
 `;
+/** A caution: the formula is used, or where could not be checked. */
+const NoticeBox = styled(Box)`
+  background: ${T.warningBg};
+  border: 1px solid ${T.warningBorder};
+`;
 const BoxIcon = styled(WarningIcon)`
   flex: none;
-  margin-top: 1px;
+  margin-top: 2px;
 `;
+// One line, as tall as a place's row: "not used" and a single place take the same height.
 const Hint = styled.div`
-  padding: 12px 14px;
+  padding: 6px 16px;
   font-family: ${T.fontDisplay};
-  font-size: 12px;
+  font-size: 13px;
   line-height: 18px;
   color: ${T.textSecondary};
 `;
-/** Holds the height steady while references load, so nothing jumps when they arrive. */
-const Loading = styled.div`
-  min-height: 72px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-`;
 const Spinner = styled.div`
-  width: 22px;
-  height: 22px;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   border: 2px solid ${T.borderSubtle};
   border-top-color: ${T.brand};
   animation: ${spin} 0.7s linear infinite;
 `;
-const Fx = styled.span`
-  font-family: ${T.fontDisplay};
-  font-weight: 700;
-  font-style: italic;
-`;
-const GroupHeading = styled.div`
+/**
+ * The delete note's three lines, its padding and border: what a formula in use most often reads, so
+ * the dialog keeps its size and place when the usage arrives.
+ */
+const NOTE_HEIGHT = '74px';
+/** Holds the note's place: a shorter note leaves the rest empty, a longer one grows it. */
+const NoteSlot = styled.div`
+  min-height: ${NOTE_HEIGHT};
   display: flex;
+  flex-direction: column;
+`;
+/** While the references load: a grey box that says so, as large as the note that takes its place. */
+const CheckingBox = styled(SafeBox)`
+  min-height: ${NOTE_HEIGHT};
+  box-sizing: border-box;
   align-items: center;
-  gap: 8px;
-  padding: 7px 12px 7px 14px;
-  background: ${T.bgSubtle};
-  border-bottom: 1px solid ${T.borderSubtle};
-  font-family: ${T.fontDisplay};
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
   color: ${T.textSecondary};
 `;
-const GroupLabel = styled.span`
-  flex: 1;
+const InlineSpinner = styled(Spinner)`
+  flex: none;
+  width: 16px;
+  height: 16px;
 `;
-const GroupCount = styled.span`
-  padding: 0 6px;
-  border-radius: 999px;
-  background: ${T.bgSunken};
-  border: 1px solid ${T.borderSubtle};
-  letter-spacing: 0;
-  font-size: 10.5px;
+const Kind = styled.span`
+  flex: none;
+  width: 16px;
+  display: flex;
+  justify-content: center;
+  color: ${T.textPrimary};
+`;
+// The Columns and Functions lists' row — 30px, a 16px icon, 10px to the name, the name 40px in, and
+// under the pointer a rounded fill inset 8px from the panel's sides — with no rules between rows.
+// The open-in-a-new-tab link shows with the hover, or when the keyboard reaches it.
+const ROW_HEIGHT = 30;
+/**
+ * One row's height while the places load: what "not used" and a single place take, so the list
+ * does not jump when they arrive. The spinner sits where their text starts.
+ */
+const Loading = styled.div`
+  box-sizing: border-box;
+  height: ${ROW_HEIGHT}px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
 `;
 const Row = styled.div`
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 32px;
-  padding: 0 10px 0 16px;
-  border-bottom: 1px solid ${T.bgSunken};
+  gap: 10px;
+  box-sizing: border-box;
+  width: calc(100% - 16px);
+  min-height: ${ROW_HEIGHT}px;
+  margin: 0 8px;
+  padding: 0 6px;
+  border-radius: ${T.radiusS};
+  /* No fill under the pointer: the link it shows is what says the row opens. */
+  &:hover [data-open-link] {
+    opacity: 1;
+  }
+  /* The keyboard on the row, on its link or its cut name: the whole name, wrapped, with no motion. */
+  &:focus-within [data-usage-name] {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+`;
+// Every place, scrolling past the rows it has room for.
+const ScrollRows = styled.div<{ $rows: number }>`
+  max-height: ${({ $rows }) => $rows * ROW_HEIGHT}px;
+  overflow-y: auto;
+  ${scrollArea}
+`;
+// Open, the list holds USAGE_ROWS_OPEN rows and scrolls.
+const OpenRows = styled.div`
+  max-height: ${USAGE_ROWS_OPEN * ROW_HEIGHT}px;
+  overflow-y: auto;
+  ${scrollArea}
+`;
+const ShowAll = styled.button`
+  display: block;
+  padding: 8px 16px;
+  border: none;
+  background: transparent;
+  font-family: ${T.fontUi};
+  font-size: 13px;
+  line-height: 16px;
+  color: ${T.textLink};
+  cursor: pointer;
+  &:hover {
+    text-decoration: underline;
+  }
 `;
 const UsageName = styled.span`
-  flex: none;
-  max-width: 60%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: ${T.fontDisplay};
-  font-size: 13px;
-  color: ${T.textPrimary};
-`;
-const UsageWhere = styled.span`
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: ${T.fontDisplay};
-  font-size: 12px;
-  color: ${T.textSecondary};
+  font-size: 13px;
+  color: ${T.textPrimary};
 `;
+// To the name's end, a pause, and back: `--fe-slide` is how far, set from the width the row cuts off.
+// The pause at the start (the first 15%) is for the way back; the first slide skips it (see SlidingName).
+const slideAcross = keyframes`
+  0%,
+  15% {
+    transform: translateX(0);
+  }
+  85%,
+  100% {
+    transform: translateX(var(--fe-slide));
+  }
+`;
+// While it slides the name is one unbroken run, with no ellipsis: its whole width moves in the row.
+const SlidingName = styled.span<{ $distance: number }>`
+  --fe-slide: ${({ $distance }) => -$distance}px;
+  display: inline-block;
+  /* Started 15% in, past the opening pause: the name moves as soon as the pointer is on the row. */
+  animation: ${slideAcross} ${({ $distance }) => slideSeconds($distance)}s ease-in-out
+    ${({ $distance }) => -0.15 * slideSeconds($distance)}s infinite alternate;
+`;
+// Styled as the Formulas list's Manage button: a 24px square at the row's end, the icon in the
+// icon colour, a stronger tint under the pointer.
+/* eslint-disable rulesdir/opacity-zero-needs-focus-visible -- shown on :focus-visible below */
 const OpenLink = styled.a`
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
+  /* 3px from the row's end, as from its top and bottom. */
+  margin-right: -3px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: ${T.radiusS};
+  border-radius: 4px;
+  color: ${T.iconPrimary};
+  &:hover {
+    background: ${T.hoverStrong};
+  }
+  /* Hidden until its row is hovered (see Row), or the keyboard reaches it. */
+  opacity: 0;
+  &:focus-visible {
+    opacity: 1;
+  }
 `;
+/* eslint-enable rulesdir/opacity-zero-needs-focus-visible */
 const SecondaryButton = styled.button`
   height: 28px;
   padding: 0 16px;
   border: none;
-  background: ${T.borderSubtle};
+  background: ${T.secondaryFill};
   border-radius: ${T.radiusS};
   font-family: ${T.fontDisplay};
   font-size: 13px;
-  color: ${T.textPrimary};
+  color: ${T.secondaryText};
   cursor: pointer;
 `;
-const DestructiveButton = styled(SecondaryButton)`
-  background: ${T.negative};
-  color: #ffffff;
+/** Delete, in the brand fill as Fusion's own delete confirmations are. */
+const PrimaryButton = styled(SecondaryButton)`
+  background: ${T.brand};
+  color: ${T.brandText};
 
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
-`;
-const LinkButton = styled.button`
-  height: 28px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  font-family: ${T.fontDisplay};
-  font-size: 12px;
-  color: ${T.textLink};
-  cursor: pointer;
 `;

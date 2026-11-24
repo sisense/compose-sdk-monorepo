@@ -1,6 +1,6 @@
-import React from 'react';
+import type React from 'react';
 
-import { Input } from '../Input';
+import type { Input } from '../Input';
 
 export type DropdownInputProps = Pick<
   React.ComponentProps<typeof Input>,

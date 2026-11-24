@@ -2,11 +2,11 @@ import React from 'react';
 
 import { useSisenseContext } from '../../../infra/contexts/sisense-context/sisense-context';
 import { I18nProvider } from '../../translation/i18n-provider';
-import { ComponentDecorator } from './as-sisense-component';
+import type { ComponentDecorator } from './as-sisense-component';
 
 /**
  * Adds default translations provider to the component
- * if it is not wrapped in Sisense context
+ * if it is not wrapped in Sisense context.
  */
 export const withDefaultTranslations: ComponentDecorator<void> = () => {
   return (Component) => {

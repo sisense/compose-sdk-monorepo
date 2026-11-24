@@ -1,14 +1,5 @@
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnDestroy,
-  Output,
-  ViewChild,
-} from '@angular/core';
+import type { AfterViewInit, ElementRef, OnChanges, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import {
   PivotTableWidget as PivotTableWidgetPreact,
   type PivotTableWidgetProps as PivotTableWidgetPropsPreact,
@@ -253,10 +244,10 @@ export class PivotTableWidgetComponent implements AfterViewInit, OnChanges, OnDe
       description: this.description,
       onDataPointClick: (
         ...[point, nativeEvent]: Arguments<PivotTableWidgetPropsPreact['onDataPointClick']>
-      ) => this.dataPointClick.emit({ point, nativeEvent } as PivotTableDataPointEvent),
+      ) => this.dataPointClick.emit({ point, nativeEvent }),
       onDataPointContextMenu: (
         ...[point, nativeEvent]: Arguments<PivotTableWidgetPropsPreact['onDataPointContextMenu']>
-      ) => this.dataPointContextMenu.emit({ point, nativeEvent } as PivotTableDataPointEvent),
+      ) => this.dataPointContextMenu.emit({ point, nativeEvent }),
     };
   }
 

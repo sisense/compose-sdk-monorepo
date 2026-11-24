@@ -1,5 +1,7 @@
 import { css, keyframes } from '@emotion/react';
 
+import { tokens as T } from '../tokens';
+
 /**
  * One turn, for spinners.
  */
@@ -28,7 +30,7 @@ export const scrollArea = css`
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
   &:hover {
-    scrollbar-color: rgba(19, 29, 36, 0.22) transparent;
+    scrollbar-color: ${T.scroll} transparent;
   }
   &::-webkit-scrollbar {
     width: 6px;
@@ -42,9 +44,9 @@ export const scrollArea = css`
     border-radius: 3px;
   }
   &:hover::-webkit-scrollbar-thumb {
-    background: rgba(19, 29, 36, 0.22);
+    background: ${T.scroll};
   }
   &::-webkit-scrollbar-thumb:hover {
-    background: rgba(19, 29, 36, 0.38);
+    background: ${T.scrollHover};
   }
 `;

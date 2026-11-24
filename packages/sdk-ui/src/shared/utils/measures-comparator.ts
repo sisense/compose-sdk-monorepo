@@ -1,4 +1,10 @@
-import { CalculatedMeasure, Element, Filter, Measure, MeasureContext } from '@sisense/sdk-data';
+import type {
+  CalculatedMeasure,
+  Element,
+  Filter,
+  Measure,
+  MeasureContext,
+} from '@sisense/sdk-data';
 import isEqual from 'lodash-es/isEqual';
 
 import { areFiltersEqual } from './filters-comparator';
@@ -39,7 +45,7 @@ function isCalculatedMeasure(measure: Measure): measure is CalculatedMeasure {
 }
 
 /**
- * Compares two measures
+ * Compares two measures.
  */
 function areMeasuresEqual(measureA: Measure, measureB: Measure): boolean {
   // calculated measures can contain filters in their contexts so need to be compared separately
@@ -51,7 +57,7 @@ function areMeasuresEqual(measureA: Measure, measureB: Measure): boolean {
 }
 
 /**
- * Compares two calculated measures
+ * Compares two calculated measures.
  */
 function areCalculatedMeasuresEqual(
   measureA: CalculatedMeasure,

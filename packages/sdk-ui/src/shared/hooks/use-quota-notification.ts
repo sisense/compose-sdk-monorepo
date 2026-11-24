@@ -11,7 +11,7 @@ export const DEFAULT_WARNING_THRESHOLD = 85;
 export const DEFAULT_EXCEEDED_THRESHOLD = 100;
 
 /**
- * Response from the quota/credit balance API
+ * Response from the quota/credit balance API.
  *
  * @sisenseInternal
  */
@@ -23,7 +23,7 @@ export interface QuotaApiResponse {
 }
 
 /**
- * Calculated quota state from API response
+ * Calculated quota state from API response.
  *
  * @sisenseInternal
  */
@@ -36,7 +36,7 @@ export interface QuotaState {
 }
 
 /**
- * Options for useQuotaNotification
+ * Options for useQuotaNotification.
  *
  * @sisenseInternal
  */
@@ -90,7 +90,7 @@ function calculateQuota(
  * Polls every 60 seconds to keep quota state up-to-date.
  *
  * @param options - Quota notification options. When enabled is false, skips fetching and polling.
- * @returns Quota state, enabled flag, loading status, and error
+ * @returns Quota state, enabled flag, loading status, and error.
  * @sisenseInternal
  */
 export const useQuotaNotification = (options: QuotaNotificationOptions = {}) => {

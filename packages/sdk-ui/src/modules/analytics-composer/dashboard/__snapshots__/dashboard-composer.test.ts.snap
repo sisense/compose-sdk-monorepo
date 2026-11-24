@@ -958,17 +958,24 @@ export default function CodeExample() {
           color: {
             enabled: true,
           },
+          wordWrap: true,
         },
         rows: {
           alternatingColor: {
             enabled: true,
           },
+          wordWrap: false,
         },
         columns: {
           alternatingColor: {
             enabled: false,
           },
           width: 'content',
+        },
+        borders: {
+          outer: true,
+          rows: true,
+          columns: true,
         },
       },
       drilldownOptions: {
@@ -1646,12 +1653,6 @@ export default function CodeExample() {
               'supportsHierarchies': false,
             },
             'style': {
-              '"borders/all"': true,
-              '"borders/grid"': false,
-              '"borders/rows"': false,
-              '"borders/columns"': false,
-              '"wordwrap/headers"': true,
-              '"wordwrap/rows"': false,
               'scroll': false,
               'tableState': {
                 'columns': [{

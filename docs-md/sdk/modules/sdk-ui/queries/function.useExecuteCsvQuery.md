@@ -19,7 +19,7 @@ Similar to [useExecuteQuery](function.useExecuteQuery.md), but returns the data 
 
 [`CsvQueryState`](../type-aliases/type-alias.CsvQueryState.md)
 
-Query state that contains the status of the query execution, the result data, or the error if any occurred
+Query state that contains the status of the query execution, the result data, or the error if any occurred.
 
 ## Example
 

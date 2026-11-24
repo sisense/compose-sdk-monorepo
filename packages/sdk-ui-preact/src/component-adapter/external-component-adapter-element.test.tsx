@@ -2,10 +2,8 @@
 import { act, render } from '@testing-library/preact';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-  ExternalComponentAdapter,
-  ExternalComponentAdapterElement,
-} from './external-component-adapter-element.js';
+import type { ExternalComponentAdapter } from './external-component-adapter-element.js';
+import { ExternalComponentAdapterElement } from './external-component-adapter-element.js';
 
 interface TestProps {
   value: string;

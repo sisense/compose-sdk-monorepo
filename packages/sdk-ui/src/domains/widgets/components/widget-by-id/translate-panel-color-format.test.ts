@@ -1,18 +1,18 @@
-import { FormulaJaql } from '@sisense/sdk-data';
+import type { FormulaJaql } from '@sisense/sdk-data';
 
-import {
+import type {
   ConditionalDataColorOptions,
   DataColorOptions,
   RangeDataColorOptions,
   UniformDataColorOptions,
 } from '../../../../domains/visualizations/core/chart-data/data-coloring/index.js';
-import { Color } from '../../../../types.js';
+import type { Color } from '../../../../types.js';
 import {
   createPanelColorFormat,
   createValueColorOptions,
   createValueToColorMap,
 } from './translate-panel-color-format.js';
-import {
+import type {
   PanelColorFormat,
   PanelColorFormatConditional,
   PanelColorFormatRange,
@@ -323,7 +323,7 @@ describe('createPanelColorFormat', () => {
       {
         type: 'condition',
         conditions: [{ expression: { jaql: formulaJaql }, color: 'red', operator: '<' }],
-      } as PanelColorFormatConditional,
+      },
       paletteColors,
     ) as ConditionalDataColorOptions;
 
@@ -434,7 +434,7 @@ describe('createPanelColorFormat', () => {
     expect(dataOptions).toBeDefined();
 
     // DataColorOptions → PanelColorFormat
-    const roundTripped = createPanelColorFormat(dataOptions as DataColorOptions, paletteColors);
+    const roundTripped = createPanelColorFormat(dataOptions, paletteColors);
     expect(roundTripped).toEqual({
       type: 'range',
       steps: 5,
@@ -456,7 +456,7 @@ describe('createPanelColorFormat', () => {
     expect(dataOptions).toBeDefined();
 
     // DataColorOptions → PanelColorFormat
-    const roundTripped = createPanelColorFormat(dataOptions as DataColorOptions, paletteColors);
+    const roundTripped = createPanelColorFormat(dataOptions, paletteColors);
     expect(roundTripped).toEqual({
       type: 'range',
       steps: 4,
@@ -478,7 +478,7 @@ describe('createPanelColorFormat', () => {
     expect(dataOptions).toBeDefined();
 
     // DataColorOptions → PanelColorFormat
-    const roundTripped = createPanelColorFormat(dataOptions as DataColorOptions, paletteColors);
+    const roundTripped = createPanelColorFormat(dataOptions, paletteColors);
     expect(roundTripped).toEqual({
       type: 'range',
       steps: 3,
@@ -501,7 +501,7 @@ describe('createPanelColorFormat', () => {
     expect(dataOptions).toBeDefined();
 
     // DataColorOptions → PanelColorFormat
-    const roundTripped = createPanelColorFormat(dataOptions as DataColorOptions, paletteColors);
+    const roundTripped = createPanelColorFormat(dataOptions, paletteColors);
     expect(roundTripped).toEqual({
       type: 'range',
       steps: 3,
@@ -524,7 +524,7 @@ describe('createPanelColorFormat', () => {
     expect(dataOptions).toBeDefined();
 
     // DataColorOptions → PanelColorFormat
-    const roundTripped = createPanelColorFormat(dataOptions as DataColorOptions, paletteColors);
+    const roundTripped = createPanelColorFormat(dataOptions, paletteColors);
     expect(roundTripped).toEqual({
       type: 'condition',
       conditions: [

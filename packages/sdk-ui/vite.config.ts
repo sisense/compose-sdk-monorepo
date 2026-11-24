@@ -93,6 +93,7 @@ export default defineConfig(({ mode }) => ({
         styles: stylesEntry,
         internal: resolve(__dirname, 'src/modules/internal/index.ts'),
         'sisense-internal': resolve(__dirname, 'src/modules/sisense-internal/index.ts'),
+        'widget-schemas': resolve(__dirname, 'src/modules/widget-schemas/index.ts'),
         ...getTranslationEntries(),
       },
       // Under `--watch` Vite puts the stylesheet into one output only, so with two formats the ESM

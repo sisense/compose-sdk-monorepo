@@ -71,6 +71,23 @@ describe('ColumnsList', () => {
     expect(await within(menu).findByText('Round to 30 min')).toBeInTheDocument();
   });
 
+  it("gives the focus back to the row's ⋮ when its menu closes, the pointer gone", async () => {
+    const { user } = setup();
+    const name = screen.getByText('Cost');
+    const kebab = screen.getByLabelText('Aggregations for Commerce Cost');
+
+    await user.hover(name);
+    await user.click(kebab);
+    // On its first entry: the list's menu has no option in force.
+    expect(within(await screen.findByRole('menu')).getAllByRole('menuitemradio')[0]).toHaveFocus();
+    await user.unhover(name);
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(kebab).toHaveFocus();
+    expect(kebab).toBeVisible();
+  });
+
   it('inserts the picked aggregation and closes the menu', async () => {
     const { onInsertAggregated, user } = setup();
 
@@ -159,5 +176,57 @@ describe('ColumnsList', () => {
     await user.click(screen.getByText('Commerce'));
 
     expect(screen.queryByText('Cost')).not.toBeInTheDocument();
+  });
+
+  it('ignores a header pressed during a search: the table is open once the search is cleared', async () => {
+    const user = userEvent.setup();
+    const list = (query: string) => (
+      <ColumnsList columns={columns} query={query} onInsertAggregated={vi.fn()} />
+    );
+    const { rerender } = render(list('cost'));
+
+    await user.click(screen.getByText('Commerce'));
+    rerender(list(''));
+
+    expect(screen.getByText('Condition')).toBeInTheDocument();
+  });
+});
+
+describe('ColumnsList in a calculated dimension', () => {
+  const setupRaw = () => {
+    const onInsertAggregated = vi.fn();
+    render(
+      <ColumnsList columns={columns} query="" onInsertAggregated={onInsertAggregated} rawOnly />,
+    );
+    return { onInsertAggregated, user: userEvent.setup() };
+  };
+
+  it('inserts every column as it is, a number and a date too', async () => {
+    const { onInsertAggregated, user } = setupRaw();
+
+    await user.click(screen.getByText('Cost'));
+    await user.click(screen.getByText('Date'));
+
+    expect(onInsertAggregated).toHaveBeenNthCalledWith(
+      1,
+      columns[0],
+      expect.objectContaining({ name: 'All items', fn: null }),
+    );
+    expect(onInsertAggregated).toHaveBeenNthCalledWith(
+      2,
+      columns[2],
+      expect.objectContaining({ name: 'All items', fn: null }),
+    );
+    // No level either: the date is read whole, as Fusion inserts it.
+    expect(onInsertAggregated.mock.calls[1][1].level).toBeUndefined();
+  });
+
+  it('offers no aggregations, and says what a click inserts', async () => {
+    const { user } = setupRaw();
+
+    await user.hover(screen.getByText('Cost'));
+
+    expect(screen.queryByLabelText('Aggregations for Commerce Cost')).toBeNull();
+    expect(screen.getByText('All items')).toBeInTheDocument();
   });
 });

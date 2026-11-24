@@ -31,7 +31,7 @@ export type UsePivotWidgetExcelDownloadResult = {
  * **Repeat rows** sets `mergeRows: false`; **Merge rows** sets `mergeRows: true`).
  *
  * @param props - Pivot data/config plus `baseHeaderConfig`. `id` is optional; when present it is forwarded as `widgetId` without validation.
- * @returns Header config for {@link WidgetContainer}
+ * @returns Header config for {@link WidgetContainer}.
  */
 export function usePivotWidgetExcelDownload(
   props: UsePivotWidgetExcelDownloadParams,

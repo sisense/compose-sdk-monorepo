@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { getFilterListAndRelationsJaql, QueryResultData } from '@sisense/sdk-data';
+import type { QueryResultData } from '@sisense/sdk-data';
+import { getFilterListAndRelationsJaql } from '@sisense/sdk-data';
 import {
   type ExecuteCsvQueryParams as ExecuteCsvQueryParamsPreact,
   type ExecuteCustomWidgetQueryParams as ExecuteCustomWidgetQueryParamsPreact,
@@ -97,11 +98,11 @@ export class QueryService {
    * them to populate Compose SDK UI elements or third party UI elements.
    *
    * To learn how to populate third party UI elements with query results, see the
-   * [External Charts Guide](/guides/sdk/guides/charts/guide-external-charts.html#query)
+   * [External Charts Guide](/guides/sdk/guides/charts/guide-external-charts.html#query).
    *
-   * @param params - Query parameters
+   * @param params - Query parameters.
    * @return Query result containing the data and, when `includeRowCount` is enabled,
-   * the total row count of the query ignoring the `count` and `offset` paging
+   * the total row count of the query ignoring the `count` and `offset` paging.
    */
   async executeQuery(
     params: ExecuteQueryParams,
@@ -149,8 +150,8 @@ export class QueryService {
   /**
    * Executes a data query extracted from an existing widget in the Sisense instance.
    *
-   * @param params - Parameters to identify the target widget
-   * @returns Query result
+   * @param params - Parameters to identify the target widget.
+   * @returns Query result.
    */
   async executeQueryByWidgetId(params: ExecuteQueryByWidgetIdParams) {
     const app = await this.sisenseContextService.getApp();
@@ -165,8 +166,8 @@ export class QueryService {
   /**
    * Executes a data query for a pivot table.
    *
-   * @param params - Pivot query parameters
-   * @return Pivot query result
+   * @param params - Pivot query parameters.
+   * @return Pivot query result.
    */
   async executePivotQuery(params: ExecutePivotQueryParams) {
     const {
@@ -209,8 +210,8 @@ export class QueryService {
    * Executes a CSV data query.
    * Similar to {@link QueryService.executeQuery}, but returns the data in CSV format as text or as a stream.
    *
-   * @param params - CSV query parameters
-   * @return CSV query result
+   * @param params - CSV query parameters.
+   * @return CSV query result.
    */
   async executeCsvQuery(params: ExecuteCsvQueryParams) {
     const hookAdapter = new HookAdapter(useExecuteCsvQueryInternal, [
@@ -240,10 +241,10 @@ export class QueryService {
    * Executes a data query from custom widget component props.
    *
    * This method takes custom widget props (dataSource, dataOptions, filters, etc.)
-   * and executes the appropriate data query
+   * and executes the appropriate data query.
    *
    * @param params - Custom widget component props containing data source, data options, filters, etc.
-   * @returns Promise resolving to query result with formatted data
+   * @returns Promise resolving to query result with formatted data.
    */
   async executeCustomWidgetQuery(params: ExecuteCustomWidgetQueryParams) {
     const hookAdapter = new HookAdapter(useExecuteCustomWidgetQueryInternal, [

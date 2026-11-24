@@ -57,5 +57,31 @@ while IFS= read -r f; do
   [ "$found" -eq 1 ] || say "UNREGISTERED:        $f (not linked from $idx)"
 done < <(find . -name '*.md' ! -name 'index.md' ! -name 'log.md')
 
+# 5. Every qualified `file:line` anchor points inside a file that exists, at a line that exists.
+# The bundle cites source by line and nothing checked the lines: a stale anchor is a review
+# defect by our own rule, yet it passed CI until a reviewer happened to open the file.
+# Only anchors whose cited path carries at least one directory, ends in one of the extensions the
+# grep below lists, and resolves to exactly one file are checked — the resolver
+# (scripts/knowledge-anchors.awk) carries the reasons it never guesses. `yarn docs:anchors` is the review aid that prints what each anchor citing a changed
+# file now points at; this gate catches only the mechanical half (missing file, line past end).
+# The repository root is found independently of where the bundle sits: a nested bundle
+# (`docs/knowledge`) would otherwise set ROOT to `docs` and silently skip this check.
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || ROOT=""
+[ -n "$ROOT" ] || ROOT="$(cd .. && pwd)"
+RESOLVER="$ROOT/scripts/knowledge-anchors.awk"
+if [ -f "$RESOLVER" ]; then
+  files_list=$(mktemp)
+  git -C "$ROOT" ls-files --cached --others --exclude-standard >"$files_list" 2>/dev/null ||
+    (cd "$ROOT" && find . -type f ! -path '*/node_modules/*' ! -path '*/dist/*' |
+      sed 's|^\./||' >"$files_list")
+  out=$(grep -rnoE \
+    '[A-Za-z0-9_][A-Za-z0-9_./-]*\.(ts|tsx|js|jsx|mjs|cjs|json|sh|scss|css|vue|yml|yaml|awk):[0-9]+(-[0-9]+)?' \
+    --include='*.md' . |
+    sed 's|^\./||' |
+    awk -v MODE=gate -v ROOT="$ROOT" -v FILES="$files_list" -f "$RESOLVER") || fail=1
+  [ -n "$out" ] && echo "$out"
+  rm -f "$files_list"
+fi
+
 if [ $fail -eq 0 ]; then echo "OK: $BUNDLE_DIR conforms ($(find . -name '*.md' ! -name index.md ! -name log.md | wc -l | tr -d ' ') concept docs)"; fi
 exit $fail

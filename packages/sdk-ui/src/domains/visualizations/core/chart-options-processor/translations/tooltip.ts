@@ -1,8 +1,8 @@
-import { TFunction } from '@sisense/sdk-common';
-import { DimensionalCalculatedMeasure } from '@sisense/sdk-data';
+import type { TFunction } from '@sisense/sdk-common';
+import type { DimensionalCalculatedMeasure } from '@sisense/sdk-data';
 
 import { colorChineseSilver, colorWhite } from '../../chart-data-options/coloring/consts';
-import {
+import type {
   CartesianChartDataOptionsInternal,
   ChartDataOptionsInternal,
   StyledMeasureColumn,
@@ -12,12 +12,8 @@ import { renderForecastTooltipString } from '../advanced-analytics/tooltips/fore
 import { renderTrendTooltipString } from '../advanced-analytics/tooltips/trend-tooltip.js';
 import { isForecastSeries, isTrendSeries } from '../advanced-chart-options.js';
 import { spanSegment, tooltipSeparator, tooltipWrapper } from './scatter-tooltip.js';
-import {
-  formatTooltipValue,
-  HighchartsDataPointContext,
-  isTooltipPercentValueSupported,
-  TooltipSettings,
-} from './tooltip-utils.js';
+import type { HighchartsDataPointContext, TooltipSettings } from './tooltip-utils.js';
+import { formatTooltipValue, isTooltipPercentValueSupported } from './tooltip-utils.js';
 
 const TREND_MODEL_TYPE_REGEX = /modelType=([^"]+)/;
 const FORECAST_CONFIDENCE_REGEX = /confidenceInterval=([^"]+)/;

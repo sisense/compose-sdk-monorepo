@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import styled from '@emotion/styled';
 
+import { useEditorTranslation } from '../hooks/use-editor-translation';
 import { tokens as T } from '../tokens';
 
 /** How far ArrowUp / ArrowDown move the splitter, in px. */
@@ -30,6 +31,7 @@ const minHeightOf = (el: Element | null) =>
  */
 export function PreviewSplitter(props: PreviewSplitterProps) {
   const { onResize } = props;
+  const { t } = useEditorTranslation();
   const [dragging, setDragging] = useState(false);
   // Ends a drag in progress; also run on unmount, so no window listener outlives the splitter.
   const stopDrag = useRef<(() => void) | null>(null);
@@ -51,7 +53,7 @@ export function PreviewSplitter(props: PreviewSplitterProps) {
     <Strip
       role="separator"
       aria-orientation="horizontal"
-      aria-label="Resize the results preview"
+      aria-label={t('formulaEditor.editor.resizePreview')}
       tabIndex={0}
       onMouseDown={(event) => {
         if (event.button !== 0) return;
@@ -102,6 +104,6 @@ const Strip = styled.div`
 const Grip = styled.div<{ $dragging: boolean }>`
   width: 28px;
   height: 3px;
-  border-radius: 2px;
+  border-radius: 4px;
   background: ${({ $dragging }) => ($dragging ? T.borderStrong : T.borderDefault)};
 `;

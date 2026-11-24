@@ -4,18 +4,29 @@ import React from 'react';
 import { act, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { TableDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
+import type { TableDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
+import type { ClientApplication } from '@/infra/app/types';
+import {
+  SisenseContext,
+  type SisenseContextPayload,
+} from '@/infra/contexts/sisense-context/sisense-context';
 import { getDefaultThemeSettings } from '@/infra/contexts/theme-provider/default-theme-settings';
-import { CompleteThemeSettingsInternal } from '@/types';
 
 import { DataTableWrapper } from './data-table-wrapper.js';
 import { calcColumnWidths } from './helpers/calc-column-widths.js';
+import styles from './styles/data-table-wrapper.module.scss';
 import { DEFAULT_PADDING } from './styles/style-constants.js';
-import { TableCustomStyles } from './types.js';
+import type { TableCustomStyles } from './types.js';
 
 type CapturedTableProps = {
   onColumnResizeEndCallback?: (newWidth: number, columnKey: string) => void;
+  rowHeight?: number;
+  rowHeightGetter?: (rowIndex: number) => number;
+  headerHeight?: number;
+  rowClassNameGetter?: (rowIndex: number) => string;
 };
+
+const updateRowHeights = vi.fn();
 
 type FdtCapture = {
   tableProps: CapturedTableProps | undefined;
@@ -44,13 +55,18 @@ vi.mock('fixed-data-table-2', () => ({
     fdtCapture.columns.push(props);
     return null;
   },
-  Table: ({ children, ...props }: { children: React.ReactNode } & Record<string, unknown>) => {
-    fdtCapture.tableProps = props as CapturedTableProps;
+  // fixed-data-table's Table is a class component exposing an imperative API through its ref.
+  Table: React.forwardRef(function Table(
+    { children, ...props }: { children?: React.ReactNode } & Record<string, unknown>,
+    ref: React.ForwardedRef<unknown>,
+  ) {
+    fdtCapture.tableProps = props;
+    React.useImperativeHandle(ref, () => ({ getApi: () => ({ updateRowHeights }) }));
     return <div data-testid="fdt-table">{children}</div>;
-  },
+  }),
 }));
 
-const themeSettings = getDefaultThemeSettings() as CompleteThemeSettingsInternal;
+const themeSettings = getDefaultThemeSettings();
 
 const dataTable = {
   columns: [
@@ -294,5 +310,301 @@ describe("DataTableWrapper 'auto' column width", () => {
 
     expect(fdtCapture.columns[0]?.isResizable).toBe(true);
     expect(fdtCapture.tableProps?.onColumnResizeEndCallback).toBeTypeOf('function');
+  });
+});
+
+describe('DataTableWrapper word wrap', () => {
+  const TABLE_WIDTH = 600;
+  // 'auto' columns are (600 - 2 * 8) / 2 = 292px wide. The canvas mock measures one pixel per
+  // character, so a data cell fits 292 - 36 - 2 = 254 characters per line, and a header cell (with
+  // its field type icon) 292 - 36 - 29 - 2 = 225.
+  const longValue = 'x'.repeat(600); // 3 lines
+  const longTitle = 'y'.repeat(500); // 3 lines
+  const threeLinesHeight = 3 * 18 + 2 * 4;
+
+  const wrapDataTable = {
+    columns: dataTable.columns,
+    rows: [
+      [{ displayValue: longValue }, { displayValue: '1000' }],
+      [{ displayValue: 'short' }, { displayValue: '19.123' }],
+    ],
+  };
+  const wrapDataOptions: TableDataOptionsInternal = {
+    columns: [
+      { column: { name: 'AgeRange', type: 'string' }, name: longTitle },
+      { column: { name: 'Cost', type: 'number' } },
+    ],
+  };
+
+  const wrapTable = (
+    customStyles: TableCustomStyles,
+    {
+      onLayoutChange,
+      width = TABLE_WIDTH,
+      dataOptions = wrapDataOptions,
+    }: {
+      onLayoutChange?: (layout: unknown) => void;
+      width?: number;
+      dataOptions?: TableDataOptionsInternal;
+    } = {},
+  ) => (
+    <DataTableWrapper
+      dataTable={wrapDataTable}
+      dataOptions={dataOptions}
+      height={400}
+      width={width}
+      themeSettings={themeSettings}
+      onSortUpdate={vi.fn()}
+      customStyles={{ columns: { width: 'auto' }, ...customStyles }}
+      onLayoutChange={onLayoutChange}
+    />
+  );
+
+  const renderWrapTable = (
+    customStyles: TableCustomStyles,
+    onLayoutChange?: (layout: unknown) => void,
+  ) => render(wrapTable(customStyles, { onLayoutChange }));
+
+  beforeEach(() => {
+    resetFdtCapture();
+    updateRowHeights.mockClear();
+  });
+
+  it('keeps fixed row and header heights when word wrap is off', () => {
+    const onLayoutChange = vi.fn();
+    renderWrapTable({}, onLayoutChange);
+
+    expect(fdtCapture.tableProps?.rowHeight).toBe(26);
+    expect(fdtCapture.tableProps?.rowHeightGetter).toBeUndefined();
+    expect(fdtCapture.tableProps?.headerHeight).toBe(26);
+    expect(onLayoutChange).toHaveBeenLastCalledWith({ headerHeight: 26, rowHeights: undefined });
+  });
+
+  it('grows each row to fit its wrapped values', () => {
+    const onLayoutChange = vi.fn();
+    renderWrapTable({ rows: { wordWrap: true } }, onLayoutChange);
+
+    const rowHeightGetter = fdtCapture.tableProps?.rowHeightGetter;
+    expect(rowHeightGetter?.(0)).toBe(threeLinesHeight);
+    expect(rowHeightGetter?.(1)).toBe(26);
+    expect(fdtCapture.tableProps?.headerHeight).toBe(26);
+    expect(onLayoutChange).toHaveBeenLastCalledWith({
+      headerHeight: 26,
+      rowHeights: [threeLinesHeight, 26],
+    });
+  });
+
+  it('makes the table re-read every row height once they are measured', () => {
+    renderWrapTable({ rows: { wordWrap: true } });
+
+    expect(updateRowHeights).toHaveBeenCalledWith(0);
+  });
+
+  it('makes the table re-read every row height after a column width change', () => {
+    const { rerender } = render(wrapTable({ rows: { wordWrap: true } }));
+    updateRowHeights.mockClear();
+
+    // 'auto' columns shrink to (400 - 2 * 8) / 2 = 192px, leaving 192 - 36 - 2 = 154 characters
+    // per line, so the long value now takes 4 lines.
+    rerender(wrapTable({ rows: { wordWrap: true } }, { width: 400 }));
+
+    expect(fdtCapture.tableProps?.rowHeightGetter?.(0)).toBe(4 * 18 + 2 * 4);
+    expect(updateRowHeights).toHaveBeenCalledWith(0);
+  });
+
+  it('makes the table re-read every row height when rows stop wrapping', () => {
+    const { rerender } = render(wrapTable({ rows: { wordWrap: true } }));
+    updateRowHeights.mockClear();
+
+    rerender(wrapTable({}));
+
+    expect(fdtCapture.tableProps?.rowHeightGetter).toBeUndefined();
+    expect(updateRowHeights).toHaveBeenCalledWith(0);
+  });
+
+  it('keeps an HTML title on one line when the application allows HTML', () => {
+    const htmlContext: SisenseContextPayload = {
+      isInitialized: true,
+      app: {
+        settings: { chartConfig: { tabular: { htmlContent: { enabled: true } } } },
+      } as ClientApplication,
+      tracking: { enabled: false, packageName: 'sdk-ui' },
+      errorBoundary: { showErrorBox: true },
+    };
+    const htmlTitleDataOptions: TableDataOptionsInternal = {
+      columns: [
+        { column: { name: 'AgeRange', type: 'string' }, name: `<b>${longTitle}</b>` },
+        { column: { name: 'Cost', type: 'number' } },
+      ],
+    };
+
+    render(
+      <SisenseContext.Provider value={htmlContext}>
+        {wrapTable({ header: { wordWrap: true } }, { dataOptions: htmlTitleDataOptions })}
+      </SisenseContext.Provider>,
+    );
+
+    expect(fdtCapture.tableProps?.headerHeight).toBe(26);
+  });
+
+  it('grows the header to fit the tallest wrapped title', () => {
+    renderWrapTable({ header: { wordWrap: true } });
+
+    expect(fdtCapture.tableProps?.headerHeight).toBe(threeLinesHeight);
+    expect(fdtCapture.tableProps?.rowHeightGetter).toBeUndefined();
+  });
+
+  it('never shrinks rows below a custom row height', () => {
+    renderWrapTable({ rows: { wordWrap: true }, rowHeight: 40 });
+
+    expect(fdtCapture.tableProps?.rowHeightGetter?.(1)).toBe(40);
+  });
+
+  it('keeps HTML values on one line', () => {
+    render(
+      <DataTableWrapper
+        dataTable={wrapDataTable}
+        dataOptions={{
+          columns: [
+            { column: { name: 'AgeRange', type: 'string' }, isHtml: true },
+            { column: { name: 'Cost', type: 'number' } },
+          ],
+        }}
+        height={400}
+        width={TABLE_WIDTH}
+        themeSettings={themeSettings}
+        onSortUpdate={vi.fn()}
+        customStyles={{ columns: { width: 'auto' }, rows: { wordWrap: true } }}
+      />,
+    );
+
+    expect(fdtCapture.tableProps?.rowHeightGetter?.(0)).toBe(26);
+  });
+
+  describe('rendered cells', () => {
+    type CellRenderer = (props: { rowIndex: number }) => React.ReactElement;
+
+    // The fixed-data-table mock never renders cells, so render a captured column's cell directly.
+    const renderCell = (colIndex: number, rowIndex: number) => {
+      const cell = fdtCapture.columns[colIndex]?.cell as CellRenderer | undefined;
+      if (!cell) {
+        throw new Error(`expected column ${colIndex} to have a cell renderer`);
+      }
+      return render(cell({ rowIndex }));
+    };
+
+    // `long` is past the 55-character tooltip threshold, so an unwrapped cell gets a tooltip.
+    const longValueTable = {
+      columns: dataTable.columns,
+      rows: [[{ displayValue: 'long '.repeat(20) }, { displayValue: '1' }]],
+    };
+
+    const renderLongValueTable = (customStyles: TableCustomStyles, isHtml?: boolean) =>
+      render(
+        <DataTableWrapper
+          dataTable={longValueTable}
+          dataOptions={{
+            columns: [
+              { column: { name: 'AgeRange', type: 'string' }, isHtml },
+              { column: { name: 'Cost', type: 'number' } },
+            ],
+          }}
+          height={400}
+          width={TABLE_WIDTH}
+          themeSettings={themeSettings}
+          onSortUpdate={vi.fn()}
+          customStyles={customStyles}
+        />,
+      );
+
+    it('wraps a long value without a tooltip when rows wrap', () => {
+      renderLongValueTable({ rows: { wordWrap: true } });
+      const { container } = renderCell(0, 0);
+
+      expect(container.querySelector('[class*="tableCellContentWrapped"]')).not.toBeNull();
+      expect(container.querySelector('[aria-label]')).toBeNull();
+    });
+
+    it('cuts a long value off with a tooltip when rows do not wrap', () => {
+      renderLongValueTable({});
+      const { container } = renderCell(0, 0);
+
+      expect(container.querySelector('[class*="tableCellContentWrapped"]')).toBeNull();
+      expect(container.querySelector('[aria-label]')?.getAttribute('aria-label')).toBe(
+        'long '.repeat(20),
+      );
+    });
+
+    it('never wraps an HTML value', () => {
+      renderLongValueTable({ rows: { wordWrap: true } }, true);
+      const { container } = renderCell(0, 0);
+
+      expect(container.querySelector('[class*="tableCellContentWrapped"]')).toBeNull();
+    });
+  });
+});
+
+describe('DataTableWrapper borders', () => {
+  beforeEach(() => {
+    resetFdtCapture();
+  });
+
+  const renderWithBorders = (borders?: TableCustomStyles['borders']) =>
+    render(
+      <DataTableWrapper
+        dataTable={dataTable}
+        dataOptions={dataOptions}
+        width={600}
+        height={400}
+        customStyles={{ borders }}
+        themeSettings={themeSettings}
+        onSortUpdate={vi.fn()}
+      />,
+    );
+
+  const modifierClasses = [styles.noOuterBorders, styles.noRowBorders, styles.noColumnBorders];
+
+  it('keeps every border by default', () => {
+    renderWithBorders();
+
+    const wrapper = screen.getByTestId('data-table-wrapper');
+    modifierClasses.forEach((className) => expect(wrapper).not.toHaveClass(className));
+  });
+
+  it.each([
+    { borders: { outer: false }, expected: [styles.noOuterBorders] },
+    { borders: { rows: false }, expected: [styles.noRowBorders] },
+    { borders: { columns: false }, expected: [styles.noColumnBorders] },
+    {
+      borders: { outer: false, rows: false, columns: false },
+      expected: [styles.noOuterBorders, styles.noRowBorders, styles.noColumnBorders],
+    },
+    { borders: { outer: true, rows: true, columns: true }, expected: [] },
+  ])('adds modifier classes $expected for borders $borders', ({ borders, expected }) => {
+    renderWithBorders(borders);
+
+    const wrapper = screen.getByTestId('data-table-wrapper');
+    expect(modifierClasses.filter((className) => wrapper.classList.contains(className))).toEqual(
+      expected,
+    );
+  });
+
+  it('marks only the last column', () => {
+    renderWithBorders();
+
+    // The mocked Column captures every render, so check the latest render's columns only.
+    const lastRenderColumns = fdtCapture.columns.slice(-dataTable.columns.length);
+    expect(lastRenderColumns.map((column) => column.cellClassName)).toEqual([
+      undefined,
+      styles.lastColumn,
+    ]);
+  });
+
+  it('marks only the last row', () => {
+    renderWithBorders();
+
+    const getRowClassName = fdtCapture.tableProps?.rowClassNameGetter;
+    expect(getRowClassName?.(0)).toBe('');
+    expect(getRowClassName?.(dataTable.rows.length - 1)).toBe(styles.lastRow);
   });
 });

@@ -109,9 +109,10 @@ describe('kpiDataOptionsMapping', () => {
       'valueMode',
       'comparison',
     ]);
-    expect(kpi.dataPanel.config.settings.properties.comparison.properties.type.enum).toBe(
-      KPI_COMPARISON_TYPES,
-    );
+    // A copy of the constant, not the constant itself: a JSON Schema `enum` is a mutable array.
+    expect(kpi.dataPanel.config.settings.properties.comparison.properties.type.enum).toEqual([
+      ...KPI_COMPARISON_TYPES,
+    ]);
   });
 });
 

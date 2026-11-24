@@ -3,7 +3,7 @@ import isFunction from 'lodash-es/isFunction';
 
 import { useTracking } from '@/shared/hooks/use-tracking';
 
-import { ComponentDecorator } from '../as-sisense-component';
+import type { ComponentDecorator } from '../as-sisense-component';
 import { ErrorTracker } from './error-tracker';
 import {
   TrackingContextProvider,
@@ -12,7 +12,7 @@ import {
 } from './use-track-component-init';
 
 /**
- * Configuration for withTracking decorator
+ * Configuration for withTracking decorator.
  */
 export type TrackingDecoratorConfig = {
   componentName: string;
@@ -25,7 +25,7 @@ export type TrackingDecoratorConfig = {
 };
 
 /**
- * Adds tracking to the component
+ * Adds tracking to the component.
  *
  * @sisenseInternal
  */

@@ -1,41 +1,42 @@
-import { DataSource, PivotQueryResultData, QueryResultData } from '@sisense/sdk-data';
-import { JaqlRequest, PivotQueryClient } from '@sisense/sdk-pivot-query-client';
-import { AbstractTaskManager, Step, Task } from '@sisense/task-manager';
+import type { DataSource, PivotQueryResultData, QueryResultData } from '@sisense/sdk-data';
+import type { JaqlRequest, PivotQueryClient } from '@sisense/sdk-pivot-query-client';
+import type { Task } from '@sisense/task-manager';
+import { AbstractTaskManager, Step } from '@sisense/task-manager';
 
-import { EmptyObject } from '../helpers/utility-types.js';
+import type { EmptyObject } from '../helpers/utility-types.js';
 import { withCalculatedDimensionParseCache } from '../jaql/calculated-dimension-datatype-cache.js';
-import {
-  enrichCalculatedDimensionDatatypes,
-  ParseCalculatedDimensionFn,
-} from '../jaql/enrich-calculated-dimension-datatypes.js';
+import type { ParseCalculatedDimensionFn } from '../jaql/enrich-calculated-dimension-datatypes.js';
+import { enrichCalculatedDimensionDatatypes } from '../jaql/enrich-calculated-dimension-datatypes.js';
 import { getJaqlQueryPayload, getPivotJaqlQueryPayload } from '../jaql/get-jaql-query-payload.js';
-import { QueryApiDispatcher } from '../query-api-dispatcher/query-api-dispatcher.js';
+import type { QueryApiDispatcher } from '../query-api-dispatcher/query-api-dispatcher.js';
 import { QUERY_DEFAULT_LIMIT } from '../query-client.js';
-import {
-  getDataFromQueryResult,
-  ResultColumnMetadata,
-} from '../query-result/get-data-from-query-result.js';
+import type { ResultColumnMetadata } from '../query-result/get-data-from-query-result.js';
+import { getDataFromQueryResult } from '../query-result/get-data-from-query-result.js';
 import { TranslatableError } from '../translation/translatable-error.js';
-import {
+import type {
   AbortRequestFunction,
   CountRowsResponse,
   JaqlQueryPayload,
   JaqlResponse,
   QueryDescription,
 } from '../types.js';
-import { PivotQueryTaskPassport, QueryTaskPassport } from './query-task-passport.js';
+import type { PivotQueryTaskPassport, QueryTaskPassport } from './query-task-passport.js';
 
 type QueryTask = Task<QueryTaskPassport>;
 type PivotQueryTask = Task<PivotQueryTaskPassport>;
 
+/**
+ * Runs data, count-rows, CSV and pivot query tasks: builds each JAQL payload (resolving
+ * calculated-dimension datatypes), sends it and keeps the aborters to cancel sent requests.
+ */
 export class QueryTaskManager extends AbstractTaskManager {
-  /** Map of aborters by task id to be able to cancel sent requests */
+  /** Map of aborters by task id to be able to cancel sent requests. */
   private sentRequestsAbortersMap = new Map<string, AbortRequestFunction>();
 
   private queryApi: QueryApiDispatcher;
 
   /**
-   * Client for handling pivot data
+   * Client for handling pivot data.
    */
   private pivotQueryClient: PivotQueryClient;
 
@@ -56,13 +57,13 @@ export class QueryTaskManager extends AbstractTaskManager {
   }
 
   /**
-   * Resolves and stamps the result data type on calculated-dimension filters in the payload before
-   * it is sent. See {@link enrichCalculatedDimensionDatatypes}. No-op when the payload has no
-   * unresolved calculated-dimension filters, so regular queries are unaffected.
+   * Resolves and stamps the result data type on calculated dimensions in the payload before it is
+   * sent. See {@link enrichCalculatedDimensionDatatypes}. No-op when the payload has no unresolved
+   * calculated dimensions, so regular queries are unaffected.
    *
    * @param jaqlPayload - The JAQL payload to enrich in place.
    * @param dataSource - The data source the query runs against.
-   * @returns The same payload, with calculated-dimension filter datatypes resolved.
+   * @returns The same payload, with calculated-dimension datatypes resolved.
    */
   private async enrichJaqlPayload(
     jaqlPayload: JaqlQueryPayload,
@@ -77,7 +78,7 @@ export class QueryTaskManager extends AbstractTaskManager {
   }
 
   /**
-   * Builds the JAQL payload for a data query, resolving calculated-dimension filter datatypes and
+   * Builds the JAQL payload for a data query, resolving calculated-dimension datatypes and
    * applying the optional `onBeforeQuery` hook.
    *
    * @param task - The query task carrying the query description and execution config.
@@ -117,7 +118,7 @@ export class QueryTaskManager extends AbstractTaskManager {
 
   /**
    * Builds the JAQL payload for a count-rows query. Paging (`count`/`offset`) is stripped so the
-   * payload is page-independent, then calculated-dimension filter datatypes are resolved and the
+   * payload is page-independent, then calculated-dimension datatypes are resolved and the
    * optional `onBeforeQuery` hook is applied.
    *
    * @param task - The query task carrying the query description and execution config.
@@ -191,7 +192,7 @@ export class QueryTaskManager extends AbstractTaskManager {
   }
 
   /**
-   * Builds the JAQL payload for a pivot query, resolving calculated-dimension filter datatypes and
+   * Builds the JAQL payload for a pivot query, resolving calculated-dimension datatypes and
    * applying the optional `onBeforeQuery` hook.
    *
    * @param task - The pivot query task carrying the pivot query description and execution config.
@@ -214,10 +215,11 @@ export class QueryTaskManager extends AbstractTaskManager {
   }
 
   /**
-   * Executes the pivot query and returns the result
+   * Executes the pivot query and returns the result.
    *
-   * @param task
-   * @param jaqlPayload
+   * @param task - The pivot query task, carrying the query description and execution config.
+   * @param jaqlPayload - The prepared JAQL payload to send.
+   * @returns A promise of the pivot query result data.
    */
   private sendPivotJaqlQuery(
     task: PivotQueryTask,
@@ -321,6 +323,13 @@ export function buildResultColumnsMetadata(
   return [...queriedColumns, ...extraColumns];
 }
 
+/**
+ * Asserts that a JAQL response exists and carries no error.
+ *
+ * @param jaqlResponse - The response to check.
+ * @throws A translatable error for a missing response, or an error built from the server's
+ * `details` and `database` fields when the response reports one.
+ */
 export function validateJaqlResponse(
   jaqlResponse: JaqlResponse | undefined,
 ): asserts jaqlResponse is JaqlResponse {
@@ -336,6 +345,12 @@ export function validateJaqlResponse(
   }
 }
 
+/**
+ * Asserts that a count-rows response exists and carries a numeric `countRows`.
+ *
+ * @param countRowsResponse - The response to check.
+ * @throws A translatable error when the response is missing or malformed.
+ */
 export function validateCountRowsResponse(
   countRowsResponse: CountRowsResponse | undefined,
 ): asserts countRowsResponse is CountRowsResponse {

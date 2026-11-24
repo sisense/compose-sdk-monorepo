@@ -1,22 +1,21 @@
-import { PointLabelObject } from '@sisense/sisense-charts';
+import type { PointLabelObject } from '@sisense/sisense-charts';
 
-import { CategoricalChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
-import { CategoricalChartData } from '@/domains/visualizations/core/chart-data/types';
-import { SunburstChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
+import type { CategoricalChartData } from '@/domains/visualizations/core/chart-data/types';
+import type { SunburstChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
 import { mockedSunburstSeriesProps } from '@/domains/visualizations/core/chart-options-processor/translations/sunburst/mock/sunburst-series-props';
 import { prepareSunburstLevels } from '@/domains/visualizations/core/chart-options-processor/translations/sunburst/sunburst-levels';
-import { CompleteThemeSettingsInternal } from '@/types';
+import type { CompleteThemeSettingsInternal } from '@/types';
 
 describe('prepareSunburstLevels', () => {
   it("should give the root level label's text an explicit line-height", () => {
     const [rootLevelOptions] = prepareSunburstLevels(
       mockedSunburstSeriesProps.chartData as CategoricalChartData,
-      mockedSunburstSeriesProps.dataOptions as CategoricalChartDataOptionsInternal,
+      mockedSunburstSeriesProps.dataOptions,
       {} as SunburstChartDesignOptions,
       mockedSunburstSeriesProps.themeSettings as CompleteThemeSettingsInternal,
     );
 
-    const formatter = rootLevelOptions.dataLabels.formatter as (this: PointLabelObject) => string;
+    const formatter = rootLevelOptions.dataLabels.formatter;
     const html = formatter.call({
       point: { name: 'Total Revenue', value: 7090000 },
     } as unknown as PointLabelObject);

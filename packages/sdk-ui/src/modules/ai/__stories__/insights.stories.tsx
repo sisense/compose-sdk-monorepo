@@ -1,11 +1,11 @@
 import { type ComponentType } from 'react';
 
-import { MetadataItem } from '@sisense/sdk-data';
-import { Meta } from '@storybook/react-vite';
+import type { MetadataItem } from '@sisense/sdk-data';
+import type { Meta } from '@storybook/react-vite';
 
 import { templateForComponent } from '../../../__stories__/template';
 import { SisenseContextProvider } from '../../../infra/contexts/sisense-context/sisense-context-provider';
-import { SisenseContextProviderProps } from '../../../props';
+import type { SisenseContextProviderProps } from '../../../props';
 import AiContextProvider from '../ai-context-provider';
 import InsightsMessage from '../messages/insights-message';
 

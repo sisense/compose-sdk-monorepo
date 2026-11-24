@@ -1,5 +1,5 @@
 import { DimensionalAttribute } from '../attributes/attributes.js';
-import { FilterRelations } from '../interfaces.js';
+import type { FilterRelations } from '../interfaces.js';
 import { ExcludeFilter, MembersFilter, TextFilter, TextOperators } from './filters.js';
 import {
   findFilter,

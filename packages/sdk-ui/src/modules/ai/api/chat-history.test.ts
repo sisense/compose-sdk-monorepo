@@ -5,7 +5,7 @@ import { server } from '@/__mocks__/msw';
 
 import { AiTestWrapper } from '../__mocks__/index.js';
 import { useChatHistory } from './chat-history.js';
-import { Chat } from './types.js';
+import type { Chat } from './types.js';
 
 const renderHookWithWrapper = (chatId: string) => {
   return renderHook(() => useChatHistory(chatId), { wrapper: AiTestWrapper });

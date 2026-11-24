@@ -25,8 +25,8 @@ export type RequestConfig = {
  * Return value of the `useQuery` hook from `@tanstack/react-query`.
  *
  * @see https://tanstack.com/query/v4/docs/framework/react/reference/useQuery
- * @template TData - The type of the data returned by the fetch request
- * @template TError - The type of the error returned by the fetch request
+ * @template TData - The type of the data returned by the fetch request.
+ * @template TError - The type of the error returned by the fetch request.
  * @public
  */
 export type UseQueryResult<TData, TError> = TanstackUseQueryResult<TData, TError>;
@@ -40,22 +40,22 @@ export type UseQueryResult<TData, TError> = TanstackUseQueryResult<TData, TError
     method: 'POST',
   });
  ```
- * @returns Query state that contains the status of the query execution, the result data, or the error if any occurred
+ * @returns Query state that contains the status of the query execution, the result data, or the error if any occurred.
  * @group Fusion Assets
  * @public
  */
 export const useFetch = withTracking('useFetch')(
   <TData = unknown, TError = unknown>(
     /**
-     * The endpoint path to fetch data from. This should be a relative path like '/api/v1/endpoint'
+     * The endpoint path to fetch data from. This should be a relative path like '/api/v1/endpoint'.
      */
     path: string,
     /**
-     * The request init object
+     * The request init object.
      */
     init?: RequestInit,
     /**
-     * The additional request options
+     * The additional request options.
      */
     options?: {
       requestConfig?: RequestConfig;

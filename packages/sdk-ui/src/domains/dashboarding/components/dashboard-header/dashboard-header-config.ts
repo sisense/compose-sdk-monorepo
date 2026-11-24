@@ -1,6 +1,6 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
-import { DashboardHeaderTarget } from './dashboard-header-targets';
+import type { DashboardHeaderTarget } from './dashboard-header-targets';
 
 /**
  * Size of a custom dashboard header item, in pixels.

@@ -1,20 +1,17 @@
-/* eslint-disable no-unused-vars */
-
-/* eslint-disable sonarjs/cognitive-complexity */
-import {
+import type {
   CartesianChartDataOptionsInternal,
   RangeChartDataOptionsInternal,
 } from '../chart-data-options/types';
-import { DataTable } from '../chart-data-processor/table-processor';
+import type { DataTable } from '../chart-data-processor/table-processor';
 import { cartesianData as getCartesianData } from './cartesian-data.js';
-import { RangeChartData } from './types.js';
+import type { RangeChartData } from './types.js';
 
 /**
- * Creates data for range charts given chart data table and data options
+ * Creates data for range charts given chart data table and data options.
  *
- * @param dataOptions - Data options for range charts
- * @param dataTable - Chart data table
- * @returns range chart data
+ * @param dataOptions - Data options for range charts.
+ * @param dataTable - Chart data table.
+ * @returns Range chart data.
  */
 export const rangeData = (
   dataOptions: RangeChartDataOptionsInternal,

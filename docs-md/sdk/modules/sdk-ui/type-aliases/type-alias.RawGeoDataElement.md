@@ -6,7 +6,7 @@ title: RawGeoDataElement
 
 > **RawGeoDataElement**: `object`
 
-Raw GeoDataElement from data
+Raw GeoDataElement from data.
 
 ## Type declaration
 
@@ -14,7 +14,7 @@ Raw GeoDataElement from data
 
 **formattedOriginalValue**: `string`
 
-Formatted measure value for this geo-element to display
+Formatted measure value for this geo-element to display.
 
 ***
 
@@ -22,7 +22,7 @@ Formatted measure value for this geo-element to display
 
 **geoName**: `string`
 
-Name of geo-element (country or state)
+Name of geo-element (country or state).
 
 ***
 
@@ -30,4 +30,4 @@ Name of geo-element (country or state)
 
 **originalValue**: `number`
 
-Original numeric measure value for this geo-element
+Original numeric measure value for this geo-element.

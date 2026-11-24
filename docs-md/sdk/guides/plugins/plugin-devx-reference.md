@@ -547,7 +547,7 @@ export class PluginDemoComponent {
 
 ## Deploying to Sisense Fusion
 
-Ensure your `.env.local` contains the Sisense URL and API token (see [Quick Start](./plugin-devx-quickstart.md#2-set-up-environment-variables)), then run:
+Ensure your `.env.local` contains the Sisense URL and API token (see [Quick Start](./plugin-devx-quickstart.md#_2-set-up-environment-variables)), then run:
 
 ```bash
 # npm

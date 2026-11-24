@@ -1,8 +1,9 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import styled from '@emotion/styled';
 
-import { asBuiltInHeaderItem, HeaderItem } from '@/domains/shared/header';
+import type { HeaderItem } from '@/domains/shared/header';
+import { asBuiltInHeaderItem } from '@/domains/shared/header';
 import { WidgetHeaderTargets } from '@/domains/widgets/shared/widget-header/widget-header-targets';
 import { DragHandleIcon } from '@/shared/icons/drag-handle-icon';
 

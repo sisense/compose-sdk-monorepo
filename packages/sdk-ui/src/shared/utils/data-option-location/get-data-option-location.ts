@@ -1,4 +1,4 @@
-import { Column } from '@sisense/sdk-data';
+import type { Column } from '@sisense/sdk-data';
 
 import type {
   ChartDataOptions,
@@ -43,19 +43,19 @@ function isAllowedDataOptionName(key: string): key is DataOptionLocation['dataOp
  * `ScattermapChartDataOptions`, `CartesianChartDataOptions`) to locate a specific `Column` (or `StyledColumn`).
  *
  * The function uses a generic approach that inspects properties of the `dataOptions` object:
- * - If a property is an array, each item is treated as a potential data option
- * - If a property is an object, it is treated as a potential data option
+ * - If a property is an array, each item is treated as a potential data option.
+ * - If a property is an object, it is treated as a potential data option.
  *
  * Data options can be:
- * - Plain `Column` (attribute)
- * - `StyledColumn` (attribute with nested `column` property)
+ * - Plain `Column` (attribute).
+ * - `StyledColumn` (attribute with nested `column` property).
  *
  * **Limitations:**
- * - It will **not** find `MeasureColumn`, `CalculatedMeasureColumn`, or `StyledMeasureColumn`. Attempting to search for measures will return `undefined`
+ * - It will **not** find `MeasureColumn`, `CalculatedMeasureColumn`, or `StyledMeasureColumn`. Attempting to search for measures will return `undefined`.
  *
- * @param dataOptions - The data options structure to search within (e.g., from various chart types or pivot table)
- * @param targetColumn - The target `Column` (attribute) or `StyledColumn` to find
- * @returns The location of the data option if found, otherwise `undefined`
+ * @param dataOptions - The data options structure to search within (e.g., from various chart types or pivot table).
+ * @param targetColumn - The target `Column` (attribute) or `StyledColumn` to find.
+ * @returns The location of the data option if found, otherwise `undefined`.
  *
  * @example
  * ```typescript
@@ -119,8 +119,8 @@ export function getDataOptionLocation(
  * `type` and `expression` properties, which are characteristic of attribute columns.
  * It handles both plain `Column` objects and `StyledColumn` objects (which have a nested `column` property).
  *
- * @param potentialColumn - The value to check
- * @returns `true` if the value is a `Column` or `StyledColumn`, `false` otherwise
+ * @param potentialColumn - The value to check.
+ * @returns `true` if the value is a `Column` or `StyledColumn`, `false` otherwise.
  */
 function isColumnLike(potentialColumn: unknown): potentialColumn is Column | StyledColumn {
   if (!potentialColumn || typeof potentialColumn !== 'object') {
@@ -129,7 +129,7 @@ function isColumnLike(potentialColumn: unknown): potentialColumn is Column | Sty
 
   // Extract the plain column from styled variant
   const potentialPlainColumn =
-    'column' in potentialColumn ? (potentialColumn as { column: unknown }).column : potentialColumn;
+    'column' in potentialColumn ? potentialColumn.column : potentialColumn;
 
   return (
     typeof potentialPlainColumn === 'object' &&
@@ -144,9 +144,9 @@ function isColumnLike(potentialColumn: unknown): potentialColumn is Column | Sty
  *
  * This function handles both plain `Column` and `StyledColumn` arguments variants.
  *
- * @param columnA - The first column to compare (can be `Column` or `StyledColumn`)
- * @param columnB - The second column to compare (can be `Column` or `StyledColumn`)
- * @returns `true` if both columns represent the same attribute, `false` otherwise
+ * @param columnA - The first column to compare (can be `Column` or `StyledColumn`).
+ * @param columnB - The second column to compare (can be `Column` or `StyledColumn`).
+ * @returns `true` if both columns represent the same attribute, `false` otherwise.
  */
 export function isSameColumn(
   columnA: Column | StyledColumn,

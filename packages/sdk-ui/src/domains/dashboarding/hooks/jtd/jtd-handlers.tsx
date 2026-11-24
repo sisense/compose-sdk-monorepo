@@ -1,18 +1,13 @@
 import React from 'react';
 
-import {
-  Attribute,
-  type Filter,
-  filterFactory,
-  isMembersFilter,
-  mergeFilters,
-} from '@sisense/sdk-data';
+import type { Attribute } from '@sisense/sdk-data';
+import { type Filter, filterFactory, isMembersFilter, mergeFilters } from '@sisense/sdk-data';
 
 import { JtdDashboard } from '@/domains/dashboarding/components/jtd-dashboard';
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
-import { OpenModalFn } from '@/infra/contexts/modal-provider/modal-context';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { OpenModalFn } from '@/infra/contexts/modal-provider/modal-context';
 import { TranslatableError } from '@/infra/translation/translatable-error';
-import { DataPoint, PivotTableDataPoint } from '@/types';
+import type { DataPoint, PivotTableDataPoint } from '@/types';
 
 import {
   filterByAllowedDimensions,
@@ -21,8 +16,7 @@ import {
   handleFormulaDuplicateFilters,
 } from './jtd-filters';
 import { isPivotClickHandlerActionable } from './jtd-formatters';
-import {
-  isJumpTargetWithId,
+import type {
   JtdActions,
   JtdClickHandlerData,
   JtdConfig,
@@ -30,16 +24,17 @@ import {
   JtdCoreData,
   JtdDataPointClickEvent,
 } from './jtd-types';
+import { isJumpTargetWithId } from './jtd-types';
 
 const noJumpTargetsError = 'jumpToDashboard.noJumpTargets';
 
 /**
- * Get the JTD click handler for a specific data point of the specific widget
+ * Get the JTD click handler for a specific data point of the specific widget.
  *
- * @param data - Core data with jump target (config, jump target, widget props, point)
- * @param context - Context data (filters)
- * @param actions - Action functions
- * @returns The JTD click handler
+ * @param data - Core data with jump target (config, jump target, widget props, point).
+ * @param context - Context data (filters).
+ * @param actions - Action functions.
+ * @returns The JTD click handler.
  */
 export const getJtdClickHandler = (
   data: JtdClickHandlerData,
@@ -107,12 +102,12 @@ export const getJtdClickHandler = (
 };
 
 /**
- * Get the JTD click handler for multiple data points
+ * Get the JTD click handler for multiple data points.
  *
- * @param data - Core data with jump target (config, jump target, widget props, points)
- * @param context - Context data (filters)
- * @param actions - Action functions
- * @returns The JTD click handler
+ * @param data - Core data with jump target (config, jump target, widget props, points).
+ * @param context - Context data (filters).
+ * @param actions - Action functions.
+ * @returns The JTD click handler.
  */
 export const getJtdClickHandlerForMultiplePoints = (
   data: JtdClickHandlerData,
@@ -207,12 +202,12 @@ export const getJtdClickHandlerForMultiplePoints = (
 };
 
 /**
- * Handle data point click for chart widgets
+ * Handle data point click for chart widgets.
  *
- * @param coreData - Core data (config, widget props, point)
- * @param context - Context data (filters)
- * @param actions - Action functions
- * @param event - Event-related data
+ * @param coreData - Core data (config, widget props, point).
+ * @param context - Context data (filters).
+ * @param actions - Action functions.
+ * @param event - Event-related data.
  */
 export const handleDataPointClick = (
   coreData: JtdCoreData,
@@ -257,10 +252,10 @@ export const handleDataPointClick = (
 };
 
 /**
- * Convert PivotTableDataPoint to DataPoint format for JTD processing
+ * Convert PivotTableDataPoint to DataPoint format for JTD processing.
  *
- * @param pivotPoint - The pivot table data point
- * @returns Converted data point
+ * @param pivotPoint - The pivot table data point.
+ * @returns Converted data point.
  */
 export const convertPivotToDataPoint = (pivotPoint: PivotTableDataPoint): DataPoint => {
   // Convert pivot entries structure to regular data point structure
@@ -281,12 +276,12 @@ export const convertPivotToDataPoint = (pivotPoint: PivotTableDataPoint): DataPo
 };
 
 /**
- * Handle pivot table data point click
+ * Handle pivot table data point click.
  *
- * @param data - Core data with jump target (config, jump target, widget props, pivot point)
- * @param context - Context data (filters)
- * @param actions - Action functions
- * @param eventData - Event-related data
+ * @param data - Core data with jump target (config, jump target, widget props, pivot point).
+ * @param context - Context data (filters).
+ * @param actions - Action functions.
+ * @param eventData - Event-related data.
  */
 export const handlePivotDataPointClick = (
   data: { jtdConfig: JtdConfig; widgetProps: WidgetProps; point: PivotTableDataPoint },
@@ -327,13 +322,13 @@ export const handlePivotDataPointClick = (
 };
 
 /**
- * Handle text widget click (placeholder for future implementation)
+ * Handle text widget click (placeholder for future implementation).
  *
- * @param jtdConfig - The JTD config
- * @param widgetProps - The widget props
- * @param dashboardFilters - The dashboard filters
- * @param originalWidgetFilters - The original widget filters
- * @param openModal - The open modal function
+ * @param jtdConfig - The JTD config.
+ * @param widgetProps - The widget props.
+ * @param dashboardFilters - The dashboard filters.
+ * @param originalWidgetFilters - The original widget filters.
+ * @param openModal - The open modal function.
  */
 export const handleTextWidgetClick = (
   jtdConfig: JtdConfig,

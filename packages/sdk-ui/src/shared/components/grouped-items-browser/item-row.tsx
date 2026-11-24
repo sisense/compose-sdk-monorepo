@@ -1,14 +1,14 @@
-/* eslint-disable @typescript-eslint/unbound-method */
-import React, { ReactElement } from 'react';
+import type { ReactElement } from 'react';
+import React, { useEffect, useRef } from 'react';
 
 import styled from '@emotion/styled';
 import ListItemButton from '@mui/material/ListItemButton';
 import Tooltip from '@mui/material/Tooltip';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 
-import { Item, ItemActionConfig, ItemSecondaryActionConfig } from './types.js';
+import type { Item, ItemActionConfig, ItemSecondaryActionConfig } from './types.js';
 
 /**
  * Props for the item row component.
@@ -21,6 +21,9 @@ type ItemRowProps = {
   /** The secondary action of the item. */
   itemSecondaryActionConfig?: ItemSecondaryActionConfig;
 };
+
+/** The test id on each row's content, which is also how a host of the browser finds a row on screen. */
+export const ITEM_ROW_TEST_ID = 'csdk-databrowser-group-list-item';
 
 const ItemRowContent = styled.div`
   display: flex;
@@ -55,16 +58,52 @@ const ItemRowActionLabel = styled.span<Themable>`
   flex-shrink: 0;
 `;
 
-export const ItemRow: React.FC<ItemRowProps> = ({
-  item,
-  itemActionConfig,
-  itemSecondaryActionConfig,
-}) => {
+// What was picked on the selected item, ticked, at the end of its row.
+const ItemRowSelectedLabel = styled.span<Themable>`
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: ${({ theme }) => theme.general.popover.content.clickableList.item.hover.textColor};
+`;
+
+/**
+ * Brings a row into view by scrolling its nearest scrolling ancestor alone, not the dialog or the
+ * page around it, as `scrollIntoView` would.
+ *
+ * @param row - The row to show.
+ */
+export function scrollRowIntoList(row: HTMLElement): void {
+  let list = row.parentElement;
+  while (list && !/(auto|scroll)/.test(getComputedStyle(list).overflowY)) list = list.parentElement;
+  if (!list) return;
+  const rowBox = row.getBoundingClientRect();
+  const listBox = list.getBoundingClientRect();
+  if (rowBox.top < listBox.top) list.scrollTop -= listBox.top - rowBox.top;
+  else if (rowBox.bottom > listBox.bottom) list.scrollTop += rowBox.bottom - listBox.bottom;
+}
+
+/**
+ * A row of the grouped items browser: the item, and the actions it offers.
+ *
+ * @param props - The item and its actions.
+ * @returns The row.
+ */
+export const ItemRow: React.FC<ItemRowProps> = (props) => {
+  const { item, itemActionConfig, itemSecondaryActionConfig } = props;
   const { themeSettings } = useThemeContext();
   const [isHovered, setIsHovered] = React.useState(false);
   const [isFocused, setIsFocused] = React.useState(false);
   const isEffectiveHover = isHovered || isFocused;
   const actionLabel = (itemActionConfig?.getLabel?.(item) ?? '').trim();
+  const rowRef = useRef<HTMLDivElement>(null);
+  // The pick a list reopens on is in view, without moving anything else.
+  useEffect(() => {
+    if (item.isSelected && rowRef.current) scrollRowIntoList(rowRef.current);
+  }, [item.isSelected]);
 
   const handleSecondaryClick = (e: React.MouseEvent) => {
     if (!itemSecondaryActionConfig) {
@@ -84,14 +123,17 @@ export const ItemRow: React.FC<ItemRowProps> = ({
   return (
     <ItemRowTooltip isDisabled={item.isDisabled} hoverTooltip={item.hoverTooltip}>
       <ItemRowButton
+        ref={rowRef}
         isActivated={isEffectiveHover}
+        isSelected={item.isSelected}
+        aria-current={item.isSelected || undefined}
         onClick={() => itemActionConfig?.onClick(item)}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         theme={themeSettings}
         disabled={item.isDisabled}
       >
-        <ItemRowContent data-testid="csdk-databrowser-group-list-item">
+        <ItemRowContent data-testid={ITEM_ROW_TEST_ID}>
           <ItemRowTitle>
             {item.Icon && <item.Icon />}
             <ItemRowTitleText>{item.title}</ItemRowTitleText>
@@ -104,16 +146,24 @@ export const ItemRow: React.FC<ItemRowProps> = ({
               <itemSecondaryActionConfig.SecondaryActionButtonIcon item={item} />
             </div>
           )}
+          {item.isSelected && item.selectedLabel && !isEffectiveHover && (
+            <ItemRowSelectedLabel theme={themeSettings}>
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8.354 11.646l-.708.708 3.418 3.417 5.343-7.48-.814-.582-4.657 6.52z" />
+              </svg>
+              {item.selectedLabel}
+            </ItemRowSelectedLabel>
+          )}
         </ItemRowContent>
       </ItemRowButton>
     </ItemRowTooltip>
   );
 };
 
-type Activatable = { isActivated: boolean };
+type Activatable = { isActivated: boolean; isSelected?: boolean };
 const ItemRowButton = styled(ListItemButton, {
   // Sisense theme must not be forwarded: MUI ListItemButton uses `theme` for the MUI theme API (e.g. transitions.create).
-  shouldForwardProp: (prop) => prop !== 'isActivated' && prop !== 'theme',
+  shouldForwardProp: (prop) => prop !== 'isActivated' && prop !== 'isSelected' && prop !== 'theme',
 })<Themable & Activatable>`
   display: flex;
   padding: 0px 8px 0px 40px;
@@ -123,10 +173,13 @@ const ItemRowButton = styled(ListItemButton, {
   height: 28px;
 
   color: ${({ theme }) => theme.general.popover.content.clickableList.item.textColor};
-  background: ${({ theme, isActivated }) =>
-    isActivated
+  background: ${({ theme, isActivated, isSelected }) =>
+    isActivated || isSelected
       ? theme.general.popover.content.clickableList.item.hover.backgroundColor
       : theme.general.popover.content.clickableList.item.backgroundColor};
+  /* The pick a list reopens on carries the brand's bar on its leading edge. */
+  box-shadow: ${({ theme, isSelected }) =>
+    isSelected ? `inset 2px 0 0 ${theme.general.brandColor}` : 'none'};
 
   &:hover {
     background: ${({ theme }) =>

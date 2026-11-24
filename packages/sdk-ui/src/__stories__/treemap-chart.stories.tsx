@@ -1,6 +1,6 @@
 import { Chart } from '../domains/visualizations/components/chart';
-import { TreemapChartProps } from '../props';
-import { TreemapStyleOptions } from '../types';
+import type { TreemapChartProps } from '../props';
+import type { TreemapStyleOptions } from '../types';
 import { templateForComponent } from './template';
 
 const template = templateForComponent(Chart);

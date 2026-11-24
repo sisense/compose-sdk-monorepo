@@ -57,7 +57,6 @@ export async function run() {
   console.log(`Uploading zip archive of "${pluginName}" plugin...`);
 
   const formData = new FormData();
-  // eslint-disable-next-line security/detect-non-literal-fs-filename
   formData.append(
     'plugins',
     new Blob([new Uint8Array(await readFile(zipFilePath))]),

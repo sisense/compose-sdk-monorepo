@@ -14,7 +14,9 @@ Result of the `useCustomWidgets` hook.
 
 **getCustomWidget**: (`customWidgetType`) => [`CustomWidgetComponent`](type-alias.CustomWidgetComponent.md) \| `undefined`
 
-Gets a custom widget.
+Gets a custom widget registered through this hook (or the framework adapter). Answers for that
+registration only: a widget plugin's widget is not returned, and a registration under a key a
+plugin also holds is returned although the plugin's widget renders until the plugin is removed.
 
 #### Parameters
 
@@ -32,7 +34,10 @@ Gets a custom widget.
 
 **hasCustomWidget**: (`customWidgetType`) => `boolean`
 
-Checks if a custom widget is registered.
+Checks if a custom widget is registered through this hook (or the framework adapter). Answers
+for that registration only: a widget plugin's widget is not reported, and a registration under
+a key a plugin also holds is reported although the plugin's widget renders until the plugin is
+removed.
 
 #### Parameters
 
@@ -50,7 +55,8 @@ Checks if a custom widget is registered.
 
 **registerCustomWidget**: <`T`>(`customWidgetType`, `customWidget`) => `void`
 
-Registers a custom widget.
+Registers a custom widget. A key a widget plugin also holds is kept and takes effect when the
+plugin is removed.
 
 #### Type parameters
 

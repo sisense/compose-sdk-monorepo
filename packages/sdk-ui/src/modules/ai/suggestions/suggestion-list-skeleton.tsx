@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 
 const Row = styled.div<Themable>`
   width: 283px;

@@ -4,11 +4,11 @@ import {
   type ChartType,
 } from '@sisense/sdk-ui-preact';
 
-import {
+import type {
   AreamapChartEventProps,
   WithoutPreactChartEventProps,
 } from '../../types/chart-event-props';
-import { AreamapDataPointEvent } from '../../types/data-point';
+import type { AreamapDataPointEvent } from '../../types/data-point';
 
 /**
  * Props of the {@link AreamapChartComponent}.

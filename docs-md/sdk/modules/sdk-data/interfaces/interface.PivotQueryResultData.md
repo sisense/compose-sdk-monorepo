@@ -14,7 +14,7 @@ Pivot query result data set, which includes both a flat table of [QueryResultDat
 
 > **table**: [`QueryResultData`](interface.QueryResultData.md)
 
-Flat table structure
+Flat table structure.
 
 ### Tree Structures
 
@@ -22,7 +22,7 @@ Flat table structure
 
 > **grids**?: `object`
 
-Grids of tree structures
+Grids of tree structures.
 
 ##### Type declaration
 

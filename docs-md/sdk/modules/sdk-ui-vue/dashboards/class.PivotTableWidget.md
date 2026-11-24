@@ -67,7 +67,7 @@ Pivot Table Widget properties
 
 > **`readonly`** **dataSource**?: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-Data source the query is run against - e.g. `Sample ECommerce`
+Data source the query is run against - e.g. `Sample ECommerce`.
 
 If not specified, the query will use the `defaultDataSource` specified in the parent Sisense Context.
 
@@ -77,7 +77,7 @@ If not specified, the query will use the `defaultDataSource` specified in the pa
 
 > **`readonly`** **filters**?: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Filters that will slice query results
+Filters that will slice query results.
 
 ***
 
@@ -85,7 +85,7 @@ Filters that will slice query results
 
 > **`readonly`** **highlights**?: [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Filters that will highlight query results
+Filters that will highlight query results.
 
 ### Chart
 
@@ -93,7 +93,7 @@ Filters that will highlight query results
 
 > **`readonly`** **dataOptions**: [`PivotTableDataOptions`](../interfaces/interface.PivotTableDataOptions.md)
 
-Configurations for how to interpret and present the data passed to the table
+Configurations for how to interpret and present the data passed to the table.
 
 ### Widget
 
@@ -101,7 +101,7 @@ Configurations for how to interpret and present the data passed to the table
 
 > **`readonly`** **config**?: [`PivotTableWidgetConfig`](../interfaces/interface.PivotTableWidgetConfig.md)
 
-Configuration of the widget
+Configuration of the widget.
 
 ***
 
@@ -109,7 +109,7 @@ Configuration of the widget
 
 > **`readonly`** **description**?: `string`
 
-Description of the widget
+Description of the widget.
 
 ***
 
@@ -117,7 +117,7 @@ Description of the widget
 
 > **`readonly`** **drilldownOptions**?: [`PivotTableDrilldownOptions`](../type-aliases/type-alias.PivotTableDrilldownOptions.md)
 
-Configuration for the pivot table drilldown
+Configuration for the pivot table drilldown.
 
 ***
 
@@ -125,7 +125,7 @@ Configuration for the pivot table drilldown
 
 > **`readonly`** **id**?: `string`
 
-Widget identifier
+Widget identifier.
 
 Used to identify the widget when exporting its data (for example, the "Download as Excel" action).
 
@@ -135,7 +135,7 @@ Used to identify the widget when exporting its data (for example, the "Download 
 
 > **`readonly`** **styleOptions**?: [`PivotTableWidgetStyleOptions`](../../sdk-ui/type-aliases/type-alias.PivotTableWidgetStyleOptions.md)
 
-Style options for both the table and widget including the widget header
+Style options for both the table and widget including the widget header.
 
 ***
 
@@ -143,7 +143,7 @@ Style options for both the table and widget including the widget header
 
 > **`readonly`** **title**?: `string`
 
-Title of the widget
+Title of the widget.
 
 ### Callbacks
 
@@ -151,7 +151,7 @@ Title of the widget
 
 > **`readonly`** **onDataPointClick**?: [`PivotTableDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.PivotTableDataPointEventHandler.md)
 
-Callback function that is called when the pivot table cell is clicked
+Callback function that is called when the pivot table cell is clicked.
 
 ***
 
@@ -159,4 +159,4 @@ Callback function that is called when the pivot table cell is clicked
 
 > **`readonly`** **onDataPointContextMenu**?: [`PivotTableDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.PivotTableDataPointEventHandler.md)
 
-Callback function that is called when the pivot table cell is right-clicked
+Callback function that is called when the pivot table cell is right-clicked.

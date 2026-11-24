@@ -1,12 +1,12 @@
 import { useCallback, useRef } from 'react';
 
-import { MenuOptions } from '../types.js';
+import type { MenuOptions } from '../types.js';
 import { useMenu } from './use-menu.js';
 
 export type CombineMenusFn = (menusOptions: MenuOptions[]) => MenuOptions;
 
 export interface CombinedMenuParams {
-  /** Function to combine the current menu options with the captured menu options */
+  /** Function to combine the current menu options with the captured menu options. */
   combineMenus: CombineMenusFn;
 }
 

@@ -18,10 +18,10 @@ import type { DataOptionLocation } from '@/types';
  * and single-value locations (e.g., `x`, `y`, `date`). For array-based locations,
  * the `dataOptionIndex` specifies which item to update (defaults to 0 if not provided).
  *
- * @param value - The new value to set at the specified location
- * @param location - The location where to set the data option
- * @param dataOptions - The data options structure to update (e.g., from various chart types or pivot table)
- * @returns A new dataOptions object with the updated value, or the original object if the location is invalid
+ * @param value - The new value to set at the specified location.
+ * @param location - The location where to set the data option.
+ * @param dataOptions - The data options structure to update (e.g., from various chart types or pivot table).
+ * @returns A new dataOptions object with the updated value, or the original object if the location is invalid.
  *
  * @example
  * ```typescript
@@ -71,7 +71,7 @@ export function setDataOptionAtLocation<T extends ChartDataOptions | PivotTableD
       return {
         ...dataOptions,
         [dataOptionName]: updatedArray,
-      } as T;
+      };
     }
     // If index is out of bounds, return original object
     return dataOptions;
@@ -89,7 +89,7 @@ export function setDataOptionAtLocation<T extends ChartDataOptions | PivotTableD
     return {
       ...dataOptions,
       [dataOptionName]: value,
-    } as T;
+    };
   }
 
   // If property type is not supported, return original object

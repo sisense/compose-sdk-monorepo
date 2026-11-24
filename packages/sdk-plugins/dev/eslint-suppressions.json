@@ -1,11 +1,5 @@
 {
   "scripts/deploy.test.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 3
-    },
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 3
-    },
     "@typescript-eslint/require-await": {
       "count": 4
     }
@@ -16,9 +10,6 @@
     }
   },
   "src/DevApp.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "react-hooks/set-state-in-effect": {
       "count": 1
     }

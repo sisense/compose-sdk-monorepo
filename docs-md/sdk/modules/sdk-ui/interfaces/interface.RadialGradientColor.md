@@ -25,7 +25,7 @@ const radialGradient: RadialGradientColor = {
 
 > **center**: [`RadialGradientConfig`](interface.RadialGradientConfig.md)
 
-Center and radius configuration
+Center and radius configuration.
 
 ***
 
@@ -33,7 +33,7 @@ Center and radius configuration
 
 > **stops**: *readonly* [`GradientStop`](interface.GradientStop.md)[]
 
-Color stops along the gradient
+Color stops along the gradient.
 
 ***
 
@@ -41,4 +41,4 @@ Color stops along the gradient
 
 > **type**: `"radial"`
 
-Type discriminator for radial gradients
+Type discriminator for radial gradients.

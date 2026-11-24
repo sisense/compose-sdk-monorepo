@@ -1,5 +1,5 @@
-import { AreamapChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
-import { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor.js';
+import type { AreamapChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor.js';
 
 import { getAreamapData } from './areamap-data.js';
 

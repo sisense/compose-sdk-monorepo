@@ -14,7 +14,7 @@ Data point in an Scattermap chart.
 
 **categories**: `string`[]
 
-Array with categories strings used for location definition
+Array with categories strings used for location definition.
 
 ***
 
@@ -22,7 +22,7 @@ Array with categories strings used for location definition
 
 **coordinates**: [`Coordinates`](type-alias.Coordinates.md)
 
-Location coordinates
+Location coordinates.
 
 ***
 
@@ -30,7 +30,7 @@ Location coordinates
 
 **displayName**: `string`
 
-Location name displayed on marker
+Location name displayed on marker.
 
 ***
 
@@ -44,25 +44,25 @@ A collection of data point entries that represents values for all related `dataO
 >
 > **colorBy**?: [`DataPointEntry`](type-alias.DataPointEntry.md)
 >
-> Data point entry for the `colorBy` data options
+> Data point entry for the `colorBy` data options.
 >
 > #### `entries.details`
 >
 > **details**?: [`DataPointEntry`](type-alias.DataPointEntry.md)
 >
-> Data point entry for the `details` data options
+> Data point entry for the `details` data options.
 >
 > #### `entries.geo`
 >
 > **geo**: [`DataPointEntry`](type-alias.DataPointEntry.md)[]
 >
-> Data point entries for the `geo` data options
+> Data point entries for the `geo` data options.
 >
 > #### `entries.size`
 >
 > **size**?: [`DataPointEntry`](type-alias.DataPointEntry.md)
 >
-> Data point entry for the `size` data options
+> Data point entry for the `size` data options.
 >
 >
 
@@ -72,4 +72,4 @@ A collection of data point entries that represents values for all related `dataO
 
 **value**: `number`
 
-Numeric measure value
+Numeric measure value.

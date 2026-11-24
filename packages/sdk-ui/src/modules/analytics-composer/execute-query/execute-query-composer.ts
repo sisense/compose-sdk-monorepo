@@ -1,4 +1,4 @@
-import { ExecutePivotQueryCodeParams, ExecuteQueryCodeParams } from '../types.js';
+import type { ExecutePivotQueryCodeParams, ExecuteQueryCodeParams } from '../types.js';
 import {
   toExecutePivotQueryCode as importedToExecutePivotQueryCode,
   toExecuteQueryCode as importedToExecuteQueryCode,
@@ -7,8 +7,8 @@ import {
 /**
  * Converts query params to CSDK code.
  *
- * @param queryParams - queryParams params
- * @returns CSDK code string
+ * @param queryParams - The query params.
+ * @returns CSDK code string.
  */
 export const toExecuteQueryCode = (executeQueryCodeParams: ExecuteQueryCodeParams): string => {
   return importedToExecuteQueryCode(executeQueryCodeParams);
@@ -17,8 +17,8 @@ export const toExecuteQueryCode = (executeQueryCodeParams: ExecuteQueryCodeParam
 /**
  * Converts pivot query params to CSDK code.
  *
- * @param executePivotQueryCodeParams - pivotQuery params
- * @returns CSDK code string
+ * @param executePivotQueryCodeParams - The pivot query params.
+ * @returns CSDK code string.
  */
 export const toExecutePivotQueryCode = (
   executePivotQueryCodeParams: ExecutePivotQueryCodeParams,

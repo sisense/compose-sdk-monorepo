@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 
 import { usePrevious } from '@/shared/hooks/use-previous.js';
 
-import { CalendarHeatmapChartData } from '../../data.js';
-import { convertDateToMonthData, MonthData } from '../helpers/view-helpers.js';
+import type { CalendarHeatmapChartData } from '../../data.js';
+import type { MonthData } from '../helpers/view-helpers.js';
+import { convertDateToMonthData } from '../helpers/view-helpers.js';
 
 type UseCalendarHeatmapPaginationParams = {
   chartData: CalendarHeatmapChartData;
@@ -19,12 +20,12 @@ type UseCalendarHeatmapPaginationResult = {
  * Custom hook for managing calendar pagination state and actions.
  *
  * Provides pagination functionality for calendar views including:
- * - Current month management
+ * - Current month management.
  *
- * @param params - The parameters for the hook
- * @param params.chartData - The calendar heatmap chart data
- * @param params.startMonth - Optional start month to display initially
- * @returns The result of the hook
+ * @param params - The parameters for the hook.
+ * @param params.chartData - The calendar heatmap chart data.
+ * @param params.startMonth - Optional start month to display initially.
+ * @returns The result of the hook.
  */
 export const useCalendarHeatmapPagination = (
   params: UseCalendarHeatmapPaginationParams,

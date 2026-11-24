@@ -10,7 +10,7 @@ title: GetNlqResultParams
 
 > **chartTypes**?: (`"bar"` \| `"column"` \| `"indicator"` \| `"line"` \| `"pie"` \| `"table"`)[]
 
-Possible chart types to be used in NLQ results
+Possible chart types to be used in NLQ results.
 
 ***
 
@@ -18,7 +18,7 @@ Possible chart types to be used in NLQ results
 
 > **dataSource**: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-Data source for queries to run against
+Data source for queries to run against.
 
 ***
 
@@ -26,4 +26,4 @@ Data source for queries to run against
 
 > **query**: `string`
 
-Text containing the natural language query
+Text containing the natural language query.

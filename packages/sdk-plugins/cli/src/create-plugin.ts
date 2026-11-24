@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 import os from 'os';
 import path from 'path';
 import { replaceInFileSync } from 'replace-in-file';
-import { Arguments, Argv, CommandBuilder, CommandModule } from 'yargs';
+import type { Arguments, Argv, CommandBuilder, CommandModule } from 'yargs';
 
 import {
   copyDirectory,
@@ -18,7 +18,7 @@ import {
   getTemplatePath,
   isDirectoryEmpty,
 } from './helpers.js';
-import { CreatePluginOptions, PackageManager } from './types.js';
+import type { CreatePluginOptions, PackageManager } from './types.js';
 
 const requireModule = createRequire(import.meta.url);
 const PKG_VERSION: string = (requireModule('../package.json') as { version: string }).version;
@@ -74,7 +74,7 @@ const builder: CommandBuilder<unknown, CreatePluginOptions> = (
       ['$0 create-plugin --name my-awesome-plugin --path ./my-project'],
       ['$0 create-plugin --name my-awesome-plugin --install yarn'],
       ['$0 create-plugin --name my-awesome-plugin --install none'],
-    ]) as Argv<CreatePluginOptions>;
+    ]);
 
 /** Returns `baseName` if available in `baseDir`, otherwise appends an incrementing suffix. */
 export function findAvailableName(baseName: string, baseDir: string): string {

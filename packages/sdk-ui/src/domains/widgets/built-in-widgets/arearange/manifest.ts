@@ -1,4 +1,7 @@
-import { DRILLABLE_CHART_ABILITIES } from '../../widget-identity/ability-defaults';
+import {
+  DRILLABLE_CHART_ABILITIES,
+  withAbilityOverrides,
+} from '../../widget-identity/ability-defaults';
 import { defineBuiltInWidget } from '../../widget-metadata/built-in-widget';
 import { defineSlots } from '../../widget-metadata/slot-presets';
 
@@ -13,7 +16,10 @@ export const arearange = defineBuiltInWidget({
   widgetType: 'chart',
   chartType: 'arearange',
   fusionType: undefined,
-  abilities: DRILLABLE_CHART_ABILITIES,
+  abilities: withAbilityOverrides(DRILLABLE_CHART_ABILITIES, {
+    // No chart builder: the renderer reports no paint, so the chart's `onReady` never fires.
+    signalsReady: false,
+  }),
   dataPanel: {
     config: {
       inputs: defineSlots([
@@ -28,6 +34,7 @@ export const arearange = defineBuiltInWidget({
         },
         { name: 'breakBy', type: 'dimension', maxItems: 1, canColorMembers: true },
       ] as const),
+      selection: ['category'],
     },
   },
   loadingSkeleton: 'area',

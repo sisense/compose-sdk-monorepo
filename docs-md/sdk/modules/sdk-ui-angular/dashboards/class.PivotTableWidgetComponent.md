@@ -91,7 +91,7 @@ export class AnalyticsComponent {
 
 > **dataOptions**: [`PivotTableDataOptions`](../interfaces/interface.PivotTableDataOptions.md)
 
-Configurations for how to interpret and present the data passed to the table
+Configurations for how to interpret and present the data passed to the table.
 
 ***
 
@@ -99,7 +99,7 @@ Configurations for how to interpret and present the data passed to the table
 
 > **dataSource**: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md) \| `undefined`
 
-Data source the query is run against - e.g. `Sample ECommerce`
+Data source the query is run against - e.g. `Sample ECommerce`.
 
 If not specified, the query will use the `defaultDataSource` specified in the parent Sisense Context.
 
@@ -109,7 +109,7 @@ If not specified, the query will use the `defaultDataSource` specified in the pa
 
 > **filters**: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[] \| `undefined`
 
-Filters that will slice query results
+Filters that will slice query results.
 
 ***
 
@@ -117,7 +117,7 @@ Filters that will slice query results
 
 > **highlights**: [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[] \| `undefined`
 
-Filters that will highlight query results
+Filters that will highlight query results.
 
 ### Widget
 
@@ -125,7 +125,7 @@ Filters that will highlight query results
 
 > **config**: [`PivotTableWidgetConfig`](../interfaces/interface.PivotTableWidgetConfig.md) \| `undefined`
 
-Configuration of the widget
+Configuration of the widget.
 
 ***
 
@@ -133,7 +133,7 @@ Configuration of the widget
 
 > **description**: `string` \| `undefined`
 
-Title of the widget
+Title of the widget.
 
 ***
 
@@ -141,7 +141,7 @@ Title of the widget
 
 > **drilldownOptions**: [`PivotTableDrilldownOptions`](../type-aliases/type-alias.PivotTableDrilldownOptions.md) \| `undefined`
 
-Configuration for the pivot table drilldown
+Configuration for the pivot table drilldown.
 
 ***
 
@@ -149,7 +149,7 @@ Configuration for the pivot table drilldown
 
 > **id**: `string` \| `undefined`
 
-Widget identifier
+Widget identifier.
 
 Used to identify the widget when exporting its data (for example, the "Download as Excel" action).
 
@@ -159,7 +159,7 @@ Used to identify the widget when exporting its data (for example, the "Download 
 
 > **title**: `string` \| `undefined`
 
-Title of the widget
+Title of the widget.
 
 ### Callbacks
 
@@ -167,7 +167,7 @@ Title of the widget
 
 > **dataPointClick**: `EventEmitter`\< [`PivotTableDataPointEvent`](../type-aliases/type-alias.PivotTableDataPointEvent.md) \>
 
-Callback function that is called when the pivot table cell is clicked
+Callback function that is called when the pivot table cell is clicked.
 
 ***
 
@@ -175,7 +175,7 @@ Callback function that is called when the pivot table cell is clicked
 
 > **dataPointContextMenu**: `EventEmitter`\< [`PivotTableDataPointEvent`](../type-aliases/type-alias.PivotTableDataPointEvent.md) \>
 
-Callback function that is called when the pivot table cell is right-clicked
+Callback function that is called when the pivot table cell is right-clicked.
 
 ### Representation
 
@@ -183,4 +183,4 @@ Callback function that is called when the pivot table cell is right-clicked
 
 > **styleOptions**: [`PivotTableWidgetStyleOptions`](../type-aliases/type-alias.PivotTableWidgetStyleOptions.md) \| `undefined`
 
-Style options for both the table and widget including the widget header
+Style options for both the table and widget including the widget header.

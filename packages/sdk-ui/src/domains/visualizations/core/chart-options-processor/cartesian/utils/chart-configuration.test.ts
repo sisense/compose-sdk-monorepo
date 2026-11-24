@@ -1,4 +1,4 @@
-import { AxisSettings } from '../../translations/axis-section.js';
+import type { AxisSettings } from '../../translations/axis-section.js';
 import { withXAxisLabelPositioning, withYAxisLabelPositioning } from './chart-configuration.js';
 
 describe('withXAxisLabelPositioning', () => {

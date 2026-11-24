@@ -13,8 +13,10 @@ import {
   DateLevels,
   DimensionalLevelAttribute,
   type Filter,
+  isDimensionalCalculatedLevelAttribute,
   isLevelAttribute,
   isRankingFilter,
+  type LevelAttribute,
   type Measure,
   type RankingFilter,
   RankingOperators,
@@ -103,12 +105,20 @@ export function isRankDraftComplete(draft: RankDraft): boolean {
 }
 
 /**
- * The attribute as a `DimensionalLevelAttribute`, when it sits at a date level.
+ * The attribute as a level attribute `createLevelAttribute` can re-level, when it sits at a date
+ * level: a date column or a leveled calculated dimension as it is, and any other level attribute
+ * rebuilt as a `DimensionalLevelAttribute`.
  * @param attribute - The widget's attribute.
  * @returns The level attribute, or `undefined` for an attribute with no level.
  */
-function attributeAsLevel(attribute: Attribute): DimensionalLevelAttribute | undefined {
-  if (attribute instanceof DimensionalLevelAttribute) return attribute;
+function attributeAsLevel(attribute: Attribute): LevelAttribute | undefined {
+  // A calculated dimension has a formula, not a column, so it is never rebuilt as one
+  if (
+    attribute instanceof DimensionalLevelAttribute ||
+    isDimensionalCalculatedLevelAttribute(attribute)
+  ) {
+    return attribute;
+  }
   // The data source rides along: `createLevelAttribute` carries it from this attribute to the
   // re-levelled one, and the published ranking has to stay bound to the source it was configured on.
   return isLevelAttribute(attribute)
@@ -145,8 +155,9 @@ export function rankDraftToFilter(
 ): Filter | null {
   if (!measure || !isRankDraftComplete(draft)) return null;
   /* Re-levelled the way date Condition and Time Frame do it: a level attribute the host built
-     some other way is rebuilt as a DimensionalLevelAttribute first. An attribute with no level has
-     nowhere to move to, so it is ranked as it is. */
+     some other way is rebuilt as a DimensionalLevelAttribute first, and a leveled calculated
+     dimension keeps its formula. An attribute with no level has nowhere to move to, so it is
+     ranked as it is. */
   const levelBase = attributeAsLevel(attribute);
   const levelAttribute =
     draft.level && levelBase && draft.level !== levelBase.granularity

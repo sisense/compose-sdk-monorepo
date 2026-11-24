@@ -1,4 +1,4 @@
-import { Merge } from '@/shared/utils/utility-types';
+import type { Merge } from '@/shared/utils/utility-types';
 
 import {
   DefaultFunnelDirection,
@@ -6,7 +6,7 @@ import {
   DefaultFunnelType,
 } from './funnel-plot-options';
 import { DefaultPieType } from './pie-plot-options';
-import { DesignOptions } from './types';
+import type { DesignOptions } from './types';
 
 export const SERIES_CAPACITY = 50;
 export const PIE_SERIES_CAPACITY = 1000;

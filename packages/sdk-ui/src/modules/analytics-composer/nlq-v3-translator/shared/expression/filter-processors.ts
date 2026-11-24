@@ -4,9 +4,10 @@
  * These processors validate that attribute types are compatible with the expected value types, or
  * adjust arguments.
  */
-import { Attribute, Filter, isMembersFilter } from '@sisense/sdk-data';
+import type { Attribute, Filter } from '@sisense/sdk-data';
+import { isMembersFilter } from '@sisense/sdk-data';
 
-import { FunctionContext, ProcessedArg } from '../../types.js';
+import type { FunctionContext, ProcessedArg } from '../../types.js';
 import {
   getAttributeTypeDisplayString,
   isNumericAttribute,
@@ -15,12 +16,12 @@ import {
 } from '../utils/attribute-helpers.js';
 
 /**
- * Safely extracts the first argument as an Attribute from processed args
+ * Safely extracts the first argument as an Attribute from processed args.
  *
- * @param processedArgs - Array of processed arguments
- * @param context - Processing context for error messages
- * @returns The first argument as an Attribute
- * @throws Error if the first argument is not an Attribute
+ * @param processedArgs - Array of processed arguments.
+ * @param context - Processing context for error messages.
+ * @returns The first argument as an Attribute.
+ * @throws Error if the first argument is not an Attribute.
  */
 function extractAttribute(processedArgs: ProcessedArg[], context: FunctionContext): Attribute {
   const attribute = processedArgs[0];
@@ -34,12 +35,12 @@ function extractAttribute(processedArgs: ProcessedArg[], context: FunctionContex
 
 /**
  * Processes filters that accept string | number values
- * Used by: equals, doesntEqual
+ * Used by: equals, doesntEqual.
  *
- * @param processedArgs - [attribute, value, config?]
- * @param context - Processing context with error prefix and other metadata
- * @returns Same `processedArgs` reference when validation succeeds
- * @throws Error with descriptive message if validation fails
+ * @param processedArgs - [attribute, value, config?].
+ * @param context - Processing context with error prefix and other metadata.
+ * @returns Same `processedArgs` reference when validation succeeds.
+ * @throws Error with descriptive message if validation fails.
  */
 export function processStringOrNumericFilter(
   processedArgs: ProcessedArg[],
@@ -64,10 +65,10 @@ export function processStringOrNumericFilter(
  * Processes filters that only accept numeric values
  * Used by: greaterThan, lessThan, between, etc.
  *
- * @param processedArgs - [attribute, value, config?]
- * @param context - Processing context with error prefix and other metadata
- * @returns Same `processedArgs` reference when validation succeeds
- * @throws Error with descriptive message if validation fails
+ * @param processedArgs - [attribute, value, config?].
+ * @param context - Processing context with error prefix and other metadata.
+ * @returns Same `processedArgs` reference when validation succeeds.
+ * @throws Error with descriptive message if validation fails.
  */
 export function processNumericFilter(
   processedArgs: ProcessedArg[],
@@ -92,10 +93,10 @@ export function processNumericFilter(
  * Processes filters that only accept string values
  * Used by: contains, startsWith, endsWith, like, etc.
  *
- * @param processedArgs - [attribute, value, config?]
- * @param context - Processing context with error prefix and other metadata
- * @returns Same `processedArgs` reference when validation succeeds
- * @throws Error with descriptive message if validation fails
+ * @param processedArgs - [attribute, value, config?].
+ * @param context - Processing context with error prefix and other metadata.
+ * @returns Same `processedArgs` reference when validation succeeds.
+ * @throws Error with descriptive message if validation fails.
  */
 export function processStringFilter(
   processedArgs: ProcessedArg[],
@@ -117,12 +118,12 @@ export function processStringFilter(
 }
 
 /**
- * Safely extracts the first argument as a Filter from processed args
+ * Safely extracts the first argument as a Filter from processed args.
  *
- * @param processedArgs - Array of processed arguments
- * @param context - Processing context for error messages
- * @returns The first argument as a Filter
- * @throws Error if the first argument is not a Filter
+ * @param processedArgs - Array of processed arguments.
+ * @param context - Processing context for error messages.
+ * @returns The first argument as a Filter.
+ * @throws Error if the first argument is not a Filter.
  */
 function extractFilter(processedArgs: ProcessedArg[], context: FunctionContext): Filter {
   const filter = processedArgs[0];
@@ -136,12 +137,12 @@ function extractFilter(processedArgs: ProcessedArg[], context: FunctionContext):
 
 /**
  * Processes exclude filter to validate that it only accepts members filters
- * Used by: exclude
+ * Used by: exclude.
  *
- * @param processedArgs - [filter, inputFilter?, config?]
- * @param context - Processing context with error prefix and other metadata
- * @returns Same `processedArgs` reference when validation succeeds
- * @throws Error with descriptive message if validation fails
+ * @param processedArgs - [filter, inputFilter?, config?].
+ * @param context - Processing context with error prefix and other metadata.
+ * @returns Same `processedArgs` reference when validation succeeds.
+ * @throws Error with descriptive message if validation fails.
  */
 export function processExcludeFilter(
   processedArgs: ProcessedArg[],

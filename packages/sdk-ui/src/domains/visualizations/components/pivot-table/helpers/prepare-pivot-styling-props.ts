@@ -1,5 +1,5 @@
 import { getDarkFactor, getSlightlyDifferentColor, toColor } from '@/shared/utils/color';
-import { CompleteThemeSettingsInternal, PivotTableStyleOptions } from '@/types';
+import type { CompleteThemeSettingsInternal, PivotTableStyleOptions } from '@/types';
 
 const PIVOT_DEFAULT_BORDER_COLOR = '#cbced7';
 const PIVOT_DEFAULT_HIGHLIGHT_COLOR = '#ffff9c';

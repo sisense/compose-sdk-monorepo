@@ -6,9 +6,9 @@ title: AreaSubtype
 
 > **AreaSubtype**: `"area/basic"` \| `"area/spline"` \| `"area/stacked"` \| `"area/stacked100"` \| `"area/stackedspline"` \| `"area/stackedspline100"`
 
-Property of [AreaStyleOptions](../interfaces/interface.AreaStyleOptions.md)
+Property of [AreaStyleOptions](../interfaces/interface.AreaStyleOptions.md).
 
-Subtype of AreaChart
+Subtype of AreaChart.
 
 **Values**
 

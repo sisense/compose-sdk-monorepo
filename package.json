@@ -1,5 +1,5 @@
 {
-  "version": "2.40.0",
+  "version": "2.41.0",
   "name": "@sisense/root",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE.md",
@@ -72,7 +72,6 @@
   "workspaces": [
     "packages/*",
     "packages/sdk-plugins/*",
-    "packages/internal/*",
     "examples/*demo",
     "examples/simple-table-plugin",
     "examples/simple-table-paginated",
@@ -105,6 +104,8 @@
     "lint:fix": "yarn workspaces foreach -p --verbose run lint:fix",
     "lint:prune": "yarn workspaces foreach -p --verbose run lint:prune",
     "lint:changed": "yarn workspaces foreach --since run lint",
+    "lint:debt": "node scripts/eslint-debt-report.mjs",
+    "lint:fix-rule": "node scripts/eslint-fix-rule.mjs",
     "format": "yarn workspaces foreach -p run format",
     "format:check": "yarn workspaces foreach -p run format:check",
     "test": "yarn workspaces foreach -p --verbose run test",
@@ -130,10 +131,12 @@
     "docs:gen:mdx": "./scripts/gen-docs-mdx.sh",
     "docs:check:md": "./scripts/check-docs-md.sh",
     "docs:check": "./scripts/check-knowledge.sh",
+    "docs:anchors": "./scripts/knowledge-anchors.sh",
     "docs:drift": "./scripts/drift-report.sh",
     "docs:frameworks:diff": "./scripts/diff-docs-ui.sh",
     "docs:frameworks:diff:full": "FULL_DIFF_REPORT=true ./scripts/diff-docs-ui.sh",
     "public-api-check": "yarn workspaces foreach -A run public-api-check",
+    "widget-schemas-check": "yarn workspace @sisense/sdk-ui widget-schemas:check",
     "internals-check": "node scripts/check-internal-references.mjs",
     "size-check": "yarn workspace @sisense/sdk-ui size-check",
     "node-entry-check": "yarn workspace @sisense/sdk-ui node-entry-check",
@@ -152,8 +155,6 @@
     "nx:format:check:af": "nx affected  --base=origin/master --head=HEAD --exclude @sisense/root -t format:check",
     "nx:build:prod": "nx run-many --exclude @sisense/root -t build:prod",
     "nx:build:prod:af": "nx affected  --base=origin/master --head=HEAD --exclude @sisense/root -t build:prod",
-    "nx:component:tests": "nx run-many --exclude @sisense/root -t component:tests",
-    "nx:component:tests:af": "nx affected --base=origin/master --head=HEAD --exclude @sisense/root -t component:tests",
     "nx:test:coverage:collect:report": "nx run @sisense/root:nx:test:coverage && nx run @sisense/root:test:coverage:collect && nx run @sisense/root:test:coverage:report"
   },
   "files": [

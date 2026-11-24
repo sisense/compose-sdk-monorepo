@@ -1,4 +1,4 @@
-import {
+import type {
   Attribute,
   CalculatedMeasureColumn,
   Column,
@@ -7,7 +7,7 @@ import {
 } from '@sisense/sdk-data';
 import isArray from 'lodash-es/isArray';
 
-import {
+import type {
   CartesianChartDataOptionsInternal,
   ChartDataOptions,
   ChartDataOptionsInternal,
@@ -20,7 +20,7 @@ import {
   normalizeColumn,
   normalizeMeasureColumn,
 } from '@/domains/visualizations/core/chart-data-options/utils';
-import { CartesianChartDataOptions } from '@/types';
+import type { CartesianChartDataOptions } from '@/types';
 
 /**
  * Translates the data options for cartesian charts to internal format.

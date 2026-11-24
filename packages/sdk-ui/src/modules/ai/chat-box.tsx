@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import styled from '@emotion/styled';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types';
-import { ChatContextDetails } from '@/modules/ai/api/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
+import type { ChatContextDetails } from '@/modules/ai/api/types';
 
 import LoadingSpinner from '../../shared/components/loading-spinner';
 import { QuotaNotification } from '../../shared/components/quota-notification/quota-notification.js';

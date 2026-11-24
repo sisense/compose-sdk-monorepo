@@ -27,8 +27,8 @@ export type UseTitleRenamingResult = {
  * callbacks, titleEditorConfig for the title editor, and a prepared "Rename" menu item.
  * Emits title/changed on commit.
  *
- * @param params - Hook parameters
- * @returns renameMenuItem and titleEditorConfig
+ * @param params - Hook parameters.
+ * @returns The rename menu item and the title editor config.
  */
 export function useTitleRenaming(params: UseTitleRenamingParams): UseTitleRenamingResult {
   const { enabled, onChange } = params;

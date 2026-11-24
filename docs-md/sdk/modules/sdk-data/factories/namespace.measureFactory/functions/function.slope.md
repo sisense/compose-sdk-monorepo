@@ -17,15 +17,15 @@ Note: Date and Time data types are not supported. Convert these types to custom 
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `dependentY` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Dependent-variable attribute (y) |
-| `independentX` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Independent-variable attribute (x) |
-| `name`? | `string` | Optional name for the new measure |
+| `dependentY` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Dependent-variable attribute (y). |
+| `independentX` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Independent-variable attribute (x). |
+| `name`? | `string` | Optional name for the new measure. |
 
 ## Returns
 
 [`CalculatedMeasure`](../../../interfaces/interface.CalculatedMeasure.md)
 
-A measure instance
+A measure instance.
 
 ## Example
 

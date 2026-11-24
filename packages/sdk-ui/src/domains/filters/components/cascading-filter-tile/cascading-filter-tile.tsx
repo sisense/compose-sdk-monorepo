@@ -19,7 +19,7 @@ import { useCascadingFilterTileMenuItems } from './use-cascadding-filter-tile-me
  * @alpha
  */
 export interface CascadingFilterTileProps {
-  /** Cascading filter object to initialize filter type and default values */
+  /** Cascading filter object to initialize filter type and default values. */
   filter: Filter;
   /**
    * Data source the query is run against - e.g. `Sample ECommerce`.
@@ -27,13 +27,13 @@ export interface CascadingFilterTileProps {
    * If not specified, the query will use the `defaultDataSource` specified in the parent Sisense Context.
    */
   dataSource?: DataSource;
-  /** Arrangement of the filter inputs. Use vertical for standard filter tiles and horizontal for toolbars */
+  /** Arrangement of the filter inputs. Use vertical for standard filter tiles and horizontal for toolbars. */
   arrangement?: FilterVariant;
-  /** Callback returning filter object, or null for failure */
+  /** Callback returning filter object, or null for failure. */
   onChange: (filter: Filter) => void;
-  /** Filter delete callback */
+  /** Filter delete callback. */
   onDelete?: () => void;
-  /** Filter edit callback */
+  /** Filter edit callback. */
   onEdit?: (levelIndex: number) => void;
   /**
    * Configuration for the filter tile.

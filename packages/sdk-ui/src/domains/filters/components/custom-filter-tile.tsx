@@ -1,17 +1,20 @@
 import { useTranslation } from 'react-i18next';
 
-import { Filter } from '@sisense/sdk-data';
+import type { Filter } from '@sisense/sdk-data';
 import cloneDeep from 'lodash-es/cloneDeep';
+import isPlainObject from 'lodash-es/isPlainObject';
+import omit from 'lodash-es/omit';
 
 import { FilterContentDisplay } from '@/domains/filters/components/common';
 import type { FilterTileConfig } from '@/domains/filters/components/filter-tile/types';
 import { useFilterTileMenuItems } from '@/domains/filters/shared/use-filter-tile-menu-items/use-filter-tile-menu-items';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
 
-import { FilterTileContainer, FilterTileDesignOptions } from './filter-tile-container';
+import type { FilterTileDesignOptions } from './filter-tile-container';
+import { FilterTileContainer } from './filter-tile-container';
 
 /**
- * Props for {@link CustomFilterTile}
+ * Props for {@link CustomFilterTile}.
  *
  * @alpha
  */
@@ -21,14 +24,14 @@ export interface CustomFilterTileProps {
   /**
    * Callback to handle changes in custom filter.
    *
-   * @param filter - Custom filter
+   * @param filter - Custom filter.
    */
   onUpdate: (filter: Filter | null) => void;
-  /** Filter delete callback */
+  /** Filter delete callback. */
   onDelete?: () => void;
-  /** Filter edit callback */
+  /** Filter edit callback. */
   onEdit?: () => void;
-  /** Design options for the tile @internal */
+  /** Design options for the tile. @internal */
   tileDesignOptions?: FilterTileDesignOptions;
   /**
    * Configuration for the filter tile.
@@ -36,7 +39,7 @@ export interface CustomFilterTileProps {
   config?: FilterTileConfig;
 
   /**
-   * Render header title
+   * Render header title.
    *
    * @internal
    */
@@ -63,8 +66,8 @@ export interface CustomFilterTileProps {
  *   />
  * );
  * ```
- * @param props - Custom filter tile props
- * @returns Custom filter tile component
+ * @param props - Custom filter tile props.
+ * @returns Custom filter tile component.
  * @group Filter Tiles
  * @alpha
  */
@@ -75,11 +78,11 @@ export const CustomFilterTile = asSisenseComponent({
 
   const { filter, onUpdate, onDelete, onEdit, tileDesignOptions, config, renderHeaderTitle } =
     props;
-  const filterJaql = filter.jaql().jaql.filter;
-  // Remove internal properties from the filter jaql
-  delete filterJaql.custom;
-  delete filterJaql.isAdvanced;
-  delete filterJaql.filterType;
+  // Show the filter without its internal properties, leaving the filter's own JAQL as it is
+  const storedJaql = filter.jaql().jaql.filter;
+  const filterJaql = isPlainObject(storedJaql)
+    ? omit(storedJaql, ['custom', 'isAdvanced', 'filterType'])
+    : storedJaql;
 
   const menuItems = useFilterTileMenuItems(filter, config, onUpdate);
 

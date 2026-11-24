@@ -4,7 +4,7 @@ title: RelativeDateFilterTileComponent
 
 # Class RelativeDateFilterTileComponent
 
-Relative Date Filter Tile Component
+Relative Date Filter Tile Component.
 
 ## Example
 
@@ -62,8 +62,8 @@ Constructor for the `RelativeDateFilterTileComponent`.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service |
-| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service |
+| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service. |
+| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service. |
 
 #### Returns
 
@@ -77,7 +77,7 @@ Constructor for the `RelativeDateFilterTileComponent`.
 
 > **sisenseContextService**: [`SisenseContextService`](../contexts/class.SisenseContextService.md)
 
-Sisense context service
+Sisense context service.
 
 ***
 
@@ -85,7 +85,7 @@ Sisense context service
 
 > **themeService**: [`ThemeService`](../contexts/class.ThemeService.md)
 
-Theme service
+Theme service.
 
 ### Other
 
@@ -93,7 +93,7 @@ Theme service
 
 > **arrangement**: [`FilterVariant`](../type-aliases/type-alias.FilterVariant.md) \| `undefined`
 
-Arrangement of the filter inputs. Use vertical for standard filter tiles and horizontal for toolbars
+Arrangement of the filter inputs. Use vertical for standard filter tiles and horizontal for toolbars.
 
 ***
 

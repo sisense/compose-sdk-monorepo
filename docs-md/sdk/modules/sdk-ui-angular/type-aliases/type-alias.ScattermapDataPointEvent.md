@@ -12,7 +12,7 @@ title: ScattermapDataPointEvent
 
 **nativeEvent**: `MouseEvent`
 
-Native MouseEvent
+Native MouseEvent.
 
 ***
 
@@ -20,4 +20,4 @@ Native MouseEvent
 
 **point**: [`ScattermapDataPoint`](../../sdk-ui/type-aliases/type-alias.ScattermapDataPoint.md)
 
-Data point that was clicked
+Data point that was clicked.

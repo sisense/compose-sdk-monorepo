@@ -1,4 +1,4 @@
-import {
+import type {
   Attribute,
   CalculatedMeasureColumn,
   Column,
@@ -7,7 +7,7 @@ import {
 } from '@sisense/sdk-data';
 import flow from 'lodash-es/flow';
 
-import {
+import type {
   CategoricalChartDataOptions,
   CategoricalChartDataOptionsInternal,
   ChartDataOptions,

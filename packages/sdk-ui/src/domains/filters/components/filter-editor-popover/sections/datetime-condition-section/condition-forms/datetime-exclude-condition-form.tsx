@@ -1,14 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { TFunction } from '@sisense/sdk-common';
-import {
-  DateLevels,
-  DimensionalLevelAttribute,
-  Filter,
-  filterFactory,
-  Sort,
-} from '@sisense/sdk-data';
+import type { TFunction } from '@sisense/sdk-common';
+import type { DimensionalLevelAttribute, Filter } from '@sisense/sdk-data';
+import { DateLevels, filterFactory, Sort } from '@sisense/sdk-data';
 
 import { useGetFilterMembersInternal } from '@/domains/filters/hooks/use-get-filter-members.js';
 import { getDefaultDateMask } from '@/domains/query-execution/core/date-formats/apply-date-format.js';
@@ -18,7 +13,7 @@ import { isSameAttribute } from '@/shared/utils/filters';
 import { parseISOWithTimezoneCheck } from '@/shared/utils/parseISOWithTimezoneCheck';
 
 import { SingleSelect } from '../../../common/index.js';
-import { ScrollWrapperOnScrollEvent } from '../../../common/scroll-wrapper.js';
+import type { ScrollWrapperOnScrollEvent } from '../../../common/scroll-wrapper.js';
 import { CalendarSelect } from '../../../common/select/calendar-select/index.js';
 import { SearchableMultiSelect } from '../../../common/select/searchable-multi-select.js';
 import { SearchableSingleSelect } from '../../../common/select/searchable-single-select.js';
@@ -28,7 +23,7 @@ import { useDatetimeFormatter } from '../../../hooks/use-datetime-formatter.js';
 import { isExcludeMembersFilter, isIncludeMembersFilter } from '../../../utils.js';
 import { getDaysCalendarProps } from '../../common/days-calendar-props.js';
 import { granularities } from '../../common/granularities.js';
-import { DatetimeLimits } from '../../types.js';
+import type { DatetimeLimits } from '../../types.js';
 import {
   createExcludeMembersFilter,
   getConfigWithUpdatedDeactivated,

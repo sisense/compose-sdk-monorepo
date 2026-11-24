@@ -6,12 +6,9 @@ import dayjs from 'dayjs';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 import { getSlightlyDifferentColor } from '@/shared/utils/color/index.js';
 
-import { CompleteThemeSettingsInternal } from '../../../../../types';
-import {
-  ButtonProps,
-  ButtonWithTooltipProps,
-  SecondaryButtonWithTooltip,
-} from '../../common/buttons';
+import type { CompleteThemeSettingsInternal } from '../../../../../types';
+import type { ButtonProps, ButtonWithTooltipProps } from '../../common/buttons';
+import { SecondaryButtonWithTooltip } from '../../common/buttons';
 import { SecondaryButton } from '../../common/index.js';
 
 export type ButtonId = 'earliest' | 'today' | 'latest';

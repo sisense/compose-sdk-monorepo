@@ -12,7 +12,7 @@ Props of the [CriteriaFilterTileComponent](../filter-tiles/class.CriteriaFilterT
 
 > **arrangement**?: [`FilterVariant`](../type-aliases/type-alias.FilterVariant.md)
 
-Arrangement of the filter inputs. Use vertical for standard filter tiles and horizontal for toolbars
+Arrangement of the filter inputs. Use vertical for standard filter tiles and horizontal for toolbars.
 
 ***
 
@@ -28,7 +28,7 @@ Configuration for the filter tile.
 
 > **filter**: [`Filter`](../../sdk-data/interfaces/interface.Filter.md)
 
-Text or numeric filter object to initialize filter type and default values
+Text or numeric filter object to initialize filter type and default values.
 
 ***
 
@@ -60,7 +60,7 @@ List of available measures to rank by. Required only for ranking filters.
 
 > **onDelete**?: () => `void`
 
-Filter delete callback
+Filter delete callback.
 
 #### Returns
 
@@ -72,7 +72,7 @@ Filter delete callback
 
 > **onEdit**?: () => `void`
 
-Filter edit callback
+Filter edit callback.
 
 #### Returns
 
@@ -84,4 +84,4 @@ Filter edit callback
 
 > **title**: `string`
 
-Title for the filter tile, which is rendered into the header
+Title for the filter tile, which is rendered into the header.

@@ -1,9 +1,9 @@
 import { DateLevels } from '@sisense/sdk-data';
 
-import { HighchartsGradientColorObject } from '@/shared/utils/gradient';
+import type { HighchartsGradientColorObject } from '@/shared/utils/gradient';
 
-import { CategoricalXValues } from '../../chart-data/types';
-import { TextStyle } from './types';
+import type { CategoricalXValues } from '../../chart-data/types';
+import type { TextStyle } from './types';
 
 export type Axis = {
   enabled?: boolean;

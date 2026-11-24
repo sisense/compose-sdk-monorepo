@@ -1,13 +1,11 @@
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 import { describe, expect, test, vi } from 'vitest';
 
-import { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
-import { AxisSettings } from '@/domains/visualizations/core/chart-options-processor/translations/axis-section.js';
-import { StackableChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
-import { CompleteThemeSettingsInternal, SeriesLabels } from '@/types';
+import type { AxisSettings } from '@/domains/visualizations/core/chart-options-processor/translations/axis-section.js';
+import type { CompleteThemeSettingsInternal, SeriesLabels } from '@/types';
 
-import { BuildContext } from '../../../../types.js';
-import { StackableChartTypes } from '../../types.js';
+import type { BuildContext } from '../../../../types.js';
+import type { StackableChartTypes } from '../../types.js';
 import { withStacking } from './stacking.js';
 
 // Mock the dependencies
@@ -67,7 +65,7 @@ describe('stacking', () => {
           },
         ],
         breakBy: [],
-      } as CartesianChartDataOptionsInternal,
+      },
       designOptions: {
         stackType,
         totalLabels: {
@@ -110,7 +108,7 @@ describe('stacking', () => {
           categoriesCapacity: 50000,
         },
         designPerSeries: {},
-      } as StackableChartDesignOptions,
+      },
       extraConfig: {
         translate: vi.fn((key: string) => key) as unknown as TFunction,
         themeSettings: {
@@ -270,7 +268,7 @@ describe('stacking', () => {
 
     describe('totalLabelRotation handling', () => {
       test('should use default rotation of 0 when totalLabelRotation is undefined', () => {
-        const ctx = createMockBuildContext('stacked', true, undefined as any, { enabled: true });
+        const ctx = createMockBuildContext('stacked', true, undefined, { enabled: true });
         const basicAxisSettings = createMockAxisSettings();
         const result = withStacking(ctx)(basicAxisSettings);
 
@@ -355,7 +353,7 @@ describe('stacking', () => {
             showOnRightAxis: true,
             // No numberFormatConfig
           },
-        ] as any;
+        ];
 
         const basicAxisSettings = createMockAxisSettings();
         const result = withStacking(ctx)(basicAxisSettings);
@@ -444,7 +442,7 @@ describe('stacking', () => {
         const ctx = createMockBuildContext('stacked', false, 0);
         // Override both axes to have no numberFormatConfig and disable default formatting
         ctx.dataOptions.y = [
-          { column: { name: 'Revenue', aggregation: 'sum' }, showOnRightAxis: false } as any,
+          { column: { name: 'Revenue', aggregation: 'sum' }, showOnRightAxis: false },
         ];
         ctx.extraConfig.defaultNumberFormattingEnabled = false;
 

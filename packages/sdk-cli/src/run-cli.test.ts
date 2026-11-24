@@ -1,8 +1,9 @@
-import { Authenticator, HttpClient } from '@sisense/sdk-rest-client';
+import type { Authenticator } from '@sisense/sdk-rest-client';
+import { HttpClient } from '@sisense/sdk-rest-client';
 import * as auth from '@sisense/sdk-rest-client';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
-import { ArgumentsCamelCase } from 'yargs';
+import type { ArgumentsCamelCase } from 'yargs';
 
 import * as helpers from './commands/helpers.js';
 import * as prompts from './commands/prompts.js';

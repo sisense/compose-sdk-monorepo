@@ -18,13 +18,13 @@ Gets a formatted instance with the given definition.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `format` | `string` | Format string |
+| `format` | `string` | Format string. |
 
 #### Returns
 
 [`LevelAttribute`](interface.LevelAttribute.md)
 
-A formatted instance of this level attribute
+A formatted instance of this level attribute.
 
 ***
 
@@ -38,7 +38,7 @@ String formatting of this instance.
 
 `string` \| `undefined`
 
-string formatting
+String formatting, or `undefined` if no format is set.
 
 ***
 
@@ -52,7 +52,7 @@ Gets the sort definition.
 
 [`Sort`](../enumerations/enumeration.Sort.md)
 
-The Sort definition
+The Sort definition.
 
 ***
 
@@ -60,19 +60,19 @@ The Sort definition
 
 > **sort**(`sort`): [`LevelAttribute`](interface.LevelAttribute.md)
 
-Gets a sorted [LevelAttribute](interface.LevelAttribute.md) with the given definition
+Gets a sorted [LevelAttribute](interface.LevelAttribute.md) with the given definition.
 
 #### Parameters
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `sort` | [`Sort`](../enumerations/enumeration.Sort.md) | Sort definition |
+| `sort` | [`Sort`](../enumerations/enumeration.Sort.md) | Sort definition. |
 
 #### Returns
 
 [`LevelAttribute`](interface.LevelAttribute.md)
 
-A sorted instance of this level attribute
+A sorted instance of this level attribute.
 
 ## Properties
 
@@ -113,4 +113,4 @@ Label displayed in UI.
 
 > **`readonly`** **type**: `string`
 
-Element type
+Element type.

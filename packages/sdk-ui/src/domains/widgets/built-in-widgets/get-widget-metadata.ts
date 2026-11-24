@@ -11,10 +11,19 @@ import { BUILT_IN_WIDGETS } from './index';
  * Deep-copies plain data and freezes every copied object and array. Keys set to `undefined` are
  * dropped, so the copy survives a JSON round trip unchanged. Other values are returned as they are.
  *
+ * An `undefined` ARRAY ELEMENT is not dropped here and would not survive that round trip —
+ * `JSON.stringify` writes it as `null` in place — and none reaches this projection: a built-in
+ * manifest is written against the types, and a plugin's data panel is made plain at registration,
+ * where `asPlainData` drops such an element by its path (`infra/plugins/as-plain-data.ts`).
+ *
+ * The one projection that turns a widget type's declaration into the plain, frozen
+ * {@link WidgetMetadata} a host holds: used here on each built-in manifest, and by
+ * `useWidgetMetadata` on each registered definition. Never write a second one.
+ *
  * @param value - The plain data to copy.
  * @returns A deeply frozen copy of the value.
  */
-const toFrozenPlainData = <T>(value: T): T => {
+export const toFrozenPlainData = <T>(value: T): T => {
   if (Array.isArray(value)) {
     // A frozen copy of the same array type.
     return Object.freeze(value.map(toFrozenPlainData)) as T;

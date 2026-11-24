@@ -16,7 +16,8 @@
 - Every declaration an entry exports carries exactly the tags of the entries exporting it:
   - `.`, `./query`, `./ai` — exactly one of `@public`, `@beta`, `@alpha`;
   - `./internal` — `@internal`;
-  - `./sisense-internal`, `./analytics-composer`, `./analytics-composer/node` — `@sisenseInternal`.
+  - `./sisense-internal`, `./analytics-composer`, `./analytics-composer/node`,
+    `./widget-schemas` — `@sisenseInternal`.
   - `./ai` may carry `@internal` instead, until those APIs move to an entry of their own.
 - `export * as ns` carries the tag on the export statement. Re-exports from other packages
   (`@sisense/sdk-common`, `@sisense/sdk-data`, ...) are not checked yet; they will be once those

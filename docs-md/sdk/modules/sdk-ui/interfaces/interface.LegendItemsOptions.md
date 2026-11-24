@@ -4,7 +4,7 @@ title: LegendItemsOptions
 
 # Interface LegendItemsOptions
 
-Configuration for individual legend items
+Configuration for individual legend items.
 
 ## Properties
 
@@ -12,7 +12,7 @@ Configuration for individual legend items
 
 > **distance**?: `number`
 
-Distance between legend items in pixels
+Distance between legend items in pixels.
 
 ***
 
@@ -20,7 +20,7 @@ Distance between legend items in pixels
 
 > **layout**?: `"horizontal"` \| `"proximate"` \| `"vertical"`
 
-Layout direction for legend items
+Layout direction for legend items.
 
 Can be one of 'horizontal' or 'vertical' or 'proximate'.
 When 'proximate', the legend items will be placed as close as possible to the graphs they're representing, except in inverted charts or when the legend position doesn't allow it.
@@ -31,7 +31,7 @@ When 'proximate', the legend items will be placed as close as possible to the gr
 
 > **marginBottom**?: `number`
 
-Bottom margin applied to each legend item, in pixels
+Bottom margin applied to each legend item, in pixels.
 
 ***
 
@@ -39,7 +39,7 @@ Bottom margin applied to each legend item, in pixels
 
 > **marginTop**?: `number`
 
-Top margin applied to each legend item, in pixels
+Top margin applied to each legend item, in pixels.
 
 ***
 
@@ -47,7 +47,7 @@ Top margin applied to each legend item, in pixels
 
 > **textStyle**?: [`TextStyle`](../type-aliases/type-alias.TextStyle.md)
 
-Styling for legend items text
+Styling for legend items text.
 
 ***
 

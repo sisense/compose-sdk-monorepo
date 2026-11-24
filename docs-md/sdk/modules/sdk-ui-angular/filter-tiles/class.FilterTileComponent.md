@@ -4,7 +4,7 @@ title: FilterTileComponent
 
 # Class FilterTileComponent
 
-UI component that renders a filter tile based on filter type
+UI component that renders a filter tile based on filter type.
 
 ## Example
 
@@ -61,8 +61,8 @@ Constructor for the `FilterTileComponent`.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service |
-| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service |
+| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service. |
+| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service. |
 
 #### Returns
 
@@ -76,7 +76,7 @@ Constructor for the `FilterTileComponent`.
 
 > **sisenseContextService**: [`SisenseContextService`](../contexts/class.SisenseContextService.md)
 
-Sisense context service
+Sisense context service.
 
 ***
 
@@ -84,7 +84,7 @@ Sisense context service
 
 > **themeService**: [`ThemeService`](../contexts/class.ThemeService.md)
 
-Theme service
+Theme service.
 
 ### Other
 
@@ -100,7 +100,7 @@ Configuration for the filter tile.
 
 > **defaultDataSource**: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md) \| `undefined`
 
-Default data source used for filter tiles
+Default data source used for filter tiles.
 
 ***
 
@@ -108,7 +108,7 @@ Default data source used for filter tiles
 
 > **filter**: [`Filter`](../../sdk-data/interfaces/interface.Filter.md)
 
-Filter to display
+Filter to display.
 
 ***
 

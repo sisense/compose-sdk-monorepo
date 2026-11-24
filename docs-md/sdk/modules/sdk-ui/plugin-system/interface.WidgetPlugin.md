@@ -174,7 +174,7 @@ The custom widget declaration to be registered.
 
 > **name**: `string`
 
-Unique name identifier for the plugin
+Unique name identifier for the plugin.
 
 ***
 
@@ -194,7 +194,7 @@ Required SDK API version range using simplified semver with standard AND/OR logi
 - **OR**: `||` separates alternative ranges (version must match at least one).
 - **AND**: space-separated comparators (version must match all in that group).
 
-Supported comparators: `^x.y.z`, `~x.y.z`, `x.y.z`, `>=x.y.z`, `>x.y.z`, `<=x.y.z`, `<x.y.z`
+Supported comparators: `^x.y.z`, `~x.y.z`, `x.y.z`, `>=x.y.z`, `>x.y.z`, `<=x.y.z`, `<x.y.z`.
 
 #### Example
 
@@ -244,4 +244,4 @@ Supported comparators: `^x.y.z`, `~x.y.z`, `x.y.z`, `>=x.y.z`, `>x.y.z`, `<=x.y.
 
 > **version**: `string`
 
-Semantic version of the plugin
+Semantic version of the plugin.

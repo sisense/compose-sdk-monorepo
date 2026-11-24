@@ -1,3 +1,5 @@
+import type { ChartType } from '@/types';
+
 import { BUILT_IN_WIDGETS } from '../built-in-widgets';
 import type { WidgetProps, WidgetType } from '../components/widget/types';
 import type { BuiltInWidgetKey } from './types';
@@ -29,6 +31,29 @@ export const customWidgetKey = (customWidgetType: string): CustomWidgetKey =>
   `custom:${customWidgetType}`;
 
 /**
+ * The custom widget type name a {@link CustomWidgetKey} carries: the key without its `custom:`
+ * prefix.
+ *
+ * @typeParam Key - The custom widget key.
+ */
+export type CustomWidgetTypeOfKey<Key extends CustomWidgetKey> = Key extends `custom:${infer Type}`
+  ? Type
+  : never;
+
+/**
+ * Reads the custom widget type name out of a custom widget key: the inverse of
+ * {@link customWidgetKey}.
+ *
+ * @param key - The `custom:`-prefixed registry key.
+ * @returns The custom widget type name (`customWidgetType`).
+ */
+export const customWidgetTypeOfKey = <Key extends CustomWidgetKey>(
+  key: Key,
+): CustomWidgetTypeOfKey<Key> =>
+  // `slice` cannot express on the type level that it drops exactly the prefix the type matches.
+  key.slice('custom:'.length) as CustomWidgetTypeOfKey<Key>;
+
+/**
  * Checks whether a value is a built-in widget key: one of the keys of
  * `BUILT_IN_WIDGETS`. Use it to validate a widget or chart type from untyped callers.
  *
@@ -55,6 +80,21 @@ export const isCustomWidgetKey = (key: string): key is CustomWidgetKey => key.st
  */
 export const familyOfKey = (key: WidgetKey): WidgetType =>
   isCustomWidgetKey(key) ? 'custom' : BUILT_IN_WIDGETS[key].widgetType;
+
+/**
+ * Checks whether a value names a built-in chart: a built-in widget key whose family is `'chart'`.
+ *
+ * This is the question every reader of a `chartType` from an untyped caller (JavaScript, Angular,
+ * Vue) has to ask before treating it as a chart — the chart host before it looks its body up, and
+ * the download hooks before they translate the data options. A built-in key of another family
+ * (`'pivot'`, `'text'`) is as wrong there as a string that is no key at all: it names something,
+ * but not a chart.
+ *
+ * @param value - The chart type to check, possibly unknown or missing.
+ * @returns `true` when the value is the key of a built-in chart widget type.
+ */
+export const isBuiltInChartKey = (value: unknown): value is ChartType =>
+  isBuiltInWidgetKey(value) && familyOfKey(value) === 'chart';
 
 /**
  * Resolves the registry key of a widget from its props: the chart type for chart widgets,

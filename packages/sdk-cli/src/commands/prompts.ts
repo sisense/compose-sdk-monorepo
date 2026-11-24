@@ -1,5 +1,5 @@
 import inquirer from 'inquirer';
-import { ArgumentsCamelCase } from 'yargs';
+import type { ArgumentsCamelCase } from 'yargs';
 
 export const promptPasswordInteractive = (username: string) =>
   inquirer.prompt<ArgumentsCamelCase<{ maskedPassword: string }>>([

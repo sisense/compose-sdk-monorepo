@@ -1,11 +1,10 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { createAttribute } from '@sisense/sdk-data';
 
-import {
+import type {
   CategoricalChartDataOptionsInternal,
   StyledMeasureColumn,
 } from '../../chart-data-options/types';
-import { PlotOptions } from '../chart-options-service.js';
+import type { PlotOptions } from '../chart-options-service.js';
 import { DefaultPieSeriesLabels, DefaultPieType, getPiePlotOptions } from './pie-plot-options.js';
 
 describe('getPiePlotOptions', () => {

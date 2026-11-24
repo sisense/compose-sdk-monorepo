@@ -35,4 +35,14 @@ export type {
   DashboardWidgetsPanelIsEditingChangedEvent,
   DashboardWidgetsDeletedEvent,
   DashboardWidgetDateLevelChangedEvent,
+  DashboardWidgetsAddedEvent,
+  DashboardWidgetUpdatedEvent,
 } from './types.js';
+export type { DashboardController, AddWidgetOptions, DispatchResult } from './state/controller.js';
+export {
+  DashboardControllerError,
+  isDashboardControllerError,
+  type DashboardControllerErrorCode,
+} from './state/errors.js';
+export type { DashboardAction, DashboardActionOf } from './state/actions/index.js';
+export type { DashboardDocument, DashboardStateSnapshot } from './state/types.js';

@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 
 import { asBuiltInHeaderItem } from '@/domains/shared/header';
-import { WidgetContainerStyleOptions } from '@/types';
+import type { WidgetContainerStyleOptions } from '@/types';
 
 import { withHeaderItemsInConfig } from '../../../helpers/header-items-utils.js';
 import { useWidgetErrorsAndWarnings } from '../../widget-errors-and-warnings-context.js';
-import { WidgetHeaderConfig } from '../types.js';
+import type { WidgetHeaderConfig } from '../types.js';
 import WidgetHeaderInfoButton from '../widget-header-info-button.js';
 import { WidgetHeaderTargets } from '../widget-header-targets.js';
 

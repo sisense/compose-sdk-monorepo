@@ -4,7 +4,7 @@ title: ChartWidgetProps
 
 # Interface ChartWidgetProps
 
-Props for the [ChartWidget](../dashboards/function.ChartWidget.md) component
+Props for the [ChartWidget](../dashboards/function.ChartWidget.md) component.
 
 ## Properties
 
@@ -14,7 +14,7 @@ Props for the [ChartWidget](../dashboards/function.ChartWidget.md) component
 
 > **dataSource**?: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-Data source the query is run against - e.g. `Sample ECommerce`
+Data source the query is run against - e.g. `Sample ECommerce`.
 
 If not specified, the query will use the `defaultDataSource` specified in the parent Sisense Context.
 
@@ -24,7 +24,7 @@ If not specified, the query will use the `defaultDataSource` specified in the pa
 
 > **filters**?: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Filters that will slice query results
+Filters that will slice query results.
 
 ***
 
@@ -32,7 +32,7 @@ Filters that will slice query results
 
 > **highlights**?: [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Highlight filters that will highlight results that pass filter criteria
+Highlight filters that will highlight results that pass filter criteria.
 
 ### Chart
 
@@ -40,7 +40,7 @@ Highlight filters that will highlight results that pass filter criteria
 
 > **chartType**: [`ChartType`](../type-aliases/type-alias.ChartType.md)
 
-Default chart type of each series
+Default chart type of each series.
 
 ***
 
@@ -48,7 +48,7 @@ Default chart type of each series
 
 > **dataOptions**: [`ChartDataOptions`](../type-aliases/type-alias.ChartDataOptions.md)
 
-Configurations for how to interpret and present the data passed to the chart
+Configurations for how to interpret and present the data passed to the chart.
 
 ### Widget
 
@@ -56,7 +56,7 @@ Configurations for how to interpret and present the data passed to the chart
 
 > **config**?: [`ChartWidgetConfig`](interface.ChartWidgetConfig.md)
 
-Configuration of the widget
+Configuration of the widget.
 
 ***
 
@@ -64,7 +64,7 @@ Configuration of the widget
 
 > **description**?: `string`
 
-Description of the widget
+Description of the widget.
 
 ***
 
@@ -72,7 +72,7 @@ Description of the widget
 
 > **drilldownOptions**?: [`DrilldownOptions`](../type-aliases/type-alias.DrilldownOptions.md)
 
-List of categories to allow drilldowns on
+List of categories to allow drilldowns on.
 
 ***
 
@@ -80,11 +80,11 @@ List of categories to allow drilldowns on
 
 > **highlightSelectionDisabled**?: `boolean`
 
-Boolean flag whether selecting data points triggers highlight filter of the selected data
+Boolean flag whether selecting data points triggers highlight filter of the selected data.
 
-Recommended to turn on when the Chart Widget component is enhanced with data drilldown by the Drilldown Widget component
+Recommended to turn on when the Chart Widget component is enhanced with data drilldown by the Drilldown Widget component.
 
-If not specified, the default value is `false`
+If not specified, the default value is `false`.
 
 ***
 
@@ -92,7 +92,7 @@ If not specified, the default value is `false`
 
 > **id**?: `string`
 
-Widget identifier
+Widget identifier.
 
 Used to identify the widget when exporting its data (for example, the "Download as Excel" action).
 
@@ -102,7 +102,7 @@ Used to identify the widget when exporting its data (for example, the "Download 
 
 > **styleOptions**?: [`ChartWidgetStyleOptions`](../type-aliases/type-alias.ChartWidgetStyleOptions.md)
 
-Style options for both the chart and widget including the widget header
+Style options for both the chart and widget including the widget header.
 
 ***
 
@@ -110,7 +110,7 @@ Style options for both the chart and widget including the widget header
 
 > **title**?: `string`
 
-Title of the widget
+Title of the widget.
 
 ### Callbacks
 
@@ -128,7 +128,7 @@ This callback is not supported for Areamap Chart, Scattermap Chart, Table, and P
 
 > **onDataPointClick**?: [`AreamapDataPointEventHandler`](../type-aliases/type-alias.AreamapDataPointEventHandler.md) \| [`BoxplotDataPointEventHandler`](../type-aliases/type-alias.BoxplotDataPointEventHandler.md) \| [`CalendarHeatmapDataPointEventHandler`](../type-aliases/type-alias.CalendarHeatmapDataPointEventHandler.md) \| [`DataPointEventHandler`](../type-aliases/type-alias.DataPointEventHandler.md) \| [`IndicatorDataPointEventHandler`](../type-aliases/type-alias.IndicatorDataPointEventHandler.md) \| [`KpiDataPointEventHandler`](../type-aliases/type-alias.KpiDataPointEventHandler.md) \| [`ScatterDataPointEventHandler`](../type-aliases/type-alias.ScatterDataPointEventHandler.md) \| [`ScattermapDataPointEventHandler`](../type-aliases/type-alias.ScattermapDataPointEventHandler.md)
 
-Click handler callback for a data point
+Click handler callback for a data point.
 
 ***
 
@@ -136,7 +136,7 @@ Click handler callback for a data point
 
 > **onDataPointContextMenu**?: [`BoxplotDataPointEventHandler`](../type-aliases/type-alias.BoxplotDataPointEventHandler.md) \| [`CalendarHeatmapDataPointEventHandler`](../type-aliases/type-alias.CalendarHeatmapDataPointEventHandler.md) \| [`DataPointEventHandler`](../type-aliases/type-alias.DataPointEventHandler.md) \| [`KpiDataPointEventHandler`](../type-aliases/type-alias.KpiDataPointEventHandler.md) \| [`ScatterDataPointEventHandler`](../type-aliases/type-alias.ScatterDataPointEventHandler.md)
 
-Context menu handler callback for a data point
+Context menu handler callback for a data point.
 
 ***
 
@@ -144,7 +144,7 @@ Context menu handler callback for a data point
 
 > **onDataPointsSelected**?: [`CalendarHeatmapDataPointsEventHandler`](../type-aliases/type-alias.CalendarHeatmapDataPointsEventHandler.md) \| [`DataPointsEventHandler`](../type-aliases/type-alias.DataPointsEventHandler.md) \| [`ScatterDataPointsEventHandler`](../type-aliases/type-alias.ScatterDataPointsEventHandler.md)
 
-Handler callback for selection of multiple data points
+Handler callback for selection of multiple data points.
 
 ***
 

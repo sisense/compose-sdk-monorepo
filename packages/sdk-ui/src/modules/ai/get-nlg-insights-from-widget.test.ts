@@ -1,12 +1,12 @@
 import { filterFactory, measureFactory } from '@sisense/sdk-data';
-import { HttpClient } from '@sisense/sdk-rest-client';
+import type { HttpClient } from '@sisense/sdk-rest-client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { LEGACY_NARRATIVE_ENDPOINT } from '@/infra/api/narrative/narrative-endpoints.js';
 
-import { GetNlgInsightsResponse } from './api/types.js';
+import type { GetNlgInsightsResponse } from './api/types.js';
 import { getNlgInsightsFromWidget } from './get-nlg-insights-from-widget.js';
 
 const mockHttpClientPost = vi.fn();

@@ -1,27 +1,16 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-
-/* eslint-disable max-params */
 import parseISO from 'date-fns/parseISO';
 import cloneDeep from 'lodash-es/cloneDeep';
 
-import { createSortableTable, TableData } from './table-creators.js';
+import type { TableData } from './table-creators.js';
+import { createSortableTable } from './table-creators.js';
+import type { BooleanOperator, Column, FilterTypes } from './table-processor.js';
 import {
-  BooleanOperator,
-  Column,
-  DataTable,
   filterBy,
-  FilterTypes,
   getColumnsByName,
   getDistinctTable,
   getIndexedRows,
   getValuesAsString,
   groupBy,
-  innerJoin,
-  limitRows,
   orderBy,
   selectColumns,
 } from './table-processor.js';
@@ -61,58 +50,6 @@ const tableData: TableData = {
     ['4', 'z', '2019-01-08T00:00:00Z', 'a', 'x', 'san Diego'],
   ],
 };
-
-const baseTable: DataTable = createSortableTable({
-  columns: [
-    {
-      name: 'category',
-      type: 'varchar',
-    },
-    {
-      name: 'region',
-      type: 'varchar',
-    },
-    {
-      name: 'sales',
-      type: 'number',
-    },
-  ],
-  rows: [
-    ['Technology', 'East', '2.0'],
-    ['Furniture', 'East', '1.0'],
-    ['Office Supplies', 'East', '1.0'],
-    ['Home Supplies', 'East', '1.0'],
-    ['Furniture', 'Central', '1.0'],
-    ['Office Supplies', 'Central', '1.0'],
-    ['Home Supplies', 'Central', '1.0'],
-    ['Technology', 'Central', '1.0'],
-    ['Furniture', 'South', '1.0'],
-    ['Office Supplies', 'South', '1.0'],
-    ['Home Supplies', 'South', '1.0'],
-    ['Technology', 'South', '1.0'],
-    ['Technology', 'West', '2.0'],
-    ['Furniture', 'West', '2.0'],
-    ['Office Supplies', 'West', '2.0'],
-    ['Home Supplies', 'West', '1.0'],
-  ],
-});
-
-const joinTable: DataTable = createSortableTable({
-  columns: [
-    {
-      name: 'category',
-      type: 'varchar',
-    },
-    {
-      name: 'subcategory',
-      type: 'varchar',
-    },
-  ],
-  rows: [
-    ['Technology', 'Hi Tech'],
-    ['Furniture', 'Low Tech'],
-  ],
-});
 
 const sortableTable = createSortableTable(tableData);
 const rownumColumnIndex = 0;
@@ -430,35 +367,5 @@ describe('Table Processor', () => {
     expect(newTable.columns.map((c) => c.index)).toEqual([0, 1]);
     expect(newTable.rows.map((r) => r[0].displayValue)).toEqual(['a', 'a', 'z', 'z', 'z']);
     expect(newTable.rows.map((r) => r[1].displayValue)).toEqual(['x', 'x', 'x', 'x', 'x']);
-  });
-});
-
-describe('innerJoin', () => {
-  it('join two tables', () => {
-    const results = innerJoin(baseTable, joinTable, ['category']);
-    expect(results.columns).toEqual([
-      { direction: 0, index: 0, name: 'category', type: 'varchar' },
-      { direction: 0, index: 1, name: 'region', type: 'varchar' },
-      { direction: 0, index: 2, name: 'sales', type: 'number' },
-      { direction: 0, index: 3, name: 'subcategory', type: 'varchar' },
-    ]);
-    expect(results.rows.map((row) => row.map((v) => v.displayValue))).toEqual([
-      ['Technology', 'East', '2.0', 'Hi Tech'],
-      ['Furniture', 'East', '1.0', 'Low Tech'],
-      ['Furniture', 'Central', '1.0', 'Low Tech'],
-      ['Technology', 'Central', '1.0', 'Hi Tech'],
-      ['Furniture', 'South', '1.0', 'Low Tech'],
-      ['Technology', 'South', '1.0', 'Hi Tech'],
-      ['Technology', 'West', '2.0', 'Hi Tech'],
-      ['Furniture', 'West', '2.0', 'Low Tech'],
-    ]);
-  });
-});
-
-describe('limitRows', () => {
-  it('reduce rows to specified limit', () => {
-    const results = limitRows(baseTable, 7);
-    expect(results.rows).toHaveLength(7);
-    expect(results.rows).toEqual(baseTable.rows.slice(0, 7));
   });
 });

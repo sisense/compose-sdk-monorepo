@@ -47,7 +47,7 @@ const baseContext = {
 describe('useHierarchiesLoader', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    useSisenseContextMock.mockReturnValue(baseContext as never);
+    useSisenseContextMock.mockReturnValue(baseContext);
     getHierarchyModelsMock.mockResolvedValue([]);
   });
 
@@ -63,7 +63,7 @@ describe('useHierarchiesLoader', () => {
       app: undefined,
       tracking: { enabled: false, packageName: 'sdk-ui' },
       errorBoundary: { showErrorBox: false },
-    } as never);
+    });
 
     const { result } = renderHook(() => useHierarchiesLoader());
 

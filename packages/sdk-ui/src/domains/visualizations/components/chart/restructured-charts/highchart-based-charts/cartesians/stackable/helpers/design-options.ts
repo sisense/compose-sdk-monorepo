@@ -1,4 +1,4 @@
-import { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
 import { getDefaultStyleOptions } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
 import {
   extendStyleOptionsWithDefaults,
@@ -8,9 +8,9 @@ import {
   DefaultStackType,
   getCartesianChartStyle,
 } from '@/domains/visualizations/core/chart-options-processor/style-to-design-options-translator/translate-to-highcharts-options.js';
-import { StackableChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
-import { StackType } from '@/domains/visualizations/core/chart-options-processor/translations/translations-to-highcharts.js';
-import { ChartStyleOptions, StackableStyleOptions, StackableSubtype } from '@/types';
+import type { StackableChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
+import type { StackType } from '@/domains/visualizations/core/chart-options-processor/translations/translations-to-highcharts.js';
+import type { ChartStyleOptions, StackableStyleOptions, StackableSubtype } from '@/types';
 
 import { shouldHaveY2Axis } from '../../helpers/data-options.js';
 

@@ -4,6 +4,7 @@ import {
   createAttribute,
   DateLevels,
   type DimensionalLevelAttribute,
+  type Filter,
   filterFactory,
   isLevelAttribute,
   isRankingFilter,
@@ -94,17 +95,22 @@ let mockMembersData: {
   enableMultiSelection: boolean;
 } | null = null;
 let mockMembersLoading = false;
+let mockMembersFailed = false;
 let mockAllItemsLoaded = true;
+let mockTotalMembersCount: number | undefined;
 
 // Structural subset of GetFilterMembersParams covering the fields these tests assert.
 // Typing the mock at its boundary lets `mock.calls` be consumed via inference (no casts).
 type MembersHookParams = { filter: MembersFilter; enabled?: boolean };
 
 const mockUseGetFilterMembers = vi.fn((_params: MembersHookParams) => ({
-  data: mockMembersData,
+  // A failed members query returns no data, as `useGetFilterMembersInternal` does.
+  data: mockMembersFailed ? undefined : mockMembersData,
+  isError: mockMembersFailed,
   loadMore: mockLoadMore,
   isLoading: mockMembersLoading,
   isAllItemsLoaded: mockAllItemsLoaded,
+  totalMembersCount: mockTotalMembersCount,
 }));
 
 vi.mock('@/domains/filters/hooks/use-get-filter-members', () => ({
@@ -188,7 +194,8 @@ vi.mock('./components', () => ({
       />
       <button
         data-testid="multi-scroll"
-        onClick={() => onListScroll({ top: 0.9, direction: 'down' })}
+        // Optional, as on the real control: Chips' fallback passes none — it never pages.
+        onClick={() => onListScroll?.({ top: 0.9, direction: 'down' })}
       />
       <button data-testid="multi-search" onClick={() => onSearchValueChange?.('fra')} />
     </div>
@@ -416,11 +423,202 @@ describe('FilterWidgetDropdown', () => {
       enableMultiSelection: false,
     };
     mockMembersLoading = false;
+    mockMembersFailed = false;
     mockAllItemsLoaded = true;
   });
 
   afterEach(() => {
     vi.clearAllMocks();
+  });
+
+  it('is ready in Time Frame mode, which runs no members query', () => {
+    const onReady = vi.fn();
+
+    render(
+      <FilterWidgetDropdown
+        attribute={DM.Commerce.Date.Quarters}
+        filterType="period"
+        onReady={onReady}
+      />,
+    );
+
+    // Time Frame publishes its own filter and asks for no members, so the drawn control is
+    // terminal at once — like Condition, Rank and the two Range modes.
+    expect(activeMemberQueries()).toEqual([]);
+    expect(onReady).toHaveBeenCalledTimes(1);
+  });
+
+  it('is ready when the members request fails and it renders without them', () => {
+    mockMembersFailed = true;
+    const onReady = vi.fn();
+
+    render(<FilterWidgetDropdown attribute={textAttribute} onReady={onReady} />);
+
+    // The failure is rendered inline — an empty list, no error box and no `onError` — so this
+    // drawn state is terminal and the host must not keep waiting for it.
+    expect(onReady).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not report readiness from the previous dimension’s failed members query', () => {
+    mockMembersFailed = true;
+    const onReady = vi.fn();
+    const onFilterUpdate = vi.fn();
+    const otherAttribute = createAttribute({
+      name: 'Brand',
+      expression: '[Brand.Brand]',
+      type: 'text',
+    });
+
+    const { rerender } = render(
+      <FilterWidgetDropdown
+        attribute={textAttribute}
+        onFilterUpdate={onFilterUpdate}
+        onReady={onReady}
+      />,
+    );
+    // The failure on the first dimension is a drawn, terminal state.
+    expect(onReady).toHaveBeenCalledTimes(1);
+
+    /* The host picks another dimension. The members hook keeps the previous failure — `isError`
+       with `isLoading` false — until its own effect starts the query for the new dimension, and
+       the widget's filter is rebuilt from the new attribute first, so there is a render where the
+       query counts as aligned while the only failure in hand is the previous dimension's. */
+    rerender(
+      <FilterWidgetDropdown
+        attribute={otherAttribute}
+        onFilterUpdate={onFilterUpdate}
+        onReady={onReady}
+      />,
+    );
+    const lastMembersCall = mockUseGetFilterMembers.mock.calls.at(-1);
+    expect(lastMembersCall?.[0].filter.attribute.expression).toBe('[Brand.Brand]');
+    expect(onReady).toHaveBeenCalledTimes(1);
+
+    // The new query starts: nothing terminal is on screen.
+    mockMembersFailed = false;
+    mockMembersLoading = true;
+    rerender(
+      <FilterWidgetDropdown
+        attribute={otherAttribute}
+        onFilterUpdate={onFilterUpdate}
+        onReady={onReady}
+      />,
+    );
+    expect(onReady).toHaveBeenCalledTimes(1);
+
+    // It resolves, and only now is the new dimension drawn.
+    mockMembersLoading = false;
+    rerender(
+      <FilterWidgetDropdown
+        attribute={otherAttribute}
+        onFilterUpdate={onFilterUpdate}
+        onReady={onReady}
+      />,
+    );
+    expect(onReady).toHaveBeenCalledTimes(2);
+  });
+
+  /* The drawn state is the same one throughout: a failed members list the reader picks from.
+     A host that counts readiness signals must get exactly one. */
+  it('reports a failed members query as ready once across a selection change', () => {
+    mockMembersFailed = true;
+    const onReady = vi.fn();
+    const onFilterUpdate = vi.fn();
+
+    const { getByTestId, rerender } = render(
+      <FilterWidgetDropdown
+        attribute={textAttribute}
+        onFilterUpdate={onFilterUpdate}
+        onReady={onReady}
+      />,
+    );
+    expect(onReady).toHaveBeenCalledTimes(1);
+
+    /* Picking a member rebuilds the filter the member query is assembled from, but asks the same
+       dimension for the same members under the same scopes — nothing the query runs with moved,
+       so the failure in hand is still this query's and the drawn state has not changed. */
+    fireEvent.click(getByTestId('multi-change'));
+    expect(onFilterUpdate).toHaveBeenCalled();
+
+    // Any later render, with the rebuilt filter now the previous one as well.
+    rerender(
+      <FilterWidgetDropdown
+        attribute={textAttribute}
+        onFilterUpdate={onFilterUpdate}
+        onReady={onReady}
+      />,
+    );
+    expect(onReady).toHaveBeenCalledTimes(1);
+  });
+
+  /* The render where the dimension has moved but the widget's filter has not: the members hook
+     still holds the previous dimension's failure, and alignment is the only thing that says the
+     two are out of step — `membersQueryJustChanged` sees no change, because the query the filter
+     is assembled from has not been rebuilt yet. */
+  it('does not report readiness from a failed query while the filter still lags the dimension', () => {
+    mockMembersLoading = true;
+    const onReady = vi.fn();
+    const onFilterUpdate = vi.fn();
+    const otherAttribute = createAttribute({
+      name: 'Brand',
+      expression: '[Brand.Brand]',
+      type: 'text',
+    });
+
+    const { rerender } = render(
+      <FilterWidgetDropdown
+        attribute={textAttribute}
+        onFilterUpdate={onFilterUpdate}
+        onReady={onReady}
+      />,
+    );
+    // Nothing terminal yet: the first dimension's members are still loading.
+    expect(onReady).toHaveBeenCalledTimes(0);
+
+    // That query fails just as the host picks another dimension.
+    mockMembersLoading = false;
+    mockMembersFailed = true;
+    rerender(
+      <FilterWidgetDropdown
+        attribute={otherAttribute}
+        onFilterUpdate={onFilterUpdate}
+        onReady={onReady}
+      />,
+    );
+    expect(onReady).toHaveBeenCalledTimes(0);
+
+    // The new dimension's query runs and succeeds — only that is a drawn state.
+    mockMembersFailed = false;
+    rerender(
+      <FilterWidgetDropdown
+        attribute={otherAttribute}
+        onFilterUpdate={onFilterUpdate}
+        onReady={onReady}
+      />,
+    );
+    expect(onReady).toHaveBeenCalledTimes(1);
+  });
+
+  it('is ready in both empty states, which draw at once and query nothing', () => {
+    const empty = createAttribute({ name: 'x', expression: '', type: 'text' });
+    const onReadyGuide = vi.fn();
+    const onReadySetup = vi.fn();
+
+    // The editor's illustration: no `emptyState`, no `onSetup`. It is drawn and terminal, so a
+    // host waiting on the declared readiness ability must not be left waiting on it.
+    const { getByTestId } = render(
+      <FilterWidgetDropdown attribute={empty} onReady={onReadyGuide} />,
+    );
+    expect(getByTestId('filter-widget-no-dimension')).toBeInTheDocument();
+    expect(activeMemberQueries()).toEqual([]);
+    expect(onReadyGuide).toHaveBeenCalledTimes(1);
+
+    // The dashboard canvas's compact button, the other empty state, reports the same.
+    const setup = render(
+      <FilterWidgetDropdown attribute={empty} emptyState="setupButton" onReady={onReadySetup} />,
+    );
+    expect(setup.getByTestId('filter-widget-setup')).toBeInTheDocument();
+    expect(onReadySetup).toHaveBeenCalledTimes(1);
   });
 
   it('renders the placeholder when the attribute has no expression', () => {
@@ -2412,7 +2610,6 @@ describe('FilterWidgetDropdown — calendar', () => {
       DM.Commerce.Date.Years as DimensionalLevelAttribute,
       DateLevels.Days,
       // The same interpolation the i18n mock above does, so the level's title matches.
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- tsc needs this cast; lint's type info disagrees
       ((key: string, options?: { columnName?: string }) =>
         options?.columnName ? `${key}(${options.columnName})` : key) as never,
     );
@@ -2421,7 +2618,6 @@ describe('FilterWidgetDropdown — calendar', () => {
        that ever built its payload by hand — dropping the config, ordering the members
        differently, adding a clause of its own — fails here. */
     const fromList = withMembersFilterSelection(
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- tsc needs this cast; lint's type info disagrees
       filterFactory.members(dayAttribute, [], {
         guid: fromCalendar.config.guid,
         enableMultiSelection: fromCalendar.config.enableMultiSelection,
@@ -2977,5 +3173,421 @@ describe('FilterWidgetDropdown — Time Frame as chips', () => {
     expect(chip).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(chip);
     expect(onFilterUpdate).toHaveBeenCalledWith(null);
+  });
+});
+
+describe('FilterWidgetDropdown — Chips (value chips)', () => {
+  beforeEach(() => {
+    mockMembersData = {
+      selectedMembers: [],
+      allMembers: [
+        { key: 'France', title: 'France' },
+        { key: 'Italy', title: 'Italy' },
+      ],
+      excludeMembers: false,
+      enableMultiSelection: false,
+    };
+    mockMembersLoading = false;
+    mockAllItemsLoaded = true;
+    mockTotalMembersCount = undefined;
+  });
+
+  afterEach(() => {
+    vi.clearAllMocks();
+    mockTotalMembersCount = undefined;
+  });
+
+  /** The members query's answer, which `beforeEach` always sets. */
+  const membersData = () => {
+    if (!mockMembersData) throw new Error('members data is not set');
+    return mockMembersData;
+  };
+
+  it('draws the values as chips on a text attribute (AC-24)', () => {
+    const { getByTestId, queryByTestId } = render(
+      <FilterWidgetDropdown
+        attribute={textAttribute}
+        filterType="chips"
+        onFilterUpdate={vi.fn()}
+      />,
+    );
+    expect(getByTestId('filter-widget-value-chips')).toBeTruthy();
+    expect(getByTestId('filter-widget-value-chip-France')).toBeTruthy();
+    expect(queryByTestId('multi-select')).toBeNull();
+    expect(queryByTestId('single-select')).toBeNull();
+  });
+
+  it('draws the values as chips on a numeric attribute (AC-24)', () => {
+    const { getByTestId } = render(
+      <FilterWidgetDropdown
+        attribute={DM.Commerce.Revenue}
+        filterType="chips"
+        onFilterUpdate={vi.fn()}
+      />,
+    );
+    expect(getByTestId('filter-widget-value-chips')).toBeTruthy();
+  });
+
+  it('renders the List on a date attribute, ignoring showAsChips (AC-24)', () => {
+    const { getByTestId, queryByTestId } = render(
+      <FilterWidgetDropdown
+        attribute={DM.Commerce.Date.Years}
+        filterType="chips"
+        showAsChips
+        onFilterUpdate={vi.fn()}
+      />,
+    );
+    expect(getByTestId('date-select')).toBeTruthy();
+    expect(queryByTestId('filter-widget-value-chips')).toBeNull();
+    expect(queryByTestId('filter-widget-time-frame-chips')).toBeNull();
+  });
+
+  it('publishes one value, single select, on a pick (AC-6, AC-8)', () => {
+    const onFilterUpdate = vi.fn();
+    const { getByTestId } = render(
+      <FilterWidgetDropdown
+        attribute={textAttribute}
+        filterType="chips"
+        isMultiselect
+        onFilterUpdate={onFilterUpdate}
+      />,
+    );
+    fireEvent.click(getByTestId('filter-widget-value-chip-Italy'));
+    expect(onFilterUpdate).toHaveBeenCalledTimes(1);
+    const published = onFilterUpdate.mock.calls[0][0] as MembersFilter;
+    expect(published.members).toEqual(['Italy']);
+    expect(published.config.excludeMembers).toBe(false);
+    expect(published.config.enableMultiSelection).toBe(false);
+  });
+
+  it('publishes include-all when the selected chip is clicked again (AC-7)', () => {
+    membersData().selectedMembers = [{ key: 'Italy', title: 'Italy', inactive: false }];
+    const onFilterUpdate = vi.fn();
+    const { getByTestId } = render(
+      <FilterWidgetDropdown
+        attribute={textAttribute}
+        filterType="chips"
+        filter={filterFactory.members(textAttribute, ['Italy']) as MembersFilter}
+        onFilterUpdate={onFilterUpdate}
+      />,
+    );
+    fireEvent.click(getByTestId('filter-widget-value-chip-Italy'));
+    const published = onFilterUpdate.mock.calls[0][0] as MembersFilter;
+    expect(published.members).toEqual([]);
+    expect(published.config.excludeMembers).toBe(true);
+  });
+
+  it('replaces several values with the one picked (AC-28)', () => {
+    membersData().selectedMembers = [
+      { key: 'France', title: 'France', inactive: false },
+      { key: 'Italy', title: 'Italy', inactive: false },
+    ];
+    const onFilterUpdate = vi.fn();
+    const { getByTestId } = render(
+      <FilterWidgetDropdown
+        attribute={textAttribute}
+        filterType="chips"
+        filter={filterFactory.members(textAttribute, ['France', 'Italy']) as MembersFilter}
+        onFilterUpdate={onFilterUpdate}
+      />,
+    );
+    expect(getByTestId('filter-widget-value-chip-France')).toHaveAttribute('aria-pressed', 'true');
+    expect(getByTestId('filter-widget-value-chip-Italy')).toHaveAttribute('aria-pressed', 'false');
+    expect(onFilterUpdate).not.toHaveBeenCalled();
+    fireEvent.click(getByTestId('filter-widget-value-chip-Italy'));
+    expect((onFilterUpdate.mock.calls[0][0] as MembersFilter).members).toEqual(['Italy']);
+  });
+
+  it('selects the first value in the order the filter saved them (AC-28)', () => {
+    /* The filter saved Italy first, though Spain comes first among the chips. */
+    membersData().allMembers = [
+      { key: 'Spain', title: 'Spain' },
+      { key: 'France', title: 'France' },
+      { key: 'Italy', title: 'Italy' },
+    ];
+    membersData().selectedMembers = [
+      { key: 'Spain', title: 'Spain', inactive: false },
+      { key: 'Italy', title: 'Italy', inactive: false },
+    ];
+    const { getByTestId } = render(
+      <FilterWidgetDropdown
+        attribute={textAttribute}
+        filterType="chips"
+        filter={filterFactory.members(textAttribute, ['Italy', 'Spain']) as MembersFilter}
+        onFilterUpdate={vi.fn()}
+      />,
+    );
+    expect(getByTestId('filter-widget-value-chip-Italy')).toHaveAttribute('aria-pressed', 'true');
+    expect(getByTestId('filter-widget-value-chip-Spain')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('offers only its own values: no extra chip for a selected value outside them', () => {
+    membersData().allMembers = [
+      { key: 'France', title: 'France' },
+      { key: 'Italy', title: 'Italy' },
+    ];
+    const { getByTestId, queryByTestId } = render(
+      <FilterWidgetDropdown
+        attribute={textAttribute}
+        filterType="chips"
+        filter={filterFactory.members(textAttribute, ['Wyoming']) as MembersFilter}
+        onFilterUpdate={vi.fn()}
+      />,
+    );
+    expect(mockUseGetFilterMembers).toHaveBeenCalledWith(
+      expect.objectContaining({ allowMissingMembers: false, enabled: true }),
+    );
+    expect(getByTestId('filter-widget-value-chip-France')).toHaveAttribute('aria-pressed', 'false');
+    expect(getByTestId('filter-widget-value-chip-Italy')).toHaveAttribute('aria-pressed', 'false');
+    expect(queryByTestId('filter-widget-value-chip-Wyoming')).toBeNull();
+  });
+
+  it('reports no height while the values load, then the height of the chips once they are shown', () => {
+    const offsetHeight = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(96);
+    try {
+      membersData().allMembers = [];
+      mockMembersLoading = true;
+      const onContentHeightChange = vi.fn();
+      const props = {
+        attribute: textAttribute,
+        filterType: 'chips' as const,
+        onContentHeightChange,
+        onFilterUpdate: vi.fn(),
+      };
+      const { rerender } = render(<FilterWidgetDropdown {...props} />);
+      expect(onContentHeightChange).not.toHaveBeenCalled();
+
+      mockMembersLoading = false;
+      membersData().allMembers = [
+        { key: 'France', title: 'France' },
+        { key: 'Italy', title: 'Italy' },
+      ];
+      rerender(<FilterWidgetDropdown {...props} />);
+
+      expect(onContentHeightChange).toHaveBeenCalledWith(96);
+    } finally {
+      offsetHeight.mockRestore();
+    }
+  });
+
+  describe('drops a value the chips no longer offer from the filter (AC-9)', () => {
+    const renderWith = (filter: MembersFilter) => {
+      const onFilterUpdate = vi.fn();
+      render(
+        <FilterWidgetDropdown
+          attribute={textAttribute}
+          filterType="chips"
+          filter={filter}
+          onFilterUpdate={onFilterUpdate}
+        />,
+      );
+      return onFilterUpdate;
+    };
+
+    it('clears the filter when its one value is gone from the column', () => {
+      const onFilterUpdate = renderWith(
+        filterFactory.members(textAttribute, ['Wyoming']) as MembersFilter,
+      );
+
+      expect(onFilterUpdate).toHaveBeenCalledTimes(1);
+      const next = onFilterUpdate.mock.calls[0][0] as MembersFilter;
+      expect(next.members).toEqual([]);
+      expect(next.config.excludeMembers).toBe(true);
+    });
+
+    it('keeps the values that are still offered', () => {
+      const onFilterUpdate = renderWith(
+        filterFactory.members(textAttribute, ['Wyoming', 'Italy', 'France']) as MembersFilter,
+      );
+
+      expect((onFilterUpdate.mock.calls[0][0] as MembersFilter).members).toEqual([
+        'Italy',
+        'France',
+      ]);
+    });
+
+    it('keeps the members a host deactivated', () => {
+      const onFilterUpdate = renderWith(
+        filterFactory.members(textAttribute, ['France', 'Wyoming'], {
+          deactivatedMembers: ['Italy'],
+        }) as MembersFilter,
+      );
+
+      const next = onFilterUpdate.mock.calls[0][0] as MembersFilter;
+      expect(next.members).toEqual(['France']);
+      expect(next.config.deactivatedMembers).toEqual(['Italy']);
+    });
+
+    it('leaves the filter alone while only the first page of the column is loaded', () => {
+      mockAllItemsLoaded = false;
+
+      const onFilterUpdate = renderWith(
+        filterFactory.members(textAttribute, ['Wyoming']) as MembersFilter,
+      );
+
+      expect(onFilterUpdate).not.toHaveBeenCalled();
+    });
+
+    it('leaves an exclude alone', () => {
+      const onFilterUpdate = renderWith(
+        filterFactory.members(textAttribute, ['Wyoming'], {
+          excludeMembers: true,
+        }) as MembersFilter,
+      );
+
+      expect(onFilterUpdate).not.toHaveBeenCalled();
+    });
+
+    it('publishes nothing while every value is offered', () => {
+      const onFilterUpdate = renderWith(
+        filterFactory.members(textAttribute, ['Italy']) as MembersFilter,
+      );
+
+      expect(onFilterUpdate).not.toHaveBeenCalled();
+    });
+  });
+
+  it('keeps the selection when isMultiselect is toggled (AC-8)', () => {
+    membersData().selectedMembers = [
+      { key: 'France', title: 'France', inactive: false },
+      { key: 'Italy', title: 'Italy', inactive: false },
+    ];
+    const onFilterUpdate = vi.fn();
+    const { rerender } = render(
+      <FilterWidgetDropdown
+        attribute={textAttribute}
+        filterType="chips"
+        isMultiselect
+        onFilterUpdate={onFilterUpdate}
+      />,
+    );
+    rerender(
+      <FilterWidgetDropdown
+        attribute={textAttribute}
+        filterType="chips"
+        isMultiselect={false}
+        onFilterUpdate={onFilterUpdate}
+      />,
+    );
+    expect(onFilterUpdate).not.toHaveBeenCalled();
+  });
+
+  it('shows the List control, without search or paging, while loading (AC-19)', () => {
+    mockMembersData = null;
+    mockMembersLoading = true;
+    const { getByTestId, queryByTestId } = render(
+      <FilterWidgetDropdown
+        attribute={textAttribute}
+        filterType="chips"
+        onFilterUpdate={vi.fn()}
+      />,
+    );
+    expect(getByTestId('single-select')).toBeTruthy();
+    expect(queryByTestId('filter-widget-value-chips')).toBeNull();
+  });
+
+  it('shows the List control when there are no values (AC-19)', () => {
+    membersData().allMembers = [];
+    const { getByTestId, queryByTestId } = render(
+      <FilterWidgetDropdown
+        attribute={textAttribute}
+        filterType="chips"
+        onFilterUpdate={vi.fn()}
+      />,
+    );
+    expect(getByTestId('single-select')).toBeTruthy();
+    expect(queryByTestId('filter-widget-value-chips')).toBeNull();
+    fireEvent.click(getByTestId('multi-scroll'));
+    expect(mockLoadMore).not.toHaveBeenCalled();
+  });
+
+  it('runs the List members query, first page only (AC-4, AC-5)', () => {
+    const parentFilters = [filterFactory.members(DM.Commerce.AgeRange, ['0-18'])];
+    render(
+      <FilterWidgetDropdown
+        attribute={textAttribute}
+        filterType="chips"
+        parentFilters={parentFilters}
+        onFilterUpdate={vi.fn()}
+      />,
+    );
+    expect(activeMemberQueries().length).toBeGreaterThan(0);
+    const call = mockUseGetFilterMembers.mock.calls.find(([params]) => params.enabled === true);
+    if (!call) throw new Error('no members query ran');
+    const params = call[0] as MembersHookParams & { count?: number; parentFilters?: unknown[] };
+    expect(params.count).toBe(50);
+    expect(params.parentFilters).toEqual(expect.arrayContaining(parentFilters));
+  });
+
+  it('keeps a List search out of the Chips query, and drops it for the way back to List', () => {
+    vi.useFakeTimers();
+    try {
+      const parentFilters = [filterFactory.members(DM.Commerce.AgeRange, ['0-18'])];
+      const props = { attribute: textAttribute, parentFilters, onFilterUpdate: vi.fn() };
+      const lastQueryParents = () => {
+        const calls = mockUseGetFilterMembers.mock.calls.filter(([p]) => p.enabled === true);
+        const params = calls[calls.length - 1][0] as MembersHookParams & {
+          parentFilters: Filter[];
+        };
+        return params.parentFilters;
+      };
+      const { getByTestId, rerender } = render(
+        <FilterWidgetDropdown {...props} filterType="members" />,
+      );
+      fireEvent.click(getByTestId('multi-search'));
+      act(() => {
+        vi.advanceTimersByTime(400);
+      });
+      expect(JSON.stringify(lastQueryParents())).toContain('fra');
+
+      rerender(<FilterWidgetDropdown {...props} filterType="chips" />);
+      expect(lastQueryParents()).toEqual(parentFilters);
+
+      rerender(<FilterWidgetDropdown {...props} filterType="members" />);
+      expect(JSON.stringify(lastQueryParents())).not.toContain('fra');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('reports the value count once the query has answered (AC-27)', () => {
+    mockTotalMembersCount = 0;
+    const onValuesCountChange = vi.fn();
+    render(
+      <FilterWidgetDropdown
+        attribute={textAttribute}
+        filterType="members"
+        onFilterUpdate={vi.fn()}
+        onValuesCountChange={onValuesCountChange}
+      />,
+    );
+    expect(onValuesCountChange).toHaveBeenCalledWith(0);
+  });
+
+  it('does not report a count while the query is loading (AC-27)', () => {
+    mockTotalMembersCount = 12;
+    mockMembersLoading = true;
+    const onValuesCountChange = vi.fn();
+    render(
+      <FilterWidgetDropdown
+        attribute={textAttribute}
+        filterType="chips"
+        onFilterUpdate={vi.fn()}
+        onValuesCountChange={onValuesCountChange}
+      />,
+    );
+    expect(onValuesCountChange).not.toHaveBeenCalled();
+  });
+
+  it('exposes single select on the root whatever isMultiselect holds (AC-8)', () => {
+    const { getByTestId } = render(
+      <FilterWidgetDropdown
+        attribute={textAttribute}
+        filterType="chips"
+        isMultiselect
+        onFilterUpdate={vi.fn()}
+      />,
+    );
+    expect(getByTestId('filter-widget-dropdown')).toHaveAttribute('data-multiselect', 'false');
   });
 });

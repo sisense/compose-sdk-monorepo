@@ -1,20 +1,19 @@
 /** @internal */
-
 import { useEffect, useRef } from 'preact/hooks';
 
-import { AnyHookFunction } from './types';
+import type { AnyHookFunction } from './types';
 
 interface HookWrapperComponentProps<Hook extends AnyHookFunction> {
   /**
-   * The hook to call
+   * The hook to call.
    */
   hook: Hook;
   /**
-   * The parameters to pass to the hook
+   * The parameters to pass to the hook.
    */
   params: Parameters<Hook>;
   /**
-   * The hook result callback function
+   * The hook result callback function.
    */
   onResult: (result: ReturnType<Hook>) => void;
 }

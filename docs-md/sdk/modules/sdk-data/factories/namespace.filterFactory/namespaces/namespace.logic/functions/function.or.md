@@ -6,20 +6,20 @@ title: or
 
 > **or**(`left`, `right`): [`FilterRelations`](../../../../../interfaces/interface.FilterRelations.md)
 
-Creates an 'OR' filter relations
+Creates an 'OR' filter relations.
 
 ## Parameters
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `left` | [`FilterRelationsNode`](../../../../../type-aliases/type-alias.FilterRelationsNode.md) | First filter or filter relations |
-| `right` | [`FilterRelationsNode`](../../../../../type-aliases/type-alias.FilterRelationsNode.md) | Second filter or filter relations |
+| `left` | [`FilterRelationsNode`](../../../../../type-aliases/type-alias.FilterRelationsNode.md) | First filter, non-empty filter array (combined with AND), or filter relations. |
+| `right` | [`FilterRelationsNode`](../../../../../type-aliases/type-alias.FilterRelationsNode.md) | Second filter, non-empty filter array (combined with AND), or filter relations. |
 
 ## Returns
 
 [`FilterRelations`](../../../../../interfaces/interface.FilterRelations.md)
 
-Filter relations
+Filter relations.
 
 ## Example
 
@@ -29,5 +29,5 @@ in the Sample ECommerce data model.
 const revenueFilter = filterFactory.greaterThan(DM.Commerce.Revenue, 100);
 const conditionFilter = filterFactory.equals(DM.Commerce.Condition, 'New');
 
-const orFilerRelation = filterFactory.logic.or(revenueFilter, conditionFilter);
+const orFilterRelation = filterFactory.logic.or(revenueFilter, conditionFilter);
 ```

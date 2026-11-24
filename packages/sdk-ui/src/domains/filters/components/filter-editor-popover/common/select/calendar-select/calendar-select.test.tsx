@@ -117,6 +117,37 @@ describe('CalendarSelect', () => {
     });
   });
 
+  it('should move to the latest allowed month when the limits load after it opened', async () => {
+    // The editor passes empty limits until the attribute's stats arrive.
+    const props = { type: CalendarSelectTypes.SINGLE_SELECT, placeholder: 'Select' } as const;
+    const { user, rerender } = setup(<CalendarSelect {...props} limits={{}} />);
+
+    await user.click(screen.getByLabelText('Value'));
+    await waitFor(() => expect(getVisibleMonth()).toBe('Aug 2026'));
+
+    rerender(<CalendarSelect {...props} limits={LIMITS} />);
+
+    await waitFor(() => expect(getVisibleMonth()).toBe('Dec 2013'));
+  });
+
+  it('should close on Escape without letting the key reach what it opened in', async () => {
+    // A press on the field focuses the dialog around it, which closes on Escape.
+    const onDialogKey = vi.fn();
+    const { user } = setup(
+      <div role="dialog" aria-label="Editor" tabIndex={-1} onKeyDown={onDialogKey}>
+        <SingleSelectHarness />
+      </div>,
+    );
+
+    await user.click(screen.getByLabelText('Value'));
+    expect(screen.getByRole('dialog', { name: 'Editor' })).toHaveFocus();
+    await waitFor(() => expect(screen.getByText('Earliest Date')).toBeInTheDocument());
+    await user.keyboard('{Escape}');
+
+    await waitFor(() => expect(screen.queryByText('Earliest Date')).not.toBeInTheDocument());
+    expect(onDialogKey).not.toHaveBeenCalled();
+  });
+
   describe('single-select mode', () => {
     it('should switch the visible month to the earliest allowed date', async () => {
       const { user } = setup(<SingleSelectHarness />);

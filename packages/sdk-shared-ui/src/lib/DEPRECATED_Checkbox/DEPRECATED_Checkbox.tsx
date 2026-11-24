@@ -1,4 +1,5 @@
-import React, { ChangeEvent, MouseEvent } from 'react';
+import type { ChangeEvent, MouseEvent } from 'react';
+import React from 'react';
 
 import classnames from 'classnames';
 
@@ -43,7 +44,6 @@ const DEPRECATED_Checkbox = (props: DEPRECATED_CheckboxProps) => {
 
   const propsPassedToInput: any = { disabled, ...otherProps };
   if (title && !disabled) {
-    // eslint-disable-next-line
     propsPassedToInput.title = title;
   }
 

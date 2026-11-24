@@ -1,4 +1,5 @@
-import { translation as enDictionary, TranslationDictionary } from './en.js';
+import type { TranslationDictionary } from './en.js';
+import { translation as enDictionary } from './en.js';
 import { translation as ukDictionary } from './uk.js';
 
 export type { TranslationDictionary };

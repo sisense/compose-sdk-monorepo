@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import ButtonMui from '@mui/material/Button';
 
@@ -29,9 +29,10 @@ export const Button = (props: ButtonProps) => {
             ? getElementStateColor(buttons.primary?.backgroundColor, ElementStates.DEFAULT)
             : getElementStateColor(buttons.cancel?.backgroundColor, ElementStates.DEFAULT),
         color: type === 'primary' ? buttons.primary?.textColor : buttons.cancel?.textColor,
-        width: '74px',
+        minWidth: '74px',
         height: '28px',
         lineHeight: '18px',
+        whiteSpace: 'nowrap',
         borderRadius: '4px',
         fontWeight: 400,
         fontSize: '13px',

@@ -16,13 +16,13 @@ See also functions [createDateDimension](function.createDateDimension.md) and [c
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `json` | `any` | JSON object representing the Dimension |
+| `json` | `any` | JSON object representing the Dimension. |
 
 ## Returns
 
 [`Dimension`](../interfaces/interface.Dimension.md)
 
-A new Dimension instance
+A new Dimension instance.
 
 ## Example
 

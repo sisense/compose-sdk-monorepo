@@ -1,10 +1,10 @@
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 import get from 'lodash/get';
 
 import { translation as enTranslation } from '../../../../../../infra/translation/resources/en';
-import { CategoricalChartDataOptionsInternal } from '../../../chart-data-options/types';
-import { TreemapChartDesignOptions } from '../design-options';
-import { HighchartsDataPointContext } from '../tooltip-utils';
+import type { CategoricalChartDataOptionsInternal } from '../../../chart-data-options/types';
+import type { TreemapChartDesignOptions } from '../design-options';
+import type { HighchartsDataPointContext } from '../tooltip-utils';
 import { treemapTooltipFormatter } from './treemap-tooltip';
 
 const translateMock = ((path: string) => {

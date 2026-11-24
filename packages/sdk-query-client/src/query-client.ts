@@ -1,9 +1,10 @@
-import { DataSource, MetadataTypes } from '@sisense/sdk-data';
+import type { DataSource } from '@sisense/sdk-data';
+import { MetadataTypes } from '@sisense/sdk-data';
 import { PivotQueryClient } from '@sisense/sdk-pivot-query-client';
-import { HttpClient } from '@sisense/sdk-rest-client';
+import type { HttpClient } from '@sisense/sdk-rest-client';
 import { ExecutionResultStatus } from '@sisense/task-manager';
 
-import { QueryClient } from './interfaces.js';
+import type { QueryClient } from './interfaces.js';
 import { QueryApiDispatcher } from './query-api-dispatcher/query-api-dispatcher.js';
 import { QueryTaskManager } from './query-task-manager/query-task-manager.js';
 import {
@@ -11,7 +12,7 @@ import {
   QueryTaskPassport,
 } from './query-task-manager/query-task-passport.js';
 import { TranslatableError } from './translation/translatable-error.js';
-import {
+import type {
   ExecutingCountRowsQueryResult,
   ExecutingCsvQueryResult,
   ExecutingPivotQueryResult,
@@ -46,12 +47,12 @@ export class DimensionalQueryClient implements QueryClient {
   }
 
   /**
-   * Executes query
+   * Executes query.
    *
-   * @param queryDescription - all options that describe query
-   * @param config - query execution configuration
-   * @returns promise that resolves to query result data and cancel function that can be used to cancel sent query
-   * @throws Error if query description is invalid
+   * @param queryDescription - All options that describe query.
+   * @param config - Query execution configuration.
+   * @returns Object with a promise that resolves to query result data and a cancel function that can be used to cancel sent query.
+   * @throws Error if query description is invalid.
    */
   public executeQuery(
     queryDescription: QueryDescription,
@@ -84,10 +85,10 @@ export class DimensionalQueryClient implements QueryClient {
    * Requires a Sisense instance that supports the row count API; on older versions
    * the returned promise rejects since the endpoint does not exist.
    *
-   * @param queryDescription - all options that describe the query
-   * @param config - query execution configuration
-   * @returns promise that resolves to the total row count and cancel function that can be used to cancel sent query
-   * @throws Error if query description is invalid
+   * @param queryDescription - All options that describe the query.
+   * @param config - Query execution configuration.
+   * @returns Object with a promise that resolves to the total row count and a cancel function that can be used to cancel sent query.
+   * @throws Error if query description is invalid.
    */
   public executeCountRowsQuery(
     queryDescription: QueryDescription,
@@ -138,12 +139,12 @@ export class DimensionalQueryClient implements QueryClient {
   }
 
   /**
-   * Executes pivot query
+   * Executes pivot query.
    *
-   * @param pivotQueryDescription - all options that describe the pivot query
-   * @param config - query execution configuration
-   * @returns promise that resolves to pivot query result data and cancel function that can be used to cancel sent query
-   * @throws Error if query description is invalid
+   * @param pivotQueryDescription - All options that describe the pivot query.
+   * @param config - Query execution configuration.
+   * @returns Object with a promise that resolves to pivot query result data and a cancel function that can be used to cancel sent query.
+   * @throws Error if query description is invalid.
    */
   public executePivotQuery(
     pivotQueryDescription: PivotQueryDescription,
@@ -185,7 +186,7 @@ export class DimensionalQueryClient implements QueryClient {
   }
 
   /**
-   * Returns a list of data sources
+   * Returns a list of data sources.
    */
   public async getDataSourceList() {
     const dataSourceList = await this.queryApi.getDataSourceList();
@@ -194,11 +195,11 @@ export class DimensionalQueryClient implements QueryClient {
 }
 
 /**
- * Validates query description
+ * Validates query description.
  *
- * @param queryDescription - query description to validate
- * @param config - query execution configuration
- * @throws Error if query description is invalid
+ * @param queryDescription - Query description to validate.
+ * @param config - Query execution configuration.
+ * @throws Error if query description is invalid.
  */
 export function validateQueryDescription(queryDescription: QueryDescription): void {
   const { attributes, measures, filters, highlights, count, offset } = queryDescription;
@@ -242,10 +243,10 @@ export function validateQueryDescription(queryDescription: QueryDescription): vo
 }
 
 /**
- * Validates pivot query description
+ * Validates pivot query description.
  *
- * @param queryDescription - pivot query description to validate
- * @throws Error if query description is invalid
+ * @param queryDescription - Pivot query description to validate.
+ * @throws Error if query description is invalid.
  */
 export function validatePivotQueryDescription(queryDescription: PivotQueryDescription): void {
   const { rowsAttributes, columnsAttributes, measures, filters, highlights, count, offset } =
@@ -277,10 +278,10 @@ export function validatePivotQueryDescription(queryDescription: PivotQueryDescri
 }
 
 /**
- * Validates http client
+ * Validates http client.
  *
- * @param httpClient - http client to validate
- * @throws Error if http client is invalid
+ * @param httpClient - Http client to validate.
+ * @throws Error if http client is invalid.
  */
 function validateHttpClient(httpClient: HttpClient): void {
   if (!httpClient) {

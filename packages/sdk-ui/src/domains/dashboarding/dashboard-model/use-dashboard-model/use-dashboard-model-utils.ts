@@ -1,16 +1,14 @@
-import { Authenticator } from '@sisense/sdk-rest-client';
+import type { Authenticator } from '@sisense/sdk-rest-client';
 
-import {
-  UseDashboardModelAction,
-  UseDashboardModelActionType,
-} from '@/domains/dashboarding/dashboard-model';
-import { DashboardChangeEvent } from '@/domains/dashboarding/types';
+import type { UseDashboardModelAction } from '@/domains/dashboarding/dashboard-model';
+import { UseDashboardModelActionType } from '@/domains/dashboarding/dashboard-model';
+import type { DashboardChangeEvent } from '@/domains/dashboarding/types';
 
 /**
  * Convert a dashboard change event to a use dashboard model action.
  *
- * @param event - The dashboard change event to convert
- * @returns The useDashboardModel action or null if the event is not supported
+ * @param event - The dashboard change event to convert.
+ * @returns The useDashboardModel action or null if the event is not supported.
  */
 export function dashboardChangeEventToUseDashboardModelAction(
   event: DashboardChangeEvent,
@@ -33,9 +31,9 @@ export function dashboardChangeEventToUseDashboardModelAction(
 /**
  * Check if the persistence is supported and log a warning if it is not.
  *
- * @param authType - The authentication type
- * @param shouldWarn - Whether to log a warning
- * @returns True if the persistence is supported, false otherwise
+ * @param authType - The authentication type.
+ * @param shouldWarn - Whether to log a warning.
+ * @returns True if the persistence is supported, false otherwise.
  */
 export function checkPersistenceSupport(authType: Authenticator['type'], shouldWarn: boolean) {
   if (authType === 'wat') {

@@ -2,7 +2,7 @@ import React from 'react';
 
 import classnames from 'classnames';
 
-import { Column } from '../../../../core/chart-data-processor/table-processor.js';
+import type { Column } from '../../../../core/chart-data-processor/table-processor.js';
 import styles from '../styles/table-column-header.module.scss';
 import { FieldTypeIcon } from './field-type-icon.js';
 

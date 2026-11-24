@@ -12,14 +12,14 @@ Helper function to create a radial gradient with common presets.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `center` | [`RadialGradientConfig`](../interfaces/interface.RadialGradientConfig.md) | The gradient center configuration |
-| `stops` | *readonly* [`GradientStop`](../interfaces/interface.GradientStop.md)[] | The color stops |
+| `center` | [`RadialGradientConfig`](../interfaces/interface.RadialGradientConfig.md) | The gradient center configuration. |
+| `stops` | *readonly* [`GradientStop`](../interfaces/interface.GradientStop.md)[] | The color stops. |
 
 ## Returns
 
 [`RadialGradientColor`](../interfaces/interface.RadialGradientColor.md)
 
-A radial gradient configuration
+A radial gradient configuration.
 
 ## Example
 

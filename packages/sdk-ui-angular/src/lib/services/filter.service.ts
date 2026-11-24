@@ -58,8 +58,8 @@ export class FilterService {
    * }
    * ```
    *
-   * @param params - Parameters for retrieving filter members
-   * @returns Promise that resolves to the filter members data
+   * @param params - Parameters for retrieving filter members.
+   * @returns Promise that resolves to the filter members data.
    */
   async getFilterMembers(params: GetFilterMembersParams): Promise<GetFilterMembersData> {
     const hookAdapter = new HookAdapter(useGetFilterMembers, [

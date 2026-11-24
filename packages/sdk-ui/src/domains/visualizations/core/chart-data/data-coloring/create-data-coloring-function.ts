@@ -1,8 +1,6 @@
-import {
-  ColoringService,
-  getColoringServiceByColorOptions,
-} from '../../chart-data-options/coloring';
-import { DataColorOptions } from './types.js';
+import type { ColoringService } from '../../chart-data-options/coloring';
+import { getColoringServiceByColorOptions } from '../../chart-data-options/coloring';
+import type { DataColorOptions } from './types.js';
 
 export type DataStructureOperator<DataStructure extends {}, ColoredDataStructure extends {}> = {
   getValueFromDataStructure: (data: DataStructure) => number;

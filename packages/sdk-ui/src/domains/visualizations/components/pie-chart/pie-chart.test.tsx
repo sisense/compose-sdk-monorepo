@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 
-import { PieStyleOptions } from '../../../../types';
-import { HighchartsOptions } from '../../core/chart-options-processor/chart-options-service';
+import type { PieStyleOptions } from '../../../../types';
+import type { HighchartsOptions } from '../../core/chart-options-processor/chart-options-service';
 import { PieChart } from './pie-chart';
 
 // Mocks highcharts to prevent internal `sisense-charts` related error in testing environment

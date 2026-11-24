@@ -1,4 +1,4 @@
-import {
+import type {
   Attribute,
   DataSource,
   Filter,
@@ -11,8 +11,8 @@ import {
   QueryResultData,
 } from '@sisense/sdk-data';
 
-import { DataLoadAction } from '../../shared/hooks/data-load-state-reducer';
-import { FiltersMergeStrategy } from '../widgets/components/widget-by-id/types';
+import type { DataLoadAction } from '../../shared/hooks/data-load-state-reducer';
+import type { FiltersMergeStrategy } from '../widgets/components/widget-by-id/types';
 
 /**
  * State of a query execution.
@@ -27,17 +27,17 @@ export type CsvQueryState = CsvQueryLoadingState | CsvQueryErrorState | CsvQuery
  * @public
  */
 export type CsvQueryLoadingState = {
-  /** Whether the query is loading */
+  /** Whether the query is loading. */
   isLoading: true;
-  /** Whether the query has failed */
+  /** Whether the query has failed. */
   isError: false;
-  /** Whether the query has succeeded */
+  /** Whether the query has succeeded. */
   isSuccess: false;
-  /** The error if any occurred */
+  /** The error if any occurred. */
   error: undefined;
-  /** The result data if the query has succeeded */
+  /** The result data if the query has succeeded. */
   data: Blob | string | undefined;
-  /** The status of the query execution */
+  /** The status of the query execution. */
   status: 'loading';
 };
 
@@ -47,17 +47,17 @@ export type CsvQueryLoadingState = {
  * @public
  */
 export type CsvQueryErrorState = {
-  /** Whether the query is loading */
+  /** Whether the query is loading. */
   isLoading: false;
-  /** Whether the query has failed */
+  /** Whether the query has failed. */
   isError: true;
-  /** Whether the query has succeeded */
+  /** Whether the query has succeeded. */
   isSuccess: false;
-  /** The error if any occurred */
+  /** The error if any occurred. */
   error: Error;
-  /** The result data if the query has succeeded */
+  /** The result data if the query has succeeded. */
   data: undefined;
-  /** The status of the query execution */
+  /** The status of the query execution. */
   status: 'error';
 };
 
@@ -67,17 +67,17 @@ export type CsvQueryErrorState = {
  * @public
  */
 export type CsvQuerySuccessState = {
-  /** Whether the query is loading */
+  /** Whether the query is loading. */
   isLoading: false;
-  /** Whether the query has failed */
+  /** Whether the query has failed. */
   isError: false;
-  /** Whether the query has succeeded */
+  /** Whether the query has succeeded. */
   isSuccess: true;
-  /** The error if any occurred */
+  /** The error if any occurred. */
   error: undefined;
-  /** The result data if the query has succeeded */
+  /** The result data if the query has succeeded. */
   data: Blob | string;
-  /** The status of the query execution */
+  /** The status of the query execution. */
   status: 'success';
 };
 
@@ -95,17 +95,17 @@ export type ExcelQueryState =
  * State of an Excel export that is loading.
  */
 export type ExcelQueryLoadingState = {
-  /** Whether the export is loading */
+  /** Whether the export is loading. */
   isLoading: true;
-  /** Whether the export has failed */
+  /** Whether the export has failed. */
   isError: false;
-  /** Whether the export has succeeded */
+  /** Whether the export has succeeded. */
   isSuccess: false;
-  /** The error if any occurred */
+  /** The error if any occurred. */
   error: undefined;
-  /** XLSX blob when the export has succeeded */
+  /** XLSX blob when the export has succeeded. */
   data: Blob | undefined;
-  /** Status of the export */
+  /** Status of the export. */
   status: 'loading';
 };
 
@@ -113,17 +113,17 @@ export type ExcelQueryLoadingState = {
  * State of an Excel export that has failed.
  */
 export type ExcelQueryErrorState = {
-  /** Whether the export is loading */
+  /** Whether the export is loading. */
   isLoading: false;
-  /** Whether the export has failed */
+  /** Whether the export has failed. */
   isError: true;
-  /** Whether the export has succeeded */
+  /** Whether the export has succeeded. */
   isSuccess: false;
-  /** The error if any occurred */
+  /** The error if any occurred. */
   error: Error;
-  /** Result data when the export has succeeded */
+  /** Result data when the export has succeeded. */
   data: undefined;
-  /** Status of the export */
+  /** Status of the export. */
   status: 'error';
 };
 
@@ -131,17 +131,17 @@ export type ExcelQueryErrorState = {
  * State of an Excel export that has succeeded.
  */
 export type ExcelQuerySuccessState = {
-  /** Whether the export is loading */
+  /** Whether the export is loading. */
   isLoading: false;
-  /** Whether the export has failed */
+  /** Whether the export has failed. */
   isError: false;
-  /** Whether the export has succeeded */
+  /** Whether the export has succeeded. */
   isSuccess: true;
-  /** The error if any occurred */
+  /** The error if any occurred. */
   error: undefined;
-  /** XLSX blob */
+  /** XLSX blob. */
   data: Blob;
-  /** Status of the export */
+  /** Status of the export. */
   status: 'success';
 };
 
@@ -160,17 +160,17 @@ export type QueryState = QueryLoadingState | QueryErrorState | QuerySuccessState
  * @public
  */
 export type QueryLoadingState = {
-  /** Whether the query is loading */
+  /** Whether the query is loading. */
   isLoading: true;
-  /** Whether the query has failed */
+  /** Whether the query has failed. */
   isError: false;
-  /** Whether the query has succeeded */
+  /** Whether the query has succeeded. */
   isSuccess: false;
-  /** The error if any occurred */
+  /** The error if any occurred. */
   error: undefined;
-  /** The result data if the query has succeeded */
+  /** The result data if the query has succeeded. */
   data: QueryResultData | undefined;
-  /** The status of the query execution */
+  /** The status of the query execution. */
   status: 'loading';
 };
 
@@ -180,17 +180,17 @@ export type QueryLoadingState = {
  * @public
  */
 export type QueryErrorState = {
-  /** Whether the query is loading */
+  /** Whether the query is loading. */
   isLoading: false;
-  /** Whether the query has failed */
+  /** Whether the query has failed. */
   isError: true;
-  /** Whether the query has succeeded */
+  /** Whether the query has succeeded. */
   isSuccess: false;
-  /** The error if any occurred */
+  /** The error if any occurred. */
   error: Error;
-  /** The result data if the query has succeeded */
+  /** The result data if the query has succeeded. */
   data: undefined;
-  /** The status of the query execution */
+  /** The status of the query execution. */
   status: 'error';
 };
 
@@ -200,17 +200,17 @@ export type QueryErrorState = {
  * @public
  */
 export type QuerySuccessState = {
-  /** Whether the query is loading */
+  /** Whether the query is loading. */
   isLoading: false;
-  /** Whether the query has failed */
+  /** Whether the query has failed. */
   isError: false;
-  /** Whether the query has succeeded */
+  /** Whether the query has succeeded. */
   isSuccess: true;
-  /** The error if any occurred */
+  /** The error if any occurred. */
   error: undefined;
-  /** The result data if the query has succeeded */
+  /** The result data if the query has succeeded. */
   data: QueryResultData;
-  /** The status of the query execution */
+  /** The status of the query execution. */
   status: 'success';
 };
 
@@ -227,16 +227,16 @@ export type QueryAction =
  * @public
  */
 export interface ExecuteQueryByWidgetIdParams {
-  /** Identifier of the widget */
+  /** Identifier of the widget. */
   widgetOid: string;
 
-  /** Identifier of the dashboard that contains the widget */
+  /** Identifier of the dashboard that contains the widget. */
   dashboardOid: string;
 
   /**
    * Filters that will slice query results.
    *
-   * The provided filters will be merged with the existing widget filters based on `filtersMergeStrategy`
+   * The provided filters will be merged with the existing widget filters based on `filtersMergeStrategy`.
    */
   filters?: Filter[];
 
@@ -266,7 +266,7 @@ export interface ExecuteQueryByWidgetIdParams {
    *
    * Not supported for pivot table widgets.
    *
-   * If not specified, the default value is `false`
+   * If not specified, the default value is `false`.
    *
    * @beta
    */
@@ -284,7 +284,7 @@ export interface ExecuteQueryByWidgetIdParams {
   filtersMergeStrategy?: FiltersMergeStrategy;
 
   /**
-   * Boolean flag whether to include dashboard filters in the widget's `filters` and `highlights`
+   * Boolean flag whether to include dashboard filters in the widget's `filters` and `highlights`.
    *
    * If not specified, the default value is `false`.
    */
@@ -323,10 +323,10 @@ export interface ExecuteQueryByWidgetIdParams {
  * @public
  */
 export type QueryByWidgetIdQueryParams = {
-  /** Query parameters constructed over the chart widget */
+  /** Query parameters constructed over the chart widget. */
   query: ExecuteQueryParams | undefined;
 
-  /** Query parameters constructed over the pivot table widget */
+  /** Query parameters constructed over the pivot table widget. */
   pivotQuery: ExecutePivotQueryParams | undefined;
 };
 
@@ -349,25 +349,25 @@ export type QueryByWidgetIdState = QueryState &
   };
 
 /**
- * Base query parameters
+ * Base query parameters.
  *
  * @sisenseInternal
  */
 export interface BaseQueryParams {
   /**
-   * Data source the query is run against - e.g. `Sample ECommerce`
+   * Data source the query is run against - e.g. `Sample ECommerce`.
    *
    * If not specified, the query will use the `defaultDataSource` specified in the parent Sisense Context.
    */
   dataSource?: DataSource;
 
-  /** Dimensions of the query */
+  /** Dimensions of the query. */
   dimensions?: Attribute[];
 
-  /** Measures of the query */
+  /** Measures of the query. */
   measures?: Measure[];
 
-  /** Filters that will slice query results */
+  /** Filters that will slice query results. */
   filters?: Filter[] | FilterRelations;
 
   /**
@@ -386,32 +386,32 @@ export interface BaseQueryParams {
  */
 export interface ExecuteQueryParams extends BaseQueryParams {
   /**
-   * Number of rows to return in the query result
+   * Number of rows to return in the query result.
    *
-   * If not specified, the default value is `20000`
+   * If not specified, the default value is `20000`.
    */
   count?: number;
 
   /**
-   * Offset of the first row to return
+   * Offset of the first row to return.
    *
-   * If not specified, the default value is `0`
+   * If not specified, the default value is `0`.
    */
   offset?: number;
 
   /**
-   * Boolean flag to control if query is executed
+   * Boolean flag to control if query is executed.
    *
-   * If not specified, the default value is `true`
+   * If not specified, the default value is `true`.
    */
   enabled?: boolean;
 
   /**
    * Boolean flag whether to include `ungroup: true` in non-aggregated JAQL queries.
    *
-   * This improves computation and performance of querying tables when no aggregation is needed
+   * This improves computation and performance of querying tables when no aggregation is needed.
    *
-   * If not specified, the default value is `false`
+   * If not specified, the default value is `false`.
    */
   ungroup?: boolean;
 
@@ -426,7 +426,7 @@ export interface ExecuteQueryParams extends BaseQueryParams {
    * Row count feature requires a Sisense instance version of 2026.3.0 or greater.
    * On older versions, the query still succeeds and `rowCount` stays `undefined`.
    *
-   * If not specified, the default value is `false`
+   * If not specified, the default value is `false`.
    *
    * @beta
    */
@@ -455,16 +455,16 @@ export interface ExecuteQueryParams extends BaseQueryParams {
  * @public
  */
 export type ExecuteQueryResult = QueryState & {
-  /** Function to refetch the query */
+  /** Function to refetch the query. */
   refetch: () => void;
   /**
-   * Function to load more data rows
+   * Function to load more data rows.
    *
    * @internal
    */
   loadMore: (count: number) => void;
   /**
-   * Flag indicating whether all items have been loaded
+   * Flag indicating whether all items have been loaded.
    *
    * @internal
    */
@@ -545,17 +545,17 @@ export type PivotQueryState =
  * @public
  */
 export type PivotQueryLoadingState = {
-  /** Whether the query is loading */
+  /** Whether the query is loading. */
   isLoading: true;
-  /** Whether the query has failed */
+  /** Whether the query has failed. */
   isError: false;
-  /** Whether the query has succeeded */
+  /** Whether the query has succeeded. */
   isSuccess: false;
-  /** The error if any occurred */
+  /** The error if any occurred. */
   error: undefined;
-  /** The result data if the query has succeeded */
+  /** The result data if the query has succeeded. */
   data: PivotQueryResultData | undefined;
-  /** The status of the query execution */
+  /** The status of the query execution. */
   status: 'loading';
 };
 
@@ -565,17 +565,17 @@ export type PivotQueryLoadingState = {
  * @public
  */
 export type PivotQueryErrorState = {
-  /** Whether the query is loading */
+  /** Whether the query is loading. */
   isLoading: false;
-  /** Whether the query has failed */
+  /** Whether the query has failed. */
   isError: true;
-  /** Whether the query has succeeded */
+  /** Whether the query has succeeded. */
   isSuccess: false;
-  /** The error if any occurred */
+  /** The error if any occurred. */
   error: Error;
-  /** The result data if the query has succeeded */
+  /** The result data if the query has succeeded. */
   data: undefined;
-  /** The status of the query execution */
+  /** The status of the query execution. */
   status: 'error';
 };
 
@@ -585,17 +585,17 @@ export type PivotQueryErrorState = {
  * @public
  */
 export type PivotQuerySuccessState = {
-  /** Whether the query is loading */
+  /** Whether the query is loading. */
   isLoading: false;
-  /** Whether the query has failed */
+  /** Whether the query has failed. */
   isError: false;
-  /** Whether the query has succeeded */
+  /** Whether the query has succeeded. */
   isSuccess: true;
-  /** The error if any occurred */
+  /** The error if any occurred. */
   error: undefined;
-  /** The result data if the query has succeeded */
+  /** The result data if the query has succeeded. */
   data: PivotQueryResultData;
-  /** The status of the query execution */
+  /** The status of the query execution. */
   status: 'success';
 };
 
@@ -608,7 +608,7 @@ export type PivotQueryAction = DataLoadAction<PivotQueryResultData>;
  */
 export interface ExecutePivotQueryParams {
   /**
-   * Data source the query is run against - e.g. `Sample ECommerce`
+   * Data source the query is run against - e.g. `Sample ECommerce`.
    *
    * If not specified, the query will use the `defaultDataSource` specified in the parent Sisense Context.
    *
@@ -617,42 +617,42 @@ export interface ExecutePivotQueryParams {
   dataSource?: DataSource;
 
   /**
-   * Dimensions for the rows of the pivot table
+   * Dimensions for the rows of the pivot table.
    *
    * @category Data Options
    */
   rows?: (Attribute | PivotAttribute)[];
 
   /**
-   * Dimensions for the columns of the pivot table
+   * Dimensions for the columns of the pivot table.
    *
    * @category Data Options
    */
   columns?: (Attribute | PivotAttribute)[];
 
   /**
-   * Measures for the values of the pivot table
+   * Measures for the values of the pivot table.
    *
    * @category Data Options
    */
   values?: (Measure | PivotMeasure)[];
 
   /**
-   * Options for grand totals
+   * Options for grand totals.
    *
    * @category Data Options
    */
   grandTotals?: PivotGrandTotals;
 
   /**
-   * Filters that will slice query results
+   * Filters that will slice query results.
    *
    * @category Filtering
    */
   filters?: Filter[] | FilterRelations;
 
   /**
-   * Filters that will highlight query results
+   * Filters that will highlight query results.
    *
    * @category Filtering
    */
@@ -679,9 +679,9 @@ export interface ExecutePivotQueryParams {
   offset?: number;
 
   /**
-   * Boolean flag to control if query is executed
+   * Boolean flag to control if query is executed.
    *
-   * If not specified, the default value is `true`
+   * If not specified, the default value is `true`.
    *
    * @category Control
    */

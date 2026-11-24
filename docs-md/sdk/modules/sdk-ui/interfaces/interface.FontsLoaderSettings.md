@@ -4,7 +4,7 @@ title: FontsLoaderSettings
 
 # Interface FontsLoaderSettings
 
-Settings for fonts loading
+Settings for fonts loading.
 
 ## Properties
 
@@ -12,4 +12,4 @@ Settings for fonts loading
 
 > **fonts**: [`ThemeSettingsFont`](interface.ThemeSettingsFont.md)[]
 
-List of fonts
+List of fonts.

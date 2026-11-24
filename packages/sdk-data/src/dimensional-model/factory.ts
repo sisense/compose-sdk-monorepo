@@ -1,29 +1,29 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import { TranslatableError } from '../translation/translatable-error.js';
 import { createAttribute } from './attributes/attributes.js';
-import { DimensionalElement } from './base.js';
+import type { DimensionalElement } from './base.js';
 import { createDimension } from './dimensions/index.js';
 import { createFilter } from './filters/filters.js';
-import { Element } from './interfaces.js';
+import type { Element } from './interfaces.js';
 import { createMeasure } from './measures/measures.js';
 import { MetadataTypes } from './types.js';
 
 /**
- * Generate an array of dimension model instances out of the given JSON array
+ * Generate an array of dimension model instances out of the given JSON array.
  *
- * @param items - a JSON array  to create an elements from
- * @returns a dimensional model instances
+ * @param items - A JSON array to create elements from.
+ * @returns An array of dimensional model instances.
  * @internal
  */
 export function createAll(items: Array<any>): Element[] {
-  return items.map((e) => <DimensionalElement>create(e));
+  return items.map((e) => create(e) as DimensionalElement);
 }
 
 /**
- * Generate a dimension model instance out of the given JSON object
+ * Generate a dimension model instance out of the given JSON object, or an array of instances out
+ * of the given JSON array.
  *
- * @param item - a JSON object to create an Element from
- * @returns a dimensional model instance
+ * @param item - A JSON object to create an Element from, or a JSON array to create elements from.
+ * @returns A dimensional model instance, or an array of instances when `item` is an array.
  * @internal
  */
 export function create(item: any): Element | Element[] {

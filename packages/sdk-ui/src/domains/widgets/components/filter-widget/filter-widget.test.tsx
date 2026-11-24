@@ -17,6 +17,17 @@ vi.mock('@/domains/widgets/hooks/use-track-widget-init', () => ({
 }));
 
 let mockContextReady = true;
+
+/* The two heights the widget measures, outer then content area — 0 (not measured yet) unless a
+   test sets them, as in jsdom. */
+let mockElementHeights: [number, number] | null = null;
+let mockElementHeightCall = 0;
+vi.mock('@/shared/hooks/use-element-height', () => ({
+  useElementHeight: () => ({
+    ref: () => {},
+    height: mockElementHeights ? mockElementHeights[mockElementHeightCall++ % 2] : 0,
+  }),
+}));
 vi.mock('@/domains/widgets/hooks/use-widget-context-gate', () => ({
   useWidgetContextGate: () => ({ isContextReady: mockContextReady }),
 }));
@@ -222,6 +233,67 @@ describe('FilterWidget', () => {
     expect((getByTestId('widget-container').parentElement as HTMLElement).style.height).toBe(
       '100%',
     );
+  });
+
+  it('reports the whole widget height its chips need for a one-time fit, keeping its own height', () => {
+    const onFitHeightChange = vi.fn();
+    const { getByTestId } = render(
+      <FilterWidget attribute={attr} filterType="chips" onFitHeightChange={onFitHeightChange} />,
+    );
+    fireEvent.click(getByTestId('fire-height-200'));
+    fireEvent.click(getByTestId('fire-height-20'));
+
+    const [[tall], [short]] = onFitHeightChange.mock.calls;
+    // The overhead (header, borders, space around) is the same in both; the body never goes
+    // below the one-line 64px.
+    expect(tall - short).toBe(200 - 64);
+    expect(short).toBeGreaterThanOrEqual(64);
+    expect((getByTestId('widget-container').parentElement as HTMLElement).style.height).toBe(
+      '100%',
+    );
+  });
+
+  it('adds what the container measures around the control — header, borders, space — to the fit', () => {
+    mockElementHeights = [300, 250];
+    mockElementHeightCall = 0;
+    try {
+      const onFitHeightChange = vi.fn();
+      const { getByTestId } = render(
+        <FilterWidget attribute={attr} filterType="chips" onFitHeightChange={onFitHeightChange} />,
+      );
+      fireEvent.click(getByTestId('fire-height-200'));
+
+      // 300 outer - 250 content area = 50 of overhead around the control.
+      expect(onFitHeightChange).toHaveBeenLastCalledWith(250);
+    } finally {
+      mockElementHeights = null;
+    }
+  });
+
+  it.each([
+    ['a host-drawn chrome', { attribute: attr, filterType: 'chips' as const, containerless: true }],
+  ])('reports no fit height for %s', (_name, props) => {
+    const onFitHeightChange = vi.fn();
+    const { getByTestId } = render(
+      <FilterWidget {...props} onFitHeightChange={onFitHeightChange} />,
+    );
+    fireEvent.click(getByTestId('fire-height-200'));
+
+    expect(onFitHeightChange).not.toHaveBeenCalled();
+  });
+
+  /* Every filter type is fitted once after the editor's Apply, not chips alone. */
+  it.each([
+    ['a List', { attribute: attr }],
+    ['the Time Frame dropdown', { attribute: dateAttr, filterType: 'period' as const }],
+  ])('reports the fit height for %s too', (_name, props) => {
+    const onFitHeightChange = vi.fn();
+    const { getByTestId } = render(
+      <FilterWidget {...props} onFitHeightChange={onFitHeightChange} />,
+    );
+    fireEvent.click(getByTestId('fire-height-200'));
+
+    expect(onFitHeightChange).toHaveBeenCalled();
   });
 
   it('keeps the control mounted when auto height switches on, so it does not refetch', () => {
@@ -453,5 +525,120 @@ describe('filter control background is independent of the chrome', () => {
     expect(screen.getByTestId('widget-container').getAttribute('data-bg')).toBe(
       theme.filter.panel.backgroundColor,
     );
+  });
+});
+
+describe('FilterWidget — several dimensions', () => {
+  const brand = createAttribute({ name: 'Brand', expression: '[Brand.Brand]', type: 'text' });
+  const dimensions = [
+    { attribute: attr, filterType: 'members' as const },
+    { attribute: brand, filterType: 'chips' as const, label: 'Brands' },
+  ];
+
+  it('renders one filter per dimension in a row, each under its label', () => {
+    render(<FilterWidget attribute={attr} dimensions={dimensions} />);
+
+    expect(screen.getByTestId('filter-widget-row')).toBeTruthy();
+    expect(screen.getAllByTestId('dropdown')).toHaveLength(2);
+    expect(screen.getByTestId('filter-widget-row-label-0').textContent).toBe('Country');
+    expect(screen.getByTestId('filter-widget-row-label-1').textContent).toBe('Brands');
+  });
+
+  it('names each filter by its label', () => {
+    render(<FilterWidget attribute={attr} dimensions={dimensions} />);
+
+    const item = screen.getByTestId('filter-widget-row-item-1');
+    const label = screen.getByTestId('filter-widget-row-label-1');
+    expect(item.getAttribute('role')).toBe('group');
+    expect(item.getAttribute('aria-labelledby')).toBe(label.id);
+  });
+
+  it('sizes a dropdown as a field and chips as chips', () => {
+    render(<FilterWidget attribute={attr} dimensions={dimensions} />);
+
+    expect(
+      screen.getByTestId('filter-widget-row-item-0').getAttribute('data-filter-row-kind'),
+    ).toBe('field');
+    expect(
+      screen.getByTestId('filter-widget-row-item-1').getAttribute('data-filter-row-kind'),
+    ).toBe('chips');
+  });
+
+  it('reports a change with the dimension it came from', () => {
+    const onChange = vi.fn();
+    render(<FilterWidget attribute={attr} dimensions={dimensions} onChange={onChange} />);
+
+    fireEvent.click(screen.getAllByTestId('fire-filter')[1]);
+    fireEvent.click(screen.getAllByTestId('fire-datelevel')[1]);
+
+    expect(onChange).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'filter/changed',
+        payload: expect.objectContaining({ index: 1 }),
+      }),
+    );
+    expect(onChange).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'dateLevel/changed',
+        payload: expect.objectContaining({ index: 1 }),
+      }),
+    );
+  });
+
+  it('places the whole row by Filter Style’s Align', () => {
+    render(
+      <FilterWidget
+        attribute={attr}
+        dimensions={dimensions}
+        styleOptions={{ control: { alignHorizontal: 'right', alignVertical: 'bottom' } }}
+      />,
+    );
+
+    const row = screen.getByTestId('filter-widget-row');
+    expect(row.style.justifyContent).toBe('flex-end');
+    expect(row.style.marginTop).toBe('auto');
+    expect(row.style.marginBottom).toBe('0px');
+  });
+
+  it('starts at the top left by default', () => {
+    render(<FilterWidget attribute={attr} dimensions={dimensions} />);
+
+    const row = screen.getByTestId('filter-widget-row');
+    expect(row.getAttribute('data-align-horizontal')).toBe('left');
+    expect(row.style.justifyContent).toBe('flex-start');
+  });
+
+  it('labels in the control’s ink, as the prototype does — Filter Style reaches it', () => {
+    render(
+      <FilterWidget
+        attribute={attr}
+        dimensions={dimensions}
+        styleOptions={{ control: { primaryText: '#ff0000' } }}
+      />,
+    );
+
+    const label = screen.getByTestId('filter-widget-row-label-0');
+    expect(label.style.fontWeight).toBe('600');
+    expect(label.style.fontSize).toBe('13px');
+    expect(label.style.color).toBe('rgb(255, 0, 0)');
+  });
+
+  it('takes no title from its dimensions', () => {
+    const onChange = vi.fn();
+    render(<FilterWidget attribute={attr} dimensions={dimensions} onChange={onChange} />);
+
+    expect(onChange).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'title/changed' }));
+    expect(screen.getByTestId('csdk-widget-header-title').textContent).toBe('');
+  });
+
+  it('still names a widget with the attribute prop alone, as before', () => {
+    const onChange = vi.fn();
+    render(<FilterWidget attribute={attr} onChange={onChange} />);
+
+    expect(screen.queryByTestId('filter-widget-row')).toBeNull();
+    expect(onChange).toHaveBeenCalledWith({
+      type: 'title/changed',
+      payload: { title: 'Country' },
+    });
   });
 });

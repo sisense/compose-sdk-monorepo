@@ -4,14 +4,14 @@ import styled from '@emotion/styled';
 import isNumber from 'lodash-es/isNumber';
 import isUndefined from 'lodash-es/isUndefined';
 
-import { WidgetsPanelLayout } from '@/domains/dashboarding/dashboard-model';
+import type { WidgetsPanelLayout } from '@/domains/dashboarding/dashboard-model';
 import {
   checkForAutoHeight,
   getDividerStyle,
   withOptionallyDisabledAutoHeight,
 } from '@/domains/dashboarding/utils';
 import { Widget } from '@/domains/widgets/components/widget';
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { useWidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 
@@ -122,7 +122,7 @@ export interface ContentPanelProps {
 /**
  * A React component used for rendering a layout of widgets.
  *
- * @param props - {@link ContentPanelProps}
+ * @param props - {@link ContentPanelProps}.
  */
 export const ContentPanel = ({ layout, responsive, widgets }: ContentPanelProps) => {
   const { themeSettings } = useThemeContext();

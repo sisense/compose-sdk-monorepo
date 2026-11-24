@@ -1,11 +1,18 @@
 import { createAttribute, type JaqlDataSourceForDto } from '@sisense/sdk-data';
 
+import type { DashboardProps } from '@/domains/dashboarding/types.js';
+
+import {
+  MOCK_CUSTOM_WIDGET_TYPE,
+  MOCK_CUSTOM_WIDGET_VIEW,
+} from '../../__mocks__/mock-custom-widget-metadata.js';
 import {
   MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
   MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
 } from '../../__mocks__/mock-data-sources.js';
 import { CustomSuperJSON } from '../../common/custom-superjson.js';
 import type { NormalizedTable } from '../../types.js';
+import { asCustomWidgetJSON } from '../__test-helpers__/custom-widget.js';
 import { getSuccessData } from '../shared/utils/translation-helpers.js';
 import { type DashboardJSON, isDashboardFilterWithDataSource, type WidgetJSON } from '../types.js';
 import { translateDashboardFromJSON } from './translate-dashboard-from-json.js';
@@ -387,5 +394,60 @@ describe('translateDashboardToJSON — round-trip', () => {
         true,
       );
     });
+  });
+});
+
+describe('translateDashboardToJSON — widget metadata options', () => {
+  const years = createAttribute({
+    name: 'Years',
+    type: 'datelevel',
+    expression: '[Commerce.Date]',
+    granularity: 'Years',
+  });
+  const country = createAttribute({
+    name: 'Country',
+    type: 'text-attribute',
+    expression: '[Country.Country]',
+  });
+  const dashboardWithPlugin: DashboardProps = {
+    title: 'With a plugin',
+    widgets: [
+      {
+        widgetType: 'custom' as const,
+        id: 'w-plugin',
+        customWidgetType: MOCK_CUSTOM_WIDGET_TYPE,
+        dataOptions: { category: [{ column: years }] },
+      },
+      {
+        widgetType: 'custom' as const,
+        id: 'w-plugin-2',
+        customWidgetType: MOCK_CUSTOM_WIDGET_TYPE,
+        dataOptions: { category: [{ column: country }] },
+      },
+    ],
+  };
+
+  it('passes the options to every widget, not the first alone', () => {
+    const json = getSuccessData(
+      translateDashboardToJSON(dashboardWithPlugin, { widgetMetadata: MOCK_CUSTOM_WIDGET_VIEW }),
+    );
+    // Item JSON, not the serialized attribute the pass-through writes: the options reached each
+    // widget. Only the keys the props hold are written.
+    expect(asCustomWidgetJSON(json.widgets[0]).dataOptions).toEqual({
+      category: ['DM.Commerce.Date.Years'],
+    });
+    expect(asCustomWidgetJSON(json.widgets[1]).dataOptions).toEqual({
+      category: ['DM.Country.Country'],
+    });
+  });
+
+  it('writes the custom dataOptions of every widget as opaque JSON without the options', () => {
+    const json = getSuccessData(translateDashboardToJSON(dashboardWithPlugin));
+    expect(asCustomWidgetJSON(json.widgets[0]).dataOptions).toEqual(
+      JSON.parse(JSON.stringify({ category: [{ column: years }] })) as Record<string, unknown>,
+    );
+    expect(asCustomWidgetJSON(json.widgets[1]).dataOptions).toEqual(
+      JSON.parse(JSON.stringify({ category: [{ column: country }] })) as Record<string, unknown>,
+    );
   });
 });

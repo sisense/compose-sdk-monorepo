@@ -90,4 +90,25 @@ describe('calcTableContentHeight', () => {
       calcTableContentHeight({ rowsToFit: 4 }),
     );
   });
+
+  describe('with measured (wrapped) row heights', () => {
+    it('sums the row heights instead of rowsToFit * rowHeight', () => {
+      const rowHeights = [26, 62, 44];
+
+      expect(calcTableContentHeight({ rowsToFit: 25, rowHeights })).toBe(
+        26 + 62 + 44 + HEADER_HEIGHT + 2 * 8 + PAGINATION_HEIGHT + SCROLLBAR_SIZE,
+      );
+    });
+
+    it('uses a measured header height', () => {
+      const withTallHeader = calcTableContentHeight({ rowsToFit: 5, headerHeight: 62 });
+      const withDefaultHeader = calcTableContentHeight({ rowsToFit: 5 });
+
+      expect(withTallHeader - withDefaultHeader).toBe(62 - HEADER_HEIGHT);
+    });
+
+    it('still never reports less than the minimum height', () => {
+      expect(calcTableContentHeight({ rowsToFit: 0, rowHeights: [] })).toBe(MIN_TABLE_HEIGHT);
+    });
+  });
 });

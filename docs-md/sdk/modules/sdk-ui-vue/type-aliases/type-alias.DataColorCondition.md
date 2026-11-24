@@ -16,7 +16,7 @@ See [ConditionalDataColorOptions](type-alias.ConditionalDataColorOptions.md) for
 
 **color**: `string`
 
-Color for this condition
+Color for this condition.
 
 ***
 
@@ -24,7 +24,7 @@ Color for this condition
 
 **expression**: `string`
 
-Expression representing the data value
+Expression representing the data value.
 
 ***
 
@@ -32,4 +32,4 @@ Expression representing the data value
 
 **operator**: `"!="` \| `"<"` \| `"<="` \| `"="` \| `">"` \| `">="` \| `"≠"` \| `"≤"` \| `"≥"`
 
-Supported operators for `expression`
+Supported operators for `expression`.

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import Tooltip from '@mui/material/Tooltip';
 import { isNumber } from '@sisense/sdk-data';
@@ -13,9 +13,13 @@ import { getScrollbarWidth } from '@/shared/utils/get-scrollbar-width';
 
 import { SortableTableColumnHeader } from './header/sortable-table-column-header.js';
 import { calcColumnWidths } from './helpers/calc-column-widths.js';
+import { calcWrappedHeight, createCanvasTextMeasurer } from './helpers/calc-wrapped-heights.js';
 import { getCellStyles } from './helpers/get-cell-styles.js';
+import { isHtmlCellValue } from './helpers/is-html-cell-value.js';
 import styles from './styles/data-table-wrapper.module.scss';
 import {
+  CELL_BORDERS_WIDTH,
+  CELL_CONTENT_HORIZONTAL_PADDING,
   DATA_ELLIPSIZED_LENGTH,
   DATA_PADDING,
   DEFAULT_PADDING,
@@ -27,52 +31,77 @@ import {
   MIN_WIDTH,
   ROW_HEIGHT,
 } from './styles/style-constants.js';
-import { DataTableWrapperProps } from './types.js';
+import type { DataTableWrapperProps } from './types.js';
 
 const alignmentForColumnType = (columnType: string) => (isNumber(columnType) ? 'right' : 'left');
 
-const htmlExp = new RegExp('<\\/?[\\w\\s="/.\':;#-\\/\\?]+>');
+const isObject = (value: unknown): value is object => typeof value === 'object' && value !== null;
+
+/**
+ * Returns the table's `updateRowHeights`, which makes it re-read every row height once the wrapped
+ * heights change. `Table` exposes it at runtime through `getApi()`, but its type definitions don't
+ * declare it, so a future version may drop or rename it: then this returns `undefined` and the table
+ * still renders.
+ *
+ * @param table - The `Table` instance from its ref.
+ * @returns The bound `updateRowHeights`, if available.
+ */
+const getUpdateRowHeights = (table: unknown): ((firstRowIndex: number) => void) | undefined => {
+  if (!isObject(table) || !('getApi' in table) || typeof table.getApi !== 'function') {
+    return undefined;
+  }
+  const api: unknown = table.getApi();
+  if (!isObject(api) || !('updateRowHeights' in api)) {
+    return undefined;
+  }
+  const { updateRowHeights } = api;
+  return typeof updateRowHeights === 'function'
+    ? (firstRowIndex) => updateRowHeights.call(api, firstRowIndex)
+    : undefined;
+};
+
+type CellDisplayValueProps = {
+  /** The string value to display in the cell. */
+  displayValue: string;
+  /** The width of the cell in pixels. */
+  width: number;
+  /** The padding to apply inside the cell. */
+  padding: number;
+  /** The maximum length before the value is truncated and shown with a tooltip. */
+  ellipsizedLength: number;
+  /** Optional flag to force HTML rendering for the value. */
+  isHtml?: boolean;
+  /** Wraps the value onto several lines instead of cutting it off. HTML values never wrap. */
+  wordWrap?: boolean;
+};
 
 /**
  * Renders a table cell value, optionally as HTML and/or with ellipsis and tooltip for long content.
  * If HTML rendering is enabled and the value contains HTML, it can be sanitized before rendering.
  *
- * @param displayValue - The string value to display in the cell.
- * @param width - The width of the cell in pixels.
- * @param padding - The padding to apply inside the cell.
- * @param ellipsizedLength - The maximum length before the value is truncated and shown with a tooltip.
- * @param isHtml - Optional flag to force HTML rendering for the value.
+ * @param props - See {@link CellDisplayValueProps}.
+ * @returns The rendered cell value.
  */
-const CellDisplayValue = ({
-  displayValue,
-  width,
-  padding,
-  ellipsizedLength,
-  isHtml,
-}: {
-  displayValue: string;
-  width: number;
-  padding: number;
-  ellipsizedLength: number;
-  isHtml?: boolean;
-}) => {
+const CellDisplayValue = (props: CellDisplayValueProps) => {
+  const { displayValue, width, padding, ellipsizedLength, isHtml, wordWrap = false } = props;
   const { app } = useSisenseContext();
   const allowHtml = app?.settings?.chartConfig?.tabular?.htmlContent?.enabled;
   const sanitizeContents = app?.settings?.chartConfig?.tabular?.htmlContent?.sanitizeContents;
 
   const { isHtmlValue, value } = useMemo(() => {
-    let isHtmlValue = isHtml;
-    if (allowHtml && typeof isHtmlValue === 'undefined') {
-      isHtmlValue = htmlExp.test(displayValue);
-    }
+    const isHtmlValue = isHtmlCellValue(displayValue, isHtml, allowHtml);
     const value = isHtmlValue && sanitizeContents ? DOMPurify.sanitize(displayValue) : displayValue;
     return { isHtmlValue, value };
   }, [allowHtml, isHtml, displayValue, sanitizeContents]);
 
-  const maybeEllipsizedLength = value.length > ellipsizedLength;
+  const isWrapped = wordWrap && !isHtmlValue;
+  // A wrapped value is shown in full, so it needs no tooltip.
+  const maybeEllipsizedLength = !isWrapped && value.length > ellipsizedLength;
   return (
     <div
-      className={styles.tableCellContent}
+      className={classnames(styles.tableCellContent, {
+        [styles.tableCellContentWrapped]: isWrapped,
+      })}
       style={{
         maxWidth: `${width - padding}px`,
       }}
@@ -98,6 +127,7 @@ export const DataTableWrapper = ({
   customStyles,
   themeSettings,
   onSortUpdate,
+  onLayoutChange,
 }: DataTableWrapperProps) => {
   const showFieldTypeIcon =
     customStyles && customStyles.showFieldTypeIcon !== undefined
@@ -116,6 +146,15 @@ export const DataTableWrapper = ({
   const effectiveColumnMinWidth = Math.min(columnMinWidth, columnMaxWidth);
   const effectiveColumnMaxWidth = Math.max(columnMinWidth, columnMaxWidth);
   const headerPadding = HEADER_PADDING + (showFieldTypeIcon ? HEADER_TYPE_ICON_SPACING : 0);
+  const showOuterBorders = customStyles?.borders?.outer ?? true;
+  const showRowBorders = customStyles?.borders?.rows ?? true;
+  const showColumnBorders = customStyles?.borders?.columns ?? true;
+  const lastColumnIndex = dataTable.columns.length - 1;
+  const lastRowIndex = dataTable.rows.length - 1;
+  const rowClassNameGetter = useCallback(
+    (rowIndex: number) => (rowIndex === lastRowIndex ? styles.lastRow : ''),
+    [lastRowIndex],
+  );
   const verticalPadding = customStyles?.paddingVertical || DEFAULT_PADDING;
   const horizontalPadding = customStyles?.paddingHorizontal || DEFAULT_PADDING;
 
@@ -173,20 +212,16 @@ export const DataTableWrapper = ({
       dataTable.columns.map((_column, colIndex) => {
         // Widths resized before switching to 'auto' must not linger over the even share.
         if (isAutoColumnWidth) {
-          // eslint-disable-next-line security/detect-object-injection
           return columnWidths[colIndex];
         }
-        // eslint-disable-next-line security/detect-object-injection
         const controlledWidth = controlledWidths?.[colIndex];
         if (controlledWidth !== undefined) {
           return controlledWidth;
         }
-        // eslint-disable-next-line security/detect-object-injection
         const resizedWidth = resizedWidths[colIndex];
         if (resizedWidth !== undefined) {
           return resizedWidth;
         }
-        // eslint-disable-next-line security/detect-object-injection
         return columnWidths[colIndex];
       }),
     [isAutoColumnWidth, controlledWidths, dataTable.columns, columnWidths, resizedWidths],
@@ -200,8 +235,7 @@ export const DataTableWrapper = ({
       const nextWidths = dataTable.columns.map((_column, colIndex) =>
         colIndex === resizedColIndex
           ? newWidth
-          : // eslint-disable-next-line security/detect-object-injection
-            effectiveColumnWidths[colIndex] ?? columnWidths[colIndex],
+          : effectiveColumnWidths[colIndex] ?? columnWidths[colIndex],
       );
 
       if (controlledWidths === undefined) {
@@ -219,6 +253,93 @@ export const DataTableWrapper = ({
     ],
   );
 
+  const { app } = useSisenseContext();
+  const allowHtml = app?.settings?.chartConfig?.tabular?.htmlContent?.enabled;
+  const isHeaderWordWrap = !!customStyles?.header?.wordWrap;
+  const isRowsWordWrap = !!customStyles?.rows?.wordWrap;
+  const baseRowHeight = customStyles?.rowHeight || ROW_HEIGHT;
+  const baseHeaderHeight = customStyles?.headerHeight || HEADER_HEIGHT;
+
+  // Canvas measurement, like `calcColumnWidths`: no DOM layout, and cheap on a full page since a
+  // value that fits on one line costs a single `measureText`. Recomputed whenever the effective
+  // column widths change, which covers resizing.
+  const measureText = useMemo(() => {
+    void fontsLoaded;
+    return isHeaderWordWrap || isRowsWordWrap ? createCanvasTextMeasurer(fontFamily) : undefined;
+  }, [isHeaderWordWrap, isRowsWordWrap, fontFamily, fontsLoaded]);
+
+  const headerHeight = useMemo(() => {
+    if (!isHeaderWordWrap || !measureText) {
+      return baseHeaderHeight;
+    }
+    const cells = dataOptions.columns.map((columnOptions, colIndex) => {
+      const title = getDataOptionTitle(columnOptions);
+      return {
+        text: title,
+        textWidth: (effectiveColumnWidths[colIndex] ?? 0) - headerPadding - CELL_BORDERS_WIDTH,
+        isWrappable: !isHtmlCellValue(title, undefined, allowHtml),
+      };
+    });
+    return calcWrappedHeight(cells, baseHeaderHeight, measureText);
+  }, [
+    isHeaderWordWrap,
+    measureText,
+    baseHeaderHeight,
+    dataOptions.columns,
+    effectiveColumnWidths,
+    headerPadding,
+    allowHtml,
+  ]);
+
+  const rowHeights = useMemo(() => {
+    if (!isRowsWordWrap || !measureText) {
+      return undefined;
+    }
+    const columnsIsHtml = dataOptions.columns.map((columnOptions) =>
+      'isHtml' in columnOptions ? columnOptions.isHtml : undefined,
+    );
+    const textWidths = effectiveColumnWidths.map(
+      (columnWidth) => (columnWidth ?? 0) - CELL_CONTENT_HORIZONTAL_PADDING - CELL_BORDERS_WIDTH,
+    );
+    return dataTable.rows.map((row) =>
+      calcWrappedHeight(
+        row.map(({ displayValue }, colIndex) => ({
+          text: displayValue,
+          textWidth: textWidths[colIndex] ?? 0,
+          isWrappable: !isHtmlCellValue(displayValue, columnsIsHtml[colIndex], allowHtml),
+        })),
+        baseRowHeight,
+        measureText,
+      ),
+    );
+  }, [
+    isRowsWordWrap,
+    measureText,
+    dataOptions.columns,
+    effectiveColumnWidths,
+    dataTable.rows,
+    baseRowHeight,
+    allowHtml,
+  ]);
+
+  const rowHeightGetter = useMemo(
+    () => (rowHeights ? (rowIndex: number) => rowHeights[rowIndex] ?? baseRowHeight : undefined),
+    [rowHeights, baseRowHeight],
+  );
+
+  // fixed-data-table reads a row's height only when the row is first laid out, so rows with a stale
+  // height (another page, a resized column, wrap just turned off) must be re-read explicitly.
+  const tableRef = useRef<Table>(null);
+  useLayoutEffect(() => {
+    getUpdateRowHeights(tableRef.current)?.(0);
+  }, [rowHeights]);
+
+  // A layout effect, so an auto-height parent settles on the measured height before paint instead
+  // of painting one frame with the previous heights.
+  useLayoutEffect(() => {
+    onLayoutChange?.({ headerHeight, rowHeights });
+  }, [onLayoutChange, headerHeight, rowHeights]);
+
   useEffect(() => {
     document.fonts?.ready
       .then(() => {
@@ -232,9 +353,7 @@ export const DataTableWrapper = ({
   const columns = useMemo(
     () =>
       dataTable.columns.map((column, colIndex) => {
-        // eslint-disable-next-line security/detect-object-injection
         const columnWidth = effectiveColumnWidths[colIndex];
-        // eslint-disable-next-line security/detect-object-injection
         const columnOptions = dataOptions.columns[colIndex];
         const headerCellStyle = getCellStyles({
           isHeaderCell: true,
@@ -245,6 +364,7 @@ export const DataTableWrapper = ({
           <Column
             key={`col${colIndex}`}
             columnKey={`${colIndex}`}
+            cellClassName={colIndex === lastColumnIndex ? styles.lastColumn : undefined}
             isResizable={isResizable}
             minWidth={effectiveColumnMinWidth}
             maxWidth={effectiveColumnMaxWidth}
@@ -264,6 +384,7 @@ export const DataTableWrapper = ({
                     width={columnWidth}
                     padding={headerPadding}
                     ellipsizedLength={HEADER_ELLIPSIZED_LENGTH}
+                    wordWrap={isHeaderWordWrap}
                   />
                 </SortableTableColumnHeader>
               </Cell>
@@ -280,12 +401,12 @@ export const DataTableWrapper = ({
                 {...props}
               >
                 <CellDisplayValue
-                  // eslint-disable-next-line security/detect-object-injection
                   displayValue={dataTable.rows[rowIndex][colIndex].displayValue}
                   width={columnWidth}
                   padding={DATA_PADDING}
                   ellipsizedLength={DATA_ELLIPSIZED_LENGTH}
                   isHtml={'isHtml' in columnOptions ? columnOptions.isHtml : undefined}
+                  wordWrap={isRowsWordWrap}
                 />
               </Cell>
             )}
@@ -305,6 +426,9 @@ export const DataTableWrapper = ({
       isResizable,
       effectiveColumnMinWidth,
       effectiveColumnMaxWidth,
+      isHeaderWordWrap,
+      isRowsWordWrap,
+      lastColumnIndex,
     ],
   );
 
@@ -312,21 +436,28 @@ export const DataTableWrapper = ({
     () => (
       <div
         data-testid="data-table-wrapper"
-        className={styles.tableWrapper}
+        className={classnames(styles.tableWrapper, {
+          [styles.noOuterBorders]: !showOuterBorders,
+          [styles.noRowBorders]: !showRowBorders,
+          [styles.noColumnBorders]: !showColumnBorders,
+        })}
         style={{
           padding: `${verticalPadding}px ${horizontalPadding}px`,
           ['--csdk-table-column-resizer-color' as string]: themeSettings.general.brandColor,
         }}
       >
         <Table
+          ref={tableRef}
           className={styles.table}
-          rowHeight={customStyles?.rowHeight || ROW_HEIGHT}
+          rowHeight={baseRowHeight}
+          rowHeightGetter={rowHeightGetter}
           rowsCount={dataTable.rows.length}
           width={width - horizontalPadding * 2}
           height={height - verticalPadding * 2}
-          headerHeight={customStyles?.headerHeight || HEADER_HEIGHT}
+          headerHeight={headerHeight}
           isColumnResizing={false}
           onColumnResizeEndCallback={isResizable ? onColumnResizeEndCallback : undefined}
+          rowClassNameGetter={rowClassNameGetter}
         >
           {columns}
         </Table>
@@ -334,12 +465,18 @@ export const DataTableWrapper = ({
     ),
     [
       columns,
-      customStyles,
+      baseRowHeight,
+      rowHeightGetter,
+      headerHeight,
       dataTable,
       height,
       horizontalPadding,
       isResizable,
       onColumnResizeEndCallback,
+      rowClassNameGetter,
+      showColumnBorders,
+      showOuterBorders,
+      showRowBorders,
       themeSettings.general.brandColor,
       verticalPadding,
       width,

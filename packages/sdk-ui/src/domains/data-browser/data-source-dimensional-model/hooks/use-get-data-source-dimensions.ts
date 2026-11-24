@@ -1,11 +1,7 @@
 import { useMemo } from 'react';
 
-import {
-  DataSource,
-  Dimension,
-  getDimensionsFromDataSourceFields,
-  isDataSourceInfo,
-} from '@sisense/sdk-data';
+import type { DataSource, Dimension } from '@sisense/sdk-data';
+import { getDimensionsFromDataSourceFields, isDataSourceInfo } from '@sisense/sdk-data';
 
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context.js';
 import { withTracking } from '@/infra/decorators/hook-decorators/with-tracking.js';
@@ -28,17 +24,17 @@ export type DataSourceDimensionsState =
  * @public
  */
 export type DataSourceDimensionsLoadingState = {
-  /** Whether the dimensions are loading */
+  /** Whether the dimensions are loading. */
   isLoading: true;
-  /** Whether the dimensions load has failed */
+  /** Whether the dimensions load has failed. */
   isError: false;
-  /** Whether the dimensions load has succeeded */
+  /** Whether the dimensions load has succeeded. */
   isSuccess: false;
-  /** Error, if one occurred */
+  /** Error, if one occurred. */
   error: undefined;
-  /** Dimensions, if the load succeeded */
+  /** Dimensions, if the load succeeded. */
   dimensions: undefined;
-  /** Loading status */
+  /** Loading status. */
   status: 'loading';
 };
 
@@ -48,17 +44,17 @@ export type DataSourceDimensionsLoadingState = {
  * @public
  */
 export type DataSourceDimensionsErrorState = {
-  /** Whether the dimensions are loading */
+  /** Whether the dimensions are loading. */
   isLoading: false;
-  /** Whether the dimensions load has failed */
+  /** Whether the dimensions load has failed. */
   isError: true;
-  /** Whether the dimensions load has succeeded */
+  /** Whether the dimensions load has succeeded. */
   isSuccess: false;
-  /** Error, if one occurred */
+  /** Error, if one occurred. */
   error: Error;
-  /** Dimensions, if the load succeeded */
+  /** Dimensions, if the load succeeded. */
   dimensions: undefined;
-  /** Loading status */
+  /** Loading status. */
   status: 'error';
 };
 
@@ -68,17 +64,17 @@ export type DataSourceDimensionsErrorState = {
  * @public
  */
 export type DataSourceDimensionsSuccessState = {
-  /** Whether the dimensions are loading */
+  /** Whether the dimensions are loading. */
   isLoading: false;
-  /** Whether the dimensions load has failed */
+  /** Whether the dimensions load has failed. */
   isError: false;
-  /** Whether the dimensions load has succeeded */
+  /** Whether the dimensions load has succeeded. */
   isSuccess: true;
-  /** Error, if one occurred */
+  /** Error, if one occurred. */
   error: undefined;
-  /** Dimensions, if the load succeeded */
+  /** Dimensions, if the load succeeded. */
   dimensions: Dimension[];
-  /** Loading status */
+  /** Loading status. */
   status: 'success';
 };
 
@@ -92,19 +88,19 @@ export interface GetDataSourceDimensionsParams {
   dataSource: DataSource | undefined;
   /** Whether the query should be enabled. */
   enabled?: boolean;
-  /** The number of items to return */
+  /** The number of items to return. */
   count?: number;
-  /** The offset for pagination */
+  /** The offset for pagination. */
   offset?: number;
-  /** The search value to filter by */
+  /** The search value to filter by. */
   searchValue?: string;
 }
 
 /**
  * {@link useGetDataSourceDimensions} without tracking to be used inside other hooks or components.
  *
- * @param params - The parameters for getting the dimensions
- * @returns The dimensions state
+ * @param params - The parameters for getting the dimensions.
+ * @returns The dimensions state.
  * @internal
  */
 export function useGetDataSourceDimensionsInternal(
@@ -212,8 +208,8 @@ export function useGetDataSourceDimensionsInternal(
  * export default CodeExample;
  * ```
  *
- * @param params - The parameters for getting the dimensions
- * @returns The dimensions state
+ * @param params - The parameters for getting the dimensions.
+ * @returns The dimensions state.
  * @group Fusion Assets
  * @fusionEmbed
  * @public

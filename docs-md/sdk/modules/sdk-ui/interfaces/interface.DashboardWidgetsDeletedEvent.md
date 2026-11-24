@@ -19,7 +19,7 @@ after widgets are deleted.
 
 > **payload**: `string`[]
 
-The oids of the widgets deleted
+The oids of the widgets deleted.
 
 ***
 

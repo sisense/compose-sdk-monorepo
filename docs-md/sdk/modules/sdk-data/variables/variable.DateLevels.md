@@ -6,7 +6,7 @@ title: DateLevels
 
 > **`const`** **DateLevels**: `object`
 
-Levels for [DateDimension](../interfaces/interface.DateDimension.md)
+Levels for [DateDimension](../interfaces/interface.DateDimension.md).
 
 ## Type declaration
 

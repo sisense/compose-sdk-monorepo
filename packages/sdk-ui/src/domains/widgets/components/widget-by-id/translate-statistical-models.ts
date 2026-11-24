@@ -1,7 +1,7 @@
-import { ForecastFormulaOptions, TrendFormulaOptions } from '@sisense/sdk-data';
+import type { ForecastFormulaOptions, TrendFormulaOptions } from '@sisense/sdk-data';
 
-import { StyledMeasureColumn } from '../../../../types.js';
-import { StatisticalModels } from './types.js';
+import type { StyledMeasureColumn } from '../../../../types.js';
+import type { StatisticalModels } from './types.js';
 
 /**
  * Temporary internal flag to enable/disable statistical models in the data options.
@@ -9,10 +9,10 @@ import { StatisticalModels } from './types.js';
 const ENABLE_STATISTICAL_MODELS = true;
 
 /**
- * Translate forecast model type from DTO to CSDK Model
+ * Translate forecast model type from DTO to CSDK Model.
  *
- * @param modelType - Forecast model type from DTO
- * @returns Forecast model type from CSDK Model
+ * @param modelType - Forecast model type from DTO.
+ * @returns Forecast model type from CSDK Model.
  */
 const translateForecastModelTypeFromDto = (
   modelType: NonNullable<StatisticalModels['forecast']>['modelType'],
@@ -32,10 +32,10 @@ const translateForecastModelTypeFromDto = (
 };
 
 /**
- * Translate forecast model type from CSDK Model to DTO
+ * Translate forecast model type from CSDK Model to DTO.
  *
- * @param modelType - Forecast model type from CSDK Model
- * @returns Forecast model type from DTO
+ * @param modelType - Forecast model type from CSDK Model.
+ * @returns Forecast model type from DTO.
  */
 const translateForecastModelTypeToDto = (
   modelType: ForecastFormulaOptions['modelType'],
@@ -55,10 +55,10 @@ const translateForecastModelTypeToDto = (
 };
 
 /**
- * Translate trend model type from DTO to CSDK Model
+ * Translate trend model type from DTO to CSDK Model.
  *
- * @param modelType - Trend model type from DTO
- * @returns Trend model type from CSDK Model
+ * @param modelType - Trend model type from DTO.
+ * @returns Trend model type from CSDK Model.
  */
 const translateTrendModelTypeFromDto = (
   modelType: NonNullable<StatisticalModels['trend']>['trendType'],
@@ -78,10 +78,10 @@ const translateTrendModelTypeFromDto = (
 };
 
 /**
- * Translate trend model type from CSDK Model to DTO
+ * Translate trend model type from CSDK Model to DTO.
  *
- * @param modelType - Trend model type from CSDK Model
- * @returns Trend model type from DTO
+ * @param modelType - Trend model type from CSDK Model.
+ * @returns Trend model type from DTO.
  */
 const translateTrendModelTypeToDto = (
   modelType: TrendFormulaOptions['modelType'],
@@ -151,7 +151,7 @@ export function applyStatisticalModels(
 }
 
 /**
- * Create statistical models from styled measure column
+ * Create statistical models from styled measure column.
  */
 export function createStatisticalModels(
   column: StyledMeasureColumn,

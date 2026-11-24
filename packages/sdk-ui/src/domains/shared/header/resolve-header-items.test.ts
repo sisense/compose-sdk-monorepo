@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { resolveHeaderItems } from './resolve-header-items.js';
-import { HeaderItem, ResolvedHeaderItem } from './types.js';
+import type { HeaderItem, ResolvedHeaderItem } from './types.js';
 
 const noop = () => null;
 

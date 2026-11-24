@@ -122,8 +122,8 @@ const HINT_MATCH_BY_OP: Partial<
  * Uses `Dropdown`'s `hint` mode under the field while typing. Suggestions are
  * optional — the user can enter any text, not only existing members. Arrow keys
  * move the highlight; Enter commits it; Escape clears the highlight.
- * @param props - Entry key, value handlers, member catalogue, and field chrome
- * @returns The text field and, while typing, the matching member hint list
+ * @param props - Entry key, value handlers, member catalogue, and field chrome.
+ * @returns The text field and, while typing, the matching member hint list.
  */
 function ConditionTextEntry({
   entryKey,
@@ -261,8 +261,8 @@ function ConditionTextEntry({
 }
 
 /**
- * @param props - Attribute, linked filter, and publish callback
- * @returns The Condition trigger and its drill-in panel
+ * @param props - Attribute, linked filter, and publish callback.
+ * @returns The Condition trigger and its drill-in panel.
  */
 export function ConditionFilterText({
   attribute,

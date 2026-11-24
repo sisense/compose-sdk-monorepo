@@ -1,7 +1,8 @@
-import { ComponentRef, reflectComponentType, Type } from '@angular/core';
+import type { ComponentRef, Type } from '@angular/core';
+import { reflectComponentType } from '@angular/core';
 import { type ExternalComponentAdapter } from '@sisense/sdk-ui-preact/internal';
 
-import { DynamicRenderer } from './dynamic-renderer.service';
+import type { DynamicRenderer } from './dynamic-renderer.service';
 
 /**
  * Adapter class that manages the lifecycle of an Angular component
@@ -23,7 +24,7 @@ export class AngularComponentAdapter<Props> implements ExternalComponentAdapter<
 
   private isDestroyed = false;
 
-  /** Set of property names declared as @Input() on the component */
+  /** Set of property names declared as @Input() on the component. */
   private inputNames: Set<string>;
 
   constructor(private dynamicRenderer: DynamicRenderer, private componentClass: Type<Props>) {
@@ -38,8 +39,8 @@ export class AngularComponentAdapter<Props> implements ExternalComponentAdapter<
    * Mounts the Angular component into the container element.
    * This should only be called once when the Preact wrapper mounts.
    *
-   * @param container - The DOM element to mount the Angular component into
-   * @param props - Initial props to pass to the component
+   * @param container - The DOM element to mount the Angular component into.
+   * @param props - Initial props to pass to the component.
    */
   mount(container: HTMLElement, props: Props): void {
     if (this.componentRef || this.isDestroyed) {
@@ -59,7 +60,7 @@ export class AngularComponentAdapter<Props> implements ExternalComponentAdapter<
    * hook execution. Uses direct assignment for non-input properties
    * (e.g., event callbacks).
    *
-   * @param props - New props to apply to the component
+   * @param props - New props to apply to the component.
    */
   update(props: Props): void {
     if (!this.componentRef || this.isDestroyed) {

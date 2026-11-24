@@ -1,4 +1,5 @@
-import { asBuiltInHeaderItem, HeaderItem } from '@/domains/shared/header';
+import type { HeaderItem } from '@/domains/shared/header';
+import { asBuiltInHeaderItem } from '@/domains/shared/header';
 import { WidgetHeaderTargets } from '@/domains/widgets/shared/widget-header/widget-header-targets';
 
 import { NarrativeTriggerButton } from './narrative-trigger-button';

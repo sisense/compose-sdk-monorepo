@@ -12,7 +12,7 @@ Base interface for filter. See [filterFactory](../factories/namespace.filterFact
 
 > **`readonly`** **filterType**: `string`
 
-Filter type
+Filter type.
 
 ***
 
@@ -36,4 +36,4 @@ Label displayed in UI.
 
 > **`readonly`** **type**: `string`
 
-Element type
+Element type.

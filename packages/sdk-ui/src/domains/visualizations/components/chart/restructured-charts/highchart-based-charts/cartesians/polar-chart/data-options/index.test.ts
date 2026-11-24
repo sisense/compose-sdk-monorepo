@@ -54,11 +54,11 @@ describe('polar-chart data-options', () => {
       expect(translateCartesianChartDataOptions).toHaveBeenCalledWith(mockDataOptions);
 
       // Test getAttributes delegation
-      dataOptionsTranslators.getAttributes(mockInternalDataOptions as any);
+      dataOptionsTranslators.getAttributes(mockInternalDataOptions);
       expect(getCartesianAttributes).toHaveBeenCalledWith(mockInternalDataOptions);
 
       // Test getMeasures delegation
-      dataOptionsTranslators.getMeasures(mockInternalDataOptions as any);
+      dataOptionsTranslators.getMeasures(mockInternalDataOptions);
       expect(getCartesianMeasures).toHaveBeenCalledWith(mockInternalDataOptions);
 
       // Test isCorrectDataOptions delegation
@@ -66,7 +66,7 @@ describe('polar-chart data-options', () => {
       expect(isCartesianChartDataOptions).toHaveBeenCalledWith(mockDataOptions);
 
       // Test isCorrectDataOptionsInternal delegation
-      dataOptionsTranslators.isCorrectDataOptionsInternal(mockInternalDataOptions as any);
+      dataOptionsTranslators.isCorrectDataOptionsInternal(mockInternalDataOptions);
       expect(isCartesianChartDataOptionsInternal).toHaveBeenCalledWith(mockInternalDataOptions);
     });
   });

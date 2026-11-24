@@ -2,7 +2,7 @@
 import { DimensionalCalculatedMeasure } from '@sisense/sdk-data';
 import { trackProductEvent } from '@sisense/sdk-tracking';
 import { renderHook, waitFor } from '@testing-library/react';
-import { Mock } from 'vitest';
+import type { Mock } from 'vitest';
 
 import { TranslatableError } from '@/infra/translation/translatable-error';
 

@@ -26,7 +26,7 @@ describe('readPluginConfig', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('reads and parses plugin.json from distPath', async () => {
-    mockedReadFile.mockResolvedValueOnce(JSON.stringify(PLUGIN_CONFIG) as any);
+    mockedReadFile.mockResolvedValueOnce(JSON.stringify(PLUGIN_CONFIG));
     const result = await readPluginConfig(DIST_PATH);
     expect(result).toEqual(PLUGIN_CONFIG);
   });
@@ -64,8 +64,8 @@ describe('run', () => {
     // Use mockImplementation so early-exit tests don't leave stale queued values
     mockedReadFile.mockImplementation(async (filePath: unknown) => {
       const p = String(filePath);
-      if (p.endsWith('plugin.json')) return JSON.stringify(PLUGIN_CONFIG) as any;
-      return Buffer.from('zip-bytes') as any; // zip file
+      if (p.endsWith('plugin.json')) return JSON.stringify(PLUGIN_CONFIG);
+      return Buffer.from('zip-bytes'); // zip file
     });
 
     mockFetch.mockResolvedValue({ status: 200, text: async () => 'ok' });

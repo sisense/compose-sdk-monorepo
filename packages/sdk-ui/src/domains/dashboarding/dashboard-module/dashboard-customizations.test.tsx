@@ -1,17 +1,17 @@
-import { FunctionComponent } from 'react';
+import type { FunctionComponent } from 'react';
 
 import { act, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { MockedSisenseContextProvider } from '@/__test-helpers__';
 import { withHeaderItem } from '@/domains/dashboarding/dashboard-helpers';
-import { DashboardProps } from '@/domains/dashboarding/types';
+import type { DashboardProps } from '@/domains/dashboarding/types';
 import { useComposedDashboardInternal } from '@/domains/dashboarding/use-composed-dashboard';
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { ModalProvider } from '@/infra/contexts/modal-provider/modal-provider';
-import { Module } from '@/infra/modules';
+import type { Module } from '@/infra/modules';
 
-import { DashboardCustomization, DashboardStateApi } from './types.js';
+import type { DashboardCustomization, DashboardStateApi } from './types.js';
 
 const makeWidget = (id: string): WidgetProps => ({
   id,

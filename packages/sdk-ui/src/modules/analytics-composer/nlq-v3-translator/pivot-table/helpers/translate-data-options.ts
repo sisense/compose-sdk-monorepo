@@ -4,7 +4,7 @@
  */
 import type { PivotTableDataOptions } from '@/domains/visualizations/core/chart-data-options/types.js';
 
-import { NlqTranslationError } from '../../../types.js';
+import type { NlqTranslationError } from '../../../types.js';
 import { translateSingleAxisFromJSON } from '../../shared/data-options/index.js';
 import { dataOptionsPath } from '../../shared/utils/error-path.js';
 import type { InternalDataSchemaContext, PivotTableDataOptionsJSON } from '../../types.js';
@@ -62,5 +62,5 @@ export function translatePivotTableDataOptionsFromJSON(
   }
 
   // Object shape is produced by pivot axis translators and matches PivotTableDataOptions.
-  return translationErrors.length > errorsBefore ? null : (result as PivotTableDataOptions);
+  return translationErrors.length > errorsBefore ? null : result;
 }

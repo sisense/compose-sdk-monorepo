@@ -10,9 +10,9 @@ title: SelectedMember
 
 > **inactive**?: `boolean`
 
-Boolean flag whether the member is inactive
+Boolean flag whether the member is inactive.
 
-If not specified, the default value is `false`
+If not specified, the default value is `false`.
 
 ***
 
@@ -20,7 +20,7 @@ If not specified, the default value is `false`
 
 > **key**: `string`
 
-Key of the member
+Key of the member.
 
 ***
 
@@ -28,4 +28,4 @@ Key of the member
 
 > **title**: `string`
 
-Title of the member
+Title of the member.

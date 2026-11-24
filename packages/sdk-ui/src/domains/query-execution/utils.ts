@@ -1,11 +1,11 @@
 import { getFilterListAndRelationsJaql } from '@sisense/sdk-data';
 
-import {
+import type {
   PivotQueryDescription,
   QueryDescription,
 } from '@/domains/query-execution/core/execute-query';
 
-import { ExecutePivotQueryParams, ExecuteQueryParams } from './types';
+import type { ExecutePivotQueryParams, ExecuteQueryParams } from './types';
 
 export function convertToQueryDescription<T extends ExecuteQueryParams | ExecutePivotQueryParams>(
   params: T,

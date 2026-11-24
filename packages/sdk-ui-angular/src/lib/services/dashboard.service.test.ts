@@ -8,12 +8,12 @@ import {
   getDashboardModels,
 } from '@sisense/sdk-ui-preact/internal';
 import { BehaviorSubject } from 'rxjs';
-import { Mock, Mocked } from 'vitest';
+import type { Mock, Mocked } from 'vitest';
 
-import { DashboardModel } from '../components/dashboard/dashboard-model';
+import type { DashboardModel } from '../components/dashboard/dashboard-model';
 import { DashboardService } from './dashboard.service';
-import { SisenseContextService } from './sisense-context.service';
-import { ThemeService } from './theme.service';
+import type { SisenseContextService } from './sisense-context.service';
+import type { ThemeService } from './theme.service';
 
 vi.mock('../decorators/trackable.decorator', () => ({
   TrackableService: (_target: any, _key: string, descriptor: PropertyDescriptor) => descriptor,

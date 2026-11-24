@@ -24,17 +24,13 @@ export type AxisType = 'dimension' | 'measure';
 export function adaptDimensionsToStyledColumn(
   items: DimensionTranslationItem[],
 ): (Attribute | StyledColumn)[] {
-  return items.map(({ attribute, style }) =>
-    style ? ({ column: attribute, ...style } as StyledColumn) : attribute,
-  );
+  return items.map(({ attribute, style }) => (style ? { column: attribute, ...style } : attribute));
 }
 
 export function adaptMeasuresToStyledMeasureColumn(
   items: MeasureTranslationItem[],
 ): (Measure | StyledMeasureColumn)[] {
-  return items.map(({ measure, style }) =>
-    style ? ({ column: measure, ...style } as StyledMeasureColumn) : measure,
-  );
+  return items.map(({ measure, style }) => (style ? { column: measure, ...style } : measure));
 }
 
 export function toDimensionItemsJSON(

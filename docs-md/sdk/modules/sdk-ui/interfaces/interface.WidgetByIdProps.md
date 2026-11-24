@@ -4,7 +4,7 @@ title: WidgetByIdProps
 
 # Interface WidgetByIdProps
 
-Props for the [WidgetById](../fusion-assets/function.WidgetById.md) component
+Props for the [WidgetById](../fusion-assets/function.WidgetById.md) component.
 
 ## Properties
 
@@ -14,7 +14,7 @@ Props for the [WidgetById](../fusion-assets/function.WidgetById.md) component
 
 > **filters**?: [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Filters that will slice query results
+Filters that will slice query results.
 
 Provided filters will be merged with the existing filters from the widget configuration.
 
@@ -49,7 +49,7 @@ query. To clear a highlight, remove it from the array.
 
 > **includeDashboardFilters**?: `boolean`
 
-Boolean flag whether to include dashboard filters in the widget's `filters` and `highlights`
+Boolean flag whether to include dashboard filters in the widget's `filters` and `highlights`.
 
 If not specified, the default value is `false`.
 
@@ -59,7 +59,7 @@ If not specified, the default value is `false`.
 
 > **config**?: [`WidgetConfig`](../type-aliases/type-alias.WidgetConfig.md)
 
-Configuration of the widget
+Configuration of the widget.
 
 ***
 
@@ -67,7 +67,7 @@ Configuration of the widget
 
 > **dashboardOid**: `string`
 
-Identifier of the dashboard that contains the widget
+Identifier of the dashboard that contains the widget.
 
 ***
 
@@ -75,7 +75,7 @@ Identifier of the dashboard that contains the widget
 
 > **description**?: `string`
 
-Description of the widget
+Description of the widget.
 
 If not specified, it takes the existing value from the widget configuration.
 
@@ -85,11 +85,11 @@ If not specified, it takes the existing value from the widget configuration.
 
 > **highlightSelectionDisabled**?: `boolean`
 
-Boolean flag whether selecting data points triggers highlight filter of the selected data
+Boolean flag whether selecting data points triggers highlight filter of the selected data.
 
-Recommended to turn on when the Chart Widget component is enhanced with data drilldown by the Drilldown Widget component
+Recommended to turn on when the Chart Widget component is enhanced with data drilldown by the Drilldown Widget component.
 
-If not specified, the default value is `false`
+If not specified, the default value is `false`.
 
 ***
 
@@ -97,7 +97,7 @@ If not specified, the default value is `false`
 
 > **id**?: `string`
 
-Widget identifier
+Widget identifier.
 
 Used to identify the widget when exporting its data (for example, the "Download as Excel" action).
 
@@ -115,7 +115,7 @@ Style options for the widget including the widget container and the chart or tab
 
 > **title**?: `string`
 
-Title of the widget
+Title of the widget.
 
 If not specified, it takes the existing value from the widget configuration.
 
@@ -125,7 +125,7 @@ If not specified, it takes the existing value from the widget configuration.
 
 > **widgetOid**: `string`
 
-Identifier of the widget
+Identifier of the widget.
 
 ### Callbacks
 
@@ -143,7 +143,7 @@ This callback is not supported for Areamap Chart, Scattermap Chart, Table, and P
 
 > **onDataPointClick**?: [`AreamapDataPointEventHandler`](../type-aliases/type-alias.AreamapDataPointEventHandler.md) \| [`BoxplotDataPointEventHandler`](../type-aliases/type-alias.BoxplotDataPointEventHandler.md) \| [`CalendarHeatmapDataPointEventHandler`](../type-aliases/type-alias.CalendarHeatmapDataPointEventHandler.md) \| [`DataPointEventHandler`](../type-aliases/type-alias.DataPointEventHandler.md) \| [`IndicatorDataPointEventHandler`](../type-aliases/type-alias.IndicatorDataPointEventHandler.md) \| [`KpiDataPointEventHandler`](../type-aliases/type-alias.KpiDataPointEventHandler.md) \| [`ScatterDataPointEventHandler`](../type-aliases/type-alias.ScatterDataPointEventHandler.md) \| [`ScattermapDataPointEventHandler`](../type-aliases/type-alias.ScattermapDataPointEventHandler.md)
 
-Click handler callback for a data point
+Click handler callback for a data point.
 
 ***
 
@@ -151,7 +151,7 @@ Click handler callback for a data point
 
 > **onDataPointContextMenu**?: [`BoxplotDataPointEventHandler`](../type-aliases/type-alias.BoxplotDataPointEventHandler.md) \| [`CalendarHeatmapDataPointEventHandler`](../type-aliases/type-alias.CalendarHeatmapDataPointEventHandler.md) \| [`DataPointEventHandler`](../type-aliases/type-alias.DataPointEventHandler.md) \| [`KpiDataPointEventHandler`](../type-aliases/type-alias.KpiDataPointEventHandler.md) \| [`ScatterDataPointEventHandler`](../type-aliases/type-alias.ScatterDataPointEventHandler.md)
 
-Context menu handler callback for a data point
+Context menu handler callback for a data point.
 
 ***
 
@@ -159,7 +159,7 @@ Context menu handler callback for a data point
 
 > **onDataPointsSelected**?: [`CalendarHeatmapDataPointsEventHandler`](../type-aliases/type-alias.CalendarHeatmapDataPointsEventHandler.md) \| [`DataPointsEventHandler`](../type-aliases/type-alias.DataPointsEventHandler.md) \| [`ScatterDataPointsEventHandler`](../type-aliases/type-alias.ScatterDataPointsEventHandler.md)
 
-Handler callback for selection of multiple data points
+Handler callback for selection of multiple data points.
 
 ***
 

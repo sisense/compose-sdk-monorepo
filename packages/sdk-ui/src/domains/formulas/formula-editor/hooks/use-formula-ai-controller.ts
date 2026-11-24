@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { DataSource } from '@sisense/sdk-data';
 
+import { i18nextInstance } from '@/infra/translation/initialize-i18n';
+
 import { validateFormula } from '../core/client-validation';
 import type {
   FormulaAiSuggestion,
@@ -165,7 +167,11 @@ export function useFormulaAiController(params: FormulaAiControllerParams): Formu
           });
         } catch (err) {
           if (!controller.signal.aborted) {
-            setGenerateError(err instanceof Error ? err.message : 'The AI request failed.');
+            setGenerateError(
+              err instanceof Error
+                ? err.message
+                : i18nextInstance.t('formulaEditor.ai.errors.requestFailed'),
+            );
           }
         } finally {
           endRequest(controller);
@@ -196,7 +202,11 @@ export function useFormulaAiController(params: FormulaAiControllerParams): Formu
         if (!controller.signal.aborted) setExplanation(text);
       } catch (err) {
         if (!controller.signal.aborted) {
-          setExplainError(err instanceof Error ? err.message : 'The AI request failed.');
+          setExplainError(
+            err instanceof Error
+              ? err.message
+              : i18nextInstance.t('formulaEditor.ai.errors.requestFailed'),
+          );
         }
       } finally {
         endRequest(controller);

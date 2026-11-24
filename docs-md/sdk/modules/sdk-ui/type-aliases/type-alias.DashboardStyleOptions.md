@@ -14,7 +14,7 @@ Style options for the dashboard.
 
 **backgroundColor**?: `string`
 
-Background color
+Background color.
 
 ***
 
@@ -22,7 +22,7 @@ Background color
 
 **dividerLineColor**?: `string`
 
-Divider line color
+Divider line color.
 
 ***
 
@@ -30,7 +30,7 @@ Divider line color
 
 **dividerLineWidth**?: `number`
 
-Width of the divider line between widgets
+Width of the divider line between widgets.
 
 ***
 
@@ -38,4 +38,4 @@ Width of the divider line between widgets
 
 **palette**?: [`ColorPaletteTheme`](type-alias.ColorPaletteTheme.md)
 
-Collection of colors used to color various elements
+Collection of colors used to color various elements.

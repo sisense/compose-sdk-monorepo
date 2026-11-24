@@ -1,4 +1,5 @@
-import { type FunctionComponent, PropsWithChildren } from 'react';
+import type { PropsWithChildren } from 'react';
+import { type FunctionComponent } from 'react';
 
 import { DashboardModule } from '@/domains/dashboarding/dashboard-module/dashboard-module.js';
 import { EmotionCacheProvider } from '@/infra/contexts/emotion-cache-provider';
@@ -6,11 +7,12 @@ import { MenuProvider } from '@/infra/contexts/menu-provider/menu-provider';
 import { ModalProvider } from '@/infra/contexts/modal-provider/modal-provider';
 import { ModuleProvider } from '@/infra/modules';
 
-import { CustomContextProviderProps } from '../../../types';
+import type { CustomContextProviderProps } from '../../../types';
 import { ErrorBoundary } from '../../error-boundary/error-boundary';
 import { I18nProvider } from '../../translation/i18n-provider';
 import { ThemeProvider } from '../theme-provider';
-import { SisenseContext, SisenseContextPayload } from './sisense-context';
+import type { SisenseContextPayload } from './sisense-context';
+import { SisenseContext } from './sisense-context';
 import { SisenseQueryClientProvider } from './sisense-query-client-provider';
 
 /** @internal */

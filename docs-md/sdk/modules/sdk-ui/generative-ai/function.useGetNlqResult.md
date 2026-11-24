@@ -18,7 +18,7 @@ React hook that enables natural language query (NLQ) against a data model or per
 
 [`UseGetNlqResultState`](../interfaces/interface.UseGetNlqResultState.md)
 
-NLQ load state that contains the status of the execution, the result (data) as WidgetProps
+NLQ load state that contains the status of the execution, the result (data) as WidgetProps.
 
 ## Example
 

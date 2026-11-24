@@ -14,7 +14,7 @@ State of a dashboard models load that has failed.
 
 **dashboards**: `undefined`
 
-The result dashboard models if the load has succeeded
+The result dashboard models if the load has succeeded.
 
 ***
 
@@ -22,7 +22,7 @@ The result dashboard models if the load has succeeded
 
 **error**: `Error`
 
-The error if any occurred
+The error if any occurred.
 
 ***
 
@@ -30,7 +30,7 @@ The error if any occurred
 
 **isError**: `true`
 
-Whether the dashboard models load has failed
+Whether the dashboard models load has failed.
 
 ***
 
@@ -38,7 +38,7 @@ Whether the dashboard models load has failed
 
 **isLoading**: `false`
 
-Whether the dashboard models is loading
+Whether the dashboard models is loading.
 
 ***
 
@@ -46,7 +46,7 @@ Whether the dashboard models is loading
 
 **isSuccess**: `false`
 
-Whether the dashboard models load has succeeded
+Whether the dashboard models load has succeeded.
 
 ***
 
@@ -54,4 +54,4 @@ Whether the dashboard models load has succeeded
 
 **status**: `"error"`
 
-The status of the dashboard models load
+The status of the dashboard models load.

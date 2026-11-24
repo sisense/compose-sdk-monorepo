@@ -1,4 +1,4 @@
-import { type FunctionComponent, useEffect } from 'react';
+import { type FunctionComponent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { applyOpacity } from '@/shared/utils/color/color-interpolation';
@@ -38,7 +38,6 @@ function SetupIcon({ size }: { size: number }) {
 type FilterWidgetSetupProps = {
   /** Opens the host widget editor. Omit to render a non-interactive button. */
   onSetup?: () => void;
-  onReady?: () => void;
   controlStyleOptions?: FilterWidgetControlStyleOptions;
   /** Mirrors the dropdown root so tests can assert value type on the empty state. */
   attributeValueType?: string | null;
@@ -49,7 +48,6 @@ type FilterWidgetSetupProps = {
  */
 export const FilterWidgetSetup: FunctionComponent<FilterWidgetSetupProps> = ({
   onSetup,
-  onReady,
   controlStyleOptions,
   attributeValueType,
 }) => {
@@ -57,12 +55,6 @@ export const FilterWidgetSetup: FunctionComponent<FilterWidgetSetupProps> = ({
   const palette = useFieldPalette(controlStyleOptions);
   const emptySetup = filterWidgetDesign.emptySetup;
   const clickable = typeof onSetup === 'function';
-
-  useEffect(() => {
-    onReady?.();
-    // Mount-only: the host uses this as widget `domready`.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   return (
     <div

@@ -39,6 +39,7 @@ export const streamgraph = defineBuiltInWidget({
         },
         { name: 'breakBy', type: 'dimension', maxItems: 1, canColorMembers: true },
       ] as const),
+      selection: ['category'],
     },
   },
   styleOptions: { defaults: STREAMGRAPH_STYLE_DEFAULTS },

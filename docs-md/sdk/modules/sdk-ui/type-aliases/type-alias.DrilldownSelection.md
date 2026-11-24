@@ -6,7 +6,7 @@ title: DrilldownSelection
 
 > **DrilldownSelection**: `object`
 
-Selection for the drilldown
+Selection for the drilldown.
 
 ## Type declaration
 
@@ -14,7 +14,7 @@ Selection for the drilldown
 
 **nextDimension**: [`Attribute`](../../sdk-data/interfaces/interface.Attribute.md)
 
-Dimension to drilldown to
+Dimension to drilldown to.
 
 ***
 
@@ -22,4 +22,4 @@ Dimension to drilldown to
 
 **points**: [`ChartDataPoint`](type-alias.ChartDataPoint.md)[]
 
-Points selected for drilldown
+Points selected for drilldown.

@@ -57,7 +57,7 @@ The configuration for the dashboard.
 
 > **`readonly`** **defaultDataSource**?: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-The default data source to use for the dashboard
+The default data source to use for the dashboard.
 
 ***
 
@@ -65,7 +65,7 @@ The default data source to use for the dashboard
 
 > **`readonly`** **filters**?: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-The dashboard filters to be applied to each of the widgets based on the widget filter options
+The dashboard filters to be applied to each of the widgets based on the widget filter options.
 
 ***
 
@@ -81,7 +81,7 @@ Dashboard layout options.
 
 > **`readonly`** **styleOptions**?: [`DashboardStyleOptions`](../../sdk-ui/type-aliases/type-alias.DashboardStyleOptions.md)
 
-The style options for the dashboard
+The style options for the dashboard.
 
 ***
 
@@ -89,7 +89,7 @@ The style options for the dashboard
 
 > **`readonly`** **title**?: `string`
 
-The title of the dashboard
+The title of the dashboard.
 
 ***
 
@@ -97,7 +97,7 @@ The title of the dashboard
 
 > **`readonly`** **widgets**: [`WidgetProps`](../type-aliases/type-alias.WidgetProps.md)[]
 
-The widgets to render in the dashboard
+The widgets to render in the dashboard.
 
 ***
 
@@ -105,4 +105,4 @@ The widgets to render in the dashboard
 
 > **`readonly`** **widgetsOptions**?: [`WidgetsOptions`](../type-aliases/type-alias.WidgetsOptions.md)
 
-The options for each of the widgets
+The options for each of the widgets.

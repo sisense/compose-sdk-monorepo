@@ -16,14 +16,14 @@ cascading behavior ensures that all filters are applied sequentially.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `filters` | [`Filter`](../../../interfaces/interface.Filter.md)[] | Array of dependent filters |
-| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter |
+| `filters` | [`Filter`](../../../interfaces/interface.Filter.md)[] | Array of dependent filters. |
+| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter. |
 
 ## Returns
 
 [`Filter`](../../../interfaces/interface.Filter.md)
 
-A filter instance
+A filter instance.
 
 ## Example
 

@@ -12,7 +12,7 @@ title: IndicatorDataPointEvent
 
 **nativeEvent**: `MouseEvent`
 
-Native MouseEvent
+Native MouseEvent.
 
 ***
 
@@ -20,4 +20,4 @@ Native MouseEvent
 
 **point**: [`IndicatorDataPoint`](type-alias.IndicatorDataPoint.md)
 
-Data point that was clicked
+Data point that was clicked.

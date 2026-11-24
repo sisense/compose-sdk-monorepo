@@ -13,49 +13,49 @@ import type { TextWidgetDataPoint } from '@sisense/sdk-ui-preact/internal';
 
 /** @public */
 export type DataPointEvent = {
-  /** Data point that was clicked */
+  /** Data point that was clicked. */
   point: DataPoint;
-  /** Native PointerEvent */
+  /** Native PointerEvent. */
   nativeEvent: PointerEvent;
 };
 
 /** @public */
 export type ScatterDataPointEvent = {
-  /** Data point that was clicked */
+  /** Data point that was clicked. */
   point: ScatterDataPoint;
-  /** Native PointerEvent */
+  /** Native PointerEvent. */
   nativeEvent: PointerEvent;
 };
 
 /** @public */
 export type AreamapDataPointEvent = {
-  /** Data point that was clicked */
+  /** Data point that was clicked. */
   point: AreamapDataPoint;
-  /** Native MouseEvent */
+  /** Native MouseEvent. */
   nativeEvent: MouseEvent;
 };
 
 /** @public */
 export type ScattermapDataPointEvent = {
-  /** Data point that was clicked */
+  /** Data point that was clicked. */
   point: ScattermapDataPoint;
-  /** Native MouseEvent */
+  /** Native MouseEvent. */
   nativeEvent: MouseEvent;
 };
 
 /** @public */
 export type BoxplotDataPointEvent = {
-  /** Data point that was clicked */
+  /** Data point that was clicked. */
   point: BoxplotDataPoint;
-  /** Native PointerEvent */
+  /** Native PointerEvent. */
   nativeEvent: PointerEvent;
 };
 
 /** @public */
 export type IndicatorDataPointEvent = {
-  /** Data point that was clicked */
+  /** Data point that was clicked. */
   point: IndicatorDataPoint;
-  /** Native MouseEvent */
+  /** Native MouseEvent. */
   nativeEvent: MouseEvent;
 };
 
@@ -65,33 +65,33 @@ export type IndicatorDataPointEvent = {
  * @public
  */
 export type KpiDataPointEvent = {
-  /** Data point that was clicked or right-clicked */
+  /** Data point that was clicked or right-clicked. */
   point: KpiDataPoint;
-  /** Native MouseEvent */
+  /** Native MouseEvent. */
   nativeEvent: MouseEvent;
 };
 
 /** @public */
 export type CalendarHeatmapDataPointEvent = {
-  /** Data point that was clicked */
+  /** Data point that was clicked. */
   point: CalendarHeatmapDataPoint;
-  /** Native PointerEvent */
+  /** Native PointerEvent. */
   nativeEvent: PointerEvent;
 };
 
 /** @public */
 export type CalendarHeatmapDataPointsEvent = {
-  /** Data points that were selected */
+  /** Data points that were selected. */
   points: CalendarHeatmapDataPoint[];
-  /** Native MouseEvent */
+  /** Native MouseEvent. */
   nativeEvent: MouseEvent;
 };
 
 /** @public */
 export type TextWidgetDataPointEvent = {
-  /** Data point that was clicked */
+  /** Data point that was clicked. */
   point: TextWidgetDataPoint;
-  /** Native MouseEvent */
+  /** Native MouseEvent. */
   nativeEvent: MouseEvent;
 };
 
@@ -127,33 +127,33 @@ export type WidgetDataPointContextMenuEvent =
 
 /** @public */
 export type DataPointsEvent = {
-  /** Data points that were selected */
+  /** Data points that were selected. */
   points: DataPoint[];
-  /** Native MouseEvent */
+  /** Native MouseEvent. */
   nativeEvent: MouseEvent;
 };
 
 /** @public */
 export type ScatterDataPointsEvent = {
-  /** Data points that were selected */
+  /** Data points that were selected. */
   points: ScatterDataPoint[];
-  /** Native MouseEvent */
+  /** Native MouseEvent. */
   nativeEvent: MouseEvent;
 };
 
 /** @public */
 export type BoxplotDataPointsEvent = {
-  /** Data point that were selected */
+  /** Data point that were selected. */
   points: BoxplotDataPoint[];
-  /** Native MouseEvent */
+  /** Native MouseEvent. */
   nativeEvent: MouseEvent;
 };
 
 /** @public */
 export type PivotTableDataPointEvent = {
-  /** Data point that was clicked */
+  /** Data point that was clicked. */
   point: PivotTableDataPoint;
-  /** Native MouseEvent */
+  /** Native MouseEvent. */
   nativeEvent: MouseEvent;
 };
 
@@ -172,7 +172,7 @@ export type ChartDataPointsEvent =
 export type DataPointEventHandler = (event: DataPointEvent) => void;
 
 /**
- * Click handler for when a scatter data point is clicked
+ * Click handler for when a scatter data point is clicked.
  *
  * @public
  */
@@ -261,7 +261,7 @@ export type ScatterDataPointsEventHandler = (event: ScatterDataPointsEvent) => v
 export type DataPointsEventHandler = (event: DataPointsEvent) => void;
 
 /**
- * Click handler for when a calendar-heatmap data point is clicked
+ * Click handler for when a calendar-heatmap data point is clicked.
  *
  * @public
  */

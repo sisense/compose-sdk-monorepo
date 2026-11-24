@@ -1,10 +1,10 @@
-import { CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 
 import { Checkbox } from '../../../common/index.js';
 import { DropdownSelectLabel, SelectItemContainer } from './base.js';
-import { SelectItem } from './types.js';
+import type { SelectItem } from './types.js';
 
 type MultiSelectItemProps<Value> = SelectItem<Value> & {
   selected: boolean;

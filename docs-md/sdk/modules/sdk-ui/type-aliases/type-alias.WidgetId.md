@@ -6,4 +6,4 @@ title: WidgetId
 
 > **WidgetId**: `string`
 
-Widget ID
+Widget ID.

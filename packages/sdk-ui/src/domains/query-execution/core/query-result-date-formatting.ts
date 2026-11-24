@@ -1,17 +1,10 @@
-/* eslint-disable max-params */
-
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-import { Data, getDateMeasureAttribute, isDatetime } from '@sisense/sdk-data';
-import type { Cell, Column, QueryResultData } from '@sisense/sdk-data';
+import { getDateMeasureAttribute, isDatetime } from '@sisense/sdk-data';
+import type { Cell, Column, Data, QueryResultData } from '@sisense/sdk-data';
 
 import { isMeasureColumn } from '@/domains/visualizations/core/chart-data-options/utils';
 import { NOT_AVAILABLE_DATA_VALUE } from '@/shared/const';
 
-import { StyledColumn } from '../../visualizations/core/chart-data-options/types.js';
+import type { StyledColumn } from '../../visualizations/core/chart-data-options/types.js';
 import { getBaseDateFnsLocale } from '../../visualizations/core/chart-data-processor/data-table-date-period.js';
 import { createCompareValue } from '../../visualizations/core/chart-data-processor/row-comparator.js';
 import { isCell } from '../../visualizations/core/chart-data-processor/table-creators.js';
@@ -20,7 +13,6 @@ import { defaultDateConfig } from './date-formats/index.js';
 import type { DateConfig, DateFormat } from './date-formats/index.js';
 
 //TODO: refactor this function
-// eslint-disable-next-line max-lines-per-function, sonarjs/cognitive-complexity
 export function applyDateFormats(
   data: QueryResultData | Data,
   chartDataOptions: any,

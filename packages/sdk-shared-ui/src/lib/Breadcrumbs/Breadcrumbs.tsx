@@ -1,13 +1,16 @@
-import React, { ForwardedRef } from 'react';
+import type { ForwardedRef } from 'react';
+import React from 'react';
 
-import MuiBreadcrumbs, { BreadcrumbsProps as MuiBreadcrumbsProps } from '@mui/material/Breadcrumbs';
+import type { BreadcrumbsProps as MuiBreadcrumbsProps } from '@mui/material/Breadcrumbs';
+import MuiBreadcrumbs from '@mui/material/Breadcrumbs';
 import { ThemeProvider } from '@mui/material/styles';
 import { deepmerge } from '@mui/utils';
 
 import { EmotionCacheProvider } from '../common/emotion-cache-provider';
 import { Icon } from '../Icon';
 import { Typography } from '../Typography';
-import { BreadcrumbsTheme, breadcrumbsTheme } from './themes';
+import type { BreadcrumbsTheme } from './themes';
+import { breadcrumbsTheme } from './themes';
 
 export type BreadcrumbItem = {
   label: string;

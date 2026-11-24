@@ -3,7 +3,7 @@ import {
   colorWhite,
 } from '@/domains/visualizations/core/chart-data-options/coloring/consts.js';
 import { getDataOptionGranularity } from '@/domains/visualizations/core/chart-data-options/utils.js';
-import { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
+import type { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
 import { getDefaultDateFormat } from '@/domains/visualizations/core/chart-options-processor/translations/axis-section.js';
 import {
   applyFormat,
@@ -15,14 +15,14 @@ import {
 } from '@/domains/visualizations/core/chart-options-processor/translations/scatter-tooltip.js';
 import { scaleBrightness } from '@/shared/utils/color/color-interpolation.js';
 
-import { BuildContext } from '../../../types.js';
+import type { BuildContext } from '../../../types.js';
 import { CALENDAR_HEATMAP_COLORS, CALENDAR_HEATMAP_SIZING } from '../../constants.js';
 
 /**
- * Prepares the Highcharts's tooltip options for calendar heatmap
+ * Prepares the Highcharts's tooltip options for calendar heatmap.
  *
- * @param ctx - The highcharts options builder context
- * @returns Tooltip options object
+ * @param ctx - The highcharts options builder context.
+ * @returns Tooltip options object.
  */
 export function getTooltipOptions(
   ctx: BuildContext<'calendar-heatmap'>,

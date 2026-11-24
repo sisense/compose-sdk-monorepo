@@ -1,7 +1,7 @@
-import { PropsWithChildren } from 'react';
+import type { PropsWithChildren } from 'react';
 
 import { asSisenseComponent } from '../../../infra/decorators/component-decorators/as-sisense-component';
-import { CompleteThemeSettingsInternal, CustomContextProviderProps } from '../../../types';
+import type { CompleteThemeSettingsInternal, CustomContextProviderProps } from '../../../types';
 import { ThemeContext } from './theme-context';
 
 /** @internal */

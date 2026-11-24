@@ -26,5 +26,5 @@ export function applyPartialDtoStyle<T extends WidgetStyle>(
   partialStyle?: UnsupportedStyleOptions,
 ): T {
   if (!partialStyle || Object.keys(partialStyle).length === 0) return rebuiltStyle;
-  return merge({}, rebuiltStyle, partialStyle) as T;
+  return merge({}, rebuiltStyle, partialStyle);
 }

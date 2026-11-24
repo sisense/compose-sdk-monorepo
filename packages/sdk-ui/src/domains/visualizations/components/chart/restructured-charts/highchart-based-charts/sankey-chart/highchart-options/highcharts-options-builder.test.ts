@@ -1,13 +1,13 @@
-import { TFunction } from 'i18next';
+import type { TFunction } from 'i18next';
 import { describe, expect, it, vi } from 'vitest';
 
-import { SankeyChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
-import { SankeyChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
-import { HighchartsDataPointContext } from '@/domains/visualizations/core/chart-options-processor/translations/tooltip-utils';
+import type { SankeyChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
+import type { SankeyChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
+import type { HighchartsDataPointContext } from '@/domains/visualizations/core/chart-options-processor/translations/tooltip-utils';
 import { getDefaultThemeSettings } from '@/infra/contexts/theme-provider/default-theme-settings';
 
-import { BuildContext } from '../../types.js';
-import { SankeyChartData } from '../types.js';
+import type { BuildContext } from '../../types.js';
+import type { SankeyChartData } from '../types.js';
 import { sankeyHighchartsOptionsBuilder } from './highcharts-options-builder.js';
 
 function callSankeyTooltipFormatter(

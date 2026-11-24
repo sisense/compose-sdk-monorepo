@@ -4,7 +4,7 @@ import { normalizeUrl } from '@sisense/sdk-common';
 import { BaseAuthenticator } from './base-authenticator.js';
 import { appendHeaders } from './helpers.js';
 import { getErrorInterceptor } from './interceptors.js';
-import { Authenticator } from './interfaces.js';
+import type { Authenticator } from './interfaces.js';
 import { TranslatableError } from './translation/translatable-error.js';
 
 interface WebSessionTokenResponse {
@@ -74,7 +74,7 @@ export class WatAuthenticator extends BaseAuthenticator {
 
 /**
  * Checks if an authenticator is a WatAuthenticator.
- * @param authenticator - the authenticator to check
+ * @param authenticator - The authenticator to check.
  * @internal
  */
 export function isWatAuthenticator(

@@ -1,7 +1,7 @@
-import { DataModel, DataSourceField } from '@sisense/sdk-data';
+import type { DataModel, DataSourceField } from '@sisense/sdk-data';
 import { writeJavascript, writeTypescript } from '@sisense/sdk-modeling';
 import { HttpClient } from '@sisense/sdk-rest-client';
-import { Mocked } from 'vitest';
+import type { Mocked } from 'vitest';
 
 import {
   dataSourceSchemaECommerce,
@@ -11,10 +11,10 @@ import {
 } from '../__mocks__/data-model-ecommerce.js';
 import { dimensionalModelOrdersDB, fieldsOrdersDB } from '../__mocks__/data-model-orders-db.js';
 import { dataSources } from '../__mocks__/data-sources.js';
+import type { FilePathInfo } from './helpers.js';
 import {
   addDescriptionToFields,
   createDataModel,
-  FilePathInfo,
   getFilePathInfo,
   getHttpClient,
   isSupportedOutputFile,

@@ -1,7 +1,7 @@
 import type { TextWidgetDataPointEventHandler } from '@/props';
-import { TextWidgetStyleOptions } from '@/types';
+import type { TextWidgetStyleOptions } from '@/types';
 
-import { TextWidgetConfig } from '../widget/widget-config';
+import type { TextWidgetConfig } from '../widget/widget-config';
 
 /**
  * Props for the `TextWidget` component.
@@ -26,7 +26,7 @@ export interface TextWidgetProps {
   onDataPointClick?: TextWidgetDataPointEventHandler;
 
   /**
-   * Configuration of the widget
+   * Configuration of the widget.
    *
    * @category Widget
    */

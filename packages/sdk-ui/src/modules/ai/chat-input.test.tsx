@@ -3,7 +3,8 @@ import { screen } from '@testing-library/react';
 import { setup } from '@/__test-helpers__';
 
 import { ChatConfigProvider } from './chat-config.js';
-import ChatInput, { ChatInputProps } from './chat-input.js';
+import type { ChatInputProps } from './chat-input.js';
+import ChatInput from './chat-input.js';
 
 const onSendMessageMock = vi.fn();
 

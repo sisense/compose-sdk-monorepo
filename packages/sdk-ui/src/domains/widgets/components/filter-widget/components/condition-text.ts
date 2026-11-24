@@ -7,16 +7,14 @@
  * One primary row plus an optional AND/OR chain (one connector for the whole chain),
  * published as `filterFactory.intersection` / `union` → JAQL `{ and|or: [] }`.
  */
-import {
+import type {
   Attribute,
   Filter,
   FilterConfig,
-  filterFactory,
-  isLogicalAttributeFilter,
-  isTextFilter,
   LogicalAttributeFilter,
   TextFilter,
 } from '@sisense/sdk-data';
+import { filterFactory, isLogicalAttributeFilter, isTextFilter } from '@sisense/sdk-data';
 
 import {
   CRITERIA_FILTER_MAP,
@@ -69,7 +67,7 @@ export type TextConditionConnector = 'AND' | 'OR';
 export type TextConditionOperator = {
   /** Operator id passed to mapping helpers. */
   id: TextConditionOp;
-  /** i18n key under `filterEditor.conditions.*`. */
+  /** The i18n key under `filterEditor.conditions.*`. */
   labelKey: string;
   /** Whether the operator needs a value field. */
   shape: TextConditionShape;
@@ -199,8 +197,8 @@ function chainRowLine(
  *
  * Incomplete drafts return `[]` so the placeholder (`Set filter`) shows instead.
  * The hover tooltip uses these lines as-is; the box joins them with spaces.
- * @param draft - Text condition draft
- * @param labelOf - Resolves the localized operator label
+ * @param draft - Text condition draft.
+ * @param labelOf - Resolves the localized operator label.
  * @returns One non-abbreviated line per condition, or an empty array for an incomplete draft.
  */
 export function describeTextCondition(
@@ -271,13 +269,13 @@ function leafDraftToFilter(
   config?: FilterConfig,
 ): Filter {
   if (op === 'empty') {
-    return CRITERIA_FILTER_MAP[FilterOption.EQUALS_TEXT]!.fn(attribute, '', config);
+    return CRITERIA_FILTER_MAP[FilterOption.EQUALS_TEXT].fn(attribute, '', config);
   }
   if (op === 'not-empty') {
-    return CRITERIA_FILTER_MAP[FilterOption.NOT_EQUALS_TEXT]!.fn(attribute, '', config);
+    return CRITERIA_FILTER_MAP[FilterOption.NOT_EQUALS_TEXT].fn(attribute, '', config);
   }
   const option = OP_TO_FILTER_OPTION[op];
-  return CRITERIA_FILTER_MAP[option]!.fn(attribute, text, config);
+  return CRITERIA_FILTER_MAP[option].fn(attribute, text, config);
 }
 
 /**

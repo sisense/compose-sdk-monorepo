@@ -1,13 +1,13 @@
-import { Attribute, Column } from '@sisense/sdk-data';
+import type { Attribute, Column } from '@sisense/sdk-data';
 
-import { PivotTableDataOptions } from '@/domains/visualizations/core/chart-data-options/types';
+import type { PivotTableDataOptions } from '@/domains/visualizations/core/chart-data-options/types';
 import {
   getDataOptionByLocation,
   getDataOptionLocation,
   isSameColumn,
   setDataOptionAtLocation,
 } from '@/shared/utils/data-option-location';
-import { DataOptionLocation, DrilldownSelection, StyledColumn } from '@/types';
+import type { DataOptionLocation, DrilldownSelection, StyledColumn } from '@/types';
 
 /**
  * Gets the initial dimension location for pivot table drilldown.

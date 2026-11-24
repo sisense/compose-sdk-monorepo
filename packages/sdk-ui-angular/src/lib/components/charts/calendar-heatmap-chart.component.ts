@@ -2,11 +2,11 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { type CalendarHeatmapChartProps as CalendarHeatmapChartPropsPreact } from '@sisense/sdk-ui-preact';
 
 import { type ChartType } from '../../sdk-ui-core-exports';
-import {
+import type {
   CalendarHeatmapChartEventProps,
   WithoutPreactChartEventProps,
 } from '../../types/chart-event-props';
-import {
+import type {
   CalendarHeatmapDataPointEvent,
   CalendarHeatmapDataPointsEvent,
 } from '../../types/data-point';
@@ -22,7 +22,7 @@ export interface CalendarHeatmapChartProps
 
 /**
  * A component that visualizes values over days in a calendar-like view,
- * making it easy to identify daily patterns or anomalies
+ * making it easy to identify daily patterns or anomalies.
  *
  * @example
  * ```ts

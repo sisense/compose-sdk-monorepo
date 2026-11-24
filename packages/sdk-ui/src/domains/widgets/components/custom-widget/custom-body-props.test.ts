@@ -28,6 +28,7 @@ const hostState: CustomBodyHostState = {
   onDataPointClick: widgetProps.onDataPointClick,
   onDataPointContextMenu: widgetProps.onDataPointContextMenu,
   onDataPointsSelected: widgetProps.onDataPointsSelected,
+  onReady: undefined,
 };
 
 describe('toCustomBodyProps', () => {
@@ -68,6 +69,15 @@ describe('toCustomBodyProps', () => {
     expect(toCustomBodyProps(widgetProps, hostState)).not.toHaveProperty('onChange');
   });
 
+  it('takes the readiness callback from the host state, not from the widget props', () => {
+    const onReady = vi.fn();
+
+    expect(toCustomBodyProps({ ...widgetProps, onReady }, hostState)).not.toHaveProperty('onReady');
+    expect(toCustomBodyProps({ ...widgetProps, onReady }, { ...hostState, onReady }).onReady).toBe(
+      onReady,
+    );
+  });
+
   it('passes the description only when it is set', () => {
     expect(toCustomBodyProps({ ...widgetProps, description: 'About' }, hostState)).toMatchObject({
       description: 'About',
@@ -90,6 +100,7 @@ describe('neutralCustomBodyHostState', () => {
       onDataPointClick: expect.any(Function),
       onDataPointContextMenu: expect.any(Function),
       onDataPointsSelected: expect.any(Function),
+      onReady: undefined,
     });
     expect(neutral.onVisualizationStateChange({})).toBeUndefined();
   });
@@ -108,6 +119,7 @@ describe('neutralCustomBodyHostState', () => {
     expect(call(bodyProps.onDataPointContextMenu, {}, {})).toBeUndefined();
     expect(call(bodyProps.onDataPointsSelected, [], {})).toBeUndefined();
     expect(call(bodyProps.onChange, {})).toBeUndefined();
+    expect(bodyProps).not.toHaveProperty('onReady');
     expect(widgetProps.onDataPointClick).not.toHaveBeenCalled();
     expect(widgetProps.onDataPointContextMenu).not.toHaveBeenCalled();
     expect(widgetProps.onDataPointsSelected).not.toHaveBeenCalled();

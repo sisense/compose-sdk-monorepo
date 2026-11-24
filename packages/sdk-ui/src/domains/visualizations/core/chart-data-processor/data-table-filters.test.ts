@@ -1,17 +1,16 @@
 import { simpleColumnType } from '@sisense/sdk-data';
 
 import { getBaseDateFnsLocale } from './data-table-date-period.js';
+import type { Filter, FilterGroup } from './data-table-filters.js';
 import {
-  Filter,
   filterBy,
-  FilterGroup,
   FilterOperator,
   FilterSubType,
   filtersUpdatedForTable,
   FilterType,
   getAppliedFilters,
 } from './data-table-filters.js';
-import { DataTable, Row } from './table-processor.js';
+import type { DataTable, Row } from './table-processor.js';
 
 const locale = getBaseDateFnsLocale();
 

@@ -15,7 +15,7 @@ hide part of the data under the single category "Others".
 
 **enabled**: `boolean`
 
-Boolean flag that defines if convolution ability should be enabled on chart
+Boolean flag that defines if convolution ability should be enabled on chart.
 
 ***
 
@@ -23,7 +23,7 @@ Boolean flag that defines if convolution ability should be enabled on chart
 
 **independentSlicesCount**?: `number`
 
-Number that defines of how many independent slices should be present in chart (other will be convolved)
+Number that defines of how many independent slices should be present in chart (other will be convolved).
 
 ***
 
@@ -31,7 +31,7 @@ Number that defines of how many independent slices should be present in chart (o
 
 **minimalIndependentSlicePercentage**?: `number`
 
-Value that defines what minimal size in percent should a slice take to fall under the convolution
+Value that defines what minimal size in percent should a slice take to fall under the convolution.
 
 ***
 
@@ -39,4 +39,4 @@ Value that defines what minimal size in percent should a slice take to fall unde
 
 **selectedConvolutionType**?: `"byPercentage"` \| `"bySlicesCount"`
 
-Selected type of convolution behavior
+Selected type of convolution behavior.

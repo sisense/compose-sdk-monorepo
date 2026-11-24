@@ -1,14 +1,7 @@
-import {
-  Cell,
-  Column,
-  Data,
-  isDatetime,
-  isNumber,
-  isText,
-  QueryResultData,
-} from '@sisense/sdk-data';
+import type { Cell, Column, Data, QueryResultData } from '@sisense/sdk-data';
+import { isDatetime, isNumber, isText } from '@sisense/sdk-data';
 
-import {
+import type {
   AnyColumn,
   CommonDataOptions,
 } from '@/domains/visualizations/core/chart-data-options/types';
@@ -17,7 +10,8 @@ import { isCell } from '@/domains/visualizations/core/chart-data-processor/table
 import { NOT_AVAILABLE_DATA_VALUE } from '@/shared/const';
 import type { NumberFormatConfig } from '@/types';
 
-import { formatDate, FormatDateOptions } from './format-date';
+import type { FormatDateOptions } from './format-date';
+import { formatDate } from './format-date';
 import { formatNumber } from './format-number';
 
 /**

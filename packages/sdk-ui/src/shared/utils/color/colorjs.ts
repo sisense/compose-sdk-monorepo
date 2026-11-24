@@ -17,7 +17,7 @@ import ColorRuntime from 'colorjs.io';
  * the collapsed package type to this restated one.
  */
 
-/** colorjs.io color-space coordinate accessor: indexable by channel name and by index. */
+/** The colorjs.io color-space coordinate accessor: indexable by channel name and by index. */
 type SpaceAccessor = Record<string, number> & number[];
 
 /** Minimal shape of the plain color object returned by colorjs.io `range`/`mix`/`steps`. */

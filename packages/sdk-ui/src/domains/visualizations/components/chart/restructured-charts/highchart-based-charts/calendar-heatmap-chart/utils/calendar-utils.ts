@@ -9,7 +9,7 @@ import {
 } from '../constants.js';
 
 /**
- * Day of the week
+ * Day of the week.
  *
  * @public
  */
@@ -23,7 +23,7 @@ export type CalendarDayOfWeek =
   | 'saturday';
 
 /**
- * Internal enum for start of week values
+ * Internal enum for start of week values.
  */
 export enum CalendarDayOfWeekEnum {
   SUNDAY = 'sunday',
@@ -36,7 +36,7 @@ export enum CalendarDayOfWeekEnum {
 }
 
 /**
- * Map CalendarDayOfWeekEnum values to day of week values (0-6)
+ * Map CalendarDayOfWeekEnum values to day of week values (0-6).
  */
 const CALENDAR_DAY_OF_WEEK_TO_INDEX_MAP: Record<CalendarDayOfWeek, number> = {
   [CalendarDayOfWeekEnum.SUNDAY]: 0,
@@ -49,31 +49,31 @@ const CALENDAR_DAY_OF_WEEK_TO_INDEX_MAP: Record<CalendarDayOfWeek, number> = {
 };
 
 /**
- * Map day of week index to day of week string
+ * Map day of week index to day of week string.
  */
 const CALENDAR_DAY_OF_WEEK_INDEX_TO_STRING_MAP: Record<number, CalendarDayOfWeek> = invert(
   CALENDAR_DAY_OF_WEEK_TO_INDEX_MAP,
 ) as Record<number, CalendarDayOfWeek>;
 
 /**
- * Get day of week index from day of week string
+ * Get day of week index from day of week string.
  */
 export function getDayOfWeekIndex(dayOfWeek: CalendarDayOfWeek): number {
   return CALENDAR_DAY_OF_WEEK_TO_INDEX_MAP[dayOfWeek];
 }
 
 /**
- * Get day of week string from day of week index
+ * Get day of week string from day of week index.
  */
 export function getDayOfWeek(index: number): CalendarDayOfWeek {
   return CALENDAR_DAY_OF_WEEK_INDEX_TO_STRING_MAP[index];
 }
 
 /**
- * Get localized weekday labels based on week start preference
- * @param startOfWeek - Week start preference
- * @param dateFormatter - Date formatter function for consistent formatting
- * @returns Array of localized weekday abbreviations
+ * Get localized weekday labels based on week start preference.
+ * @param startOfWeek - Week start preference.
+ * @param dateFormatter - Date formatter function for consistent formatting.
+ * @returns Array of localized weekday abbreviations.
  */
 export function getWeekdayLabels(
   startOfWeek: CalendarDayOfWeek,

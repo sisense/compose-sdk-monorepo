@@ -6,10 +6,10 @@ title: CustomDrilldownResult
 
 > **CustomDrilldownResult**: `object`
 
-Result of custom drilldown execution
+Result of custom drilldown execution.
 
 User provides selected points and desired category to drilldown to
-and receives set of filters to apply and new category to display
+and receives set of filters to apply and new category to display.
 
 ## Type declaration
 
@@ -17,7 +17,7 @@ and receives set of filters to apply and new category to display
 
 **breadcrumbsComponent**?: `JSX.Element`
 
-Breadcrumbs that only allow for selection slicing, clearing, & navigation
+Breadcrumbs that only allow for selection slicing, clearing, & navigation.
 
 ***
 
@@ -25,7 +25,7 @@ Breadcrumbs that only allow for selection slicing, clearing, & navigation
 
 **drilldownDimension**: [`Attribute`](../../sdk-data/interfaces/interface.Attribute.md)
 
-New dimension that should replace the current dimension
+New dimension that should replace the current dimension.
 
 ***
 
@@ -33,7 +33,7 @@ New dimension that should replace the current dimension
 
 **drilldownFilters**: `MembersFilter`[]
 
-The drilldown filters that should be applied to the next drilldown
+The drilldown filters that should be applied to the next drilldown.
 
 ***
 
@@ -41,7 +41,7 @@ The drilldown filters that should be applied to the next drilldown
 
 **onContextMenu**: (`menuPosition`) => `void`
 
-Callback to open context menu
+Callback to open context menu.
 
 #### Parameters
 
@@ -59,4 +59,4 @@ Callback to open context menu
 
 **onDataPointsSelected**: [`DataPointsEventHandler`](type-alias.DataPointsEventHandler.md)
 
-Callback to provide next points to drilldown to
+Callback to provide next points to drilldown to.

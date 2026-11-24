@@ -40,7 +40,7 @@ Specify a ISO 8601 date string or Date object.
 **forecastHorizon**?: `number`
 
 Number of data points to be predicted.
-The accepted value range is between 1-1,000
+The accepted value range is between 1-1,000.
 
 #### Default Value
 
@@ -80,7 +80,7 @@ fits the best combination of models.
 **roundToInt**?: `boolean`
 
 Boolean flag to round the predicted result to an integer if set to true.
-Otherwise, the predicted result is left as a float
+Otherwise, the predicted result is left as a float.
 
 #### Default Value
 

@@ -4,7 +4,7 @@ title: dashboardHelpers
 
 # Namespace dashboardHelpers
 
-Utility functions to manipulate `DashboardProps`
+Utility functions to manipulate `DashboardProps`.
 
 ## Index
 

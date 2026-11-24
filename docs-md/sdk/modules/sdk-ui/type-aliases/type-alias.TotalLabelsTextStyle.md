@@ -16,6 +16,6 @@ Extends the base TextStyle with additional alignment options specific to total l
 >
 > **align**?: `"center"` \| `"left"` \| `"right"`
 >
-> Horizontal alignment of the total label text
+> Horizontal alignment of the total label text.
 >
 >

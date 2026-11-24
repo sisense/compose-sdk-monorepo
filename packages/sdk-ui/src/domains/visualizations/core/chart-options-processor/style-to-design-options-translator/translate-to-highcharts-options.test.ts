@@ -1,5 +1,5 @@
-import { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
-import { LineStyleOptions, PieStyleOptions } from '@/types';
+import type { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
+import type { LineStyleOptions, PieStyleOptions } from '@/types';
 
 import {
   getLineChartDesignOptions,

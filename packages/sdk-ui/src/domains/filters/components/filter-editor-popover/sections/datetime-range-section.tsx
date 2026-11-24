@@ -1,20 +1,17 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import {
-  DimensionalLevelAttribute,
-  Filter,
-  filterFactory,
-  isDateRangeFilter,
-} from '@sisense/sdk-data';
+import type { DimensionalLevelAttribute, Filter } from '@sisense/sdk-data';
+import { filterFactory, isDateRangeFilter } from '@sisense/sdk-data';
 
 import { parseISOWithTimezoneCheck } from '@/shared/utils/parseISOWithTimezoneCheck';
 
 import { SelectableSection } from '../common/index.js';
-import { CalendarRangeSelect, CalendarRangeValue } from '../common/select/calendar-select/index.js';
+import type { CalendarRangeValue } from '../common/select/calendar-select/index.js';
+import { CalendarRangeSelect } from '../common/select/calendar-select/index.js';
 import { useDatetimeFormatter } from '../hooks/use-datetime-formatter.js';
 import { asUtcDate } from '../utils.js';
-import { DatetimeLimits } from './types.js';
+import type { DatetimeLimits } from './types.js';
 
 const DATETIME_RANGE_FORMAT = 'yyyy-MM-dd';
 

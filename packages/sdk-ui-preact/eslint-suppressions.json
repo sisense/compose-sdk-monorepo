@@ -12,15 +12,7 @@
       "count": 3
     }
   },
-  "src/component-adapter/component-adapter.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 2
-    }
-  },
   "src/component-adapter/context-connector.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 2
-    },
     "@typescript-eslint/no-explicit-any": {
       "count": 1
     }
@@ -33,15 +25,7 @@
       "count": 1
     }
   },
-  "src/component-adapter/external-component-adapter-element.test.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    }
-  },
   "src/component-adapter/external-component-adapter-element.tsx": {
-    "jsdoc/require-description-complete-sentence": {
-      "count": 3
-    },
     "jsdoc/require-param": {
       "count": 3
     },
@@ -49,18 +33,7 @@
       "count": 1
     }
   },
-  "src/component-adapter/hook-adapter.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 2
-    }
-  },
   "src/component-adapter/hook-wrapper-component.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 3
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     },
@@ -77,17 +50,11 @@
     }
   },
   "src/component-adapter/utils/create-hook-api-facade.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "@typescript-eslint/no-explicit-any": {
       "count": 2
     }
   },
   "src/component-adapter/utils/data-observer.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "@typescript-eslint/no-explicit-any": {
       "count": 1
     },
@@ -101,9 +68,6 @@
     }
   },
   "src/preact-compat.ts": {
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    },
     "react/no-deprecated": {
       "count": 3
     },

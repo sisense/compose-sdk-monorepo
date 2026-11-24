@@ -1,8 +1,9 @@
-import { CompleteThemeSettingsInternal } from '../../../../../../types';
+import type { CompleteThemeSettingsInternal } from '../../../../../../types';
 import { getPaletteColor } from '../../../chart-data-options/coloring/utils';
-import { CategoricalChartDataOptionsInternal } from '../../../chart-data-options/types';
-import { CategoricalChartData } from '../../../chart-data/types';
-import { getColorSetting, SeriesPointStructure } from '../translations-to-highcharts';
+import type { CategoricalChartDataOptionsInternal } from '../../../chart-data-options/types';
+import type { CategoricalChartData } from '../../../chart-data/types';
+import type { SeriesPointStructure } from '../translations-to-highcharts';
+import { getColorSetting } from '../translations-to-highcharts';
 
 export function prepareTreemapDataItems(
   chartData: CategoricalChartData,

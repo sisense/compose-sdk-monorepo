@@ -1,11 +1,5 @@
-/* eslint-disable sonarjs/no-duplicate-string */
-import {
-  DateLevels,
-  DimensionalLevelAttribute,
-  Filter,
-  filterFactory,
-  RelativeDateFilter,
-} from '@sisense/sdk-data';
+import type { Filter } from '@sisense/sdk-data';
+import { DateLevels, DimensionalLevelAttribute, filterFactory } from '@sisense/sdk-data';
 
 import { RelativeDateFilterTile } from '../domains/filters/components/date-filter/relative-date-filter-tile/index.js';
 import { templateForComponent } from './template.js';
@@ -34,7 +28,7 @@ const onUpdate = (filter: Filter | null) => {
 
 export const Vertical = template({
   title: 'Relative Date: Vertical',
-  filter: filterFactory.dateRelativeTo(mockAttributeDays, 0, 2) as RelativeDateFilter,
+  filter: filterFactory.dateRelativeTo(mockAttributeDays, 0, 2),
   arrangement: 'vertical',
   onUpdate,
   limit: {
@@ -45,7 +39,7 @@ export const Vertical = template({
 
 export const Horizontal = template({
   title: 'Relative Date: Horizontal',
-  filter: filterFactory.dateRelativeFrom(mockAttributeYears, 0, 1) as RelativeDateFilter,
+  filter: filterFactory.dateRelativeFrom(mockAttributeYears, 0, 1),
   arrangement: 'horizontal',
   onUpdate,
 });

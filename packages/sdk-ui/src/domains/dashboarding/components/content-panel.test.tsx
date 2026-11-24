@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { BuiltInWidgetRegistryProvider } from '@/infra/plugins/__test-helpers__/widget-abilities-registry';
 
 import { ContentPanel } from './content-panel.js';

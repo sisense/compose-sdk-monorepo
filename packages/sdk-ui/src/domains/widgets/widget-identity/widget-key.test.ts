@@ -4,6 +4,7 @@ import type { BuiltInWidgetKey } from './types';
 import {
   customWidgetKey,
   familyOfKey,
+  isBuiltInChartKey,
   isBuiltInWidgetKey,
   isCustomWidgetKey,
   widgetKeyOf,
@@ -58,6 +59,28 @@ describe('isBuiltInWidgetKey', () => {
   it('rejects custom keys, unknown types and non-strings', () => {
     [customWidgetKey('line'), 'unknown', 'toString', undefined, null, 42].forEach((value) =>
       expect(isBuiltInWidgetKey(value)).toBe(false),
+    );
+  });
+});
+
+describe('isBuiltInChartKey', () => {
+  it('accepts every built-in key whose family is chart, and no other built-in key', () => {
+    (Object.keys(BUILT_IN_WIDGETS) as BuiltInWidgetKey[]).forEach((key) =>
+      expect(isBuiltInChartKey(key)).toBe(familyOfKey(key) === 'chart'),
+    );
+  });
+
+  it('rejects custom keys, unknown types and non-strings', () => {
+    [customWidgetKey('line'), 'unknown', undefined, null, 42].forEach((value) =>
+      expect(isBuiltInChartKey(value)).toBe(false),
+    );
+  });
+
+  // It reads `familyOfKey`, which indexes the manifest table, so an inherited member name must be
+  // rejected by the key check before it gets there.
+  it('rejects an inherited member name instead of indexing the manifest table with it', () => {
+    ['toString', 'valueOf', 'constructor', 'hasOwnProperty', '__proto__'].forEach((value) =>
+      expect(isBuiltInChartKey(value)).toBe(false),
     );
   });
 });

@@ -4,7 +4,6 @@ import { registerAllTranslations } from '@/infra/translation/register-all-transl
 import {
   applyFormat,
   applyFormatPlainText,
-  applyFormatStaticMarkup,
   getCompleteNumberFormatConfig,
   getNumberSeparators,
 } from './number-format-config.js';
@@ -44,13 +43,6 @@ describe('NumberFormatConfig', () => {
       const value = -1.25;
       const result = applyFormat(config, value);
       expect(result).toBe('-1.3');
-    });
-  });
-
-  describe('applyFormatStaticMarkup', () => {
-    it('should return markup string for formatted number', () => {
-      const results = applyFormatStaticMarkup(testConfig, 1000);
-      expect(results).toBe('<span>1,000</span>');
     });
   });
 

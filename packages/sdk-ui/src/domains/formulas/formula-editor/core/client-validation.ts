@@ -1,4 +1,9 @@
+import type { TFunction } from '@sisense/sdk-common';
+
+import { i18nextInstance } from '@/infra/translation/initialize-i18n';
+
 import type { FormulaColumn, FormulaDiagnostic, FunctionEntry } from '../types';
+import { fieldTokens } from './formula-highlight';
 
 /**
  * Returns the index of the closing quote of a string literal starting at `quoteIndex`
@@ -60,6 +65,19 @@ function codeOnly(text: string): string {
 }
 
 /**
+ * A message about a name — a function's or a column's — the name as it is: messages are shown as
+ * text, never as HTML.
+ *
+ * @param t - Translates the message.
+ * @param key - The message's key.
+ * @param name - The name it is about.
+ * @returns The message.
+ */
+function named(t: TFunction, key: string, name: string): string {
+  return t(key, { name, interpolation: { escapeValue: false } });
+}
+
+/**
  * Words of the formula language: a column of the same name does not take them over, and one
  * followed by `(` — `AND (`, `WHEN (` — opens a group, not a call. Lower case.
  */
@@ -75,13 +93,22 @@ export const FORMULA_KEYWORDS: ReadonlySet<string> = new Set([
   'is',
   'null',
   'in',
-  'like',
   'between',
   'true',
   'false',
   'asc',
   'desc',
 ]);
+
+/**
+ * What tells a function this formula type cannot call apart from a misspelt one.
+ */
+export interface ValidateFormulaOptions {
+  /** Every function there is; one that only this list holds is reported as not available here. */
+  allFunctions?: FunctionEntry[];
+  /** What the formula produces, which that message names. */
+  outputType?: 'measure' | 'calculatedDimension';
+}
 
 /**
  * Fast, client-side structural validation of a formula string.
@@ -93,6 +120,9 @@ export const FORMULA_KEYWORDS: ReadonlySet<string> = new Set([
  * @param text - The formula text to check.
  * @param catalog - The functions the formula may call; names match case-insensitively.
  * @param columns - The columns a bracket token may reference; names match exactly.
+ * @param options - Every function there is and the output type, so `SUM` in a calculated dimension
+ * reads as not available there rather than as unknown.
+ * @param t - Translates the messages; the editor's own by default.
  * @returns The findings, bracket balance first, then unknown functions, unknown columns and column
  * names written without brackets. Unbalanced brackets and unknown functions are errors; the column
  * findings are warnings.
@@ -101,6 +131,8 @@ export function validateFormula(
   text: string,
   catalog: FunctionEntry[],
   columns: FormulaColumn[],
+  options: ValidateFormulaOptions = {},
+  t: TFunction = i18nextInstance.t,
 ): FormulaDiagnostic[] {
   const diagnostics: FormulaDiagnostic[] = [];
 
@@ -114,24 +146,33 @@ export function validateFormula(
     } else if (ch === '[') {
       const end = tokenEnd(text, i);
       if (end < 0) {
-        diagnostics.push({ from: i, to: i + 1, severity: 'error', message: 'Unclosed bracket' });
+        const message = t('formulaEditor.validation.unclosedBracket');
+        diagnostics.push({ from: i, to: i + 1, severity: 'error', message });
       } else {
         i = end - 1;
       }
     } else if (ch === ']') {
-      diagnostics.push({ from: i, to: i + 1, severity: 'error', message: 'Unmatched "]"' });
+      const message = t('formulaEditor.validation.unmatchedBracket');
+      diagnostics.push({ from: i, to: i + 1, severity: 'error', message });
     } else if (ch === '(') {
       open.push(i);
     } else if (ch === ')' && open.pop() === undefined) {
-      diagnostics.push({ from: i, to: i + 1, severity: 'error', message: 'Unmatched ")"' });
+      const message = t('formulaEditor.validation.unmatchedParenthesis');
+      diagnostics.push({ from: i, to: i + 1, severity: 'error', message });
     }
   }
   for (const at of open) {
-    diagnostics.push({ from: at, to: at + 1, severity: 'error', message: 'Unclosed parenthesis' });
+    const message = t('formulaEditor.validation.unclosedParenthesis');
+    diagnostics.push({ from: at, to: at + 1, severity: 'error', message });
   }
 
   // 2) unknown functions (identifier immediately followed by "("), in the code only
   const knownFns = new Set(catalog.map((f) => f.name.toLowerCase()));
+  const otherTypeFns = new Set((options.allFunctions ?? []).map((f) => f.name.toLowerCase()));
+  const notHere =
+    options.outputType === 'calculatedDimension'
+      ? 'formulaEditor.validation.notInCalculatedDimension'
+      : 'formulaEditor.validation.notInMeasure';
   const fnRe = /([A-Za-z_][A-Za-z0-9_]*)\s*\(/g;
   const code = codeOnly(text);
   let m: RegExpExecArray | null;
@@ -139,11 +180,12 @@ export function validateFormula(
     const name = m[1];
     const lower = name.toLowerCase();
     if (!knownFns.has(lower) && !FORMULA_KEYWORDS.has(lower)) {
+      const key = otherTypeFns.has(lower) ? notHere : 'formulaEditor.validation.unknownFunction';
       diagnostics.push({
         from: m.index,
         to: m.index + name.length,
         severity: 'error',
-        message: `Unknown function "${name}"`,
+        message: named(t, key, name),
       });
     }
   }
@@ -151,20 +193,15 @@ export function validateFormula(
   // 3) unknown columns (bracket tokens not in the provided columns) -> warning. Exact names, as the
   // measure's context resolves them: `[cost]` finds no `Cost`.
   const knownColumns = new Set(columns.map((c) => c.name));
-  const fieldRe = /\[([^\]\n]+)\]/g;
-  while ((m = fieldRe.exec(text)) !== null) {
-    const name = m[1];
-    if (!knownColumns.has(name)) {
-      diagnostics.push({
-        from: m.index,
-        to: m.index + m[0].length,
-        severity: 'warning',
-        message: `Unknown column [${name}]`,
-      });
+  // Read as the editor reads it: a bracket inside a text value is the text's own.
+  for (const { name, closed, from, to } of fieldTokens(text)) {
+    if (closed && name && !knownColumns.has(name)) {
+      const message = named(t, 'formulaEditor.validation.unknownColumn', name);
+      diagnostics.push({ from, to, severity: 'warning', message });
     }
   }
 
-  diagnostics.push(...bareColumnNames(code, columns));
+  diagnostics.push(...bareColumnNames(code, columns, t));
   return diagnostics;
 }
 
@@ -177,9 +214,14 @@ const isWordChar = (ch: string | undefined): boolean => !!ch && /[A-Za-z0-9_]/.t
  *
  * @param code - The formula with its string literals and `[…]` tokens blanked out.
  * @param columns - The columns the formula may reference.
+ * @param t - Translates the warning.
  * @returns A warning on each bare column name.
  */
-function bareColumnNames(code: string, columns: FormulaColumn[]): FormulaDiagnostic[] {
+function bareColumnNames(
+  code: string,
+  columns: FormulaColumn[],
+  t: TFunction,
+): FormulaDiagnostic[] {
   const lowered = code.toLowerCase();
   const found: FormulaDiagnostic[] = [];
   const names = [...new Set(columns.map((c) => c.name))]
@@ -202,7 +244,7 @@ function bareColumnNames(code: string, columns: FormulaColumn[]): FormulaDiagnos
           from: at,
           to: end,
           severity: 'warning',
-          message: `${name} is a column. Write it as [${name}].`,
+          message: named(t, 'formulaEditor.validation.bareColumn', name),
         });
       }
     }

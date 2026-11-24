@@ -9,9 +9,11 @@ import {
 } from '@sisense/sdk-data';
 
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
+import { i18nextInstance } from '@/infra/translation/initialize-i18n';
 
 import { humanizeFormulaJaql, toFormulaRefs } from '../core/shared-formula-jaql';
-import type { SharedFormulaDetails } from '../types';
+import type { SharedFormula, SharedFormulaCreateDetails, SharedFormulaDetails } from '../types';
+import { useSharedFormulasEnabled } from './use-shared-formulas-enabled';
 
 /**
  * A shared/reusable formula loaded from a Sisense instance.
@@ -23,9 +25,10 @@ export interface SharedFormulaItem {
   description?: string;
   aiContext?: string;
   lastUpdated?: string;
-  ownerName?: string;
   /** Server id — what makes an entry editable/deletable. */
   oid?: string;
+  /** What the instance stores it as; see `SharedFormula.kind`. */
+  kind?: SharedFormula['kind'];
   measure: DimensionalCalculatedMeasure;
 }
 
@@ -33,14 +36,30 @@ export interface SharedFormulaItem {
  * State + management actions returned by {@link useSharedFormulas}.
  */
 export interface SharedFormulasState {
+  /**
+   * Whether the connected instance has shared formulas on. Off, the list stays empty, nothing is
+   * requested, and `create`, `update` and `remove` are refused.
+   */
+  enabled: boolean;
   formulas: SharedFormulaItem[];
   isLoading: boolean;
   isError: boolean;
   /** Re-reads the list from the instance. */
   refresh: () => void;
-  /** Saves a new shared formula, then refreshes. */
-  create: (details: SharedFormulaDetails) => Promise<void>;
-  /** Updates an existing shared formula's definition/metadata, then refreshes. */
+  /**
+   * Saves a new shared formula, then refreshes. Details from `SharedFormulaCreateDialog` are saved
+   * on the data source and as the type they carry, so the hook can be its `onCreate`. The refresh
+   * reads the hook's own data source, so a formula saved on another one shows in that one's list,
+   * not in this one. Resolves with the new formula's server id, as the instance answers it: the
+   * editor's `onSaveSharedFormula` then has the formula it was saved from use it.
+   */
+  create: (
+    details: SharedFormulaDetails | SharedFormulaCreateDetails,
+  ) => Promise<Pick<SharedFormula, 'oid'> | undefined>;
+  /**
+   * Updates an existing shared formula, then refreshes: its definition and details when `details`
+   * carry a measure, only its name, description and AI context when they do not.
+   */
   update: (oid: string, details: SharedFormulaDetails) => Promise<void>;
   /** Permanently removes a shared formula, then refreshes. */
   remove: (oid: string) => Promise<void>;
@@ -49,16 +68,27 @@ export interface SharedFormulasState {
 /** REST collection backing shared formulas on a Sisense instance. */
 const FORMULAS_ENDPOINT = 'api/v1/formulas';
 
-/** Why a write was refused: there is no instance to send it to. */
-const NO_CONNECTION = 'Shared formulas need a connection to a Sisense instance and a data source.';
+/** Why a write was refused: there is no instance to send it to. The editor shows the message. */
+const NO_CONNECTION = 'formulaEditor.sharedFormulas.errors.noConnection';
 
-/** The user fields the formulas' tooltips need, and all that is asked for. */
-const OWNER_FIELDS = 'firstName,lastName,userName';
+/** Why a write was refused: the instance has shared formulas off. */
+const SHARED_FORMULAS_OFF = 'formulaEditor.sharedFormulas.errors.turnedOff';
 
-interface OwnerFields {
-  firstName?: string;
-  lastName?: string;
-  userName?: string;
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+/**
+ * The JAQL context the details' measure carries: each token's element as JAQL, a shared formula among
+ * them with its `oid`, which `toFormulaRefs` turns into a reference. The context a formula is saved
+ * with when the host builds none.
+ *
+ * @param details - The details being saved.
+ * @returns The context, keyed by bracketed token; empty without a measure.
+ */
+function measureContext(details: SharedFormulaDetails): Record<string, unknown> {
+  const result: unknown = details.measure?.jaql();
+  const jaql = isRecord(result) ? result.jaql : undefined;
+  return isRecord(jaql) && isRecord(jaql.context) ? jaql.context : {};
 }
 
 /**
@@ -92,13 +122,18 @@ function toPayload(
 }
 
 /**
- * How a user reads in a tooltip: their full name, or their user name when they have none.
+ * The request body that changes only a shared formula's name, description and AI context. Its
+ * definition and context are left out, so the stored formula keeps the shared formulas it refers to
+ * — the list reads them back expanded, and resending that would store copies in their place.
  *
- * @param user - The user's name fields.
- * @returns The display name; empty when the user has no name at all.
+ * @param details - The name, description and AI context entered in Edit details.
+ * @returns The request body for the shared-formula endpoint.
  */
-const displayName = (user: OwnerFields): string =>
-  [user.firstName, user.lastName].filter(Boolean).join(' ') || user.userName || '';
+const toDetailsPayload = (details: SharedFormulaDetails) => ({
+  title: details.name,
+  description: details.description ?? '',
+  aiContext: details.aiContext ?? '',
+});
 
 /**
  * Lists and manages the shared (reusable) formulas configured on the connected Sisense instance for
@@ -106,14 +141,14 @@ const displayName = (user: OwnerFields): string =>
  * as the `useGetSharedFormula` hook but returns the full list, plus create / update / delete so the
  * editor can manage them.
  *
- * Writes need a `buildContext` that turns the saved details (and the measure they carry) into the
- * formula's JAQL context, since a shared formula is stored with its own context.
+ * A shared formula is stored with its own JAQL context: the one `buildContext` builds from the saved
+ * details, or else the one the measure they carry has.
  *
  * @param dataSource - The data source whose shared formulas are listed; nothing loads without one.
- * @param buildContext - Builds a formula's JAQL context from the details being saved; without it a
- *   formula is saved with an empty context.
- * @returns The list with its loading and error flags, plus `refresh`, `create`, `update` and
- *   `remove`.
+ * @param buildContext - Builds a formula's JAQL context from the details being saved; without it the
+ *   context is the one the details' measure carries.
+ * @returns Whether shared formulas are on (`enabled`), the list with its loading and error flags,
+ *   plus `refresh`, `create`, `update` and `remove`.
  * @sisenseInternal
  */
 export function useSharedFormulas(
@@ -121,9 +156,12 @@ export function useSharedFormulas(
   buildContext?: (details: SharedFormulaDetails) => Record<string, unknown>,
 ): SharedFormulasState {
   const { app } = useSisenseContext();
+  const enabled = useSharedFormulasEnabled() === true;
+  // With shared formulas off there is nothing to list: as with no data source, nothing loads.
+  const source = enabled ? dataSource : undefined;
   const [state, setState] = useState({
     formulas: [] as SharedFormulaItem[],
-    isLoading: !!app && !!dataSource,
+    isLoading: !!app && !!source,
     isError: false,
   });
   const [reloadToken, setReloadToken] = useState(0);
@@ -132,20 +170,23 @@ export function useSharedFormulas(
   // effect that loads the list: React's "adjust state when a prop changes" pattern. Another instance
   // or data source starts from an empty list; a refresh keeps the current one until the new one
   // arrives, so a save or a delete does not empty the panel on its way.
-  const [requested, setRequested] = useState({ app, dataSource, reloadToken });
+  const [requested, setRequested] = useState({ app, dataSource: source, reloadToken });
   if (
     requested.app !== app ||
-    requested.dataSource !== dataSource ||
+    requested.dataSource !== source ||
     requested.reloadToken !== reloadToken
   ) {
-    const sameSource = requested.app === app && requested.dataSource === dataSource;
-    setRequested({ app, dataSource, reloadToken });
-    if (app && dataSource) {
+    const sameSource = requested.app === app && requested.dataSource === source;
+    setRequested({ app, dataSource: source, reloadToken });
+    if (app && source) {
       setState((prev) => ({
         formulas: sameSource ? prev.formulas : [],
         isLoading: true,
         isError: false,
       }));
+    } else {
+      // Nothing to list — no app, no data source, or shared formulas off: no list from before stays.
+      setState({ formulas: [], isLoading: false, isError: false });
     }
   }
 
@@ -156,11 +197,8 @@ export function useSharedFormulas(
     buildContextRef.current = buildContext;
   });
 
-  // Owners' display names by user id, kept across refreshes: the list names owners by id only.
-  const ownerNames = useRef(new Map<string, string>());
-
   useEffect(() => {
-    if (!app || !dataSource) return;
+    if (!app || !source) return;
     let cancelled = false;
 
     const toItems = (
@@ -170,7 +208,7 @@ export function useSharedFormulas(
         aiContext?: string;
         lastUpdated?: string;
         created?: string;
-        owner?: string;
+        kind?: SharedFormula['kind'];
       })[],
     ) =>
       raw
@@ -186,8 +224,8 @@ export function useSharedFormulas(
               description: formulaJaql.description,
               aiContext: formulaJaql.aiContext,
               lastUpdated: formulaJaql.lastUpdated ?? formulaJaql.created,
-              ownerName: formulaJaql.owner ? ownerNames.current.get(formulaJaql.owner) : undefined,
               oid: formulaJaql.oid,
+              kind: formulaJaql.kind,
               measure,
             };
           } catch {
@@ -196,42 +234,16 @@ export function useSharedFormulas(
         })
         .filter((item): item is SharedFormulaItem => item !== null);
 
-    // Each owner the list names but no earlier load resolved, read once. A user who may not read
-    // other users gets no name back, and the tooltips then leave the owner out.
-    const resolveOwners = (ids: string[]) =>
-      Promise.all(
-        ids.map((id) =>
-          app.httpClient
-            .get<OwnerFields>(
-              `api/v1/users/${encodeURIComponent(id)}?fields=${OWNER_FIELDS}`,
-              undefined,
-              { skipTrackingParam: true },
-            )
-            .then(
-              (user) => ownerNames.current.set(id, displayName(user ?? {})),
-              () => ownerNames.current.set(id, ''),
-            ),
-        ),
-      );
-
     const load = async () => {
       const raw = await app.httpClient.get<Parameters<typeof toItems>[0]>(
         `${FORMULAS_ENDPOINT}?datasource=${encodeURIComponent(
-          getDataSourceName(dataSource),
+          getDataSourceName(source),
         )}&flat=true`,
         undefined,
         { skipTrackingParam: true },
       );
       if (cancelled) return;
-      const list = raw ?? [];
-      setState({ formulas: toItems(list), isLoading: false, isError: false });
-      const unknownOwners = [
-        ...new Set(list.map((formula) => formula.owner).filter((id): id is string => !!id)),
-      ].filter((id) => !ownerNames.current.has(id));
-      if (unknownOwners.length === 0) return;
-      // The list shows at once; the owners' names follow it.
-      await resolveOwners(unknownOwners);
-      if (!cancelled) setState({ formulas: toItems(list), isLoading: false, isError: false });
+      setState({ formulas: toItems(raw ?? []), isLoading: false, isError: false });
     };
     load().catch(() => {
       if (!cancelled) setState({ formulas: [], isLoading: false, isError: true });
@@ -240,45 +252,58 @@ export function useSharedFormulas(
     return () => {
       cancelled = true;
     };
-  }, [app, dataSource, reloadToken]);
+  }, [app, source, reloadToken]);
 
   const refresh = useCallback(() => setReloadToken((token) => token + 1), []);
 
   const create = useCallback(
-    async (details: SharedFormulaDetails) => {
+    async (details: SharedFormulaDetails | SharedFormulaCreateDetails) => {
+      // Create formula's pick; the editor's own save goes to the hook's data source.
+      const picked = 'dataSource' in details ? details : undefined;
+      const target = picked?.dataSource ?? dataSource;
       // Rejected rather than skipped: a silent return reads as a successful save.
-      if (!app || !dataSource) throw new Error(NO_CONNECTION);
-      const context = buildContextRef.current?.(details) ?? {};
-      await app.httpClient.post(FORMULAS_ENDPOINT, toPayload(details, context, dataSource));
+      if (!enabled) throw new Error(i18nextInstance.t(SHARED_FORMULAS_OFF));
+      if (!app || !target) throw new Error(i18nextInstance.t(NO_CONNECTION));
+      const context = buildContextRef.current?.(details) ?? measureContext(details);
+      const created = await app.httpClient.post<{ oid?: string }>(FORMULAS_ENDPOINT, {
+        ...toPayload(details, context, target),
+        // The instance stores a formula as a measure unless told otherwise. Only on create: an
+        // update keeps the kind stored, which may also be `dimension`.
+        ...(details.outputType === 'calculatedDimension' ? { type: 'calculated_dimension' } : {}),
+      });
       refresh();
+      // The id only: the answer keeps the shared formulas the new one uses as bare references.
+      return created?.oid ? { oid: created.oid } : undefined;
     },
-    [app, dataSource, refresh],
+    [app, dataSource, enabled, refresh],
   );
 
   const update = useCallback(
     async (oid: string, details: SharedFormulaDetails) => {
-      if (!app) throw new Error(NO_CONNECTION);
-      const context = buildContextRef.current?.(details) ?? {};
-      await app.httpClient.patch(
-        `${FORMULAS_ENDPOINT}/${encodeURIComponent(oid)}?flat=true`,
-        toPayload(details, context),
-      );
+      if (!enabled) throw new Error(i18nextInstance.t(SHARED_FORMULAS_OFF));
+      if (!app) throw new Error(i18nextInstance.t(NO_CONNECTION));
+      // Without a measure only the details change; the definition is left as it is stored.
+      const body = details.measure
+        ? toPayload(details, buildContextRef.current?.(details) ?? measureContext(details))
+        : toDetailsPayload(details);
+      await app.httpClient.patch(`${FORMULAS_ENDPOINT}/${encodeURIComponent(oid)}?flat=true`, body);
       refresh();
     },
-    [app, refresh],
+    [app, enabled, refresh],
   );
 
   const remove = useCallback(
     async (oid: string) => {
-      if (!app) throw new Error(NO_CONNECTION);
+      if (!enabled) throw new Error(i18nextInstance.t(SHARED_FORMULAS_OFF));
+      if (!app) throw new Error(i18nextInstance.t(NO_CONNECTION));
       await app.httpClient.delete(`${FORMULAS_ENDPOINT}/${encodeURIComponent(oid)}`);
       refresh();
     },
-    [app, refresh],
+    [app, enabled, refresh],
   );
 
   return useMemo(
-    () => ({ ...state, refresh, create, update, remove }),
-    [state, refresh, create, update, remove],
+    () => ({ ...state, enabled, refresh, create, update, remove }),
+    [state, enabled, refresh, create, update, remove],
   );
 }

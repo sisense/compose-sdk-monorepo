@@ -29,6 +29,7 @@ describe('resolvePluginAbilities', () => {
         duplicable: false,
         editableTitle: false,
         tableView: true,
+        signalsReady: true,
         layout: { autoHeight: true },
       },
       'my-plugin',
@@ -42,9 +43,20 @@ describe('resolvePluginAbilities', () => {
       duplicable: false,
       editableTitle: false,
       tableView: true,
+      signalsReady: true,
       layout: { autoHeight: true, defaultSize: { width: 400, height: 400 } },
     });
     expect(consoleWarnSpy).not.toHaveBeenCalled();
+  });
+
+  it('keeps the readiness signal off unless the manifest declares it as a boolean', () => {
+    expect(PLUGIN_ABILITY_DEFAULTS.signalsReady).toBe(false);
+    expect(resolvePluginAbilities({}, 'my-plugin').signalsReady).toBe(false);
+    expect(resolvePluginAbilities({ signalsReady: true }, 'my-plugin').signalsReady).toBe(true);
+    expect(consoleWarnSpy).not.toHaveBeenCalled();
+
+    expect(resolvePluginAbilities({ signalsReady: 'yes' }, 'my-plugin').signalsReady).toBe(false);
+    expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('(signalsReady)'));
   });
 
   it('returns a frozen copy that does not share the manifest arrays', () => {
@@ -66,6 +78,7 @@ describe('resolvePluginAbilities', () => {
         duplicable: 'no',
         editableTitle: 0,
         tableView: 'always',
+        signalsReady: 'sometimes',
         noDuplicate: true,
         layout: { autoHeight: 1, defaultSize: { width: 300, height: 250 } },
       },
@@ -79,7 +92,7 @@ describe('resolvePluginAbilities', () => {
     });
     expect(consoleWarnSpy).toHaveBeenCalledTimes(1);
     expect(consoleWarnSpy).toHaveBeenCalledWith(
-      '[Plugin] Plugin "my-plugin" declares invalid widget abilities (data, interactions, highlights, duplicable, editableTitle, tableView, noDuplicate, layout.autoHeight); they are ignored and the defaults apply.',
+      '[Plugin] Plugin "my-plugin" declares invalid widget abilities (data, interactions, highlights, duplicable, editableTitle, tableView, signalsReady, noDuplicate, layout.autoHeight); they are ignored and the defaults apply.',
     );
   });
 

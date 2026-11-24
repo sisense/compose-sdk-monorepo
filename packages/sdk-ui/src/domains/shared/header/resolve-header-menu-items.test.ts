@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { isMenuSubmenuItem, MenuItem } from '@/shared/types/menu-item';
+import type { MenuItem } from '@/shared/types/menu-item';
+import { isMenuSubmenuItem } from '@/shared/types/menu-item';
 
 import { resolveHeaderMenuItems } from './resolve-header-menu-items.js';
 

@@ -1,6 +1,6 @@
 import { kpiComparisonTypeOfSubtype, kpiSubtypeOfComparisonType } from './kpi-subtypes';
 import { extractWidgetSettings } from './translate-widget-settings';
-import type { WidgetDto, WidgetStyle } from './types';
+import type { WidgetDto } from './types';
 
 const widget = (
   type: WidgetDto['type'],
@@ -10,7 +10,7 @@ const widget = (
   type,
   subtype,
   // A partial style, as a saved widget may carry.
-  style: style as WidgetStyle,
+  style: style,
 });
 
 describe('extractWidgetSettings', () => {
@@ -41,6 +41,18 @@ describe('extractWidgetSettings', () => {
       outliersEnabled: true,
     });
     expect(extractWidgetSettings(widget('chart/boxplot', 'boxplot/full'))).toEqual({});
+  });
+
+  it('reads a boxplot with no whisker option selected as the iqr box type', () => {
+    const style = {
+      whisker: { 'whisker/iqr': false, 'whisker/extremums': false, 'whisker/deviation': false },
+      outliers: { enabled: false },
+    };
+
+    expect(extractWidgetSettings(widget('chart/boxplot', 'boxplot/full', style))).toEqual({
+      boxType: 'iqr',
+      outliersEnabled: false,
+    });
   });
 
   it('reads the pivot grand totals from the style', () => {

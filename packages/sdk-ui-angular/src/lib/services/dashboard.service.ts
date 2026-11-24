@@ -1,12 +1,11 @@
 import { Injectable } from '@angular/core';
-import { Filter, FilterRelations } from '@sisense/sdk-data';
+import type { Filter, FilterRelations } from '@sisense/sdk-data';
+import type { UseComposedDashboardOptions, WidgetsPanelLayout } from '@sisense/sdk-ui-preact';
 import {
   type ComposableDashboardProps as ComposableDashboardPropsPreact,
   type DashboardProps as DashboardPropsPreact,
   type GetDashboardModelOptions,
   type GetDashboardModelsOptions,
-  UseComposedDashboardOptions,
-  WidgetsPanelLayout,
 } from '@sisense/sdk-ui-preact';
 import {
   createHookApiFacade,
@@ -67,9 +66,9 @@ export class DashboardService {
   /**
    * Retrieves an existing dashboard model from the Sisense instance.
    *
-   * @param dashboardOid - Identifier of the dashboard
-   * @param options - Advanced configuration options
-   * @returns Dashboard model
+   * @param dashboardOid - Identifier of the dashboard.
+   * @param options - Advanced configuration options.
+   * @returns Dashboard model.
    */
   async getDashboardModel(
     dashboardOid: string,
@@ -83,8 +82,8 @@ export class DashboardService {
   /**
    * Retrieves existing dashboard models from the Sisense instance.
    *
-   * @param options - Advanced configuration options
-   * @returns Dashboard models array
+   * @param options - Advanced configuration options.
+   * @returns Dashboard models array.
    */
   async getDashboardModels(options?: GetDashboardModelsOptions): Promise<DashboardModel[]> {
     const app = await this.sisenseContextService.getApp();
@@ -159,8 +158,8 @@ export class DashboardService {
       getDashboardFilters = ({ filters }: DashboardProps) => Array.isArray(filters) ? filters : [];
     }
    * ```
-   * @param initialDashboard - Initial dashboard
-   * @param options - Configuration options
+   * @param initialDashboard - Initial dashboard.
+   * @param options - Configuration options.
    * @returns Reactive composed dashboard object and API methods for interacting with it.
    * The returned object includes a `destroy()` method that should be called when
    * the dashboard is no longer needed to prevent memory leaks (e.g., in `ngOnDestroy`).
@@ -190,9 +189,7 @@ export class DashboardService {
     hookAdapter.run(
       // composable props are a subset of DashboardProps; the config (if any) passes through
       // untranslated here and is adapted by the Dashboard component that eventually renders it
-      toPreactDashboardProps(initialDashboard as unknown as DashboardProps) as
-        | ComposableDashboardPropsPreact
-        | DashboardPropsPreact,
+      toPreactDashboardProps(initialDashboard),
       options,
     );
 

@@ -1,4 +1,5 @@
-import React, { CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import styled from '@emotion/styled';
@@ -6,18 +7,14 @@ import styled from '@emotion/styled';
 import { ArrowIcon } from '@/domains/filters/components/icons/arrow-icon.js';
 import { DoubleArrowIcon } from '@/domains/filters/components/icons/double-arrow-icon.js';
 import { useThemeContext } from '@/infra/contexts/theme-provider/theme-context';
-import { Themable } from '@/infra/contexts/theme-provider/types.js';
+import type { Themable } from '@/infra/contexts/theme-provider/types.js';
 import { DoubleArrowEndIcon } from '@/shared/icons/double-arrow-end-icon.js';
-import { CalendarHeatmapViewType, TextStyle } from '@/types.js';
+import type { CalendarHeatmapViewType, TextStyle } from '@/types.js';
 
 import { CALENDAR_HEATMAP_SIZING } from '../../constants.js';
 import { ViewType } from '../../types.js';
-import {
-  compareMonthData,
-  getMonthsPerView,
-  MonthData,
-  MonthInfo,
-} from '../helpers/view-helpers.js';
+import type { MonthData, MonthInfo } from '../helpers/view-helpers.js';
+import { compareMonthData, getMonthsPerView } from '../helpers/view-helpers.js';
 import { formatViewTitle } from './helpers.js';
 
 export const PaginationContainer = styled.div`

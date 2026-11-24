@@ -1,9 +1,9 @@
-import { QueryResultData } from '@sisense/sdk-data';
+import type { QueryResultData } from '@sisense/sdk-data';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import { mockPivotTableProps } from '@/domains/visualizations/components/pivot-table/__mocks__/mocks';
-import { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
-import { PivotTableWidgetProps } from '@/domains/widgets/components/pivot-table-widget/types';
+import type { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
+import type { PivotTableWidgetProps } from '@/domains/widgets/components/pivot-table-widget/types';
 
 export const mockPivotTableWidgetProps: PivotTableWidgetProps = {
   ...mockPivotTableProps,
@@ -17,7 +17,7 @@ export const mockPivotTableWidgetProps: PivotTableWidgetProps = {
     border: true,
     borderColor: 'lightgrey',
   },
-} as PivotTableWidgetProps;
+};
 
 export const mockChartWidgetPropsForTable: ChartWidgetProps = {
   chartType: 'table',

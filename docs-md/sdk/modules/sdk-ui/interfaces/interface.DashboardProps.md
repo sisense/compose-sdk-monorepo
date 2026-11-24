@@ -20,7 +20,7 @@ The configuration for the dashboard.
 
 > **defaultDataSource**?: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-The default data source to use for the dashboard
+The default data source to use for the dashboard.
 
 ***
 
@@ -28,7 +28,7 @@ The default data source to use for the dashboard
 
 > **filters**?: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-The dashboard filters to be applied to each of the widgets based on the widget filter options
+The dashboard filters to be applied to each of the widgets based on the widget filter options.
 
 ***
 
@@ -48,6 +48,8 @@ Callback to receive changes.
 
 This callback is invoked when the dashboard state changes, such as filter updates,
 layout changes, or widget deletions. See [DashboardChangeEvent](../type-aliases/type-alias.DashboardChangeEvent.md) for all possible event types.
+A host that owns `widgets` must apply `widgets/added`, or pass server-backed props
+(`DashboardById`).
 
 #### Parameters
 
@@ -65,7 +67,7 @@ layout changes, or widget deletions. See [DashboardChangeEvent](../type-aliases/
 
 > **styleOptions**?: [`DashboardStyleOptions`](../type-aliases/type-alias.DashboardStyleOptions.md)
 
-The style options for the dashboard
+The style options for the dashboard.
 
 ***
 
@@ -73,7 +75,7 @@ The style options for the dashboard
 
 > **title**?: `string`
 
-The title of the dashboard
+The title of the dashboard.
 
 ***
 
@@ -81,7 +83,7 @@ The title of the dashboard
 
 > **widgets**: [`WidgetProps`](../type-aliases/type-alias.WidgetProps.md)[]
 
-The widgets to render in the dashboard
+The widgets to render in the dashboard.
 
 ***
 
@@ -89,4 +91,4 @@ The widgets to render in the dashboard
 
 > **widgetsOptions**?: [`WidgetsOptions`](../type-aliases/type-alias.WidgetsOptions.md)
 
-The options for each of the widgets
+The options for each of the widgets.

@@ -1,5 +1,5 @@
 import type { PivotTableJSON } from '@/modules/analytics-composer/index-node.js';
-import { ChartJSON } from '@/modules/analytics-composer/index-node.js';
+import type { ChartJSON } from '@/modules/analytics-composer/index-node.js';
 
 /**
  * Sample ECommerce pivot table example

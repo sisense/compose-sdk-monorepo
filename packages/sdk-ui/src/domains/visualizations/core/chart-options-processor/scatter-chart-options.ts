@@ -1,26 +1,26 @@
-/* eslint-disable max-params */
 import { categoriesSliceWarning } from '@/shared/utils/data-limit-warning';
 
-import {
+import type {
   ChartType,
   CompleteThemeSettingsInternal,
   LegendOptions,
   OptionsWithAlerts,
 } from '../../../../types';
-import {
+import type {
   ChartDataOptionsInternal,
   ScatterChartDataOptionsInternal,
 } from '../chart-data-options/types';
 import { createCategoriesMap } from '../chart-data/scatter-data';
-import { ScatterChartData } from '../chart-data/types';
-import { HighchartsOptionsInternal } from './chart-options-service';
-import { getLegendSettings, LegendSettings } from './translations/legend-section';
+import type { ScatterChartData } from '../chart-data/types';
+import type { HighchartsOptionsInternal } from './chart-options-service';
+import type { LegendSettings } from './translations/legend-section';
+import { getLegendSettings } from './translations/legend-section';
 import { getScatterXAxisSettings, getScatterYAxisSettings } from './translations/scatter-axis';
 import { getScatterPlotOptions } from './translations/scatter-plot-options';
 import { buildScatterSeries } from './translations/scatter-series';
 import { getScatterTooltipSettings } from './translations/scatter-tooltip';
 import { determineHighchartsChartType } from './translations/translations-to-highcharts';
-import { ChartDesignOptions } from './translations/types';
+import type { ChartDesignOptions } from './translations/types';
 
 const SPACING = 20;
 const MARGIN_TOP = 30;
@@ -40,11 +40,11 @@ export const getScatterLegendSettings = (legend?: LegendOptions): LegendSettings
  * Convert intermediate chart data, data options, and design options
  * into pure highcharts config data.
  *
- * @param chartData - the data for the chart in an intermediate format
- * @param chartType -
- * @param globalDesignOptions -
- * @param dataOptions -
- * @param themeSettings -
+ * @param chartData - The data for the chart in an intermediate format.
+ * @param chartType -.
+ * @param globalDesignOptions -.
+ * @param dataOptions -.
+ * @param themeSettings -.
  */
 export const getScatterChartOptions = (
   chartData: ScatterChartData,

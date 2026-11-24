@@ -1,4 +1,4 @@
-import { HighchartsOptionsInternal } from './chart-options-processor/chart-options-service.js';
+import type { HighchartsOptionsInternal } from './chart-options-processor/chart-options-service.js';
 
 /**
  * Wraps `chart.events.load` / `render` so `onReady` fires after Highcharts paints,

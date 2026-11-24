@@ -1,11 +1,9 @@
-/* eslint-disable sonarjs/no-identical-functions */
-
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CompleteThemeSettingsInternal, NumberFormatConfig } from '../../../../../../../types';
-import { CartesianChartDataOptionsInternal } from '../../../../chart-data-options/types';
-import { AxisSettings } from '../../../translations/axis-section';
+import type { CompleteThemeSettingsInternal } from '../../../../../../../types';
+import type { CartesianChartDataOptionsInternal } from '../../../../chart-data-options/types';
+import type { AxisSettings } from '../../../translations/axis-section';
 import {
   withChartSpecificAxisSettings,
   withPolarSpecificAxisSettings,
@@ -34,12 +32,12 @@ describe('axis-transformers', () => {
       y: [
         {
           column: { name: 'Value1', aggregation: 'sum' },
-          numberFormatConfig: { decimalScale: 2 } as NumberFormatConfig,
+          numberFormatConfig: { decimalScale: 2 },
           showOnRightAxis: false,
         },
         {
           column: { name: 'Value2', aggregation: 'avg' },
-          numberFormatConfig: { decimalScale: 0 } as NumberFormatConfig,
+          numberFormatConfig: { decimalScale: 0 },
           showOnRightAxis: true,
         },
       ],
@@ -58,12 +56,12 @@ describe('axis-transformers', () => {
         title: { enabled: true, text: 'Y Axis' },
         labels: { enabled: true },
         stackLabels: { enabled: false },
-      } as AxisSettings,
+      },
       {
         title: { enabled: true, text: 'Y2 Axis' },
         labels: { enabled: true },
         stackLabels: { enabled: false },
-      } as AxisSettings,
+      },
     ];
 
     it('should not modify axis settings when no stacking config is provided', () => {

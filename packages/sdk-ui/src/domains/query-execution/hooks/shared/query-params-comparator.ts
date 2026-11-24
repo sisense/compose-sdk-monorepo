@@ -5,9 +5,9 @@ import { isFiltersChanged, isRelationsChanged } from '@/shared/utils/filters-com
 import { areMeasuresChanged } from '@/shared/utils/measures-comparator.js';
 
 import { useHasChanged } from '../../../../shared/hooks/use-has-changed';
-import { BaseQueryParams, ExecuteQueryParams } from '../../types.js';
+import type { BaseQueryParams, ExecuteQueryParams } from '../../types.js';
 
-/** List of parameters that can be compared by deep comparison */
+/** List of parameters that can be compared by deep comparison. */
 const simplySerializableParamNames: (keyof ExecuteQueryParams)[] = [
   'dataSource',
   'dimensions',
@@ -22,9 +22,9 @@ const simplySerializableParamNames: (keyof ExecuteQueryParams)[] = [
  * dataSource, dimensions, measures, filters (including {@link FilterRelations} structure), and
  * highlights. Ignores randomly generated filter names/guids (see {@link isFiltersChanged}).
  *
- * @param previous - Previous query params
- * @param next - Next query params
- * @returns Whether the query params have changed
+ * @param previous - Previous query params.
+ * @param next - Next query params.
+ * @returns Whether the query params have changed.
  * @sisenseInternal
  */
 export function haveQueryParamsChanged(previous: BaseQueryParams, next: BaseQueryParams): boolean {
@@ -49,8 +49,8 @@ export function haveQueryParamsChanged(previous: BaseQueryParams, next: BaseQuer
  * Tracks whether `params` changed meaningfully since the previous render, via
  * {@link haveQueryParamsChanged}.
  *
- * @param params - Current query params
- * @returns Whether the query params changed since the previous render
+ * @param params - Current query params.
+ * @returns Whether the query params changed since the previous render.
  */
 export function useQueryParamsChanged(params: ExecuteQueryParams) {
   return useHasChanged(params, simplySerializableParamNames, (params, prev) =>

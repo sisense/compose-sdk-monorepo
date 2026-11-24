@@ -8,8 +8,9 @@ import {
 } from '@/infra/api/narrative/narrative-endpoints.js';
 
 import { AiTestWrapper } from './__mocks__/index.js';
-import { GetNlgInsightsResponse } from './api/types.js';
-import { useGetNlgInsights, UseGetNlgInsightsParams } from './use-get-nlg-insights.js';
+import type { GetNlgInsightsResponse } from './api/types.js';
+import type { UseGetNlgInsightsParams } from './use-get-nlg-insights.js';
+import { useGetNlgInsights } from './use-get-nlg-insights.js';
 
 const mockNlgParams: UseGetNlgInsightsParams = {
   dataSource: 'My Data Source',

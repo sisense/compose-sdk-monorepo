@@ -6,7 +6,7 @@ title: DrilldownOptions
 
 > **DrilldownOptions**: `object`
 
-Configuration for the drilldown
+Configuration for the drilldown.
 
 ## Type declaration
 
@@ -22,4 +22,4 @@ Dimensions and hierarchies available for drilldown on.
 
 **drilldownSelections**?: [`DrilldownSelection`](type-alias.DrilldownSelection.md)[]
 
-Current selections for multiple drilldowns
+Current selections for multiple drilldowns.

@@ -1,10 +1,10 @@
 import { measureFactory } from '@sisense/sdk-data';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
-import { StyledMeasureColumn } from '@/domains/visualizations/core/chart-data-options/types.js';
-import { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor.js';
+import type { StyledMeasureColumn } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor.js';
 import { formatNumber } from '@/infra/formatting/index.js';
-import { ConditionalDataColorOptions } from '@/types';
+import type { ConditionalDataColorOptions } from '@/types';
 
 import { translateKpiChartDataOptions } from '../data-options/data-options.js';
 import { getKpiChartData } from './data.js';
@@ -788,6 +788,107 @@ describe('kpi - getKpiChartData', () => {
         { x: 0, y: 120, categoryDisplayValue: '6' },
         { x: 1, y: 90, categoryDisplayValue: '7' },
       ]);
+    });
+
+    describe('value.treatNullDataAsZeros', () => {
+      const APR = Date.UTC(2026, 3, 1);
+      const MAY = Date.UTC(2026, 4, 1);
+      const monthsTable = makeTable(
+        [
+          { name: DM.Commerce.Date.Months.name, type: 'datetime' },
+          { name: revenue.name, type: 'number' },
+        ],
+        // No row for March and April, and a null February.
+        [
+          [JAN, 100],
+          [FEB, null],
+          [MAY, 90],
+        ],
+      );
+
+      it('leaves gaps and absent buckets as they are when the flag is off', () => {
+        const dataOptions = translateKpiChartDataOptions({
+          value: revenue,
+          category: DM.Commerce.Date.Months,
+        });
+
+        expect(getKpiChartData(dataOptions, monthsTable).sparklinePoints).toEqual([
+          { x: JAN, y: 100 },
+          { x: FEB, y: null },
+          { x: MAY, y: 90 },
+        ]);
+      });
+
+      it('draws null values and absent date buckets as zero when the flag is on', () => {
+        const dataOptions = translateKpiChartDataOptions({
+          value: { column: revenue, treatNullDataAsZeros: true },
+          category: DM.Commerce.Date.Months,
+        });
+
+        expect(getKpiChartData(dataOptions, monthsTable).sparklinePoints).toEqual([
+          { x: JAN, y: 100 },
+          { x: FEB, y: 0 },
+          { x: MAR, y: 0 },
+          { x: APR, y: 0 },
+          { x: MAY, y: 90 },
+        ]);
+      });
+
+      it('keeps the headline and the previous-period comparison on the returned rows', () => {
+        const table = makeTable(
+          [
+            { name: DM.Commerce.Date.Months.name, type: 'datetime' },
+            { name: revenue.name, type: 'number' },
+          ],
+          // March has no row: with zero-filling it would become the prior bucket of April.
+          [
+            [JAN, 100],
+            [FEB, 80],
+            [APR, 120],
+          ],
+        );
+        const options = {
+          category: DM.Commerce.Date.Months,
+          comparison: { type: 'previous-period' },
+        } as const;
+        const withFlag = getKpiChartData(
+          translateKpiChartDataOptions({
+            ...options,
+            value: { column: revenue, treatNullDataAsZeros: true },
+          }),
+          table,
+        );
+        const withoutFlag = getKpiChartData(
+          translateKpiChartDataOptions({ ...options, value: revenue }),
+          table,
+        );
+
+        expect(withFlag.value).toBe(120);
+        expect(withFlag.comparison).toEqual(withoutFlag.comparison);
+        expect(withFlag.comparison).toMatchObject({ baseline: 80 });
+      });
+
+      it('draws null values as zero but adds no buckets for a non-date category', () => {
+        const dataOptions = translateKpiChartDataOptions({
+          value: { column: revenue, treatNullDataAsZeros: true },
+          category: DM.Commerce.Gender,
+        });
+        const table = makeTable(
+          [
+            { name: DM.Commerce.Gender.name, type: 'text' },
+            { name: revenue.name, type: 'number' },
+          ],
+          [
+            ['Male', null],
+            ['Female', 90],
+          ],
+        );
+
+        expect(getKpiChartData(dataOptions, table).sparklinePoints).toEqual([
+          { x: 0, y: 0, categoryDisplayValue: 'Male' },
+          { x: 1, y: 90, categoryDisplayValue: 'Female' },
+        ]);
+      });
     });
 
     it('omits sparklinePoints entirely when no category is set', () => {

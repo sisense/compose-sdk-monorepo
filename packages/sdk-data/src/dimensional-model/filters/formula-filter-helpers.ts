@@ -1,7 +1,7 @@
 import escapeRegExp from 'lodash-es/escapeRegExp.js';
 
 import { normalizeName } from '../base.js';
-import { Attribute, CalculatedMeasure, Filter, MeasureContext } from '../interfaces.js';
+import type { Attribute, CalculatedMeasure, Filter, MeasureContext } from '../interfaces.js';
 import {
   DimensionalCalculatedMeasure,
   isDimensionalCalculatedMeasure,

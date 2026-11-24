@@ -2,7 +2,7 @@ import type { Data } from '@sisense/sdk-data';
 import { render } from '@testing-library/react';
 
 import { withBlurredRows } from '../../../../__test-helpers__';
-import {
+import type {
   HighchartsOptions,
   SeriesType,
 } from '../../core/chart-options-processor/chart-options-service';

@@ -17,5 +17,5 @@ https://tanstack.com/query/v4/docs/framework/react/reference/useQuery
 
 | Parameter | Description |
 | :------ | :------ |
-| `TData` | The type of the data returned by the fetch request |
-| `TError` | The type of the error returned by the fetch request |
+| `TData` | The type of the data returned by the fetch request. |
+| `TError` | The type of the error returned by the fetch request. |

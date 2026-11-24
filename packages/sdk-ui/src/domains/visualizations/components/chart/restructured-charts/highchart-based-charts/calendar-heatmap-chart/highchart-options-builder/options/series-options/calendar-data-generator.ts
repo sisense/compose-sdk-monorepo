@@ -1,19 +1,16 @@
-import { CalendarHeatmapChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
-import { DateFormatter } from '@/shared/formatters/create-date-formatter.js';
+import type { CalendarHeatmapChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
+import type { DateFormatter } from '@/shared/formatters/create-date-formatter.js';
 
 import { CALENDAR_HEATMAP_DEFAULTS, CALENDAR_HEATMAP_SIZING } from '../../../constants.js';
-import { CalendarHeatmapChartData, CalendarHeatmapDataValue } from '../../../data.js';
-import {
-  CalendarDayOfWeek,
-  getDayOfWeek,
-  getDayOfWeekIndex,
-} from '../../../utils/calendar-utils.js';
+import type { CalendarHeatmapChartData, CalendarHeatmapDataValue } from '../../../data.js';
+import type { CalendarDayOfWeek } from '../../../utils/calendar-utils.js';
+import { getDayOfWeek, getDayOfWeekIndex } from '../../../utils/calendar-utils.js';
 import { getWeekdayLabels } from '../../../utils/index.js';
 
 const CALENDAR_DATA_DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
 
 /**
- * Check if a given date is a weekend based on the weekend configuration
+ * Check if a given date is a weekend based on the weekend configuration.
  */
 function isWeekendDay(date: Date, weekendDays: CalendarDayOfWeek[]): boolean {
   const dayOfWeek = getDayOfWeek(date.getDay());
@@ -21,42 +18,42 @@ function isWeekendDay(date: Date, weekendDays: CalendarDayOfWeek[]): boolean {
 }
 
 /**
- * Represents a calendar chart data point for Highcharts
+ * Represents a calendar chart data point for Highcharts.
  */
 export interface CalendarChartDataPoint {
-  /** X coordinate (day of week, 0-6) */
+  /** X coordinate (day of week, 0-6). */
   x: number;
-  /** Y coordinate (week row, 0-5) */
+  /** Y coordinate (week row, 0-5). */
   y: number;
-  /** Data value or null for cells without data */
+  /** Data value or null for cells without data. */
   value: number | null;
-  /** Date timestamp */
+  /** Date timestamp. */
   date: number;
-  /** Date string for tooltip display */
+  /** Date string for tooltip display. */
   dateString?: string;
-  /** Custom color override */
+  /** Custom color override. */
   color?: string;
-  /** Class name for the data point */
+  /** Class name for the data point. */
   className?: string;
-  /** Custom properties for the data point */
+  /** Custom properties for the data point. */
   custom: {
-    /** Day of the month (1-31) */
+    /** Day of the month (1-31). */
     monthDay?: number;
-    /** Whether this cell has data */
+    /** Whether this cell has data. */
     hasData?: boolean;
-    /** Whether this data point should be blurred for highlighting */
+    /** Whether this data point should be blurred for highlighting. */
     blur?: boolean;
   };
 }
 
 /**
- * Generates calendar chart data for a single month with provided data values (split view)
+ * Generates calendar chart data for a single month with provided data values (split view).
  *
- * @param data - Array of data points with dates and values
- * @param dateFormatter - Date formatter function
- * @param startOfWeek - Week start preference
- * @param weekendsConfig - Weekend configuration (days, cellColor, hideValues)
- * @returns Array of calendar chart data points formatted for Highcharts
+ * @param data - Array of data points with dates and values.
+ * @param dateFormatter - Date formatter function.
+ * @param startOfWeek - Week start preference.
+ * @param weekendsConfig - Weekend configuration (days, cellColor, hideValues).
+ * @returns Array of calendar chart data points formatted for Highcharts.
  */
 export function generateSplitCalendarChartData(
   data: CalendarHeatmapChartData,
@@ -130,13 +127,13 @@ export function generateSplitCalendarChartData(
 }
 
 /**
- * Generates calendar chart data for multiple months in continuous layout (GitHub-like layout)
+ * Generates calendar chart data for multiple months in continuous layout (GitHub-like layout).
  *
- * @param data - Array of data points with dates and values from multiple months
- * @param dateFormatter - Date formatter function
- * @param startOfWeek - Week start preference
- * @param weekendsConfig - Weekend configuration (days, cellColor, hideValues)
- * @returns Array of calendar chart data points formatted for continuous Highcharts layout
+ * @param data - Array of data points with dates and values from multiple months.
+ * @param dateFormatter - Date formatter function.
+ * @param startOfWeek - Week start preference.
+ * @param weekendsConfig - Weekend configuration (days, cellColor, hideValues).
+ * @returns Array of calendar chart data points formatted for continuous Highcharts layout.
  */
 export function generateContinuousCalendarChartData(
   data: CalendarHeatmapChartData,

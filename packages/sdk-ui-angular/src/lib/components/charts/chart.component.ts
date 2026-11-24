@@ -1,14 +1,5 @@
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnDestroy,
-  Output,
-  ViewChild,
-} from '@angular/core';
+import type { AfterViewInit, ElementRef, OnChanges, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { Chart as ChartPreact, type ChartProps as ChartPropsPreact } from '@sisense/sdk-ui-preact';
 import { ComponentAdapter } from '@sisense/sdk-ui-preact/internal';
 
@@ -22,8 +13,8 @@ import {
 } from '../../component-wrapper-helpers';
 import { SisenseContextService } from '../../services/sisense-context.service';
 import { ThemeService } from '../../services/theme.service';
-import { ChartEventProps, WithoutPreactChartEventProps } from '../../types/chart-event-props';
-import {
+import type { ChartEventProps, WithoutPreactChartEventProps } from '../../types/chart-event-props';
+import type {
   ChartDataPointClickEvent,
   ChartDataPointContextMenuEvent,
   ChartDataPointsEvent,
@@ -175,18 +166,18 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
   /**
    * Constructor for the `Chart` component.
    *
-   * @param sisenseContextService - Sisense context service
-   * @param themeService - Theme service
+   * @param sisenseContextService - Sisense context service.
+   * @param themeService - Theme service.
    */
   constructor(
     /**
-     * Sisense context service
+     * Sisense context service.
      *
      * @category Constructor
      */
     public sisenseContextService: SisenseContextService,
     /**
-     * Theme service
+     * Theme service.
      *
      * @category Constructor
      */

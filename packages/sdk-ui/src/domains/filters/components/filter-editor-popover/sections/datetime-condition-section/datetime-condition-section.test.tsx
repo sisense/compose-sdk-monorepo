@@ -11,7 +11,7 @@ import { assert, describe, expect, it, vi } from 'vitest';
 import { setup } from '@/__test-helpers__';
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import { SisenseContextProvider } from '@/infra/contexts/sisense-context/sisense-context-provider';
-import { SisenseContextProviderProps } from '@/props';
+import type { SisenseContextProviderProps } from '@/props';
 
 import { FilterEditorContextProvider } from '../../filter-editor-context.js';
 import { DatetimeConditionSection } from './datetime-condition-section.js';

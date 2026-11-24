@@ -80,12 +80,12 @@ export const addPointerCursorToChart = (widgetProps: WidgetProps): WidgetProps =
 };
 
 /**
- * Apply JTD click navigation for chart widgets
+ * Apply JTD click navigation for chart widgets.
  *
- * @param widgetProps - The widget props
- * @param config - The JTD configuration and context
- * @param actions - The action functions
- * @returns Updated widget props with click navigation
+ * @param widgetProps - The widget props.
+ * @param config - The JTD configuration and context.
+ * @param actions - The action functions.
+ * @returns Updated widget props with click navigation.
  */
 export const applyClickNavigationForChart = (
   widgetProps: WidgetProps,
@@ -129,12 +129,12 @@ export const applyClickNavigationForChart = (
 };
 
 /**
- * Apply JTD click navigation for pivot table widgets
+ * Apply JTD click navigation for pivot table widgets.
  *
- * @param widgetProps - The widget props
- * @param config - The JTD configuration and context
- * @param actions - The action functions
- * @returns Updated widget props with click navigation
+ * @param widgetProps - The widget props.
+ * @param config - The JTD configuration and context.
+ * @param actions - The action functions.
+ * @returns Updated widget props with click navigation.
  */
 export const applyClickNavigationForPivot = (
   widgetProps: WidgetProps,
@@ -178,12 +178,12 @@ export const applyClickNavigationForPivot = (
 };
 
 /**
- * Apply JTD click navigation for text widgets
+ * Apply JTD click navigation for text widgets.
  *
- * @param widgetProps - The widget props
- * @param config - The JTD configuration and context
- * @param actions - The action functions for modal operations
- * @returns Updated widget props with click navigation
+ * @param widgetProps - The widget props.
+ * @param config - The JTD configuration and context.
+ * @param actions - The action functions for modal operations.
+ * @returns Updated widget props with click navigation.
  */
 export const applyClickNavigationForText = (
   widgetProps: WidgetProps,
@@ -210,16 +210,16 @@ export const applyClickNavigationForText = (
         );
       },
     ]),
-  } as WidgetProps;
+  };
 };
 
 /**
- * Apply JTD right-click navigation for chart widgets
+ * Apply JTD right-click navigation for chart widgets.
  *
- * @param widgetProps - The widget props
- * @param config - The JTD configuration and context
- * @param actions - The action functions
- * @returns Updated widget props with right-click navigation
+ * @param widgetProps - The widget props.
+ * @param config - The JTD configuration and context.
+ * @param actions - The action functions.
+ * @returns Updated widget props with right-click navigation.
  */
 export const applyRightClickNavigation = (
   widgetProps: WidgetProps,
@@ -301,12 +301,12 @@ export const applyRightClickNavigation = (
 };
 
 /**
- * Apply JTD right-click navigation for pivot table widgets
+ * Apply JTD right-click navigation for pivot table widgets.
  *
- * @param widgetProps - The widget props
- * @param config - The JTD configuration and context
- * @param actions - The action functions
- * @returns Updated widget props with right-click navigation
+ * @param widgetProps - The widget props.
+ * @param config - The JTD configuration and context.
+ * @param actions - The action functions.
+ * @returns Updated widget props with right-click navigation.
  */
 export const applyRightClickNavigationForPivot = (
   widgetProps: WidgetProps,
@@ -416,11 +416,11 @@ export const applyRightClickNavigationForPivot = (
 };
 
 /**
- * Applies hyperlink styling to pivot table cells for PIVOT_LINK navigation
- * @param widgetProps - Pivot table widget props
- * @param config - JTD configuration
+ * Applies hyperlink styling to pivot table cells for PIVOT_LINK navigation.
+ * @param widgetProps - Pivot table widget props.
+ * @param config - JTD configuration.
  * @param hyperlinkColor
- * @returns Updated widget props with hyperlink styling
+ * @returns Updated widget props with hyperlink styling.
  */
 export const applyPivotLinkStyling = (
   widgetProps: WidgetProps,

@@ -14,7 +14,7 @@ State of a shared formula loading.
 
 **error**: `undefined`
 
-The error if any occurred
+The error if any occurred.
 
 ***
 
@@ -22,7 +22,7 @@ The error if any occurred
 
 **formula**: [`CalculatedMeasure`](../../sdk-data/interfaces/interface.CalculatedMeasure.md) \| `null`
 
-The result shared formula if the load has succeeded
+The result shared formula if the load has succeeded.
 
 ***
 
@@ -30,7 +30,7 @@ The result shared formula if the load has succeeded
 
 **isError**: `false`
 
-Whether the shared formula load has failed
+Whether the shared formula load has failed.
 
 ***
 
@@ -38,7 +38,7 @@ Whether the shared formula load has failed
 
 **isLoading**: `true`
 
-Whether the shared formula is loading
+Whether the shared formula is loading.
 
 ***
 
@@ -46,7 +46,7 @@ Whether the shared formula is loading
 
 **isSuccess**: `false`
 
-Whether the shared formula load has succeeded
+Whether the shared formula load has succeeded.
 
 ***
 
@@ -54,4 +54,4 @@ Whether the shared formula load has succeeded
 
 **status**: `"loading"`
 
-The status of the shared formula load
+The status of the shared formula load.

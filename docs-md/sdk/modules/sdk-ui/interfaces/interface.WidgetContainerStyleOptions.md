@@ -4,7 +4,7 @@ title: WidgetContainerStyleOptions
 
 # Interface WidgetContainerStyleOptions
 
-Style settings defining the look and feel of widget itself and widget header
+Style settings defining the look and feel of widget itself and widget header.
 
 ## Properties
 
@@ -12,9 +12,9 @@ Style settings defining the look and feel of widget itself and widget header
 
 > **backgroundColor**?: `string`
 
-Widget background color
+Widget background color.
 
-Affects chart background color as well
+Affects chart background color as well.
 
 ***
 
@@ -22,7 +22,7 @@ Affects chart background color as well
 
 > **border**?: `boolean`
 
-Widget container border toggle
+Widget container border toggle.
 
 ***
 
@@ -30,7 +30,7 @@ Widget container border toggle
 
 > **borderColor**?: `string`
 
-Widget container border color
+Widget container border color.
 
 ***
 
@@ -38,7 +38,7 @@ Widget container border color
 
 > **cornerRadius**?: [`RadiusSizes`](../type-aliases/type-alias.RadiusSizes.md)
 
-Corner radius of the widget container
+Corner radius of the widget container.
 
 ***
 
@@ -46,7 +46,7 @@ Corner radius of the widget container
 
 > **header**?: `object`
 
-Widget header styles
+Widget header styles.
 
 #### Type declaration
 
@@ -54,37 +54,37 @@ Widget header styles
 >
 > **backgroundColor**?: `string`
 >
-> Header background color
+> Header background color.
 >
 > ##### `header.dividerLine`
 >
 > **dividerLine**?: `boolean`
 >
-> Toggle of the divider line between widget header and chart
+> Toggle of the divider line between widget header and chart.
 >
 > ##### `header.dividerLineColor`
 >
 > **dividerLineColor**?: `string`
 >
-> Divider line color
+> Divider line color.
 >
 > ##### `header.hidden`
 >
 > **hidden**?: `boolean`
 >
-> Header visibility toggle
+> Header visibility toggle.
 >
 > ##### `header.titleAlignment`
 >
 > **titleAlignment**?: [`AlignmentTypes`](../type-aliases/type-alias.AlignmentTypes.md)
 >
-> Header title alignment
+> Header title alignment.
 >
 > ##### `header.titleTextColor`
 >
 > **titleTextColor**?: `string`
 >
-> Header title text color
+> Header title text color.
 >
 >
 
@@ -94,9 +94,9 @@ Widget header styles
 
 > **shadow**?: [`ShadowsTypes`](../type-aliases/type-alias.ShadowsTypes.md)
 
-Shadow level of the widget container
+Shadow level of the widget container.
 
-Effective only when spaceAround is defined
+Effective only when spaceAround is defined.
 
 ***
 
@@ -104,4 +104,4 @@ Effective only when spaceAround is defined
 
 > **spaceAround**?: [`SpaceSizes`](../type-aliases/type-alias.SpaceSizes.md)
 
-Space between widget container edge and the chart
+Space between widget container edge and the chart.

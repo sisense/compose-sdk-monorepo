@@ -1,4 +1,4 @@
-import { CompleteThemeSettingsInternal } from '@/types';
+import type { CompleteThemeSettingsInternal } from '@/types';
 
 /**
  * Themable interface for styled components that require theme settings.

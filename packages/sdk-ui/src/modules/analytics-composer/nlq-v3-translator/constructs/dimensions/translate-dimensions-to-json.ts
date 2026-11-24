@@ -1,17 +1,15 @@
 import {
-  Attribute,
   convertSortDirectionToSort,
   convertSortToSortDirection,
   type FunctionCall,
-  JSONValue,
   MetadataTypes,
   parseComposeCodeToFunctionCall,
   Sort,
 } from '@sisense/sdk-data';
-import type { SortDirection } from '@sisense/sdk-data';
+import type { Attribute, JSONValue, SortDirection } from '@sisense/sdk-data';
 import omit from 'lodash-es/omit';
 
-import { NlqTranslationError, NlqTranslationResult } from '../../../types.js';
+import type { NlqTranslationError, NlqTranslationResult } from '../../../types.js';
 import { toNlqErrorInput } from '../../shared/utils/translation-helpers.js';
 import {
   DIMENSIONAL_NAME_PREFIX,
@@ -19,7 +17,7 @@ import {
   type StyledColumnJSON,
 } from '../../types.js';
 
-/** Runtime StyledColumn: wrapper with column and optional CategoryStyle (from chart dataOptions) */
+/** Runtime StyledColumn: wrapper with column and optional CategoryStyle (from chart dataOptions). */
 type StyledColumn = { column: Attribute; sortType?: SortDirection; [key: string]: unknown };
 
 function isStyledColumn(item: unknown): item is StyledColumn {
@@ -38,8 +36,8 @@ function isStyledColumn(item: unknown): item is StyledColumn {
  * has other style props (dateFormat, numberFormatConfig, etc.), outputs StyledColumnJSON with all
  * properties; otherwise outputs composeCode string.
  *
- * @param dimensions - Array of CSDK Attribute or StyledColumn objects
- * @returns NlqTranslationResult with dimension items in NLQ JSON format
+ * @param dimensions - Array of CSDK Attribute or StyledColumn objects.
+ * @returns NlqTranslationResult with dimension items in NLQ JSON format.
  */
 export function translateDimensionsToJSON(
   dimensions: (Attribute | StyledColumn)[],

@@ -48,7 +48,7 @@ const MyWidget: CustomWidgetComponent<MyWidgetProps> = (props) => {
 
 > **onDataPointClick**?: [`CustomWidgetDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.CustomWidgetDataPointEventHandler.md)\< `DataPoint` \>
 
-Click handler callback for a data point
+Click handler callback for a data point.
 
 ***
 
@@ -56,7 +56,7 @@ Click handler callback for a data point
 
 > **onDataPointContextMenu**?: [`CustomWidgetDataPointContextMenuHandler`](../../sdk-ui/type-aliases/type-alias.CustomWidgetDataPointContextMenuHandler.md)\< `DataPoint` \>
 
-Context menu handler callback for a data point
+Context menu handler callback for a data point.
 
 ***
 
@@ -64,7 +64,7 @@ Context menu handler callback for a data point
 
 > **onDataPointsSelected**?: [`CustomWidgetDataPointsEventHandler`](../../sdk-ui/type-aliases/type-alias.CustomWidgetDataPointsEventHandler.md)\< `DataPoint` \>
 
-Handler callback for selection of multiple data points
+Handler callback for selection of multiple data points.
 
 ### Other
 
@@ -72,7 +72,7 @@ Handler callback for selection of multiple data points
 
 > **dataOptions**: `DataOptions`
 
-Data options defining what data to display
+Data options defining what data to display.
 
 ***
 
@@ -80,7 +80,7 @@ Data options defining what data to display
 
 > **dataSource**?: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-Data source for the custom widget
+Data source for the custom widget.
 
 ***
 
@@ -88,7 +88,7 @@ Data source for the custom widget
 
 > **description**?: `string`
 
-Description of the widget
+Description of the widget.
 
 ***
 
@@ -96,7 +96,7 @@ Description of the widget
 
 > **filters**?: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Filters to apply to the data
+Filters to apply to the data.
 
 ***
 
@@ -104,7 +104,7 @@ Filters to apply to the data
 
 > **highlights**?: [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Highlight filters for interactive highlighting
+Highlight filters for interactive highlighting.
 
 ***
 
@@ -112,4 +112,4 @@ Highlight filters for interactive highlighting
 
 > **styleOptions**?: `StyleOptions`
 
-Style options for customizing appearance
+Style options for customizing appearance.

@@ -4,7 +4,7 @@ title: NumericSimpleIndicatorStyleOptions
 
 # Interface NumericSimpleIndicatorStyleOptions
 
-Configuration options that define functional style of the various elements of Numeric Simple IndicatorChart
+Configuration options that define functional style of the various elements of Numeric Simple IndicatorChart.
 
 ## Properties
 
@@ -12,7 +12,7 @@ Configuration options that define functional style of the various elements of Nu
 
 > **forceTickerView**?: `boolean`
 
-Boolean flag to force render indicator in ticker mode regardless of display size
+Boolean flag to force render indicator in ticker mode regardless of display size.
 
 ***
 

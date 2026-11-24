@@ -25,12 +25,11 @@ const chartWidget = (overrides?: Partial<WidgetProps>): WidgetProps =>
     ...overrides,
   } as WidgetProps);
 
-const textWidget = (): WidgetProps =>
-  ({
-    id: 'w2',
-    widgetType: 'text',
-    styleOptions: { html: '<p>hi</p>', bgColor: '#fff', vAlign: 'valign-middle' },
-  } as WidgetProps);
+const textWidget = (): WidgetProps => ({
+  id: 'w2',
+  widgetType: 'text',
+  styleOptions: { html: '<p>hi</p>', bgColor: '#fff', vAlign: 'valign-middle' },
+});
 
 /** Reads the resolved CSV download flag, which only export-capable widgets carry. */
 const downloadCsvEnabled = (widget?: WidgetProps): boolean | undefined =>

@@ -1,6 +1,6 @@
 import { memo } from 'react';
 
-import { ChatMessage, NlqResponseData } from '../api/types.js';
+import type { ChatMessage, NlqResponseData } from '../api/types.js';
 import { isNlqMessage, isTextMessage } from '../use-chat-session.js';
 import NlqMessageGroup from './nlq-message-group.js';
 import TextMessage from './text-message.js';

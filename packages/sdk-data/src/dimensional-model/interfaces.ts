@@ -1,5 +1,5 @@
-import { CalculatedMeasureColumn, Column, DataSource, MeasureColumn } from '../interfaces.js';
-import { DateLevel, FilterJaql, JaqlDataSource, JSONObject, Sort } from './types.js';
+import type { CalculatedMeasureColumn, Column, DataSource, MeasureColumn } from '../interfaces.js';
+import type { DateLevel, FilterJaql, JaqlDataSource, JSONObject, Sort } from './types.js';
 
 /**
  * @internal
@@ -28,26 +28,26 @@ export interface Element {
   title: string;
 
   /**
-   * Element type
+   * Element type.
    */
   readonly type: string;
 
   /**
-   * Element description
+   * Element description.
    *
    * @internal
    */
   readonly description: string;
 
   /**
-   * Element ID
+   * Element ID.
    *
    * @internal
    */
   readonly id: string;
 
   /**
-   * Data Source
+   * Data Source.
    *
    * @internal
    */
@@ -75,7 +75,7 @@ export interface Element {
   /**
    * Gets the JAQL representation of this instance.
    *
-   * @param nested - defines whether the JAQL is nested within parent JAQL statement or a root JAQL element
+   * @param nested - Defines whether the JAQL is nested within parent JAQL statement or a root JAQL element.
    * @internal
    */
   jaql(nested?: boolean): any;
@@ -88,21 +88,21 @@ export interface Element {
   skipValidation?: boolean;
 
   /**
-   * Optional CSDK code to initialize this element
+   * Optional CSDK code to initialize this element.
    *
    * @internal
    */
   composeCode?: string;
 
   /**
-   * Merged from DataSourceField. It is used for the aggregation filtering
+   * Merged from DataSourceField. It is used for the aggregation filtering.
    *
    * @internal
    */
   readonly merged?: boolean;
 
   /**
-   * Indexed from DataSourceField. It is used for the aggregation filtering
+   * Indexed from DataSourceField. It is used for the aggregation filtering.
    *
    * @internal
    */
@@ -123,23 +123,23 @@ export interface Measure extends Element {
   /**
    * Sorts the measure by the given `sort` definition.
    *
-   * @param sort - Sort definition
-   * @returns A sorted instance of measure
+   * @param sort - Sort definition.
+   * @returns A sorted instance of measure.
    */
   sort(sort: Sort): Measure;
 
   /**
    * Gets the formatting string of this measure.
    *
-   * @returns Formatting string
+   * @returns Formatting string, or `undefined` if no format is set.
    */
   getFormat(): string | undefined;
 
   /**
    * Formats the measure according to the given `format` definition.
    *
-   * @param format - Format string
-   * @returns A formatted instance of this measure
+   * @param format - Format string.
+   * @returns A formatted instance of this measure.
    */
   format(format: string): Measure;
 }
@@ -150,12 +150,12 @@ export interface Measure extends Element {
  */
 export interface BaseMeasure extends Measure {
   /**
-   * Aggregated attribute
+   * Aggregated attribute.
    */
   readonly attribute: Attribute;
 
   /**
-   * Aggregation type
+   * Aggregation type.
    */
   readonly aggregation: string;
 }
@@ -167,64 +167,64 @@ export interface BaseMeasure extends Measure {
  */
 export interface MeasureTemplate extends Measure {
   /**
-   * Aggregated attribute
+   * Aggregated attribute.
    */
   readonly attribute: Attribute;
 
   /**
    * Gets a sorted instance with the given definition.
    *
-   * @param sort - Sort definition
-   * @returns A sorted instance of this measure template
+   * @param sort - Sort definition.
+   * @returns A sorted instance of this measure template.
    */
   sort(sort: Sort): MeasureTemplate;
 
   /**
    * Gets a {@link Measure} defined with sum aggregation.
    *
-   * @returns A {@link Measure} defined with sum aggregation
+   * @returns A {@link Measure} defined with sum aggregation.
    */
   sum(): Measure;
 
   /**
    * Gets a {@link Measure} defined with average aggregation.
    *
-   * @returns A {@link Measure} defined with average aggregation
+   * @returns A {@link Measure} defined with average aggregation.
    */
   average(): Measure;
 
   /**
    * Gets a {@link Measure} defined with median aggregation.
    *
-   * @returns A {@link Measure} defined with median aggregation
+   * @returns A {@link Measure} defined with median aggregation.
    */
   median(): Measure;
 
   /**
    * Gets a {@link Measure} defined with min aggregation.
    *
-   * @returns A {@link Measure} defined with min aggregation
+   * @returns A {@link Measure} defined with min aggregation.
    */
   min(): Measure;
 
   /**
    * Gets a {@link Measure} defined with max aggregation.
    *
-   * @returns A {@link Measure} defined with max aggregation
+   * @returns A {@link Measure} defined with max aggregation.
    */
   max(): Measure;
 
   /**
    * Gets a {@link Measure} defined with count aggregation.
    *
-   * @returns A {@link Measure} defined with count aggregation
+   * @returns A {@link Measure} defined with count aggregation.
    */
   count(): Measure;
 
   /**
    * Gets a {@link Measure} defined with a count distinct aggregation.
    *
-   * @returns A {@link Measure} defined with a count distinct aggregation
+   * @returns A {@link Measure} defined with a count distinct aggregation.
    */
   countDistinct(): Measure;
 }
@@ -250,12 +250,12 @@ export interface AttributeContext {
  */
 export interface CalculatedMeasure extends Measure {
   /**
-   * Expression of the calculated measure
+   * Expression of the calculated measure.
    */
   expression: string;
 
   /**
-   * Context of the calculated measure
+   * Context of the calculated measure.
    */
   context: MeasureContext;
 }
@@ -266,14 +266,14 @@ export interface CalculatedMeasure extends Measure {
  */
 export interface Dimension extends Element, Attribute {
   /**
-   * Child dimensions
+   * Child dimensions.
    *
    * @internal
    */
   dimensions: Dimension[];
 
   /**
-   * Child attributes
+   * Child attributes.
    *
    * @internal
    */
@@ -288,72 +288,72 @@ export interface Dimension extends Element, Attribute {
  */
 export interface DateDimension extends Dimension {
   /**
-   * Years level
+   * Years level.
    */
   readonly Years: LevelAttribute;
 
   /**
-   * Quarters level
+   * Quarters level.
    */
   readonly Quarters: LevelAttribute;
 
   /**
-   * Months level
+   * Months level.
    */
   readonly Months: LevelAttribute;
 
   /**
-   * Weeks level
+   * Weeks level.
    */
   readonly Weeks: LevelAttribute;
 
   /**
-   * Days level
+   * Days level.
    */
   readonly Days: LevelAttribute;
 
   /**
-   * Hours level (for Live Models)
+   * Hours level (for Live Models).
    */
   readonly Hours: LevelAttribute;
 
   /**
-   * Minutes (round to 30) level (for Live Models)
+   * Minutes (round to 30) level (for Live Models).
    */
   readonly MinutesRoundTo30: LevelAttribute;
 
   /**
-   * Minutes (round to 15) level (for Live Models)
+   * Minutes (round to 15) level (for Live Models).
    */
   readonly MinutesRoundTo15: LevelAttribute;
 
   /**
-   * Minutes level (for Live Models)
+   * Minutes level (for Live Models).
    */
   readonly Minutes: LevelAttribute;
 
   /**
-   * Seconds level (for Live Models)
+   * Seconds level (for Live Models).
    */
   readonly Seconds: LevelAttribute;
 
   /**
-   * Aggregated Hours level (for Live Models)
+   * Aggregated Hours level (for Live Models).
    */
   readonly AggHours: LevelAttribute;
 
   /**
-   * Aggregated Minutes (round to 30) level
+   * Aggregated Minutes (round to 30) level.
    */
   readonly AggMinutesRoundTo30: LevelAttribute;
 
   /**
-   * Aggregated Minutes (round to 15) level
+   * Aggregated Minutes (round to 15) level.
    */
   readonly AggMinutesRoundTo15: LevelAttribute;
 
   /**
-   * Aggregated Minutes (every minute) level
+   * Aggregated Minutes (every minute) level.
    */
   readonly AggMinutesRoundTo1: LevelAttribute;
 }
@@ -373,18 +373,30 @@ export interface Attribute extends Element {
   /**
    * Gets the sort definition.
    *
-   * @returns The Sort definition
+   * @returns The Sort definition.
    */
   getSort(): Sort;
 
   /**
-   * Sorts the attribute by the given definition
+   * Sorts the attribute by the given definition.
    *
-   * @param sort - Sort definition
-   * @returns A sorted instance of the attribute
+   * @param sort - Sort definition.
+   * @returns A sorted instance of the attribute.
    */
   sort(sort: Sort): Attribute;
 }
+
+/**
+ * The JAQL fields that place a datetime element at a date level.
+ *
+ * @internal
+ */
+export type DateLevelJaql = {
+  level?: string;
+  dateTimeLevel?: string;
+  dateTimePart?: string;
+  bucket?: string;
+};
 
 /**
  * Date Level Attribute associated with a granularity - for example, Years, Quarters, Months, Days.
@@ -398,45 +410,40 @@ export interface LevelAttribute extends Attribute {
   /**
    * String formatting of this instance.
    *
-   * @returns string formatting
+   * @returns String formatting, or `undefined` if no format is set.
    */
   getFormat(): string | undefined;
 
   /**
    * Gets a formatted instance with the given definition.
    *
-   * @param format - Format string
-   * @returns A formatted instance of this level attribute
+   * @param format - Format string.
+   * @returns A formatted instance of this level attribute.
    */
   format(format: string): LevelAttribute;
 
   /**
-   * Obtains the JAQL representation of the level that depends on the granularity
+   * Obtains the JAQL representation of the level that depends on the granularity.
    *
-   * @returns The JAQL representation of the level
+   * @returns The JAQL representation of the level.
    * @internal
    */
-  translateGranularityToJaql(): {
-    level?: string;
-    dateTimeLevel?: string;
-    dateTimePart?: string;
-    bucket?: string;
-  };
+  translateGranularityToJaql(): DateLevelJaql;
 
   /**
-   * Gets a {@link LevelAttribute} with the given granularity
+   * Gets a {@link LevelAttribute} with the given granularity.
    *
-   * @param granularity - Date granularity
-   * @returns New instance representing {@link LevelAttribute} with provided granularity
+   * @param granularity - Date granularity.
+   * @returns New instance representing {@link LevelAttribute} with provided granularity.
    * @internal
    */
   setGranularity(granularity: DateLevel): LevelAttribute;
 
   /**
-   * Gets a sorted {@link LevelAttribute} with the given definition
+   * Gets a sorted {@link LevelAttribute} with the given definition.
    *
-   * @param sort - Sort definition
-   * @returns A sorted instance of this level attribute
+   * @param sort - Sort definition.
+   * @returns A sorted instance of this level attribute.
    */
   sort(sort: Sort): LevelAttribute;
 }
@@ -444,7 +451,7 @@ export interface LevelAttribute extends Attribute {
 /**
  * Runs type guard check for LevelAttribute.
  *
- * @param arg - object to check
+ * @param arg - Object to check.
  * @internal
  */
 export function isLevelAttribute(arg: Attribute | LevelAttribute): arg is LevelAttribute {
@@ -452,11 +459,11 @@ export function isLevelAttribute(arg: Attribute | LevelAttribute): arg is LevelA
 }
 
 /**
- * Base filter configuration
+ * Base filter configuration.
  */
 export interface BaseFilterConfig {
   /**
-   * Optional filter identifier
+   * Optional filter identifier.
    *
    * If not provided, a unique identifier will be generated.
    *
@@ -465,7 +472,7 @@ export interface BaseFilterConfig {
   readonly guid?: string;
 
   /**
-   * Original filter JAQL
+   * Original filter JAQL.
    *
    * @category Base Configurations
    * @internal
@@ -473,7 +480,7 @@ export interface BaseFilterConfig {
   originalFilterJaql?: FilterJaql;
 
   /**
-   * Boolean flag whether the filter is disabled
+   * Boolean flag whether the filter is disabled.
    *
    * If not specified, the default value is `false`.
    *
@@ -482,7 +489,7 @@ export interface BaseFilterConfig {
   disabled?: boolean;
 
   /**
-   * Boolean flag whether the filter is locked
+   * Boolean flag whether the filter is locked.
    *
    * If not specified, the default value is `false`.
    *
@@ -507,9 +514,9 @@ export interface BaseFilterConfig {
 }
 
 /**
- * Complete configuration for base filter
+ * Complete configuration for base filter.
  *
- * All properties are required except for originalFilterJaql and collapsed
+ * All properties are required except for originalFilterJaql and collapsed.
  *
  * @internal
  */
@@ -521,11 +528,11 @@ export type CompleteBaseFilterConfig = Required<
 };
 
 /**
- * Configurations for members filter
+ * Configurations for members filter.
  */
 export interface MembersFilterConfig extends BaseFilterConfig {
   /**
-   * Boolean flag whether selected members are excluded or included in the filter
+   * Boolean flag whether selected members are excluded or included in the filter.
    *
    * If not specified, the default value is false.
    *
@@ -534,7 +541,7 @@ export interface MembersFilterConfig extends BaseFilterConfig {
   excludeMembers?: boolean;
 
   /**
-   * Boolean flag whether selection of multiple members is enabled
+   * Boolean flag whether selection of multiple members is enabled.
    *
    * If not specified, the default value is `true`.
    *
@@ -552,15 +559,15 @@ export interface MembersFilterConfig extends BaseFilterConfig {
   deactivatedMembers?: string[];
 
   /**
-   * Optional filter to be applied in the background
+   * Optional filter to be applied in the background.
    */
   backgroundFilter?: Filter;
 }
 
 /**
- * Complete configuration for members filter
+ * Complete configuration for members filter.
  *
- * All properties are required except for originalFilterJaql, backgroundFilter and collapsed
+ * All properties are required except for originalFilterJaql, backgroundFilter and collapsed.
  *
  * @internal
  */
@@ -582,34 +589,34 @@ export type FilterConfig = CompleteBaseFilterConfig | CompleteMembersFilterConfi
  */
 export interface Filter extends Element {
   /**
-   * Attribute this filter instance is filtering
+   * Attribute this filter instance is filtering.
    *
    * @internal
    */
   readonly attribute: Attribute;
 
   /**
-   * Filter type
+   * Filter type.
    */
   readonly filterType: string;
 
   /**
    * Boolean flag whether the filter is a scope filter
-   * which is on a dimension that isn’t used in the query
+   * which is on a dimension that isn’t used in the query.
    *
    * @internal
    */
   isScope: boolean;
 
   /**
-   * Filter config
+   * Filter config.
    *
    * @internal
    */
   config: FilterConfig;
 
   /**
-   * Gets JAQL representing this Filter instance
+   * Gets JAQL representing this Filter instance.
    *
    * @internal
    */
@@ -617,14 +624,14 @@ export interface Filter extends Element {
 }
 
 /**
- * Context for a custom formula, as defined by `measureFactory.customFormula()`
+ * Context for a custom formula, as defined by `measureFactory.customFormula()`.
  */
 export interface CustomFormulaContext {
   [key: string]: Attribute | Measure | Filter;
 }
 
 /**
- * Wrapped attribute with additional options for pivot table
+ * Wrapped attribute with additional options for pivot table.
  */
 export interface PivotAttribute {
   attribute: Attribute;
@@ -640,7 +647,7 @@ export interface PivotAttribute {
 /**
  * Runs type guard check for PivotAttribute.
  *
- * @param arg - object to check
+ * @param arg - Object to check.
  * @internal
  */
 export function isPivotAttribute(arg: Attribute | PivotAttribute): arg is PivotAttribute {
@@ -650,7 +657,7 @@ export function isPivotAttribute(arg: Attribute | PivotAttribute): arg is PivotA
 export type TotalsCalculation = 'sum' | 'max' | 'min' | 'avg' | 'median';
 
 /**
- * Wrapped measure with additional options for pivot table
+ * Wrapped measure with additional options for pivot table.
  */
 export interface PivotMeasure {
   measure: Measure;
@@ -668,7 +675,7 @@ export interface PivotMeasure {
 /**
  * Runs type guard check for PivotMeasure.
  *
- * @param arg - object to check
+ * @param arg - Object to check.
  * @internal
  */
 export function isPivotMeasure(arg: Measure | PivotMeasure): arg is PivotMeasure {
@@ -679,8 +686,8 @@ export function isPivotMeasure(arg: Measure | PivotMeasure): arg is PivotMeasure
  * Checks whether a column is a live {@link Attribute} instance rather than a plain {@link Column}.
  * Live instances expose JAQL sort APIs; plain columns do not.
  *
- * @param column - Column to check
- * @returns True when `column` is a live `Attribute` instance
+ * @param column - Column to check.
+ * @returns True when `column` is a live `Attribute` instance.
  * @internal
  */
 export function isAttributeInstance(column: Column): column is Attribute {
@@ -692,8 +699,8 @@ export function isAttributeInstance(column: Column): column is Attribute {
  * than a plain {@link MeasureColumn}/{@link CalculatedMeasureColumn}. Live instances carry
  * `composeCode`; plain columns do not.
  *
- * @param column - Column to check
- * @returns True when `column` is a live `Measure` instance
+ * @param column - Column to check.
+ * @returns True when `column` is a live `Measure` instance.
  * @internal
  */
 export function isMeasureInstance(
@@ -726,8 +733,8 @@ export const FORECAST_PREFIX = '$forecast';
 /**
  * Checks whether a measure is a trend companion measure, by `composeCode` or by name prefix.
  *
- * @param measure - Measure to check
- * @returns True when `measure` is a trend companion measure
+ * @param measure - Measure to check.
+ * @returns True when `measure` is a trend companion measure.
  * @sisenseInternal
  */
 export function isTrendMeasure(measure: Measure): boolean {
@@ -740,8 +747,8 @@ export function isTrendMeasure(measure: Measure): boolean {
 /**
  * Checks whether a measure is a forecast companion measure, by `composeCode` or by name prefix.
  *
- * @param measure - Measure to check
- * @returns True when `measure` is a forecast companion measure
+ * @param measure - Measure to check.
+ * @returns True when `measure` is a forecast companion measure.
  * @sisenseInternal
  */
 export function isForecastMeasure(measure: Measure): boolean {
@@ -752,7 +759,7 @@ export function isForecastMeasure(measure: Measure): boolean {
 }
 
 /**
- * Data options for grand totals of a pivot table
+ * Data options for grand totals of a pivot table.
  */
 export type PivotGrandTotals = {
   rows?: boolean;
@@ -767,11 +774,11 @@ export const DEFAULT_PIVOT_GRAND_TOTALS: PivotGrandTotals = {
   columns: false,
 };
 
-/** A node or a subtree of a {@link FilterRelations} tree */
+/** A node or a subtree of a {@link FilterRelations} tree. */
 export type FilterRelationsNode = Filter | Filter[] | FilterRelations;
 
 /**
- * A node or a subtree of a {@link FilterRelationsModel} tree
+ * A node or a subtree of a {@link FilterRelationsModel} tree.
  *
  * @internal
  */
@@ -782,14 +789,14 @@ export type FilterRelationsModelNode =
   | FilterRelationsModel;
 
 /**
- * A node or a subtree of a {@link FilterRelationsJaql} tree
+ * A node or a subtree of a {@link FilterRelationsJaql} tree.
  *
  * @internal
  */
 export type FilterRelationsJaqlNode = FilterRelationsJaqlIdNode | FilterRelationsJaql;
 
 /**
- * Representation of filter logical relations (AND/OR)
+ * Representation of filter logical relations (AND/OR).
  *
  * @privateRemarks
  * Unlike {@link FilterRelationsModel} or {@link FilterRelationsJaql},
@@ -800,7 +807,7 @@ export interface FilterRelations {
   right: FilterRelationsNode;
   operator: 'AND' | 'OR';
   /**
-   * Compose code for the filter relations
+   * Compose code for the filter relations.
    *
    * @internal
    */
@@ -808,7 +815,7 @@ export interface FilterRelations {
 }
 
 /**
- * Model of filter logical relations (AND/OR) from Fusion dashboard
+ * Model of filter logical relations (AND/OR) from Fusion dashboard.
  *
  * @internal
  */
@@ -820,7 +827,7 @@ export interface FilterRelationsModel {
 }
 
 /**
- * Outgoing filter logical relations (AND/OR) when added to a query
+ * Outgoing filter logical relations (AND/OR) when added to a query.
  *
  * @internal
  */
@@ -831,19 +838,19 @@ export interface FilterRelationsJaql {
 }
 
 /**
- * A node of a {@link FilterRelationsJaql} tree that represents a filter
+ * A node of a {@link FilterRelationsJaql} tree that represents a filter.
  *
  * @internal
  */
 export type FilterRelationsJaqlIdNode = { instanceid: string };
 /**
- * A node of a {@link FilterRelationsModel} tree that represents a filter
+ * A node of a {@link FilterRelationsModel} tree that represents a filter.
  *
  * @internal
  */
 export type FilterRelationsModelIdNode = { type: 'Identifier'; instanceId: string };
 /**
- * A node of a {@link FilterRelationsModel} tree that represents a bracket expression
+ * A node of a {@link FilterRelationsModel} tree that represents a bracket expression.
  *
  * @internal
  */
@@ -852,7 +859,7 @@ export type FilterRelationsModelBracketNode = {
   value: FilterRelationsModelNode;
 };
 /**
- * A node of a {@link FilterRelationsModel} tree that represents a cascading filter
+ * A node of a {@link FilterRelationsModel} tree that represents a cascading filter.
  *
  * @internal
  */
@@ -862,7 +869,7 @@ export type FilterRelationsModelCascadeNode = {
 };
 
 /**
- * Sorting direction, either in Ascending order, Descending order, or None
+ * Sorting direction, either in Ascending order, Descending order, or None.
  */
 export type SortDirection = 'sortAsc' | 'sortDesc' | 'sortNone';
 
@@ -913,11 +920,11 @@ export function isSortDirection(sortDirection: unknown): sortDirection is SortDi
 export type PivotRowsSort = {
   /** {@inheritDoc SortDirection} */
   direction: SortDirection;
-  /** Sorting target configuration, allowing sorting "rows" by the data in a specific "values" column */
+  /** Sorting target configuration, allowing sorting "rows" by the data in a specific "values" column. */
   by?: {
-    /** Index of the target "values" item (measure) */
+    /** Index of the target "values" item (measure). */
     valuesIndex?: number;
-    /** Path to the target column if selected "columns" items (dimensions) are involved */
+    /** Path to the target column if selected "columns" items (dimensions) are involved. */
     columnsMembersPath?: (string | number)[];
   };
 };

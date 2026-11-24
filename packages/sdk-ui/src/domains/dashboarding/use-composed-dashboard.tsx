@@ -1,34 +1,46 @@
-import type { SetStateAction } from 'react';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useMemo, useReducer } from 'react';
 
 import type { Filter, FilterRelations } from '@sisense/sdk-data';
-import cloneDeep from 'lodash-es/cloneDeep';
 
-import { resolveFilterWidgetFilter } from '@/domains/dashboarding/common-filters/filter-widget-connector.js';
+import {
+  type FilterWidgetLinks,
+  resolveFilterWidgetDimensionFilters,
+} from '@/domains/dashboarding/common-filters/filter-widget-connector.js';
 import { withExcludedDateLevels } from '@/domains/dashboarding/common-filters/filter-widget-date-levels.js';
 import { useCommonFilters } from '@/domains/dashboarding/common-filters/use-common-filters.js';
-import { findDeletedWidgetsFromLayout } from '@/domains/dashboarding/components/editable-layout/helpers.js';
 import {
   useConvertFilterToWidget,
+  type UseConvertFilterToWidgetParams,
   type UseConvertFilterToWidgetResult,
 } from '@/domains/dashboarding/convert-filter-to-widget/use-convert-filter-to-widget.js';
-import type { WidgetsOptions, WidgetsPanelLayout } from '@/domains/dashboarding/dashboard-model';
-import { useDuplicateWidgetMenuItem } from '@/domains/dashboarding/hooks/duplicate-widget/use-duplicate-widget-menu-item.js';
+import type { DashboardUserAuth, WidgetsPanelLayout } from '@/domains/dashboarding/dashboard-model';
+import { withFilterWidgetTitleBar } from '@/domains/dashboarding/filter-widget-title-bar.js';
+import {
+  type AddDuplicatedWidget,
+  useDuplicateWidgetMenuItem,
+} from '@/domains/dashboarding/hooks/duplicate-widget/use-duplicate-widget-menu-item.js';
 import { useWidgetRenaming } from '@/domains/dashboarding/hooks/rename-widget/use-widget-renaming.js';
 import { useJtdInternal } from '@/domains/dashboarding/hooks/use-jtd.js';
-import type { TabbersConfig } from '@/domains/dashboarding/hooks/use-tabber.js';
 import { useTabber } from '@/domains/dashboarding/hooks/use-tabber.js';
 import { useWidgetCsvDownload } from '@/domains/dashboarding/hooks/use-widget-csv-download.js';
 import { useWidgetExcelDownload } from '@/domains/dashboarding/hooks/use-widget-excel-download.js';
-import { useWidgetUpdatesPersistence } from '@/domains/dashboarding/hooks/use-widget-updates-persistence.js';
-import { useWidgetsLayoutManagement } from '@/domains/dashboarding/hooks/use-widgets-layout.js';
+import { useWidgetUpdatesWiring } from '@/domains/dashboarding/hooks/use-widget-updates-wiring.js';
+import type { WidgetPropsUpdate } from '@/domains/dashboarding/persistence/update-types';
+import type { UserOriginAction } from '@/domains/dashboarding/state/actions/index.js';
 import {
-  getDefaultWidgetsPanelLayout,
+  type DashboardController,
+  getDashboardControllerInternals,
+} from '@/domains/dashboarding/state/controller.js';
+import type { DashboardStoreState } from '@/domains/dashboarding/state/types.js';
+import { useDashboardRuntime } from '@/domains/dashboarding/state/use-dashboard-runtime.js';
+import { useDashboardStoreSelector } from '@/domains/dashboarding/state/use-dashboard-store-selector.js';
+import {
   withResolvedWidgetDataSource,
   withWidgetAppendedToPanelLayout,
 } from '@/domains/dashboarding/utils.js';
 import { withNarrativeSiblings } from '@/domains/narrative/core/with-narrative-siblings.js';
 import type { WidgetChangeEvent } from '@/domains/widgets/change-events';
+import { getFilterWidgetDimensions } from '@/domains/widgets/components/filter-widget/filter-widget-dimensions.js';
 import { isFilterWidgetProps } from '@/domains/widgets/components/widget-by-id/utils.js';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { widgetChangeEventToDelta } from '@/domains/widgets/event-to-delta';
@@ -39,15 +51,13 @@ import type { MenuOptions } from '@/infra/contexts/menu-provider/types.js';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context.js';
 import { withTracking } from '@/infra/decorators/hook-decorators';
 import { useModuleApiRegistry } from '@/infra/modules';
-import { useSyncedState } from '@/shared/hooks/use-synced-state.js';
-import { defaultMerger, useWithChangeDetection } from '@/shared/hooks/use-with-change-detection.js';
+import { useWithChangeDetection } from '@/shared/hooks/use-with-change-detection.js';
 import { combineHandlers } from '@/shared/utils/combine-handlers.js';
 import { getFiltersArray } from '@/shared/utils/filter-relations.js';
 
 import { DashboardModule } from './dashboard-module/dashboard-module.js';
-import type { DashboardStateApi } from './dashboard-module/types.js';
 import type { DashboardPersistenceManager } from './persistence/types.js';
-import type { DashboardConfig, DashboardProps } from './types.js';
+import type { DashboardChangeEvent, DashboardConfig, DashboardProps } from './types.js';
 
 function widgetExistsInLayout(layout: WidgetsPanelLayout, widgetId: string): boolean {
   return (
@@ -145,6 +155,40 @@ export type UseComposedDashboardOptions = {
    * @deprecated Temporal workaround. Edit mode (with history management) should be managed by the `useComposedDashboard` hook instead of the Dashboard component.
    */
   isEditing?: boolean;
+  /**
+   * Receives every dashboard change event (`filters/updated`, `widgetsPanel/layout/updated`,
+   * `widgets/added`, …) caused by user interaction or a controller call.
+   *
+   * @internal
+   */
+  onChange?: (event: DashboardChangeEvent) => void;
+  /**
+   * Receives the dashboard's controller when it is ready, and `null` when it is disposed (on
+   * unmount or when the dashboard identity changes).
+   *
+   * @sisenseInternal
+   */
+  onControllerReady?: (controller: DashboardController | null) => void;
+  /**
+   * The current user's rights on the dashboard, exposed through the controller's state.
+   *
+   * @internal
+   */
+  userAuth?: DashboardUserAuth;
+  /**
+   * Reuse this controller (and its store) instead of creating one; `Dashboard` creates it first.
+   * Props sync, `onChange`, `onFiltersChange` and `onControllerReady` are then the owner's.
+   *
+   * @internal
+   */
+  controller?: DashboardController;
+  /**
+   * View-level pre-tabber layout shown instead of the document layout (the batch edit buffer of
+   * `Dashboard`). Phase 1 only; the edit session replaces it.
+   *
+   * @internal
+   */
+  layoutOverride?: WidgetsPanelLayout;
 };
 
 /**
@@ -171,6 +215,13 @@ export type ComposedDashboardResult<D extends ComposableDashboardProps | Dashboa
   filterWidgetLinkedIds: readonly string[];
 
   /**
+   * Stable handle on the dashboard state: read, subscribe and change it as a user would.
+   *
+   * @sisenseInternal
+   */
+  controller: DashboardController;
+
+  /**
    * The action that converts a filter into a widget from the filter tiles: the tile entries that carry it, and the
    * dialog that confirms a conversion that changes the filter.
    *
@@ -179,50 +230,68 @@ export type ComposedDashboardResult<D extends ComposableDashboardProps | Dashboa
   convertFilterToWidget: UseConvertFilterToWidgetResult;
 };
 
+const selectDocument = (state: DashboardStoreState) => state.document;
+
+const logDispatchError = (error: unknown) => {
+  console.error('[useComposedDashboard] Dashboard change failed:', error);
+};
+
 /**
  * {@link useComposedDashboard} without tracking to be used inside other hooks or components in Compose SDK.
  *
+ * @param initialDashboard - The dashboard props; synced into the dashboard store.
+ * @param options - Callbacks, persistence and runtime edit mode. See {@link UseComposedDashboardOptions}.
+ * @returns The composed dashboard and the APIs to change it.
  * @internal
  */
 export function useComposedDashboardInternal<D extends ComposableDashboardProps | DashboardProps>(
   initialDashboard: D,
-  {
+  options: UseComposedDashboardOptions = {},
+): ComposedDashboardResult<D> {
+  const {
     onFiltersChange,
     onWidgetChangeEvent,
     persistence,
     isEditing: isEditingRuntime,
-  }: UseComposedDashboardOptions = {},
-): ComposedDashboardResult<D> {
-  const { filters, widgets, widgetsOptions } = initialDashboard;
-  // This state is needed to avoid losing the inner state when new widget objects are received from toDashboardProps.
-  // Known issue: if the user forces an update with identical widgets as those already present in widgetsFromProps, it will be ignored.
-  const [widgetsFromProps] = useSyncedState<WidgetProps[]>(widgets);
-  // Internal widget state
-  const [innerWidgets, setInnerWidgets] = useSyncedState<WidgetProps[]>(widgetsFromProps);
-  // Internal widgets layout state
-  const [innerWidgetsLayout, setInnerWidgetsLayout] = useSyncedState<WidgetsPanelLayout>(
-    initialDashboard.layoutOptions?.widgetsPanel || getDefaultWidgetsPanelLayout(widgetsFromProps),
-  );
-  // Internal widgets options state
-  const [innerWidgetsOptions, setInnerWidgetsOptions] = useSyncedState<WidgetsOptions>(
-    widgetsOptions ?? {},
-  );
-  // Internal dashboard config state.
-  const [innerConfig, setInnerConfig] = useSyncedState<DashboardConfig | undefined>(
-    initialDashboard.config,
+    onChange,
+    onControllerReady,
+    userAuth,
+    controller: externalController,
+    layoutOverride,
+  } = options;
+  // The dashboard state lives in a per-instance store; props are synced into it ("props win").
+  const { store, controller } = useDashboardRuntime(initialDashboard, {
+    persistence,
+    onChange,
+    onFiltersChange,
+    onControllerReady,
+    userAuth,
+    controller: externalController,
+  });
+  const document = useDashboardStoreSelector(store, selectDocument);
+  const { dispatch: dispatchInternal } = getDashboardControllerInternals(controller);
+  // The composition layer's own writes are trusted: they skip validation.
+  const dispatch = useCallback(
+    (action: UserOriginAction) => {
+      dispatchInternal(action).catch(logDispatchError);
+    },
+    [dispatchInternal],
   );
   const { app } = useSisenseContext();
   const widgetRegistry = useWidgetDefinitionRegistry();
 
-  // Exposes just the `tabbers` slice as a setState-style updater, so the duplicate-widget hook
-  // can carry a tabber's show/hide mapping to the clone without owning the whole config object.
-  const setTabbersConfig = useCallback(
-    (update: SetStateAction<TabbersConfig>) =>
-      setInnerConfig((prev) => ({
-        ...prev,
-        tabbers: typeof update === 'function' ? update(prev?.tabbers ?? {}) : update,
-      })),
-    [setInnerConfig],
+  const widgets = useMemo(() => [...document.widgets], [document.widgets]);
+  const widgetsLayout = layoutOverride ?? document.layout;
+  const widgetsOptions = document.widgetsOptions;
+  // The document owns only `tabbers`; the rest of the config comes from the props. A dashboard that
+  // never had a config does not get an empty one.
+  const propsConfig = initialDashboard.config;
+  const config = useMemo<DashboardConfig | undefined>(
+    () =>
+      propsConfig?.tabbers !== undefined || Object.keys(document.tabbers).length > 0
+        ? { ...propsConfig, tabbers: document.tabbers }
+        : propsConfig,
+    [propsConfig, document.tabbers],
   );
 
   // Combined menu logic
@@ -239,27 +308,28 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
     },
     [openMenu],
   );
-  // Common filters logic (with filters state inside)
-  const {
-    filters: commonFilters,
-    setFilters,
-    connectToWidgetProps,
-  } = useCommonFilters({
-    initialFilters: filters,
+  // Common filters logic, controlled by the document
+  const setDocumentFilters = useCallback(
+    (filters: Filter[] | FilterRelations) =>
+      dispatch({ type: 'filters/set', payload: { filters } }),
+    [dispatch],
+  );
+  const { filters: commonFilters, connectToWidgetProps } = useCommonFilters({
+    filters: document.filters,
+    setFilters: setDocumentFilters,
     openMenu,
-    onFiltersChange,
     onBeforeMenuOpen: onBeforeInnerWidgetMenuOpen,
   });
 
   const widgetFiltersMap = useMemo(() => {
-    return innerWidgets.reduce((acc, widget) => {
+    return widgets.reduce((acc, widget) => {
       acc.set(widget.id, (widget as { filters?: Filter[] }).filters || []);
       return acc;
     }, new Map<string, Filter[]>());
-  }, [innerWidgets]);
+  }, [widgets]);
 
   const { connectToWidgetProps: connectToWidgetPropsJtd } = useJtdInternal({
-    widgetOptions: innerWidgetsOptions ?? {},
+    widgetOptions: widgetsOptions,
     dashboardFilters: Array.isArray(commonFilters) ? commonFilters : [],
     widgetFilters: widgetFiltersMap,
     openMenu,
@@ -267,29 +337,28 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
 
   // Change detection logic
   const widgetsWithChangeDetection = useWithChangeDetection<WidgetProps, WidgetChangeEvent>({
-    target: innerWidgets,
+    target: widgets,
     onChange: useCallback(
       (event: WidgetChangeEvent, index?: number) => {
-        setInnerWidgets((existingInnerWidgets) => {
-          const isValidIndex =
-            index != null &&
-            Number.isInteger(index) &&
-            index >= 0 &&
-            index < existingInnerWidgets.length;
-          if (!isValidIndex) {
-            return existingInnerWidgets;
-          }
-          const currentWidget = existingInnerWidgets[index];
-          const delta = widgetChangeEventToDelta(event, currentWidget);
-          const newInnerWidgets = cloneDeep(existingInnerWidgets);
-          newInnerWidgets[index] = defaultMerger(currentWidget, delta);
-          // Let the Dashboard component forward selected events to the host
-          // bridge (e.g. dateLevel/changed -> Fusion widget metadata sync).
-          onWidgetChangeEvent?.(currentWidget.id, event);
-          return newInnerWidgets;
+        const currentWidgets = store.getState().document.widgets;
+        const isValidIndex =
+          index != null && Number.isInteger(index) && index >= 0 && index < currentWidgets.length;
+        if (!isValidIndex) {
+          return;
+        }
+        const currentWidget = currentWidgets[index];
+        dispatch({
+          type: 'widget/update',
+          payload: {
+            widgetId: currentWidget.id,
+            delta: widgetChangeEventToDelta(event, currentWidget),
+          },
         });
+        // Let the Dashboard component forward selected events to the host
+        // bridge (e.g. dateLevel/changed -> Fusion widget metadata sync).
+        onWidgetChangeEvent?.(currentWidget.id, event);
       },
-      [setInnerWidgets, onWidgetChangeEvent],
+      [store, dispatch, onWidgetChangeEvent],
     ),
   }) as WidgetProps[];
 
@@ -302,20 +371,32 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
       !initialDashboard.config?.widgetsPanel?.editMode.applyChangesAsBatch?.enabled &&
       initialDashboard.config?.widgetsPanel?.editMode?.duplicateWidget?.enabled,
   );
+  const addDuplicatedWidget = useCallback<AddDuplicatedWidget>(
+    async (widget, { widgetsPanelLayout, widgetOptions, tabberConfig }) => {
+      const { action } = await dispatchInternal({
+        type: 'widgets/add',
+        payload: {
+          widget,
+          layout: widgetsPanelLayout,
+          ...(widgetOptions && { widgetOptions }),
+          ...(tabberConfig && { tabberConfig }),
+        },
+      });
+      return { widgetId: action.type === 'widgets/add' ? action.payload.widget.id : widget.id };
+    },
+    [dispatchInternal],
+  );
   const { widgets: widgetsWithDuplicate } = useDuplicateWidgetMenuItem({
     widgets: widgetsWithChangeDetection,
-    setWidgets: setInnerWidgets,
-    widgetsLayout: innerWidgetsLayout,
-    setWidgetsLayout: setInnerWidgetsLayout,
+    widgetsLayout,
     enabled: shouldEnableWidgetDuplication,
-    widgetsOptions: innerWidgetsOptions,
-    setWidgetsOptions: setInnerWidgetsOptions,
-    tabbersConfig: innerConfig?.tabbers,
-    setTabbersConfig,
-    persistence,
+    widgetsOptions,
+    tabbersConfig: document.tabbers,
+    addWidget: addDuplicatedWidget,
   });
 
   // Widget renaming: only when editMode is enabled, (runtime) isEditing is true, batch mode is disabled, and renameWidget is enabled.
+  // The title is applied by change detection and persisted by the store.
   const shouldEnableWidgetRenaming = Boolean(
     initialDashboard.config?.widgetsPanel?.editMode?.enabled &&
       isEditing &&
@@ -325,7 +406,6 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
   const { widgets: widgetsWithRename } = useWidgetRenaming({
     widgets: widgetsWithDuplicate,
     enabled: shouldEnableWidgetRenaming,
-    persistence,
   });
 
   const shouldEnableWidgetDownloadCsv =
@@ -342,52 +422,57 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
     enabled: shouldEnableWidgetDownloadExcel,
   });
 
+  // A filter widget's header is hidden in view mode unless Show title in view mode is on.
+  const widgetsWithTitleBar = useMemo(
+    () => widgetsWithDownloadExcel.map(withFilterWidgetTitleBar(Boolean(isEditing))),
+    [widgetsWithDownloadExcel, isEditing],
+  );
+
   // Connect common filters to widgets
   const widgetsWithCommonFilters = useMemo(() => {
     // Pass 1: connect all widgets (resolves linked filters into FilterWidget props)
-    const connected = widgetsWithDownloadExcel.map((widget) =>
+    const connected = widgetsWithTitleBar.map((widget) =>
       connectToWidgetProps(widget, {
-        ...innerWidgetsOptions?.[widget.id]?.filtersOptions,
-        filterWidgetOptions: innerWidgetsOptions?.[widget.id]?.filterWidgetOptions,
-        setFilterWidgetOptions: (opts: { filterId: string }) =>
-          setInnerWidgetsOptions((prev) => ({
-            ...prev,
-            [widget.id]: { ...prev?.[widget.id], filterWidgetOptions: opts },
-          })),
+        ...widgetsOptions[widget.id]?.filtersOptions,
+        filterWidgetOptions: widgetsOptions[widget.id]?.filterWidgetOptions,
+        setFilterWidgetOptions: (opts: FilterWidgetLinks) =>
+          dispatch({
+            type: 'widgetOptions/set',
+            payload: { widgetId: widget.id, patch: { filterWidgetOptions: opts } },
+          }),
       }),
     );
 
     // Pass 2: hide date granularities already claimed by other dashboard filters or other
     // FilterWidgets (an empty FilterWidget has no filter, but its level is still taken)
     return connected.map(withExcludedDateLevels(getFiltersArray(commonFilters), connected));
-  }, [
-    widgetsWithDownloadExcel,
-    innerWidgetsOptions,
-    connectToWidgetProps,
-    setInnerWidgetsOptions,
-    commonFilters,
-  ]);
+  }, [widgetsWithTitleBar, widgetsOptions, connectToWidgetProps, dispatch, commonFilters]);
 
   const widgetsWithFilterAndJtd = useMemo(() => {
     return widgetsWithCommonFilters.map((widget: WidgetProps) => connectToWidgetPropsJtd(widget));
   }, [widgetsWithCommonFilters, connectToWidgetPropsJtd]);
 
-  const { widgets: widgetsWithFilterAndJtdAndScrollSaver } = useWidgetUpdatesPersistence(
+  const emitWidgetUpdate = useCallback(
+    (widgetId: string, update: WidgetPropsUpdate) =>
+      dispatch({ type: 'widget/viewState/merge', payload: { widgetId, update } }),
+    [dispatch],
+  );
+  const { widgets: widgetsWithFilterAndJtdAndScrollSaver } = useWidgetUpdatesWiring(
     widgetsWithFilterAndJtd,
-    setInnerWidgets,
-    persistence,
+    emitWidgetUpdate,
   );
 
   const { layoutManager: tabberLayoutManager, widgets: finalWidgets } = useTabber({
     widgets: widgetsWithFilterAndJtdAndScrollSaver,
-    config: innerConfig?.tabbers,
+    config: document.tabbers,
   });
 
-  const { layout: finalWidgetsLayout, setLayout: setFinalWidgetsLayout } =
-    useWidgetsLayoutManagement({
-      layout: innerWidgetsLayout,
-      layoutManagers: [tabberLayoutManager],
-    });
+  // The rendered layout is derived from the pre-tabber layout.
+  const manageTabberLayout = tabberLayoutManager.manageLayout;
+  const finalWidgetsLayout = useMemo(
+    () => manageTabberLayout(widgetsLayout),
+    [manageTabberLayout, widgetsLayout],
+  );
 
   // Narrative widgets describe the other widgets: the connected props, restricted to what the
   // final layout shows, so hidden tabs stay out and the queries carry the current filters.
@@ -410,126 +495,67 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
         // Same resolution rule as the FilterWidget connector: attribute identity is
         // authoritative, the guid link only a re-validated hint — covers externally
         // created filters and stale links after an attribute edit.
-        const { filter } = resolveFilterWidgetFilter(
+        // Every dimension's filter.
+        return resolveFilterWidgetDimensionFilters(
           allFilters,
-          w.attribute,
-          innerWidgetsOptions?.[w.id]?.filterWidgetOptions,
-          { filterType: w.filterType },
-        );
-        return filter ? [filter.config.guid] : [];
+          getFilterWidgetDimensions(w),
+          widgetsOptions[w.id]?.filterWidgetOptions,
+        ).flatMap((filter) => (filter ? [filter.config.guid] : []));
       });
-  }, [finalWidgets, finalWidgetsLayout, innerWidgetsOptions, commonFilters]);
+  }, [finalWidgets, finalWidgetsLayout, widgetsOptions, commonFilters]);
 
-  // Deleting a FilterWidget must also remove its linked dashboard filter (design
-  // requirement — the filter is "removed together with the widget"). Detection uses the
-  // pre-tabber `innerWidgetsLayout`: a genuine deletion drops the widget id from it,
-  // whereas tabber tab-switching only reshapes the post-tabber `finalWidgetsLayout`, so
-  // this never mistakes a hidden-tab widget for a deleted one. Read the rest of the
-  // context from a ref so the effect fires on layout changes only, not on filter changes.
-  const deletionContextRef = useRef({
-    finalWidgets,
-    commonFilters,
-    innerWidgetsOptions,
-    setFilters,
-  });
-  deletionContextRef.current = {
-    finalWidgets,
-    commonFilters,
-    innerWidgetsOptions,
-    setFilters,
-  };
-  const prevWidgetsLayoutRef = useRef(innerWidgetsLayout);
-  useEffect(() => {
-    const deletedWidgetIds = findDeletedWidgetsFromLayout(
-      prevWidgetsLayoutRef.current,
-      innerWidgetsLayout,
-    );
-    prevWidgetsLayoutRef.current = innerWidgetsLayout;
-    if (deletedWidgetIds.length === 0) return;
-
-    const {
-      finalWidgets: widgets,
-      commonFilters: currentFilters,
-      innerWidgetsOptions: options,
-      setFilters: applyFilters,
-    } = deletionContextRef.current;
-    const allFilters = getFiltersArray(currentFilters);
-    const removedGuids = new Set<string>();
-    deletedWidgetIds.forEach((id) => {
-      const widget = widgets.find((w) => w.id === id);
-      if (!widget || !isFilterWidgetProps(widget)) return;
-      const { filter } = resolveFilterWidgetFilter(
-        allFilters,
-        widget.attribute,
-        options?.[id]?.filterWidgetOptions,
-        { filterType: widget.filterType },
-      );
-      if (filter) removedGuids.add(filter.config.guid);
-    });
-    if (removedGuids.size === 0) return;
-    applyFilters(allFilters.filter((f) => !removedGuids.has(f.config.guid)));
-  }, [innerWidgetsLayout]);
+  // Hook-API facades (Angular, Vue) settle a call on the hook's next render. A call that changes
+  // nothing or is rejected commits no state, so it asks for a render itself.
+  const [, requestRender] = useReducer((tick: number) => tick + 1, 0);
+  const runAndSettle = useCallback(
+    (change: () => Promise<void>) => {
+      const documentBefore = store.getState().document;
+      change()
+        .then(() => {
+          if (store.getState().document === documentBefore) requestRender();
+        })
+        .catch((error) => {
+          logDispatchError(error);
+          requestRender();
+        });
+    },
+    [store],
+  );
+  const setFilters = useCallback(
+    (filters: Filter[] | FilterRelations) => runAndSettle(() => controller.setFilters(filters)),
+    [controller, runAndSettle],
+  );
+  const setWidgetsLayout = useCallback(
+    (layout: WidgetsPanelLayout) => runAndSettle(() => controller.setWidgetsLayout(layout)),
+    [controller, runAndSettle],
+  );
 
   const dashboardDefaultDataSource = (initialDashboard as Partial<DashboardProps>)
     .defaultDataSource;
 
-  // Adds a widget to the dashboard. Persists automatically when a persistence manager is configured,
-  // otherwise updates local state only.
-  const addWidget = useCallback<DashboardStateApi['addWidget']>(
-    (widget, options = {}): void => {
-      const { widgetOptions, widgetsPanelLayout } = options;
-      const normalizedWidget = withResolvedWidgetDataSource({
+  // Convert filter to widget: turned on by the host and, like duplicate, only while the dashboard is being
+  // edited and not in batch mode: its writes are saved at once, so Apply and Cancel could not undo them.
+  // Its writes are the composition layer's own (internal dispatches; the widget is added the way a
+  // duplicate is), and the new widget gets the default data source as a widget added through the
+  // controller does.
+  const setConvertedFilters = useCallback<UseConvertFilterToWidgetParams['setFilters']>(
+    (filters) => dispatch({ type: 'filters/set', payload: { filters } }),
+    [dispatch],
+  );
+  const addConvertedWidget = useCallback<UseConvertFilterToWidgetParams['addWidget']>(
+    (widget, { widgetOptions, widgetsPanelLayout } = {}) => {
+      const resolved = withResolvedWidgetDataSource({
         fallbackDataSources: [dashboardDefaultDataSource, app?.defaultDataSource],
         registry: widgetRegistry,
       })(widget);
-      const newLayout =
-        widgetsPanelLayout ??
-        withWidgetAppendedToPanelLayout(normalizedWidget.id)(innerWidgetsLayout);
-
-      if (!persistence) {
-        setInnerWidgets((prev) => [...prev, normalizedWidget]);
-        setInnerWidgetsLayout(newLayout);
-        if (widgetOptions) {
-          setInnerWidgetsOptions((prev) => ({ ...prev, [normalizedWidget.id]: widgetOptions }));
-        }
-        return;
-      }
-      void persistence
-        .addWidget(normalizedWidget, newLayout, widgetOptions)
-        .then(
-          ({
-            widget: storedWidget,
-            widgetsPanelLayout: storedLayout,
-            widgetOptions: storedWidgetOptions,
-          }) => {
-            setInnerWidgets((prev) => [...prev, storedWidget]);
-            setInnerWidgetsLayout(storedLayout);
-            if (storedWidgetOptions) {
-              setInnerWidgetsOptions((prev) => ({
-                ...prev,
-                [storedWidget.id]: storedWidgetOptions,
-              }));
-            }
-          },
-        )
-        .catch((error) => {
-          console.error('[useComposedDashboard] Failed to persist added widget:', error);
-        });
+      addDuplicatedWidget(resolved, {
+        widgetsPanelLayout:
+          widgetsPanelLayout ?? withWidgetAppendedToPanelLayout(resolved.id)(widgetsLayout),
+        widgetOptions,
+      }).catch(logDispatchError);
     },
-    [
-      innerWidgetsLayout,
-      persistence,
-      dashboardDefaultDataSource,
-      app,
-      widgetRegistry,
-      setInnerWidgets,
-      setInnerWidgetsLayout,
-      setInnerWidgetsOptions,
-    ],
+    [addDuplicatedWidget, dashboardDefaultDataSource, app, widgetRegistry, widgetsLayout],
   );
-
-  // Convert filter to widget: turned on by the host and, like duplicate, only while the dashboard is being
-  // edited and not in batch mode: its writes are saved at once, so Apply and Cancel could not undo them.
   const editModeConfig = initialDashboard.config?.widgetsPanel?.editMode;
   const convertFilterToWidget = useConvertFilterToWidget({
     enabled: Boolean(
@@ -540,16 +566,11 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
     ),
     filters: commonFilters,
     linkedFilterIds: filterWidgetLinkedIds,
-    widgetsLayout: innerWidgetsLayout,
+    widgetsLayout,
     defaultDataSource: dashboardDefaultDataSource ?? app?.defaultDataSource,
-    setFilters,
-    addWidget,
+    setFilters: setConvertedFilters,
+    addWidget: addConvertedWidget,
   });
-
-  const stateApi = useMemo<DashboardStateApi>(
-    () => ({ addWidget, setFilters, setWidgetsLayout: setFinalWidgetsLayout }),
-    [addWidget, setFilters, setFinalWidgetsLayout],
-  );
 
   // Apply customizations contributed by other modules.
   const customizations = useModuleApiRegistry(DashboardModule, 'customizations');
@@ -558,12 +579,12 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
     filters: commonFilters,
     widgets: widgetsWithNarrativeSiblings,
     layoutOptions: finalLayoutOptions,
-    widgetsOptions: innerWidgetsOptions,
-    ...(innerConfig ? { config: innerConfig } : {}),
+    widgetsOptions,
+    ...(config ? { config } : {}),
   };
   const customizedDashboard = customizations.reduce<DashboardProps>((current, customize) => {
     try {
-      return customize(current, stateApi);
+      return customize(current, controller);
     } catch (error) {
       console.error('[useComposedDashboard] Dashboard customization failed:', error);
       return current;
@@ -573,8 +594,9 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
   return {
     dashboard: customizedDashboard as D,
     setFilters,
-    setWidgetsLayout: setFinalWidgetsLayout,
+    setWidgetsLayout,
     filterWidgetLinkedIds,
+    controller,
     convertFilterToWidget,
   };
 }

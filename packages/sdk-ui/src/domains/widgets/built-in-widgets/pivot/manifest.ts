@@ -19,6 +19,8 @@ export const pivot = defineBuiltInWidget({
     drilldown: true,
     // Already a table.
     tableView: false,
+    // The pivot renderer reports no readiness signal of its own.
+    signalsReady: false,
     layout: { autoHeight: true, defaultSize: DEFAULT_PIVOT_TABLE_SIZE },
   }),
   dataPanel: {
@@ -49,6 +51,9 @@ export const pivot = defineBuiltInWidget({
           },
         },
       },
+      // A pivot cell is identified by its row and column path; `values` carries measures.
+      selection: ['rows', 'columns'],
+      selectionMode: 'identifyingPath',
     },
   },
   loadingSkeleton: 'pivot',

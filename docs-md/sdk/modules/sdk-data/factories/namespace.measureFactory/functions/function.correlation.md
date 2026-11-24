@@ -16,15 +16,15 @@ Returns values in range [-1, 1] or N/A when either attribute has zero variance.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `attributeA` | [`Attribute`](../../../interfaces/interface.Attribute.md) | First attribute |
-| `attributeB` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Second attribute |
-| `name`? | `string` | Optional name for the new measure |
+| `attributeA` | [`Attribute`](../../../interfaces/interface.Attribute.md) | First attribute. |
+| `attributeB` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Second attribute. |
+| `name`? | `string` | Optional name for the new measure. |
 
 ## Returns
 
 [`CalculatedMeasure`](../../../interfaces/interface.CalculatedMeasure.md)
 
-A measure instance
+A measure instance.
 
 ## Example
 

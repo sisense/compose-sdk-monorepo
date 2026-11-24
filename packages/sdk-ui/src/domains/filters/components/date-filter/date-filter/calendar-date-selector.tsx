@@ -4,11 +4,12 @@ import styled from '@emotion/styled';
 import dayjs from 'dayjs';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 
 import { CalendarHeader } from './calendar-header.js';
 import { calculateNewDateRange } from './date-range-calculator.js';
-import { ButtonId, QuickDateSelectionButtons } from './quick-date-selection-buttons.js';
+import type { ButtonId } from './quick-date-selection-buttons.js';
+import { QuickDateSelectionButtons } from './quick-date-selection-buttons.js';
 import { StyledDatePicker } from './styled-date-picker.js';
 
 const Container = styled.div<Themable>`
@@ -122,6 +123,10 @@ export function CalendarDateSelector({
         />
       )}
       <StyledDatePicker
+        // The picker picks its month once, when it mounts. Opened before its limits load, it kept
+        // today's month: one past the latest date, every day disabled. Their arrival mounts it anew,
+        // on a month within them.
+        key={`${minDate?.getTime()}-${maxDate?.getTime()}`}
         theme={themeSettings}
         openToDate={openToDate}
         selected={

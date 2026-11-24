@@ -4,7 +4,7 @@ title: BaseFilterConfig
 
 # Interface BaseFilterConfig
 
-Base filter configuration
+Base filter configuration.
 
 ## Properties
 
@@ -14,7 +14,7 @@ Base filter configuration
 
 > **disabled**?: `boolean`
 
-Boolean flag whether the filter is disabled
+Boolean flag whether the filter is disabled.
 
 If not specified, the default value is `false`.
 
@@ -24,7 +24,7 @@ If not specified, the default value is `false`.
 
 > **`readonly`** **guid**?: `string`
 
-Optional filter identifier
+Optional filter identifier.
 
 If not provided, a unique identifier will be generated.
 
@@ -34,6 +34,6 @@ If not provided, a unique identifier will be generated.
 
 > **locked**?: `boolean`
 
-Boolean flag whether the filter is locked
+Boolean flag whether the filter is locked.
 
 If not specified, the default value is `false`.

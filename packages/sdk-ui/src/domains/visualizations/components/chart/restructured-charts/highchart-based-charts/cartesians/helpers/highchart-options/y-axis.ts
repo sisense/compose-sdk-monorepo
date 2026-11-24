@@ -4,10 +4,10 @@ import {
   hasSecondaryYAxis,
 } from '@/domains/visualizations/core/chart-options-processor/cartesian/utils/axis/axis-builders.js';
 import { getYAxisSettings } from '@/domains/visualizations/core/chart-options-processor/cartesian/utils/axis/axis-utils.js';
-import { AxisSettings } from '@/domains/visualizations/core/chart-options-processor/translations/axis-section.js';
+import type { AxisSettings } from '@/domains/visualizations/core/chart-options-processor/translations/axis-section.js';
 
-import { BuildContext } from '../../../types.js';
-import { CartesianChartTypes } from '../../types.js';
+import type { BuildContext } from '../../../types.js';
+import type { CartesianChartTypes } from '../../types.js';
 
 /**
  * Creates basic Y-axis settings for cartesian charts with data-driven min/max calculation.
@@ -18,9 +18,9 @@ import { CartesianChartTypes } from '../../types.js';
  * scaling for all chart types. User-provided min/max values are handled separately
  * in the final axis settings, following the legacy behavior pattern.
  *
- * @param ctx - Build context containing chart data, options, and configuration
- * @param chartType - The specific chart type for min/max calculations
- * @returns Basic Y-axis settings array that can be enhanced by chart-specific transformers
+ * @param ctx - Build context containing chart data, options, and configuration.
+ * @param chartType - The specific chart type for min/max calculations.
+ * @returns Basic Y-axis settings array that can be enhanced by chart-specific transformers.
  *
  * @example
  * ```typescript

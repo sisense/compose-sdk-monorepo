@@ -1,5 +1,5 @@
-import { CartesianChartDataOptionsInternal } from '../../../../chart-data-options/types';
-import { PolarChartDesignOptions } from '../../../translations/design-options.js';
+import type { CartesianChartDataOptionsInternal } from '../../../../chart-data-options/types';
+import type { PolarChartDesignOptions } from '../../../translations/design-options.js';
 import {
   areAllDatetimeXAxes,
   getXAxisOrientation,

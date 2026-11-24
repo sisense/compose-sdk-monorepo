@@ -12,9 +12,9 @@ Parameters for [useExecuteQueryByWidgetId](../fusion-assets/function.useExecuteQ
 
 > **count**?: `number`
 
-Number of rows to return in the query result
+Number of rows to return in the query result.
 
-If not specified, the default value is `20000`
+If not specified, the default value is `20000`.
 
 ***
 
@@ -22,7 +22,7 @@ If not specified, the default value is `20000`
 
 > **dashboardOid**: `string`
 
-Identifier of the dashboard that contains the widget
+Identifier of the dashboard that contains the widget.
 
 ***
 
@@ -30,9 +30,9 @@ Identifier of the dashboard that contains the widget
 
 > **enabled**?: `boolean`
 
-Boolean flag to control if query is executed
+Boolean flag to control if query is executed.
 
-If not specified, the default value is `true`
+If not specified, the default value is `true`.
 
 ***
 
@@ -42,7 +42,7 @@ If not specified, the default value is `true`
 
 Filters that will slice query results.
 
-The provided filters will be merged with the existing widget filters based on `filtersMergeStrategy`
+The provided filters will be merged with the existing widget filters based on `filtersMergeStrategy`.
 
 ***
 
@@ -75,7 +75,7 @@ query. To clear a highlight, remove it from the array.
 
 > **includeDashboardFilters**?: `boolean`
 
-Boolean flag whether to include dashboard filters in the widget's `filters` and `highlights`
+Boolean flag whether to include dashboard filters in the widget's `filters` and `highlights`.
 
 If not specified, the default value is `false`.
 
@@ -96,7 +96,7 @@ On older versions, the query still succeeds and `rowCount` stays `undefined`.
 
 Not supported for pivot table widgets.
 
-If not specified, the default value is `false`
+If not specified, the default value is `false`.
 
 ***
 
@@ -104,9 +104,9 @@ If not specified, the default value is `false`
 
 > **offset**?: `number`
 
-Offset of the first row to return
+Offset of the first row to return.
 
-If not specified, the default value is `0`
+If not specified, the default value is `0`.
 
 ***
 
@@ -140,4 +140,4 @@ const onBeforeQuery = useCallback((jaql) => {
 
 > **widgetOid**: `string`
 
-Identifier of the widget
+Identifier of the widget.

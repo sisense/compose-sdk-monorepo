@@ -1,10 +1,5 @@
-import {
-  CascadingFilter,
-  Filter,
-  filterFactory,
-  isCascadingFilter,
-  withoutGuids,
-} from '@sisense/sdk-data';
+import type { Filter } from '@sisense/sdk-data';
+import { CascadingFilter, filterFactory, isCascadingFilter, withoutGuids } from '@sisense/sdk-data';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 

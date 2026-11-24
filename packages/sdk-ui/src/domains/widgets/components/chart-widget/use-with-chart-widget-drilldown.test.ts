@@ -1,10 +1,9 @@
 import { attributeFactory, createAttribute } from '@sisense/sdk-data';
 import { renderHook } from '@testing-library/react';
 
-import { CartesianChartDataOptions } from '@/index.js';
+import type { CartesianChartDataOptions } from '@/index.js';
 import { MenuProvider } from '@/infra/contexts/menu-provider/menu-provider';
 
-import { ChartWidgetProps } from './types';
 import { useWithChartWidgetDrilldown } from './use-with-chart-widget-drilldown.js';
 
 vi.mock('../../../drilldown/hooks/use-synced-drilldown-paths.js', async () => ({
@@ -65,7 +64,7 @@ describe('useWithDrilldown', () => {
               ],
               drilldownPaths: [ageRange],
             },
-          } as ChartWidgetProps,
+          },
         }),
       {
         wrapper: MenuProvider,
@@ -101,7 +100,7 @@ describe('useWithDrilldown', () => {
             drilldownOptions: {
               drilldownPaths: [ageRange],
             },
-          } as ChartWidgetProps,
+          },
         }),
       {
         wrapper: MenuProvider,

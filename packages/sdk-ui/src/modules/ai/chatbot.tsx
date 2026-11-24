@@ -1,9 +1,10 @@
-import { CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 
 import { asSisenseComponent } from '../../infra/decorators/component-decorators/as-sisense-component';
-import { ChatConfig, ChatConfigProvider } from './chat-config';
+import type { ChatConfig } from './chat-config';
+import { ChatConfigProvider } from './chat-config';
 import { ChatFrame } from './chat-frame';
 import ChatRouter from './chat-router';
 
@@ -14,21 +15,21 @@ import ChatRouter from './chat-router';
  */
 export interface ChatbotProps {
   /**
-   * Total width of the chatbot
+   * Total width of the chatbot.
    *
    * If not specified, a default width of `500px` will be used.
    */
   width?: CSSProperties['width'];
 
   /**
-   * Total height of the chatbot
+   * Total height of the chatbot.
    *
    * If not specified, a default height of `900px` will be used.
    */
   height?: CSSProperties['height'];
 
   /**
-   * Various configuration options for the chatbot
+   * Various configuration options for the chatbot.
    */
   config?: Partial<ChatConfig>;
 }
@@ -66,7 +67,7 @@ export interface ChatbotProps {
  *   );
  * }
  * ```
- * @param props - {@link ChatbotProps}
+ * @param props - {@link ChatbotProps}.
  * @group Generative AI
  * @public
  */

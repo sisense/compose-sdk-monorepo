@@ -70,16 +70,16 @@ export interface CustomWidgetComponentProps<
   StyleOptions = CustomWidgetStyleOptions,
   DataPoint extends AbstractDataPointWithEntries = AbstractDataPointWithEntries,
 > extends CustomWidgetEventProps<DataPoint> {
-  /** Data source for the custom widget */
+  /** Data source for the custom widget. */
   dataSource?: DataSource;
-  /** Data options defining what data to display */
+  /** Data options defining what data to display. */
   dataOptions: DataOptions;
-  /** Style options for customizing appearance */
+  /** Style options for customizing appearance. */
   styleOptions?: StyleOptions;
-  /** Filters to apply to the data */
+  /** Filters to apply to the data. */
   filters?: Filter[] | FilterRelations;
-  /** Highlight filters for interactive highlighting */
+  /** Highlight filters for interactive highlighting. */
   highlights?: Filter[];
-  /** Description of the widget */
+  /** Description of the widget. */
   description?: string;
 }

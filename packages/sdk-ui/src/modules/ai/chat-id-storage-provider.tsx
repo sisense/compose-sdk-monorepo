@@ -1,6 +1,7 @@
-import { createContext, ReactNode, useCallback, useContext, useState } from 'react';
+import type { ReactNode } from 'react';
+import { createContext, useCallback, useContext, useState } from 'react';
 
-import { ChatContextDetails } from '@/modules/ai/api/types';
+import type { ChatContextDetails } from '@/modules/ai/api/types';
 
 export interface ChatIdMapProviderProps {
   children: ReactNode;

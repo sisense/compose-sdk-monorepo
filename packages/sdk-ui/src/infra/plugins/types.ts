@@ -16,12 +16,12 @@ import type { WidgetPlugin } from './widget-plugins/types.js';
  */
 export interface BasePluginInfo {
   /**
-   * Unique name identifier for the plugin
+   * Unique name identifier for the plugin.
    */
   name: string;
 
   /**
-   * Semantic version of the plugin
+   * Semantic version of the plugin.
    */
   version: string;
 
@@ -30,7 +30,7 @@ export interface BasePluginInfo {
    * - **OR**: `||` separates alternative ranges (version must match at least one).
    * - **AND**: space-separated comparators (version must match all in that group).
    *
-   * Supported comparators: `^x.y.z`, `~x.y.z`, `x.y.z`, `>=x.y.z`, `>x.y.z`, `<=x.y.z`, `<x.y.z`
+   * Supported comparators: `^x.y.z`, `~x.y.z`, `x.y.z`, `>=x.y.z`, `>x.y.z`, `<=x.y.z`, `<x.y.z`.
    *
    * @example "^2.9.0" — any 2.x from 2.9.0 up (same major)
    * @example "2.20.0" — exact version only
@@ -44,21 +44,21 @@ export interface BasePluginInfo {
 }
 
 /**
- * Result of plugin validation
+ * Result of plugin validation.
  */
 export interface PluginValidationResult {
   /**
-   * The validated plugin
+   * The validated plugin.
    */
   plugin: Plugin;
 
   /**
-   * Whether the plugin is valid and should be loaded
+   * Whether the plugin is valid and should be loaded.
    */
   isValid: boolean;
 
   /**
-   * Reason for invalidation if isValid is false
+   * Reason for invalidation if isValid is false.
    */
   reason?: string;
 }

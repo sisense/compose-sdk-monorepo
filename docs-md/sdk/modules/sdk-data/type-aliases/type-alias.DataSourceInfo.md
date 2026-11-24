@@ -6,7 +6,7 @@ title: DataSourceInfo
 
 > **DataSourceInfo**: `object`
 
-Info of data source
+Info of data source.
 
 ## Type declaration
 

@@ -1,8 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import {
-  DataSource,
   DateLevels,
   DimensionalAttribute,
   DimensionalBaseMeasure,
@@ -10,10 +6,10 @@ import {
   filterFactory,
   measureFactory,
 } from '@sisense/sdk-data';
-import type { FilterRelationsJaql } from '@sisense/sdk-data';
+import type { DataSource, FilterRelationsJaql } from '@sisense/sdk-data';
 
-import { PivotQueryDescription, QueryDescription } from '../types.js';
-import { QueryOptions } from '../types.js';
+import type { PivotQueryDescription, QueryDescription } from '../types.js';
+import type { QueryOptions } from '../types.js';
 import {
   getJaqlQueryPayload,
   getPivotJaqlQueryPayload,

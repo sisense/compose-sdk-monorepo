@@ -1,12 +1,5 @@
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  Input,
-  OnChanges,
-  OnDestroy,
-  ViewChild,
-} from '@angular/core';
+import type { AfterViewInit, ElementRef, OnChanges, OnDestroy } from '@angular/core';
+import { Component, Input, ViewChild } from '@angular/core';
 import {
   WidgetById as WidgetByIdPreact,
   type WidgetByIdProps as WidgetByIdPropsPreact,
@@ -23,7 +16,7 @@ import {
 } from '../../component-wrapper-helpers';
 import { SisenseContextService } from '../../services/sisense-context.service';
 import { ThemeService } from '../../services/theme.service';
-import { BaseChartEventProps, WithoutPreactChartEventProps } from '../../types';
+import type { BaseChartEventProps, WithoutPreactChartEventProps } from '../../types';
 import { type WidgetConfig } from './widget-config';
 
 /**

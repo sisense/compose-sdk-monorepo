@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 
-import { HighchartsOptions } from '../../core/chart-options-processor/chart-options-service';
-import { HighchartsSeriesValues } from '../../core/chart-options-processor/translations/translations-to-highcharts';
+import type { HighchartsOptions } from '../../core/chart-options-processor/chart-options-service';
+import type { HighchartsSeriesValues } from '../../core/chart-options-processor/translations/translations-to-highcharts';
 import { SunburstChart } from './sunburst-chart';
 
 const dataSet = {

@@ -14,7 +14,7 @@ Options that define configuration for certain chart axis.
 
 **enabled**?: `boolean`
 
-Boolean flag that defines if this axis should be shown on the chart
+Boolean flag that defines if this axis should be shown on the chart.
 
 ***
 
@@ -22,7 +22,7 @@ Boolean flag that defines if this axis should be shown on the chart
 
 **gridLines**?: `boolean`
 
-Boolean flag that defines if grid lines should be shown on the chart
+Boolean flag that defines if grid lines should be shown on the chart.
 
 ***
 
@@ -38,7 +38,7 @@ Interval of the tick marks (jumps) in axis units.
 
 **isIntervalEnabled**?: `boolean`
 
-Boolean flag that defines if tick marks should be shown on the axis
+Boolean flag that defines if tick marks should be shown on the axis.
 
 ***
 
@@ -46,13 +46,13 @@ Boolean flag that defines if tick marks should be shown on the axis
 
 **labels**?: `object`
 
-Configuration for labels on the axis
+Configuration for labels on the axis.
 
 > #### `labels.enabled`
 >
 > **enabled**: `boolean`
 >
-> Boolean flag that defines if labels should be shown on the axis
+> Boolean flag that defines if labels should be shown on the axis.
 >
 >
 
@@ -62,7 +62,7 @@ Configuration for labels on the axis
 
 **logarithmic**?: `boolean`
 
-Boolean flag that defines if the axis should have logarithmic scale
+Boolean flag that defines if the axis should have logarithmic scale.
 
 ***
 
@@ -70,7 +70,7 @@ Boolean flag that defines if the axis should have logarithmic scale
 
 **max**?: `number`
 
-The maximum value of the axis. If 'undefined' the max value is automatically calculated
+The maximum value of the axis. If 'undefined' the max value is automatically calculated.
 
 ***
 
@@ -78,7 +78,7 @@ The maximum value of the axis. If 'undefined' the max value is automatically cal
 
 **min**?: `number`
 
-The minimum value of the axis. If 'undefined' the min value is automatically calculated
+The minimum value of the axis. If 'undefined' the min value is automatically calculated.
 
 ***
 
@@ -86,7 +86,7 @@ The minimum value of the axis. If 'undefined' the min value is automatically cal
 
 **templateMainYHasGridLines**?: `boolean`
 
-Boolean flag that defines if the Y axis should have grid lines extending the ticks across the plot area
+Boolean flag that defines if the Y axis should have grid lines extending the ticks across the plot area.
 
 ***
 
@@ -94,19 +94,19 @@ Boolean flag that defines if the Y axis should have grid lines extending the tic
 
 **title**?: `object`
 
-Configuration for title of the axis
+Configuration for title of the axis.
 
 > #### `title.enabled`
 >
 > **enabled**: `boolean`
 >
-> Boolean flag that defines if title should be shown
+> Boolean flag that defines if title should be shown.
 >
 > #### `title.text`
 >
 > **text**?: `string`
 >
-> Textual content of the title
+> Textual content of the title.
 >
 >
 
@@ -116,4 +116,4 @@ Configuration for title of the axis
 
 **x2Title**?: [`X2Title`](type-alias.X2Title.md)
 
-Configuration for title of the second X axis
+Configuration for title of the second X axis.

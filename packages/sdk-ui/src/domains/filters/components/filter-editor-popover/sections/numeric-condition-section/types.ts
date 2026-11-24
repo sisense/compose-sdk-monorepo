@@ -1,4 +1,4 @@
-import { Measure } from '@sisense/sdk-data';
+import type { Measure } from '@sisense/sdk-data';
 
 import { FilterOption } from '../../../criteria-filter-tile/criteria-filter-operations.js';
 

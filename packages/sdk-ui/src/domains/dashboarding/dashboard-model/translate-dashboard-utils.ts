@@ -53,6 +53,7 @@ import {
   isTextFusionWidget,
 } from '@/domains/widgets/components/widget-by-id/utils';
 import { widgetKeyOfFusionType } from '@/domains/widgets/widget-identity';
+import { withPivotFieldNumbering } from '@/domains/widgets/widget-model/widget-model-translator/to-widget-dto-panels.js';
 import type { RestApi } from '@/infra/api/rest-api';
 import type { DashboardDto } from '@/infra/api/types/dashboard-dto';
 import {
@@ -657,6 +658,12 @@ export function withSpecificWidgetOptions(
       widgetKeyOfFusionType(partialDtoOptions.type) === widgetKeyOfFusionType(widgetDto.type)
         ? withSavedPanels(partialDtoOptions.panels)(widgetDto.metadata.panels)
         : widgetDto.metadata.panels;
+    // A restored disabled item shifts every pivot item after it, and Fusion drops a sort whose
+    // `sortDetails.field` no longer names an item, so the numbering is redone over the merged
+    // panels. Idempotent, so a pivot written without a snapshot passes through unchanged.
+    if (isPivotTableFusionWidget(widgetDto.type)) {
+      panels = withPivotFieldNumbering(panels);
+    }
     if (jtdConfig) {
       if (jtdConfig.targets instanceof Map) {
         const pivot = pivotJtdConfigToDto(jtdConfig as JumpToDashboardConfigForPivot, panels);

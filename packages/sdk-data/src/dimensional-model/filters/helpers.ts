@@ -1,6 +1,6 @@
 import omit from 'lodash-es/omit.js';
 
-import { Filter, FilterRelations } from '../interfaces.js';
+import type { Filter, FilterRelations } from '../interfaces.js';
 import {
   calculateNewRelations,
   combineFiltersAndRelations,

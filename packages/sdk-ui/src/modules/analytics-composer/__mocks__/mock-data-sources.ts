@@ -1,6 +1,6 @@
-import { JaqlDataSourceForDto } from '@sisense/sdk-data';
+import type { JaqlDataSourceForDto } from '@sisense/sdk-data';
 
-import { NormalizedTable } from '../types';
+import type { NormalizedTable } from '../types';
 
 export const MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE: JaqlDataSourceForDto = {
   title: 'Sample ECommerce',

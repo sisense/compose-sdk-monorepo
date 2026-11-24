@@ -1,6 +1,8 @@
 import { DatePeriod, getBaseDateFnsLocale } from './data-table-date-period.js';
-import { createSortableTable, TableData } from './table-creators.js';
-import { DataTable, getColumnByName, getDistinctTable } from './table-processor.js';
+import type { TableData } from './table-creators.js';
+import { createSortableTable } from './table-creators.js';
+import type { DataTable } from './table-processor.js';
+import { getColumnByName, getDistinctTable } from './table-processor.js';
 import { filtersTopBottomValues, transformDateColumn } from './top-bottom-filters.js';
 
 const locale = getBaseDateFnsLocale();

@@ -1,12 +1,7 @@
-import {
-  analyticsFactory,
-  Attribute,
-  CalculatedMeasureColumn,
-  Column,
-  MeasureColumn,
-} from '@sisense/sdk-data';
+import type { Attribute, CalculatedMeasureColumn, Column, MeasureColumn } from '@sisense/sdk-data';
+import { analyticsFactory } from '@sisense/sdk-data';
 
-import {
+import type {
   BoxplotChartCustomDataOptions,
   BoxplotChartDataOptions,
   BoxplotChartDataOptionsInternal,

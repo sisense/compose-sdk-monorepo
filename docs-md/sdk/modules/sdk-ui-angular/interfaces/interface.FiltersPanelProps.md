@@ -12,7 +12,7 @@ Props of the [FiltersPanelComponent](../filter-tiles/class.FiltersPanelComponent
 
 > **config**?: [`FiltersPanelConfig`](interface.FiltersPanelConfig.md)
 
-The configuration for the filters panel
+The configuration for the filters panel.
 
 ***
 
@@ -20,7 +20,7 @@ The configuration for the filters panel
 
 > **defaultDataSource**?: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-Default data source used for filter tiles
+Default data source used for filter tiles.
 
 ***
 
@@ -28,7 +28,7 @@ Default data source used for filter tiles
 
 > **filters**: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Array of filters to display
+Array of filters to display.
 
 ***
 
@@ -36,7 +36,7 @@ Array of filters to display
 
 > **filtersChange**?: (`event`) => `void`
 
-Callback to handle changes in filters
+Callback to handle changes in filters.
 
 #### Parameters
 

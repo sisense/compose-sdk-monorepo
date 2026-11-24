@@ -1,4 +1,4 @@
-import {
+import type {
   ScattermapChartDataOptions,
   ScattermapChartDataOptionsInternal,
   ScattermapLocationLevel,

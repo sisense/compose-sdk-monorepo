@@ -3,11 +3,11 @@
  */
 interface MenuItemBase {
   /**
-   * Unique identifier for the menu item
+   * Unique identifier for the menu item.
    */
   id: string;
   /**
-   * Caption of the menu item
+   * Caption of the menu item.
    */
   caption: string;
 }
@@ -18,7 +18,7 @@ interface MenuItemBase {
 export interface MenuActionItem extends MenuItemBase {
   type: 'action';
   /**
-   * Handler function to be called when the menu item is clicked
+   * Handler function to be called when the menu item is clicked.
    */
   onClick: () => void;
 }
@@ -29,7 +29,7 @@ export interface MenuActionItem extends MenuItemBase {
 export interface MenuSubmenuItem extends MenuItemBase {
   type: 'submenu';
   /**
-   * Items of the nested submenu
+   * Items of the nested submenu.
    */
   items: MenuItem[];
 }

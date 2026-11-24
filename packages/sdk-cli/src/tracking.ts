@@ -1,5 +1,6 @@
-import { HttpClient } from '@sisense/sdk-rest-client';
-import { TrackingEventDetails, trackProductEvent } from '@sisense/sdk-tracking';
+import type { HttpClient } from '@sisense/sdk-rest-client';
+import type { TrackingEventDetails } from '@sisense/sdk-tracking';
+import { trackProductEvent } from '@sisense/sdk-tracking';
 
 import { PKG_VERSION } from './package-version.js';
 

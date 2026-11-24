@@ -1,4 +1,5 @@
-import { CSSProperties, ReactNode, useCallback, useRef, useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';

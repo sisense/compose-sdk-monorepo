@@ -1,14 +1,6 @@
-/* eslint-disable no-underscore-dangle */
-
 /* eslint-disable @typescript-eslint/naming-convention */
 
 /* eslint-disable @typescript-eslint/no-use-before-define */
-
-/* eslint-disable @typescript-eslint/no-shadow */
-
-/* eslint-disable max-params */
-
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { isDatetime, isNumber } from '@sisense/sdk-data';
 
 import { parseISOWithTimezoneCheck } from '@/shared/utils/parseISOWithTimezoneCheck';
@@ -344,55 +336,4 @@ export const getColumnValues = (table: DataTable, column: Column) => {
 
 export const emptyTable = (table: DataTable) => {
   return !(table.rows && table.columns && table.rows.length > 0 && table.columns.length > 0);
-};
-
-export const limitRows = (table: DataTable, limit: number) => {
-  if (emptyTable(table)) {
-    return { columns: [], rows: [] };
-  }
-  return { columns: [...table.columns], rows: table.rows.slice(0, limit) };
-};
-
-export const innerJoin = (table: DataTable, joinTable: DataTable, joinKeys: string[]) => {
-  if (emptyTable(table)) {
-    return { rows: [], columns: [] };
-  }
-  if (emptyTable(joinTable)) {
-    return { rows: [], columns: [] };
-  }
-  const tableJoinColumns = getColumnsByName(table, joinKeys);
-  const joinColumns = getColumnsByName(joinTable, joinKeys);
-  const joinGroups = separateBy(joinTable.rows, joinColumns);
-  const joinHash: { [key: string]: Row[] } = {};
-  joinGroups.forEach((group) => {
-    const hashKey = getValuesAsString(group[0], joinColumns);
-    joinHash[hashKey] = group;
-  });
-
-  const newRows: Row[] = [];
-  const existingColumnNames = table.columns.map((c) => c.name);
-  const additionalColumns = joinTable.columns.filter((c) => !existingColumnNames.includes(c.name));
-
-  table.rows.forEach((row) => {
-    const hashKey = getValuesAsString(row, tableJoinColumns);
-    const joinRows = joinHash[hashKey] ?? [];
-    joinRows.forEach((joinRow) => {
-      const addValues: ComparableData[] = [];
-      additionalColumns.forEach((col) => {
-        addValues.push(joinRow[col.index]);
-      });
-      newRows.push([...row, ...addValues]);
-    });
-  });
-
-  // create new columns
-  const newColumns = [
-    ...table.columns,
-    ...additionalColumns.map((column, index) => ({
-      ...column,
-      index: table.columns.length + index,
-    })),
-  ];
-
-  return { rows: newRows, columns: newColumns };
 };

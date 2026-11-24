@@ -1,22 +1,23 @@
-import { DataSource, DataSourceField, isDataSourceInfo } from '@sisense/sdk-data';
+import type { DataSource, DataSourceField } from '@sisense/sdk-data';
+import { isDataSourceInfo } from '@sisense/sdk-data';
 import { useQuery } from '@tanstack/react-query';
 import isNumber from 'lodash-es/isNumber';
 
 import { RestApi } from '@/infra/api/rest-api.js';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context.js';
-import { RestApiHookState } from '@/shared/utils/utility-types';
+import type { RestApiHookState } from '@/shared/utils/utility-types';
 
 /**
  * Gets the legacy Fusion data structure to describe a column (attribute) in a data source.
  * Prefer using {@link useGetDataSourceDimensions} instead if possible.
  *
- * @param dataSource - The data source to get the fields for
+ * @param dataSource - The data source to get the fields for.
  * @param params.enabled - Whether the query should be enabled.
- * @param params.count - The number of items to return
- * @param params.offset - The offset for pagination
- * @param params.searchValue - The search value to filter by
- * @param params.cacheTime - The cache time in milliseconds
- * @returns The data source fields state
+ * @param params.count - The number of items to return.
+ * @param params.offset - The offset for pagination.
+ * @param params.searchValue - The search value to filter by.
+ * @param params.cacheTime - The cache time in milliseconds.
+ * @returns The data source fields state.
  * @internal
  * @sisenseInternal
  */

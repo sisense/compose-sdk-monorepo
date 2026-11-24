@@ -13,10 +13,10 @@ import { useCascadingFilterTileLockMenuItem } from './use-cascadding-filter-tile
  * Builds the menu items list for a cascading filter tile,
  * conditionally prepending them based on config.
  *
- * @param filter - The current filter
- * @param config - Filter tile configuration
- * @param onChange - Callback invoked when the filter changes (e.g., lock toggle)
- * @returns Filter tile menu items
+ * @param filter - The current filter.
+ * @param config - Filter tile configuration.
+ * @param onChange - Callback invoked when the filter changes (e.g., lock toggle).
+ * @returns Filter tile menu items.
  */
 export function useCascadingFilterTileMenuItems(
   filter: CascadingFilter,

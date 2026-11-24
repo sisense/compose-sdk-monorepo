@@ -1,4 +1,7 @@
-import { DRILLABLE_CHART_ABILITIES } from '../../widget-identity/ability-defaults';
+import {
+  DRILLABLE_CHART_ABILITIES,
+  withAbilityOverrides,
+} from '../../widget-identity/ability-defaults';
 import { defineBuiltInWidget } from '../../widget-metadata/built-in-widget';
 import { defineSlots } from '../../widget-metadata/slot-presets';
 
@@ -12,7 +15,10 @@ export const boxplot = defineBuiltInWidget({
   widgetType: 'chart',
   chartType: 'boxplot',
   fusionType: 'chart/boxplot',
-  abilities: DRILLABLE_CHART_ABILITIES,
+  abilities: withAbilityOverrides(DRILLABLE_CHART_ABILITIES, {
+    // No chart builder: the renderer reports no paint, so the chart's `onReady` never fires.
+    signalsReady: false,
+  }),
   dataPanel: {
     config: {
       inputs: defineSlots([
@@ -30,10 +36,16 @@ export const boxplot = defineBuiltInWidget({
       settings: {
         type: 'object',
         properties: {
-          boxType: { enum: ['iqr', 'extremums', 'standardDeviation'] },
+          // Required: the box metrics are computed per box type, so a boxplot has no data options
+          // without one. The default is the box type a new boxplot widget starts with in Sisense
+          // dashboards: the interquartile range, with outliers off.
+          boxType: { enum: ['iqr', 'extremums', 'standardDeviation'], default: 'iqr' },
           outliersEnabled: { type: 'boolean' },
         },
+        required: ['boxType'],
       },
+      // The box metrics come from `value`, a dimension slot: only the category selects.
+      selection: ['category'],
     },
   },
   loadingSkeleton: 'boxplot',

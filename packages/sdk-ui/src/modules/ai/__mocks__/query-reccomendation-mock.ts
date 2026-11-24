@@ -1,5 +1,5 @@
-import { QueryRecommendation } from '../api/types.js';
-import { UseGetQueryRecommendationsParams } from '../use-get-query-recommendations.js';
+import type { QueryRecommendation } from '../api/types.js';
+import type { UseGetQueryRecommendationsParams } from '../use-get-query-recommendations.js';
 
 export const MOCK_QUERY_REC_PARAMS: UseGetQueryRecommendationsParams = {
   contextTitle: 'My Data Source',

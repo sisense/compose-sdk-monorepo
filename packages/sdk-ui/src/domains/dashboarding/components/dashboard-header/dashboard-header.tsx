@@ -6,11 +6,11 @@ import {
   DASHBOARD_HEADER_ITEMS_GAP,
 } from '@/domains/dashboarding/components/dashboard-header/constants';
 import { DashboardHeaderTargets } from '@/domains/dashboarding/components/dashboard-header/dashboard-header-targets';
-import { DashboardHeaderProps } from '@/domains/dashboarding/types';
+import type { DashboardHeaderProps } from '@/domains/dashboarding/types';
 import { getDividerStyle } from '@/domains/dashboarding/utils';
 import { HeaderItemsRenderer, useResolvedHeaderItems } from '@/domains/shared/header';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 
 const DashboardHeaderContainer = styled.div<Themable>`
   min-height: ${DASHBOARD_HEADER_HEIGHT}px;

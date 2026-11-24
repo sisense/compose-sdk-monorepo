@@ -1,9 +1,9 @@
-import { ChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/types';
+import type { ChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/types';
 
-import { AxisSettings } from '../../translations/axis-section';
+import type { AxisSettings } from '../../translations/axis-section';
 
 /**
- * Configuration for Y-axis label positioning adjustments
+ * Configuration for Y-axis label positioning adjustments.
  */
 type YAxisLabelPositioningConfig = {
   readonly rightShift: number;
@@ -11,7 +11,7 @@ type YAxisLabelPositioningConfig = {
 };
 
 /**
- * Configuration for X-axis label positioning adjustments
+ * Configuration for X-axis label positioning adjustments.
  */
 type XAxisLabelPositioningConfig = {
   readonly totalLabelRightSpacing: number;
@@ -19,7 +19,7 @@ type XAxisLabelPositioningConfig = {
 };
 
 /**
- * Higher-order function to apply stack label positioning to a Y-axis settings object
+ * Higher-order function to apply stack label positioning to a Y-axis settings object.
  */
 const withStackLabelPositioning =
   (rightShift: number, topShift: number) =>
@@ -39,7 +39,7 @@ const withStackLabelPositioning =
   };
 
 /**
- * Higher-order function to apply plot band label positioning to an X-axis settings object
+ * Higher-order function to apply plot band label positioning to an X-axis settings object.
  */
 const withPlotBandLabelPositioning =
   (totalLabelRightSpacing: number, totalLabelTopSpacing: number) =>
@@ -111,7 +111,7 @@ export function withXAxisLabelPositioning(
 }
 
 /**
- * Determine chart state information
+ * Determine chart state information.
  */
 export function determineChartState(
   chartType: string,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { isJumpTargetWithDashboardProps, isJumpTargetWithId, JtdTarget } from './jtd-types.js';
+import type { JtdTarget } from './jtd-types.js';
+import { isJumpTargetWithDashboardProps, isJumpTargetWithId } from './jtd-types.js';
 
 describe('jtd-types', () => {
   describe('isJumpTargetWithDashboardProps', () => {

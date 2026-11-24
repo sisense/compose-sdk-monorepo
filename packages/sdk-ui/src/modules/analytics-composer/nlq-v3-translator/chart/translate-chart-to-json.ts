@@ -1,23 +1,24 @@
-import { ChartProps } from '@/props.js';
+import type { ChartProps } from '@/props.js';
 
-import { NlqTranslationError, NlqTranslationResult } from '../../types.js';
+import type { NlqTranslationError, NlqTranslationResult } from '../../types.js';
 import { translateDimensionsToJSON } from '../constructs/dimensions/translate-dimensions-to-json.js';
 import {
   translateFiltersToJSON,
   translateHighlightsToJSON,
 } from '../constructs/filters/translate-filters-to-json.js';
 import { translateMeasuresToJSON } from '../constructs/measures/translate-measures-to-json.js';
+import { isDimensionAxisContent } from '../shared/data-options/value-shape.js';
 import { dataOptionsPath } from '../shared/utils/error-path.js';
 import {
   collectTranslationErrors,
   stripDelimitersFromJson,
 } from '../shared/utils/translation-helpers.js';
-import { ChartJSON, DataOptionsJSON, isRecordStringUnknown } from '../types.js';
+import type { ChartJSON, DataOptionsJSON } from '../types.js';
 import { translateKpiComparisonToJSON } from './helpers/translate-kpi-data-options.js';
 
 /**
  * Translates CSDK chart props to NLQ ChartJSON format.
- * Direction: CSDK → JSON
+ * Direction: CSDK → JSON.
  *
  * Translates CSDK ChartProps object to chart JSON format compatible with NLQ API.
  *
@@ -48,8 +49,8 @@ import { translateKpiComparisonToJSON } from './helpers/translate-kpi-data-optio
  *   ]
  * }
  *
- * @param chartProps - Partial chart props with chartType and dataOptions
- * @returns NlqTranslationResult with ChartJSON or errors
+ * @param chartProps - Partial chart props with chartType and dataOptions.
+ * @returns NlqTranslationResult with ChartJSON or errors.
  * @sisenseInternal
  */
 export const translateChartToJSON = (
@@ -143,7 +144,7 @@ function translateDataOptionsToJSON(dataOptions: object): NlqTranslationResult<D
   const result: Record<string, unknown> = {};
   const translationErrors: NlqTranslationError[] = [];
 
-  /** Keys that are primitive metadata, passed through as-is (not dimension/measure arrays) */
+  /** Keys that are primitive metadata, passed through as-is (not dimension/measure arrays). */
   const passthroughKeys = new Set([
     'seriesToColorMap',
     'boxType',
@@ -214,53 +215,5 @@ function translateDataOptionsToJSON(dataOptions: object): NlqTranslationResult<D
   if (translationErrors.length > 0) {
     return { success: false, errors: translationErrors };
   }
-  return { success: true, data: result as DataOptionsJSON };
-}
-
-/**
- * Determines if axis content contains dimensions (vs measures).
- * Inspects the actual objects to detect Attribute vs Measure.
- * Handles StyledColumn/StyledMeasureColumn by inspecting the wrapped column.
- */
-function isDimensionAxisContent(axisValue: unknown): boolean {
-  const firstItem = Array.isArray(axisValue) ? axisValue[0] : axisValue;
-  if (!firstItem || !isRecordStringUnknown(firstItem)) {
-    return true; // Default to dimensions
-  }
-
-  // When item is StyledColumn or StyledMeasureColumn, inspect the column
-  const itemToCheck =
-    'column' in firstItem && firstItem.column != null && isRecordStringUnknown(firstItem.column)
-      ? firstItem.column
-      : firstItem;
-
-  // Check for Attribute markers (composeCode starting with "DM.")
-  if ('composeCode' in itemToCheck) {
-    const composeCode = itemToCheck.composeCode;
-    if (typeof composeCode === 'string' && composeCode.startsWith('DM.')) {
-      // Attributes have "DM." prefix
-      return true;
-    }
-    // Measure composeCode contains "measureFactory" or "Formula"
-    if (
-      typeof composeCode === 'string' &&
-      (composeCode.includes('measureFactory') || composeCode.includes('Formula'))
-    ) {
-      return false;
-    }
-  }
-
-  // Check for Measure markers (aggregation, attribute, or type === 'basemeasure'/'calculatedmeasure')
-  if ('type' in itemToCheck) {
-    const type = itemToCheck.type;
-    if (type === 'basemeasure' || type === 'calculatedmeasure') {
-      return false; // It's a measure
-    }
-  }
-
-  // Default to dimensions (return false if it's a measure)
-  return !(
-    'aggregation' in itemToCheck ||
-    ('attribute' in itemToCheck && 'aggregation' in itemToCheck)
-  );
+  return { success: true, data: result };
 }

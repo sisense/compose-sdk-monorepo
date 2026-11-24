@@ -1,6 +1,7 @@
-import { HeaderItem, HeaderItemFill } from '@/domains/shared/header';
+import type { HeaderItem, HeaderItemFill } from '@/domains/shared/header';
 
-import { WidgetHeaderTarget, WidgetHeaderTargets } from './widget-header-targets.js';
+import type { WidgetHeaderTarget } from './widget-header-targets.js';
+import { WidgetHeaderTargets } from './widget-header-targets.js';
 
 /**
  * A slot in the widget header: a reserved id, and the layout behavior the header gives whatever fills

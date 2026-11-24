@@ -2,6 +2,7 @@ import type { Filter } from '@sisense/sdk-data';
 import {
   createAttribute,
   DateLevels,
+  DimensionalCalculatedLevelAttribute,
   DimensionalLevelAttribute,
   filterFactory,
   measureFactory,
@@ -11,7 +12,8 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { i18nextInstance } from '@/infra/translation/initialize-i18n';
 import { registerAllTranslations } from '@/infra/translation/register-all-translations';
 
-import { toReadableFilterLabel } from './filter-to-readable-label';
+import { toReadableFilterLabel, toReadableFilterValue } from './filter-to-readable-label';
+import { nameAsWritten } from './format-chip-label';
 
 const country = createAttribute({
   name: 'Country',
@@ -101,6 +103,17 @@ describe('toReadableFilterLabel', () => {
   it('formats year-level members without month, day, or timestamp', () => {
     const f = filterFactory.members(dateYears, ['2012-01-01T00:00:00']);
     expect(toReadableFilterLabel(f, 'Years in Date')).toBe('Years in Date: 2012');
+  });
+
+  it('formats the members of a calculated dimension at a date level at that level, like a date column', () => {
+    const cd = new DimensionalCalculatedLevelAttribute(
+      'Plus month',
+      'AddMonths([A1],[B2])',
+      {},
+      DateLevels.Years,
+    );
+    const f = filterFactory.members(cd, ['2013-01-01T00:00:00', '2014-01-01T00:00:00']);
+    expect(toReadableFilterLabel(f, 'Plus month')).toBe('Plus month: 2013, 2014');
   });
 
   it('formats month-level members without day or timestamp', () => {
@@ -389,6 +402,56 @@ describe('toReadableFilterLabel', () => {
     expect(toReadableFilterLabel(f)).toBe('Country: Bottom 5 by Total revenue');
   });
 
+  it('names the column and the measure with the label function it is given', () => {
+    const totalRevenue = measureFactory.sum(revenue, 'Total Revenue');
+
+    expect(
+      toReadableFilterLabel(
+        filterFactory.topRanking(productName, totalRevenue, 10),
+        undefined,
+        undefined,
+        nameAsWritten,
+      ),
+    ).toBe('ProductName: Top 10 by Total Revenue');
+    expect(
+      toReadableFilterLabel(
+        filterFactory.measureTopRanking(totalRevenue, 3),
+        undefined,
+        undefined,
+        nameAsWritten,
+      ),
+    ).toBe('Total Revenue: Top 3');
+  });
+
+  it('says a nested filter of a name that holds the separator, as written', () => {
+    const salesRevenue = createAttribute({
+      name: 'Sales: Revenue',
+      type: 'numeric',
+      expression: '[Commerce.Sales Revenue]',
+    });
+    const salesChannel = createAttribute({
+      name: 'Sales: Channel',
+      type: 'text-attribute',
+      expression: '[Commerce.Sales Channel]',
+    });
+    const compound = filterFactory.intersection([
+      filterFactory.startsWith(salesChannel, 'S'),
+      filterFactory.doesntContain(salesChannel, 'Shop'),
+    ]);
+
+    expect(
+      toReadableFilterLabel(
+        filterFactory.exclude(filterFactory.greaterThan(salesRevenue, 100)),
+        undefined,
+        undefined,
+        nameAsWritten,
+      ),
+    ).toBe('Sales: Revenue: not > 100');
+    expect(toReadableFilterLabel(compound, undefined, undefined, nameAsWritten)).toBe(
+      'Sales: Channel: starts with "S" and doesn\'t contain "Shop"',
+    );
+  });
+
   it('formats a measureTopRanking filter as Top N without repeating the measure name', () => {
     const totalRevenue = measureFactory.sum(revenue, 'Total Revenue');
     const f = filterFactory.measureTopRanking(totalRevenue, 10);
@@ -460,6 +523,30 @@ describe('toReadableFilterLabel', () => {
       filterJaql: () => ({}),
     } as unknown as Filter;
     expect(toReadableFilterLabel(f)).toBe('Brand: starts with "S" and doesn\'t contain "Samsung"');
+  });
+
+  describe('toReadableFilterValue', () => {
+    const totalRevenue = measureFactory.sum(revenue, 'Total Revenue');
+
+    it.each([
+      ['a measure ranking', filterFactory.measureTopRanking(totalRevenue, 3), 'Top 3'],
+      ['a measure filter', filterFactory.measureGreaterThan(totalRevenue, 1000), '> 1000'],
+      [
+        'a cascading filter',
+        filterFactory.cascading([
+          filterFactory.members(brand, ['Sony']),
+          filterFactory.members(category, ['Phones']),
+        ]),
+        'dependent on Brand',
+      ],
+      ['a members filter', filterFactory.members(brand, ['Sony']), 'Sony'],
+    ])('states %s by its value alone, with no name the filter carries', (_, filter, value) => {
+      expect(toReadableFilterValue(filter)).toBe(value);
+    });
+
+    it('states nothing for a filter that selects nothing', () => {
+      expect(toReadableFilterValue(filterFactory.members(brand, []))).toBe('');
+    });
   });
 
   it('states that a cascading filter is dependent without describing the nest', () => {

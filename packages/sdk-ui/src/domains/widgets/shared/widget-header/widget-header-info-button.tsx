@@ -13,9 +13,9 @@ import ExclamationMarkBrandIcon from '@/modules/ai/icons/exclamation-mark-brand-
 import { Popover } from '@/shared/components/popover';
 import { MIN_TOUCH_TARGET_SIZE } from '@/shared/const';
 import { getSlightlyDifferentColor } from '@/shared/utils/color';
-import { WidgetContainerStyleOptions } from '@/types';
+import type { WidgetContainerStyleOptions } from '@/types';
 
-/** Only header style options used by this component */
+/** Only header style options used by this component. */
 type WidgetHeaderInfoButtonStyleOptions = Pick<
   NonNullable<WidgetContainerStyleOptions['header']>,
   'titleTextColor'

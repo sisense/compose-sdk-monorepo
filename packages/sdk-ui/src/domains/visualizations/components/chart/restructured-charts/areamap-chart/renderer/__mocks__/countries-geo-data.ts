@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-loss-of-precision */
 export const countriesGeoData = [
   {
     geoName: 'Afghanistan',

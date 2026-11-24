@@ -13,7 +13,7 @@ When associated with a dimensional model, a column is equivalent to an [Attribut
 
 > **name**: `string`
 
-Column name
+Column name.
 
 ***
 
@@ -33,4 +33,4 @@ instead; use the model element directly rather than duplicating the label here.
 
 > **type**: `string`
 
-Column type
+Column type.

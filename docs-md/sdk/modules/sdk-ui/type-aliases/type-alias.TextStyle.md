@@ -16,7 +16,7 @@ Defines the visual appearance and behavior of text rendering.
 **color**?: `string`
 
 Text color in any valid CSS color format.
-Examples: '#FF0000', 'rgb(255, 0, 0)', 'red', 'rgba(255, 0, 0, 0.5)'
+Examples: '#FF0000', 'rgb(255, 0, 0)', 'red', 'rgba(255, 0, 0, 0.5)'.
 
 ***
 
@@ -25,7 +25,7 @@ Examples: '#FF0000', 'rgb(255, 0, 0)', 'red', 'rgba(255, 0, 0, 0.5)'
 **fontFamily**?: `string`
 
 Font family name for the text.
-Examples: 'Arial', 'Helvetica', 'Times New Roman', 'sans-serif'
+Examples: 'Arial', 'Helvetica', 'Times New Roman', 'sans-serif'.
 
 ***
 
@@ -34,7 +34,7 @@ Examples: 'Arial', 'Helvetica', 'Times New Roman', 'sans-serif'
 **fontSize**?: `string`
 
 Font size in CSS units (px, em, rem, pt, etc.).
-Examples: '12px', '1.2em', '16pt'
+Examples: '12px', '1.2em', '16pt'.
 
 ***
 
@@ -43,7 +43,7 @@ Examples: '12px', '1.2em', '16pt'
 **fontStyle**?: `string`
 
 Font style for text rendering.
-Examples: 'normal', 'italic', 'oblique'
+Examples: 'normal', 'italic', 'oblique'.
 
 ***
 
@@ -52,7 +52,7 @@ Examples: 'normal', 'italic', 'oblique'
 **fontWeight**?: `string`
 
 Font weight for text rendering.
-Examples: 'normal', 'bold', '100', '200', '300', '400', '500', '600', '700', '800', '900'
+Examples: 'normal', 'bold', '100', '200', '300', '400', '500', '600', '700', '800', '900'.
 
 ***
 
@@ -62,7 +62,7 @@ Examples: 'normal', 'bold', '100', '200', '300', '400', '500', '600', '700', '80
 
 CSS pointer-events property for text interaction.
 Controls how the text responds to mouse events.
-Examples: 'auto', 'none', 'visible', 'visibleFill', 'visibleStroke'
+Examples: 'auto', 'none', 'visible', 'visibleFill', 'visibleStroke'.
 
 ***
 
@@ -72,7 +72,7 @@ Examples: 'auto', 'none', 'visible', 'visibleFill', 'visibleStroke'
 
 Text outline/stroke configuration.
 Defines the outline color and width for text rendering.
-Examples: '1px solid black', '2px #333'
+Examples: '1px solid black', '2px #333'.
 
 ***
 
@@ -82,4 +82,4 @@ Examples: '1px solid black', '2px #333'
 
 Text overflow handling behavior.
 Controls how text is displayed when it exceeds its container.
-Examples: 'clip', 'ellipsis', 'visible', 'hidden'
+Examples: 'clip', 'ellipsis', 'visible', 'hidden'.

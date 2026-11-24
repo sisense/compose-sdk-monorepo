@@ -1,16 +1,18 @@
-/* eslint-disable max-params */
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 
 import { getDataOptionTitle } from '@/domains/visualizations/core/chart-data-options/utils';
 
-import { CompleteThemeSettingsInternal, UniformDataColorOptions } from '../../../../../../types';
+import type {
+  CompleteThemeSettingsInternal,
+  UniformDataColorOptions,
+} from '../../../../../../types';
 import { getPaletteColor } from '../../../chart-data-options/coloring/utils';
-import { CategoricalChartDataOptionsInternal } from '../../../chart-data-options/types';
-import { CategoricalChartData } from '../../../chart-data/types';
-import { HighchartsOptionsInternal } from '../../chart-options-service';
-import { SunburstChartDesignOptions } from '../design-options';
+import type { CategoricalChartDataOptionsInternal } from '../../../chart-data-options/types';
+import type { CategoricalChartData } from '../../../chart-data/types';
+import type { HighchartsOptionsInternal } from '../../chart-options-service';
+import type { SunburstChartDesignOptions } from '../design-options';
 import { getLegendSettings } from '../legend-section';
-import { HighchartsDataPointContext } from '../tooltip-utils';
+import type { HighchartsDataPointContext } from '../tooltip-utils';
 import { getTreemapTooltipSettings } from '../treemap/treemap-tooltip';
 import { prepareSunburstLevels } from './sunburst-levels';
 import { prepareSunburstDataItems, SUNBURST_ROOT_PARENT_ID } from './sunburst-series';
@@ -51,7 +53,7 @@ const DEFAULT_SUNBURST_OPTIONS: HighchartsOptionsInternal = {
 };
 
 /**
- * Prepares the series configuration for sunburst chart
+ * Prepares the series configuration for sunburst chart.
  */
 export function prepareSunburstSeries(
   chartData: CategoricalChartData,
@@ -97,7 +99,7 @@ export function prepareSunburstSeries(
 }
 
 /**
- * Prepares the tooltip configuration for sunburst chart
+ * Prepares the tooltip configuration for sunburst chart.
  */
 export function prepareSunburstTooltip(
   dataOptions: CategoricalChartDataOptionsInternal,

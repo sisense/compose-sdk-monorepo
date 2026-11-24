@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { TranslatableError } from '@/infra/translation/translatable-error';
+import type { TranslatableError } from '@/infra/translation/translatable-error';
 
 import { useChatApi } from './chat-api-provider.js';
 import { CHAT_HISTORY_QUERY_KEY } from './chat-history.js';
@@ -117,7 +117,6 @@ const mapToChatMessage = (response: ChatResponse, errorMessage: string): ChatMes
  * @param enableFollowupQuestions - Whether to request follow-up questions.
  * @returns The mutation for sending a chat message.
  */
-// eslint-disable-next-line max-lines-per-function
 export const useSendChatMessage = (
   chatId: string | undefined,
   enableFollowupQuestions?: boolean,

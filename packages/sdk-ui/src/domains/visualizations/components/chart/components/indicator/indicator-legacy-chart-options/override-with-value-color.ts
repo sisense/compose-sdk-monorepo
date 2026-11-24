@@ -1,18 +1,15 @@
-/* eslint-disable max-params */
 import { isDateMeasure } from '@sisense/sdk-data';
 
-import {
+import type {
   ConditionalDataColorOptions,
   DataColorOptions,
   IndicatorChartDataOptions,
   UniformDataColorOptions,
 } from '../../../../../../../types';
-import {
-  ColoringService,
-  getColoringServiceByColorOptions,
-} from '../../../../../core/chart-data-options/coloring';
+import type { ColoringService } from '../../../../../core/chart-data-options/coloring';
+import { getColoringServiceByColorOptions } from '../../../../../core/chart-data-options/coloring';
 import { withResolvedConditionValues } from '../../../../../core/chart-data-options/coloring/conditional-coloring';
-import { LegacyIndicatorChartOptions } from '../types';
+import type { LegacyIndicatorChartOptions } from '../types';
 
 /**
  * Type that represents allowed color options for an indicator.

@@ -9,7 +9,7 @@ import {
 } from '@/infra/api/narrative/narrative-endpoints.js';
 
 import { AiTestWrapper } from '../__mocks__/index.js';
-import { GetNlgInsightsRequest, GetNlgInsightsResponse } from '../api/types.js';
+import type { GetNlgInsightsRequest, GetNlgInsightsResponse } from '../api/types.js';
 import InsightsMessage from './insights-message.js';
 
 const mockNlgRequest: GetNlgInsightsRequest = {

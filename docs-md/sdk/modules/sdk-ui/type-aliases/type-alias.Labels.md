@@ -6,7 +6,7 @@ title: Labels
 
 > **Labels**: `object`
 
-Configuration that defines behavior of data labels on chart
+Configuration that defines behavior of data labels on chart.
 
 ## Type declaration
 
@@ -14,7 +14,7 @@ Configuration that defines behavior of data labels on chart
 
 **categories**?: `boolean`
 
-Boolean flag that defines if categories names should be shown
+Boolean flag that defines if categories names should be shown.
 
 ***
 
@@ -22,7 +22,7 @@ Boolean flag that defines if categories names should be shown
 
 **decimals**?: `boolean`
 
-Boolean flag that defines if decimals should be shown for percent labels
+Boolean flag that defines if decimals should be shown for percent labels.
 
 ***
 
@@ -30,7 +30,7 @@ Boolean flag that defines if decimals should be shown for percent labels
 
 **enabled**?: `boolean`
 
-Boolean flag that defines if any labels should be shown
+Boolean flag that defines if any labels should be shown.
 
 ***
 
@@ -38,7 +38,7 @@ Boolean flag that defines if any labels should be shown
 
 **percent**?: `boolean`
 
-Boolean flag that defines if percents of Pie should be shown on slices
+Boolean flag that defines if percents of Pie should be shown on slices.
 
 ***
 
@@ -46,4 +46,4 @@ Boolean flag that defines if percents of Pie should be shown on slices
 
 **value**?: `boolean`
 
-Boolean flag that defines if original values per category should be shown
+Boolean flag that defines if original values per category should be shown.

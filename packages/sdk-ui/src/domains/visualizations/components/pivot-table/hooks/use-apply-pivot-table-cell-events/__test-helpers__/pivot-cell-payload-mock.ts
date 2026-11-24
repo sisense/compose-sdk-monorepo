@@ -1,6 +1,6 @@
 import { type PivotTableDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
 
-import {
+import type {
   AbstractDataTreeNode,
   ColumnDataNode,
   PivotTableCellPayload,

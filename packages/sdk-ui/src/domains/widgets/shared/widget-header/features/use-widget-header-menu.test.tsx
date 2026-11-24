@@ -2,8 +2,6 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { HeaderItem } from '@/domains/shared/header';
-
 import type { WidgetHeaderMenuConfig } from '../types';
 import { WidgetHeaderMenu } from '../widget-header-menu';
 import { WidgetHeaderTargets } from '../widget-header-targets';
@@ -22,7 +20,7 @@ const renderMenuItem = (menu?: WidgetHeaderMenuConfig) => {
   const result: { id?: string; defined?: boolean } = {};
   const Host = () => {
     const headerConfig = useWidgetHeaderMenu(menu ? { menu } : undefined);
-    const item = (headerConfig.items as HeaderItem[] | undefined)?.[0];
+    const item = headerConfig.items?.[0];
     result.id = item?.id;
     result.defined = !!item;
     return <>{item?.component({ size: { width: 28, height: 28 } })}</>;

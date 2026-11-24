@@ -1,7 +1,8 @@
-import { DateLevels, DimensionalLevelAttribute } from '@sisense/sdk-data';
+import type { DimensionalLevelAttribute, LevelAttribute } from '@sisense/sdk-data';
+import { DateLevels, DimensionalCalculatedLevelAttribute, MetadataTypes } from '@sisense/sdk-data';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
+import type {
   CalendarHeatmapChartDataOptions,
   CalendarHeatmapChartDataOptionsInternal,
 } from '@/domains/visualizations/core/chart-data-options/types.js';
@@ -170,6 +171,27 @@ describe('Calendar Heatmap Data Options', () => {
       mockNormalizeColumn.mockReset();
       mockIsDimensionalLevelAttribute.mockReset();
       mockCreateLevelAttribute.mockReset();
+    });
+
+    it('converts a datetime calculated dimension at a date level to Days, keeping its formula', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const cd = new DimensionalCalculatedLevelAttribute(
+        'Plus month',
+        'AddMonths([A1],[B2])',
+        {},
+        DateLevels.Years,
+      );
+
+      const result = translateCalendarHeatmapChartDataOptions({
+        date: cd,
+        value: mockValueColumn,
+      });
+      const date = result.date.column as LevelAttribute;
+
+      expect(date.granularity).toBe(DateLevels.Days);
+      expect(MetadataTypes.isCalculatedAttribute(date)).toBe(true);
+      expect(date.expression).toBe('AddMonths([A1],[B2])');
+      warn.mockRestore();
     });
   });
 

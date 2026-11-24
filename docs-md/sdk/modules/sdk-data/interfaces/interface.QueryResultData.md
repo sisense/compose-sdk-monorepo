@@ -13,7 +13,7 @@ and a two-dimensional array of data [cells](interface.Cell.md).
 
 > **columns**: [`Column`](interface.Column.md)[]
 
-Array of [columns](interface.Column.md)
+Array of [columns](interface.Column.md).
 
 ***
 
@@ -21,4 +21,4 @@ Array of [columns](interface.Column.md)
 
 > **rows**: [`Cell`](interface.Cell.md)[][]
 
-Two-dimensional array of data [cells](interface.Cell.md)
+Two-dimensional array of data [cells](interface.Cell.md).

@@ -1,6 +1,6 @@
 import omit from 'lodash-es/omit';
 
-import { BuildContext } from '../../../types.js';
+import type { BuildContext } from '../../../types.js';
 import { getLegacyCartesianChartOptions } from '../../helpers/highchart-options/get-legacy-cartesian-chart-options.js';
 import { getBasicCartesianLegend } from '../../helpers/highchart-options/legend.js';
 import { getBasicCartesianTooltip } from '../../helpers/highchart-options/tooltip.js';
@@ -177,8 +177,8 @@ describe('polar-chart highcharts-options-builder', () => {
     mockedGetLegacyCartesianChartOptions.mockReturnValue(mockLegacyOptions as any);
     mockedGetAxes.mockReturnValue(mockAxes as any);
     mockedGetBasicCartesianLegend.mockReturnValue(mockLegend as any);
-    mockedGetBasicCartesianTooltip.mockReturnValue(mockTooltip as any);
-    mockedOmit.mockReturnValue(mockExtras as any);
+    mockedGetBasicCartesianTooltip.mockReturnValue(mockTooltip);
+    mockedOmit.mockReturnValue(mockExtras);
   });
 
   describe('getChart', () => {
@@ -344,7 +344,7 @@ describe('polar-chart highcharts-options-builder', () => {
       };
 
       mockedGetLegacyCartesianChartOptions.mockReturnValue(extendedLegacyOptions as any);
-      mockedOmit.mockReturnValue(extendedExtras as any);
+      mockedOmit.mockReturnValue(extendedExtras);
 
       const result = polarHighchartsOptionsBuilder.getExtras(mockContext);
 

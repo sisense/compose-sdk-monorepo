@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/naming-convention */
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 

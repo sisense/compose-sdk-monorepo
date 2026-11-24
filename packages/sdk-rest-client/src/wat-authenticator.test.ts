@@ -31,7 +31,7 @@ describe('WatAuthenticator', () => {
         .fn()
         .mockResolvedValue({ webSessionToken: fakeSessionToken, initialiser: fakeInitialiser }),
     };
-    fetchSpy.mockResolvedValueOnce(response as unknown as Response);
+    fetchSpy.mockResolvedValueOnce(response);
 
     return auth.authenticate();
   };
@@ -77,7 +77,7 @@ describe('WatAuthenticator', () => {
       status: 401,
       statusText: 'Unauthorized',
     };
-    fetchSpy.mockResolvedValueOnce(response as unknown as Response);
+    fetchSpy.mockResolvedValueOnce(response);
 
     const result = await auth.authenticate();
 

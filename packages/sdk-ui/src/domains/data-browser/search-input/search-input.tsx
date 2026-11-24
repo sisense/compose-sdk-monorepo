@@ -5,7 +5,7 @@ import styled from '@emotion/styled';
 import IconButton from '@mui/material/IconButton';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 import { getElementStateColor } from '@/infra/contexts/theme-provider/utils';
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value';
 import { CloseIcon } from '@/shared/icons/close-icon';

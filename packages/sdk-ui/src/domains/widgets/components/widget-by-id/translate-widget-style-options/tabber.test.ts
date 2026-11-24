@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { TabberButtonsWidgetCustomOptions, TabberButtonsWidgetStyleOptions } from '@/types.js';
+import type { TabberButtonsWidgetCustomOptions, TabberButtonsWidgetStyleOptions } from '@/types.js';
 
-import { TabberWidgetDto, TabberWidgetDtoStyle } from '../types.js';
+import type { TabberWidgetDto, TabberWidgetDtoStyle } from '../types.js';
 import {
   extractTabberButtonsWidgetCustomOptions,
   extractTabberButtonsWidgetStyleOptions,
@@ -56,7 +56,7 @@ describe('Tabber Style Options Translation', () => {
         tabsSize: 'medium',
         selectedBackgroundColor: '#ffffff',
         // unselectedBackgroundColor is not included because useUnselectedBkg is false
-      } as TabberButtonsWidgetStyleOptions);
+      });
 
       // Verify that tabs and activeTab are not in the result
       expect((result as any).tabs).toBeUndefined();

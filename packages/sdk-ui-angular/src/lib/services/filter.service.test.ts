@@ -1,12 +1,11 @@
 /** @vitest-environment jsdom */
-
-/* eslint-disable @typescript-eslint/unbound-method */
 import { DimensionalAttribute, filterFactory } from '@sisense/sdk-data';
 import { HookAdapter } from '@sisense/sdk-ui-preact/internal';
 import { of } from 'rxjs';
 
-import { FilterService, GetFilterMembersParams } from './filter.service';
-import { SisenseContextService } from './sisense-context.service';
+import type { GetFilterMembersParams } from './filter.service';
+import { FilterService } from './filter.service';
+import type { SisenseContextService } from './sisense-context.service';
 
 vi.mock('../decorators/trackable.decorator', () => ({
   TrackableService: (_target: any, _key: string, descriptor: PropertyDescriptor) => descriptor,

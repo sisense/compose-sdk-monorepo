@@ -19,6 +19,6 @@ title: SunburstSeriesLabelsBase
 >
 > **borderColor**?: `string`
 >
-> Color of the labels border
+> Color of the labels border.
 >
 >

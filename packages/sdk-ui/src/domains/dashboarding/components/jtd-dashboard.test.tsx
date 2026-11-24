@@ -4,7 +4,7 @@ import { render, waitFor } from '@testing-library/react';
 import { merge as deepMerge } from 'ts-deepmerge';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DashboardConfig, DashboardProps } from '@/domains/dashboarding/types';
+import type { DashboardConfig, DashboardProps } from '@/domains/dashboarding/types';
 
 import { JtdDashboard } from './jtd-dashboard';
 

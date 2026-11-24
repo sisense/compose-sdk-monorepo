@@ -43,6 +43,9 @@ describe('toWidgetDefinition', () => {
     const definition = toWidgetDefinition(customWidget, 'my-plugin');
 
     expect(definition.key).toBe('custom:my-widget');
+    // The family and the bare name are on the definition, so a reader never parses the key.
+    expect(definition.widgetType).toBe('custom');
+    expect(definition.customWidgetType).toBe('my-widget');
     expect(definition.abilities).toEqual(PLUGIN_ABILITY_DEFAULTS);
     expect(definition.visualization.Component).toBe(customWidget.visualization.Component);
   });

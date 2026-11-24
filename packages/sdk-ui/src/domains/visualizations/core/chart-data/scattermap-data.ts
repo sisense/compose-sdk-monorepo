@@ -3,16 +3,15 @@ import { isNumber } from '@sisense/sdk-data';
 import { NOT_AVAILABLE_DATA_VALUE } from '@/shared/const.js';
 
 import { combineLocationNames } from '../../components/chart/components/scattermap/utils/location.js';
-import { ScattermapChartDataOptionsInternal } from '../chart-data-options/types.js';
+import type { ScattermapChartDataOptionsInternal } from '../chart-data-options/types.js';
+import type { Column, DataTable } from '../chart-data-processor/table-processor.js';
 import {
-  Column,
-  DataTable,
   getColumnByName,
   getColumnsByName,
   getValue,
   isBlurred,
 } from '../chart-data-processor/table-processor.js';
-import { ScattermapChartData } from './types.js';
+import type { ScattermapChartData } from './types.js';
 
 const LOCATION_DEFAULT_VALUE = 1;
 

@@ -1,4 +1,4 @@
-import { ThemeSettings } from '../../../../../../../../types.js';
+import type { ThemeSettings } from '../../../../../../../../types.js';
 
 export const darkThemeSettings: ThemeSettings = {
   chart: {

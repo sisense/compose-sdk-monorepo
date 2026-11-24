@@ -1,15 +1,14 @@
 import { useTranslation } from 'react-i18next';
 
 import styled from '@emotion/styled';
-import Tooltip, { TooltipProps } from '@mui/material/Tooltip';
-import { Filter } from '@sisense/sdk-data';
+import type { TooltipProps } from '@mui/material/Tooltip';
+import Tooltip from '@mui/material/Tooltip';
+import type { Filter } from '@sisense/sdk-data';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types';
-import {
-  FilterRelationsRules,
-  getFilterRelationsDescription,
-} from '@/shared/utils/filter-relations';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
+import type { FilterRelationsRules } from '@/shared/utils/filter-relations';
+import { getFilterRelationsDescription } from '@/shared/utils/filter-relations';
 
 import { generateTooltipLines } from './tooltip-utils.js';
 

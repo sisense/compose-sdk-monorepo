@@ -1,12 +1,9 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-import { DataSource, DataSourceInfo } from '../interfaces.js';
+import type { DataSource, DataSourceInfo } from '../interfaces.js';
 import { TranslatableError } from '../translation/translatable-error.js';
 import { secureRandom } from '../utils.js';
-import { DimensionalElement } from './base.js';
+import type { DimensionalElement } from './base.js';
 import { create } from './factory.js';
-import { DataModel, Element } from './interfaces.js';
+import type { DataModel, Element } from './interfaces.js';
 
 /**
  * @internal
@@ -24,7 +21,7 @@ export class DimensionalDataModel implements DataModel {
     const metadata = new Array<Element>();
 
     for (let i = 0; i < config.metadata.length; i++) {
-      metadata.push(<DimensionalElement>create(config.metadata[i]));
+      metadata.push(create(config.metadata[i]) as DimensionalElement);
     }
 
     return new DimensionalDataModel(config.name, config.dataSource, metadata);

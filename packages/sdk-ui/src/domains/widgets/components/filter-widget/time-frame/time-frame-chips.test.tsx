@@ -66,7 +66,7 @@ describe('TimeFrameChips — the row', () => {
   });
 
   it('draws exactly the curated set it is given', () => {
-    setup({ offered: readTimeFramesInput(['last:7:Day', 'this:1:Year']) as RelativeSpec[] });
+    setup({ offered: readTimeFramesInput(['last:7:Day', 'this:1:Year']) });
     expect(chipKeys()).toEqual(['last:7:Day', 'this:1:Year']);
   });
 
@@ -466,7 +466,9 @@ describe('TimeFrameChips — +N', () => {
     const list = within(screen.getByTestId('filter-widget-time-frame-chips-menu')).getByRole(
       'listbox',
     );
-    expect(list.getAttribute('aria-activedescendant')).toContain(HIDDEN[0]);
+    /* The row's DOM id is positional (a value can hold spaces); the row it names is the frame's. */
+    const activeRowId = list.getAttribute('aria-activedescendant') as string;
+    expect(document.getElementById(activeRowId)).toHaveAttribute('data-chip-key', HIDDEN[0]);
     /* 560px fits eight 60px chips beside +N: the highlighted frame joins the row, three stay behind. */
     rowWidth = 560;
     act(() => resizes.forEach((callback) => callback()));

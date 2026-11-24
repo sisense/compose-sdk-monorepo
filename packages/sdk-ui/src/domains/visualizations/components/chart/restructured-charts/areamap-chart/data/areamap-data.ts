@@ -1,6 +1,6 @@
 import { type AreamapChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor.js';
 import {
-  DataTable,
   getColumnByName,
   getValue,
 } from '@/domains/visualizations/core/chart-data-processor/table-processor.js';
@@ -11,7 +11,7 @@ import {
 import { createValueColorOptions } from '@/domains/widgets/components/widget-by-id/translate-panel-color-format.js';
 import { TranslatableError } from '@/infra/translation/translatable-error.js';
 
-import { AreamapData, RawGeoDataElement } from '../types.js';
+import type { AreamapData, RawGeoDataElement } from '../types.js';
 import { geoDataColoringFunction } from './geo-data-coloring-function.js';
 
 const defaultAreamapColorOptions = createValueColorOptions({

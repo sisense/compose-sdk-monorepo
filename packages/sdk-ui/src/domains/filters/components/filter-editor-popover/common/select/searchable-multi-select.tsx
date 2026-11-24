@@ -1,12 +1,11 @@
-import React, { CSSProperties, useCallback, useMemo, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import ClickAwayListener from '@mui/material/ClickAwayListener';
 
-import {
-  ScrollWrapper,
-  ScrollWrapperOnScrollEvent,
-} from '@/domains/filters/components/filter-editor-popover/common/scroll-wrapper';
+import type { ScrollWrapperOnScrollEvent } from '@/domains/filters/components/filter-editor-popover/common/scroll-wrapper';
+import { ScrollWrapper } from '@/domains/filters/components/filter-editor-popover/common/scroll-wrapper';
 import { StyledSearchInput } from '@/domains/filters/components/filter-editor-popover/common/select/searchable-single-select';
 import { SmallLoader } from '@/domains/filters/components/filter-editor-popover/common/small-loader';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
@@ -23,7 +22,7 @@ import {
   SearchableSelectContentToolbarButton,
   SearchableSelectContentToolbarButtonWithTooltip,
 } from './searchable-select-content';
-import { SelectItem } from './types';
+import type { SelectItem } from './types';
 import { getSelectedItemsDisplayValue } from './utils';
 
 type SearchableMultiSelectProps<Value> = {
@@ -166,6 +165,7 @@ export function SearchableMultiSelect<Value = unknown>(props: SearchableMultiSel
         <Popper
           open={open}
           anchorEl={selectElementRef.current}
+          onClose={onClose}
           style={{ maxHeight: 300 }}
           preventClickPropagation={true}
         >

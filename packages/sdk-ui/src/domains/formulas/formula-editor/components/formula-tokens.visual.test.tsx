@@ -197,7 +197,7 @@ describe('Formula tokens — visual', () => {
           onClearFilter={() => {}}
           onChangeAggregation={() => {}}
           onFlatten={() => {}}
-          onShowUsage={() => {}}
+          onManage={() => {}}
           onClose={() => {}}
         />,
       );

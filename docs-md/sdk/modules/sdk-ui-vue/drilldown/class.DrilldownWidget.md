@@ -104,7 +104,7 @@ DrilldownWidget properties
 
 > **`readonly`** **config**: [`DrilldownWidgetConfig`](../type-aliases/type-alias.DrilldownWidgetConfig.md)
 
-An object that allows users to pass advanced configuration options as a prop for the `DrilldownWidget` component
+An object that allows users to pass advanced configuration options as a prop for the `DrilldownWidget` component.
 
 ***
 
@@ -120,4 +120,4 @@ Dimensions and hierarchies available for drilldown on.
 
 > **`readonly`** **initialDimension**: [`Attribute`](../../sdk-data/interfaces/interface.Attribute.md)
 
-Initial dimension to apply first set of filters to
+Initial dimension to apply first set of filters to.

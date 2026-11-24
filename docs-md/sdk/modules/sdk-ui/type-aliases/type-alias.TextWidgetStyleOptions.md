@@ -6,7 +6,7 @@ title: TextWidgetStyleOptions
 
 > **TextWidgetStyleOptions**: `object`
 
-Style settings defining the look and feel of TextWidget
+Style settings defining the look and feel of TextWidget.
 
 ## Type declaration
 

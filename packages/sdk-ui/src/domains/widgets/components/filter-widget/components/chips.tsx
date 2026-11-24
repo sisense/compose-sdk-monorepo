@@ -2,8 +2,9 @@
  * Chips — a short set of ready answers laid out as a row of buttons, one answer at a time.
  *
  * The generic core of every chips filter: it knows only `{ id, label, title }` items, and an
- * adapter decides what an id means (`time-frame/time-frame-chips.tsx` for Time Frame). Which
- * chips show, and how they wrap, is `chips-layout.ts`.
+ * adapter decides what an id means (`time-frame/time-frame-chips.tsx` for Time Frame,
+ * `value-chips.tsx` for a column's values). Which chips show, and how they wrap, is
+ * `chips-layout.ts`.
  *
  * - **Single select.** A click picks an item; a click on the selected chip clears the
  *   selection. There is no `×`.
@@ -16,16 +17,20 @@
  * - **`+N`.** Items that do not fit go behind a `+N` chip whose menu lists them, with an optional
  *   footer (Time Frame's preview bar). The menu keeps the keyboard contract of the other
  *   listboxes: ↑ / ↓ move, Enter or Space picks, Escape closes and focus returns to `+N`.
+ * - **Search.** A `searchable` menu holding more than ten items gets a search box on top, which
+ *   takes focus on open and narrows the rows by their accessible name in the browser; ↑ / ↓ still
+ *   move through the rows from it.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import styled from '@emotion/styled';
 import MuiPopper from '@mui/material/Popper';
 
 import type { FilterWidgetControlAlignHorizontal } from '../types';
 import { CHIP_MAX_WIDTH, CHIPS_GAP, CHIPS_STACK_WIDTH, planChips } from './chips-layout';
-import type { ChipsLayoutMode } from './chips-layout';
+import type { ChipsLayout, ChipsLayoutMode } from './chips-layout';
 import {
   FIELD_HEIGHT,
   FIELD_PADDING_X,
@@ -35,6 +40,7 @@ import {
   typography,
 } from './design-tokens';
 import type { FieldRadius, FieldSize } from './design-tokens';
+import { FieldInput, POPPER_MODIFIERS, SecondaryGlyph } from './field';
 import type { FieldOwnProps } from './field';
 import {
   fieldPaletteVars,
@@ -43,6 +49,7 @@ import {
   fwVar,
   useFieldPalette,
 } from './field-palette';
+import { SearchRow } from './filter-widget-panel';
 import { Icon } from './icons';
 import { useDismiss } from './use-dismiss';
 import { useFieldId } from './use-field-id';
@@ -50,14 +57,17 @@ import { useFieldId } from './use-field-id';
 /** How tall the `+N` menu's list gets before it scrolls: ten rows. */
 const MENU_LIST_HEIGHT = 10 * parseInt(panel.rowHeight, 10);
 
+/** A `searchable` menu gets its search box past this many items — when its list scrolls. */
+const MENU_SEARCH_THRESHOLD = 10;
+
 /** Above the dashboard's own popovers, matching the controls' other portaled overlays. */
 const POPOVER_Z_INDEX = 1301;
 
 /** How long a tooltip stays after the pointer leaves its chip — time to move onto the tooltip. */
 const TOOLTIP_HIDE_DELAY = 150;
 
-/** The gap between a chip and its tooltip or menu. */
-const POPPER_MODIFIERS = [{ name: 'offset', options: { offset: [0, parseInt(panel.offset, 10)] } }];
+/* The gap between a chip and its tooltip or menu, and the flip and the move back into the window a
+   field's panel has: the "+N" menu opens under a chip low in the window too. */
 
 /** One chip. */
 export type ChipItem = {
@@ -65,6 +75,11 @@ export type ChipItem = {
   label: string;
   /** Shown on hover and focus — for Time Frame, the dates the frame resolves to. */
   title?: string;
+  /**
+   * The accessible name of the chip and of its menu row, when the label cannot be one — an
+   * empty-string value's blank label. The menu search matches it too. Defaults to the label.
+   */
+  ariaLabel?: string;
 };
 
 /** Props of the chips control. */
@@ -85,6 +100,16 @@ export type ChipsProps = Pick<FieldOwnProps, 'size' | 'radius' | 'controlStyle' 
   renderMenuFooter?: (pointedId: string | undefined) => ReactNode;
   /** Prefix of every test id — `<prefix>-chips`, `<prefix>-chip-<id>`, `<prefix>-chips-more`. */
   testIdPrefix: string;
+  /**
+   * Whether the `+N` menu gets a search box once it holds more than ten items. Off for Time
+   * Frame, whose short catalogue never needs one.
+   */
+  searchable?: boolean;
+  /**
+   * Shows an item's `title` only while its label is cut off — the full text of a long value. Off,
+   * every chip with a `title` has the tooltip (Time Frame's dates).
+   */
+  titleOnlyWhenCut?: boolean;
   /**
    * Filter Style's Align Horizontally. The row spans the widget's width, so the chips are placed
    * inside it rather than by the container around it.
@@ -116,12 +141,15 @@ export function Chips(props: ChipsProps) {
     moreLabel,
     renderMenuFooter,
     testIdPrefix,
+    searchable = false,
+    titleOnlyWhenCut = false,
     align = 'left',
     size = 's',
     radius = 's',
     controlStyle,
     className,
   } = props;
+  const { t } = useTranslation();
   const palette = useFieldPalette(controlStyle);
   const paletteVars = fieldPaletteVars(palette);
   const fieldId = useFieldId();
@@ -165,13 +193,17 @@ export function Chips(props: ChipsProps) {
 
   const ids = useMemo(() => items.map((item) => item.id), [items]);
   const byId = useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
+  /* Menu rows are referenced by `aria-activedescendant`, so their DOM ids must be valid id
+     tokens. An item id is a column value — it can hold spaces, or be empty — so the row's id is
+     built from the item's position instead. */
+  const indexById = useMemo(() => new Map(items.map((item, index) => [item.id, index])), [items]);
   const selected = value !== null && byId.has(value) ? value : null;
 
   const layout = useMemo(
-    () =>
+    (): ChipsLayout =>
       available > 0
         ? planChips({ ids, widths, moreWidth, available, selected })
-        : { mode: 'line' as ChipsLayoutMode, visible: [...ids], hidden: [] },
+        : { mode: 'line', visible: [...ids], hidden: [] },
     [available, ids, widths, moreWidth, selected],
   );
   const hiddenItems = layout.hidden.map((id) => byId.get(id) as ChipItem);
@@ -216,9 +248,16 @@ export function Chips(props: ChipsProps) {
   };
   const showTip = (id: string, anchor: HTMLElement) => {
     cancelHide();
-    if (byId.get(id)?.title) {
-      setTip({ id, anchor });
+    if (!byId.get(id)?.title) {
+      return;
     }
+    if (titleOnlyWhenCut) {
+      const label = anchor.querySelector<HTMLElement>('[data-chip-label]');
+      if (!label || label.scrollWidth <= label.clientWidth) {
+        return;
+      }
+    }
+    setTip({ id, anchor });
   };
   const hideTip = () => {
     cancelHide();
@@ -237,10 +276,12 @@ export function Chips(props: ChipsProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | undefined>(undefined);
   const [hoveredId, setHoveredId] = useState<string | undefined>(undefined);
+  const [query, setQuery] = useState('');
   const closeMenu = useCallback((refocus: boolean) => {
     setMenuOpen(false);
     setActiveId(undefined);
     setHoveredId(undefined);
+    setQuery('');
     if (refocus) {
       moreRef.current?.focus();
     }
@@ -257,11 +298,28 @@ export function Chips(props: ChipsProps) {
     closeMenu(false);
   });
 
-  /* The list takes focus as it mounts, so the arrow keys work without a pointer. A callback ref,
-     not an effect on `menuOpen`: the menu is portaled, and the portal mounts its children a render
-     after the menu opens. */
-  const attachList = useCallback((node: HTMLUListElement | null) => {
-    listRef.current = node;
+  /* What the menu lists: the items behind `+N`, narrowed by the search when there is one. A
+     search matches the accessible name, so an empty value is found by the name it is read by. */
+  const hasSearch = searchable && hiddenItems.length > MENU_SEARCH_THRESHOLD;
+  const needle = hasSearch ? query.trim().toLowerCase() : '';
+  const menuItems = needle
+    ? hiddenItems.filter((item) => (item.ariaLabel ?? item.label).toLowerCase().includes(needle))
+    : hiddenItems;
+  const menuIds = menuItems.map((item) => item.id);
+
+  /* The list — or the search box, when the menu has one — takes focus as it mounts, so the arrow
+     keys work without a pointer. Callback refs, not an effect on `menuOpen`: the menu is portaled,
+     and the portal mounts its children a render after the menu opens. */
+  const attachList = useCallback(
+    (node: HTMLUListElement | null) => {
+      listRef.current = node;
+      if (!hasSearch) {
+        node?.focus();
+      }
+    },
+    [hasSearch],
+  );
+  const attachSearch = useCallback((node: HTMLInputElement | null) => {
     node?.focus();
   }, []);
 
@@ -271,13 +329,15 @@ export function Chips(props: ChipsProps) {
     setMenuOpen(false);
     setActiveId(undefined);
     setHoveredId(undefined);
+    setQuery('');
   }
   /* A resize can bring the highlighted or hovered frame back into the row while others stay behind
-     `+N`; the menu no longer lists it, so neither may point at it. */
-  if (activeId !== undefined && !layout.hidden.includes(activeId)) {
+     `+N`, and a search can narrow it out of the list; the menu no longer lists it, so neither may
+     point at it. */
+  if (activeId !== undefined && !menuIds.includes(activeId)) {
     setActiveId(undefined);
   }
-  if (hoveredId !== undefined && !layout.hidden.includes(hoveredId)) {
+  if (hoveredId !== undefined && !menuIds.includes(hoveredId)) {
     setHoveredId(undefined);
   }
 
@@ -338,22 +398,27 @@ export function Chips(props: ChipsProps) {
     closeMenu(true);
   };
 
-  const onMenuKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
-    const index = activeId ? layout.hidden.indexOf(activeId) : -1;
-    const last = layout.hidden.length - 1;
+  /* From the search box, Home / End and Space stay the text field's own — they move the caret
+     and type a space — and only the keys a text field has no use for drive the list. */
+  const onMenuKeyDown = (event: KeyboardEvent<HTMLElement>, fromSearch = false) => {
+    const index = activeId === undefined ? -1 : menuIds.indexOf(activeId);
+    const last = menuIds.length - 1;
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      setActiveId(layout.hidden[index < 0 ? 0 : Math.min(last, index + 1)]);
+      setActiveId(menuIds[index < 0 ? 0 : Math.min(last, index + 1)]);
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
-      setActiveId(layout.hidden[index <= 0 ? 0 : index - 1]);
-    } else if (event.key === 'Home') {
+      setActiveId(menuIds[index <= 0 ? 0 : index - 1]);
+    } else if (event.key === 'Home' && !fromSearch) {
       event.preventDefault();
-      setActiveId(layout.hidden[0]);
-    } else if (event.key === 'End') {
+      setActiveId(menuIds[0]);
+    } else if (event.key === 'End' && !fromSearch) {
       event.preventDefault();
-      setActiveId(layout.hidden[last]);
-    } else if ((event.key === 'Enter' || event.key === ' ') && activeId) {
+      setActiveId(menuIds[last]);
+    } else if (
+      (event.key === 'Enter' || (event.key === ' ' && !fromSearch)) &&
+      activeId !== undefined
+    ) {
       event.preventDefault();
       pickFromMenu(activeId);
     } else if (event.key === 'Escape') {
@@ -366,6 +431,8 @@ export function Chips(props: ChipsProps) {
   };
 
   const menuId = `${fieldId}-more`;
+  const rowDomId = (id: string) => `${menuId}-${indexById.get(id)}`;
+  const activeDescendant = activeId === undefined ? undefined : rowDomId(activeId);
   const tipItem = tip ? byId.get(tip.id) : undefined;
   const stacked = layout.mode === 'stack';
 
@@ -403,6 +470,7 @@ export function Chips(props: ChipsProps) {
               $selected={isSelected}
               $fill={stacked}
               aria-pressed={isSelected}
+              aria-label={item.ariaLabel}
               data-testid={`${testIdPrefix}-chip-${id}`}
               data-chip-key={id}
               data-selected={isSelected ? 'true' : 'false'}
@@ -419,7 +487,7 @@ export function Chips(props: ChipsProps) {
                 hideTip();
               }}
             >
-              <ChipLabel>{item.label}</ChipLabel>
+              <ChipLabel data-chip-label>{item.label}</ChipLabel>
             </Chip>
           );
         })}
@@ -510,26 +578,57 @@ export function Chips(props: ChipsProps) {
         >
           <div ref={overlayRef} style={{ ...paletteVars, fontFamily: palette.fontFamily }}>
             <MenuShell $radius={radius} data-testid={`${testIdPrefix}-chips-menu`}>
+              {hasSearch && (
+                <SearchRow>
+                  <SecondaryGlyph>
+                    <Icon name="search" />
+                  </SecondaryGlyph>
+                  <FieldInput
+                    ref={attachSearch}
+                    type="text"
+                    autoComplete="off"
+                    role="combobox"
+                    aria-expanded
+                    aria-autocomplete="list"
+                    aria-controls={menuId}
+                    aria-activedescendant={activeDescendant}
+                    aria-label={t('filterWidget.controls.findInList')}
+                    placeholder={t('filterWidget.controls.findInList')}
+                    data-testid={`${testIdPrefix}-chips-menu-search`}
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    onKeyDown={(event) => onMenuKeyDown(event, true)}
+                    onFocus={onMoreFocus}
+                    onBlur={onMoreBlur}
+                  />
+                </SearchRow>
+              )}
               <MenuList
                 ref={attachList}
                 id={menuId}
                 role="listbox"
                 aria-label={ariaLabel}
-                aria-activedescendant={activeId ? `${menuId}-${activeId}` : undefined}
+                aria-activedescendant={hasSearch ? undefined : activeDescendant}
                 tabIndex={-1}
-                onKeyDown={onMenuKeyDown}
+                onKeyDown={(event) => onMenuKeyDown(event)}
                 onFocus={onMoreFocus}
                 onBlur={onMoreBlur}
                 onMouseLeave={() => setHoveredId(undefined)}
               >
-                {hiddenItems.map((item) => {
+                {menuItems.length === 0 && (
+                  <MenuNotice data-testid={`${testIdPrefix}-chips-menu-empty`}>
+                    {t('filterWidget.controls.noMatches')}
+                  </MenuNotice>
+                )}
+                {menuItems.map((item) => {
                   const isSelected = item.id === selected;
                   return (
                     <MenuRow
                       key={item.id}
-                      id={`${menuId}-${item.id}`}
+                      id={rowDomId(item.id)}
                       role="option"
                       aria-selected={isSelected}
+                      aria-label={item.ariaLabel}
                       $active={item.id === activeId}
                       data-testid={`${testIdPrefix}-chips-menu-row-${item.id}`}
                       data-chip-key={item.id}
@@ -703,6 +802,18 @@ const MenuRow = styled.li<{ $active: boolean }>`
   &:hover {
     background: ${fwVar('rowHover', fwFallback.rowHover)};
   }
+`;
+
+const MenuNotice = styled.li`
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  box-sizing: border-box;
+  height: ${panel.rowHeight};
+  padding: 0 ${spacing.m};
+  font-size: ${typography.paragraph.size};
+  line-height: ${typography.paragraph.lineHeight};
+  color: ${fwVar('textSecondary', fwFallback.textSecondary)};
 `;
 
 const MenuRowLabel = styled.span`

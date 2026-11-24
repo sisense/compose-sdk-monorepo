@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-use-before-define */
 import { numericFormatter } from 'react-number-format';
 
 import round from 'lodash-es/round';
@@ -76,17 +75,6 @@ export const getCompleteNumberFormatConfig = (
     ...defaultConfig,
     ...(partialConfig || {}),
   };
-};
-
-/**
- * Formats a value and wraps it in a `<span>`.
- *
- * @param config - The number format config.
- * @param value - The value to format.
- * @returns The formatted markup, or an empty string for `NaN`.
- */
-export const applyFormatStaticMarkup = (config: CompleteNumberFormatConfig, value: number) => {
-  return isNaN(value) ? `` : `<span>${applyFormat(config, value)}</span>`;
 };
 
 /**
@@ -194,10 +182,7 @@ export const applyFormat = (config: CompleteNumberFormatConfig, value: number) =
  * @returns The formatted value, e.g. `$12.5K`.
  */
 export const applyFormatPlainText = (config: CompleteNumberFormatConfig, value: number) => {
-  let markup = applyFormatStaticMarkup(config, value);
-  markup = markup.replace('<span>', '');
-  markup = markup.replace('</span>', '');
-  return markup;
+  return isNaN(value) ? '' : applyFormat(config, value);
 };
 
 /**

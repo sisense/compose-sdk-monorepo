@@ -1,16 +1,16 @@
 import { isNumber } from '@sisense/sdk-data';
 
-import {
+import type {
   CartesianChartDataOptionsInternal,
   CategoricalChartDataOptionsInternal,
 } from '../chart-data-options/types';
-import { DataTable } from '../chart-data-processor/table-processor';
+import type { DataTable } from '../chart-data-processor/table-processor';
 import {
   applyFormatPlainText,
   getCompleteNumberFormatConfig,
 } from '../chart-options-processor/translations/number-format-config';
 import { cartesianData } from './cartesian-data.js';
-import { CategoricalChartData } from './types.js';
+import type { CategoricalChartData } from './types.js';
 import { isEnabled } from './utils.js';
 
 export const validateCategoricalChartDataOptions = (

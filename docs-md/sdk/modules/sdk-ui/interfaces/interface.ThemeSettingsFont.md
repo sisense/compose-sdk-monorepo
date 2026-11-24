@@ -4,7 +4,7 @@ title: ThemeSettingsFont
 
 # Interface ThemeSettingsFont
 
-Loading font details
+Loading font details.
 
 ## Properties
 

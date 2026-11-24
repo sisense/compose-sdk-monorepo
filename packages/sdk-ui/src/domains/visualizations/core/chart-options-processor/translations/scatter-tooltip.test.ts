@@ -1,10 +1,10 @@
-import { TooltipFormatterContextObject } from '@sisense/sisense-charts';
+import type { TooltipFormatterContextObject } from '@sisense/sisense-charts';
 
 import type { NumberFormatConfig } from '@/types';
 
-import { ScatterChartDataOptionsInternal } from '../../chart-data-options/types';
+import type { ScatterChartDataOptionsInternal } from '../../chart-data-options/types';
 import { getScatterTooltipSettings, tooltipFormatter } from './scatter-tooltip.js';
-import { HighchartsDataPointContext } from './tooltip-utils.js';
+import type { HighchartsDataPointContext } from './tooltip-utils.js';
 
 describe('Scatter tooltip', () => {
   it('should be enabled', () => {
@@ -357,7 +357,7 @@ it('Format numbers when x-axis, y-axis, break by / point, color, and size', () =
       },
       numberFormatConfig: format3,
     },
-  } as ScatterChartDataOptionsInternal;
+  };
   const tooltip = tooltipFormatter(tooltipContext, dataOptions);
 
   expect(tooltip).toMatchSnapshot();

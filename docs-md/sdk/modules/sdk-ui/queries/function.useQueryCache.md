@@ -10,7 +10,7 @@ title: useQueryCache
 
 React hook that returns the QueryCacheClient module instance to control query cache.
 
-How to enable query cache see in [Query Caching guide](/guides/sdk/guides/client-query-caching.html)
+How to enable query cache see in [Query Caching guide](/guides/sdk/guides/client-query-caching.html).
 
 ## Returns
 
@@ -18,7 +18,7 @@ How to enable query cache see in [Query Caching guide](/guides/sdk/guides/client
   `clear`: () => `void`;
  } \| `undefined`
 
-QueryCacheClient instance
+QueryCacheClient instance.
 
 ## Example
 

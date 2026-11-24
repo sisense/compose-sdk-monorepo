@@ -10,7 +10,6 @@ import { isAuthTokenPending } from '@sisense/sdk-rest-client';
 
 import { DashboardModule } from '@/domains/dashboarding/dashboard-module/dashboard-module.js';
 import { QueryModule } from '@/domains/query-execution/query-module/query-module.js';
-import { CustomWidgetsProvider } from '@/infra/contexts/custom-widgets-provider';
 import { EmotionCacheProvider } from '@/infra/contexts/emotion-cache-provider';
 import { MenuProvider } from '@/infra/contexts/menu-provider/menu-provider';
 import { ModalProvider } from '@/infra/contexts/modal-provider/modal-provider';
@@ -180,11 +179,9 @@ export const SisenseContextProvider: FunctionComponent<
               <SisenseQueryClientProvider>
                 <ModuleProvider modules={modulesWithDefaults}>
                   <PluginRegistryMount plugins={plugins ?? EMPTY_PLUGINS}>
-                    <CustomWidgetsProvider>
-                      <MenuProvider>
-                        <ModalProvider>{children}</ModalProvider>
-                      </MenuProvider>
-                    </CustomWidgetsProvider>
+                    <MenuProvider>
+                      <ModalProvider>{children}</ModalProvider>
+                    </MenuProvider>
                   </PluginRegistryMount>
                 </ModuleProvider>
               </SisenseQueryClientProvider>

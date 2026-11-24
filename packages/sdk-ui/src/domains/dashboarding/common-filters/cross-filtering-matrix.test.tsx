@@ -93,7 +93,8 @@ const describeConnection = (input: WidgetProps, output: WidgetProps): string => 
 };
 
 const connectAll = (widgets: [string, WidgetProps][]) => {
-  const { result } = renderHook(() => useCommonFilters({ initialFilters: [SELECTION] }), {
+  const filters = [SELECTION];
+  const { result } = renderHook(() => useCommonFilters({ filters, setFilters: () => {} }), {
     wrapper: withWidgetRegistry(createTestWidgetRegistry()),
   });
   return widgets

@@ -2,17 +2,12 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import styled from '@emotion/styled';
-import { TFunction } from '@sisense/sdk-common';
-import {
-  DateLevels,
-  DateOperators,
-  DimensionalLevelAttribute,
-  Filter,
-  filterFactory,
-} from '@sisense/sdk-data';
+import type { TFunction } from '@sisense/sdk-common';
+import type { DimensionalLevelAttribute, Filter } from '@sisense/sdk-data';
+import { DateLevels, DateOperators, filterFactory } from '@sisense/sdk-data';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider/theme-context.js';
-import { Themable } from '@/infra/contexts/theme-provider/types.js';
+import type { Themable } from '@/infra/contexts/theme-provider/types.js';
 import { createLevelAttribute } from '@/shared/utils/create-level-attribute.js';
 import { parseISOWithTimezoneCheck } from '@/shared/utils/parseISOWithTimezoneCheck';
 
@@ -21,7 +16,7 @@ import { CalendarSelect } from '../../../common/select/calendar-select/calendar-
 import { CalendarSelectTypes } from '../../../common/select/calendar-select/types.js';
 import { asUtcDate, isRelativeDateFilterWithAnchor } from '../../../utils.js';
 import { dateLevelGranularities as granularities } from '../../common/granularities.js';
-import { DatetimeLimits } from '../../types.js';
+import type { DatetimeLimits } from '../../types.js';
 
 const CountInput = styled(Input)<Themable>`
   width: 64px;

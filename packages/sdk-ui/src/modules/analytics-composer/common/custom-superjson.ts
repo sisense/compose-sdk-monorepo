@@ -1,14 +1,14 @@
+import type { Attribute, Dimension, JSONObject, MeasureContext } from '@sisense/sdk-data';
 import {
-  Attribute,
   CascadingFilter,
   CustomFilter,
   DateMeasureMembersFilter,
   DateMeasureRelativeFilter,
   DateRangeFilter,
-  Dimension,
   DimensionalAttribute,
   DimensionalBaseMeasure,
   DimensionalCalculatedAttribute,
+  DimensionalCalculatedLevelAttribute,
   DimensionalCalculatedMeasure,
   DimensionalDateDimension,
   DimensionalDimension,
@@ -24,6 +24,7 @@ import {
   isDimensionalAttribute,
   isDimensionalBaseMeasure,
   isDimensionalCalculatedAttribute,
+  isDimensionalCalculatedLevelAttribute,
   isDimensionalCalculatedMeasure,
   isDimensionalDateDimension,
   isDimensionalDimension,
@@ -41,9 +42,7 @@ import {
   isRelativeDateFilter,
   isTextFilter,
   JaqlElement,
-  JSONObject,
   LogicalAttributeFilter,
-  MeasureContext,
   MeasureFilter,
   MeasureRankingFilter,
   MembersFilter,
@@ -53,7 +52,8 @@ import {
   Sort,
   TextFilter,
 } from '@sisense/sdk-data';
-import SuperJSON, { SuperJSONResult } from 'superjson';
+import type { SuperJSONResult } from 'superjson';
+import SuperJSON from 'superjson';
 
 // Centralized place to deserialize dimensional elements and register serialize/deserialize methods to SuperJSON.
 //
@@ -136,6 +136,25 @@ const deserializeDimensionalCalculatedAttribute = (v: any) =>
     v.datatype,
   );
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- serialized JSON, like its siblings
+const deserializeDimensionalCalculatedLevelAttribute = (v: any) =>
+  new DimensionalCalculatedLevelAttribute(
+    v.name,
+    v.expression,
+    deserializeContext(v.context),
+    v.granularity,
+    v.format,
+    v.description,
+    normalizeSort(v.sort),
+    v.dataSource,
+    v.composeCode,
+    v.panel,
+    v.indexed,
+    v.merged,
+    resolveSerializedTitle(v),
+    v.datatype,
+  );
+
 const deserializeAttribute = (v: any): Attribute => {
   const className = (v as SerializedObject).__serializable;
   switch (className) {
@@ -145,6 +164,8 @@ const deserializeAttribute = (v: any): Attribute => {
       return deserializeDimensionalLevelAttribute(v);
     case 'DimensionalCalculatedAttribute':
       return deserializeDimensionalCalculatedAttribute(v);
+    case 'DimensionalCalculatedLevelAttribute':
+      return deserializeDimensionalCalculatedLevelAttribute(v);
     // A dimension is also an attribute, so a filter or measure may hold one.
     case 'DimensionalDimension':
     case 'DimensionalDateDimension':
@@ -449,6 +470,16 @@ SuperJSON.registerCustom<DimensionalCalculatedAttribute, any>(
     deserialize: (v) => deserializeDimensionalCalculatedAttribute(v),
   },
   'DimensionalCalculatedAttribute',
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+SuperJSON.registerCustom<DimensionalCalculatedLevelAttribute, any>(
+  {
+    isApplicable: isInstanceOf(isDimensionalCalculatedLevelAttribute),
+    serialize: (v) => v.serialize(),
+    deserialize: (v) => deserializeDimensionalCalculatedLevelAttribute(v),
+  },
+  'DimensionalCalculatedLevelAttribute',
 );
 
 SuperJSON.registerCustom<DimensionalDimension, any>(

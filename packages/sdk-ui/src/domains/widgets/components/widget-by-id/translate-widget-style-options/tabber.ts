@@ -1,15 +1,15 @@
 import omit from 'lodash-es/omit';
 
-import { TabberButtonsWidgetCustomOptions, TabberButtonsWidgetStyleOptions } from '@/types.js';
+import type { TabberButtonsWidgetCustomOptions, TabberButtonsWidgetStyleOptions } from '@/types.js';
 
-import { TabberWidgetDto, TabberWidgetDtoStyle, TabberWidgetDtoTab } from '../types.js';
+import type { TabberWidgetDto, TabberWidgetDtoStyle, TabberWidgetDtoTab } from '../types.js';
 
 /**
  * Maps TabberWidgetDtoStyle tab corner radius to TabberButtonsWidgetStyleOptions format.
  * Pure function that transforms DTO format to CSDK format.
  *
- * @param tabCornerRadius - The corner radius from DTO
- * @returns The corner radius in CSDK format
+ * @param tabCornerRadius - The corner radius from DTO.
+ * @returns The corner radius in CSDK format.
  */
 function mapTabberDtoTabCornerRadius(
   tabCornerRadius: TabberWidgetDtoStyle['tabCornerRadius'],
@@ -29,8 +29,8 @@ function mapTabberDtoTabCornerRadius(
  * Maps TabberWidgetDtoStyle tabs alignment to TabberButtonsWidgetStyleOptions format.
  * Pure function that transforms DTO format to CSDK format.
  *
- * @param tabsAlignment - The tabs alignment from DTO
- * @returns The tabs alignment in CSDK format
+ * @param tabsAlignment - The tabs alignment from DTO.
+ * @returns The tabs alignment in CSDK format.
  */
 function mapTabberDtoTabsAlignment(
   tabsAlignment: TabberWidgetDtoStyle['tabsAlignment'],
@@ -49,8 +49,8 @@ function mapTabberDtoTabsAlignment(
  * Maps TabberWidgetDtoStyle tabs interval to TabberButtonsWidgetStyleOptions format.
  * Pure function that transforms DTO format to CSDK format.
  *
- * @param tabsInterval - The tabs interval from DTO
- * @returns The tabs interval in CSDK format
+ * @param tabsInterval - The tabs interval from DTO.
+ * @returns The tabs interval in CSDK format.
  */
 function mapTabberDtoTabsInterval(
   tabsInterval: TabberWidgetDtoStyle['tabsInterval'],
@@ -74,8 +74,8 @@ function mapTabberDtoTabsInterval(
  * Maps TabberWidgetDtoStyle tabs size to TabberButtonsWidgetStyleOptions format.
  * Pure function that transforms DTO format to CSDK format.
  *
- * @param tabsSize - The tabs size from DTO
- * @returns The tabs size in CSDK format
+ * @param tabsSize - The tabs size from DTO.
+ * @returns The tabs size in CSDK format.
  */
 function mapTabberDtoTabsSize(
   tabsSize: TabberWidgetDtoStyle['tabsSize'],
@@ -101,8 +101,8 @@ function mapTabberDtoTabsSize(
  * Removes fields that belong in customOptions and renames background color fields.
  * Background colors are applied when provided, regardless of the useSelectedBkg/useUnselectedBkg flags.
  *
- * @param tabberStyleDto - The tabber widget style from DTO
- * @returns The tabber widget style options for CSDK
+ * @param tabberStyleDto - The tabber widget style from DTO.
+ * @returns The tabber widget style options for CSDK.
  */
 export function extractTabberButtonsWidgetStyleOptions(
   tabberStyleDto: TabberWidgetDtoStyle,
@@ -141,8 +141,8 @@ export function extractTabberButtonsWidgetStyleOptions(
  * Extracts custom options from TabberWidgetDtoStyle.
  * Pure function that extracts tab names and active tab index from DTO style.
  *
- * @param tabberDto - The tabber widget props DTO
- * @returns Object containing tab names and active tab index
+ * @param tabberDto - The tabber widget props DTO.
+ * @returns Object containing tab names and active tab index.
  */
 export function extractTabberButtonsWidgetCustomOptions(tabberDto: TabberWidgetDto): {
   tabNames: string[];
@@ -161,8 +161,8 @@ export function extractTabberButtonsWidgetCustomOptions(tabberDto: TabberWidgetD
  * Maps TabberButtonsWidgetStyleOptions tab corner radius back to DTO format.
  * Inverse of {@link mapTabberDtoTabCornerRadius}.
  *
- * @param tabCornerRadius - The corner radius in CSDK format
- * @returns The corner radius in DTO format
+ * @param tabCornerRadius - The corner radius in CSDK format.
+ * @returns The corner radius in DTO format.
  */
 function mapTabberTabCornerRadiusToDto(
   tabCornerRadius: TabberButtonsWidgetStyleOptions['tabCornerRadius'],
@@ -182,8 +182,8 @@ function mapTabberTabCornerRadiusToDto(
  * Maps TabberButtonsWidgetStyleOptions tabs alignment back to DTO format.
  * Inverse of {@link mapTabberDtoTabsAlignment}.
  *
- * @param tabsAlignment - The tabs alignment in CSDK format
- * @returns The tabs alignment in DTO format
+ * @param tabsAlignment - The tabs alignment in CSDK format.
+ * @returns The tabs alignment in DTO format.
  */
 function mapTabberTabsAlignmentToDto(
   tabsAlignment: TabberButtonsWidgetStyleOptions['tabsAlignment'],
@@ -201,8 +201,8 @@ function mapTabberTabsAlignmentToDto(
  * Maps TabberButtonsWidgetStyleOptions tabs interval back to DTO format.
  * Inverse of {@link mapTabberDtoTabsInterval}. Numbers pass through as pixels.
  *
- * @param tabsInterval - The tabs interval in CSDK format
- * @returns The tabs interval in DTO format
+ * @param tabsInterval - The tabs interval in CSDK format.
+ * @returns The tabs interval in DTO format.
  */
 function mapTabberTabsIntervalToDto(
   tabsInterval: TabberButtonsWidgetStyleOptions['tabsInterval'],
@@ -224,8 +224,8 @@ function mapTabberTabsIntervalToDto(
  * Maps TabberButtonsWidgetStyleOptions tabs size back to DTO format.
  * Inverse of {@link mapTabberDtoTabsSize}. Numbers pass through as pixels.
  *
- * @param tabsSize - The tabs size in CSDK format
- * @returns The tabs size in DTO format
+ * @param tabsSize - The tabs size in CSDK format.
+ * @returns The tabs size in DTO format.
  */
 function mapTabberTabsSizeToDto(
   tabsSize: TabberButtonsWidgetStyleOptions['tabsSize'],
@@ -254,9 +254,9 @@ function mapTabberTabsSizeToDto(
  * Note: `displayWidgetIds`/`hideWidgetIds` are not represented in the CSDK
  * widget model, so the re-materialized tabs carry empty id lists.
  *
- * @param styleOptions - The tabber style options from WidgetModel.styleOptions
- * @param customOptions - The tabber custom options from WidgetModel.customOptions
- * @returns The tabber widget style for the DTO
+ * @param styleOptions - The tabber style options from WidgetModel.styleOptions.
+ * @param customOptions - The tabber custom options from WidgetModel.customOptions.
+ * @returns The tabber widget style for the DTO.
  */
 export function toTabberWidgetStyle(
   styleOptions: TabberButtonsWidgetStyleOptions,

@@ -14,7 +14,7 @@ State of a data source dimensions load that has failed.
 
 **dimensions**: `undefined`
 
-Dimensions, if the load succeeded
+Dimensions, if the load succeeded.
 
 ***
 
@@ -22,7 +22,7 @@ Dimensions, if the load succeeded
 
 **error**: `Error`
 
-Error, if one occurred
+Error, if one occurred.
 
 ***
 
@@ -30,7 +30,7 @@ Error, if one occurred
 
 **isError**: `true`
 
-Whether the dimensions load has failed
+Whether the dimensions load has failed.
 
 ***
 
@@ -38,7 +38,7 @@ Whether the dimensions load has failed
 
 **isLoading**: `false`
 
-Whether the dimensions are loading
+Whether the dimensions are loading.
 
 ***
 
@@ -46,7 +46,7 @@ Whether the dimensions are loading
 
 **isSuccess**: `false`
 
-Whether the dimensions load has succeeded
+Whether the dimensions load has succeeded.
 
 ***
 
@@ -54,4 +54,4 @@ Whether the dimensions load has succeeded
 
 **status**: `"error"`
 
-Loading status
+Loading status.

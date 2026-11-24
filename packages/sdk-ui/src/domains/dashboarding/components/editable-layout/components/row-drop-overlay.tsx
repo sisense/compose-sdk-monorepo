@@ -23,23 +23,23 @@ const Zone = styled.div<{ isLastRow?: boolean }>`
 `;
 
 /**
- * Props for the RowDropOverlay component
+ * Props for the RowDropOverlay component.
  */
 type RowDropOverlayProps = {
   /**
-   * The unique identifier
+   * The unique identifier.
    */
   id: string;
   /**
-   * Referring to the column index
+   * Referring to the column index.
    */
   columnIndex: number;
   /**
-   * Referring to the row index
+   * Referring to the row index.
    */
   rowIndex?: number;
   /**
-   * Whether is referring to the last row (different styling)
+   * Whether is referring to the last row (different styling).
    */
   isLastRow?: boolean;
 };

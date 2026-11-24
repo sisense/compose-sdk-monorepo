@@ -1,7 +1,7 @@
-import { DataSource, DataSourceInfo } from '@sisense/sdk-data';
+import type { DataSource, DataSourceInfo } from '@sisense/sdk-data';
 
 import { NEWLINE } from './base.js';
-import { Writer } from './interfaces.js';
+import type { Writer } from './interfaces.js';
 
 export class DataSourceWriter implements Writer {
   constructor(private dataSource: DataSource) {}
@@ -18,7 +18,7 @@ export class DataSourceWriter implements Writer {
 }
 
 /**
- * Function to check if the provided data source is a data source info object
+ * Function to check if the provided data source is a data source info object.
  */
 function isDataSourceInfo(dataSource: DataSource): dataSource is DataSourceInfo {
   return typeof dataSource === 'object' && 'type' in dataSource && 'title' in dataSource;

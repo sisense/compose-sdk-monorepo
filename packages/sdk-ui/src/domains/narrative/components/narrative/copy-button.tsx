@@ -100,7 +100,8 @@ export function NarrativeCopyButton(props: NarrativeCopyButtonProps) {
       {/* A disabled button fires no pointer events, so the tooltip anchors on the wrapper. */}
       <span style={{ display: 'inline-flex' }}>
         <IconButton
-          onClick={copy}
+          // `copy` handles its own failures, so the promise never rejects.
+          onClick={() => void copy()}
           // While the confirmation shows, the button is inert: same colour, no hover state.
           disabled={copied}
           aria-label={copied ? t('narrativeWidget.copied') : t('narrativeWidget.copy')}

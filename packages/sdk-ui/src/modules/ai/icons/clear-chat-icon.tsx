@@ -1,4 +1,4 @@
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 
 export default function ClearChatIcon({ theme }: Themable) {
   const iconColor = theme.aiChat.icons.color;

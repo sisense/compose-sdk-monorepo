@@ -1,4 +1,4 @@
-import { Filter, RelativeDateFilter as RelativeDateFilterType } from '@sisense/sdk-data';
+import type { Filter, RelativeDateFilter as RelativeDateFilterType } from '@sisense/sdk-data';
 import dayjs from 'dayjs';
 import isToday from 'dayjs/plugin/isToday';
 
@@ -9,8 +9,9 @@ import { cloneFilterAndToggleDisabled } from '@/shared/utils/filters.js';
 
 import { asSisenseComponent } from '../../../../../infra/decorators/component-decorators/as-sisense-component.js';
 import { isVertical } from '../../common/filter-utils.js';
-import { FilterVariant } from '../../common/index.js';
-import { FilterTileContainer, FilterTileDesignOptions } from '../../filter-tile-container.js';
+import type { FilterVariant } from '../../common/index.js';
+import type { FilterTileDesignOptions } from '../../filter-tile-container.js';
+import { FilterTileContainer } from '../../filter-tile-container.js';
 import type { FilterTileConfig } from '../../filter-tile/types.js';
 import { RelativeDateFilterDisplay } from './relative-date-filter-display.js';
 import { RelativeDateFilter } from './relative-date-filter.js';
@@ -27,17 +28,17 @@ export interface RelativeDateFilterTileProps {
   title: string;
   /** Relative date filter. */
   filter: Filter;
-  /** Arrangement of the filter inputs. Use vertical for standard filter tiles and horizontal for toolbars */
+  /** Arrangement of the filter inputs. Use vertical for standard filter tiles and horizontal for toolbars. */
   arrangement?: FilterVariant;
   /**
    * Callback function that is called when the relative date filter object should be updated.
    *
-   * @param filter - Relative date filter
+   * @param filter - Relative date filter.
    */
   onUpdate: (filter: Filter) => void;
-  /** Filter delete callback */
+  /** Filter delete callback. */
   onDelete?: () => void;
-  /** Filter edit callback */
+  /** Filter edit callback. */
   onEdit?: () => void;
   /**
    * Limit of the date range that can be selected.
@@ -47,7 +48,7 @@ export interface RelativeDateFilterTileProps {
     minDate: string;
   };
   /**
-   * Design options for the filter tile component
+   * Design options for the filter tile component.
    *
    * @internal
    */
@@ -62,7 +63,7 @@ export interface RelativeDateFilterTileProps {
   config?: FilterTileConfig;
 
   /**
-   * Render header title
+   * Render header title.
    *
    * @internal
    */
@@ -80,8 +81,8 @@ export interface RelativeDateFilterTileProps {
  * a number of built-in operations defined in the relative date filter.
  * Useful for filtering data by relative date ranges, such as "last 7 days" or "next 30 days from Date".
  *
- * @param props - Relative date filter tile props
- * @returns Relative date filter tile component
+ * @param props - Relative date filter tile props.
+ * @returns Relative date filter tile component.
  * @group Filter Tiles
  * @public
  */

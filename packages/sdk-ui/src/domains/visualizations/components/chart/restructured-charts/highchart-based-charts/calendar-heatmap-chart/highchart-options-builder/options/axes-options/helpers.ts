@@ -1,4 +1,4 @@
-import { BuildContext } from '../../../../types.js';
+import type { BuildContext } from '../../../../types.js';
 import { CALENDAR_TYPOGRAPHY } from '../../../constants.js';
 import {
   CALENDAR_HEATMAP_DEFAULTS,
@@ -8,10 +8,10 @@ import {
 import { getDayOfWeekIndex } from '../../../utils/index.js';
 
 /**
- * Calculates axis font size based on cell size
+ * Calculates axis font size based on cell size.
  *
- * @param cellSize - The size of each calendar cell
- * @returns Calculated font size for axis labels
+ * @param cellSize - The size of each calendar cell.
+ * @returns Calculated font size for axis labels.
  */
 export function calculateAxisFontSize(cellSize: number): number {
   const calculatedSize = cellSize * CALENDAR_TYPOGRAPHY.FONT_SIZE_RATIO;
@@ -22,10 +22,10 @@ export function calculateAxisFontSize(cellSize: number): number {
 }
 
 /**
- * Calculates label Y position based on cell size
+ * Calculates label Y position based on cell size.
  *
- * @param cellSize - The size of each calendar cell
- * @returns Calculated Y position for axis labels
+ * @param cellSize - The size of each calendar cell.
+ * @returns Calculated Y position for axis labels.
  */
 export function calculateLabelYPosition(cellSize: number): number {
   const LABEL_Y_POSITION_RATIO = 0.5;
@@ -34,12 +34,12 @@ export function calculateLabelYPosition(cellSize: number): number {
 }
 
 /**
- * Generates month labels with their correct X-axis positions for continuous layout
+ * Generates month labels with their correct X-axis positions for continuous layout.
  *
- * @param chartData - The calendar heatmap chart data
- * @param dateFormatter - Date formatter function
- * @param startOfWeek - Week start preference
- * @returns X-axis categories array for month positioning
+ * @param chartData - The calendar heatmap chart data.
+ * @param dateFormatter - Date formatter function.
+ * @param startOfWeek - Week start preference.
+ * @returns X-axis categories array for month positioning.
  */
 export function generateContinuousMonthLabels(
   chartData: BuildContext<'calendar-heatmap'>['chartData'],
@@ -103,7 +103,6 @@ export function generateContinuousMonthLabels(
   const categories: string[] = new Array(totalColumns).fill('');
 
   // Calculate label positions for each month
-  // eslint-disable-next-line no-unused-vars
   Array.from(monthsMap.entries()).forEach(([monthKey, monthData]) => {
     const { firstDate, firstColumn, lastColumn } = monthData;
     const availableWidth = (lastColumn - firstColumn) * cellSize;

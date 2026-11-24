@@ -1,10 +1,5 @@
-import {
-  Filter,
-  filterFactory,
-  FilterRelations,
-  isFilterRelations,
-  mergeFiltersOrFilterRelations,
-} from '@sisense/sdk-data';
+import type { Filter, FilterRelations } from '@sisense/sdk-data';
+import { filterFactory, isFilterRelations, mergeFiltersOrFilterRelations } from '@sisense/sdk-data';
 
 /**
  * Folds one translated filter/relation entry into an accumulator, preserving relation trees on
@@ -16,9 +11,9 @@ import {
  * `filterFactory.logic.and`; when only one side does, that side must be `sourceFilters` so its
  * tree is the one recalculated (and preserved).
  *
- * @param accumulated - Filters/relations merged so far
- * @param incoming - The next translated filter/relation entry to fold in
- * @returns The combined filters or filter relations
+ * @param accumulated - Filters/relations merged so far.
+ * @param incoming - The next translated filter/relation entry to fold in.
+ * @returns The combined filters or filter relations.
  */
 export function mergeTranslatedFilters(
   accumulated: Filter[] | FilterRelations,

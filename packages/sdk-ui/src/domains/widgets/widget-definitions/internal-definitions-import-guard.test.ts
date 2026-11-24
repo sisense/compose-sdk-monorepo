@@ -80,6 +80,107 @@ describe('built-in definitions import guard', () => {
     });
   });
 
+  // Every widget family host with a body is guarded the same way, so each case runs for each of
+  // them. The props type is the one the host declares for its family's body.
+  describe.each([
+    [
+      'pivot',
+      'packages/sdk-ui/src/domains/widgets/components/pivot-table-widget/pivot-table-widget.tsx',
+      'PivotTableProps',
+    ],
+    [
+      'chart',
+      'packages/sdk-ui/src/domains/widgets/components/chart-widget/chart-widget.tsx',
+      'ChartProps',
+    ],
+  ])('the %s widget family host', (_family, hostFile, bodyPropsType) => {
+    const hostMessages = async (source: string) => {
+      const [result] = await eslint.lintText(source, {
+        filePath: resolve(REPO_ROOT, hostFile),
+      });
+      return result.messages.filter((message) => message.ruleId === 'no-restricted-imports');
+    };
+
+    it('rejects an import of the built-in definitions table', async () => {
+      const messages = await hostMessages(
+        "import { BUILT_IN_WIDGET_DEFINITIONS } from '@/domains/widgets/widget-definitions/built-in-definitions';\n" +
+          'export const table = BUILT_IN_WIDGET_DEFINITIONS;\n',
+      );
+
+      expect(messages).toHaveLength(1);
+      expect(messages[0].message).toContain('renders the body of the definition');
+    });
+
+    it.each([
+      '@/domains/widgets/built-in-widgets/pivot/definition',
+      '@/domains/widgets/built-in-widgets/line/definition',
+      '../../built-in-widgets/table/definition',
+    ])("rejects an import of a built-in widget's definition (%s)", async (specifier) => {
+      const messages = await hostMessages(
+        `import { definition } from '${specifier}';\n` + 'export const body = definition;\n',
+      );
+
+      expect(messages).toHaveLength(1);
+      expect(messages[0].message).toContain('renders the body of the definition');
+    });
+
+    // Both specifier forms, since the rule matches the string as written: the alias the package
+    // uses, and the relative path that would otherwise walk around the guard.
+    it.each([
+      '@/domains/visualizations/components/pivot-table',
+      '@/domains/visualizations/components/pivot-table/pivot-table',
+      '@/domains/visualizations/components/chart',
+      '@/domains/visualizations/components/chart/chart',
+      '@/domains/visualizations/components/table/table',
+      '@/domains/visualizations/components/line-chart',
+      '../../../visualizations/components/table/table',
+      '../../../visualizations/components/pivot-table',
+      '../../../visualizations/components/line-chart',
+      // The package entries re-export every body, so they are a way around the patterns above.
+      '@/index',
+      '@/public-api/public',
+      // The folder's barrel re-exports the body, so the explicit `/index` form reaches it too.
+      '@/domains/visualizations/components/pivot-table/index',
+      '@/domains/visualizations/components/pivot-table/index.ts',
+      '../../../visualizations/components/pivot-table/index',
+    ])('rejects a direct import of the visualization body %s', async (specifier) => {
+      const messages = await hostMessages(
+        `import { Body } from '${specifier}';\n` + 'export const body = Body;\n',
+      );
+
+      expect(messages).toHaveLength(1);
+      expect(messages[0].message).toContain('never imports a widget body');
+    });
+
+    it.each([
+      '@/domains/visualizations/components/pivot-table/formatters/types',
+      '../../../visualizations/components/pivot-table/formatters/types',
+    ])('allows the types that live below a visualization module (%s)', async (specifier) => {
+      const messages = await hostMessages(
+        `export type { CustomDataCellFormatter } from '${specifier}';\n`,
+      );
+
+      expect(messages).toEqual([]);
+    });
+
+    it('allows the widget-definitions barrel the host resolves its definition through', async () => {
+      const messages = await hostMessages(
+        "export { widgetBodyAs } from '@/domains/widgets/widget-definitions';\n",
+      );
+
+      expect(messages).toEqual([]);
+    });
+
+    it('allows a type-only import of a package entry, which carries no body', async () => {
+      const messages = await hostMessages(
+        `import type { ${bodyPropsType} } from '@/index';\n` +
+          `export type Props = ${bodyPropsType};\n`,
+      );
+
+      expect(messages).toEqual([]);
+    });
+  });
+
   it('leaves the mount component free to import the table', async () => {
     const [result] = await eslint.lintText(
       "import { BUILT_IN_WIDGET_DEFINITIONS } from '@/domains/widgets/widget-definitions/built-in-definitions';\n" +

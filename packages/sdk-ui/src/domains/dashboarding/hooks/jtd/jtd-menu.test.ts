@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
-import { DataPoint } from '@/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { DataPoint } from '@/types';
 
 // Import mocked functions
 import * as jtdHandlers from './jtd-handlers.js';
@@ -9,7 +9,7 @@ import {
   getJumpToDashboardMenuItem,
   getJumpToDashboardMenuItemForMultiplePoints,
 } from './jtd-menu.js';
-import { JtdActions, JtdConfig, JtdContext, JtdCoreData, JtdTarget } from './jtd-types.js';
+import type { JtdActions, JtdConfig, JtdContext, JtdCoreData, JtdTarget } from './jtd-types.js';
 
 // Mock dependencies
 vi.mock('./jtd-handlers', () => ({

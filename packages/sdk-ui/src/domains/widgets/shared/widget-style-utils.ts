@@ -1,7 +1,7 @@
 import get from 'lodash-es/get';
 
 import { DEFAULT_WIDGET_HEADER_HEIGHT } from '@/domains/widgets/constants';
-import { CompleteThemeSettingsInternal, WidgetContainerStyleOptions } from '@/types';
+import type { CompleteThemeSettingsInternal, WidgetContainerStyleOptions } from '@/types';
 
 export enum WidgetCornerRadius {
   'None' = '',

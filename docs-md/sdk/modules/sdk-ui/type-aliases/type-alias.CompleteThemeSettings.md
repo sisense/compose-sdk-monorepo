@@ -17,19 +17,19 @@ Contains all theme values after defaults are applied. Unlike [ThemeSettings](../
 
 **aiChat**: `object`
 
-Theme settings specific to the AI Chatbot component
+Theme settings specific to the AI Chatbot component.
 
 > #### `aiChat.backgroundColor`
 >
 > **backgroundColor**: `string`
 >
-> Background color of the chatbot
+> Background color of the chatbot.
 >
 > #### `aiChat.body`
 >
 > **body**: `object`
 >
-> Settings for the main chat body
+> Settings for the main chat body.
 >
 > > ##### `body.gapBetweenMessages`
 > >
@@ -57,19 +57,19 @@ Theme settings specific to the AI Chatbot component
 >
 > **border**: `false` \| `string`
 >
-> Border of the chatbot
+> Border of the chatbot.
 >
 > #### `aiChat.borderRadius`
 >
 > **borderRadius**: `false` \| `string`
 >
-> Border radius of the chatbot
+> Border radius of the chatbot.
 >
 > #### `aiChat.clickableMessages`
 >
 > **clickableMessages**: `object`
 >
-> Settings for the chatbot clickable messages
+> Settings for the chatbot clickable messages.
 >
 > > ##### `clickableMessages.backgroundColor`
 > >
@@ -107,7 +107,7 @@ Theme settings specific to the AI Chatbot component
 >
 > **dataTopics**: `object`
 >
-> Settings for the data topics screen
+> Settings for the data topics screen.
 >
 > > ##### `dataTopics.backgroundColor`
 > >
@@ -133,7 +133,7 @@ Theme settings specific to the AI Chatbot component
 >
 > **dropup**: `object`
 >
-> Settings for chatbot dropup
+> Settings for chatbot dropup.
 >
 > > ##### `dropup.backgroundColor`
 > >
@@ -193,7 +193,7 @@ Theme settings specific to the AI Chatbot component
 >
 > **footer**: `object`
 >
-> Settings for the chat footer
+> Settings for the chat footer.
 >
 > > ##### `footer.paddingBottom`
 > >
@@ -217,7 +217,7 @@ Theme settings specific to the AI Chatbot component
 >
 > **header**: `object`
 >
-> Settings for the chatbot header
+> Settings for the chatbot header.
 >
 > > ##### `header.backgroundColor`
 > >
@@ -233,7 +233,7 @@ Theme settings specific to the AI Chatbot component
 >
 > **icons**: `object`
 >
-> Settings for the chatbot icons
+> Settings for the chatbot icons.
 >
 > > ##### `icons.color`
 > >
@@ -255,7 +255,7 @@ Theme settings specific to the AI Chatbot component
 >
 > **input**: `object`
 >
-> Settings for the chatbot input
+> Settings for the chatbot input.
 >
 > > ##### `input.backgroundColor`
 > >
@@ -277,25 +277,25 @@ Theme settings specific to the AI Chatbot component
 >
 > **primaryFontSize**: [`string`, `string`]
 >
-> Primary font size for text in the chatbot
+> Primary font size for text in the chatbot.
 >
 > #### `aiChat.primaryTextColor`
 >
 > **primaryTextColor**: `string`
 >
-> Text color of the chatbot
+> Text color of the chatbot.
 >
 > #### `aiChat.secondaryTextColor`
 >
 > **secondaryTextColor**: `string`
 >
-> Secondary text color of the chatbot
+> Secondary text color of the chatbot.
 >
 > #### `aiChat.suggestions`
 >
 > **suggestions**: `object`
 >
-> Settings for the chatbot suggestions
+> Settings for the chatbot suggestions.
 >
 > > ##### `suggestions.backgroundColor`
 > >
@@ -345,7 +345,7 @@ Theme settings specific to the AI Chatbot component
 >
 > **systemMessages**: `object`
 >
-> Settings for system chat messages
+> Settings for system chat messages.
 >
 > > ##### `systemMessages.backgroundColor`
 > >
@@ -357,7 +357,7 @@ Theme settings specific to the AI Chatbot component
 >
 > **tooltips**: `object`
 >
-> Settings for the chatbot tooltips
+> Settings for the chatbot tooltips.
 >
 > > ##### `tooltips.backgroundColor`
 > >
@@ -377,7 +377,7 @@ Theme settings specific to the AI Chatbot component
 >
 > **userMessages**: `object`
 >
-> Settings for user chat messages
+> Settings for user chat messages.
 >
 > > ##### `userMessages.backgroundColor`
 > >
@@ -393,25 +393,25 @@ Theme settings specific to the AI Chatbot component
 
 **chart**: `object`
 
-Chart theme settings
+Chart theme settings.
 
 > #### `chart.animation`
 >
 > **animation**: `object`
 >
-> Animation options
+> Animation options.
 >
 > > ##### `animation.init`
 > >
 > > **init**: `object`
 > >
-> > Chart initialization animation options
+> > Chart initialization animation options.
 > >
 > > > ###### `init.duration`
 > > >
 > > > **duration**: `"auto"` \| `number`
 > > >
-> > > Animation duration in milliseconds
+> > > Animation duration in milliseconds.
 > > >
 > > >
 > >
@@ -419,13 +419,13 @@ Chart theme settings
 > >
 > > **redraw**: `object`
 > >
-> > Chart redraw animation options
+> > Chart redraw animation options.
 > >
 > > > ###### `redraw.duration`
 > > >
 > > > **duration**: `"auto"` \| `number`
 > > >
-> > > Animation duration in milliseconds
+> > > Animation duration in milliseconds.
 > > >
 > > >
 > >
@@ -435,19 +435,19 @@ Chart theme settings
 >
 > **backgroundColor**: `string`
 >
-> Background color
+> Background color.
 >
 > #### `chart.secondaryTextColor`
 >
 > **secondaryTextColor**: `string`
 >
-> Secondary text color
+> Secondary text color.
 >
 > #### `chart.textColor`
 >
 > **textColor**: `string`
 >
-> Text color
+> Text color.
 >
 >
 
@@ -457,7 +457,7 @@ Chart theme settings
 
 **filter**: `object`
 
-Filter theme settings
+Filter theme settings.
 
 > #### `filter.panel`
 >
@@ -467,25 +467,25 @@ Filter theme settings
 > >
 > > **backgroundColor**: `string`
 > >
-> > Background color
+> > Background color.
 > >
 > > ##### `panel.dividerLineColor`
 > >
 > > **dividerLineColor**: `string`
 > >
-> > Divider line color for the filter panel
+> > Divider line color for the filter panel.
 > >
 > > ##### `panel.dividerLineWidth`
 > >
 > > **dividerLineWidth**: `number`
 > >
-> > Divider line width for the filter panel
+> > Divider line width for the filter panel.
 > >
 > > ##### `panel.titleColor`
 > >
 > > **titleColor**: `string`
 > >
-> > Title color
+> > Title color.
 > >
 > >
 >
@@ -497,7 +497,7 @@ Filter theme settings
 
 **general**: `object`
 
-General theme settings
+General theme settings.
 
 > #### `general.backgroundColor`
 >
@@ -515,13 +515,13 @@ General theme settings
 >
 > **primaryButtonHoverColor**: `string`
 >
-> Hover color for primary buttons
+> Hover color for primary buttons.
 >
 > #### `general.primaryButtonTextColor`
 >
 > **primaryButtonTextColor**: `string`
 >
-> Text color for primary buttons
+> Text color for primary buttons.
 >
 >
 
@@ -531,13 +531,13 @@ General theme settings
 
 **palette**: `object`
 
-Collection of colors used to color various elements
+Collection of colors used to color various elements.
 
 > #### `palette.variantColors`
 >
 > **variantColors**: [`Color`](type-alias.Color.md)[]
 >
-> Set of colors used to color chart elements
+> Set of colors used to color chart elements.
 >
 >
 
@@ -547,43 +547,43 @@ Collection of colors used to color various elements
 
 **typography**: `object`
 
-Text theme settings
+Text theme settings.
 
 > #### `typography.fontFamily`
 >
 > **fontFamily**: `string`
 >
-> Font family name to style component text
+> Font family name to style component text.
 >
 > #### `typography.fontsLoader`
 >
 > **fontsLoader**?: [`FontsLoaderSettings`](../interfaces/interface.FontsLoaderSettings.md)
 >
-> Settings for font loading
+> Settings for font loading.
 >
 > #### `typography.hyperlinkColor`
 >
 > **hyperlinkColor**: `string`
 >
-> Hyperlink color
+> Hyperlink color.
 >
 > #### `typography.hyperlinkHoverColor`
 >
 > **hyperlinkHoverColor**: `string`
 >
-> Hyperlink hover color
+> Hyperlink hover color.
 >
 > #### `typography.primaryTextColor`
 >
 > **primaryTextColor**: `string`
 >
-> Primary text color
+> Primary text color.
 >
 > #### `typography.secondaryTextColor`
 >
 > **secondaryTextColor**: `string`
 >
-> Secondary text color
+> Secondary text color.
 >
 >
 
@@ -593,67 +593,67 @@ Text theme settings
 
 **widget**: `object`
 
-Widget theme settings
+Widget theme settings.
 
 > #### `widget.border`
 >
 > **border**: `boolean`
 >
-> Widget container border toggle
+> Widget container border toggle.
 >
 > #### `widget.borderColor`
 >
 > **borderColor**: `string`
 >
-> Widget container border color
+> Widget container border color.
 >
 > #### `widget.cornerRadius`
 >
 > **cornerRadius**: [`RadiusSizes`](type-alias.RadiusSizes.md)
 >
-> Corner radius of the widget container
+> Corner radius of the widget container.
 >
 > #### `widget.header`
 >
 > **header**: `object`
 >
-> Widget header styles
+> Widget header styles.
 >
 > > ##### `header.backgroundColor`
 > >
 > > **backgroundColor**: `string`
 > >
-> > Header background color
+> > Header background color.
 > >
 > > ##### `header.dividerLine`
 > >
 > > **dividerLine**: `boolean`
 > >
-> > Toggle of the divider line between widget header and chart
+> > Toggle of the divider line between widget header and chart.
 > >
 > > ##### `header.dividerLineColor`
 > >
 > > **dividerLineColor**: `string`
 > >
-> > Divider line color
+> > Divider line color.
 > >
 > > ##### `header.titleAlignment`
 > >
 > > **titleAlignment**: [`AlignmentTypes`](type-alias.AlignmentTypes.md)
 > >
-> > Header title alignment
+> > Header title alignment.
 > >
 > > ##### `header.titleFontSize`
 > >
 > > **titleFontSize**: `number`
 > >
-> > Header title font size
+> > Header title font size.
 > >
 > > ##### `header.titleTextColor`
 > >
 > > **titleTextColor**: `string`
 > >
-> > Header title text color
+> > Header title text color.
 > >
 > >
 >
@@ -661,12 +661,12 @@ Widget theme settings
 >
 > **shadow**: [`ShadowsTypes`](type-alias.ShadowsTypes.md)
 >
-> Shadow level of the widget container
+> Shadow level of the widget container.
 >
 > #### `widget.spaceAround`
 >
 > **spaceAround**: [`SpaceSizes`](type-alias.SpaceSizes.md)
 >
-> Space between widget container edge and the chart
+> Space between widget container edge and the chart.
 >
 >

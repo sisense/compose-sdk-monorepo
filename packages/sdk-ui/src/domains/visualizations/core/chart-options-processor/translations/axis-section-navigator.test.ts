@@ -23,10 +23,10 @@ describe('attachNavigatorScrollerToPrimaryXAxis', () => {
     const handler = primary.events?.afterSetExtremes;
     expect(handler).toBeDefined();
 
-    handler?.({ min: 1, max: 2, trigger: 'zoom' } as NavigatorAxisSetExtremesEvent);
+    handler?.({ min: 1, max: 2, trigger: 'zoom' });
     expect(onScrollerChange).not.toHaveBeenCalled();
 
-    handler?.({ min: 10, max: 20, trigger: 'navigator' } as NavigatorAxisSetExtremesEvent);
+    handler?.({ min: 10, max: 20, trigger: 'navigator' });
     expect(onScrollerChange).toHaveBeenCalledWith(10, 20);
   });
 
@@ -79,7 +79,7 @@ describe('withScrollerEvent', () => {
     const handler = result[0].events?.afterSetExtremes;
     expect(handler).toBeDefined();
 
-    handler?.({ min: 5, max: 10, trigger: 'navigator' } as NavigatorAxisSetExtremesEvent);
+    handler?.({ min: 5, max: 10, trigger: 'navigator' });
     expect(onScrollerChange).toHaveBeenCalledWith(5, 10);
   });
 
@@ -92,7 +92,7 @@ describe('withScrollerEvent', () => {
       min: 0,
       max: 100,
       trigger: 'zoom',
-    } as NavigatorAxisSetExtremesEvent);
+    });
 
     expect(onScrollerChange).not.toHaveBeenCalled();
   });

@@ -37,7 +37,7 @@ Similar to [QueryService.executeQuery](class.QueryService.md#executequery), but 
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `params` | [`ExecuteCsvQueryParams`](../interfaces/interface.ExecuteCsvQueryParams.md) | CSV query parameters |
+| `params` | [`ExecuteCsvQueryParams`](../interfaces/interface.ExecuteCsvQueryParams.md) | CSV query parameters. |
 
 #### Returns
 
@@ -45,7 +45,7 @@ Similar to [QueryService.executeQuery](class.QueryService.md#executequery), but 
   `data`: `Blob` \| `string`;
  } \>
 
-CSV query result
+CSV query result.
 
 ***
 
@@ -58,7 +58,7 @@ CSV query result
 Executes a data query from custom widget component props.
 
 This method takes custom widget props (dataSource, dataOptions, filters, etc.)
-and executes the appropriate data query
+and executes the appropriate data query.
 
 #### Parameters
 
@@ -72,7 +72,7 @@ and executes the appropriate data query
   `data`: [`QueryResultData`](../../sdk-data/interfaces/interface.QueryResultData.md);
  } \>
 
-Promise resolving to query result with formatted data
+Promise resolving to query result with formatted data.
 
 ***
 
@@ -88,7 +88,7 @@ Executes a data query for a pivot table.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `params` | [`ExecutePivotQueryParams`](../interfaces/interface.ExecutePivotQueryParams.md) | Pivot query parameters |
+| `params` | [`ExecutePivotQueryParams`](../interfaces/interface.ExecutePivotQueryParams.md) | Pivot query parameters. |
 
 #### Returns
 
@@ -96,7 +96,7 @@ Executes a data query for a pivot table.
   `data`: [`PivotQueryResultData`](../../sdk-data/interfaces/interface.PivotQueryResultData.md);
  } \>
 
-Pivot query result
+Pivot query result.
 
 ***
 
@@ -111,13 +111,13 @@ Executes a data query. If you want to display the query results, you can use
 them to populate Compose SDK UI elements or third party UI elements.
 
 To learn how to populate third party UI elements with query results, see the
-[External Charts Guide](/guides/sdk/guides/charts/guide-external-charts.html#query)
+[External Charts Guide](/guides/sdk/guides/charts/guide-external-charts.html#query).
 
 #### Parameters
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `params` | [`ExecuteQueryParams`](../interfaces/interface.ExecuteQueryParams.md) | Query parameters |
+| `params` | [`ExecuteQueryParams`](../interfaces/interface.ExecuteQueryParams.md) | Query parameters. |
 
 #### Returns
 
@@ -127,7 +127,7 @@ To learn how to populate third party UI elements with query results, see the
  } \>
 
 Query result containing the data and, when `includeRowCount` is enabled,
-the total row count of the query ignoring the `count` and `offset` paging
+the total row count of the query ignoring the `count` and `offset` paging.
 
 ***
 
@@ -144,7 +144,7 @@ Executes a data query extracted from an existing widget in the Sisense instance.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `params` | [`ExecuteQueryByWidgetIdParams`](../interfaces/interface.ExecuteQueryByWidgetIdParams.md) | Parameters to identify the target widget |
+| `params` | [`ExecuteQueryByWidgetIdParams`](../interfaces/interface.ExecuteQueryByWidgetIdParams.md) | Parameters to identify the target widget. |
 
 #### Returns
 
@@ -153,4 +153,4 @@ Executes a data query extracted from an existing widget in the Sisense instance.
   `rowCount?`: `number`;
  } & [`QueryByWidgetIdQueryParams`](../../sdk-ui/type-aliases/type-alias.QueryByWidgetIdQueryParams.md) \>
 
-Query result
+Query result.

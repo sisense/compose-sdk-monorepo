@@ -14,7 +14,7 @@ Data point in a regular chart.
 
 **categoryDisplayValue**?: `string`
 
-Display value of categorical value of the data point
+Display value of categorical value of the data point.
 
 ***
 
@@ -22,7 +22,7 @@ Display value of categorical value of the data point
 
 **categoryValue**?: `number` \| `string`
 
-Categorical value of the data point
+Categorical value of the data point.
 
 ***
 
@@ -36,19 +36,19 @@ A collection of data point entries that represents values for all related `dataO
 >
 > **breakBy**?: [`DataPointEntry`](type-alias.DataPointEntry.md)[]
 >
-> Data point entries for the `breakBy` data options
+> Data point entries for the `breakBy` data options.
 >
 > #### `entries.category`
 >
 > **category**: [`DataPointEntry`](type-alias.DataPointEntry.md)[]
 >
-> Data point entries for the `category` data options
+> Data point entries for the `category` data options.
 >
 > #### `entries.value`
 >
 > **value**: [`DataPointEntry`](type-alias.DataPointEntry.md)[]
 >
-> Data point entries for the `value` data options
+> Data point entries for the `value` data options.
 >
 >
 
@@ -58,7 +58,7 @@ A collection of data point entries that represents values for all related `dataO
 
 **seriesValue**?: `number` \| `string`
 
-Series associated with the data point
+Series associated with the data point.
 
 ***
 
@@ -66,4 +66,4 @@ Series associated with the data point
 
 **value**?: `number` \| `string`
 
-Value of the data point
+Value of the data point.

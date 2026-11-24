@@ -2,7 +2,12 @@ import camelCase from 'lodash-es/camelCase';
 import omit from 'lodash-es/omit';
 
 import { decodeMemberKey } from '@/domains/widgets/components/widget-by-id/translate-panel-color-format.js';
+import {
+  datetimeLevelKey,
+  hasOwnDatetimeLevel,
+} from '@/domains/widgets/components/widget-by-id/translate-widget-data-options.js';
 import type {
+  DatetimeMask,
   Panel,
   PanelItem,
   PanelMembersFormat,
@@ -15,8 +20,10 @@ import type { SpecificWidgetOptions } from './types.js';
 /**
  * Item keys the SDK does not model. A matched saved item lends them to the written item,
  * unless the writer writes that key on any item of the widget: such a key is a widget-wide
- * value the writer owns (the pivot writer numbers `field` across its values, and
- * `sortDetails.field` refers to that numbering), so it is carried onto no item.
+ * value the writer owns (the pivot writer numbers `field` across its rows, columns and values,
+ * and `sortDetails.field` refers to that numbering), so it is carried onto no item. A pivot's
+ * numbering is redone over the merged panels, disabled items included, once this overlay has
+ * put them back (`withPivotFieldNumbering`).
  */
 const CARRIED_ITEM_KEYS = ['instanceid', 'field', 'handlers'] as const;
 
@@ -129,6 +136,77 @@ const withReplacedRoot = (
     ? { ...withoutKeys(item, ownedKeys), parent: withReplacedRoot(item.parent, root, ownedKeys) }
     : root;
 
+/**
+ * Whether an item's mask is a date mask, by the rule the reader applies.
+ *
+ * A formula is dated only when its own jaql says so. A plain item is dated unless it aggregates:
+ * `count`/`sum`/`avg` over a date answer with a number and carry a numeric mask the writer owns,
+ * while `min`/`max` keep the operand's type — the same split as the reader's `isDateMeasure`.
+ *
+ * @param jaql - The panel item's jaql.
+ * @returns Whether the item carries a date mask.
+ */
+const isDatedItem = (jaql: PanelItem['jaql']): boolean => {
+  if ('context' in jaql) {
+    return (jaql as { datatype?: string }).datatype === 'datetime';
+  }
+  const { agg } = jaql as { agg?: string };
+  return !agg || agg === 'min' || agg === 'max';
+};
+
+/**
+ * Carries the saved date mask of a matched item and overlays the level the model holds.
+ *
+ * A saved date mask holds an entry for every level (`years`, `quarters`, `months`, …) and an
+ * `isdefault` flag that says no user ever changed it; the widget model holds one date format,
+ * the current level's, so every other level and the flag can only come from the saved mask.
+ * The saved mask is therefore carried whole and only the current level's entry is the model's:
+ * an entry equal to the saved one keeps the saved mask untouched, flag included; a changed one
+ * replaces that entry and writes `isdefault: false`, the same shape as the member-colour rule —
+ * a changed value is marked as the user's. Clearing the flag is what makes the change stick: a
+ * reader that sees `isdefault: true` formats with its own defaults and ignores the entries.
+ *
+ * An item with no level (every non-date item) and a saved item with no mask are left alone, so
+ * a numeric mask stays the writer's. What counts as dated is `isDatedItem`, the reader's own rule:
+ * a formula only when its own jaql says so, since `count([Date])` takes a level from its single
+ * datetime operand while answering with a number, and an aggregated item only under `min`/`max`,
+ * since a `count` over a date at `months` carries that level and answers with a number too. Both
+ * carry a numeric mask the writer owns.
+ *
+ * "Equal to the saved one" is measured against the format the **reader** exposes for the item,
+ * `savedMask[levelKey] || savedMask.dateAndTime` — the fallback the reader applies, so an item
+ * whose saved format reaches the model through `dateAndTime` comes back unchanged instead of
+ * looking edited. A changed entry is written under the level key and, on an item whose own jaql
+ * carries `dateTimeLevel`, under `dateAndTime` too: that is the key Fusion draws such an item
+ * with (see `createPanelItem`), so overlaying the level key alone would hand the saved
+ * `dateAndTime` back and Fusion would draw the format the user replaced. An unedited item's
+ * `dateAndTime` is left as saved, so a widget nobody edited keeps rendering as it did.
+ *
+ * @param item - The written item.
+ * @param saved - The matched saved item it takes the mask from.
+ * @returns The item with the merged mask.
+ */
+const withMergedDatetimeMask = (item: PanelItem, saved: PanelItem): PanelItem => {
+  // a mask is read by level key, which neither mask type declares as an index
+  const savedMask: Record<string, unknown> | undefined = saved.format?.mask;
+  const writtenMask: Record<string, unknown> | undefined = item.format?.mask;
+  const levelKey = datetimeLevelKey(item.jaql);
+  if (!levelKey || !savedMask || !isDatedItem(item.jaql)) return item;
+  const writtenEntry = writtenMask?.[levelKey];
+  // mirrors `extractDatetimeFormat`: the level key first, `dateAndTime` as the fallback
+  const savedFormat = savedMask[levelKey] || savedMask.dateAndTime;
+  const mask =
+    writtenEntry === undefined || writtenEntry === savedFormat
+      ? savedMask
+      : {
+          ...savedMask,
+          [levelKey]: writtenEntry,
+          ...(hasOwnDatetimeLevel(item.jaql) && { dateAndTime: writtenEntry }),
+          isdefault: false,
+        };
+  return { ...item, format: { ...item.format, mask: mask as DatetimeMask } };
+};
+
 const withMergedMembers = (
   item: PanelItem,
   written: PanelMembersFormat | undefined,
@@ -142,7 +220,8 @@ const withMergedMembers = (
  * Merges a written item with the saved item it matched.
  *
  * The written item replaces the root of the saved drill chain, on top of the root's carried
- * keys; the drilled levels (`jaql`, `through`, `parent`) stay as saved. Member colours follow
+ * keys and its date mask (see {@link withMergedDatetimeMask}); the drilled levels (`jaql`,
+ * `through`, `parent`) stay as saved. Member colours follow
  * {@link mergeMembers} on every level: the written members are merged where loading read them,
  * the top item (the readers take colours from the panel's top items), and a drilled root keeps
  * its saved members, which loading did not read.
@@ -160,7 +239,10 @@ const mergeMatchedItem = (
   const carriedKeys = CARRIED_ITEM_KEYS.filter((key) => !ownedKeys.includes(key));
   const savedRoot = getRootPanelItem(saved);
   const writtenMembers = written.format?.members;
-  const rootBase: PanelItem = { ...pickKeys(savedRoot, carriedKeys), ...withoutMembers(written) };
+  const rootBase: PanelItem = withMergedDatetimeMask(
+    { ...pickKeys(savedRoot, carriedKeys), ...withoutMembers(written) },
+    savedRoot,
+  );
   if (!saved.parent) {
     return withMergedMembers(rootBase, writtenMembers, saved.format?.members);
   }
@@ -262,7 +344,8 @@ const findSavedPanel = (
  * Overlays the panels saved with a widget (the `partialDtoOptions.panels` snapshot, without
  * `filters`) onto the panels a writer rebuilt from the widget model, so a rebuilt widget keeps
  * what the model does not hold: disabled items, Fusion item keys (`instanceid`, `field`,
- * `handlers`), the drill chain, member colour flags and saved panel names.
+ * `handlers`), the drill chain, member colour flags, the other levels of a date mask and saved
+ * panel names.
  *
  * One rule for every widget type. The panel list and order come from the writer. Each written
  * panel is matched to the saved panel loading read into it (see {@link findSavedPanel}: the

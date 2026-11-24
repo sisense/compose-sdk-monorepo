@@ -1,7 +1,7 @@
 import { getSlightlyDifferentColor } from '@/shared/utils/color/index.js';
 
-import { CompleteThemeSettingsInternal } from '../../../../../../types.js';
-import { TableCustomStyles } from '../types.js';
+import type { CompleteThemeSettingsInternal } from '../../../../../../types.js';
+import type { TableCustomStyles } from '../types.js';
 
 const oddIndex = (rowIndex: number) => rowIndex % 2 === 1;
 

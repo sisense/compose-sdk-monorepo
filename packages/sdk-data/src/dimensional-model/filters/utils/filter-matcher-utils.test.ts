@@ -1,4 +1,4 @@
-import { FilterJaql } from '../../types.js';
+import type { FilterJaql } from '../../types.js';
 import { createFilterMatcher } from './filter-matcher-utils.js';
 
 describe('createFilterMatcher', () => {

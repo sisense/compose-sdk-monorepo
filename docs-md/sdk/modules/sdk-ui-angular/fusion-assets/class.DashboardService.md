@@ -44,8 +44,8 @@ with cross filtering, and change detection.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `initialDashboard` | `D` | Initial dashboard |
-| `options` | [`UseComposedDashboardOptions`](../../sdk-ui/type-aliases/type-alias.UseComposedDashboardOptions.md) | Configuration options |
+| `initialDashboard` | `D` | Initial dashboard. |
+| `options` | [`UseComposedDashboardOptions`](../../sdk-ui/type-aliases/type-alias.UseComposedDashboardOptions.md) | Configuration options. |
 
 #### Returns
 
@@ -170,14 +170,14 @@ Retrieves an existing dashboard model from the Sisense instance.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `dashboardOid` | `string` | Identifier of the dashboard |
-| `options`? | [`GetDashboardModelOptions`](../interfaces/interface.GetDashboardModelOptions.md) | Advanced configuration options |
+| `dashboardOid` | `string` | Identifier of the dashboard. |
+| `options`? | [`GetDashboardModelOptions`](../interfaces/interface.GetDashboardModelOptions.md) | Advanced configuration options. |
 
 #### Returns
 
 `Promise`\< [`DashboardModel`](interface.DashboardModel.md) \>
 
-Dashboard model
+Dashboard model.
 
 ***
 
@@ -191,10 +191,10 @@ Retrieves existing dashboard models from the Sisense instance.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `options`? | [`GetDashboardModelsOptions`](../interfaces/interface.GetDashboardModelsOptions.md) | Advanced configuration options |
+| `options`? | [`GetDashboardModelsOptions`](../interfaces/interface.GetDashboardModelsOptions.md) | Advanced configuration options. |
 
 #### Returns
 
 `Promise`\< [`DashboardModel`](interface.DashboardModel.md)[] \>
 
-Dashboard models array
+Dashboard models array.

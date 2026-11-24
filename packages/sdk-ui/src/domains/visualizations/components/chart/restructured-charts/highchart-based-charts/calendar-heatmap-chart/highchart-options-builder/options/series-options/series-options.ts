@@ -1,6 +1,6 @@
-import { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
+import type { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
 
-import { BuildContext } from '../../../../types.js';
+import type { BuildContext } from '../../../../types.js';
 import { CALENDAR_HEATMAP_DEFAULTS } from '../../../constants.js';
 import {
   generateContinuousCalendarChartData,
@@ -8,10 +8,10 @@ import {
 } from './calendar-data-generator.js';
 
 /**
- * Prepares the Highcharts's series options for split calendar heatmap
+ * Prepares the Highcharts's series options for split calendar heatmap.
  *
- * @param ctx - The highcharts options builder context
- * @returns Array of series options
+ * @param ctx - The highcharts options builder context.
+ * @returns Array of series options.
  */
 export function getSplitSeriesOptions(
   ctx: BuildContext<'calendar-heatmap'>,
@@ -43,10 +43,10 @@ export function getSplitSeriesOptions(
 }
 
 /**
- * Prepares the Highcharts's series options for continuous calendar heatmap
+ * Prepares the Highcharts's series options for continuous calendar heatmap.
  *
- * @param ctx - The highcharts options builder context
- * @returns Array of series options
+ * @param ctx - The highcharts options builder context.
+ * @returns Array of series options.
  */
 export function getContinuousSeriesOptions(
   ctx: BuildContext<'calendar-heatmap'>,

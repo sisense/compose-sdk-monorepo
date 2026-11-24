@@ -29,7 +29,7 @@ describe('useSyncedData', () => {
     const initialProps: HookProps = {
       filters: [genderFilter],
       dataSet: dataSource,
-      chartDataOptions: {} as ChartDataOptionsInternal,
+      chartDataOptions: {},
     };
     const { rerender } = renderHook(
       ({ filters, dataSet, chartDataOptions }: HookProps) =>

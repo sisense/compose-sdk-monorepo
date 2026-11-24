@@ -6,7 +6,8 @@ import { render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { DataOptions, StyleOptions } from '../types.js';
-import { Visualization, VisualizationProps } from './Visualization.js';
+import type { VisualizationProps } from './Visualization.js';
+import { Visualization } from './Visualization.js';
 
 const TestVisualization = Visualization as React.FC<VisualizationProps>;
 

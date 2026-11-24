@@ -5,34 +5,34 @@ import type { AttributeContext, MeasureContext } from './dimensional-model/inter
  * or {@link QueryResultData | query result data set}.
  */
 export interface Cell {
-  /** Cell data value */
+  /** Cell data value. */
   data: any;
-  /** Display text */
+  /** Display text. */
   text?: string;
   /**
    * Boolean flag representing three states that can be visualized in a chart:
    * - `true`: the data value is in blur state
    * - `false`: the data value is in highlight state
-   * - if not specified, the data value is neither in highlight nor blur state
+   * - if not specified, the data value is neither in highlight nor blur state.
    */
   blur?: boolean;
-  /** Color associated with the data value when visualized in a chart */
+  /** Color associated with the data value when visualized in a chart. */
   color?: string;
 }
 
 /**
- * Represents a data-cell in a query result
+ * Represents a data-cell in a query result.
  *
  * @internal
  */
 export interface DataCell {
   /**
-   * Gets the cell's data in its native type {@link (number|string|Date|boolean)}
+   * Gets the cell's data in its native type {@link (number|string|Date|boolean)}.
    */
   data: any;
 
   /**
-   * Gets the string representation of the cell
+   * Gets the string representation of the cell.
    */
   text: string;
 
@@ -55,12 +55,12 @@ export interface DataCell {
  */
 export interface Column {
   /**
-   * Identifier. Required when associated with a model
+   * Identifier. Required when associated with a model.
    *
    * @internal
    */
   id?: string;
-  /** Column name */
+  /** Column name. */
   name: string;
   /**
    * Display label shown in chart UI when different from {@link name}.
@@ -70,10 +70,10 @@ export interface Column {
    * instead; use the model element directly rather than duplicating the label here.
    */
   title?: string;
-  /** Column type */
+  /** Column type. */
   type: string;
   /**
-   * Column description
+   * Column description.
    *
    * @internal
    */
@@ -91,7 +91,7 @@ export interface MeasureColumn {
    * @internal
    */
   id?: string;
-  /** Column name */
+  /** Column name. */
   name: string;
   /**
    * Aggregate function -- for example, `sum`, `count`.
@@ -105,7 +105,7 @@ export interface MeasureColumn {
    */
   title?: string;
   /**
-   * Aggregate function description
+   * Aggregate function description.
    *
    * @internal
    */
@@ -124,16 +124,16 @@ export interface CalculatedMeasureColumn {
    * @internal
    */
   id?: string;
-  /** Column name */
+  /** Column name. */
   name: string;
-  /** Measure type */
+  /** Measure type. */
   type: string;
-  /** Measure context */
+  /** Measure context. */
   context: MeasureContext;
   /** Expression representing the element in a {@link https://developer.sisense.com/guides/querying/useJaql/ | JAQL query}. */
   expression: string;
   /**
-   * Aggregate function description
+   * Aggregate function description.
    *
    * @internal
    */
@@ -160,16 +160,16 @@ export interface CalculatedColumn {
    * @internal
    */
   id?: string;
-  /** Column name */
+  /** Column name. */
   name: string;
-  /** Column type */
+  /** Column type. */
   type: string;
-  /** Formula context */
+  /** Formula context. */
   context: AttributeContext;
   /** Expression (formula) representing the element in a {@link https://developer.sisense.com/guides/querying/useJaql/ | JAQL query}. */
   expression: string;
   /**
-   * Column description
+   * Column description.
    *
    * @internal
    */
@@ -182,7 +182,7 @@ export interface CalculatedColumn {
 }
 
 /**
- * Info of data source
+ * Info of data source.
  */
 export type DataSourceInfo = {
   /**
@@ -207,7 +207,7 @@ export type DataSourceInfo = {
 };
 
 /**
- * Data source for queries to run against
+ * Data source for queries to run against.
  */
 export type DataSource = string | DataSourceInfo;
 
@@ -218,9 +218,9 @@ export type DataSource = string | DataSourceInfo;
  * This structure can be used for user-provided data in {@link @sisense/sdk-ui!ChartProps | Chart components}.
  */
 export interface Data {
-  /** Array of {@link Column | columns} */
+  /** Array of {@link Column | columns}. */
   columns: Column[];
-  /** Two-dimensional array of data cells, each of which is either a string, number, or type {@link Cell} */
+  /** Two-dimensional array of data cells, each of which is either a string, number, or type {@link Cell}. */
   rows: (string | number | Cell)[][];
 }
 
@@ -229,22 +229,22 @@ export interface Data {
  * and a two-dimensional array of data {@link Cell | cells}.
  */
 export interface QueryResultData {
-  /** Array of {@link Column | columns} */
+  /** Array of {@link Column | columns}. */
   columns: Column[];
-  /** Two-dimensional array of data {@link Cell | cells} */
+  /** Two-dimensional array of data {@link Cell | cells}. */
   rows: Cell[][];
 }
 
 /**
- * Tree node representing data in a pivot table
+ * Tree node representing data in a pivot table.
  */
 export type TreeNode = {
   /**
-   * Raw data
+   * Raw data.
    */
   value?: string;
   /**
-   * Raw data
+   * Raw data.
    *
    * @internal
    */
@@ -252,81 +252,81 @@ export type TreeNode = {
   // style object
   // style?: InputStyles;
   /**
-   * Matched index for condition formatting
+   * Matched index for condition formatting.
    *
    * @internal
    */
   cf?: number;
   /**
-   * List of children of this node
+   * List of children of this node.
    */
   children?: Array<TreeNode>;
   /**
-   * Data list for rows nodes
+   * Data list for rows nodes.
    */
   data?: Array<any>;
   /**
-   * Index in data list for columns nodes
+   * Index in data list for columns nodes.
    */
   index?: number;
   /**
-   * Current node's index divergence
+   * Current node's index divergence.
    *
    * @internal
    */
   indexDivergence?: number;
   /**
-   * Initial child count in raw data from server
+   * Initial child count in raw data from server.
    *
    * @internal
    */
   size?: number;
   /**
-   * Boolean flag if node is some part of real node
+   * Boolean flag if node is some part of real node.
    *
    * @internal
    */
   isPart?: boolean;
   /**
-   * Max number of children (measures) nodes to insert
+   * Max number of children (measures) nodes to insert.
    *
    * @internal
    */
   maxChilds?: number;
   /**
-   * Node deep level
+   * Node deep level.
    *
    * @internal
    */
   level?: number;
   /**
-   * Node min deep level, for columns nodes with values at the and
+   * Node min deep level, for columns nodes with values at the and.
    *
    * @internal
    */
   minLevel?: number;
 
   /**
-   * Internal cache, to make sure that node was already mapped
+   * Internal cache, to make sure that node was already mapped.
    *
    * @internal
    */
   isMapped?: boolean;
 
   /**
-   * Internal cache, for child count
+   * Internal cache, for child count.
    *
    * @internal
    */
   childCount?: number;
   /**
-   * Internal cache, for child deep
+   * Internal cache, for child deep.
    *
    * @internal
    */
   childDeep?: number;
   /**
-   * Internal data store
+   * Internal data store.
    *
    * @internal
    */
@@ -334,7 +334,7 @@ export type TreeNode = {
 };
 
 /**
- * Grid of tree nodes
+ * Grid of tree nodes.
  */
 export type PivotGrid = Array<Array<TreeNode | string>>;
 /**
@@ -342,13 +342,13 @@ export type PivotGrid = Array<Array<TreeNode | string>>;
  */
 export interface PivotQueryResultData {
   /**
-   * Flat table structure
+   * Flat table structure.
    *
    * @category Table
    */
   table: QueryResultData;
   /**
-   * Grids of tree structures
+   * Grids of tree structures.
    *
    * @category Tree Structures
    */
@@ -361,7 +361,7 @@ export interface PivotQueryResultData {
 }
 
 /**
- * Empty pivot query result data set
+ * Empty pivot query result data set.
  *
  * @internal
  */
@@ -405,7 +405,7 @@ export type TrendFormulaOptions = {
 export type ForecastFormulaOptions = {
   /**
    * Number of data points to be predicted.
-   * The accepted value range is between 1-1,000
+   * The accepted value range is between 1-1,000.
    *
    * @defaultValue 3
    */
@@ -450,7 +450,7 @@ export type ForecastFormulaOptions = {
   upperBound?: number;
   /**
    * Boolean flag to round the predicted result to an integer if set to true.
-   * Otherwise, the predicted result is left as a float
+   * Otherwise, the predicted result is left as a float.
    *
    * @defaultValue false
    */

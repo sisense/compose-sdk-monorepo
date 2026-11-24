@@ -50,6 +50,7 @@ exports[`built-in widget slot lists > matches the reviewed slot lists 1`] = `
     {
       "canColor": true,
       "canFormat": true,
+      "cardinality": "optional-tuple",
       "coloringModes": [
         "single",
         "range",
@@ -280,6 +281,9 @@ exports[`built-in widget slot lists > matches the reviewed slot lists 1`] = `
         "condition",
       ],
       "displayName": "Value",
+      "itemCapabilities": [
+        "nullAsZero",
+      ],
       "maxItems": 1,
       "minItems": 1,
       "name": "value",

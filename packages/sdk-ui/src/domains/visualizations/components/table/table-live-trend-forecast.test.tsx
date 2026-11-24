@@ -13,7 +13,7 @@ import { setupI18nMock } from '@/__test-helpers__';
 import { executeQueryMock } from '@/domains/query-execution/core/__mocks__/execute-query';
 import { type ClientApplication } from '@/infra/app/types';
 import { useSisenseContextMock } from '@/infra/contexts/sisense-context/__mocks__/sisense-context';
-import { SisenseContextPayload } from '@/infra/contexts/sisense-context/sisense-context';
+import type { SisenseContextPayload } from '@/infra/contexts/sisense-context/sisense-context';
 
 import { Table } from './table';
 

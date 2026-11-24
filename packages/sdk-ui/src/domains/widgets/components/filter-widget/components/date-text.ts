@@ -101,8 +101,8 @@ export const DEFAULT_DATE_MASK: DateMask = maskFromUnits(['month', 'day', 'year'
  * SDK maps to a date-fns locale needs those shapes**, so the mask stays a plain
  * three-segment template rather than growing a literal-aware renderer for a case that
  * cannot arise. A host passing such a locale explicitly reads `MM/DD/YYYY`.
- * @param pattern - A date-fns short date pattern
- * @returns The mask for that pattern, or the `en-US` mask when it is not a plain numeric one
+ * @param pattern - A date-fns short date pattern.
+ * @returns The mask for that pattern, or the `en-US` mask when it is not a plain numeric one.
  */
 export function dateMaskFromPattern(pattern: string): DateMask {
   const tokens = pattern.match(/[Mdy]+|[^Mdy]+/g);
@@ -160,9 +160,9 @@ function fullDateShape(mask: DateMask): RegExp {
 /**
  * Splits a clean masked value (`09/15/2026`, `09//2026`, `09/1`, ``) into its three digit
  * groups, each already trimmed to its segment's width. Missing groups come back empty.
- * @param mask - The active date mask
- * @param masked - The clean masked value
- * @returns The three digit groups, in the mask's order
+ * @param mask - The active date mask.
+ * @param masked - The clean masked value.
+ * @returns The three digit groups, in the mask's order.
  */
 export function dateSegments(mask: DateMask, masked: string): [string, string, string] {
   const parts = masked.split(mask.separator);
@@ -200,9 +200,9 @@ export interface DateCell {
  * Renders the full template against a clean value: every part shows its typed digits
  * followed by the grey placeholder letters it has not filled yet, with the separators
  * between them. Always {@link DateMask.length} cells, so nothing reflows as the value fills.
- * @param mask - The active date mask
- * @param masked - The clean masked value
- * @returns One cell per template position
+ * @param mask - The active date mask.
+ * @param masked - The clean masked value.
+ * @returns One cell per template position.
  */
 export function dateTemplateCells(mask: DateMask, masked: string): DateCell[] {
   const segments = dateSegments(mask, masked);
@@ -231,9 +231,9 @@ export function dateTemplateCells(mask: DateMask, masked: string): DateCell[] {
 /**
  * Renders the template as a plain string (`09/DD/2026`) — what the input element carries, so
  * its caret lines up cell-for-cell with what the ghost draws.
- * @param mask - The active date mask
- * @param masked - The clean masked value
- * @returns The template string, always {@link DateMask.length} characters
+ * @param mask - The active date mask.
+ * @param masked - The clean masked value.
+ * @returns The template string, always {@link DateMask.length} characters.
  */
 export function dateTemplateString(mask: DateMask, masked: string): string {
   return dateTemplateCells(mask, masked)
@@ -291,9 +291,9 @@ function withoutDigitAt(segments: readonly string[], segment: number, offset: nu
 /**
  * Resolves the caret's home when the field is entered by keyboard: the first cell with no
  * digit yet — where the next keystroke lands — or the very end once the date is full.
- * @param mask - The active date mask
- * @param masked - The clean masked value
- * @returns The caret index for the first unfilled cell
+ * @param mask - The active date mask.
+ * @param masked - The clean masked value.
+ * @returns The caret index for the first unfilled cell.
  */
 export function firstEmptyCaret(mask: DateMask, masked: string): number {
   const segments = dateSegments(mask, masked);
@@ -314,10 +314,10 @@ export function firstEmptyCaret(mask: DateMask, masked: string): number {
  * the separator on its own, so the separator a reader types next (`03` then `/`) closes
  * nothing. Jumping from there skipped the part just entered — `03/06/2012` came out
  * `03/DD/0620`.
- * @param mask - The active date mask
- * @param caret - The current caret index
+ * @param mask - The active date mask.
+ * @param caret - The current caret index.
  * @returns The caret index at the start of the next part, the unchanged caret when it already
- *   starts one, or the very end
+ *   starts one, or the very end.
  */
 export function nextSegmentCaret(mask: DateMask, caret: number): number {
   if (caret === mask.starts[1] || caret === mask.starts[2]) return caret;
@@ -331,11 +331,11 @@ export function nextSegmentCaret(mask: DateMask, caret: number): number {
  * caret is in — overwriting the cell it is on, or extending the part — and the caret steps to
  * the next cell, hopping the separator into the next part when a part fills. A digit typed
  * past a full date is ignored.
- * @param mask - The active date mask
- * @param masked - The clean masked value
- * @param caret - The current caret index
- * @param digit - The digit typed
- * @returns The new value and where the caret should sit
+ * @param mask - The active date mask.
+ * @param masked - The clean masked value.
+ * @param caret - The current caret index.
+ * @param digit - The digit typed.
+ * @returns The new value and where the caret should sit.
  */
 export function typeDigitAt(
   mask: DateMask,
@@ -376,10 +376,10 @@ export function typeDigitAt(
  * Backspaces over the template mask: clears the digit in the cell before the caret (hopping
  * back over a separator), slides any later digits in that part left, and leaves the caret
  * where that digit was. Emptying a middle part is how `09/15/2026` becomes `09//2026`.
- * @param mask - The active date mask
- * @param masked - The clean masked value
- * @param caret - The current caret index
- * @returns The new value and where the caret should sit
+ * @param mask - The active date mask.
+ * @param masked - The clean masked value.
+ * @param caret - The current caret index.
+ * @returns The new value and where the caret should sit.
  */
 export function backspaceAt(
   mask: DateMask,
@@ -399,10 +399,10 @@ export function backspaceAt(
 /**
  * Deletes the digit in the cell at the caret (hopping over a separator), sliding later digits
  * in that part left. The caret stays put.
- * @param mask - The active date mask
- * @param masked - The clean masked value
- * @param caret - The current caret index
- * @returns The new value and where the caret should sit
+ * @param mask - The active date mask.
+ * @param masked - The clean masked value.
+ * @param caret - The current caret index.
+ * @returns The new value and where the caret should sit.
  */
 export function deleteAt(
   mask: DateMask,
@@ -422,9 +422,9 @@ export function deleteAt(
 /**
  * Formats a date in the mask's own order and separator, zero-padded — the form the mask
  * produces, so a formatted date can be typed back cell for cell.
- * @param mask - The active date mask
- * @param date - The day to format
- * @returns The masked text for that day
+ * @param mask - The active date mask.
+ * @param date - The day to format.
+ * @returns The masked text for that day.
  */
 export function formatDateInput(mask: DateMask, date: Date): string {
   const parts: Record<DateUnit, string> = {
@@ -443,10 +443,10 @@ export function formatDateInput(mask: DateMask, date: Date): string {
  * constructor, which maps years 0–99 onto 1900–1999: `new Date(1, 0, 1)` is 1901, so a
  * four-digit year of `0001` would silently become a different century. Every part is then
  * read back, which is what rejects a rolled-over day.
- * @param year - Full year, as written
- * @param month - Calendar month, 1–12
- * @param day - Day of the month
- * @returns The day, or null when the parts name none
+ * @param year - Full year, as written.
+ * @param month - Calendar month, 1–12.
+ * @param day - Day of the month.
+ * @returns The day, or null when the parts name none.
  */
 export function asCalendarDay(year: number, month: number, day: number): Date | null {
   if (month < 1 || month > 12 || day < 1 || day > 31) return null;
@@ -464,9 +464,9 @@ export function asCalendarDay(year: number, month: number, day: number): Date | 
  * Parses a masked date, or returns null when the text is not a real calendar date in this
  * mask's format. Rejects overflow such as `02/31/2026`, which `new Date` would silently roll
  * forward into March.
- * @param mask - The active date mask
- * @param text - The text to parse
- * @returns The day it names, or null
+ * @param mask - The active date mask.
+ * @param text - The text to parse.
+ * @returns The day it names, or null.
  */
 export function parseDateInput(mask: DateMask, text: string): Date | null {
   const match = fullDateShape(mask).exec(text.trim());
@@ -520,9 +520,9 @@ export interface DateProblemMessage {
  * one baked in would be wrong in every locale that does not use it. `nonexistent` names no
  * pattern and so takes no values — which is why they are returned per problem rather than
  * passed to every message alike.
- * @param mask - The active date mask, whose template the format message names
- * @param problem - Why the entry was rejected
- * @returns The translation key and the values it interpolates
+ * @param mask - The active date mask, whose template the format message names.
+ * @param problem - Why the entry was rejected.
+ * @returns The translation key and the values it interpolates.
  */
 export function dateProblemMessage(mask: DateMask, problem: DateEntryProblem): DateProblemMessage {
   return problem === 'malformed'
@@ -536,9 +536,9 @@ export function dateProblemMessage(mask: DateMask, problem: DateEntryProblem): D
  *
  * `date` is returned only when the text names a real calendar day; `nonexistent` and
  * `malformed` never parse, so they return no date.
- * @param mask - The active date mask
- * @param text - The text to classify
- * @returns The day it names, and why it was refused when it names none
+ * @param mask - The active date mask.
+ * @param text - The text to classify.
+ * @returns The day it names, and why it was refused when it names none.
  */
 export function validateDateInput(
   mask: DateMask,

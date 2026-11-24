@@ -1,13 +1,11 @@
-/* eslint-disable sonarjs/no-identical-functions */
-
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getDataOptionGranularity } from '@/domains/visualizations/core/chart-data-options/utils';
 import { TranslatableError } from '@/infra/translation/translatable-error';
 
-import { StyledColumn } from '../../../../chart-data-options/types';
-import { Axis } from '../../../translations/axis-section.js';
+import type { StyledColumn } from '../../../../chart-data-options/types';
+import type { Axis } from '../../../translations/axis-section.js';
 import {
   CONTINUOUS_INTERVAL_MS,
   getCalendarTickPositions,

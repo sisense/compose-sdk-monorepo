@@ -6,7 +6,9 @@
   height: 100%;
   width: 100%;
   box-sizing: border-box;
+
   @extend %fixed-data-table-custom;
+
   user-select: text;
 }
 
@@ -19,7 +21,7 @@
 .tableHeader {
   color: color.$SHUTTLE_GRAY;
   background-color: transparent;
-  margin: 0px;
+  margin: 0;
   border: none;
   width: 100%;
   overflow: hidden;
@@ -41,6 +43,27 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+
+  // The value sits in an inner block, and `text-overflow` only applies to the block that overflows,
+  // so it has to be set on that block too, or a cut-off value shows no ellipsis.
+  & > div {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+// Doubled class so it wins over the header label's own ellipsis rules, whatever the stylesheet order.
+.tableCellContent.tableCellContentWrapped {
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-overflow: clip;
+
+  // Keep in sync with WRAPPED_LINE_HEIGHT, which the row heights are measured with.
+  line-height: 18px;
+
+  & > div {
+    text-overflow: clip;
+  }
 }
 
 .headerColor {
@@ -49,4 +72,45 @@
 
 .rowColor {
   background-color: color.$ATHENS_GRAY_LIGHT;
+}
+
+// Borders modifiers. Every border is on by default; these only take borders away.
+// Vertical borders are the right border of each fixed-data-table cell, horizontal borders are the
+// bottom border of each body cell, and the outer frame is the left border of every row, the top
+// border of the header and the right/bottom borders of the last column/row (marked with
+// `.lastColumn` / `.lastRow`).
+// A body cell also draws its own right border (`.tableCell`), hidden under the fixed-data-table
+// cell border only while that border is there, so both are removed together.
+.noColumnBorders :global(.fixedDataTableCellLayout_main):not(.lastColumn) {
+  border-right-width: 0;
+
+  .tableCell {
+    border-right: none;
+  }
+}
+
+.noRowBorders :global(.public_fixedDataTableRow_main):not(.lastRow) .tableCell {
+  border-bottom: none;
+}
+
+.noOuterBorders {
+  :global(.fixedDataTableRowLayout_rowWrapper) {
+    border-left: none;
+  }
+
+  :global(.public_fixedDataTable_header .fixedDataTableCellGroupLayout_cellGroup) {
+    border-top: none;
+  }
+
+  .lastColumn {
+    border-right-width: 0;
+
+    .tableCell {
+      border-right: none;
+    }
+  }
+
+  .lastRow .tableCell {
+    border-bottom: none;
+  }
 }

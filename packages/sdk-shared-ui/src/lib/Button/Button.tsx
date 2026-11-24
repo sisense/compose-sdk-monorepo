@@ -1,6 +1,7 @@
 import React, { type ForwardedRef, forwardRef } from 'react';
 
-import MuiButton, { ButtonProps as MuiButtonProps } from '@mui/material/Button';
+import type { ButtonProps as MuiButtonProps } from '@mui/material/Button';
+import MuiButton from '@mui/material/Button';
 import { ThemeProvider } from '@mui/material/styles';
 import { deepmerge } from '@mui/utils';
 

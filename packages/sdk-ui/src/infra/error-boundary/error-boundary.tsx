@@ -1,6 +1,7 @@
-import { Component, isValidElement, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { Component, isValidElement } from 'react';
 
-import { AbstractTranslatableError } from '@sisense/sdk-common';
+import type { AbstractTranslatableError } from '@sisense/sdk-common';
 import isEqual from 'lodash-es/isEqual';
 
 import ErrorBoundaryBox from './error-boundary-box';
@@ -12,7 +13,7 @@ interface ErrorBoundaryProps {
   resetKeys?: any[];
   onError?: (error: Error) => void | ReactNode;
   isContainerComponent?: boolean;
-  /** If set to true, children will be rendered when an error is provided via props, but not when caught during rendering */
+  /** If set to true, children will be rendered when an error is provided via props, but not when caught during rendering. */
   shouldRenderChildrenWithProvidedError?: boolean;
 }
 
@@ -22,11 +23,11 @@ type ErrorBoundaryState = {
 };
 
 /**
- * This component is used to catch errors thrown by the UI component and display an error message
+ * This component is used to catch errors thrown by the UI component and display an error message.
  *
- * @param props - component properties
- * @param props.children - The chart to render
- * @returns A ErrorBoundaryBox component with specific error message
+ * @param props - Component properties.
+ * @param props.children - The chart to render.
+ * @returns A ErrorBoundaryBox component with specific error message.
  */
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   showErrorBox = true;

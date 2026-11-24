@@ -2,11 +2,11 @@ import flow from 'lodash-es/flow';
 import get from 'lodash-es/get';
 import set from 'lodash-es/set';
 
-import { IndicatorLegacyChartOptions } from '@/domains/visualizations/components/chart/components/indicator-canvas';
+import type { IndicatorLegacyChartOptions } from '@/domains/visualizations/components/chart/components/indicator-canvas';
 import { overrideWithCustomSettings } from '@/shared/utils/override-with-custom-settings';
 
-import { IndicatorLegacyChartDataOptions } from './indicator-legacy-chart-data-options.js';
-import { LegacyIndicatorChartOptions } from './types.js';
+import type { IndicatorLegacyChartDataOptions } from './indicator-legacy-chart-data-options.js';
+import type { LegacyIndicatorChartOptions } from './types.js';
 
 /**
  * Indicator render options.
@@ -52,7 +52,7 @@ export type IndicatorRenderOptions = {
 
 /**
  * Dictionary of how to map legacy data options to render options
- * [PATH_IN_LEGACY_CHART_OPTIONS]: [PATH_IN_RENDER_OPTIONS]
+ * [PATH_IN_LEGACY_CHART_OPTIONS]: [PATH_IN_RENDER_OPTIONS].
  */
 const legacyDataOptionsToRenderOptionsDictionary = {
   'value.data': 'value.data',
@@ -65,7 +65,7 @@ const legacyDataOptionsToRenderOptionsDictionary = {
 
 /**
  * Dictionary of how to map legacy chart options to render options
- * [PATH_IN_LEGACY_CHART_OPTIONS]: [PATH_IN_RENDER_OPTIONS]
+ * [PATH_IN_LEGACY_CHART_OPTIONS]: [PATH_IN_RENDER_OPTIONS].
  */
 const legacyChartOptionsToRenderOptionsDictionary = {
   'value.color': 'value.color',

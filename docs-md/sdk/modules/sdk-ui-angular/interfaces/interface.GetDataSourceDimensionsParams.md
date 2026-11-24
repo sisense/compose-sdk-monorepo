@@ -12,7 +12,7 @@ Parameters for getting data source dimensions.
 
 > **count**?: `number`
 
-The number of items to return
+The number of items to return.
 
 ***
 
@@ -28,7 +28,7 @@ The data source to get the dimensions for. If no data source is provided, the de
 
 > **offset**?: `number`
 
-The offset for pagination
+The offset for pagination.
 
 ***
 
@@ -36,4 +36,4 @@ The offset for pagination
 
 > **searchValue**?: `string`
 
-The search value to filter by
+The search value to filter by.

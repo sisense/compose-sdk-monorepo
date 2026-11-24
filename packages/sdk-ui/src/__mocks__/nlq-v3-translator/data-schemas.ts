@@ -1,4 +1,4 @@
-import { NormalizedTable } from '@/modules/analytics-composer/index-node.js';
+import type { NormalizedTable } from '@/modules/analytics-composer/index-node.js';
 
 export const SAMPLE_ECOMMERCE_DATA_SOURCE = {
   id: 'localhost_aSampleIAAaECommerce',

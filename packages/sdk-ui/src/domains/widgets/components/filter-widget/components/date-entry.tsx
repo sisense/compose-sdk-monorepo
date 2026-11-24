@@ -71,8 +71,8 @@ const TrailingEnd = styled(Trailing)`
 
 /**
  * Renders the typed date entry.
- * @param props - The masked text, the open state and the calendar to anchor
- * @returns The entry, with its calendar anchored beneath it
+ * @param props - The masked text, the open state and the calendar to anchor.
+ * @returns The entry, with its calendar anchored beneath it.
  */
 export function DateEntry({
   mask,

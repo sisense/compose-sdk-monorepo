@@ -6,8 +6,8 @@ import {
   getSortType,
 } from '../utils.js';
 import { DimensionalElement } from './base.js';
-import { SortDirection } from './interfaces.js';
-import {
+import type { SortDirection } from './interfaces.js';
+import type {
   AnyObject,
   BaseJaql,
   DataType,
@@ -16,8 +16,8 @@ import {
   JSONObject,
   MetadataItem,
   MetadataItemJaql,
-  MetadataTypes,
 } from './types.js';
+import { MetadataTypes } from './types.js';
 
 /**
  * This implementation wraps metadata for a JAQL query. The metadata could be
@@ -29,8 +29,8 @@ import {
  * instance and is assumed to be correct (e.g. dashboard widget, NLQ
  * suggestion).
  *
- * @param item - the metadata item in a JAQL query
- * @param type - the data type of the dimension
+ * @param item - The metadata item in a JAQL query.
+ * @param type - The data type of the dimension.
  * @internal
  */
 export class JaqlElement extends DimensionalElement {
@@ -91,7 +91,7 @@ export class JaqlElement extends DimensionalElement {
   }
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -117,10 +117,10 @@ export const isJaqlElement = (v: AnyObject): v is JaqlElement => {
 };
 
 /**
- * Create a JaqlElement from a MetadataItem
+ * Create a JaqlElement from a MetadataItem.
  *
- * @param item - the metadata item in a JAQL query
- * @returns a JaqlElement
+ * @param item - The metadata item in a JAQL query.
+ * @returns A JaqlElement.
  * @internal
  */
 export function createJaqlElement(item: MetadataItem): JaqlElement {
@@ -130,10 +130,10 @@ export function createJaqlElement(item: MetadataItem): JaqlElement {
 }
 
 /**
- * Create a DimensionalElement from a MetadataItem
+ * Create a DimensionalElement from a MetadataItem.
  *
- * @param item - the metadata item in a JAQL query
- * @returns a DimensionalElement
+ * @param item - The metadata item in a JAQL query.
+ * @returns A DimensionalElement.
  * @internal
  */
 export function createDimensionalElementFromMetadataItem(item: MetadataItem) {

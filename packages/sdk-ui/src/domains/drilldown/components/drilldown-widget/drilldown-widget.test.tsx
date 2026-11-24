@@ -1,5 +1,5 @@
 import { fireEvent, render } from '@testing-library/react';
-import { Mock } from 'vitest';
+import type { Mock } from 'vitest';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import { useMenu } from '@/infra/contexts/menu-provider/hooks/use-menu';

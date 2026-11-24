@@ -7,7 +7,7 @@ import styled from '@emotion/styled';
 import { FilterContentDisplay } from '@/domains/filters/components/common';
 
 import { useThemeContext } from '../../../../infra/contexts/theme-provider';
-import { SelectedMember } from './members-reducer';
+import type { SelectedMember } from './members-reducer';
 
 const StyledPillButton = styled.button<{
   backgroundColor: string;

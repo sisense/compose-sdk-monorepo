@@ -6,7 +6,7 @@ import { asSisenseComponent } from '../../../../infra/decorators/component-decor
 import type { TableProps } from '../../../../props';
 import { TableComponent } from './table-component';
 
-/** Function to check if we should wait for sisense context for rendering the table */
+/** Function to check if we should wait for sisense context for rendering the table. */
 function shouldSkipSisenseContextWaiting(props: TableProps) {
   return isCompleteDataSet(props.dataSet);
 }
@@ -66,5 +66,5 @@ export const Table = asSisenseComponent({
 
 export const DEFAULT_TABLE_ROWS_PER_PAGE = 25 as const;
 
-/** How many pages of data will be loaded in one query */
+/** How many pages of data will be loaded in one query. */
 export const PAGES_BATCH_SIZE = 10;

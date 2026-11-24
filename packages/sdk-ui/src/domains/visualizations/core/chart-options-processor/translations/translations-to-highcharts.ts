@@ -1,24 +1,16 @@
-/* eslint-disable @typescript-eslint/naming-convention */
-
-/* eslint-disable max-params */
-
 /* eslint-disable @typescript-eslint/no-use-before-define */
-
-/* eslint-disable @typescript-eslint/no-shadow */
-
-/* eslint-disable sonarjs/no-ignored-return */
 import { colorChineseSilver } from '@/domains/visualizations/core/chart-data-options/coloring/consts';
 import { TranslatableError } from '@/infra/translation/translatable-error';
 
-import { ChartType, TotalLabels, ValueToColorMap } from '../../../../../types';
-import {
+import type { ChartType, TotalLabels, ValueToColorMap } from '../../../../../types';
+import type {
   CartesianChartDataOptionsInternal,
   CategoricalChartDataOptionsInternal,
   ChartDataOptionsInternal,
   StyledMeasureColumn,
 } from '../../chart-data-options/types';
 import { legendColor } from '../../chart-data/data-coloring';
-import {
+import type {
   CartesianChartData,
   CategoricalSeriesValues,
   ChartData,
@@ -28,14 +20,12 @@ import {
   getNextContinuousDate,
   isCalendarContinuousGranularity,
 } from '../cartesian/utils/axis/date-utils.js';
-import { Stacking } from '../chart-options-service';
-import { AxisMinMax, AxisSettings } from './axis-section';
-import {
-  isPolarChartDesignOptions,
-  PolarChartDesignOptions,
-  StackableChartDesignOptions,
-} from './design-options';
-import { DesignOptions, isPolar } from './types';
+import type { Stacking } from '../chart-options-service';
+import type { AxisMinMax, AxisSettings } from './axis-section';
+import type { PolarChartDesignOptions, StackableChartDesignOptions } from './design-options';
+import { isPolarChartDesignOptions } from './design-options';
+import type { DesignOptions } from './types';
+import { isPolar } from './types';
 
 export type LineType = 'straight' | 'smooth';
 export type StackType = 'classic' | 'stacked' | 'stack100';
@@ -87,11 +77,11 @@ export type SeriesPointStructure = {
 export type AxisClipped = { minClipped: boolean; maxClipped: boolean };
 
 /**
- * Translate public-facing chart type and chart design options to internal highcharts chart type
+ * Translate public-facing chart type and chart design options to internal highcharts chart type.
  *
- * @param chartType - public-facing chart type
- * @param designOptions - public-facing chart design options
- * @returns internal highcharts chart type
+ * @param chartType - Public-facing chart type.
+ * @param designOptions - Public-facing chart design options.
+ * @returns Internal highcharts chart type.
  */
 export const determineHighchartsChartType = (
   chartType: ChartType,
@@ -162,10 +152,10 @@ export const addStackingIfSpecified = (
  * In cartesian charts when a chart has only Y columns and since we for each Y column build a separate series
  * to match the legend correctly in order to correctly map x-axis labels
  * This method returns the indexMap for the series with the index
- * for a series with one data, index map has -1 for all x-axis locations except where the series lands
+ * for a series with one data, index map has -1 for all x-axis locations except where the series lands.
  *
- * @param categories -
- * @param index -
+ * @param categories -.
+ * @param index -.
  */
 export const indexMapWhenOnlyY = (categories: string[], index: number) =>
   categories.map((c, categoryIndex) => (index === categoryIndex ? 0 : -1));
@@ -174,17 +164,17 @@ export const indexMapWhenOnlyY = (categories: string[], index: number) =>
  * Formats a series for a continuous datetime X-axis, inserting placeholder points
  * for periods that have no data so the timeline stays evenly spaced.
  *
- * @param series - Series values to format
- * @param indexMap - Maps each X-axis position to an index in the series data, or -1 when empty
- * @param treatNullDataAsZeros - Whether missing values render as zero instead of null
- * @param interval - Distance between X-axis ticks, in milliseconds
- * @param maxCategories - Upper bound on the number of placeholder points to insert
- * @param dateFormatter - Formats a timestamp into the display value of a placeholder point
- * @param yAxisSettings - Y-axis settings, adjusted when placeholder zeros fall outside the range
- * @param axisClipped - Flags describing whether the Y-axis range was clipped by the user
+ * @param series - Series values to format.
+ * @param indexMap - Maps each X-axis position to an index in the series data, or -1 when empty.
+ * @param treatNullDataAsZeros - Whether missing values render as zero instead of null.
+ * @param interval - Distance between X-axis ticks, in milliseconds.
+ * @param maxCategories - Upper bound on the number of placeholder points to insert.
+ * @param dateFormatter - Formats a timestamp into the display value of a placeholder point.
+ * @param yAxisSettings - Y-axis settings, adjusted when placeholder zeros fall outside the range.
+ * @param axisClipped - Flags describing whether the Y-axis range was clipped by the user.
  * @param granularity - Date granularity of the X-axis. Month, quarter, and year granularities
  * advance by calendar period so placeholder points stay on period boundaries.
- * @returns The series with placeholder points inserted for empty periods
+ * @returns The series with placeholder points inserted for empty periods.
  */
 export const formatSeriesContinuousXAxis = (
   series: CategoricalSeriesValues,
@@ -237,7 +227,6 @@ const translateNumbersContinuousXAxis = (
   axisClipped: AxisClipped,
   granularity?: string,
 ): SeriesPointStructure[] => {
-  // eslint-disable-next-line sonarjs/prefer-immediate-return
   const seriesData = indexMap.map((index: number, indexOfIndex: number): SeriesPointStructure => {
     if (index < 0) {
       return { y: null };
@@ -422,7 +411,7 @@ const translateNumbersToSeriesPointStructure = (
 };
 
 /**
- * Adds extra space to the min and max values to display totals
+ * Adds extra space to the min and max values to display totals.
  *
  * @param min
  * @param max
@@ -566,7 +555,7 @@ export const autoCalculateYAxisMinMax = (
 };
 
 /**
- * Determines if chart type should be ignored based on y column configuration
+ * Determines if chart type should be ignored based on y column configuration.
  */
 const shouldIgnoreSeriesChartType = (yColumns: readonly StyledMeasureColumn[]): boolean => {
   if (yColumns.length <= 1) {
@@ -578,7 +567,7 @@ const shouldIgnoreSeriesChartType = (yColumns: readonly StyledMeasureColumn[]): 
 };
 
 /**
- * Converts y column chart type to HighchartsType or undefined
+ * Converts y column chart type to HighchartsType or undefined.
  */
 const getSeriesChartType = (
   yColumn: StyledMeasureColumn,
@@ -591,22 +580,22 @@ const getSeriesChartType = (
 };
 
 /**
- * Determines axis side (0 = left, 1 = right) for a y column
+ * Determines axis side (0 = left, 1 = right) for a y column.
  */
 const getAxisSide = (showOnRightAxis?: boolean): number => (showOnRightAxis ? 1 : 0);
 
 /**
- * Converts boolean flags to strict booleans
+ * Converts boolean flags to strict booleans.
  */
 const toBooleanFlag = (flag?: boolean): boolean => !!flag;
 
 /**
- * Creates arrays by repeating a value for each series
+ * Creates arrays by repeating a value for each series.
  */
 const createSeriesArray = <T>(value: T, seriesCount: number): T[] => Array(seriesCount).fill(value);
 
 /**
- * Handles the case when there are no breakBy values
+ * Handles the case when there are no breakBy values.
  */
 const determineYAxisOptionsWithoutBreakBy = (
   yColumns: readonly StyledMeasureColumn[],
@@ -631,7 +620,7 @@ const determineYAxisOptionsWithoutBreakBy = (
 };
 
 /**
- * Handles the case when there are breakBy values
+ * Handles the case when there are breakBy values.
  */
 const determineYAxisOptionsWithBreakBy = (
   yColumns: readonly StyledMeasureColumn[],
@@ -655,11 +644,11 @@ const determineYAxisOptionsWithBreakBy = (
 };
 
 /**
- * Determines Y-axis configuration options for cartesian charts
+ * Determines Y-axis configuration options for cartesian charts.
  *
- * @param chartData - Chart data containing series information
- * @param dataOptions - Chart data options containing y columns and breakBy configuration
- * @returns Tuple containing [yAxisSide, yAxisChartType, yTreatNullDataAsZeros, yConnectNulls]
+ * @param chartData - Chart data containing series information.
+ * @param dataOptions - Chart data options containing y columns and breakBy configuration.
+ * @returns Tuple containing [yAxisSide, yAxisChartType, yTreatNullDataAsZeros, yConnectNulls].
  */
 export const determineYAxisOptions = (
   chartData: ChartData,
@@ -695,9 +684,9 @@ export const getColorSetting = (
 };
 
 /**
- * Handles the case when there are isolated points in the y axis
- * @param series - Series data
- * @returns Series data with visible marker for isolated points
+ * Handles the case when there are isolated points in the y axis.
+ * @param series - Series data.
+ * @returns Series data with visible marker for isolated points.
  */
 function handleIsolatedYAxisPointsMarker(series: SeriesPointStructure[]) {
   return series.map((dataPoint, index) => {

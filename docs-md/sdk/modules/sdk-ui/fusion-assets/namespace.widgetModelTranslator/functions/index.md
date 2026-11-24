@@ -2,7 +2,7 @@
 title: Functions
 ---
 
-Utility functions to translate a Fusion widget model from and to other widget data structures
+Utility functions to translate a Fusion widget model from and to other widget data structures.
 
 # Functions
 

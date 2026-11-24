@@ -13,7 +13,7 @@ Falls back to the default theme when no provider is present.
 
 [`CompleteThemeSettings`](../type-aliases/type-alias.CompleteThemeSettings.md)
 
-Resolved [CompleteThemeSettings](../type-aliases/type-alias.CompleteThemeSettings.md)
+Resolved [CompleteThemeSettings](../type-aliases/type-alias.CompleteThemeSettings.md).
 
 ## Example
 

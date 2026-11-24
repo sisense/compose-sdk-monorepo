@@ -1,9 +1,9 @@
 /**
  * Normalizes a URL string by ensuring it has a trailing slash and optionally includes search parameters.
- * @param url - The URL string to normalize
- * @param includeSearchString - Whether to include search parameters in the result
- * @returns The normalized URL string
- * @throws Error if the URL is invalid, empty, or not a string
+ * @param url - The URL string to normalize.
+ * @param includeSearchString - Whether to include search parameters in the result.
+ * @returns The normalized URL string.
+ * @throws Error if the URL is invalid, empty, or not a string.
  */
 export function normalizeUrl(url: string, includeSearchString?: boolean): string {
   if (typeof url !== 'string') {
@@ -32,10 +32,10 @@ export function normalizeUrl(url: string, includeSearchString?: boolean): string
  * If loginUrlStr is an absolute URL, it takes precedence over baseUrlStr.
  * If loginUrlStr is relative, it's merged with baseUrlStr.
  *
- * @param baseUrlStr - The base URL to merge with
- * @param loginUrlStr - The login URL (can be absolute or relative)
- * @returns The merged URL string
- * @throws Error if baseUrlStr is not a valid URL
+ * @param baseUrlStr - The base URL to merge with.
+ * @param loginUrlStr - The login URL (can be absolute or relative).
+ * @returns The merged URL string.
+ * @throws Error if baseUrlStr is not a valid URL.
  */
 export function mergeUrlsWithParams(baseUrlStr: string, loginUrlStr?: string): string {
   if (!baseUrlStr) {

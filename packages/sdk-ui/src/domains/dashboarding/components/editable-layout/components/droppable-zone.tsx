@@ -1,7 +1,7 @@
 import { useDroppable } from '@dnd-kit/core';
 import styled from '@emotion/styled';
 
-import { EditableLayoutDropData } from '@/domains/dashboarding/components/editable-layout/types';
+import type { EditableLayoutDropData } from '@/domains/dashboarding/components/editable-layout/types';
 
 const Zone = styled.div<{ highlighted: boolean }>`
   position: absolute;
@@ -16,15 +16,15 @@ const Zone = styled.div<{ highlighted: boolean }>`
 `;
 
 /**
- * Props for the DroppableZone component
+ * Props for the DroppableZone component.
  */
 type DroppableZoneProps = {
   /**
-   * The unique identifier for the droppable zone
+   * The unique identifier for the droppable zone.
    */
   id: string;
   /**
-   * The data for the droppable zone
+   * The data for the droppable zone.
    */
   data: EditableLayoutDropData;
 };

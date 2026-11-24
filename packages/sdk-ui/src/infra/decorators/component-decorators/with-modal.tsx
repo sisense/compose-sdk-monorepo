@@ -1,7 +1,7 @@
 import { useModalContext } from '@/infra/contexts/modal-provider/modal-context';
 import { ModalProvider } from '@/infra/contexts/modal-provider/modal-provider';
 
-import { ComponentDecorator } from './as-sisense-component';
+import type { ComponentDecorator } from './as-sisense-component';
 
 type ModalConfig = {
   shouldHaveOwnModalRoot?: boolean;

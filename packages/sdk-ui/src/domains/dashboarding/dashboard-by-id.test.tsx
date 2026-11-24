@@ -1,6 +1,7 @@
 import { filterFactory } from '@sisense/sdk-data';
 import { render } from '@testing-library/react';
-import { beforeEach, Mock } from 'vitest';
+import type { Mock } from 'vitest';
+import { beforeEach } from 'vitest';
 
 import { MockedSisenseContextProvider } from '@/__test-helpers__';
 import {
@@ -171,6 +172,26 @@ describe('DashboardById', () => {
       type: UseDashboardModelActionType.FILTERS_UPDATE,
       payload: filters,
     });
+  });
+
+  it('BY-01 forwards onControllerReady and hands the user rights to Dashboard', () => {
+    const userAuth = { dashboards: { toggle_edit_mode: true } };
+    const onControllerReady = vi.fn();
+    useDashboardModelInternalMock.mockReturnValue({
+      dashboard: { oid: 'test-oid', widgets: [], filters: [], config: {}, userAuth },
+      isLoading: false,
+      isError: false,
+      error: undefined,
+      dispatchChanges: vi.fn(),
+    });
+
+    render(
+      <MockedSisenseContextProvider>
+        <DashboardById dashboardOid="test-oid" onControllerReady={onControllerReady} />
+      </MockedSisenseContextProvider>,
+    );
+
+    expect(DashboardMock.mock.calls[0][0]).toMatchObject({ onControllerReady, userAuth });
   });
 
   describe('dashboard edit mode permissions', () => {

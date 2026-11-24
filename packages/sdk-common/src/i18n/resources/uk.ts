@@ -1,4 +1,4 @@
-import { TranslationDictionary } from './index.js';
+import type { TranslationDictionary } from './index.js';
 
 export const translation: TranslationDictionary = {
   error: 'Помилка',

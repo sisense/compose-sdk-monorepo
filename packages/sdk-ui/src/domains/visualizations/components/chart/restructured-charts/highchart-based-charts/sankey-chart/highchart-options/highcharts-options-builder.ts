@@ -14,7 +14,7 @@ import {
   spanSegment,
   tooltipWrapper,
 } from '@/domains/visualizations/core/chart-options-processor/translations/scatter-tooltip.js';
-import { HighchartsDataPointContext } from '@/domains/visualizations/core/chart-options-processor/translations/tooltip-utils';
+import type { HighchartsDataPointContext } from '@/domains/visualizations/core/chart-options-processor/translations/tooltip-utils';
 import type { SeriesPointStructure } from '@/domains/visualizations/core/chart-options-processor/translations/translations-to-highcharts';
 import type { Color } from '@/types';
 

@@ -1,7 +1,7 @@
-import { CascadingFilter, Filter } from '@sisense/sdk-data';
-import { DeepRequired } from 'ts-essentials';
+import type { CascadingFilter, Filter } from '@sisense/sdk-data';
+import type { DeepRequired } from 'ts-essentials';
 
-import { DataPointEntry } from '@/types';
+import type { DataPointEntry } from '@/types';
 
 /**
  * Common filters apply mode.
@@ -35,7 +35,7 @@ export type CommonFiltersOptions = {
    */
   ignoreFilters?: FiltersIgnoringRules;
   /**
-   * Boolean flag whether to apply all background filters as slice filters ignoring "disabled" state and "ignoreFilters" rules
+   * Boolean flag whether to apply all background filters as slice filters ignoring "disabled" state and "ignoreFilters" rules.
    *
    * If not specified, the default value is `true`.
    */
@@ -63,7 +63,7 @@ export type FiltersIgnoringRules = {
 /** Common filters options with every optional field made required. */
 export type CompleteCommonFiltersOptions = DeepRequired<CommonFiltersOptions>;
 
-/** Filters that are real pure simple filters (non-cascading filters) */
+/** Filters that are real pure simple filters (non-cascading filters). */
 export type PureFilter<F extends Filter = Filter> = F extends CascadingFilter ? never : F;
 
 /**

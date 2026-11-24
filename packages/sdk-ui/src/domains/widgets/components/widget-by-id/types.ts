@@ -359,6 +359,11 @@ export type PanelItem = {
   instanceid?: string;
   format?: {
     continuous?: boolean;
+    /**
+     * "Display Missing Values as Zeros" on a measure item. Translated for the `kpi` widget only,
+     * where it becomes `treatNullDataAsZeros` of the `value` data option.
+     */
+    nullzero?: boolean;
     color?: PanelColorFormat;
     colorSecond?: PanelColorFormat;
     mask?: DatetimeMask | NumericMask;
@@ -378,6 +383,11 @@ export type PanelItem = {
     };
   };
   jaql: WidgetJaql;
+  /**
+   * A filter widget dimension's own filter settings; a field it does not carry is read from the
+   * widget's style.
+   */
+  filterWidget?: FilterWidgetDtoItemSettings;
   disabled?: boolean;
   y2?: boolean;
   parent?: PanelItem;
@@ -711,7 +721,20 @@ export type TableWidgetStyle = {
   'colors/rows': boolean;
   'width/content': boolean;
   'width/window': boolean;
+  /** Whether long column titles wrap onto several lines. Fusion treats a missing value as off. */
+  'wordwrap/headers'?: boolean;
+  /** Whether long cell values wrap onto several lines. Fusion treats a missing value as off. */
+  'wordwrap/rows'?: boolean;
   pageSize: number;
+  /**
+   * Borders mode. Fusion edits these as a radio group, so at most one is `true`:
+   * `all` - every border, `grid` - inner borders only, `rows` - horizontal borders and the outer
+   * frame, `columns` - vertical borders and the outer frame.
+   */
+  'borders/all'?: boolean;
+  'borders/grid'?: boolean;
+  'borders/rows'?: boolean;
+  'borders/columns'?: boolean;
   /**
    * Whether the widget grows to fit all rows of the current page. Fusion treats a missing value
    * as enabled.
@@ -894,7 +917,7 @@ export type ScattermapWidgetStyle = WidgetContainerStyleOptions & {
   };
 };
 
-/** Currently, WidgetStyle for areamap is an empty object */
+/** Currently, WidgetStyle for areamap is an empty object. */
 export type AreamapWidgetStyle = {};
 
 export type CalendarHeatmapWidgetStyle = {
@@ -935,9 +958,9 @@ export type WidgetDtoNarration = {
     plural: string;
   }[];
   includeTrendAndForecast?: boolean;
-  /** When `true`, narrative is shown as soon as the widget loads */
+  /** When `true`, narrative is shown as soon as the widget loads. */
   autoShow?: boolean;
-  /** Narrative feedback actions */
+  /** Narrative feedback actions. */
   feedback?: {
     enabled?: boolean;
   };
@@ -976,7 +999,7 @@ export type WidgetStyle = {
 export type FilterWidgetDtoStyle = {
   /**
    * Rendering type of the filter. Canonical values match FilterWidgetFilterType
-   * ('members' | 'calendar' | 'range' | 'period' | 'condition' | 'rank');
+   * ('members' | 'calendar' | 'range' | 'period' | 'condition' | 'rank' | 'chips');
    * legacy DTOs may carry 'list' or a 'filter/<type>' subtype string.
    */
   filterType?: string;
@@ -1014,6 +1037,37 @@ export type FilterWidgetDtoStyle = {
    * stored by the host. Only meaningful when `filterType` is `'rank'`.
    */
   rankBy?: BaseJaql | FormulaJaql;
+  /**
+   * Set by the host on the copy of a widget it renders right after its editor applied it, never
+   * stored: a dashboard fits the widget's height to its filters once.
+   */
+  fitHeight?: boolean;
+  /**
+   * Whether the widget's title bar shows while the dashboard is not in edit mode.
+   * Missing — a widget saved before the setting existed — reads as `true`.
+   */
+  showTitle?: boolean;
+};
+
+/**
+ * A filter widget dimension item's own filter settings (`panels[dimension].items[i].filterWidget`):
+ * the per-dimension subset of {@link FilterWidgetDtoStyle}, same names and values.
+ * A field an item does not carry is read from the widget's style.
+ */
+export type FilterWidgetDtoItemSettings = Pick<
+  FilterWidgetDtoStyle,
+  | 'filterType'
+  | 'allowMultiselect'
+  | 'multiSelection'
+  | 'customizeTimeFrames'
+  | 'timeFrames'
+  | 'showAsChips'
+> & {
+  /**
+   * Rank — the JAQL of the measure this dimension ranks by. `null` is "no measure": the item
+   * carries it so it does not read the style's `rankBy`, which is the first dimension's.
+   */
+  rankBy?: FilterWidgetDtoStyle['rankBy'] | null;
 };
 
 export enum FiltersMergeStrategyEnum {

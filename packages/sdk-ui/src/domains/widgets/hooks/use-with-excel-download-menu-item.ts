@@ -24,7 +24,7 @@ export type UseWithExcelDownloadMenuParams = {
  * @param params.baseHeaderConfig - Base header config.
  * @param params.enabled - When false, returns `baseHeaderConfig` unchanged.
  * @param params.onDownloadExcel - Invoked with `mergeRows` false for "Repeat rows", true for "Merge rows".
- * @returns Header config to pass to {@link WidgetContainer}
+ * @returns Header config to pass to {@link WidgetContainer}.
  */
 export function useWithExcelDownloadMenuItem({
   baseHeaderConfig,

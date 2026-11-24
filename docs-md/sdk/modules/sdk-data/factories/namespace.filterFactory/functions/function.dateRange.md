@@ -16,16 +16,16 @@ Creates a filter that keeps rows between a start and an end at the given date le
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `level` | [`LevelAttribute`](../../../interfaces/interface.LevelAttribute.md) | Date [LevelAttribute](../../../interfaces/interface.LevelAttribute.md) to filter on |
-| `from`? | `Date` \| `string` | Optional `Date` or ISO-format string |
-| `to`? | `Date` \| `string` | Optional `Date` or ISO-format string |
-| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter |
+| `level` | [`LevelAttribute`](../../../interfaces/interface.LevelAttribute.md) | Date [LevelAttribute](../../../interfaces/interface.LevelAttribute.md) to filter on. |
+| `from`? | `Date` \| `string` | Optional `Date` or ISO-format string. |
+| `to`? | `Date` \| `string` | Optional `Date` or ISO-format string. |
+| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter. |
 
 ## Returns
 
 [`Filter`](../../../interfaces/interface.Filter.md)
 
-A filter instance
+A filter instance.
 
 ## Remarks
 

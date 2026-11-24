@@ -1,5 +1,5 @@
 /**
- * Registry of all tracking events
+ * Registry of all tracking events.
  *
  * This registry contains tracking events and their configurations.
  * Each configuration specifies whether the event should be sent to the server (`internal`)

@@ -1,9 +1,10 @@
-import { Filter } from '@sisense/sdk-data';
+import { createAttribute, type Filter, filterFactory } from '@sisense/sdk-data';
 import { fireEvent, render } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { mockToken, mockUrl } from '@/__mocks__/msw';
 import { MockedSisenseContextProvider } from '@/__test-helpers__';
-import { SisenseContextProviderProps } from '@/props';
+import type { SisenseContextProviderProps } from '@/props';
 
 import { CustomFilterTile } from './custom-filter-tile.js';
 
@@ -99,5 +100,72 @@ describe('CustomFilterTile', () => {
       </MockedSisenseContextProvider>,
     );
     expect(await findByLabelText('Filter tile menu')).toBeInTheDocument();
+  });
+  it('should show the filter jaql without its internal properties and leave the filter as it was', async () => {
+    const customFilter = filterFactory.customFilter(
+      createAttribute({
+        name: 'Condition',
+        type: 'text-attribute',
+        expression: '[Commerce.Condition]',
+      }),
+      { custom: true, isAdvanced: true, members: ['New', 'Used'] },
+    );
+    const { getByText, getByTestId } = render(
+      <MockedSisenseContextProvider {...contextProviderProps}>
+        <CustomFilterTile
+          filter={customFilter}
+          onUpdate={() => {}}
+          tileDesignOptions={{ header: { isCollapsible: true } }}
+        />
+      </MockedSisenseContextProvider>,
+    );
+    await userEvent.click(getByTestId('expand-collapse-button'));
+
+    expect(JSON.parse(getByText(/"members"/).textContent ?? '')).toEqual({
+      members: ['New', 'Used'],
+    });
+    expect(customFilter.jaql().jaql.filter).toMatchObject({ custom: true, isAdvanced: true });
+  });
+
+  it('should leave all three internal properties out of the display and keep them in the stored jaql', async () => {
+    const stored = {
+      custom: true,
+      isAdvanced: true,
+      filterType: 'advanced',
+      members: ['New', 'Used'],
+    };
+    const storedFilter = filterFactory.customFilter(
+      createAttribute({
+        name: 'Condition',
+        type: 'text-attribute',
+        expression: '[Commerce.Condition]',
+      }),
+      { members: ['New', 'Used'] },
+    );
+    const storedJaql = storedFilter.jaql();
+    vi.spyOn(storedFilter, 'jaql').mockReturnValue({
+      ...storedJaql,
+      jaql: { ...storedJaql.jaql, filter: stored },
+    });
+    const { getByText, getByTestId } = render(
+      <MockedSisenseContextProvider {...contextProviderProps}>
+        <CustomFilterTile
+          filter={storedFilter}
+          onUpdate={() => {}}
+          tileDesignOptions={{ header: { isCollapsible: true } }}
+        />
+      </MockedSisenseContextProvider>,
+    );
+    await userEvent.click(getByTestId('expand-collapse-button'));
+
+    expect(JSON.parse(getByText(/"members"/).textContent ?? '')).toEqual({
+      members: ['New', 'Used'],
+    });
+    expect(stored).toEqual({
+      custom: true,
+      isAdvanced: true,
+      filterType: 'advanced',
+      members: ['New', 'Used'],
+    });
   });
 });

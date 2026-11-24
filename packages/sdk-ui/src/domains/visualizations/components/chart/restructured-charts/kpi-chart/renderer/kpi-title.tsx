@@ -1,8 +1,8 @@
-import { RefObject } from 'react';
+import type { RefObject } from 'react';
 
-import { KpiTextStyleInternal } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
+import type { KpiTextStyleInternal } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
 import { useThemeContext } from '@/infra/contexts/theme-provider/index.js';
-import { KpiTitleAlign } from '@/types';
+import type { KpiTitleAlign } from '@/types';
 
 import { PeriodText, TitleArea, TitleText } from './kpi-card-styles.js';
 

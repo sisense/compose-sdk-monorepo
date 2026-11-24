@@ -1,31 +1,31 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
-import { DataSource, Filter, FilterRelations } from '@sisense/sdk-data';
+import type { DataSource, Filter, FilterRelations } from '@sisense/sdk-data';
 
 import type {
   CustomDataCellFormatter,
   CustomHeaderCellFormatter,
 } from '@/domains/visualizations/components/pivot-table/formatters/types';
-import { PivotTableDataOptions } from '@/domains/visualizations/core/chart-data-options/types';
+import type { PivotTableDataOptions } from '@/domains/visualizations/core/chart-data-options/types';
 import type {
   PivotTableWidgetChangeEvent,
   PivotTableWidgetDrilldownSelectionsChangedEvent,
 } from '@/domains/widgets/change-events';
 import type { PivotTableDataPointEventHandler } from '@/props';
-import { PivotTableDrilldownOptions, PivotTableWidgetStyleOptions } from '@/types';
+import type { PivotTableDrilldownOptions, PivotTableWidgetStyleOptions } from '@/types';
 
-import { PivotTableWidgetConfig } from '../widget/widget-config';
+import type { PivotTableWidgetConfig } from '../widget/widget-config';
 
 export type { PivotTableWidgetChangeEvent, PivotTableWidgetDrilldownSelectionsChangedEvent };
 
 /**
- * Props for the {@link PivotTableWidget} component
+ * Props for the {@link PivotTableWidget} component.
  *
  * @public
  */
 export interface PivotTableWidgetProps {
   /**
-   * Data source the query is run against - e.g. `Sample ECommerce`
+   * Data source the query is run against - e.g. `Sample ECommerce`.
    *
    * If not specified, the query will use the `defaultDataSource` specified in the parent Sisense Context.
    *
@@ -34,42 +34,42 @@ export interface PivotTableWidgetProps {
   dataSource?: DataSource;
 
   /**
-   * Filters that will slice query results
+   * Filters that will slice query results.
    *
    * @category Data
    */
   filters?: Filter[] | FilterRelations;
 
   /**
-   * Filters that will highlight query results
+   * Filters that will highlight query results.
    *
    * @category Data
    */
   highlights?: Filter[];
 
   /**
-   * Configurations for how to interpret and present the data passed to the table
+   * Configurations for how to interpret and present the data passed to the table.
    *
    * @category Chart
    */
   dataOptions: PivotTableDataOptions;
 
   /**
-   * Style options for both the table and widget including the widget header
+   * Style options for both the table and widget including the widget header.
    *
    * @category Widget
    */
   styleOptions?: PivotTableWidgetStyleOptions;
 
   /**
-   * Configuration of the widget
+   * Configuration of the widget.
    *
    * @category Widget
    */
   config?: PivotTableWidgetConfig;
 
   /**
-   * React nodes to be rendered at the top of component, before the table
+   * React nodes to be rendered at the top of component, before the table.
    *
    * @category Widget
    * @internal
@@ -77,7 +77,7 @@ export interface PivotTableWidgetProps {
   topSlot?: ReactNode;
 
   /**
-   * React nodes to be rendered at the bottom of component, after the table
+   * React nodes to be rendered at the bottom of component, after the table.
    *
    * @category Widget
    * @internal
@@ -85,14 +85,14 @@ export interface PivotTableWidgetProps {
   bottomSlot?: ReactNode;
 
   /**
-   * Title of the widget
+   * Title of the widget.
    *
    * @category Widget
    */
   title?: string;
 
   /**
-   * Widget identifier
+   * Widget identifier.
    *
    * Used to identify the widget when exporting its data (for example, the "Download as Excel" action).
    *
@@ -101,28 +101,28 @@ export interface PivotTableWidgetProps {
   id?: string;
 
   /**
-   *  Description of the widget
+   *  Description of the widget.
    *
    * @category Widget
    */
   description?: string;
 
   /**
-   * Configuration for the pivot table drilldown
+   * Configuration for the pivot table drilldown.
    *
    * @category Widget
    */
   drilldownOptions?: PivotTableDrilldownOptions;
 
   /**
-   * Callback function that is called when the pivot table cell is clicked
+   * Callback function that is called when the pivot table cell is clicked.
    *
    * @category Callbacks
    */
   onDataPointClick?: PivotTableDataPointEventHandler;
 
   /**
-   * Callback function that is called when the pivot table cell is right-clicked
+   * Callback function that is called when the pivot table cell is right-clicked.
    *
    * @category Callbacks
    */
@@ -177,7 +177,7 @@ export interface PivotTableWidgetProps {
    * Invoked when the widget state changes (e.g. drilldown selections).
    * See {@link PivotTableWidgetChangeEvent} for event types.
    *
-   * @param event - The change event that occurred
+   * @param event - The change event that occurred.
    * @internal
    */
   onChange?: (event: PivotTableWidgetChangeEvent) => void;

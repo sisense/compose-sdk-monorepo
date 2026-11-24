@@ -1,5 +1,5 @@
-import { TableDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
-import { TableStyleOptions } from '@/types';
+import type { TableDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
+import type { TableStyleOptions } from '@/types';
 
 export const translateTableStyleOptionsToDesignOptions = (
   styleOptions: TableStyleOptions,
@@ -10,5 +10,6 @@ export const translateTableStyleOptionsToDesignOptions = (
     header: styleOptions.header,
     rows: styleOptions.rows,
     columns: styleOptions.columns,
+    borders: styleOptions.borders,
   };
 };

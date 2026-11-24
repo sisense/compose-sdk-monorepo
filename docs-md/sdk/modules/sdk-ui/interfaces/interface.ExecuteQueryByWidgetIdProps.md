@@ -12,7 +12,7 @@ Props for [ExecuteQueryByWidgetId](../fusion-assets/function.ExecuteQueryByWidge
 
 > **children**?: (`queryState`) => `ReactNode`
 
-Function as child component that is called to render the query results
+Function as child component that is called to render the query results.
 
 #### Parameters
 
@@ -30,9 +30,9 @@ Function as child component that is called to render the query results
 
 > **count**?: `number`
 
-Number of rows to return in the query result
+Number of rows to return in the query result.
 
-If not specified, the default value is `20000`
+If not specified, the default value is `20000`.
 
 ***
 
@@ -40,7 +40,7 @@ If not specified, the default value is `20000`
 
 > **dashboardOid**: `string`
 
-Identifier of the dashboard that contains the widget
+Identifier of the dashboard that contains the widget.
 
 ***
 
@@ -50,7 +50,7 @@ Identifier of the dashboard that contains the widget
 
 Filters that will slice query results.
 
-The provided filters will be merged with the existing widget filters based on `filtersMergeStrategy`
+The provided filters will be merged with the existing widget filters based on `filtersMergeStrategy`.
 
 ***
 
@@ -83,7 +83,7 @@ query. To clear a highlight, remove it from the array.
 
 > **includeDashboardFilters**?: `boolean`
 
-Boolean flag whether to include dashboard filters in the widget's `filters` and `highlights`
+Boolean flag whether to include dashboard filters in the widget's `filters` and `highlights`.
 
 If not specified, the default value is `false`.
 
@@ -104,7 +104,7 @@ On older versions, the query still succeeds and `rowCount` stays `undefined`.
 
 Not supported for pivot table widgets.
 
-If not specified, the default value is `false`
+If not specified, the default value is `false`.
 
 ***
 
@@ -112,9 +112,9 @@ If not specified, the default value is `false`
 
 > **offset**?: `number`
 
-Offset of the first row to return
+Offset of the first row to return.
 
-If not specified, the default value is `0`
+If not specified, the default value is `0`.
 
 ***
 
@@ -148,7 +148,7 @@ const onBeforeQuery = useCallback((jaql) => {
 
 > **onDataChanged**?: (`data`, `queryParams`) => `void`
 
-Callback function that is evaluated when query results are ready
+Callback function that is evaluated when query results are ready.
 
 #### Parameters
 
@@ -167,4 +167,4 @@ Callback function that is evaluated when query results are ready
 
 > **widgetOid**: `string`
 
-Identifier of the widget
+Identifier of the widget.

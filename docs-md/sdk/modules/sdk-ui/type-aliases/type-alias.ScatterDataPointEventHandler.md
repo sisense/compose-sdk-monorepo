@@ -6,7 +6,7 @@ title: ScatterDataPointEventHandler
 
 > **ScatterDataPointEventHandler**: (`point`, `nativeEvent`) => `void`
 
-Click handler for when a scatter data point is clicked
+Click handler for when a scatter data point is clicked.
 
 ## Parameters
 

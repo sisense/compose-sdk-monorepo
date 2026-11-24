@@ -1,6 +1,6 @@
-import { Attribute, LevelAttribute } from '@sisense/sdk-data';
+import type { Attribute, LevelAttribute } from '@sisense/sdk-data';
 
-import { NlqTranslationError } from '../../../types.js';
+import type { NlqTranslationError } from '../../../types.js';
 import { isDateLevelAttribute } from '../utils/attribute-helpers.js';
 import { getDateColumnDisplayName } from './datetime-validation-utils.js';
 

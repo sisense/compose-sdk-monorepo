@@ -1,26 +1,27 @@
 /* eslint-disable vitest/expect-expect */
-
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-import {
+import type {
+  Attribute,
   BaseJaql,
+  DateLevelJaql,
+  DimensionalCalculatedMeasure,
+  FilterJaql,
+  PivotJaql,
+} from '@sisense/sdk-data';
+import {
+  DateLevels,
   DimensionalAttribute,
   DimensionalBaseMeasure,
   DimensionalCalculatedAttribute,
-  DimensionalCalculatedMeasure,
-  FilterJaql,
+  isLevelAttribute,
   JaqlSortDirection,
+  type LevelAttribute,
   MetadataTypes,
-  PivotJaql,
 } from '@sisense/sdk-data';
 import { measureFactory } from '@sisense/sdk-data';
 import isObject from 'lodash-es/isObject';
 
 import { Commerce } from '../../../../__test-helpers__/sample-ecommerce';
-import {
+import type {
   AnyColumn,
   BoxplotChartDataOptions,
   PivotTableDataOptions,
@@ -28,7 +29,8 @@ import {
   StyledMeasureColumn,
   TableDataOptions,
 } from '../../../../domains/visualizations/core/chart-data-options/types.js';
-import {
+import { normalizeColumn } from '../../../../domains/visualizations/core/chart-data-options/utils.js';
+import type {
   CartesianChartDataOptions,
   CategoricalChartDataOptions,
   IndicatorChartDataOptions,
@@ -36,16 +38,20 @@ import {
   SankeyChartDataOptions,
   ScatterChartDataOptions,
 } from '../../../../types.js';
+import { getWidgetMetadata } from '../../built-in-widgets/get-widget-metadata.js';
+import { settingDefaultsOf } from '../../widget-metadata/settings.js';
 import { toSankeyPanels } from '../../widget-model/widget-model-translator/to-widget-dto-panels.js';
 import { jaqlMock } from './__mocks__/jaql-mock.js';
 import {
   createDataColumn,
   createDataOptionsFromPanels,
   createPanelItem,
+  extractBoxplotBoxType,
   extractDataOptions,
 } from './translate-widget-data-options.js';
-import { BoxplotWidgetStyle, CurrencyPosition, PanelItem } from './types.js';
-import { Panel, WidgetStyle } from './types.js';
+import type { BoxplotWidgetStyle, DatetimeMask, PanelItem } from './types.js';
+import { CurrencyPosition } from './types.js';
+import type { Panel, WidgetStyle } from './types.js';
 
 const styleMock = {} as WidgetStyle;
 
@@ -456,11 +462,7 @@ describe('utils for widget data options translation', () => {
       });
 
       it('should return correct data options for cartesian chart', () => {
-        const {
-          // eslint-disable-next-line no-unused-vars
-          sort,
-          ...costAggregatedWithoutSort
-        } = jaqlMock.costAggregated;
+        const { sort, ...costAggregatedWithoutSort } = jaqlMock.costAggregated;
         const panels: Panel[] = [
           {
             name: 'categories',
@@ -684,6 +686,28 @@ describe('utils for widget data options translation', () => {
 
         verifyColumn(value, panels[0].items[0]);
         verifyColumn(category!, panels[1].items[0]);
+      });
+
+      it.each([true, false])(
+        "should read the kpi value item's format.nullzero %s as treatNullDataAsZeros",
+        (nullzero) => {
+          const panels: Panel[] = [
+            { name: 'value', items: [{ jaql: jaqlMock.costAggregated, format: { nullzero } }] },
+            { name: 'category', items: [{ jaql: jaqlMock.date }] },
+          ];
+
+          const { value } = extractDataOptions('kpi', panels, styleMock) as KpiChartDataOptions;
+
+          expect((value as StyledMeasureColumn).treatNullDataAsZeros).toBe(nullzero);
+        },
+      );
+
+      it('should leave treatNullDataAsZeros unset when the kpi value item has no nullzero', () => {
+        const panels: Panel[] = [{ name: 'value', items: [{ jaql: jaqlMock.costAggregated }] }];
+
+        const { value } = extractDataOptions('kpi', panels, styleMock) as KpiChartDataOptions;
+
+        expect(value).not.toHaveProperty('treatNullDataAsZeros');
       });
 
       it('should omit category from kpi data options when the panel is empty', () => {
@@ -983,10 +1007,29 @@ describe('utils for widget data options translation', () => {
         } as BoxplotWidgetStyle;
 
         const dataOptions = extractDataOptions('chart/boxplot', panels, style);
-        const { category, value } = dataOptions as BoxplotChartDataOptions;
+        const { category, value, boxType } = dataOptions as BoxplotChartDataOptions;
 
         verifyColumn(category[0]!, panels[0].items[0]);
-        verifyColumn(value[0]!, panels[1].items[0]);
+        verifyColumn(value[0], panels[1].items[0]);
+        // `boxType` is required, so a style with no whisker option selected reads as the default.
+        expect(boxType).toBe('iqr');
+      });
+
+      // Not a duplicate of the case above: that one reads a style with no `whisker` key at all
+      // through `extractDataOptions`; this one reads a whisker object whose flags are all false,
+      // and pins the fallback to the default the manifest declares.
+      it('reads the box type of a boxplot with no whisker option selected as the declared default', () => {
+        const style = {
+          whisker: { 'whisker/iqr': false, 'whisker/extremums': false, 'whisker/deviation': false },
+          outliers: { enabled: false },
+        } as BoxplotWidgetStyle;
+        const { boxType: declaredDefault } = settingDefaultsOf(
+          getWidgetMetadata().find(({ key }) => key === 'boxplot')?.dataPanel?.config?.settings,
+        );
+
+        // The read default and the manifest's declared default are the same box type.
+        expect(declaredDefault).toBe('iqr');
+        expect(extractBoxplotBoxType(style)).toBe(declaredDefault);
       });
 
       it('should return sankey seriesToColorMap for multi-column hand-picked colors', () => {
@@ -1191,11 +1234,7 @@ describe('utils for widget data options translation', () => {
       });
 
       it('should return correct data options for cartesian chart', () => {
-        const {
-          // eslint-disable-next-line no-unused-vars
-          sort,
-          ...costAggregatedWithoutSort
-        } = jaqlMock.costAggregated;
+        const { sort, ...costAggregatedWithoutSort } = jaqlMock.costAggregated;
         const panels: Panel[] = [
           {
             name: 'categories',
@@ -1234,6 +1273,79 @@ describe('utils for widget data options translation', () => {
 
   describe('createPanelItem', () => {
     const paletteColors = ['red', 'blue', 'green'];
+
+    describe('a datetime calculated dimension at a date level', () => {
+      // As Fusion stores it on a widget panel item. The JAQL type has no date level fields and the
+      // mask type lists every level, while Fusion stores a partial mask, so both are asserted; the
+      // level fields and the mask entries are typed.
+      const cdItem = (levelFields: DateLevelJaql, mask: Partial<DatetimeMask>): PanelItem => ({
+        jaql: {
+          ...jaqlMock.calculatedDimension,
+          formula: 'AddMonths([A1],[B2])',
+          context: {
+            '[A1]': { dim: '[Commerce.Date]', datatype: 'datetime', title: 'Date' },
+            '[B2]': { dim: '[Commerce.Quantity]', datatype: 'numeric', title: 'Quantity' },
+          },
+          datatype: 'datetime',
+          ...levelFields,
+        } as unknown as PanelItem['jaql'],
+        format: { mask: mask as DatetimeMask },
+      });
+
+      it('reads the level and mask, acts as a date level and writes them back', () => {
+        const item = cdItem({ level: 'years' }, { years: 'yyyy', months: 'MM/yyyy' });
+        const styledColumn = createDataColumn(item) as StyledColumn;
+        const column = styledColumn.column as LevelAttribute;
+
+        expect(isLevelAttribute(column)).toBe(true);
+        expect(MetadataTypes.isCalculatedAttribute(column)).toBe(true);
+        expect(column.type).toBe(MetadataTypes.DateLevel);
+        expect(column.granularity).toBe(DateLevels.Years);
+        expect(column.getFormat()).toBe('yyyy');
+
+        // the save path normalizes the column first, as for a date column
+        const roundTripped = createPanelItem(normalizeColumn(styledColumn));
+        expect(roundTripped.jaql).toMatchObject({ type: 'calculated_dimension', level: 'years' });
+        expect(roundTripped.format?.mask).toMatchObject({ years: 'yyyy' });
+      });
+
+      it('reads an Hours level with its minutes mask key and writes it back', () => {
+        const item = cdItem({ dateTimeLevel: 'minutes', bucket: '60' }, { minutes: 'HH:mm' });
+        const styledColumn = createDataColumn(item) as StyledColumn;
+
+        expect((styledColumn.column as LevelAttribute).granularity).toBe(DateLevels.Hours);
+        expect((styledColumn.column as LevelAttribute).getFormat()).toBe('HH:mm');
+
+        const roundTripped = createPanelItem(normalizeColumn(styledColumn));
+        expect(roundTripped.jaql).toMatchObject({ dateTimeLevel: 'minutes', bucket: '60' });
+        expect(roundTripped.format?.mask).toMatchObject({ minutes: 'HH:mm' });
+      });
+
+      it('writes a sub-day mask under `dateAndTime` too, the key Fusion draws it with', () => {
+        // Fusion keys an item whose jaql carries `dateTimeLevel` under `dateAndTime`, not under
+        // the granularity. The granularity key stays so widgets the SDK already wrote, and the
+        // reader, keep finding the format. No Fusion-saved `.dash` fixture in this repo carries
+        // `dateTimeLevel`, so this item is built from Fusion's own rule, not from observed data.
+        const item = cdItem({ dateTimeLevel: 'minutes', bucket: '60' }, { minutes: 'HH:mm' });
+        const styledColumn = createDataColumn(item) as StyledColumn;
+
+        const roundTripped = createPanelItem(normalizeColumn(styledColumn));
+        expect(roundTripped.format?.mask).toMatchObject({
+          minutes: 'HH:mm',
+          dateAndTime: 'HH:mm',
+        });
+      });
+
+      it('keeps a datetime calculated dimension with no level as a plain one', () => {
+        const item = cdItem({}, { years: 'yyyy' });
+        const styledColumn = createDataColumn(item) as StyledColumn;
+
+        expect(isLevelAttribute(styledColumn.column as Attribute)).toBe(false);
+        const roundTripped = createPanelItem(normalizeColumn(styledColumn));
+        expect(roundTripped.jaql).not.toHaveProperty('level');
+        expect(roundTripped.format?.mask).toBeUndefined();
+      });
+    });
 
     it('round-trips attribute column with sort, isColored, subtotals, width, continuous, color, panel', () => {
       const panelItem: PanelItem = {

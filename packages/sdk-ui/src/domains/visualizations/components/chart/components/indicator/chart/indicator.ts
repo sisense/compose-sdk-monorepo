@@ -1,23 +1,11 @@
-/* eslint-disable max-params */
-
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
-/* eslint-disable @typescript-eslint/restrict-template-expressions */
-
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-
-/* eslint-disable @typescript-eslint/restrict-plus-operands */
 import { prepareTickerOptions } from '@/domains/visualizations/components/chart/components/indicator/indicator-legacy-chart-options/prepare-ticker-options.js';
 import { TranslatableError } from '@/infra/translation/translatable-error.js';
 
-import { IndicatorLegacyChartDataOptions } from '../indicator-legacy-chart-data-options.js';
-import {
+import type { IndicatorLegacyChartDataOptions } from '../indicator-legacy-chart-data-options.js';
+import type {
   GaugeOptions,
   LegacyIndicatorChartOptions,
   LegacyIndicatorChartTypes,
-  NumericBarOptions,
   NumericSimpleOptions,
 } from '../types.js';
 import { Gauge } from './gauge.js';
@@ -40,7 +28,6 @@ export class Indicator {
    * @returns
    */
   getService(type: LegacyIndicatorChartTypes) {
-    // eslint-disable-next-line default-case
     switch (type) {
       case 'numericSimple':
         return $numericSimple;
@@ -85,7 +72,7 @@ export class Indicator {
       return;
     }
 
-    this.calculateRelativeSizes(legacyDataOptions, options as NumericBarOptions, baseMeasure.value);
+    this.calculateRelativeSizes(legacyDataOptions, options, baseMeasure.value);
     this.setTextOptions(options, baseMeasure.size);
     (typeService as NumericSimple | NumericBar | Gauge).render(
       canvas,

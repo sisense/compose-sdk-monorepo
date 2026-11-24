@@ -1,5 +1,5 @@
-import { ChartData } from '@/domains/visualizations/core/chart-data/types';
-import { NumberFormatConfig } from '@/types';
+import type { ChartData } from '@/domains/visualizations/core/chart-data/types';
+import type { NumberFormatConfig } from '@/types';
 
 /**
  * Computed comparison data for a KPI chart, as resolved by the data layer.
@@ -66,9 +66,10 @@ export type KpiChartData = {
   numberFormatConfig?: NumberFormatConfig;
   comparison?: KpiComparisonData;
   /**
-   * `null` points are gaps in the sparkline, never rendered as zero. `x` is the bucket's epoch
-   * for a date category and its plain ordinal otherwise, in which case `categoryDisplayValue`
-   * carries the bucket's own label — see `getKpiChartData`.
+   * `null` points are gaps in the sparkline (`getKpiChartData` draws them as `0` when the value's
+   * `treatNullDataAsZeros` is set). `x` is the bucket's epoch for a date category and its plain
+   * ordinal otherwise, in which case `categoryDisplayValue` carries the bucket's own label — see
+   * `getKpiChartData`.
    */
   sparklinePoints?: { x: number; y: number | null; categoryDisplayValue?: string }[];
 };

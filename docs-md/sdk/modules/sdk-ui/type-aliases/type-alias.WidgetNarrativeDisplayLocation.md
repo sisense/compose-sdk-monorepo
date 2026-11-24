@@ -8,9 +8,9 @@ title: WidgetNarrativeDisplayLocation
 
 Location where the narrative is displayed in the widget.
 
-- `above`: displayed above the widget
-- `below`: displayed below the widget
-- `alone`: displayed alone, without any other widget content
+- `above`: displayed above the widget.
+- `below`: displayed below the widget.
+- `alone`: displayed alone, without any other widget content.
 
 ## Default
 

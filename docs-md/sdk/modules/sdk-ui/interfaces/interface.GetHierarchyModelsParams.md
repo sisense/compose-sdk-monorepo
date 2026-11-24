@@ -42,9 +42,9 @@ The dimension for which to retrieve the hierarchies.
 
 > **enabled**?: `boolean`
 
-Boolean flag to control if the hook is executed
+Boolean flag to control if the hook is executed.
 
-If not specified, the default value is `true`
+If not specified, the default value is `true`.
 
 ***
 

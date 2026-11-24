@@ -1,16 +1,20 @@
 import { getPaletteColor } from '@/domains/visualizations/core/chart-data-options/coloring/utils.js';
 import { createDataColoringFunction } from '@/domains/visualizations/core/chart-data/data-coloring/create-data-coloring-function.js';
 import { scaleBrightness } from '@/shared/utils/color/color-interpolation.js';
-import { CompleteThemeSettingsInternal, DataColorOptions, RangeDataColorOptions } from '@/types';
+import type {
+  CompleteThemeSettingsInternal,
+  DataColorOptions,
+  RangeDataColorOptions,
+} from '@/types';
 
 import { CALENDAR_HEATMAP_COLORS } from '../constants.js';
-import { CalendarHeatmapChartData, CalendarHeatmapDataValue } from '../data.js';
+import type { CalendarHeatmapChartData, CalendarHeatmapDataValue } from '../data.js';
 
 /**
- * Returns the default color options for calendar heatmap chart
+ * Returns the default color options for calendar heatmap chart.
  *
- * @param themeSettings - Theme settings
- * @returns Default color options
+ * @param themeSettings - Theme settings.
+ * @returns Default color options.
  */
 export function getCalendarHeatmapDefaultColorOptions(
   themeSettings: CompleteThemeSettingsInternal,
@@ -30,8 +34,8 @@ export function getCalendarHeatmapDefaultColorOptions(
  * Creates a decorator function that applies data-driven coloring to calendar heatmap data values.
  * Uses a decorator pattern where the function accepts color options and returns a data transformer.
  *
- * @param colorOptions - Data color options configuration
- * @returns A decorator function that colors calendar heatmap data values
+ * @param colorOptions - Data color options configuration.
+ * @returns A decorator function that colors calendar heatmap data values.
  */
 export function withCalendarHeatmapDataColoring(
   colorOptions?: DataColorOptions,

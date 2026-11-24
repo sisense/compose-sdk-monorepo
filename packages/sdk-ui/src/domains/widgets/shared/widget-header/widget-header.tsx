@@ -4,19 +4,19 @@ import get from 'lodash-es/get';
 
 import { HeaderItemsRenderer } from '@/domains/shared/header';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types.js';
-import { WidgetContainerStyleOptions } from '@/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types.js';
+import type { WidgetContainerStyleOptions } from '@/types';
 
 import {
   WIDGET_HEADER_ITEM_SIZE,
   WIDGET_HEADER_ITEMS_GAP,
   WIDGET_HEADER_MIN_HEIGHT,
 } from './constants.js';
-import { WidgetHeaderConfig } from './types.js';
+import type { WidgetHeaderConfig } from './types.js';
 import { useResolvedWidgetHeaderItems } from './use-resolved-widget-header-items.js';
 
 export interface WidgetHeaderProps {
-  /** Style options for the widget header */
+  /** Style options for the widget header. */
   styleOptions?: WidgetContainerStyleOptions['header'];
   /**
    * Header configuration: every item that lands in the header — the widget's own (marked built-ins),

@@ -1,4 +1,5 @@
-import { RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 /**
  * An element's border-box size, in CSS pixels (matches `getBoundingClientRect`, which this hook

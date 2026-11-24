@@ -4,7 +4,7 @@ title: DateRangeFilterTileComponent
 
 # Class DateRangeFilterTileComponent
 
-Date Range Filter Tile Component
+Date Range Filter Tile Component.
 
 ## Example
 
@@ -62,8 +62,8 @@ Constructor for the `DateRangeFilterTileComponent`.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service |
-| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service |
+| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service. |
+| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service. |
 
 #### Returns
 
@@ -77,7 +77,7 @@ Constructor for the `DateRangeFilterTileComponent`.
 
 > **sisenseContextService**: [`SisenseContextService`](../contexts/class.SisenseContextService.md)
 
-Sisense context service
+Sisense context service.
 
 ***
 
@@ -85,7 +85,7 @@ Sisense context service
 
 > **themeService**: [`ThemeService`](../contexts/class.ThemeService.md)
 
-Theme service
+Theme service.
 
 ### Other
 
@@ -93,7 +93,7 @@ Theme service
 
 > **attribute**: [`LevelAttribute`](../../sdk-data/interfaces/interface.LevelAttribute.md)
 
-Date level attribute the filter is based on
+Date level attribute the filter is based on.
 
 ***
 
@@ -109,7 +109,7 @@ Configuration for the filter tile.
 
 > **dataSource**: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md) \| `undefined`
 
-Data source the query is run against - e.g. `Sample ECommerce`
+Data source the query is run against - e.g. `Sample ECommerce`.
 
 If not specified, the query will use the `defaultDataSource` specified in the parent Sisense Context.
 
@@ -155,4 +155,4 @@ If not specified, the latest date of the target date-level attribute will be use
 
 > **title**: `string`
 
-Filter tile title
+Filter tile title.

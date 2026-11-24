@@ -1,37 +1,33 @@
 import { useCallback } from 'react';
 
-import { DataSource } from '@sisense/sdk-data';
+import type { DataSource } from '@sisense/sdk-data';
 import { useQuery } from '@tanstack/react-query';
 
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { withTracking } from '@/infra/decorators/hook-decorators';
 import { widgetComposer } from '@/modules/analytics-composer';
-import { HookEnableParam } from '@/shared/hooks/types';
+import type { HookEnableParam } from '@/shared/hooks/types';
 
 import { useChatApi } from './api/chat-api-provider.js';
-import { ChatRestApi } from './api/chat-rest-api.js';
-import {
-  GetNlqResultRequest,
-  NLQ_RESULT_CHART_TYPES,
-  NlqResult,
-  NlqResultChartType,
-} from './api/types.js';
+import type { ChatRestApi } from './api/chat-rest-api.js';
+import type { GetNlqResultRequest, NlqResult, NlqResultChartType } from './api/types.js';
+import { NLQ_RESULT_CHART_TYPES } from './api/types.js';
 
 /** @public */
 export interface GetNlqResultParams {
-  /** Data source for queries to run against */
+  /** Data source for queries to run against. */
   dataSource: DataSource;
 
-  /** Text containing the natural language query */
+  /** Text containing the natural language query. */
   query: string;
 
-  /** Possible chart types to be used in NLQ results */
+  /** Possible chart types to be used in NLQ results. */
   chartTypes?: NlqResultChartType[];
 
   /**
-   * Enable suggested axis titles in generated widget
+   * Enable suggested axis titles in generated widget.
    *
-   * If not specified, the default value is `false`
+   * If not specified, the default value is `false`.
    *
    * @internal
    */
@@ -39,14 +35,14 @@ export interface GetNlqResultParams {
 }
 
 /**
- * Result type for NLQ request execution
+ * Result type for NLQ request execution.
  *
  * @internal
  */
 export interface ExecuteGetNlqResult {
-  /** Raw NLQ response from API for additional processing */
+  /** Raw NLQ response from API for additional processing. */
   nlqResult: NlqResult | undefined;
-  /** Processed widget props ready for rendering */
+  /** Processed widget props ready for rendering. */
   widgetProps: WidgetProps | undefined;
 }
 
@@ -72,9 +68,9 @@ export function prepareGetNlqResultPayload(params: GetNlqResultParams): {
 /**
  * Executes a natural language query request and returns processed widget props along with the raw response.
  *
- * @param params - NLQ query parameters
- * @param api - Chat REST API instance
- * @returns Promise resolving to processed widget props and raw response
+ * @param params - NLQ query parameters.
+ * @param api - Chat REST API instance.
+ * @returns Promise resolving to processed widget props and raw response.
  * @internal
  */
 export async function executeGetNlqResult(
@@ -110,22 +106,22 @@ export interface UseGetNlqResultParams extends GetNlqResultParams, HookEnablePar
  * @public
  */
 export interface UseGetNlqResultState {
-  /** Whether the data fetching is loading */
+  /** Whether the data fetching is loading. */
   isLoading: boolean;
-  /** Whether the data fetching has failed */
+  /** Whether the data fetching has failed. */
   isError: boolean;
-  /** Whether the data fetching has succeeded */
+  /** Whether the data fetching has succeeded. */
   isSuccess: boolean;
-  /** The result data */
+  /** The result data. */
   data: WidgetProps | undefined;
-  /** The error if any occurred */
+  /** The error if any occurred. */
   error: unknown;
-  /** Callback to trigger a refetch of the data */
+  /** Callback to trigger a refetch of the data. */
   refetch: () => void;
 }
 
 /**
- * @param params - {@link UseGetNlqResultParams}
+ * @param params - {@link UseGetNlqResultParams}.
  */
 export const useGetNlqResultInternal = (params: UseGetNlqResultParams): UseGetNlqResultState => {
   const { contextTitle, request } = prepareGetNlqResultPayload(params);
@@ -173,7 +169,7 @@ export const useGetNlqResultInternal = (params: UseGetNlqResultParams): UseGetNl
  *   }
  * );
  * ```
- * @returns NLQ load state that contains the status of the execution, the result (data) as WidgetProps
+ * @returns NLQ load state that contains the status of the execution, the result (data) as WidgetProps.
  * @group Generative AI
  *
  * @beta

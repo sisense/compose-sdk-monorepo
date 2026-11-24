@@ -71,7 +71,7 @@ VITE_APP_SISENSE_TOKEN=your-api-token
 
 Without these values, the dev server starts but shows a "Configuration required" warning instead of live data.
 
-**Note:** To deploy the plugin to your Sisense Fusion instance, use an API token for a user with the 'Admin' role (see [Step 7](#7-deploy-to-sisense-fusion)).
+**Note:** To deploy the plugin to your Sisense Fusion instance, use an API token for a user with the 'Admin' role (see [Step 7](#_7-deploy-to-sisense-fusion)).
 
 ---
 
@@ -198,7 +198,7 @@ For Vue and Angular integration, see the [Framework Integration](./plugin-devx-r
 
 Once your plugin is built, you can deploy it directly to a Sisense Fusion instance.
 
-Make sure `.env.local` contains your Sisense URL and an API token for a user with the 'Admin' role (see [Step 2](#2-set-up-environment-variables)), then run:
+Make sure `.env.local` contains your Sisense URL and an API token for a user with the 'Admin' role (see [Step 2](#_2-set-up-environment-variables)), then run:
 
 ```bash
 # npm

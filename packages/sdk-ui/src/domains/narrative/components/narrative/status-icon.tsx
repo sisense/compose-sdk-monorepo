@@ -36,7 +36,6 @@ export function NarrativeStatusIcon({ status }: { status: NarrativeInsightStatus
       focusable="false"
       style={{ flexShrink: 0 }}
     >
-      {/* eslint-disable-next-line security/detect-object-injection -- `status` is a three-member string union, not external input */}
       {STATUS_GLYPHS[status].map((d) => (
         <path key={d.slice(0, 24)} d={d} fill="currentColor" />
       ))}

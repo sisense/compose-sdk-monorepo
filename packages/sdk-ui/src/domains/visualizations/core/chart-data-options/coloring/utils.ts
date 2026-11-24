@@ -1,4 +1,4 @@
-import { Color } from '../../../../../types';
+import type { Color } from '../../../../../types';
 import { DEFAULT_PALETTE_COLORS } from './consts';
 
 /**

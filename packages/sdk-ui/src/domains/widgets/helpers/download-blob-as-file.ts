@@ -3,8 +3,8 @@ const DEFAULT_FILENAME = 'file';
 /**
  * Triggers a browser file download from a Blob.
  *
- * @param blob - Blob to download
- * @param filename - Suggested file name
+ * @param blob - Blob to download.
+ * @param filename - Suggested file name.
  */
 export function downloadBlobAsFile(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
@@ -23,8 +23,8 @@ export function downloadBlobAsFile(blob: Blob, filename: string): void {
 /**
  * Normalizes a file name by removing invalid characters and keeping the extension.
  *
- * @param rawFileName - Raw file name
- * @returns Normalized file name
+ * @param rawFileName - Raw file name.
+ * @returns Normalized file name.
  */
 export function normalizeFileName(rawFileName: string): string {
   const lastDotIndex = rawFileName.lastIndexOf('.');

@@ -1,8 +1,22 @@
-import { createAttribute, filterFactory } from '@sisense/sdk-data';
+import {
+  createAttribute,
+  createDimensionalElementFromJaql,
+  type Filter,
+  filterFactory,
+  isRankingFilter,
+  measureFactory,
+} from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
 import type { FormulaColumn } from '../types';
-import { applyFieldScopedFilters, draftToMeasure, liftFieldScopedFilters } from './formula-draft';
+import {
+  applyFieldScopedFilters,
+  buildContext,
+  draftToAttribute,
+  draftToMeasure,
+  extractTokenNames,
+  liftFieldScopedFilters,
+} from './formula-draft';
 
 const dataSource = { title: 'Sample ECommerce', live: false };
 const revenue = createAttribute({
@@ -22,6 +36,20 @@ const columns: FormulaColumn[] = [
   { name: 'Cost', type: 'numeric', element: cost },
 ];
 const revenueFilter = filterFactory.greaterThan(revenue, 100);
+
+describe('extractTokenNames', () => {
+  it('reads the tokens as the editor does: a bracket inside a text value hides no token after it', () => {
+    expect(extractTokenNames("CONCAT('a[b', [Cost])")).toEqual(['Cost']);
+    expect(extractTokenNames("[Revenue] + LEN('[x]') + [Cost] + [Revenue]")).toEqual([
+      'Revenue',
+      'Cost',
+    ]);
+  });
+
+  it('puts such a token in the context, so the formula still saves and previews', () => {
+    expect(buildContext("CONCAT('a[b', [Cost])", columns)).toEqual({ Cost: cost });
+  });
+});
 
 describe('applyFieldScopedFilters', () => {
   it('scopes only the filtered field’s own aggregation, not the whole formula', () => {
@@ -65,10 +93,41 @@ describe('applyFieldScopedFilters', () => {
     expect(expression).toBe('([Revenue], [csdkFilter0])');
   });
 
+  it('leaves out the filter of a token the formula no longer has, rather than filter it all', () => {
+    // `SUM([Revenue]) - SUM([Cost])` with `[Revenue]` filtered, and `SUM([Revenue]) - ` then deleted.
+    const { expression, filterContext } = applyFieldScopedFilters('SUM([Cost])', {
+      Revenue: revenueFilter,
+    });
+    expect(expression).toBe('SUM([Cost])');
+    expect(filterContext).toEqual({});
+  });
+
   it('returns the expression unchanged when there are no filters', () => {
     const { expression, filterContext } = applyFieldScopedFilters('SUM([Revenue])', {});
     expect(expression).toBe('SUM([Revenue])');
     expect(Object.keys(filterContext)).toHaveLength(0);
+  });
+
+  it('leaves out an Include all filter, which constrains nothing', () => {
+    const { expression, filterContext } = applyFieldScopedFilters('SUM([Revenue])', {
+      Revenue: filterFactory.members(revenue, []),
+    });
+    expect(expression).toBe('SUM([Revenue])');
+    expect(filterContext).toEqual({});
+  });
+});
+
+describe('draftToAttribute', () => {
+  it('makes the formula a calculated dimension, its tokens in the context', () => {
+    const attribute = draftToAttribute(
+      { title: '', expression: "CASE WHEN [Cost] < 50 THEN 'Low' ELSE 'High' END", context: {} },
+      columns,
+    );
+    const jaql = attribute.jaql(true) as { formula: string; context: Record<string, unknown> };
+
+    expect(attribute.name).toBe('Custom formula');
+    expect(jaql.formula).toBe("CASE WHEN [Cost] < 50 THEN 'Low' ELSE 'High' END");
+    expect(Object.keys(jaql.context)).toEqual(['[Cost]']);
   });
 });
 
@@ -107,6 +166,45 @@ describe('draftToMeasure', () => {
     );
     expect(measure.context['[csdkFilter0]']).toBe(kept);
     expect(measure.context['[csdkFilter1]']).toBe(revenueFilter);
+  });
+
+  it('keeps a token filter ranked by a formula through JAQL, both ways, as Fusion stores it', () => {
+    const brand = createAttribute({
+      name: 'Brand',
+      type: 'text-attribute',
+      expression: '[Commerce.Brand]',
+      dataSource,
+    });
+    const perUnit = measureFactory.customFormula('SUM([Revenue]) / 2', 'SUM([Revenue]) / 2', {
+      Revenue: revenue,
+    });
+    const measure = draftToMeasure(
+      {
+        title: 'Brands',
+        expression: 'COUNT([Brand])',
+        context: { Brand: brand },
+        columnFilters: { Brand: filterFactory.topRanking(brand, perUnit, 10) },
+      },
+      columns,
+    );
+
+    // Out: the filter's `by` carries the formula with its own context.
+    const stored = (measure.jaql(true) as { context: Record<string, { filter: object }> }).context[
+      '[csdkFilter0]'
+    ];
+    expect(stored.filter).toEqual({
+      top: 10,
+      by: expect.objectContaining({
+        formula: 'SUM([Revenue]) / 2',
+        context: { '[Revenue]': expect.objectContaining({ dim: '[Commerce.Revenue]' }) },
+      }),
+    });
+
+    // In: the same JAQL reads back as a ranking by that formula.
+    const read = createDimensionalElementFromJaql(stored as never) as Filter;
+    expect(isRankingFilter(read)).toBe(true);
+    const by = isRankingFilter(read) ? read.measure : undefined;
+    expect(by && 'expression' in by && by.expression).toBe('SUM([Revenue]) / 2');
   });
 
   it('builds a plain custom formula when no filters are present', () => {
@@ -163,5 +261,16 @@ describe('liftFieldScopedFilters', () => {
 
     expect(lifted.expression).toBe(expression);
     expect(lifted.columnFilters).toEqual({});
+  });
+
+  it('takes an Include all filter off the formula without putting it on the token', () => {
+    const lifted = liftFieldScopedFilters('(SUM([Revenue]), [Revenue filter])', {
+      Revenue: revenue,
+      'Revenue filter': filterFactory.members(revenue, []),
+    });
+
+    expect(lifted.expression).toBe('SUM([Revenue])');
+    expect(lifted.columnFilters).toEqual({});
+    expect(Object.keys(lifted.context)).toEqual(['Revenue']);
   });
 });

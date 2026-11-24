@@ -1,13 +1,13 @@
-import { CalendarHeatmapChartData, CalendarHeatmapDataValue } from '../../data.js';
-import { MonthData } from './view-helpers.js';
+import type { CalendarHeatmapChartData, CalendarHeatmapDataValue } from '../../data.js';
+import type { MonthData } from './view-helpers.js';
 
 /**
- * Filters and extends chart data for a specific month
+ * Filters and extends chart data for a specific month.
  *
- * @param chartData - Original chart data (may have missing days)
- * @param targetYear - Target year
- * @param targetMonth - Target month (0-based)
- * @returns Chart data with all days in the month included
+ * @param chartData - Original chart data (may have missing days).
+ * @param targetYear - Target year.
+ * @param targetMonth - Target month (0-based).
+ * @returns Chart data with all days in the month included.
  */
 function filterAndExtendChartForMonth(
   chartData: CalendarHeatmapChartData,

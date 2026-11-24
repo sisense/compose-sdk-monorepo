@@ -36,7 +36,7 @@ When the retrieval is successful but the shared formula is not found, the result
 
 ## Example
 
-Retrieve a shared formula by oid:
+Retrieve a shared formula by `oid`.
 
 ```ts
 try {
@@ -85,4 +85,4 @@ try {
 
 `Promise`\< [`CalculatedMeasure`](../../sdk-data/interfaces/interface.CalculatedMeasure.md) \| `null` \>
 
-Promise that resolves to the shared formula, or `null` if not found
+Promise that resolves to the shared formula, or `null` if not found.

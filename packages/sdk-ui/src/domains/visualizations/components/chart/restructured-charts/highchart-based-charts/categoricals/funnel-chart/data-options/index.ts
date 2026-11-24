@@ -1,6 +1,6 @@
-import { Attribute, Measure } from '@sisense/sdk-data';
+import type { Attribute, Measure } from '@sisense/sdk-data';
 
-import {
+import type {
   ChartDataOptions,
   ChartDataOptionsInternal,
 } from '@/domains/visualizations/core/chart-data-options/types.js';
@@ -13,7 +13,7 @@ import {
   translateCategoricalDataOptionsToInternal,
   withDataOptionsLimitations,
 } from '../../helpers/data-options.js';
-import { FunnelChartDataOptions, FunnelChartDataOptionsInternal } from '../types.js';
+import type { FunnelChartDataOptions, FunnelChartDataOptionsInternal } from '../types.js';
 
 /**
  * Data options translators for funnel charts.

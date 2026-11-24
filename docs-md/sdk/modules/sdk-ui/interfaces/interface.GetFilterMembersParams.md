@@ -4,7 +4,7 @@ title: GetFilterMembersParams
 
 # Interface GetFilterMembersParams
 
-Params for [useGetFilterMembers](../filter-tiles/function.useGetFilterMembers.md)
+Params for [useGetFilterMembers](../filter-tiles/function.useGetFilterMembers.md).
 
 ## Properties
 
@@ -12,7 +12,7 @@ Params for [useGetFilterMembers](../filter-tiles/function.useGetFilterMembers.md
 
 > **defaultDataSource**?: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-Default data source to use if filter does not have one
+Default data source to use if filter does not have one.
 
 ***
 
@@ -20,9 +20,9 @@ Default data source to use if filter does not have one
 
 > **enabled**?: `boolean`
 
-Boolean flag to control if the hook is executed
+Boolean flag to control if the hook is executed.
 
-If not specified, the default value is `true`
+If not specified, the default value is `true`.
 
 ***
 
@@ -30,7 +30,7 @@ If not specified, the default value is `true`
 
 > **filter**: [`Filter`](../../sdk-data/interfaces/interface.Filter.md)
 
-Provided members filter
+Provided members filter.
 
 ***
 
@@ -38,4 +38,4 @@ Provided members filter
 
 > **parentFilters**?: [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-List of filters this filter is dependent on
+List of filters this filter is dependent on.

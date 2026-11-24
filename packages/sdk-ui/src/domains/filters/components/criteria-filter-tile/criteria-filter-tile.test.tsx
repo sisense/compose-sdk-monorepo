@@ -11,7 +11,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { cloneFilterAndSetCollapsed } from '@/domains/filters/shared/filter-tile-collapsed';
 
 import { MockedSisenseContextProvider, setup } from '../../../../__test-helpers__/index.js';
-import { CriteriaFilterTile, CriteriaFilterTileProps } from './criteria-filter-tile.js';
+import type { CriteriaFilterTileProps } from './criteria-filter-tile.js';
+import { CriteriaFilterTile } from './criteria-filter-tile.js';
 
 const mockAttribute = createAttribute({
   name: 'BrandID',

@@ -12,9 +12,9 @@ Parameters for executing a query for a custom widget.
 
 > **count**?: `number`
 
-Number of rows to return in the query result
+Number of rows to return in the query result.
 
-If not specified, the default value is `20000`
+If not specified, the default value is `20000`.
 
 ***
 
@@ -22,7 +22,7 @@ If not specified, the default value is `20000`
 
 > **dataOptions**: [`GenericDataOptions`](../type-aliases/type-alias.GenericDataOptions.md)
 
-Data options defining dimensions and measures
+Data options defining dimensions and measures.
 
 ***
 
@@ -30,7 +30,7 @@ Data options defining dimensions and measures
 
 > **dataSource**?: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-Data source for the query
+Data source for the query.
 
 ***
 
@@ -38,9 +38,9 @@ Data source for the query
 
 > **enabled**?: `boolean`
 
-Boolean flag to control if the hook is executed
+Boolean flag to control if the hook is executed.
 
-If not specified, the default value is `true`
+If not specified, the default value is `true`.
 
 ***
 
@@ -48,7 +48,7 @@ If not specified, the default value is `true`
 
 > **filters**?: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Filters to apply to the query
+Filters to apply to the query.
 
 ***
 
@@ -56,7 +56,7 @@ Filters to apply to the query
 
 > **highlights**?: [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Highlight filters
+Highlight filters.
 
 ***
 
@@ -64,9 +64,9 @@ Highlight filters
 
 > **offset**?: `number`
 
-Offset of the first row to return
+Offset of the first row to return.
 
-If not specified, the default value is `0`
+If not specified, the default value is `0`.
 
 ***
 
@@ -102,6 +102,6 @@ const onBeforeQuery = useCallback((jaql) => {
 
 Boolean flag whether to include `ungroup: true` in non-aggregated JAQL queries.
 
-This improves computation and performance of querying tables when no aggregation is needed
+This improves computation and performance of querying tables when no aggregation is needed.
 
-If not specified, the default value is `false`
+If not specified, the default value is `false`.

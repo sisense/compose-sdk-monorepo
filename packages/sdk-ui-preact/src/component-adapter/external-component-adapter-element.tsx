@@ -46,9 +46,9 @@ export type AdapterFactory<Props> = () => ExternalComponentAdapter<Props>;
  * @internal
  */
 export interface ExternalComponentAdapterElementProps<Props> {
-  /** Factory function to create the adapter */
+  /** Factory function to create the adapter. */
   adapterFactory: AdapterFactory<Props>;
-  /** Props to pass to the wrapped component */
+  /** Props to pass to the wrapped component. */
   componentProps: Props;
 }
 
@@ -57,7 +57,7 @@ export interface ExternalComponentAdapterElementProps<Props> {
  * This component:
  * - Creates the adapter once on mount using the factory
  * - Calls update() on the adapter when props change
- * - Calls destroy() when unmounting
+ * - Calls destroy() when unmounting.
  *
  * This allows external framework components to be efficiently updated in-place
  * rather than being destroyed and recreated on every prop change.

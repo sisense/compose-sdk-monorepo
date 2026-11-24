@@ -1,11 +1,11 @@
 import { filterFactory } from '@sisense/sdk-data';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
+import type { WidgetsPanelColumnLayout } from '@/domains/dashboarding/dashboard-model';
 import {
   dashboardReducer,
   UseDashboardModelActionType,
   UseDashboardModelActionTypeInternal,
-  WidgetsPanelColumnLayout,
 } from '@/domains/dashboarding/dashboard-model';
 
 import {
@@ -410,7 +410,7 @@ describe('dashboardReducer', () => {
       });
 
       expect(originalCells).toHaveLength(1);
-      expect(layout.columns[0]!.rows[0]!.cells).toHaveLength(1);
+      expect(layout.columns[0].rows[0].cells).toHaveLength(1);
     });
 
     it('stores the tabber config under the new widget id when payload includes tabberConfig', () => {

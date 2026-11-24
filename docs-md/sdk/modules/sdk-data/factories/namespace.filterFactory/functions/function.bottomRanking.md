@@ -16,16 +16,16 @@ Creates a filter to isolate items that rank towards the bottom for a given measu
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `attribute` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Attribute to filter |
-| `measure` | [`Measure`](../../../interfaces/interface.Measure.md) | Measure to filter by |
-| `count` | `number` | Number of members to return |
-| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter |
+| `attribute` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Attribute to filter. |
+| `measure` | [`Measure`](../../../interfaces/interface.Measure.md) | Measure to filter by. |
+| `count` | `number` | Number of members to return. |
+| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter. |
 
 ## Returns
 
 [`Filter`](../../../interfaces/interface.Filter.md)
 
-A filter instance
+A filter instance.
 
 ## Example
 

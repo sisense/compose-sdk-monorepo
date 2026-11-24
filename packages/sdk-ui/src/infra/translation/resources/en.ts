@@ -19,6 +19,11 @@ export const translation = {
     dashboardWidgetsInvalidIdentifiers:
       'Failed to retrieve dashboard widgets from dashboard {{dashboardOid}}. ' +
       'Please make sure the dashboard exists and is accessible.',
+    dashboardWidgetQuery: {
+      widgetNotFound: 'Widget {{widgetId}} is not on the dashboard',
+      unsupportedWidgetType:
+        'Widget {{widgetId}} of type {{widgetType}} has no query: only charts and pivot tables do',
+    },
     executeQueryNoSisenseContext:
       'Sisense context for query execution not found. To fix, wrap the component with a Sisense context provider.',
     executeQueryNoDataSource: 'No dataSource provided to execute query',
@@ -338,6 +343,17 @@ export const translation = {
       /** Accessible names for the Last / Next count stepper. */
       increaseCount: 'Increase',
       decreaseCount: 'Decrease',
+    },
+    /** Label of an empty-string value in the List and the Chips, as Fusion's filter list shows it. */
+    blankValue: '(blank)',
+    chips: {
+      /** Accessible name of the value chips' group and of their `+N` menu. */
+      listboxLabel: 'Value options',
+      /** Accessible name of the value chips' `+N` chip — how many values are behind it. */
+      moreValues_one: '{{count}} more value',
+      moreValues_few: '{{count}} more values',
+      moreValues_many: '{{count}} more values',
+      moreValues_other: '{{count}} more values',
     },
     timeFrame: {
       /** Accessible name for the row-list popover — read to a screen reader on open. */
@@ -706,6 +722,7 @@ export const translation = {
     more: 'More...',
     filter: 'Filter',
     addMeasure: 'Add Measure',
+    formula: 'Formula',
   },
   pivotTable: {
     grandTotal: 'Grand Total',
@@ -941,6 +958,435 @@ export const translation = {
     median: 'Median of',
     variance: 'Variance of',
     stdev: 'Standard Deviation of',
+  },
+  /**
+   * The formula editor (`domains/formulas/formula-editor`), the Formulas page dialogs included.
+   * `<name></name>`, `<query></query>`: where the editor puts a name or the search text, in bold.
+   */
+  formulaEditor: {
+    common: {
+      cancel: 'Cancel',
+      close: 'Close',
+      back: 'Back',
+      save: 'Save',
+      saving: 'Saving…',
+      next: 'Next',
+      ok: 'OK',
+      apply: 'Apply',
+      delete: 'Delete',
+      edit: 'Edit',
+      expand: 'Expand',
+      collapse: 'Collapse',
+      duplicate: 'Duplicate',
+      /** Opens Manage for a shared formula: a row's button, the formula's card. */
+      manage: 'Manage',
+      tryAgain: 'Try again',
+      showMore: 'Show more',
+      showLess: 'Show less',
+      notSet: 'Not set',
+      noDescription: 'No description',
+      untitled: 'Untitled',
+      /** The name a formula gets when it is saved without one; it is stored with the formula. */
+      customFormula: 'Custom formula',
+    },
+    editor: {
+      levels: {
+        formula: 'Formula',
+        editFormula: 'Edit formula',
+        editDetails: 'Edit details',
+        details: 'Details',
+        setup: 'Setup',
+        createFormula: 'Create formula',
+        createNewFormula: 'Create new formula',
+        yourFormula: 'Your formula',
+        newFormula: 'New formula',
+        saveAsShared: 'Save as shared',
+        rankBy: 'Rank by',
+        /** A token's filter step; `name` is the column's name: `Brand filter`. */
+        filter: '{{name}} filter',
+      },
+      titleBar: {
+        /** Back's name; `name` is the level it goes to: a step, a formula's name, the host's popup. */
+        backTo: 'Back to {{name}}',
+        backToFormula: 'Back to the formula',
+        backToYourFormula: 'Back to your formula',
+      },
+      path: {
+        /** A flow's name before its steps: `Create formula: Setup › Formula › Details`. */
+        flowName: '{{name}}:',
+        folded: 'The levels in between',
+        showFolded: 'Show the levels in between',
+      },
+      errors: {
+        saveFailed: 'Could not save the formula.',
+        duplicateFailed: 'Could not duplicate the formula.',
+        nameTaken: 'A formula named “{{name}}” already exists.',
+      },
+      placeholder: {
+        measure: 'Start typing your expression...',
+        /** `example` is a formula, shown as it is. */
+        calculatedDimension: 'e.g. {{example}}',
+      },
+      loading: 'Loading the formula editor',
+      resizePreview: 'Resize the results preview',
+    },
+    formulaCard: {
+      toolbar: {
+        title: 'Formula',
+        undo: 'Undo (Ctrl+Z)',
+        redo: 'Redo (Ctrl+Y)',
+        format: 'Format formula (Shift+Alt+F)',
+      },
+      status: {
+        valid: 'Valid',
+        empty: 'Empty formula',
+        /** No message to show: how many errors the formula has. */
+        errorCount_one: '{{count}} error',
+        errorCount_few: '{{count}} errors',
+        errorCount_many: '{{count}} errors',
+        errorCount_other: '{{count}} errors',
+        /** The first error's message, and how many more errors there are (`count`). */
+        errorWithMore_one: '{{message}} (+{{count}} more)',
+        errorWithMore_few: '{{message}} (+{{count}} more)',
+        errorWithMore_many: '{{message}} (+{{count}} more)',
+        errorWithMore_other: '{{message}} (+{{count}} more)',
+        /** The server turned the formula down without saying why. */
+        invalidFormula: 'Invalid formula.',
+      },
+    },
+    catalog: {
+      tabs: {
+        functions: 'Functions',
+        columns: 'Columns',
+        sharedFormulas: 'Shared formulas',
+        /** The shared formulas tab in the small dialog. */
+        sharedFormulasCompact: 'Formulas',
+      },
+      functions: {
+        search: 'Search functions',
+        noMatch: 'No function matches <query></query>',
+        noMatchHint: 'Search covers the function name, its keyword and its group.',
+      },
+      columns: {
+        search: 'Search columns',
+        noMatch: 'No columns found',
+        /** Accessible name of a column row's aggregation button. */
+        aggregationsFor: 'Aggregations for {{table}} {{column}}',
+      },
+      shared: {
+        search: 'Search shared formulas',
+        none: 'No shared formulas yet.',
+        noMatch: 'No shared formula matches <query></query>',
+        /** Marks the row of the formula being edited. */
+        editing: 'Editing',
+        /** Accessible name of a row's Manage button. */
+        manageFormula: 'Manage {{name}}',
+      },
+    },
+    functionCard: {
+      previousForm: 'Previous form',
+      nextForm: 'Next form',
+      /** The pager over a function's forms. */
+      formOf: '{{current}} of {{total}}',
+      example: 'Example',
+      /** What kind of value an argument takes, written in the call in place of its name. */
+      valueKind: {
+        number: 'number',
+        boolean: 'true or false',
+      },
+    },
+    preview: {
+      title: 'Results preview',
+      placeholder: 'Enter a formula to see its result',
+      queryError: "Couldn't run the formula (check the data connection)",
+      noValues: 'The formula returns no values',
+      /** A calculated dimension's values, all on one page. */
+      valueCount_one: '{{count}} value',
+      valueCount_few: '{{count}} values',
+      valueCount_many: '{{count}} values',
+      valueCount_other: '{{count}} values',
+      /** The rows on the page, while the total is not known. */
+      pageRange: '{{from}}–{{to}}',
+      pageRangeOf: '{{from}}–{{to}} of {{total}}',
+      previousPage: 'Previous page',
+      nextPage: 'Next page',
+    },
+    ai: {
+      prompt: {
+        /** Accessible name of the prompt input. */
+        label: 'Describe the formula for the AI to generate',
+        placeholder: 'Describe what you want to calculate…',
+        generate: 'Generate',
+        generating: 'Generating…',
+        /** `prompt` is the user's own text. */
+        generatingFrom: 'Generating from “{{prompt}}”…',
+        stop: 'Stop',
+      },
+      suggestion: {
+        title: 'AI suggestion',
+        notInserted: 'Not inserted yet · read-only',
+        accept: 'Accept',
+        reject: 'Reject',
+        rejectHint: 'Reject — restore the formula from before the prompt',
+      },
+      explain: {
+        button: 'Explain',
+        hint: 'Explain the current formula',
+        hintEmpty: 'Write a formula to explain it',
+        title: 'How this formula works',
+        busy: 'Explaining…',
+        close: 'Close explanation',
+      },
+      errors: {
+        requestFailed: 'The AI request failed.',
+        notConnected: 'Not connected to a Sisense instance.',
+        quotaExhausted: 'The AI usage quota for this instance has been exhausted.',
+        serviceStatus: 'The AI service returned status "{{status}}".',
+        emptyResponse: 'The AI service returned an empty response.',
+      },
+    },
+    /** CodeMirror's own phrases that a screen reader says. */
+    engine: {
+      completions: 'Completions',
+      selectionDeleted: 'Selection deleted',
+    },
+    token: {
+      name: {
+        /** Accessible name of the field that renames the token. */
+        label: 'Rename this token',
+        hint: 'The name this token reads by. What it points at never changes.',
+      },
+      rename: 'Rename',
+      /** Puts a shared formula's definition in place of its token. */
+      detach: 'Detach',
+      table: 'Table',
+      column: 'Column',
+      aggregation: {
+        label: 'Aggregation',
+        hint: 'How this token reads the column. Changing it does not change the formula.',
+      },
+      filter: {
+        label: 'Filter',
+        add: 'Add filter',
+        edit: 'Edit filter',
+        remove: 'Remove filter',
+      },
+    },
+    columns: {
+      /** Group header for columns the host gave no table. */
+      ungroupedTable: 'Columns',
+      aggregationGroup: {
+        continuous: 'Continuous',
+        aggregated: 'Aggregated',
+      },
+      /** The aggregation menu's entries; `# of …` counts the distinct values of a date level. */
+      aggregation: {
+        allItems: 'All items',
+        sum: 'Sum',
+        countAll: 'Count all',
+        countUnique: 'Count unique',
+        min: 'Min',
+        max: 'Max',
+        average: 'Average',
+        median: 'Median',
+        variance: 'Variance',
+        standardDeviation: 'Standard deviation',
+        years: 'Years',
+        quarters: 'Quarters',
+        months: 'Months',
+        weeks: 'Weeks',
+        days: 'Days',
+        countOfYears: '# of years',
+        countOfQuarters: '# of quarters',
+        countOfMonths: '# of months',
+        countOfWeeks: '# of weeks',
+        countOfDays: '# of days',
+        time: 'Time',
+        everyMinute: 'Every minute',
+        roundTo15Min: 'Round to 15 min',
+        roundTo30Min: 'Round to 30 min',
+        hours: 'Hours',
+      },
+    },
+    filter: {
+      /** `<name>{{name}}</name>` is the token's name, in bold. */
+      scope:
+        'Filters only what <name>{{name}}</name> reads in this formula; the rest of the formula is not filtered.',
+      waitingForRanking: 'Apply waits for what to rank {{name}} by.',
+      appliesToTokenOnly: 'Applies to this token only',
+      rankedBy: {
+        editFormula: 'Edit ranking formula',
+        /** `More…` and `fx` name the data browser's buttons. */
+        byFormula: 'Ranks {{name}} by the formula above — a field you pick replaces it',
+        byField:
+          'Ranks {{name}} by the field you pick — More… for another aggregation, fx for a formula',
+      },
+    },
+    validation: {
+      unclosedBracket: 'Unclosed bracket',
+      unmatchedBracket: 'Unmatched "]"',
+      unmatchedParenthesis: 'Unmatched ")"',
+      unclosedParenthesis: 'Unclosed parenthesis',
+      unknownFunction: 'Unknown function "{{name}}"',
+      notInMeasure: '{{name}} is not available in a measure',
+      notInCalculatedDimension: '{{name}} is not available in a calculated dimension',
+      /** `[…]` is formula syntax: a column reference. */
+      unknownColumn: 'Unknown column [{{name}}]',
+      bareColumn: '{{name}} is a column. Write it as [{{name}}].',
+    },
+    sharedFormulas: {
+      /** The shared formula's fields, as the save step labels them and Manage heads them. */
+      fields: {
+        name: 'Name',
+        formula: 'Formula',
+        description: 'Description',
+        aiContext: 'AI context',
+        /** After the label of a field that may be left empty. */
+        optional: '(optional)',
+      },
+      /** Save as shared and Edit details: the form. */
+      save: {
+        namePlaceholder: 'e.g. Revenue Growth YoY',
+        descriptionPlaceholder: 'Describe what this formula calculates and when to use it…',
+        aiContextPlaceholder:
+          'Tell AI features what this formula means, its caveats, and when to prefer it…',
+        nameRequired: 'Name is required.',
+        nameTooShort_one: 'Use at least {{count}} character.',
+        nameTooShort_few: 'Use at least {{count}} characters.',
+        nameTooShort_many: 'Use at least {{count}} characters.',
+        nameTooShort_other: 'Use at least {{count}} characters.',
+        nameTooLong_one: 'Use at most {{count}} character.',
+        nameTooLong_few: 'Use at most {{count}} characters.',
+        nameTooLong_many: 'Use at most {{count}} characters.',
+        nameTooLong_other: 'Use at most {{count}} characters.',
+        /** Under Name, when another formula of the data source has it. */
+        nameTaken: 'A formula named “{{name}}” already exists in {{dataSource}}.',
+        /** A long-text field's counter. */
+        charactersLeft_one: '{{count}} character left',
+        charactersLeft_few: '{{count}} characters left',
+        charactersLeft_many: '{{count}} characters left',
+        charactersLeft_other: '{{count}} characters left',
+        charactersOver_one: '{{count}} character over the limit',
+        charactersOver_few: '{{count}} characters over the limit',
+        charactersOver_many: '{{count}} characters over the limit',
+        charactersOver_other: '{{count}} characters over the limit',
+      },
+      /** Create formula's first level: the type and the data source. */
+      setup: {
+        type: 'Type',
+        measure: 'Measure',
+        measureLine: 'Calculated across many rows — a total, an average, a count.',
+        calculatedDimension: 'Calculated dimension',
+        calculatedDimensionLine: 'Calculated for each row — a value to group or filter by.',
+        /** Above each type's example formula. */
+        example: 'Example',
+        dataSource: 'Data source',
+        searchPlaceholder: 'Search data sources',
+        /** Accessible name of the data source list. */
+        dataSources: 'Data sources',
+        /** Accessible name of the list while it loads. */
+        loading: 'Loading the data sources',
+        loadFailed: 'Could not load the data sources.',
+        noDataSources:
+          'There is no data source you can build a formula on. Ask an admin to share one with you.',
+        noMatch: 'No data sources match “{{query}}”.',
+        /** Beside a Live model's name. */
+        live: 'Live',
+      },
+      /** Manage: one shared formula's overview. */
+      manage: {
+        /** Accessible name of the overview. */
+        label: 'Manage {{name}}',
+        editFormula: 'Edit shared formula',
+        details: 'Details',
+        editDetails: 'Edit details',
+        deleteFormula: 'Delete formula',
+        duplicating: 'Duplicating…',
+      },
+      /** When the formula was last changed, in Manage and on the formula's card. */
+      modified: {
+        on: 'Modified {{date}}',
+      },
+      /** Where a shared formula is used: Manage, the card and the Delete dialog. */
+      usedIn: {
+        title: 'Used in',
+        titleWithTotal: 'Used in ({{total}})',
+        /** A row's kind, told by its icon. */
+        dashboard: 'Dashboard',
+        widget: 'Widget',
+        sharedFormula: 'Shared formula',
+        alert: 'Alert',
+        /** A row's link to the dashboard it is on. */
+        open: 'Open {{name}} in a new tab',
+        loading: 'Loading references',
+        loadFailed: 'Could not load what references this formula.',
+        notUsed: 'Not used yet.',
+        showAll: 'Show all {{total}}',
+      },
+      /** Delete, asked in a dialog. */
+      delete: {
+        title: 'Delete shared formula',
+        checking: 'Checking where it is used…',
+        body: '<name></name> will be removed from the library. This cannot be undone.',
+        notUsed: 'Not used by any dashboard, widget, alert or other shared formula.',
+        /** Where it is used could not be read; the delete goes ahead all the same. */
+        usageUnknown:
+          'Where it is used could not be checked. Any place that uses it will keep a copy of its current definition.',
+        deleting: 'Deleting…',
+        /** A delete that failed with no reason of its own. */
+        failed: 'The formula could not be deleted. Try again.',
+      },
+      /** Duplicate: the copy's name, saved as the new formula's name, as the Formulas page names a copy. */
+      duplicate: {
+        copyName: 'Copy of {{name}}',
+        copyNameNumbered: 'Copy of {{name}} ({{number}})',
+      },
+      /** A shared formula dialog where the instance has shared formulas off. */
+      off: {
+        message: 'Shared formulas are turned off. Ask your Sisense administrator to turn them on.',
+      },
+      /** Why a save, an update or a delete was refused before it was sent. */
+      errors: {
+        noConnection: 'Shared formulas need a connection to a Sisense instance and a data source.',
+        turnedOff: 'Shared formulas are turned off on this Sisense instance.',
+      },
+    },
+    /**
+     * What references a shared formula, in prose. The groups (`dashboards_*` to `alerts_*`) are read
+     * only inside `usedInKeepsCopy`'s `groups`, after "in": a language with cases writes them in the
+     * case that follows "in" there.
+     */
+    usage: {
+      dashboards_one: '{{count}} dashboard',
+      dashboards_few: '{{count}} dashboards',
+      dashboards_many: '{{count}} dashboards',
+      dashboards_other: '{{count}} dashboards',
+      widgets_one: '{{count}} widget',
+      widgets_few: '{{count}} widgets',
+      widgets_many: '{{count}} widgets',
+      widgets_other: '{{count}} widgets',
+      formulas_one: '{{count}} other shared formula',
+      formulas_few: '{{count}} other shared formulas',
+      formulas_many: '{{count}} other shared formulas',
+      formulas_other: '{{count}} other shared formulas',
+      alerts_one: '{{count}} alert',
+      alerts_few: '{{count}} alerts',
+      alerts_many: '{{count}} alerts',
+      alerts_other: '{{count}} alerts',
+      /** Joins one more group to a list of groups: "6 widgets, 4 dashboards". */
+      listNext: '{{list}}, {{item}}',
+      /** Joins the last group: "6 widgets, 4 dashboards and 2 alerts". */
+      listLast: '{{list}} and {{item}}',
+      /** The Delete dialog's note on a formula in use; `groups` lists the places by kind. */
+      usedInKeepsCopy:
+        'It is used in {{groups}}. Each of them will keep a copy of its current definition and will no longer receive updates from this formula.',
+      /** How far an edit reaches, at the start of an edit flow's footer. */
+      reach_one: 'Changes apply to the {{count}} place that uses it',
+      reach_few: 'Changes apply to all {{count}} places that use it',
+      reach_many: 'Changes apply to all {{count}} places that use it',
+      reach_other: 'Changes apply to all {{count}} places that use it',
+      reachUnknown: 'Changes apply everywhere it is used',
+    },
   },
 };
 

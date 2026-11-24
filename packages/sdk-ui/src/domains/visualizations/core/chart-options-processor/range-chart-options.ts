@@ -1,15 +1,12 @@
-/* eslint-disable security/detect-object-injection */
+import type { TFunction } from '@sisense/sdk-common';
 
-/* eslint-disable no-unused-vars */
-import { TFunction } from '@sisense/sdk-common';
-
-import { ChartType, CompleteThemeSettingsInternal } from '../../../../types';
-import {
+import type { ChartType, CompleteThemeSettingsInternal } from '../../../../types';
+import type {
   CartesianChartDataOptionsInternal,
   RangeChartDataOptionsInternal,
   StyledMeasureColumn,
 } from '../chart-data-options/types';
-import { RangeChartData } from '../chart-data/types';
+import type { RangeChartData } from '../chart-data/types';
 import {
   formatForecastAdjustRangeStart,
   formatForecastPlotBands,
@@ -18,19 +15,19 @@ import {
   isForecastSeries,
 } from './advanced-chart-options';
 import { getCartesianChartOptions } from './cartesian/cartesian-chart-options';
-import { SeriesType } from './chart-options-service';
+import type { SeriesType } from './chart-options-service';
 import { getRangeTooltipSettings } from './translations/range/tooltip-range';
-import { ChartDesignOptions } from './translations/types';
+import type { ChartDesignOptions } from './translations/types';
 
 /**
  * Convert intermediate chart data, data options, and design options
  * into pure highcharts config data.
  *
- * @param chartData - the data for the chart in an intermediate format
- * @param chartType -
- * @param chartDesignOptions -
- * @param dataOptions -
- * @param themeSettings -
+ * @param chartData - The data for the chart in an intermediate format.
+ * @param chartType -.
+ * @param chartDesignOptions -.
+ * @param dataOptions -.
+ * @param themeSettings -.
  * @param dateFormatter
  */
 export const getRangeChartOptions = (

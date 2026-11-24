@@ -7,16 +7,17 @@ import { getDataSourceName } from '@sisense/sdk-data';
 import { useWidgetHeaderInfoButton } from '@/domains/widgets/shared/widget-header/features/use-widget-header-info-button';
 import { useWidgetHeaderMenu } from '@/domains/widgets/shared/widget-header/features/use-widget-header-menu';
 import { useWidgetHeaderTitle } from '@/domains/widgets/shared/widget-header/features/use-widget-header-title';
-import { useWidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
+import {
+  useCustomWidgetDefinition,
+  useWidgetDefinitionRegistry,
+  widgetBodyAs,
+} from '@/domains/widgets/widget-definitions';
 import { abilitiesOfKey, customWidgetKey } from '@/domains/widgets/widget-identity';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
 import { withErrorBoundary } from '@/infra/decorators/component-decorators/with-error-boundary';
 import ErrorBoundaryBox from '@/infra/error-boundary/error-boundary-box';
-import type {
-  CustomVisualizationProps,
-  VisualizationStateUpdate,
-} from '@/infra/plugins/widget-plugins/types';
+import type { VisualizationStateUpdate } from '@/infra/plugins/widget-plugins/types';
 import {
   DynamicSizeContainer,
   withWidgetHeaderHeight,
@@ -26,7 +27,7 @@ import { useTrackWidgetInit } from '../../hooks/use-track-widget-init';
 import { getWidgetEntityId } from '../../hooks/widget-entity-id';
 import { getCustomWidgetName, getWidgetTitle } from '../../hooks/widget-tracking-adapters';
 import { WidgetContainer } from '../../shared/widget-container';
-import { toCustomBodyProps } from './custom-body-props';
+import { type CustomBodyProps, toCustomBodyProps } from './custom-body-props';
 import type { CustomWidgetProps } from './types';
 import { useCustomWidgetCsvDownload } from './use-custom-widget-csv-download.js';
 import { useCustomWidgetExcelDownload } from './use-custom-widget-excel-download.js';
@@ -47,14 +48,20 @@ export const CustomWidget: FunctionComponent<CustomWidgetProps> = asSisenseCompo
   const registry = useWidgetDefinitionRegistry();
   const { app } = useSisenseContext();
 
-  const CustomVisualizationToRender = registry.getComponent(widgetProps.customWidgetType);
+  const widgetKey = customWidgetKey(widgetProps.customWidgetType);
+  // The body comes from the widget's definition, for the SDK-shipped tabber as for any plugin.
+  const definition = useCustomWidgetDefinition(widgetKey);
 
+  // This host wraps its body in its own error boundary, so it memoizes the wrapped component on
+  // the body: it changes only when the body does, so a re-registration of the same component
+  // neither remounts the body nor resets the boundary.
+  const bodyComponent = definition?.visualization.Component;
   const CustomVisualizationWithErrorBoundary = useMemo(() => {
-    if (!CustomVisualizationToRender) return null;
+    if (!bodyComponent) return null;
     return withErrorBoundary({
       componentName: 'CustomVisualization',
-    })(CustomVisualizationToRender as FunctionComponent<CustomVisualizationProps>);
-  }, [CustomVisualizationToRender]);
+    })(widgetBodyAs<CustomBodyProps>(bodyComponent));
+  }, [bodyComponent]);
 
   const dataSource = widgetProps.dataSource ?? app?.defaultDataSource;
   // The widget `onChange` carries change events; the plugin gets an adapter instead.
@@ -105,9 +112,9 @@ export const CustomWidget: FunctionComponent<CustomWidgetProps> = asSisenseCompo
   });
   const fullHeaderConfig = useWidgetHeaderMenu(headerConfigWithInfoButton);
 
-  // The plugin's declared size; an unregistered plugin gets the unknown widget size.
-  const chartDefaultSize = abilitiesOfKey(customWidgetKey(widgetProps.customWidgetType), registry)
-    .layout.defaultSize;
+  // The plugin's declared abilities; an unregistered plugin gets the unknown widget abilities.
+  const abilities = abilitiesOfKey(widgetKey, registry);
+  const chartDefaultSize = abilities.layout.defaultSize;
   const wrapperDefaultSize = useMemo(
     () => withWidgetHeaderHeight(chartDefaultSize),
     [chartDefaultSize],
@@ -127,6 +134,9 @@ export const CustomWidget: FunctionComponent<CustomWidgetProps> = asSisenseCompo
                   onDataPointClick: widgetProps.onDataPointClick,
                   onDataPointContextMenu: widgetProps.onDataPointContextMenu,
                   onDataPointsSelected: widgetProps.onDataPointsSelected,
+                  // Only a plugin that declares it reports readiness; the others never call back,
+                  // so the host is not left waiting for a callback that cannot come.
+                  onReady: abilities.signalsReady ? widgetProps.onReady : undefined,
                 })}
               />
             )}

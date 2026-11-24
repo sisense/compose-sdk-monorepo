@@ -1,6 +1,6 @@
-import { Cell, QueryResultData } from '@sisense/sdk-data';
+import type { Cell, QueryResultData } from '@sisense/sdk-data';
 
-import { QueryDescription } from '@/domains/query-execution/core/execute-query.js';
+import type { QueryDescription } from '@/domains/query-execution/core/execute-query.js';
 
 import { loadDataBySingleQuery } from '../../helpers/data-loading.js';
 import type { TypedLoadDataFunction } from '../../types.js';

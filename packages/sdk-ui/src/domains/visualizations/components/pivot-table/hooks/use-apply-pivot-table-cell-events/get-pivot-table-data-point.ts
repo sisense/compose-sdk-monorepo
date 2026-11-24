@@ -3,9 +3,9 @@ import {
   createFormatter,
   getDataPointMetadata,
 } from '@/domains/visualizations/core/chart-options-processor/data-points';
-import { DataPointEntry, PivotTableDataPoint } from '@/types';
+import type { DataPointEntry, PivotTableDataPoint } from '@/types';
 
-import { ColumnDataNode, PivotTableCellPayload, RowDataNode } from './types';
+import type { ColumnDataNode, PivotTableCellPayload, RowDataNode } from './types';
 import { getTreeNodeByLevel, isGrandTotalTreeNode, isSubTotalTreeNode, safeModulo } from './utils';
 
 export const getPivotTableDataPoint = (
@@ -85,7 +85,7 @@ export const getPivotTableDataPoint = (
         ...getDataPointMetadata(item, { dataOptionName: 'rows', dataOptionIndex: index }),
         value,
         displayValue,
-      } as DataPointEntry;
+      };
     });
 
     let availableColumnDataOptions = dataOptions.columns;
@@ -109,7 +109,7 @@ export const getPivotTableDataPoint = (
         ...getDataPointMetadata(item, { dataOptionName: 'columns', dataOptionIndex: index }),
         value,
         displayValue,
-      } as DataPointEntry;
+      };
     });
 
     const valueIndex = isGrandTotalColumnCell
@@ -126,7 +126,7 @@ export const getPivotTableDataPoint = (
           }),
           value: cellPayload.dataNode.value,
           displayValue: cellPayload.dataNode.content,
-        } as DataPointEntry,
+        },
       ];
     }
   }
@@ -143,7 +143,7 @@ export const getPivotTableDataPoint = (
           ...getDataPointMetadata(item, { dataOptionName: 'rows', dataOptionIndex: index }),
           value,
           displayValue,
-        } as DataPointEntry;
+        };
       });
   }
 
@@ -164,7 +164,7 @@ export const getPivotTableDataPoint = (
           ...getDataPointMetadata(item, { dataOptionName: 'columns', dataOptionIndex: index }),
           value,
           displayValue,
-        } as DataPointEntry;
+        };
       });
   }
 
@@ -180,7 +180,7 @@ export const getPivotTableDataPoint = (
         }),
         value: rowDataNode.value,
         displayValue: rowDataNode.content,
-      } as DataPointEntry,
+      },
     ];
   }
 
@@ -196,7 +196,7 @@ export const getPivotTableDataPoint = (
         }),
         value: columnDataNode.value,
         displayValue: columnDataNode.content,
-      } as DataPointEntry,
+      },
     ];
   }
 
@@ -212,7 +212,7 @@ export const getPivotTableDataPoint = (
         }),
         value: columnDataNode.value,
         displayValue: columnDataNode.content,
-      } as DataPointEntry,
+      },
     ];
 
     if (columnDataNode.parent) {
@@ -225,7 +225,7 @@ export const getPivotTableDataPoint = (
           ...getDataPointMetadata(item, { dataOptionName: 'columns', dataOptionIndex: index }),
           value,
           displayValue,
-        } as DataPointEntry;
+        };
       });
     }
   }

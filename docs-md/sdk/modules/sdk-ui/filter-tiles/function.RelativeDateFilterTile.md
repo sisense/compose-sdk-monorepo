@@ -14,10 +14,10 @@ Useful for filtering data by relative date ranges, such as "last 7 days" or "nex
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`RelativeDateFilterTileProps`](../interfaces/interface.RelativeDateFilterTileProps.md) | Relative date filter tile props |
+| `props` | [`RelativeDateFilterTileProps`](../interfaces/interface.RelativeDateFilterTileProps.md) | Relative date filter tile props. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Relative date filter tile component
+Relative date filter tile component.

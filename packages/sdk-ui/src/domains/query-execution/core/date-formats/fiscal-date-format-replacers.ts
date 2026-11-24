@@ -1,5 +1,3 @@
-/* eslint-disable max-params */
-
 /* eslint-disable @typescript-eslint/naming-convention */
 // Date instances are never mutated; new Date instances are created if a different Date is needed
 // Functions in the `date-fns` library also do not mutate Date instances
@@ -72,8 +70,8 @@ export function shiftMonthForFiscal(date: Date, fiscalMonth: MonthOfYear): Date 
  * returns a new date format string.
  *
  * Takes into consideration:
- * - the configured start month of the customer's fiscal year
- * - the currently selected date level for this particular column of data
+ * - the configured start month of the customer's fiscal year.
+ * - the currently selected date level for this particular column of data.
  *
  * @param oldFormat
  * @param date
@@ -142,9 +140,9 @@ export function newDateFormatWithExpandedYearsMasks(
  * returns a new date format string.
  *
  * Takes into consideration:
- * - the configured start month of the customer's fiscal year
- * - the currently selected date level for this particular column of data
- * - avoid timezone shifts
+ * - the configured start month of the customer's fiscal year.
+ * - the currently selected date level for this particular column of data.
+ * - avoid timezone shifts.
  *
  * @param oldFormat
  * @param date

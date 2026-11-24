@@ -55,7 +55,7 @@ export type ErasedVisualizationProps = { readonly [prop: string]: unknown };
 
 /**
  * A {@link WidgetDefinition} with erased prop types, for heterogeneous storage (the built-in map
- * and the registry). Create one with `eraseWidgetDefinition` and render it with `renderWidgetBody`.
+ * and the registry). Create one with `eraseWidgetDefinition` and read its body with `widgetBodyAs`.
  */
 export type ErasedWidgetDefinition = Omit<WidgetDefinition, 'visualization' | 'designPanel'> & {
   /** The chrome-less body of the widget, with erased props. */

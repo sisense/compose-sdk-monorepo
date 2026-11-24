@@ -53,22 +53,22 @@ export interface GradientStop {
  */
 export interface LinearGradientDirection {
   /**
-   * X coordinate of the start point (0-1)
+   * X coordinate of the start point (0-1).
    */
   x1: number;
 
   /**
-   * Y coordinate of the start point (0-1)
+   * Y coordinate of the start point (0-1).
    */
   y1: number;
 
   /**
-   * X coordinate of the end point (0-1)
+   * X coordinate of the end point (0-1).
    */
   x2: number;
 
   /**
-   * Y coordinate of the end point (0-1)
+   * Y coordinate of the end point (0-1).
    */
   y2: number;
 }
@@ -89,17 +89,17 @@ export interface LinearGradientDirection {
  */
 export interface RadialGradientConfig {
   /**
-   * X coordinate of the center point (0-1)
+   * X coordinate of the center point (0-1).
    */
   centerX: number;
 
   /**
-   * Y coordinate of the center point (0-1)
+   * Y coordinate of the center point (0-1).
    */
   centerY: number;
 
   /**
-   * Radius of the gradient (0-1)
+   * Radius of the gradient (0-1).
    */
   radius: number;
 }
@@ -124,17 +124,17 @@ export interface RadialGradientConfig {
  */
 export interface LinearGradientColor {
   /**
-   * Type discriminator for linear gradients
+   * Type discriminator for linear gradients.
    */
   type: 'linear';
 
   /**
-   * Direction of the linear gradient
+   * Direction of the linear gradient.
    */
   direction: LinearGradientDirection;
 
   /**
-   * Color stops along the gradient
+   * Color stops along the gradient.
    */
   stops: readonly GradientStop[];
 }
@@ -158,17 +158,17 @@ export interface LinearGradientColor {
  */
 export interface RadialGradientColor {
   /**
-   * Type discriminator for radial gradients
+   * Type discriminator for radial gradients.
    */
   type: 'radial';
 
   /**
-   * Center and radius configuration
+   * Center and radius configuration.
    */
   center: RadialGradientConfig;
 
   /**
-   * Color stops along the gradient
+   * Color stops along the gradient.
    */
   stops: readonly GradientStop[];
 }
@@ -210,8 +210,8 @@ export type GradientColor = LinearGradientColor | RadialGradientColor;
 /**
  * Utility type to check if a value is a linear gradient.
  *
- * @param value - The value to check
- * @returns True if the value is a linear gradient
+ * @param value - The value to check.
+ * @returns True if the value is a linear gradient.
  * @group Styling
  * @public
  */
@@ -222,8 +222,8 @@ export const isLinearGradient = (value: any): value is LinearGradientColor => {
 /**
  * Utility type to check if a value is a radial gradient.
  *
- * @param value - The value to check
- * @returns True if the value is a radial gradient
+ * @param value - The value to check.
+ * @returns True if the value is a radial gradient.
  * @group Styling
  * @public
  */
@@ -234,8 +234,8 @@ export const isRadialGradient = (value: any): value is RadialGradientColor => {
 /**
  * Utility type to check if a value is any gradient.
  *
- * @param value - The value to check
- * @returns True if the value is a gradient
+ * @param value - The value to check.
+ * @returns True if the value is a gradient.
  * @group Styling
  * @public
  */
@@ -250,32 +250,32 @@ export const isGradient = (value: any): value is GradientColor => {
  */
 export const GradientDirections = {
   /**
-   * Top to bottom gradient
+   * Top to bottom gradient.
    */
   topToBottom: { x1: 0, y1: 0, x2: 0, y2: 1 } as const,
 
   /**
-   * Bottom to top gradient
+   * Bottom to top gradient.
    */
   bottomToTop: { x1: 0, y1: 1, x2: 0, y2: 0 } as const,
 
   /**
-   * Left to right gradient
+   * Left to right gradient.
    */
   leftToRight: { x1: 0, y1: 0, x2: 1, y2: 0 } as const,
 
   /**
-   * Right to left gradient
+   * Right to left gradient.
    */
   rightToLeft: { x1: 1, y1: 0, x2: 0, y2: 0 } as const,
 
   /**
-   * Diagonal top-left to bottom-right
+   * Diagonal top-left to bottom-right.
    */
   diagonalTopLeft: { x1: 0, y1: 0, x2: 1, y2: 1 } as const,
 
   /**
-   * Diagonal top-right to bottom-left
+   * Diagonal top-right to bottom-left.
    */
   diagonalTopRight: { x1: 1, y1: 0, x2: 0, y2: 1 } as const,
 } as const;
@@ -287,27 +287,27 @@ export const GradientDirections = {
  */
 export const RadialGradientPresets = {
   /**
-   * Center-focused radial gradient
+   * Center-focused radial gradient.
    */
   center: { centerX: 0.5, centerY: 0.5, radius: 0.8 } as const,
 
   /**
-   * Top-left focused radial gradient
+   * Top-left focused radial gradient.
    */
   topLeft: { centerX: 0, centerY: 0, radius: 1 } as const,
 
   /**
-   * Top-right focused radial gradient
+   * Top-right focused radial gradient.
    */
   topRight: { centerX: 1, centerY: 0, radius: 1 } as const,
 
   /**
-   * Bottom-left focused radial gradient
+   * Bottom-left focused radial gradient.
    */
   bottomLeft: { centerX: 0, centerY: 1, radius: 1 } as const,
 
   /**
-   * Bottom-right focused radial gradient
+   * Bottom-right focused radial gradient.
    */
   bottomRight: { centerX: 1, centerY: 1, radius: 1 } as const,
 } as const;
@@ -315,9 +315,9 @@ export const RadialGradientPresets = {
 /**
  * Helper function to create a linear gradient with common direction presets.
  *
- * @param direction - The gradient direction
- * @param stops - The color stops
- * @returns A linear gradient configuration
+ * @param direction - The gradient direction.
+ * @param stops - The color stops.
+ * @returns A linear gradient configuration.
  *
  * @example
  * ```ts
@@ -344,9 +344,9 @@ export const createLinearGradient = (
 /**
  * Helper function to create a radial gradient with common presets.
  *
- * @param center - The gradient center configuration
- * @param stops - The color stops
- * @returns A radial gradient configuration
+ * @param center - The gradient center configuration.
+ * @param stops - The color stops.
+ * @returns A radial gradient configuration.
  *
  * @example
  * ```ts
@@ -378,7 +378,7 @@ export const createRadialGradient = (
  */
 export interface HighchartsGradientColorObject {
   /**
-   * Linear gradient configuration (inner format)
+   * Linear gradient configuration (inner format).
    */
   linearGradient?: {
     x1: number;
@@ -388,7 +388,7 @@ export interface HighchartsGradientColorObject {
   };
 
   /**
-   * Radial gradient configuration (inner format)
+   * Radial gradient configuration (inner format).
    */
   radialGradient?: {
     cx: number;
@@ -397,7 +397,7 @@ export interface HighchartsGradientColorObject {
   };
 
   /**
-   * Color stops in inner format [position, color]
+   * Color stops in inner format [position, color].
    */
   stops: [number, string][];
 }
@@ -405,8 +405,8 @@ export interface HighchartsGradientColorObject {
 /**
  * Converts a modern GradientColor to the inner Highcharts format.
  *
- * @param gradient - The modern gradient color
- * @returns The inner format gradient color object
+ * @param gradient - The modern gradient color.
+ * @returns The inner format gradient color object.
  */
 export const toGradientHighchartsFormat = (
   gradient: GradientColor,
@@ -436,8 +436,8 @@ export const toGradientHighchartsFormat = (
 /**
  * Converts a inner Highcharts gradient to the modern format.
  *
- * @param highchartGradient - The inner gradient color object
- * @returns The modern gradient color format
+ * @param highchartGradient - The inner gradient color object.
+ * @returns The modern gradient color format.
  */
 export const fromHighchartsGradientFormat = (
   highchartGradient: HighchartsGradientColorObject,
@@ -474,8 +474,8 @@ export const fromHighchartsGradientFormat = (
  * Converts a color to the inner Highcharts format if it is a gradient, otherwise returns the color as is.
  * Maps `null` to `undefined` so callers can omit a color without inline checks.
  *
- * @param color - The color to convert
- * @returns The inner format gradient color object, the color as is, or `undefined` when absent/cleared
+ * @param color - The color to convert.
+ * @returns The inner format gradient color object, the color as is, or `undefined` when absent/cleared.
  */
 export function withGradientConversion(
   color: string | GradientColor | HighchartsGradientColorObject | null | undefined,
@@ -493,8 +493,8 @@ export function withGradientConversion(
  * For linear gradients, calculates the angle from the direction coordinates.
  * For radial gradients, uses the center position and radius.
  *
- * @param gradient - The gradient color to convert
- * @returns A valid CSS gradient string (e.g., "linear-gradient(90deg, #fff 0%, #000 100%)")
+ * @param gradient - The gradient color to convert.
+ * @returns A valid CSS gradient string (e.g., "linear-gradient(90deg, #fff 0%, #000 100%)").
  *
  * @example
  * ```ts

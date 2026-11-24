@@ -1,31 +1,32 @@
-import { HttpClient } from '@sisense/sdk-rest-client';
+import type { HttpClient } from '@sisense/sdk-rest-client';
 
-import { DashboardModel, dashboardModelTranslator } from '@/domains/dashboarding/dashboard-model';
-import { WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
+import type { DashboardModel } from '@/domains/dashboarding/dashboard-model';
+import { dashboardModelTranslator } from '@/domains/dashboarding/dashboard-model';
+import type { WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
 import { RestApi } from '@/infra/api/rest-api';
-import { DashboardDto } from '@/infra/api/types/dashboard-dto';
-import { PaletteDto } from '@/infra/api/types/palette-dto';
-import { AppSettings } from '@/infra/app/settings/settings';
-import { DashboardUserAuth } from '@/infra/app/settings/types/role-manifest';
+import type { DashboardDto } from '@/infra/api/types/dashboard-dto';
+import type { PaletteDto } from '@/infra/api/types/palette-dto';
+import type { AppSettings } from '@/infra/app/settings/settings';
+import type { DashboardUserAuth } from '@/infra/app/settings/types/role-manifest';
 import { TranslatableError } from '@/infra/translation/translatable-error';
 import { getWidgetIdsFromDashboard } from '@/shared/utils/extract-widget-ids';
-import { CompleteThemeSettingsInternal } from '@/types';
+import type { CompleteThemeSettingsInternal } from '@/types';
 
 import { withSharedFormulas } from './translate-dashboard-utils';
 
 /** @public */
 export interface GetDashboardModelOptions {
   /**
-   * Boolean flag whether to include widgets in the dashboard model
+   * Boolean flag whether to include widgets in the dashboard model.
    *
-   * If not specified, the default value is `false`
+   * If not specified, the default value is `false`.
    */
   includeWidgets?: boolean;
 
   /**
-   * Boolean flag whether to include filters in the dashboard model
+   * Boolean flag whether to include filters in the dashboard model.
    *
-   * If not specified, the default value is `false`
+   * If not specified, the default value is `false`.
    */
   includeFilters?: boolean;
 
@@ -65,11 +66,11 @@ export interface GetDashboardModelOptions {
  * Fetches `userAuth` from the legacy endpoint as a best-effort fallback for older
  * Sisense versions that omit it on the V1 endpoint.
  *
- * @param api - The REST API instance used to call the legacy endpoint
- * @param dashboardOid - The OID of the dashboard
- * @param adminAccess - Whether to fetch with admin-level access
+ * @param api - The REST API instance used to call the legacy endpoint.
+ * @param dashboardOid - The OID of the dashboard.
+ * @param adminAccess - Whether to fetch with admin-level access.
  * @returns The resolved {@link DashboardUserAuth}, or `undefined` when it is unavailable
- * or the legacy request fails (so the already-successful dashboard load is not aborted)
+ * or the legacy request fails (so the already-successful dashboard load is not aborted).
  */
 async function getLegacyUserAuth(
   api: RestApi,
@@ -90,12 +91,12 @@ async function getLegacyUserAuth(
 /**
  * Retrieves a dashboard model by its OID.
  *
- * @param http - The HTTP client
- * @param dashboardOid - The OID of the dashboard
- * @param options - The options to include widgets and filters in the dashboard model
- * @param themeSettings - Optional theme settings
- * @param appSettings - Optional application settings
- * @returns The dashboard model
+ * @param http - The HTTP client.
+ * @param dashboardOid - The OID of the dashboard.
+ * @param options - The options to include widgets and filters in the dashboard model.
+ * @param themeSettings - Optional theme settings.
+ * @param appSettings - Optional application settings.
+ * @returns The dashboard model.
  *
  * @internal
  * @sisenseInternal

@@ -1,7 +1,7 @@
-import { ScatterChartDataOptionsInternal } from '../chart-data-options/types';
-import { DataTable } from '../chart-data-processor/table-processor';
+import type { ScatterChartDataOptionsInternal } from '../chart-data-options/types';
+import type { DataTable } from '../chart-data-processor/table-processor';
 import { buildCategories, defaultScatterDataValue, groupData } from './scatter-data.js';
-import { ScatterDataTable } from './types.js';
+import type { ScatterDataTable } from './types.js';
 
 describe('Scatter Chart Data', () => {
   const mockData: DataTable = {

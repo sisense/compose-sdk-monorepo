@@ -1,28 +1,21 @@
-import {
-  createDimensionalElementFromMetadataItem,
-  isDatetime,
-  MetadataItem,
-} from '@sisense/sdk-data';
+import type { MetadataItem } from '@sisense/sdk-data';
+import { createDimensionalElementFromMetadataItem, isDatetime } from '@sisense/sdk-data';
 import { merge } from 'ts-deepmerge';
 
-import { ScattermapChartDataOptions } from '@/domains/visualizations/core/chart-data-options/types';
 import { normalizeAnyColumn } from '@/domains/visualizations/core/chart-data-options/utils';
 import { getDefaultStyleOptions } from '@/domains/visualizations/core/chart-options-processor/chart-options-service';
-import { ChartSubtype } from '@/domains/visualizations/core/chart-options-processor/subtype-to-design-options';
+import type { ChartSubtype } from '@/domains/visualizations/core/chart-options-processor/subtype-to-design-options';
 import { isCartesian } from '@/domains/visualizations/core/chart-options-processor/translations/types';
-import {
+import type {
   AxesMapping,
   ChartRecommendations,
   ExpandedQueryModel,
 } from '@/modules/analytics-composer/types';
-import {
-  CartesianChartDataOptions,
-  CategoricalChartDataOptions,
+import type {
   ChartDataOptions,
   ChartStyleOptions,
   ChartType,
   IndicatorStyleOptions,
-  ScatterChartDataOptions,
 } from '@/types';
 
 /**
@@ -85,10 +78,10 @@ const DEFAULT_SUBTYPE_FOR = Object.freeze<Partial<Record<ChartType, ChartSubtype
 /**
  * Maps the metadata items to the chart data options.
  *
- * @param metadataItems - metadata items
- * @param chartFamily - chart family
- * @param axesMapping - axes mapping
- * @returns chart data options
+ * @param metadataItems - Metadata items.
+ * @param chartFamily - Chart family.
+ * @param axesMapping - Axes mapping.
+ * @returns Chart data options.
  * @sisenseInternal
  */
 export const getChartDataOptions = (
@@ -96,54 +89,56 @@ export const getChartDataOptions = (
   chartFamily: string,
   axesMapping: AxesMapping,
 ): ChartDataOptions => {
-  const metadataItemByTitle = metadataItems.reduce((acc, item) => {
+  const metadataItemByTitle = metadataItems.reduce<Record<string, MetadataItem>>((acc, item) => {
     acc[item.jaql.title!] = item;
     return acc;
-  }, {} as Record<string, MetadataItem>);
+  }, {});
 
-  const intermediateOptions = Object.entries(axesMapping).reduce((acc, item) => {
-    const [key, value] = item;
+  const intermediateOptions = Object.entries(axesMapping).reduce<Record<string, unknown>>(
+    (acc, item) => {
+      const [key, value] = item;
 
-    acc[`${key}`] = Array.isArray(value)
-      ? value.map((v) => {
-          const nColumn = normalizeAnyColumn(v);
-          // enabled is an internal property that should not be excluded in the generated widget code
-          delete nColumn.enabled;
-          const m = metadataItemByTitle[nColumn.column.name];
-          // this will generate an error in the chart instead of failing
-          // error will contain the name of the problematic item
-          // TODO: remove when proper validation is introduced
-          if (!m) return { column: { type: '', name: nColumn.column.name } };
-          const column = createDimensionalElementFromMetadataItem(m);
+      acc[`${key}`] = Array.isArray(value)
+        ? value.map((v) => {
+            const nColumn = normalizeAnyColumn(v);
+            // enabled is an internal property that should not be excluded in the generated widget code
+            delete nColumn.enabled;
+            const m = metadataItemByTitle[nColumn.column.name];
+            // this will generate an error in the chart instead of failing
+            // error will contain the name of the problematic item
+            // TODO: remove when proper validation is introduced
+            if (!m) return { column: { type: '', name: nColumn.column.name } };
+            const column = createDimensionalElementFromMetadataItem(m);
 
-          if (m.panel === 'measures') {
-            return {
-              ...nColumn,
-              column,
-            };
-          }
-
-          if (isDatetime(column.type)) {
-            const jl = m.jaql as { level?: string; dateTimeLevel?: string };
-            const levelKey = jl.dateTimeLevel || jl.level;
-            const dateFormat: string | undefined = levelKey
-              ? (m.format?.mask as Record<string, string> | undefined)?.[levelKey]
-              : undefined;
-            if (dateFormat) {
+            if (m.panel === 'measures') {
               return {
                 ...nColumn,
                 column,
-                dateFormat,
               };
             }
-          }
 
-          return { ...nColumn, column };
-        })
-      : value;
+            if (isDatetime(column.type)) {
+              const levelKey = m.jaql.dateTimeLevel || m.jaql.level;
+              const dateFormat: string | undefined = levelKey
+                ? (m.format?.mask as Record<string, string> | undefined)?.[levelKey]
+                : undefined;
+              if (dateFormat) {
+                return {
+                  ...nColumn,
+                  column,
+                  dateFormat,
+                };
+              }
+            }
 
-    return acc;
-  }, {} as Record<string, unknown>);
+            return { ...nColumn, column };
+          })
+        : value;
+
+      return acc;
+    },
+    {},
+  );
 
   switch (chartFamily) {
     case 'cartesian':
@@ -152,25 +147,25 @@ export const getChartDataOptions = (
         value: [],
         breakBy: [],
         ...intermediateOptions,
-      } as CartesianChartDataOptions;
+      };
     case 'categorical':
       return {
         category: [],
         value: [],
         ...intermediateOptions,
-      } as CategoricalChartDataOptions;
+      };
     case 'scatter':
       Object.keys(intermediateOptions).forEach((key) => {
         intermediateOptions[`${key}`] = (intermediateOptions[`${key}`] as unknown[])[0];
       });
-      return intermediateOptions as ScatterChartDataOptions;
+      return intermediateOptions;
     case 'scattermap':
       Object.keys(intermediateOptions).forEach((key) => {
         if (key !== 'geo') {
           intermediateOptions[`${key}`] = (intermediateOptions[`${key}`] as unknown[])[0];
         }
       });
-      return intermediateOptions as unknown as ScattermapChartDataOptions;
+      return intermediateOptions;
     case 'table':
       if (Object.keys(intermediateOptions).length === 0) {
         return getTableDataOptions(metadataItems).dataOptions;
@@ -204,11 +199,11 @@ const getIndicatorValueTitle = (axesMapping: AxesMapping, valueType: 'value' | '
  * Minimal chart style overrides for consumers that persist widget props without merged SDK defaults.
  * Compose merges these with per-chart defaults at render time (`extendStyleOptionsWithDefaults`).
  *
- * This function is used by buildChartEngine in sdk-ai-core
+ * This function is used by buildChartEngine in sdk-ai-core.
  *
- * @param chartType - chart type
- * @param axesMapping - axes mapping
- * @returns partial style options
+ * @param chartType - Chart type.
+ * @param axesMapping - Axes mapping.
+ * @returns Partial style options.
  * @sisenseInternal
  */
 export const getMinimalChartStyleOptions = (
@@ -253,7 +248,7 @@ export const getMinimalChartStyleOptions = (
           text: getAxisTitle(axesMapping, 'y'),
         },
       },
-    } as Partial<ChartStyleOptions>;
+    };
   }
 
   if (chartType === 'indicator') {
@@ -280,11 +275,11 @@ export const getMinimalChartStyleOptions = (
 /**
  * Get chart style options for the chart widget.
  *
- * @param chartType - chart type
- * @param axesMapping - axes mapping
- * @param initialStyleOptions - initial style options
- * @param useCustomizedStyleOptions - whether to use customized style. Charts as inline response messages use customized style. Charts for Query Composer use default style.
- * @returns chart style options
+ * @param chartType - Chart type.
+ * @param axesMapping - Axes mapping.
+ * @param initialStyleOptions - Initial style options.
+ * @param useCustomizedStyleOptions - Whether to use customized style. Charts as inline response messages use customized style. Charts for Query Composer use default style.
+ * @returns Chart style options.
  * @sisenseInternal
  */
 export const getChartStyleOptions = (
@@ -352,9 +347,9 @@ export const getChartStyleOptions = (
 /**
  * Get chart options for the chart widget.
  *
- * @param jaql - metadata items
- * @param chartRecommendations - chart recommendations
- * @param useCustomizedStyleOptions - whether to use customized style. Charts as inline response messages use customized style. Charts for Query Composer use default style.
+ * @param jaql - Metadata items.
+ * @param chartRecommendations - Chart recommendations.
+ * @param useCustomizedStyleOptions - Whether to use customized style. Charts as inline response messages use customized style. Charts for Query Composer use default style.
  * @sisenseInternal
  */
 export const getChartOptions = (

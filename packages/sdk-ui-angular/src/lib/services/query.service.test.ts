@@ -1,9 +1,8 @@
 /** @vitest-environment jsdom */
 
 /* eslint-disable @typescript-eslint/unbound-method */
-
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-import { EMPTY_PIVOT_QUERY_RESULT_DATA, PivotQueryResultData } from '@sisense/sdk-data';
+import type { PivotQueryResultData } from '@sisense/sdk-data';
+import { EMPTY_PIVOT_QUERY_RESULT_DATA } from '@sisense/sdk-data';
 import type { ExecuteQueryByWidgetIdParams, ExecuteQueryParams } from '@sisense/sdk-ui-angular';
 import {
   executePivotQuery,
@@ -11,10 +10,11 @@ import {
   executeQueryByWidgetId,
   executeQueryWithRowCount,
 } from '@sisense/sdk-ui-preact/internal';
-import { Mock, Mocked } from 'vitest';
+import type { Mock, Mocked } from 'vitest';
 
-import { ExecutePivotQueryParams, QueryService } from './query.service';
-import { SisenseContextService } from './sisense-context.service';
+import type { ExecutePivotQueryParams } from './query.service';
+import { QueryService } from './query.service';
+import type { SisenseContextService } from './sisense-context.service';
 
 vi.mock('../decorators/trackable.decorator', () => ({
   TrackableService: (_target: any, _key: string, descriptor: PropertyDescriptor) => descriptor,

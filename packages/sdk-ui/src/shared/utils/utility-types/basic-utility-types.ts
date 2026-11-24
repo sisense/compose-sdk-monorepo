@@ -1,5 +1,5 @@
 /**
- * Generic utility type that allows you to merge union type
+ * Generic utility type that allows you to merge union type.
  *
  * @example
  * type T1 = {
@@ -44,19 +44,19 @@ type PickTypeOf<T, K extends string | number | symbol> = K extends AllKeys<T>
   : never;
 
 /**
- * Abstract object with any unknown values
+ * Abstract object with any unknown values.
  */
 export type AnyObject = Record<string, any>;
 
 /**
- * Empty object with no properties
+ * Empty object with no properties.
  *
  * @public
  */
 export type EmptyObject = Record<string, never>;
 
 /**
- * Any array
+ * Any array.
  */
 export type AnyArray = any[];
 /**

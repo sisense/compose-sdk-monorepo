@@ -12,7 +12,7 @@ title: TextWidgetDataPointEvent
 
 **nativeEvent**: `MouseEvent`
 
-Native MouseEvent
+Native MouseEvent.
 
 ***
 
@@ -20,4 +20,4 @@ Native MouseEvent
 
 **point**: `TextWidgetDataPoint`
 
-Data point that was clicked
+Data point that was clicked.

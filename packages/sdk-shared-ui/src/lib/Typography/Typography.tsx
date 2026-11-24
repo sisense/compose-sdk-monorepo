@@ -1,4 +1,5 @@
-import React, { ForwardedRef } from 'react';
+import type { ForwardedRef } from 'react';
+import React from 'react';
 
 import ThemeProvider from '@mui/material/styles/ThemeProvider';
 import MuiTypography, {

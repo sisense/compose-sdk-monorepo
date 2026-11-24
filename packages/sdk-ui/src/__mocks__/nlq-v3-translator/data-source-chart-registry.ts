@@ -1,4 +1,4 @@
-import { ChartInput } from '@/modules/analytics-composer/index-node.js';
+import type { ChartInput } from '@/modules/analytics-composer/index-node.js';
 
 import { SAMPLE_ECOMMERCE_DATA_SOURCE, SAMPLE_ECOMMERCE_TABLES } from './data-schemas.js';
 import {

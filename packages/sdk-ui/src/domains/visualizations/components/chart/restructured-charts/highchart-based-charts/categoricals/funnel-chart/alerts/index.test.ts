@@ -2,11 +2,11 @@ import { measureFactory } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
-import { FunnelChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
+import type { FunnelChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
 import { seriesSliceWarning } from '@/shared/utils/data-limit-warning';
 
-import { BuildContext } from '../../../types.js';
-import { FunnelChartData, FunnelChartDataOptionsInternal } from '../types.js';
+import type { BuildContext } from '../../../types.js';
+import type { FunnelChartData } from '../types.js';
 import { getFunnelChartAlerts } from './index.js';
 
 // Test helper to create mock BuildContext for funnel charts
@@ -21,7 +21,7 @@ const createMockBuildContext = (
       xValues: [],
       series: [],
       ...chartData,
-    } as FunnelChartData,
+    },
     dataOptions: {
       y: [
         {
@@ -29,7 +29,7 @@ const createMockBuildContext = (
         },
       ],
       breakBy: [],
-    } as FunnelChartDataOptionsInternal,
+    },
     designOptions: {
       legend: { enabled: true },
       valueLabel: { enabled: true },

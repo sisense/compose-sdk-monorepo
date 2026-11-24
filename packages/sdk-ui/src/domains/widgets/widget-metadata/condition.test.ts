@@ -54,7 +54,7 @@ describe('evaluateCondition', () => {
     ])('reports %j as unreadable when a node mixes variants or has extra keys', (condition) => {
       expect(isValidCondition(condition)).toBe(false);
       expect(evaluateCondition(condition as Condition, { chartType: 'column' })).toBeUndefined();
-      expect(isDataPanelInputVisible({ visibleWhen: condition as Condition }, {})).toBe(true);
+      expect(isDataPanelInputVisible({ visibleWhen: condition }, {})).toBe(true);
     });
 
     it.each([

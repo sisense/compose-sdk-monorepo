@@ -41,9 +41,21 @@ module.exports = [
   {
     // Measured 66 KB on check introduction. Measured 82.73 KB once the entry exported the
     // built-in widget metadata, which brings the React-free widget manifests into the entry.
+    // Measured 85.06 KB once the translator projected its slot tables from the widget metadata.
+    // Measured 88.68 KB once sdk-ui's English dictionary, which the entry carries, held the formula
+    // editor's texts (about 3 KB, in every entry that carries the dictionary).
     name: 'analytics-composer/node',
     path: 'dist/analytics-composer/node.js',
-    limit: '85 KB',
+    limit: '92 KB',
+    ignore: ['react', 'react-dom'],
+  },
+  {
+    // Widget schemas: generated JSON Schema data only, one dynamic chunk per widget type, which
+    // size-limit counts into the entry. Measured 19.71 KB on introduction: 24 style schemas, the
+    // translator's item schemas, and the TSDoc of every style option as its `description`.
+    name: 'widget-schemas',
+    path: 'dist/widget-schemas.js',
+    limit: '25 KB',
     ignore: ['react', 'react-dom'],
   },
   {

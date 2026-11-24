@@ -1,9 +1,8 @@
 /* eslint-disable sonarjs/no-identical-functions */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { NumberFormatConfig } from '../../../../../../../types';
-import { CartesianChartDataOptionsInternal } from '../../../../chart-data-options/types';
-import { Axis, AxisMinMax, PlotBand } from '../../../translations/axis-section';
+import type { CartesianChartDataOptionsInternal } from '../../../../chart-data-options/types';
+import type { Axis, AxisMinMax, PlotBand } from '../../../translations/axis-section';
 import { getXAxisSettings, getYAxisSettings, getYClippings } from './axis-settings';
 
 // Mock dependencies
@@ -36,7 +35,7 @@ describe('axis-settings', () => {
       x: [
         {
           column: { name: 'Category', type: 'string' },
-          numberFormatConfig: { decimalScale: 0 } as NumberFormatConfig,
+          numberFormatConfig: { decimalScale: 0 },
         },
       ],
       y: [],
@@ -235,12 +234,12 @@ describe('axis-settings', () => {
       y: [
         {
           column: { name: 'Value1', aggregation: 'sum' },
-          numberFormatConfig: { decimalScale: 2 } as NumberFormatConfig,
+          numberFormatConfig: { decimalScale: 2 },
           showOnRightAxis: false,
         },
         {
           column: { name: 'Value2', aggregation: 'avg' },
-          numberFormatConfig: { decimalScale: 0 } as NumberFormatConfig,
+          numberFormatConfig: { decimalScale: 0 },
           showOnRightAxis: true,
         },
       ],

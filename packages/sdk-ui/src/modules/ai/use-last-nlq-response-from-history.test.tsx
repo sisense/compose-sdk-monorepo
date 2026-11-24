@@ -1,8 +1,9 @@
 /** @vitest-environment jsdom */
 import { renderHook } from '@testing-library/react';
-import { describe, expect, it, Mock } from 'vitest';
+import type { Mock } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import { ChatMessage } from './api/types.js';
+import type { ChatMessage } from './api/types.js';
 import { isNlqMessage as isNlqMessageOriginal } from './use-chat-session.js';
 import { useLastNlqResponseFromHistory } from './use-last-nlq-response-from-history.js';
 

@@ -105,6 +105,33 @@ describe('chartPersistenceStrategy', () => {
     });
   });
 
+  describe('persistable', () => {
+    it('keeps the navigator scroller location and the table column widths, and drops the rest', () => {
+      expect(
+        chartPersistenceStrategy.persistable({
+          styleOptions: {
+            navigator: { enabled: true, scrollerLocation: { min: 1, max: 2 } },
+            columns: { widths: [10] },
+            legend: { enabled: false },
+          },
+        }),
+      ).toEqual({
+        styleOptions: {
+          navigator: { scrollerLocation: { min: 1, max: 2 } },
+          columns: { widths: [10] },
+        },
+      });
+    });
+
+    it('keeps nothing from a delta without either field', () => {
+      expect(
+        chartPersistenceStrategy.persistable({ styleOptions: { legend: {} } }),
+      ).toBeUndefined();
+      expect(chartPersistenceStrategy.persistable({ customOptions: { a: 1 } })).toBeUndefined();
+      expect(chartPersistenceStrategy.persistable({ title: 'T' })).toBeUndefined();
+    });
+  });
+
   describe('apply', () => {
     it('sets the scroller location on a chart with a navigator', () => {
       const applied = chartPersistenceStrategy.apply(

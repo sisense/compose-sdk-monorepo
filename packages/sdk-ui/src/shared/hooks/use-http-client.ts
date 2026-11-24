@@ -8,7 +8,7 @@ import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-cont
  * Use this to make authorized REST API calls from components wrapped inside
  * `SisenseContextProvider` when domain-specific hooks are not available.
  *
- * @returns HttpClient when the app is initialized, undefined otherwise
+ * @returns HttpClient when the app is initialized, undefined otherwise.
  *
  * @sisenseInternal
  */

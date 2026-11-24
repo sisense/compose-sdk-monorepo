@@ -1,5 +1,5 @@
-import { AbsoluteColoringFunction } from '.';
-import {
+import type { AbsoluteColoringFunction } from '.';
+import type {
   ConditionalDataColorOptions,
   DataColorCondition,
   DataColorOptions,
@@ -87,7 +87,6 @@ export function getConditionalColoringFunction(
  * @returns The condition matcher function.
  */
 
-// eslint-disable-next-line complexity
 function getConditionMatcherFn(condition: DataColorCondition) {
   const expression = Number(condition.expression);
   switch (condition.operator) {

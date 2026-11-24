@@ -1,4 +1,4 @@
-import { DashboardDto } from '@/infra/api/types/dashboard-dto';
+import type { DashboardDto } from '@/infra/api/types/dashboard-dto';
 
 export const dashboardWithTextWidget = {
   _id: '66d998d1ab28a90032b5b491',

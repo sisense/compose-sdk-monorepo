@@ -4,7 +4,7 @@ title: DrilldownBreadcrumbsComponent
 
 # Class DrilldownBreadcrumbsComponent
 
-Drilldown Breadcrumbs Component
+Drilldown Breadcrumbs Component.
 
 ## Implements
 
@@ -24,8 +24,8 @@ Constructor for the `DrilldownBreadcrumbsComponent`.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service |
-| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service |
+| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service. |
+| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service. |
 
 #### Returns
 
@@ -39,7 +39,7 @@ Constructor for the `DrilldownBreadcrumbsComponent`.
 
 > **currentDimension**: [`Attribute`](../../sdk-data/interfaces/interface.Attribute.md)
 
-Currently selected drilldown dimension
+Currently selected drilldown dimension.
 
 ***
 
@@ -47,7 +47,7 @@ Currently selected drilldown dimension
 
 > **drilldownSelectionsClear**: `EventEmitter`\< `ArgumentsAsObject`\< () => `void`, [] \> \>
 
-Callback function that is evaluated when the close (X) button is clicked
+Callback function that is evaluated when the close (X) button is clicked.
 
 ***
 
@@ -55,7 +55,7 @@ Callback function that is evaluated when the close (X) button is clicked
 
 > **drilldownSelectionsSlice**: `EventEmitter`\< `number` \>
 
-Callback function that is evaluated when a breadcrumb is clicked
+Callback function that is evaluated when a breadcrumb is clicked.
 
 ***
 
@@ -63,7 +63,7 @@ Callback function that is evaluated when a breadcrumb is clicked
 
 > **filtersDisplayValues**: `string`[][]
 
-List of drilldown filters formatted to be displayed as breadcrumbs
+List of drilldown filters formatted to be displayed as breadcrumbs.
 
 ### Constructor
 
@@ -71,7 +71,7 @@ List of drilldown filters formatted to be displayed as breadcrumbs
 
 > **sisenseContextService**: [`SisenseContextService`](../contexts/class.SisenseContextService.md)
 
-Sisense context service
+Sisense context service.
 
 ***
 
@@ -79,4 +79,4 @@ Sisense context service
 
 > **themeService**: [`ThemeService`](../contexts/class.ThemeService.md)
 
-Theme service
+Theme service.

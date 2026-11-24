@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 
-import { DataSource, Filter } from '@sisense/sdk-data';
+import type { DataSource, Filter } from '@sisense/sdk-data';
 
 import { getFilterAttributeValueType } from '@/domains/filters/shared/filter-attribute-value-type.js';
 
@@ -8,7 +8,7 @@ import { FilterEditorContextProvider } from './filter-editor-context.js';
 import { FilterEditorDatetime } from './filter-editor-datetime.js';
 import { FilterEditorNumerical } from './filter-editor-numerical.js';
 import { FilterEditorTextual } from './filter-editor-textual.js';
-import { FilterEditorConfig } from './types.js';
+import type { FilterEditorConfig, RankingMeasureHost } from './types.js';
 
 function toDataSourceFromAttribute(
   dataSource: NonNullable<Filter['attribute']['dataSource']>,
@@ -25,21 +25,30 @@ type FilterEditorProps = {
   filter: Filter;
   parentFilters?: Filter[];
   onChange?: (filter: Filter | null) => void;
-  /** Default data source used for filter attribute */
+  /** Default data source used for filter attribute. */
   defaultDataSource?: DataSource;
   dataSources?: DataSource[];
   config?: FilterEditorConfig;
+  /** Picks what a ranking ranks by in place of the Add Measure popover (see {@link RankingMeasureHost}). */
+  rankingMeasureHost?: RankingMeasureHost;
 };
 
-/** Filter editor that picks the editor matching the filter attribute type. */
-export const FilterEditor = ({
-  filter,
-  parentFilters,
-  config,
-  onChange,
-  defaultDataSource,
-  dataSources,
-}: FilterEditorProps) => {
+/**
+ * Filter editor that picks the editor matching the filter attribute type.
+ *
+ * @param props - The filter, its data sources, its config and the change handler.
+ * @returns The editor for the filter's attribute type.
+ */
+export const FilterEditor = (props: FilterEditorProps) => {
+  const {
+    filter,
+    parentFilters,
+    config,
+    onChange,
+    defaultDataSource,
+    dataSources,
+    rankingMeasureHost,
+  } = props;
   const showMultiselectToggle = config?.multiSelect?.visible;
   const valueType = getFilterAttributeValueType(filter.attribute);
   const parentFiltersInternal = useMemo(() => parentFilters ?? [], [parentFilters]);
@@ -64,6 +73,7 @@ export const FilterEditor = ({
         parentFilters: parentFiltersInternal,
         membersOnlyMode: config?.membersOnlyMode ?? false,
         rankingVisible: config?.ranking?.visible ?? true,
+        rankingMeasureHost,
       }}
     >
       {valueType === 'text' && (

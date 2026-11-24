@@ -1,7 +1,7 @@
 import { createAttribute, measureFactory } from '@sisense/sdk-data';
 
-import { QueryRecommendation } from '../api/types.js';
-import { UseGetNlqResultParams } from '../use-get-nlq-result.js';
+import type { QueryRecommendation } from '../api/types.js';
+import type { UseGetNlqResultParams } from '../use-get-nlq-result.js';
 
 export const MOCK_NLQ_RESULT_PARAMS: UseGetNlqResultParams = {
   dataSource: {

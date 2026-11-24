@@ -28,9 +28,24 @@ describe('planFilterConversion — the widget for a filter', () => {
       widget: {
         dimension: { jaql: categoryDimension },
         style: { filterType: 'members', allowMultiselect: true, multiSelection: true },
-        linkedFilter: { instanceid: 'filter-1', jaql, locked: false, isPrimary: false },
+        linkedFilter: {
+          instanceid: 'filter-1',
+          jaql: { ...jaql, collapsed: true },
+          locked: false,
+          isPrimary: false,
+        },
       },
     });
+  });
+
+  it('collapses the tile of the filter, whatever it was before', () => {
+    const expanded = planFilterConversion(
+      regular(textJaql({ members: ['Cell Phones'] }, { collapsed: false })),
+    );
+    const unset = planFilterConversion(regular(textJaql({ members: ['Cell Phones'] })));
+
+    expect(expanded?.widget.linkedFilter.jaql.collapsed).toBe(true);
+    expect(unset?.widget.linkedFilter.jaql.collapsed).toBe(true);
   });
 
   it('keeps a single-select List single-select under both multi-select keys', () => {
@@ -177,7 +192,11 @@ describe('planFilterConversion — the filter after the conversion', () => {
     expect(plan?.reasons).toEqual(['isWithin']);
     expect(plan?.widget.style.filterType).toBe('condition');
     expect(plan?.widget.dimension.jaql.level).toBe('months');
-    expect(plan?.widget.linkedFilter.jaql).toEqual({ ...jaql, filter: { all: true } });
+    expect(plan?.widget.linkedFilter.jaql).toEqual({
+      ...jaql,
+      collapsed: true,
+      filter: { all: true },
+    });
   });
 
   it('turns a custom filter into an empty multi-select List', () => {
@@ -206,7 +225,11 @@ describe('planFilterConversion — the filter after the conversion', () => {
 
     expect(plan?.reasons).toEqual(['unsupported']);
     expect(plan?.widget.style.filterType).toBe('members');
-    expect(plan?.widget.linkedFilter.jaql).toEqual({ ...jaql, filter: { all: true } });
+    expect(plan?.widget.linkedFilter.jaql).toEqual({
+      ...jaql,
+      collapsed: true,
+      filter: { all: true },
+    });
   });
 });
 
@@ -265,7 +288,7 @@ describe('planFilterConversion — a background filter', () => {
     expect(plan?.widget.dimensionFilter).toEqual({
       jaql: { ...categoryDimension, filter: background },
     });
-    expect(plan?.widget.linkedFilter.jaql).toEqual(jaql);
+    expect(plan?.widget.linkedFilter.jaql).toEqual({ ...jaql, collapsed: true });
   });
 
   it('keeps the background clause when the filter is reset to include-all', () => {

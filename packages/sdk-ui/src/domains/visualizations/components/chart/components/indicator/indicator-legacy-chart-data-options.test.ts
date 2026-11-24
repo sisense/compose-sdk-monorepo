@@ -1,7 +1,8 @@
-import { createDateDimension, Measure, MeasureColumn, measureFactory } from '@sisense/sdk-data';
+import type { Measure, MeasureColumn } from '@sisense/sdk-data';
+import { createDateDimension, measureFactory } from '@sisense/sdk-data';
 
-import { IndicatorChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
-import { DataColorCondition, DataColorOptions, IndicatorChartDataOptions } from '@/types';
+import type { IndicatorChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
+import type { DataColorCondition, DataColorOptions, IndicatorChartDataOptions } from '@/types';
 
 import { chartData, chartDataOptions, chartDesignOptions } from './__mocks__/indicator-mocks.js';
 import { createLegacyChartDataOptions } from './indicator-legacy-chart-data-options.js';

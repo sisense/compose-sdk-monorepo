@@ -1,4 +1,4 @@
-import { HeaderConfig, HeaderItem, HeaderItemPosition, ResolvedHeaderItem } from './types.js';
+import type { HeaderConfig, HeaderItem, HeaderItemPosition, ResolvedHeaderItem } from './types.js';
 
 /**
  * Options for {@link resolveHeaderItems}.

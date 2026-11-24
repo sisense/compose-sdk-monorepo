@@ -152,8 +152,8 @@ const SEPARATOR_KEYS = ['/', '.', '-', ' '];
 
 /**
  * Renders the masked date entry.
- * @param props - The masked text and the callbacks for editing and confirming it
- * @returns The ghost template with a transparent input over it
+ * @param props - The masked text and the callbacks for editing and confirming it.
+ * @returns The ghost template with a transparent input over it.
  */
 export const MaskedDateInput = forwardRef<HTMLInputElement, MaskedDateInputProps>(
   function MaskedDateInput(

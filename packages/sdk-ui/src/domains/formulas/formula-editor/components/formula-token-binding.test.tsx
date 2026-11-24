@@ -1,8 +1,11 @@
+import { startCompletion } from '@codemirror/autocomplete';
+import { EditorView } from '@codemirror/view';
 import { createAttribute, filterFactory, measureFactory } from '@sisense/sdk-data';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { sharedFormulaOidOf } from '../core/shared-formula-reference';
 import type { FormulaColumn, FormulaDraft } from '../types';
 import { FormulaEditor } from './formula-editor';
 
@@ -50,6 +53,25 @@ const getChip = (name = 'Total Cost') => {
   if (!element) throw new Error(`expected a chip for "${name}"`);
   return element;
 };
+
+/** Types `text` at the end of the formula and returns the suggestions that open there. */
+const suggestionsAfter = async (text: string) => {
+  // Past the editor's first redraw: a selection of its own, which closes a list opened before it.
+  await act(async () => {});
+  const view = EditorView.findFromDOM(document.querySelector('.cm-editor') as HTMLElement);
+  if (!view) throw new Error('expected the formula editor');
+  const end = view.state.doc.length;
+  act(() =>
+    view.dispatch({
+      changes: { from: end, insert: text },
+      selection: { anchor: end + text.length },
+    }),
+  );
+  act(() => void startCompletion(view));
+  await waitFor(() => expect(document.querySelector('.cm-tooltip-autocomplete li')).not.toBeNull());
+  return [...document.querySelectorAll('.cm-tooltip-autocomplete li')];
+};
+const labelOf = (item: Element) => item.querySelector('.cm-completionLabel')?.textContent;
 
 /** An element's parent; fails the test when it has none. */
 const parentOf = (element: HTMLElement) => {
@@ -119,6 +141,26 @@ describe('a token in the formula', () => {
     expect(drafts.at(-1)?.context['Average Cost']).toHaveProperty('aggregation', 'avg');
   });
 
+  it('keeps its card open on the token, under its new name, after an aggregation change', async () => {
+    const { user } = setup();
+
+    await user.click(getChip());
+    const nameField = await screen.findByLabelText('Rename this token');
+    await user.click(await screen.findByTitle(/how this token reads the column/i));
+    await user.click(within(await screen.findByRole('menu')).getByText('Average'));
+
+    // The pick renames the token, and the change comes back from the editor: the card stays on it.
+    expect(chip('Average Cost')).not.toBeNull();
+    expect(screen.getByLabelText('Rename this token')).toHaveValue('Average Cost');
+    // The same card, not a new one for the new name.
+    expect(screen.getByLabelText('Rename this token')).toBe(nameField);
+
+    // Typing still closes it: its chip moves.
+    const view = EditorView.findFromDOM(document.querySelector('.cm-editor') as HTMLElement);
+    act(() => view?.dispatch({ changes: { from: 0, insert: '2 * ' } }));
+    expect(screen.queryByLabelText('Rename this token')).toBeNull();
+  });
+
   it('dropping to All items turns the value back into raw data', async () => {
     const { user, drafts } = setup();
 
@@ -160,6 +202,41 @@ describe('a token in the formula', () => {
     expect(document.querySelector('[data-chip="Cost of goods"]')).toHaveClass(
       'cm-field-chip-column',
     );
+  });
+
+  it('renames on Enter, closes the card and types nothing into the formula', async () => {
+    const { user, drafts } = setup();
+
+    await user.click(getChip());
+    const field = screen.getByLabelText('Rename this token');
+    await user.clear(field);
+    await user.type(field, 'Cost of goods{Enter}');
+
+    expect(screen.queryByLabelText('Rename this token')).toBeNull();
+    expect(document.querySelector('.cm-content')).toHaveFocus();
+    expect(drafts.at(-1)?.expression).toBe('([Cost of goods] / 1000)');
+  });
+
+  it('is not suggested again: the suggestions offer the columns, as the prototype does', async () => {
+    const { user } = setup();
+    await user.click(getChip());
+    await user.click(await screen.findByTitle(/how this token reads the column/i));
+    await user.click(within(await screen.findByRole('menu')).getByText('All items'));
+
+    // `[Cost]` and the `[Total Cost]` the formula opened with are tokens, not columns of the model.
+    const items = await suggestionsAfter(' + [Co');
+    expect(items.map(labelOf)).toEqual(['Cost']);
+  });
+
+  it('closes its card when the formula is typed in, since its chip moves', async () => {
+    const { user } = setup();
+    await user.click(getChip());
+    expect(screen.getByLabelText('Rename this token')).toBeInTheDocument();
+
+    const view = EditorView.findFromDOM(document.querySelector('.cm-editor') as HTMLElement);
+    act(() => view?.dispatch({ changes: { from: 0, insert: '2 * ' } }));
+
+    expect(screen.queryByLabelText('Rename this token')).toBeNull();
   });
 
   it('drops the filter when the aggregation changes — it cannot survive one', async () => {
@@ -267,7 +344,7 @@ describe('a token in the formula', () => {
     expect(menu.queryByText('Average')).not.toBeInTheDocument();
   });
 
-  it('opens an edit session with the formula’s own tokens resolved', async () => {
+  it('opens Edit shared formula with the formula’s own tokens resolved', async () => {
     const revenue = createAttribute({
       name: 'Revenue',
       type: 'numeric-attribute',
@@ -282,7 +359,7 @@ describe('a token in the formula', () => {
         'Total Revenue': measureFactory.sum(revenue, 'Total Revenue'),
       },
     );
-    const drafts: FormulaDraft[] = [];
+    const onUpdateSharedFormula = vi.fn();
     render(
       <FormulaEditor
         open
@@ -295,8 +372,7 @@ describe('a token in the formula', () => {
             measure,
           },
         ]}
-        onChange={(draft) => drafts.push(draft)}
-        onUpdateSharedFormula={vi.fn()}
+        onUpdateSharedFormula={onUpdateSharedFormula}
         onCancel={vi.fn()}
       />,
     );
@@ -305,19 +381,25 @@ describe('a token in the formula', () => {
     // The rail opens on Functions.
     await user.click(screen.getByRole('tab', { name: 'Formulas' }));
     await user.hover(screen.getByText('Average order value'));
-    await user.click(screen.getByLabelText(/actions for average order value/i));
-    await user.click(await screen.findByText('Edit'));
+    await user.click(screen.getByRole('button', { name: 'Manage Average order value' }));
+    await user.click(screen.getByRole('button', { name: 'Edit shared formula' }));
 
-    // The session opened on the shared formula...
-    expect(await screen.findByText(/Editing/)).toBeInTheDocument();
-    expect(drafts.at(-1)?.expression).toBe('SUM([Total Revenue]) / 12');
-    // ...and its token RESOLVES. A measure keys its context by `[Total Revenue]` while the editor
-    // keys by the bare name, so adopting it unchanged left the token pointing at nothing and the
-    // formula opened complaining about a column it could not recognise.
-    expect(drafts.at(-1)?.context['Total Revenue']).toHaveProperty('aggregation', 'sum');
+    // The editor is on the shared formula...
+    expect(await screen.findByText('Edit formula', { selector: 'div' })).toBeInTheDocument();
+    // ...and its token RESOLVES, so Save sends the definition with it. A measure keys its context
+    // by `[Total Revenue]` while the editor keys by the bare name, so adopting it unchanged left the
+    // token pointing at nothing and the formula opened complaining about a column it could not
+    // recognise.
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onUpdateSharedFormula).toHaveBeenCalledWith(
+      'formula-1',
+      expect.objectContaining({ expression: 'SUM([Total Revenue]) / 12' }),
+    );
+    const [, saved] = onUpdateSharedFormula.mock.calls[0];
+    expect(saved.measure.context['[Total Revenue]']).toHaveProperty('aggregation', 'sum');
   });
 
-  it('keeps the footer the same height, and moves only the formula, in an edit session', async () => {
+  it('keeps the footer the same height in Edit shared formula', async () => {
     render(
       <FormulaEditor
         open
@@ -332,32 +414,55 @@ describe('a token in the formula', () => {
       />,
     );
     const user = userEvent.setup();
-    const footer = () => parentOf(screen.getByText('OK'));
-    const before = getComputedStyle(footer()).minHeight;
+    const before = getComputedStyle(parentOf(screen.getByText('Apply'))).minHeight;
 
     await user.click(screen.getByRole('tab', { name: 'Formulas' }));
     await user.hover(screen.getByText('Average order value'));
-    await user.click(screen.getByLabelText(/actions for average order value/i));
-    await user.click(await screen.findByText('Edit'));
+    await user.click(screen.getByRole('button', { name: 'Manage Average order value' }));
+    await user.click(screen.getByRole('button', { name: 'Edit shared formula' }));
 
-    const banner = screen.getByText(/formula you were writing is kept/i);
     // The footer swaps its buttons for shorter ones; pinning the height stops the dialog shrinking.
-    const editFooter = parentOf(screen.getByText('Update shared formula'));
+    const editFooter = parentOf(screen.getByRole('button', { name: 'Save' }));
     expect(getComputedStyle(editFooter).minHeight).toBe(before);
     expect(before).toBe('52px');
-    // The banner belongs to the formula column, so the catalogue beside it does not move.
-    // getByText returns the banner's first line; its grandparent is the column.
-    const column = parentOf(parentOf(banner));
-    expect(column.querySelector('[data-chip="Cost"]')).not.toBeNull();
-    expect(column.contains(screen.getByRole('tablist'))).toBe(false);
   });
 
-  it('sets a shared formula apart from every column', () => {
+  it('draws a shared formula as a chip like any column, with no mark of its own', () => {
     setupShared();
 
     const token = document.querySelector<HTMLElement>('[data-chip="Average order value"]');
     expect(token).toHaveClass('cm-field-chip-shared');
-    expect(token?.textContent).toBe('fx[Average order value]');
+    expect(token?.textContent).toBe('[Average order value]');
+    expect(token?.querySelector('.cm-field-chip-glyph')).toBeNull();
+  });
+
+  it('goes in from the suggestions as from the Formulas tab', async () => {
+    const drafts: FormulaDraft[] = [];
+    render(
+      <FormulaEditor
+        open
+        columns={columns}
+        savedFormulas={[
+          { name: 'Average order value', expression: 'SUM([Cost]) / 12', oid: 'formula-1' },
+        ]}
+        onChange={(draft) => drafts.push(draft)}
+        onCancel={vi.fn()}
+      />,
+    );
+
+    const items = await suggestionsAfter('[Ave');
+    expect(items.map(labelOf)).toEqual(['Average order value']);
+    expect(items[0].querySelector('.cm-suggestion-shared')).not.toBeNull();
+    // CodeMirror takes no pick in the first 75 ms after it opens the list.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    items[0].dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+
+    // A reference to the saved formula, as the Formulas tab registers it.
+    await waitFor(() =>
+      expect(sharedFormulaOidOf(drafts.at(-1)?.context['Average order value'])).toBe('formula-1'),
+    );
+    expect(drafts.at(-1)?.expression).toBe('[Average order value]');
+    expect(chip('Average order value')).toHaveClass('cm-field-chip-shared');
   });
 
   it('flattens a shared formula in place, bringing its own context with it', async () => {
@@ -365,12 +470,103 @@ describe('a token in the formula', () => {
 
     await user.click(getChip('Average order value'));
     expect(await screen.findByText('Revenue over the twelve months.')).toBeInTheDocument();
-    await user.click(screen.getByText('Use flattened form'));
+    await user.click(screen.getByText('Detach'));
 
     // Bracketed, because `SUM(x) / 12 * 1.1` would otherwise re-associate against the `* 1.1`.
     expect(drafts.at(-1)?.expression).toBe('(SUM([Total Revenue]) / 12) * 1.1');
     // Its inner token still resolves — the definition's context came along.
     expect(drafts.at(-1)?.context['Total Revenue']).toHaveProperty('aggregation', 'sum');
+  });
+
+  it('keeps the formula’s other tokens as they were when one is detached', async () => {
+    const drafts: FormulaDraft[] = [];
+    const revenue = createAttribute({
+      name: 'Revenue',
+      type: 'numeric-attribute',
+      expression: '[Commerce.Revenue]',
+      dataSource,
+    });
+    render(
+      <FormulaEditor
+        open
+        columns={columns}
+        defaultExpression="[Total Cost] + [AOV]"
+        defaultContext={{
+          'Total Cost': measureFactory.sum(cost, 'Total Cost'),
+          AOV: measureFactory.customFormula('AOV', 'SUM([Total Revenue]) / 12', {
+            'Total Revenue': measureFactory.sum(revenue, 'Total Revenue'),
+          }),
+        }}
+        savedFormulas={[
+          {
+            name: 'AOV',
+            expression: 'SUM([Total Revenue]) / 12',
+            description: 'Revenue over the year.',
+            oid: 'formula-1',
+          },
+        ]}
+        onChange={(draft) => drafts.push(draft)}
+        onCancel={vi.fn()}
+      />,
+    );
+    const user = userEvent.setup();
+
+    await user.click(getChip('AOV'));
+    expect(await screen.findByText('Revenue over the year.')).toBeInTheDocument();
+    await user.click(screen.getByText('Detach'));
+
+    expect(drafts.at(-1)?.expression).toBe('[Total Cost] + (SUM([Total Revenue]) / 12)');
+    expect(drafts.at(-1)?.context['Total Cost']).toHaveProperty('aggregation', 'sum');
+  });
+
+  it('gives an inner token a free name when the formula reads that name as another column', async () => {
+    const drafts: FormulaDraft[] = [];
+    const productsCost = createAttribute({
+      name: 'Cost',
+      type: 'numeric-attribute',
+      expression: '[Products.Cost]',
+      dataSource,
+    });
+    const ordersCost = createAttribute({
+      name: 'Cost 1',
+      type: 'numeric-attribute',
+      expression: '[Orders.Cost 1]',
+      dataSource,
+    });
+    render(
+      <FormulaEditor
+        open
+        columns={[
+          ...columns,
+          { name: 'Cost 1', type: 'numeric', table: 'Orders', element: ordersCost },
+        ]}
+        defaultExpression="[Cost] + [AOV]"
+        defaultContext={{
+          AOV: measureFactory.customFormula('AOV', 'SUM([Cost]) / 12', { Cost: productsCost }),
+        }}
+        savedFormulas={[
+          {
+            name: 'AOV',
+            expression: 'SUM([Cost]) / 12',
+            description: 'Products cost over the year.',
+            oid: 'formula-1',
+          },
+        ]}
+        onChange={(draft) => drafts.push(draft)}
+        onCancel={vi.fn()}
+      />,
+    );
+    const user = userEvent.setup();
+
+    await user.click(getChip('AOV'));
+    expect(await screen.findByText('Products cost over the year.')).toBeInTheDocument();
+    await user.click(screen.getByText('Detach'));
+
+    // The user's own [Cost] still reads the Commerce column; the inlined one reads Products, under a
+    // name no column has.
+    expect(drafts.at(-1)?.expression).toBe('[Cost] + (SUM([Cost 2]) / 12)');
+    expect(drafts.at(-1)?.context['Cost 2']).toHaveProperty('expression', '[Products.Cost]');
+    expect(drafts.at(-1)?.context.Cost).toBeUndefined();
   });
 
   it('carries only what the formula still names into the measure context', async () => {
@@ -383,5 +579,54 @@ describe('a token in the formula', () => {
 
     // The Sum binding it was rebound from must not ride along into the saved formula.
     expect(Object.keys(drafts.at(-1)?.context ?? {})).toEqual(['Average Cost']);
+  });
+
+  it('gives an inner token a free name when a rename still holds that name', async () => {
+    const drafts: FormulaDraft[] = [];
+    const revenue = createAttribute({
+      name: 'Revenue',
+      type: 'numeric-attribute',
+      expression: '[Commerce.Revenue]',
+      dataSource,
+    });
+    render(
+      <FormulaEditor
+        open
+        columns={columns}
+        defaultExpression="[Cost] + [AOV]"
+        defaultContext={{
+          AOV: measureFactory.customFormula('AOV', 'SUM([Amount]) / 12', { Amount: revenue }),
+        }}
+        savedFormulas={[
+          {
+            name: 'AOV',
+            expression: 'SUM([Amount]) / 12',
+            description: 'Revenue over the year.',
+            oid: 'formula-1',
+          },
+        ]}
+        onChange={(draft) => drafts.push(draft)}
+        onCancel={vi.fn()}
+      />,
+    );
+    const user = userEvent.setup();
+
+    // Cost renamed to Amount, then taken out of the formula: the rename still holds the name.
+    await user.click(getChip('Cost'));
+    const field = screen.getByLabelText('Rename this token');
+    await user.clear(field);
+    await user.type(field, 'Amount');
+    await user.tab();
+    const view = EditorView.findFromDOM(document.querySelector('.cm-editor') as HTMLElement);
+    act(() => view?.dispatch({ changes: { from: 0, to: '[Amount] + '.length } }));
+    expect(drafts.at(-1)?.expression).toBe('[AOV]');
+
+    await user.click(getChip('AOV'));
+    expect(await screen.findByText('Revenue over the year.')).toBeInTheDocument();
+    await user.click(screen.getByText('Detach'));
+
+    // The inlined token reads Revenue under a free name, not the renamed Cost.
+    expect(drafts.at(-1)?.expression).toContain('SUM([Amount 1]) / 12');
+    expect(drafts.at(-1)?.context['Amount 1']).toHaveProperty('expression', '[Commerce.Revenue]');
   });
 });

@@ -53,10 +53,10 @@ try {
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `params` | [`GetFilterMembersParams`](../interfaces/interface.GetFilterMembersParams.md) | Parameters for retrieving filter members |
+| `params` | [`GetFilterMembersParams`](../interfaces/interface.GetFilterMembersParams.md) | Parameters for retrieving filter members. |
 
 #### Returns
 
 `Promise`\< [`GetFilterMembersData`](../interfaces/interface.GetFilterMembersData.md) \>
 
-Promise that resolves to the filter members data
+Promise that resolves to the filter members data.

@@ -1,10 +1,10 @@
 import { useCallback, useMemo } from 'react';
 
 import { DashboardHeaderTargets } from '@/domains/dashboarding/components/dashboard-header/dashboard-header-targets';
-import { HeaderItem } from '@/domains/shared/header';
+import type { HeaderItem } from '@/domains/shared/header';
 import { useMenu } from '@/infra/contexts/menu-provider/hooks/use-menu';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { MenuItemSection } from '@/props';
+import type { MenuItemSection } from '@/props';
 import { MenuButton } from '@/shared/components/menu/menu-button';
 
 /**

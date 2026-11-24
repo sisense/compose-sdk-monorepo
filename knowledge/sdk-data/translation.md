@@ -17,8 +17,8 @@ Registers sdk-data's translation dictionaries (en, uk) under a dedicated i18next
 | Side-effect init          | `import './translation/initialize-i18n.js'` — packages/sdk-data/src/index.ts:1                                     |
 | Export                    | `initializeI18n()` — packages/sdk-data/src/translation/initialize-i18n.ts:5                                        |
 | Export                    | `i18nextInstance` (module-level singleton) — packages/sdk-data/src/translation/initialize-i18n.ts:13               |
-| Export                    | `PACKAGE_NAMESPACE` — packages/sdk-data/src/translation/resources/index.ts:11                                      |
-| Export                    | `resources` (`{ en, uk }`) — packages/sdk-data/src/translation/resources/index.ts:12                               |
+| Export                    | `PACKAGE_NAMESPACE` — packages/sdk-data/src/translation/resources/index.ts:12                                      |
+| Export                    | `resources` (`{ en, uk }`) — packages/sdk-data/src/translation/resources/index.ts:13                               |
 | Type                      | `TranslationDictionary` — packages/sdk-data/src/translation/resources/en.ts:50                                     |
 | Export (package-internal) | `TranslatableError` — packages/sdk-data/src/translation/translatable-error.ts:6                                    |
 | Dictionaries              | en — packages/sdk-data/src/translation/resources/en.ts:4; uk — packages/sdk-data/src/translation/resources/uk.ts:6 |
@@ -26,7 +26,7 @@ Registers sdk-data's translation dictionaries (en, uk) under a dedicated i18next
 
 # Contract
 
-Namespace, verbatim (packages/sdk-data/src/translation/resources/index.ts:11):
+Namespace, verbatim (packages/sdk-data/src/translation/resources/index.ts:12):
 
 ```ts
 export const PACKAGE_NAMESPACE = 'sdkData' as const;
@@ -50,7 +50,7 @@ Resolution: `new TranslatableError(key, interpolationOptions?)` calls `AbstractT
 
 - packages/sdk-data/src/index.ts:1 imports `initialize-i18n.js` for its side effect, so any import of `@sisense/sdk-data` registers the `sdkData` namespace before code can throw.
 - `initializeI18n` delegates to `initI18next` from `@sisense/sdk-common` (packages/sdk-common/src/i18n/i18next.ts:47), which owns the shared i18next instance.
-- `TranslatableError` is thrown across the package — e.g. factory dispatch (packages/sdk-data/src/dimensional-model/factory.ts:59) and data model validation (packages/sdk-data/src/dimensional-model/data-model.ts:17).
+- `TranslatableError` is thrown across the package — e.g. factory dispatch (packages/sdk-data/src/dimensional-model/factory.ts:59) and data model validation (packages/sdk-data/src/dimensional-model/data-model.ts:14).
 - `sdk-ui` consumes `translationNamespace` and `TranslationDictionary` (via the barrel, index.ts:122) to merge custom user translations for this namespace.
 
 # Invariants and traps
@@ -61,6 +61,7 @@ Resolution: `new TranslatableError(key, interpolationOptions?)` calls `AbstractT
 4. Throw `TranslatableError` (not plain `Error`) for any message a user can see; the key travels on the error, letting UI layers re-translate. The class itself is not exported from the package barrel — it is internal to sdk-data source.
 5. The side-effect import must stay line 1 of packages/sdk-data/src/index.ts; moving it after other exports risks module-evaluation-order bugs where an error is constructed before the namespace exists.
 6. Interpolation placeholders use i18next `{{name}}` syntax (e.g. `{{measureName}}`); pass matching keys in `interpolationOptions` or the raw placeholder leaks into the message.
+7. Keep the `I18NextInstance` annotation on `i18nextInstance` (initialize-i18n.ts:13). sdk-data does not depend on i18next; the annotation makes the emitted `.d.ts` name the type through `@sisense/sdk-common`. Inferred, the type is written as a path into sdk-common's own `i18next`, and the build fails with TS2742 as soon as another i18next version takes the root `node_modules` slot. `sdk-rest-client` and `sdk-query-client` carry the same annotation for the same reason.
 
 # Related
 

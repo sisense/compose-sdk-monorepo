@@ -1,4 +1,6 @@
 /** @vitest-environment jsdom */
+import type { ReactNode } from 'react';
+
 import { createAttribute } from '@sisense/sdk-data';
 import { EMPTY_PIVOT_QUERY_RESULT_DATA } from '@sisense/sdk-data';
 import { render } from '@testing-library/react';
@@ -13,9 +15,15 @@ import {
 import { createMockPivotQueryClient } from '@/domains/visualizations/components/pivot-table/__mocks__/pivot-query-client-mock';
 import { usePivotBuilder } from '@/domains/visualizations/components/pivot-table/hooks/use-pivot-builder';
 import { usePivotClient } from '@/domains/visualizations/components/pivot-table/hooks/use-pivot-client';
+import { pivotDefinition } from '@/domains/widgets/built-in-widgets/pivot/definition';
+import {
+  eraseWidgetDefinition,
+  type InternalWidgetDefinitions,
+  WidgetDefinitionRegistryProvider,
+} from '@/domains/widgets/widget-definitions';
 import { type ClientApplication } from '@/infra/app/types';
 import { useSisenseContextMock } from '@/infra/contexts/sisense-context/__mocks__/sisense-context';
-import { SisenseContextPayload } from '@/infra/contexts/sisense-context/sisense-context';
+import type { SisenseContextPayload } from '@/infra/contexts/sisense-context/sisense-context';
 
 import { PivotTableWidget } from './pivot-table-widget';
 
@@ -58,6 +66,17 @@ vi.mock('./use-with-pivot-table-widget-drilldown', async () => {
   };
 });
 
+// Only the pivot definition, so the test pulls in no other widget body.
+const internalDefinitions: InternalWidgetDefinitions = new Map([
+  ['pivot', eraseWidgetDefinition(pivotDefinition)],
+]);
+
+const RegistryWrapper = ({ children }: { children: ReactNode }) => (
+  <WidgetDefinitionRegistryProvider internalDefinitions={internalDefinitions}>
+    {children}
+  </WidgetDefinitionRegistryProvider>
+);
+
 describe('PivotTableWidget onChange', () => {
   beforeEach(() => {
     executePivotQueryMock.mockResolvedValue(EMPTY_PIVOT_QUERY_RESULT_DATA);
@@ -92,6 +111,7 @@ describe('PivotTableWidget onChange', () => {
         }}
         onChange={onChange}
       />,
+      { wrapper: RegistryWrapper },
     );
 
     await vi.waitFor(() => {

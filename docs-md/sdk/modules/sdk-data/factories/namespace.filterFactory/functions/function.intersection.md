@@ -16,13 +16,13 @@ To create 'and' filters using different attributes, use the [`and()`](../namespa
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
 | `filters` | [`Filter`](../../../interfaces/interface.Filter.md)[] | Filters to intersect. The filters must all be on the same attribute. |
-| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter |
+| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter. |
 
 ## Returns
 
 [`Filter`](../../../interfaces/interface.Filter.md)
 
-A filter instance
+A filter instance.
 
 ## Example
 

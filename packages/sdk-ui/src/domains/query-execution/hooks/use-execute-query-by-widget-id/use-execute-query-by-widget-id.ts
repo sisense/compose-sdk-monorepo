@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useRef } from 'react';
 
-import { Filter, getFilterListAndRelationsJaql, QueryResultData } from '@sisense/sdk-data';
+import type { Filter, QueryResultData } from '@sisense/sdk-data';
+import { getFilterListAndRelationsJaql } from '@sisense/sdk-data';
 
 import { widgetModelTranslator } from '@/domains/widgets/widget-model';
 import { mergeFiltersByStrategy } from '@/shared/utils/filter-relations';
@@ -25,7 +26,7 @@ import {
   executeQuery,
   executeQueryWithRowCount,
 } from '../../core/execute-query';
-import {
+import type {
   ExecutePivotQueryParams,
   ExecuteQueryByWidgetIdParams,
   ExecuteQueryParams,
@@ -61,7 +62,7 @@ import { queryStateReducer } from '../shared/query-state-reducer';
   return null;
  ```
  * See also hook {@link useExecuteQuery}, which execute a query specified in code.
- * @returns Query state that contains the status of the query execution, the result data, the constructed query parameters, or the error if any occurred
+ * @returns Query state that contains the status of the query execution, the result data, the constructed query parameters, or the error if any occurred.
  * @group Fusion Assets
  * @fusionEmbed
  * @public
@@ -73,7 +74,7 @@ export const useExecuteQueryByWidgetId = withTracking('useExecuteQueryByWidgetId
 /**
  * {@link useExecuteQueryByWidgetId} without tracking to be used inside other hooks or components in Compose SDK.
  *
- * @param params - Parameters to identify the target widget
+ * @param params - Parameters to identify the target widget.
  */
 export function useExecuteQueryByWidgetIdInternal(params: ExecuteQueryByWidgetIdParams) {
   const isParamsChanged = useParamsChanged(params);
@@ -148,7 +149,7 @@ export function useExecuteQueryByWidgetIdInternal(params: ExecuteQueryByWidgetId
   } as QueryByWidgetIdState;
 }
 
-/** List of parameters that can be compared by deep comparison */
+/** List of parameters that can be compared by deep comparison. */
 const simplySerializableParamNames: (keyof ExecuteQueryByWidgetIdParams)[] = [
   'widgetOid',
   'dashboardOid',
@@ -163,7 +164,7 @@ const simplySerializableParamNames: (keyof ExecuteQueryByWidgetIdParams)[] = [
 /**
  * Checks if the query parameters have changed by deep comparison.
  *
- * @param params - New query parameters
+ * @param params - New query parameters.
  */
 export function useParamsChanged(params: ExecuteQueryByWidgetIdParams) {
   return useHasChanged(params, simplySerializableParamNames, (params, prev) => {

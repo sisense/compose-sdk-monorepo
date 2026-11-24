@@ -7,79 +7,20 @@ import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 
 import styled from '@emotion/styled';
 
-import { type AnchorRect, placeBesideRow } from '../core/anchor-position';
+import { placeBeside, type Placement } from '../core/anchor-position';
+import { boundsOf, usePopupFrame } from '../hooks/use-popup-frame';
 import { tokens as T } from '../tokens';
 
-/** Card width, in px. `placeHoverCard` positions against it. */
-export const HOVER_CARD_WIDTH = 308;
+/**
+ * Card width, in px, its border included: a token's card is as wide, and so is the formula's
+ * suggestion list, so the cards that open from the formula line up with it.
+ */
+export const HOVER_CARD_WIDTH = 340;
+/** The function card under a call being typed, wider than the hover cards: the call reads whole. */
+export const TYPING_CARD_WIDTH = 400;
 
-/** Flush with the row: the card reads as part of the item it describes. */
-const GAP = 0;
-const EDGE = 8;
 /** Only used until the card has rendered and its real height can be measured. */
 const ASSUMED_HEIGHT = 240;
-
-/**
- * Where a hover card sits, and the most it may occupy.
- */
-export interface HoverCardPlacement {
-  top: number;
-  left: number;
-  maxHeight: number;
-}
-
-/**
- * Places the card flush with a hovered row: to its RIGHT when the card fits before the viewport's
- * right edge — outside a small dialog with room beside it — otherwise to its LEFT, over the dialog's
- * work column, as always in the large dialog. Clamped into the viewport.
- *
- * `height` is the card's measured height. These cards are not a fixed size — a function with three
- * forms is twice a function with one — so a card placed against a guess runs off the bottom of the
- * page. Pass the real height and the card is pushed up to fit; a card taller than the viewport
- * itself gets a `maxHeight` rather than escaping it.
- *
- * @param rect - The hovered row's viewport rect.
- * @param height - The card's measured height in px; an assumed height stands in until it has
- *   rendered.
- * @returns The card's viewport position, and the most height it may take.
- */
-export function placeHoverCard(rect: DOMRect, height = ASSUMED_HEIGHT): HoverCardPlacement {
-  const onRight = rect.right + GAP;
-  const fitsRight = onRight + HOVER_CARD_WIDTH <= window.innerWidth - EDGE;
-  const left = fitsRight ? onRight : rect.left - GAP - HOVER_CARD_WIDTH;
-  const maxHeight = Math.max(0, window.innerHeight - 2 * EDGE);
-  const lowestTop = window.innerHeight - EDGE - Math.min(height, maxHeight);
-  return {
-    top: Math.max(EDGE, Math.min(rect.top, lowestTop)),
-    left: Math.max(EDGE, left),
-    maxHeight,
-  };
-}
-
-/**
- * Where a card goes: beside its row by the hover-card rule, or — opened from a row menu — where that
- * menu was.
- *
- * @param anchor - The row's (or token's) viewport rect.
- * @param button - The ⋯ button of the row menu it was opened from, if any.
- * @param height - The card's measured height in px.
- * @returns The card's viewport position, and the most height it may take.
- */
-function placeCard(
-  anchor: DOMRect,
-  button: AnchorRect | undefined,
-  height = ASSUMED_HEIGHT,
-): HoverCardPlacement {
-  if (!button) return placeHoverCard(anchor, height);
-  const maxHeight = Math.max(0, window.innerHeight - 2 * EDGE);
-  const { left, top } = placeBesideRow(
-    anchor,
-    button,
-    { width: HOVER_CARD_WIDTH, height: Math.min(height, maxHeight) },
-    { width: window.innerWidth, height: window.innerHeight },
-  );
-  return { left, top, maxHeight };
-}
 
 /**
  * Props for {@link HoverCard}.
@@ -90,80 +31,133 @@ export interface HoverCardProps {
   /** Extra styles, for `styled(HoverCard)`; the placement always wins. */
   className?: string;
   /**
-   * The ⋯ button of the row menu the card was opened from. The card then takes the menu's spot —
-   * right of the button when that fits, else below it — instead of the hover-card rule.
+   * The pointer entered the card. With it the card takes the pointer — a card with controls, which
+   * holds itself open while it is used, and reads as a dialog, not a tooltip; without it the pointer
+   * passes through to the rows.
    */
-  button?: AnchorRect;
-  /** `tooltip` for a card read in passing; a popover the user acts in is a `dialog`. */
-  role?: 'tooltip' | 'dialog' | 'alertdialog';
-  /** Accessible name, for a card that is a dialog. */
+  onMouseEnter?: () => void;
+  /** What the card is about, which names it for screen readers when it holds controls. */
   label?: string;
+  /** The pointer left the card. */
+  onMouseLeave?: () => void;
   /** The card's content. */
   children: ReactNode;
 }
 
 /**
- * A hover card that places itself against `anchor` and then, once the browser has laid it out and
- * its real height is known, places itself again so it cannot hang off the page.
+ * A hover card flush with its row, tops level, inside the editor's frame (`placeBeside`): on the
+ * row's left, as the rail sits at the frame's right edge. These cards are not a fixed size, so the
+ * card places itself against an assumed height and, once the browser has laid it out, against its
+ * real one, pushed up to fit; one taller than the frame runs past it. A card that changes size while
+ * it is up — a function's, paged to another form — keeps its top, so what is under the pointer
+ * stays there; only the screen's edge moves it.
  *
  * @param props - Component props; see {@link HoverCardProps}.
  * @returns The positioned card.
  */
 export function HoverCard(props: HoverCardProps) {
-  const { anchor, button, className, role = 'tooltip', label, children } = props;
+  const { anchor, className, onMouseEnter, onMouseLeave, label, children } = props;
+  // A tooltip holds nothing to use; a card with controls is a non-modal dialog, named for screen
+  // readers.
+  const interactive = Boolean(onMouseEnter);
   const ref = useRef<HTMLDivElement>(null);
-  const [placement, setPlacement] = useState<HoverCardPlacement>(() => placeCard(anchor, button));
+  const frame = usePopupFrame();
+  const [placement, setPlacement] = useState<Placement>(() =>
+    placeBeside(anchor, { width: HOVER_CARD_WIDTH, height: ASSUMED_HEIGHT }, frame.getBounds()),
+  );
 
-  // `anchor` is a fresh rect per hover, so this re-measures for every card that opens — which is
-  // exactly when the height can have changed. It deliberately does not re-run on every render: the
-  // effect sets state, and without a dependency list that is a loop.
+  // `anchor` is a fresh rect per hover, so this re-measures for every card that opens; a card that
+  // changes size while it is up measures again. The content's own height counts, not the box's: a
+  // card cut at the screen's edge would otherwise measure short, and grow back.
   useLayoutEffect(() => {
-    const height = ref.current?.offsetHeight;
-    if (height) setPlacement(placeCard(anchor, button, height));
-  }, [anchor, button]);
+    const card = ref.current;
+    if (!card) return undefined;
+    let placed: Placement | null = null;
+    const place = () => {
+      const height = card.scrollHeight + card.offsetHeight - card.clientHeight;
+      if (!height) return;
+      const screen = boundsOf(null);
+      if (!placed) {
+        placed = placeBeside(
+          anchor,
+          { width: HOVER_CARD_WIDTH, height },
+          frame.getBounds(),
+          screen,
+        );
+        setPlacement(placed);
+        return;
+      }
+      // Up already: its top stays, unless the screen's bottom edge pushes it up.
+      const top = Math.max(screen.top, Math.min(placed.top, screen.bottom - height));
+      const room = screen.bottom - top;
+      setPlacement({ top, left: placed.left, ...(height > room ? { maxHeight: room } : {}) });
+    };
+    place();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(place);
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, [anchor, frame]);
 
   return (
-    <CardRoot ref={ref} role={role} aria-label={label} className={className} style={placement}>
+    <CardRoot
+      ref={ref}
+      role={interactive ? 'dialog' : 'tooltip'}
+      aria-label={interactive ? label : undefined}
+      className={className}
+      style={placement}
+      $interactive={interactive}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+    >
       {children}
     </CardRoot>
   );
 }
 
-const CardRoot = styled.div`
+const CardRoot = styled.div<{ $interactive: boolean }>`
   position: fixed;
+  box-sizing: border-box;
   width: ${HOVER_CARD_WIDTH}px;
   z-index: 1501;
   background: ${T.bgPrimary};
   border: 1px solid ${T.borderDefault};
   border-radius: ${T.radiusModal};
   box-shadow: ${T.shadowMd};
-  overflow: hidden;
-  /* Informational only: never intercept the pointer on its way to the row's own controls. */
-  pointer-events: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  /* Informational cards never intercept the pointer on its way to the row's own controls. */
+  pointer-events: ${({ $interactive }) => ($interactive ? 'auto' : 'none')};
 `;
 
 /**
  * Section label inside a hover card.
  */
 export const HoverCardOverline = styled.div`
-  font-family: ${T.fontUi};
+  font-family: ${T.fontDisplay};
   font-size: 11px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: ${T.textTertiary};
+  line-height: 15px;
+  color: ${T.textSecondary};
 `;
 
 /**
- * Title line — the function's keyword, or a shared formula's name. Blue, the same as the card the
- * editor shows when you hover a function inside the formula itself: one thing, one colour, wherever
- * you meet it.
+ * Title line — a shared formula's name, semibold in the text colour, as the function card's full
+ * name is. Two lines at most, then an ellipsis, as Manage's name: give it the whole name as its
+ * `title`.
  */
 export const HoverCardTitle = styled.div`
   flex: 1;
-  font-family: ${T.fontCode};
+  min-width: 0;
+  font-family: ${T.fontDisplay};
   font-size: 13px;
   font-weight: 600;
-  color: ${T.syntaxFunction};
+  line-height: 18px;
+  color: ${T.textPrimary};
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 `;
 
 /**
@@ -172,16 +166,16 @@ export const HoverCardTitle = styled.div`
 export const HoverCardDescription = styled.div`
   margin-top: 6px;
   font-family: ${T.fontUi};
-  font-size: 12px;
+  font-size: 13px;
   line-height: 18px;
-  color: ${T.textSecondary};
+  color: ${T.textPrimary};
 `;
 
 /**
  * Header block (title + signature, or title + description).
  */
 export const HoverCardHeader = styled.div`
-  padding: 10px 12px;
+  padding: 14px 16px 16px;
   border-bottom: 1px solid ${T.borderSubtle};
 `;
 
@@ -189,7 +183,7 @@ export const HoverCardHeader = styled.div`
  * A middle section.
  */
 export const HoverCardSection = styled.div`
-  padding: 10px 14px;
+  padding: 10px 16px 12px;
   border-bottom: 1px solid ${T.borderSubtle};
 `;
 
@@ -197,7 +191,7 @@ export const HoverCardSection = styled.div`
  * The closing section, on the sunken background.
  */
 export const HoverCardFooter = styled.div`
-  padding: 10px 14px;
+  padding: 10px 16px 12px;
   background: ${T.bgSubtle};
 `;
 
@@ -205,10 +199,10 @@ export const HoverCardFooter = styled.div`
  * Monospaced value inside a section.
  */
 export const HoverCardCode = styled.div`
-  margin-top: 8px;
+  margin-top: 4px;
   font-family: ${T.fontCode};
-  font-size: 12px;
-  line-height: 17px;
+  font-size: 13px;
+  line-height: 24px;
   color: ${T.textPrimary};
   word-break: break-word;
 `;

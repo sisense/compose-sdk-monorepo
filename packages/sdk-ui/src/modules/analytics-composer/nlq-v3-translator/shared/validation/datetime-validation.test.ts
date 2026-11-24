@@ -88,6 +88,16 @@ describe('datetime member validation', () => {
     ).toThrow(/filters\[0\]\.args\[0\]: members filters do not support WeekOfYear/);
   });
 
+  it.each([DateLevels.Years, DateLevels.Days, DateLevels.Weeks])(
+    'should allow the null member for %s',
+    (granularity) => {
+      expect(() =>
+        validateDatetimeMemberStrings(['N\\A', '2024-01-01T00:00:00'], granularity, 'filters[0]'),
+      ).not.toThrow();
+      expect(normalizeMemberForGranularity('N\\A', granularity)).toBe('N\\A');
+    },
+  );
+
   it('should allow Years members as 4-digit year or ISO datetime', () => {
     expect(() =>
       validateDatetimeMemberStrings(['2024'], DateLevels.Years, 'filters[0]'),

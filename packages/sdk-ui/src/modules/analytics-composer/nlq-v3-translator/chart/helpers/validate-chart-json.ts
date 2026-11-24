@@ -2,9 +2,9 @@
  * Validates top-level ChartJSON structure.
  * Detects typos in prop names and invalid chartType values.
  */
-import { NlqTranslationError } from '../../../types.js';
+import type { NlqTranslationError } from '../../../types.js';
 import { findBestMatch, SUGGESTION_THRESHOLD } from '../../shared/utils/fuzzy-match.js';
-import type { ChartJSON, DataOptionsJSON } from '../../types.js';
+import type { ChartJSON } from '../../types.js';
 import { isRecordStringUnknown } from '../../types.js';
 import { isValidChartType, VALID_CHART_TYPES_ARRAY } from './chart-type-schemas.js';
 
@@ -12,8 +12,8 @@ import { isValidChartType, VALID_CHART_TYPES_ARRAY } from './chart-type-schemas.
  * Validates top-level ChartJSON structure.
  * Returns normalized ChartJSON and any structural errors.
  *
- * @param rawInput - Raw input (object) to validate
- * @returns Normalized ChartJSON and array of validation errors
+ * @param rawInput - Raw input (object) to validate.
+ * @returns Normalized ChartJSON and array of validation errors.
  */
 export function validateChartJSONStructure(rawInput: unknown): {
   normalized: ChartJSON;
@@ -85,7 +85,7 @@ export function validateChartJSONStructure(rawInput: unknown): {
       message: `dataOptions is required.${suggestion}`,
     });
   } else if (dataOptionsValue !== null && typeof dataOptionsValue === 'object') {
-    normalized.dataOptions = dataOptionsValue as DataOptionsJSON;
+    normalized.dataOptions = dataOptionsValue;
   }
 
   // Pass through styleOptions and filters (shape already validated by structure)

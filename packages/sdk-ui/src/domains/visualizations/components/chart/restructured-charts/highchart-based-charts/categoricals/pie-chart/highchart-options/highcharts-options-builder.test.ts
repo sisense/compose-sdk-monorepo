@@ -1,10 +1,10 @@
-import { TFunction } from 'i18next';
+import type { TFunction } from 'i18next';
 import { describe, expect, it, vi } from 'vitest';
 
-import { CompleteThemeSettingsInternal } from '@/types';
+import type { CompleteThemeSettingsInternal } from '@/types';
 
-import { BuildContext } from '../../../types.js';
-import { PieChartDesignOptions } from '../types.js';
+import type { BuildContext } from '../../../types.js';
+import type { PieChartDesignOptions } from '../types.js';
 import { pieHighchartsOptionsBuilder } from './highcharts-options-builder.js';
 
 describe('Pie Highcharts Options Builder', () => {

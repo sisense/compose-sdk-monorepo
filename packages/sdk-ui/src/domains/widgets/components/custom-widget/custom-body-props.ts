@@ -34,6 +34,12 @@ export interface CustomBodyHostState {
   readonly onDataPointContextMenu: CustomWidgetProps['onDataPointContextMenu'];
   /** Set on the body only when defined, so it stays absent when the widget has none. */
   readonly onDataPointsSelected: CustomWidgetProps['onDataPointsSelected'];
+  /**
+   * The host's readiness callback, resolved by the host: set only when the widget has one and the
+   * registered plugin declares `abilities.signalsReady`, so a plugin that does not report
+   * readiness never receives it.
+   */
+  readonly onReady: CustomWidgetProps['onReady'];
 }
 
 /**
@@ -49,7 +55,9 @@ export type CustomBodyProps = CustomVisualizationProps<
 /**
  * Maps custom widget props and the host's resolved state to the props of the custom body.
  *
- * The widget `onChange` carries change events; the body gets the host's adapter instead.
+ * The widget `onChange` carries change events; the body gets the host's adapter instead. The
+ * widget `onReady` reaches the body only through the host state, which sets it for a plugin that
+ * declares `abilities.signalsReady`.
  *
  * @param widgetProps - The widget props.
  * @param hostState - The host's resolved state.
@@ -59,7 +67,7 @@ export const toCustomBodyProps = (
   widgetProps: CustomWidgetProps,
   hostState: CustomBodyHostState,
 ): CustomBodyProps => {
-  const { description, onChange, ...widgetPropsForVisualization } = widgetProps;
+  const { description, onChange, onReady, ...widgetPropsForVisualization } = widgetProps;
   return {
     ...widgetPropsForVisualization,
     // Keep the documented contract: absent when no one listens (standalone use).
@@ -71,6 +79,7 @@ export const toCustomBodyProps = (
     ...(hostState.onDataPointsSelected && {
       onDataPointsSelected: hostState.onDataPointsSelected,
     }),
+    ...(hostState.onReady && { onReady: hostState.onReady }),
     dataSource: hostState.dataSource,
     styleOptions: {
       ...widgetProps.styleOptions,
@@ -107,4 +116,6 @@ export const neutralCustomBodyHostState = (
   onDataPointClick: noop,
   onDataPointContextMenu: noop,
   onDataPointsSelected: noop,
+  // Nothing waits for a body rendered outside a host, so it reports no readiness.
+  onReady: undefined,
 });

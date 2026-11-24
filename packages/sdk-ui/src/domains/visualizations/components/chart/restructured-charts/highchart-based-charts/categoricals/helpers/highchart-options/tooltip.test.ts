@@ -1,7 +1,7 @@
 import { getCategoryTooltipSettings } from '@/domains/visualizations/core/chart-options-processor/tooltip.js';
-import { TooltipSettings } from '@/domains/visualizations/core/chart-options-processor/translations/tooltip-utils.js';
+import type { TooltipSettings } from '@/domains/visualizations/core/chart-options-processor/translations/tooltip-utils.js';
 
-import { BuildContext } from '../../../types.js';
+import type { BuildContext } from '../../../types.js';
 import { getBasicCategoricalTooltip } from './tooltip.js';
 
 // Mock the getCategoryTooltipSettings function

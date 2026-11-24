@@ -1,9 +1,9 @@
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 
-import { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
-import { CompleteThemeSettingsInternal } from '@/types';
+import type { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
+import type { CompleteThemeSettingsInternal } from '@/types';
 
-import { TypedChartData, TypedDataOptionsInternal, TypedDesignOptions } from '../types.js';
+import type { TypedChartData, TypedDataOptionsInternal, TypedDesignOptions } from '../types.js';
 
 export type HighchartBasedChartTypes =
   | 'column'

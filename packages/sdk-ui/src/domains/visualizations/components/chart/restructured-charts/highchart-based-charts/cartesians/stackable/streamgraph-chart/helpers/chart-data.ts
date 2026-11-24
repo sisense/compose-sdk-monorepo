@@ -1,6 +1,6 @@
 import flow from 'lodash-es/flow';
 
-import {
+import type {
   CartesianChartData,
   SeriesValueData,
 } from '@/domains/visualizations/core/chart-data/types.js';
@@ -21,8 +21,8 @@ type CartesianChartDataTransformer = (input: Readonly<CartesianChartData>) => Ca
  * the continuous flow. This transformer ensures all data holes are implicitly set
  * to 0 to provide continuous flow without breaks.
  *
- * @param chartData - The cartesian chart data to normalize
- * @returns A new cartesian chart data with normalized series values
+ * @param chartData - The cartesian chart data to normalize.
+ * @returns A new cartesian chart data with normalized series values.
  */
 const withNormalizedStreamgraphSeries: CartesianChartDataTransformer = (
   chartData: Readonly<CartesianChartData>,

@@ -1,11 +1,9 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
 import { screen, waitFor } from '@testing-library/react';
 
 import { setup } from '@/__test-helpers__';
 
-import { DateFilter, DateRangeFilterProps } from './date-filter.js';
+import type { DateRangeFilterProps } from './date-filter.js';
+import { DateFilter } from './date-filter.js';
 
 describe('DateFilter Component', () => {
   const mockOnChange = vi.fn();

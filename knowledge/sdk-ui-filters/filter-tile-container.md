@@ -1,0 +1,124 @@
+---
+type: Component
+title: Tile shell, custom and unsupported tiles
+description: The shared filter tile chrome (header, collapse, lock, linked and disabled states, footer), the helpers that build its menu and persist its expand state, and the two tiles that are little more than the shell.
+resource: packages/sdk-ui/src/domains/filters
+tags: [sdk-ui, filters, component, filter-tile, menu, lock]
+---
+
+## Purpose
+
+`FilterTileContainer` is the frame every filter tile renders into: header with title, collapse arrow, edit and menu buttons, the content slot, and a footer with delete and the enable/disable switch. The `shared/` helpers next to it build the tile menu (lock item included), keep the expand state on the filter, and classify an attribute's value type. `CustomFilterTile` and `UnsupportedFilterTile` are the shell plus one line of content.
+
+## Entry point
+
+Paths are relative to `packages/sdk-ui/src/domains/filters/`. Only `CustomFilterTile` and its props leave the package.
+
+| What             | Where                                                                                                                                                                | API level                                                  |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Shell            | `FilterTileContainer` — `components/filter-tile-container.tsx:249`                                                                                                   | not exported                                               |
+| Design options   | `FilterTileDesignOptions` `:114`, `CompleteFilterTileDesignOptions` `:130`, defaults `:178` — `components/filter-tile-container.tsx`                                 | not exported                                               |
+| Custom tile      | `CustomFilterTile` `:74`, `CustomFilterTileProps` `:21` — `components/custom-filter-tile.tsx`                                                                        | `@alpha` (`packages/sdk-ui/src/public-api/alpha.ts:26-27`) |
+| Unsupported tile | `UnsupportedFilterTile` `:37`, `UnsupportedFilterTileProps` `:11` — `components/unsupported-filter-tile.tsx`                                                         | not exported                                               |
+| Menu items       | `useFilterTileMenuItems` — `shared/use-filter-tile-menu-items/use-filter-tile-menu-items.ts:21`                                                                      | not exported                                               |
+| Lock item        | `useFilterTileLockMenuItem` — `shared/use-filter-tile-menu-items/use-filter-tile-lock-menu-item.ts:14`                                                               | not exported                                               |
+| Lock toggle      | `cloneFilterAndToggleLocked` — `shared/clone-filter-and-toggle-locked.ts:10`                                                                                         | not exported                                               |
+| Menu button      | `FilterTileMenuButton` — `shared/filter-tile-menu-button.tsx:23`                                                                                                     | not exported                                               |
+| Expand state     | `cloneFilterAndSetCollapsed` `:16`, `getFilterTileCollapseProps` `:33`, `useFilterTileExpandedOnce` `:50` — `shared/filter-tile-collapsed.ts`                        | not exported                                               |
+| Value type       | `FilterAttributeValueType` `:10`, `getFilterAttributeValueType` `:20`, `getFilterEditorValueType` `:52` (deprecated alias) — `shared/filter-attribute-value-type.ts` | not exported                                               |
+| Content padding  | `FilterContentDisplay` — `components/common/filter-content-display.tsx:3`                                                                                            | not exported                                               |
+| Arrangement      | `FilterVariant` `:7`, `isVertical` `:14` — `components/common/filter-utils.ts`                                                                                       | type `@public` (`public-api/public.ts:268`)                |
+
+## Contract
+
+### Design options and defaults (`filter-tile-container.tsx:178-192`)
+
+```text
+header.shouldBeShown            true
+header.hasBorder                true
+header.isCollapsible            true
+header.hasBackgroundFilterIcon  false
+header.disableGroupHover        false
+border.shouldBeShown            true
+footer.shouldBeShown            true
+```
+
+### What each state renders (vertical arrangement)
+
+| Control               | Shown when                                                                       | Line   |
+| --------------------- | -------------------------------------------------------------------------------- | ------ |
+| Collapse arrow        | `!locked && design.header.isCollapsible && expandVisible`                        | `:313` |
+| Lock icon             | `locked && !isDependent`                                                         | `:337` |
+| Edit button           | `onEdit && !disabled && !locked && !linked`; opacity 0 until tile hover or focus | `:348` |
+| Menu button           | `menuItems.length > 0 && !disabled`; rendered disabled and dimmed when `linked`  | `:358` |
+| Locked overlay        | `locked && design.header.shouldBeShown`; covers the content at 50 % opacity      | `:382` |
+| Linked indicator      | `linked`                                                                         | `:397` |
+| Footer                | `design.footer.shouldBeShown && (locked \|\| !!onDelete \|\| toggleVisible)`     | `:282` |
+| Delete button         | `onDelete && !locked`; disabled when `linked`                                    | `:448` |
+| Enable/disable switch | `!locked && toggleVisible`; disabled when `linked`                               | `:461` |
+
+`renderContent(collapsed, tileDisabled)` receives `tileDisabled = disabled || linked` (`:381`). In `horizontal` arrangement the header and footer are not rendered at all (`:306`, `:446`).
+
+### Strings read by tests, hosts and translators
+
+```text
+data-testid: csdk-filter-tile-container, expand-collapse-button, filter-edit-button,
+  filter-delete-button, filter-tile-locked-overlay, filter-tile-linked-indicator,
+  filter-tile-linked-info
+class: csdk-filter-edit-button, csdk-accessible
+aria-label: arrow-down, edit, trash-bin, Filter tile menu   (not translated)
+switch input: role="switch", name="tile-switch"
+i18n: filterTile.menu.lock, filterTile.menu.unlock, filterTile.toggleSwitch,
+  filterTile.linkedToWidget.label, filterTile.linkedToWidget.tooltip,
+  filterTile.linkedToWidget.infoAriaLabel, customFilterTileMessage, unsupportedFilterMessage
+menu item id: filter-tile-menu-lock
+layout: FILTER_TILE_MIN_WIDTH = 214, BORDER_COLOR = '#dadada', BORDER_THICKNESS = '1px'
+  (components/filters-panel/constants.ts:52-58)
+```
+
+### Menu resolution (`use-filter-tile-menu-items.ts:34-46`)
+
+1. Lock item first, unless `config.actions.lockFilter.enabled === false`. Caption is `filterTile.menu.unlock` when `filter.config.locked`, else `filterTile.menu.lock`.
+2. Then `config.header.menu.items`.
+3. `resolveHeaderMenuItems` returns `[]` when `config.header.menu.enabled === false` and prunes empty submenus.
+
+### Value type (`filter-attribute-value-type.ts:20-47`)
+
+```text
+'text' | 'numeric' | 'datetime' | null
+```
+
+A calculated dimension resolves by `dataType`; with no `dataType` it defaults to `'datetime'` when it is at a date level (a leveled calculated dimension) and to `'text'` otherwise. A datetime calculated dimension resolves to `null`, so it is not editable.
+
+## How it connects
+
+- **Tiles on the shell.** `MemberFilterTile`, `CriteriaFilterTile` (`components/criteria-filter-tile/criteria-filter-tile.tsx:169`), `DateRangeFilterTile` (`components/date-filter/date-range-filter-tile/date-range-filter-tile.tsx:189`), `RelativeDateFilterTile` (`components/date-filter/relative-date-filter-tile/relative-date-filter-tile.tsx:115`), `CascadingFilterTile` (`components/cascading-filter-tile/cascading-filter-tile.tsx:111`), plus the two tiles in this doc. All except cascading call `useFilterTileMenuItems`.
+- **Theme.** The shell reads `general.backgroundColor`, `typography.primaryTextColor`, `secondaryTextColor` and `fontFamily` from `useThemeContext` (`filter-tile-container.tsx:285-288`); disabled and linked tiles use `getSlightlyDifferentColor(bgColor, 0.1)`.
+- **Menu.** `FilterTileMenuButton` opens the menu through `useMenu().openMenu` (`shared/filter-tile-menu-button.tsx:33`) and converts items with `convertMenuItemToLegacySectionItem`. `resolveHeaderMenuItems` (`packages/sdk-ui/src/domains/shared/header/resolve-header-menu-items.ts:42`) is the seam shared with the widget header menu: [Widget header](../sdk-ui-widgets/widget-header.md).
+- **Expand state.** `getFilterTileCollapseProps` feeds `collapsed`/`onCollapsedChange` from `filter.config.collapsed`; `useSynchronizedFilter` re-applies the current value to a rebuilt filter (`hooks/use-synchronized-filter.ts:49-53`). `useFilterTileExpandedOnce` gates the member and date-limit queries.
+- **Lock consumers.** Cross-filtering leaves locked filters untouched (`packages/sdk-ui/src/domains/dashboarding/common-filters/selection-utils.ts:515`, `common-filters-connector.tsx:289`): [Common filters](../sdk-ui-dashboarding/common-filters.md).
+- **Value type consumers.** Filter editor (`components/filter-editor-popover/filter-editor.tsx:5`, `utils.ts:19`), the panel's edit gate (`components/filters-panel/hooks/use-existing-filter-editing.tsx:8`) and the filter widget (`packages/sdk-ui/src/domains/widgets/components/filter-widget/filter-widget-dropdown.tsx:34`, `chips-control.ts:3`, `components/rank-filter.tsx:18`).
+- **Linked.** Set by `FiltersPanel` for filters driven by a filter widget: [Filters panel](./filters-panel.md), [FilterWidget](../sdk-ui-widgets/filter-widget.md).
+
+## Invariants and traps
+
+1. `locked` hides controls; `linked` keeps them rendered but inert (`pointer-events: none` plus `disabled`, `:268-269`). Do not treat them as the same state.
+2. A tile with `disabled` shows no menu button (`:360`), so a disabled filter cannot be locked or unlocked from the tile.
+3. `FilterTileMenuButton` throws `errors.missingMenuRoot` without a menu provider above it (`packages/sdk-ui/src/infra/contexts/menu-provider/hooks/use-menu.ts`). A tile with any menu item, the default lock item included, needs that provider.
+4. The expand state lives on the filter (`config.collapsed`, default collapsed, `shared/filter-tile-collapsed.ts:7`), so expanding a tile fires the tile's `onChange` with a cloned filter. Callers must not treat every `onChange` as a value change.
+5. Without the `collapsed` prop the shell keeps local state and starts collapsed (`:275-276`). `CustomFilterTile` and `UnsupportedFilterTile` do not pass it; both default to a non-collapsible header.
+6. The footer rule (`:277-282`): a locked tile keeps an empty footer; an unlocked tile with no delete callback and a hidden switch drops it.
+7. Clone a filter with `cloneFilter` (`packages/sdk-ui/src/shared/utils/filters.ts:23`), which restores the prototype after `cloneDeep`. `CustomFilterTile` re-implements the disabled toggle inline (`components/custom-filter-tile.tsx:89-94`); non-conforming, do not copy — use `cloneFilterAndToggleDisabled`.
+8. `UnsupportedFilterTile` passes neither `disabled` nor `onToggleDisabled` (`components/unsupported-filter-tile.tsx:51-65`): its switch renders checked and does nothing.
+9. `CustomFilterTile` shows a copy of the filter JAQL minus `custom`, `isAdvanced` and `filterType` (`components/custom-filter-tile.tsx:81-85`); the filter's own JAQL keeps all three, so a stored custom filter is still reported as custom. Its TSDoc example passes `onChange`, but the prop is `onUpdate` (`:29`, `:63`).
+10. `header.hasBackgroundFilterIcon` is never set to `true` anywhere in the package, so `BackgroundFilterIcon` (`:336`) does not render. See trap 1 in [MemberFilterTile](./member-filter-tile.md).
+11. The cascading tile has its own copy of the menu hooks (`components/cascading-filter-tile/use-cascadding-filter-tile-menu-items/`) and disables the default lock item on each level (`components/cascading-filter-tile/cascading-level-filter.tsx:101-104`). A change to lock behaviour must be made in both.
+
+## Related
+
+- [FilterTile dispatcher and tile config](./filter-tile.md) - `FilterTileConfig` and the reserved menu id
+- [MemberFilterTile](./member-filter-tile.md), [CriteriaFilterTile](./criteria-filter-tile.md), [Date filter tiles](./date-filter-tiles.md), [CascadingFilterTile](./cascading-filter-tile.md) - the tiles built on the shell
+- [Filter editor popover](./filter-editor-popover.md) - opened by the edit button; uses the value type
+- [Filter members hooks](./filter-members-hooks.md) - `useSynchronizedFilter`
+- [Widget header](../sdk-ui-widgets/widget-header.md) - the other user of `resolveHeaderMenuItems`
+- [Filters](../sdk-data/filters.md) - `config.locked`, `config.disabled`, `config.collapsed`

@@ -6,8 +6,8 @@ title: Legend
 
 > **Legend**: [`LegendOptions`](type-alias.LegendOptions.md)
 
-Alias for LegendOptions for backward compatibility
+Alias for LegendOptions for backward compatibility.
 
 ::: warning Deprecated
-Please use [LegendOptions](type-alias.LegendOptions.md) instead
+Please use [LegendOptions](type-alias.LegendOptions.md) instead.
 :::

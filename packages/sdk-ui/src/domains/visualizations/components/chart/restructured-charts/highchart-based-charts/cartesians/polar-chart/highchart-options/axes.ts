@@ -1,7 +1,7 @@
 import { withPolarSpecificAxisSettings } from '@/domains/visualizations/core/chart-options-processor/cartesian/utils/axis/axis-transformers.js';
-import { AxisSettings } from '@/domains/visualizations/core/chart-options-processor/translations/axis-section.js';
+import type { AxisSettings } from '@/domains/visualizations/core/chart-options-processor/translations/axis-section.js';
 
-import { BuildContext } from '../../../types.js';
+import type { BuildContext } from '../../../types.js';
 import { getCartesianXAxis } from '../../helpers/highchart-options/axis.js';
 import { getBasicYAxisSettings } from '../../helpers/highchart-options/y-axis.js';
 

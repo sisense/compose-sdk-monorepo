@@ -1,7 +1,7 @@
-import { QueryResultData } from '@sisense/sdk-data';
-import { QueryExecutionConfig } from '@sisense/sdk-query-client';
+import type { QueryResultData } from '@sisense/sdk-data';
+import type { QueryExecutionConfig } from '@sisense/sdk-query-client';
 
-import { QueryDescription } from '@/domains/query-execution/core/execute-query';
+import type { QueryDescription } from '@/domains/query-execution/core/execute-query';
 import {
   executeQueryWithCache,
   executeQuery as executeQueryWithoutCache,

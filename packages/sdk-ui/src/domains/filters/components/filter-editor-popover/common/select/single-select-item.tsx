@@ -1,11 +1,11 @@
-import { CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 
 import { CheckIcon } from '@/domains/filters/components/icons';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 import { DEFAULT_TEXT_COLOR } from '@/shared/const';
 
 import { DropdownSelectLabel, SelectIconContainer, SelectItemContainer } from './base';
-import { SelectItem } from './types';
+import type { SelectItem } from './types';
 
 type SingleSelectItemProps<Value> = SelectItem<Value> & {
   selected: boolean;

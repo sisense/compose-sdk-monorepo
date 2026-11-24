@@ -1,13 +1,12 @@
 import { useCallback } from 'react';
 
-import { HttpClient } from '@sisense/sdk-rest-client';
-import {
+import type { HttpClient } from '@sisense/sdk-rest-client';
+import type {
   ErrorEventOptions,
-  eventRegistry,
   TrackingEventDetails,
   TrackingEventType,
-  trackProductEvent,
 } from '@sisense/sdk-tracking';
+import { eventRegistry, trackProductEvent } from '@sisense/sdk-tracking';
 
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 

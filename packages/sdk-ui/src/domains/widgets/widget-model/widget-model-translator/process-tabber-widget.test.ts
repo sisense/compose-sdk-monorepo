@@ -1,4 +1,4 @@
-import { TabberWidgetDtoStyle } from '@/domains/widgets/components/widget-by-id/types';
+import type { TabberWidgetDtoStyle } from '@/domains/widgets/components/widget-by-id/types';
 import type { WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
 
 import { processTabberWidget } from './process-tabber-widget.js';
@@ -545,7 +545,7 @@ describe('processTabberWidget', () => {
       const originalPanels = JSON.parse(JSON.stringify(panels));
 
       processTabberWidget({
-        panels: panels as any,
+        panels: panels,
         widgetDto: createTabberWidgetDto(defaultTabberStyle),
         variantColors: [],
       });

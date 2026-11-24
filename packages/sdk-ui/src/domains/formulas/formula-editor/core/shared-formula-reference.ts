@@ -112,3 +112,145 @@ export function referenceSharedFormulas<T>(
   }
   return next ?? context;
 }
+
+/** A shared formula as a save left it: what the formulas that use it read of it from then on. */
+export interface SavedSharedFormula {
+  /** Its new definition; none when only its details changed. */
+  definition?: CalculatedMeasure;
+  /**
+   * The type the server read the new definition as. Without it, a token keeps the type it was
+   * stored with: the editor's own definition carries none.
+   */
+  datatype?: string;
+  /** Its name now. */
+  name: string;
+  /** Its description now. */
+  description?: string;
+}
+
+/**
+ * The type a calculated measure was stored with: a formula that answers with a date says so only
+ * through it.
+ *
+ * @param measure - The measure.
+ * @returns The type, or `undefined` when it was stored with none.
+ */
+const storedDatatype = (measure: CalculatedMeasure): string | undefined =>
+  'datatype' in measure && typeof measure.datatype === 'string' ? measure.datatype : undefined;
+
+/**
+ * A calculated measure under the given name, context, description and stored type, its expression,
+ * format and sort kept.
+ *
+ * @param measure - The measure.
+ * @param name - The name.
+ * @param context - The context.
+ * @param description - The description.
+ * @param datatype - The type it is stored with.
+ * @returns The measure.
+ */
+function measureWith(
+  measure: CalculatedMeasure,
+  name: string,
+  context: CalculatedMeasure['context'],
+  description: string | undefined,
+  datatype: string | undefined,
+): CalculatedMeasure {
+  return new DimensionalCalculatedMeasure(
+    name,
+    measure.expression,
+    context,
+    measure.getFormat(),
+    description,
+    measure.getSort(),
+    undefined,
+    undefined,
+    undefined,
+    datatype,
+  );
+}
+
+/**
+ * One element of a context as a shared formula's save leaves it: the element itself when it is that
+ * shared formula, or a formula that uses it, as a nested shared formula does.
+ *
+ * @param element - The element.
+ * @param formula - The shared formula as it was before the save.
+ * @param saved - The shared formula as the save left it.
+ * @returns The element updated, or the same element when the save does not change it.
+ */
+function withSavedIn<T>(
+  element: T,
+  formula: Pick<SharedFormula, 'name' | 'oid'>,
+  saved: SavedSharedFormula,
+): T | CalculatedMeasure {
+  if (!isCalculatedMeasure(element)) return element;
+  if (refersToSharedFormula(element, formula)) {
+    // An element under the formula's name takes the new one; a name of the user's own stays.
+    const name = element.name === formula.name ? saved.name : element.name;
+    // No description reads the same as an empty one.
+    const sameDescription = (saved.description ?? '') === (element.description ?? '');
+    if (!saved.definition && name === element.name && sameDescription) return element;
+    const source = saved.definition ?? element;
+    const datatype = saved.datatype ?? storedDatatype(element);
+    const updated = measureWith(source, name, source.context, saved.description, datatype);
+    return formula.oid ? referenceSharedFormula(updated, formula.oid) : updated;
+  }
+  const context = withSavedSharedFormula(element.context, formula, saved);
+  if (context === element.context) return element;
+  const updated = measureWith(
+    element,
+    element.name,
+    context,
+    element.description,
+    storedDatatype(element),
+  );
+  const oid = sharedFormulaOidOf(element);
+  return oid ? referenceSharedFormula(updated, oid) : updated;
+}
+
+/**
+ * A formula's context once a shared formula it uses is saved, as Fusion's own editor updates the
+ * formula it returns to: each element of that shared formula reads its new definition, name and
+ * description, also inside another shared formula that uses it. The keys, the formula's token
+ * names, stay as they are.
+ *
+ * @param context - The formula's context, keyed by token name.
+ * @param formula - The shared formula as it was before the save: its server id, and its name, which
+ *   a copy that carries no id is matched by.
+ * @param saved - The shared formula as the save left it.
+ * @returns The context updated; the same object when the save does not change it.
+ */
+export function withSavedSharedFormula<T>(
+  context: Record<string, T>,
+  formula: Pick<SharedFormula, 'name' | 'oid'>,
+  saved: SavedSharedFormula,
+): Record<string, T | CalculatedMeasure> {
+  let next: Record<string, T | CalculatedMeasure> | undefined;
+  for (const [key, element] of Object.entries(context)) {
+    const updated = withSavedIn(element, formula, saved);
+    if (updated === element) continue;
+    next = next ?? { ...context };
+    next[key] = updated;
+  }
+  return next ?? context;
+}
+
+/**
+ * What a shared formula produces, read off the kind the instance stores it as: a calculated
+ * dimension (or a column saved as a formula) is used as a calculated dimension, anything else as a
+ * measure, the split Fusion's own shared formula list makes.
+ *
+ * @param formula - The shared formula, by its stored kind.
+ * @returns `calculatedDimension` for a dimension or a calculated dimension, `measure` otherwise.
+ */
+export function sharedFormulaOutputType(
+  formula: Pick<SharedFormula, 'kind'>,
+): 'measure' | 'calculatedDimension' {
+  // shortcut: a formula saved before instances recorded its kind counts as a measure, while Fusion
+  // guesses it from the formula's text and context; port that guess if old calculated dimensions
+  // turn up in measure lists.
+  return formula.kind === 'dimension' || formula.kind === 'calculated_dimension'
+    ? 'calculatedDimension'
+    : 'measure';
+}

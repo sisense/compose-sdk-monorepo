@@ -1,10 +1,11 @@
 import React from 'react';
 
-import { Filter, filterFactory } from '@sisense/sdk-data';
+import type { Filter } from '@sisense/sdk-data';
+import { filterFactory } from '@sisense/sdk-data';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
-import { DataPoint, PivotTableDataPoint } from '@/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { DataPoint, PivotTableDataPoint } from '@/types';
 
 import * as jtdFilters from './jtd-filters.js';
 import {
@@ -15,8 +16,8 @@ import {
   handlePivotDataPointClick,
   handleTextWidgetClick,
 } from './jtd-handlers.js';
-import { JtdConfig, JtdTarget } from './jtd-types.js';
-import {
+import type { JtdConfig, JtdTarget } from './jtd-types.js';
+import type {
   JtdActions,
   JtdClickHandlerData,
   JtdContext,
@@ -299,24 +300,24 @@ describe('jtd-handlers', () => {
         entries: {
           rows: [
             {
-              dataOption: { name: 'Category' } as any,
+              dataOption: { name: 'Category' },
               attribute: mockAttribute1,
               value: 'Electronics',
             },
             {
-              dataOption: { name: 'Product' } as any,
+              dataOption: { name: 'Product' },
               attribute: mockAttribute1,
               value: 'Laptop',
             },
           ],
           columns: [
             {
-              dataOption: { name: 'Quarter' } as any,
+              dataOption: { name: 'Quarter' },
               attribute: mockAttribute2,
               value: 'Q1',
             },
           ],
-          values: [{ dataOption: { name: 'Revenue' } as any, value: 1000 }],
+          values: [{ dataOption: { name: 'Revenue' }, value: 1000 }],
         },
       };
 
@@ -357,19 +358,19 @@ describe('jtd-handlers', () => {
         entries: {
           rows: [
             {
-              dataOption: { name: 'Category' } as any,
+              dataOption: { name: 'Category' },
               attribute: mockAttribute1,
               value: 'Electronics',
             },
           ],
           columns: [
             {
-              dataOption: { name: 'Quarter' } as any,
+              dataOption: { name: 'Quarter' },
               attribute: mockAttribute2,
               value: 'Q1',
             },
           ],
-          values: [{ dataOption: { name: 'Revenue' } as any, value: 150 }],
+          values: [{ dataOption: { name: 'Revenue' }, value: 150 }],
         },
       };
 
@@ -394,7 +395,7 @@ describe('jtd-handlers', () => {
         entries: {
           rows: [
             {
-              dataOption: { name: 'Unsupported' } as any,
+              dataOption: { name: 'Unsupported' },
               attribute: mockAttribute1,
               value: 'Some Value',
             },
@@ -442,7 +443,7 @@ describe('jtd-handlers', () => {
         entries: {
           rows: [
             {
-              dataOption: { name: 'Any Dimension' } as any,
+              dataOption: { name: 'Any Dimension' },
               attribute: mockAttribute1,
               value: 'Some Value',
             },
@@ -489,7 +490,7 @@ describe('jtd-handlers', () => {
         entries: {
           rows: [
             {
-              dataOption: { name: 'Category' } as any,
+              dataOption: { name: 'Category' },
               attribute: mockAttribute1,
               value: 'Electronics',
             },
@@ -497,11 +498,11 @@ describe('jtd-handlers', () => {
           columns: [], // No columns
           values: [
             {
-              dataOption: { name: 'Revenue' } as any,
+              dataOption: { name: 'Revenue' },
               value: 1500,
             },
             {
-              dataOption: { name: 'Profit' } as any,
+              dataOption: { name: 'Profit' },
               value: 300,
             },
           ],
@@ -549,12 +550,12 @@ describe('jtd-handlers', () => {
           rows: [],
           columns: [
             {
-              dataOption: { name: 'Year' } as any,
+              dataOption: { name: 'Year' },
               attribute: mockAttribute1,
               value: '2023',
             },
             {
-              dataOption: { name: 'Quarter' } as any,
+              dataOption: { name: 'Quarter' },
               attribute: mockAttribute2,
               value: 'Q1',
             },
@@ -601,21 +602,21 @@ describe('jtd-handlers', () => {
         entries: {
           rows: [
             {
-              dataOption: { name: 'Category' } as any,
+              dataOption: { name: 'Category' },
               attribute: mockAttribute1,
               value: 'Electronics',
             },
           ],
           columns: [
             {
-              dataOption: { name: 'Year' } as any,
+              dataOption: { name: 'Year' },
               attribute: mockAttribute1,
               value: '2023',
             },
           ],
           values: [
             {
-              dataOption: { name: 'Revenue' } as any,
+              dataOption: { name: 'Revenue' },
               value: 1000,
             },
           ],
@@ -661,7 +662,7 @@ describe('jtd-handlers', () => {
           rows: [],
           columns: [
             {
-              dataOption: { name: 'Year' } as any,
+              dataOption: { name: 'Year' },
               attribute: mockAttribute1,
               value: '2023',
             },
@@ -702,7 +703,7 @@ describe('jtd-handlers', () => {
         entries: {
           rows: [
             {
-              dataOption: { name: 'Category' } as any,
+              dataOption: { name: 'Category' },
               attribute: mockAttribute1,
               value: 'Electronics',
             },
@@ -710,7 +711,7 @@ describe('jtd-handlers', () => {
           columns: [],
           values: [
             {
-              dataOption: { name: 'Revenue' } as any,
+              dataOption: { name: 'Revenue' },
               value: 1500,
             },
           ],
@@ -749,17 +750,17 @@ describe('jtd-handlers', () => {
           rows: [],
           columns: [
             {
-              dataOption: { name: 'Year' } as any,
+              dataOption: { name: 'Year' },
               attribute: mockAttribute1,
               value: '2023',
             },
             {
-              dataOption: { name: 'Quarter' } as any,
+              dataOption: { name: 'Quarter' },
               attribute: mockAttribute2,
               value: 'Q1',
             },
             {
-              dataOption: { name: 'Month' } as any,
+              dataOption: { name: 'Month' },
               attribute: mockAttribute1,
               value: 'January',
             },
@@ -810,7 +811,7 @@ describe('jtd-handlers', () => {
         entries: {
           rows: [
             {
-              dataOption: { name: 'Category' } as any,
+              dataOption: { name: 'Category' },
               attribute: mockAttribute1,
               value: 'Electronics',
             },
@@ -818,15 +819,15 @@ describe('jtd-handlers', () => {
           columns: [],
           values: [
             {
-              dataOption: { name: 'Revenue' } as any,
+              dataOption: { name: 'Revenue' },
               value: 1000,
             },
             {
-              dataOption: { name: 'Profit' } as any,
+              dataOption: { name: 'Profit' },
               value: 200,
             },
             {
-              dataOption: { name: 'Margin' } as any,
+              dataOption: { name: 'Margin' },
               value: 0.2,
             },
           ],
@@ -1428,7 +1429,7 @@ describe('jtd-handlers', () => {
         entries: {
           rows: [
             {
-              dataOption: { name: 'Category' } as any,
+              dataOption: { name: 'Category' },
               attribute: mockAttribute1,
               value: 'Electronics',
             },
@@ -1436,12 +1437,12 @@ describe('jtd-handlers', () => {
           columns: [],
           values: [
             {
-              dataOption: { name: 'Revenue' } as any,
+              dataOption: { name: 'Revenue' },
               value: 1000,
             },
           ],
         },
-      } as PivotTableDataPoint;
+      };
 
       it('should handle extraFilters in pivot data point clicks', () => {
         // Create JTD config with proper pivotDimensions to match the mock data point

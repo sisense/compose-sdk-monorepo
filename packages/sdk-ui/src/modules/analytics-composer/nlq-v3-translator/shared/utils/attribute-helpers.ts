@@ -1,7 +1,8 @@
 /**
  * Attribute type predicates for filter validation.
  */
-import { Attribute, MetadataTypes } from '@sisense/sdk-data';
+import type { Attribute } from '@sisense/sdk-data';
+import { MetadataTypes } from '@sisense/sdk-data';
 
 /**
  * Gets the result data type of a calculated attribute; text when it has none.
@@ -16,10 +17,10 @@ function getCalculatedAttributeDataType(attribute: Attribute): string | undefine
 }
 
 /**
- * Validates that an attribute is compatible with text values
+ * Validates that an attribute is compatible with text values.
  *
- * @param attribute - The attribute to validate
- * @returns True if the attribute is a text type
+ * @param attribute - The attribute to validate.
+ * @returns True if the attribute is a text type.
  */
 export function isTextAttribute(attribute: Attribute): boolean {
   return (
@@ -29,10 +30,10 @@ export function isTextAttribute(attribute: Attribute): boolean {
 }
 
 /**
- * Validates that an attribute is compatible with numeric values
+ * Validates that an attribute is compatible with numeric values.
  *
- * @param attribute - The attribute to validate
- * @returns True if the attribute is a numeric type
+ * @param attribute - The attribute to validate.
+ * @returns True if the attribute is a numeric type.
  */
 export function isNumericAttribute(attribute: Attribute): boolean {
   return (
@@ -42,10 +43,10 @@ export function isNumericAttribute(attribute: Attribute): boolean {
 }
 
 /**
- * Validates that an attribute is a date/datetime type
+ * Validates that an attribute is a date/datetime type.
  *
- * @param attribute - The attribute to validate
- * @returns True if the attribute is a date/datetime type
+ * @param attribute - The attribute to validate.
+ * @returns True if the attribute is a date/datetime type.
  */
 export function isDateLevelAttribute(attribute: Attribute): boolean {
   return attribute.type === MetadataTypes.DateLevel;
@@ -53,10 +54,10 @@ export function isDateLevelAttribute(attribute: Attribute): boolean {
 
 /**
  * Validates that an attribute is compatible with text OR numeric values
- * Used for filters like equals, doesntEqual that accept both text and number
+ * Used for filters like equals, doesntEqual that accept both text and number.
  *
- * @param attribute - The attribute to validate
- * @returns True if the attribute is text or numeric type
+ * @param attribute - The attribute to validate.
+ * @returns True if the attribute is text or numeric type.
  */
 export function isTextOrNumericAttribute(attribute: Attribute): boolean {
   return isTextAttribute(attribute) || isNumericAttribute(attribute);
@@ -64,20 +65,20 @@ export function isTextOrNumericAttribute(attribute: Attribute): boolean {
 
 /**
  * Validates that an attribute is NOT a date type
- * Used for filters that should not work with date attributes
+ * Used for filters that should not work with date attributes.
  *
- * @param attribute - The attribute to validate
- * @returns True if the attribute is not a date type
+ * @param attribute - The attribute to validate.
+ * @returns True if the attribute is not a date type.
  */
 export function isNonDateLevelAttribute(attribute: Attribute): boolean {
   return !isDateLevelAttribute(attribute);
 }
 
 /**
- * Gets a display string for the attribute type
+ * Gets a display string for the attribute type.
  *
- * @param attribute - The attribute to get the type display string for
- * @returns A human-readable string representing the attribute type
+ * @param attribute - The attribute to get the type display string for.
+ * @returns A human-readable string representing the attribute type.
  */
 export function getAttributeTypeDisplayString(attribute: Attribute): string {
   return attribute.type === MetadataTypes.TextAttribute

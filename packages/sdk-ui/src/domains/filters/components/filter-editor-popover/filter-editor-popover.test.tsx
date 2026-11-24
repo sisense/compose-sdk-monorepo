@@ -8,7 +8,7 @@ import { mockToken, mockUrl, server } from '@/__mocks__/msw';
 import { setup } from '@/__test-helpers__';
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import { SisenseContextProvider } from '@/infra/contexts/sisense-context/sisense-context-provider';
-import { SisenseContextProviderProps } from '@/props';
+import type { SisenseContextProviderProps } from '@/props';
 import { useDataSourceLabelResolver } from '@/shared/hooks/use-data-source-label-resolver';
 
 import { FilterEditorPopover } from './filter-editor-popover.js';

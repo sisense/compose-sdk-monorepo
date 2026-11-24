@@ -4,7 +4,7 @@ title: FilterRelations
 
 # Interface FilterRelations
 
-Representation of filter logical relations (AND/OR)
+Representation of filter logical relations (AND/OR).
 
 ## Properties
 

@@ -12,7 +12,7 @@ title: DataPointEvent
 
 **nativeEvent**: `PointerEvent`
 
-Native PointerEvent
+Native PointerEvent.
 
 ***
 
@@ -20,4 +20,4 @@ Native PointerEvent
 
 **point**: [`DataPoint`](type-alias.DataPoint.md)
 
-Data point that was clicked
+Data point that was clicked.

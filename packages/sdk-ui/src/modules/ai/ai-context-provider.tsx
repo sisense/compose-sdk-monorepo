@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import { ChatIdStorageProvider } from '@/modules/ai/chat-id-storage-provider';
 
@@ -39,8 +39,8 @@ export interface AiContextProviderProps {
  *   );
  * }
  * ```
- * @param props - AI Context Provider Props
- * @returns An AI Context Provider Component
+ * @param props - AI Context Provider Props.
+ * @returns An AI Context Provider Component.
  * @group Generative AI
  * @public
  */

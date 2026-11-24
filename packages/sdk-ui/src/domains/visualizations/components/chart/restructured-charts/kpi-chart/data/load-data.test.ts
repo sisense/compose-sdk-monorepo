@@ -1,8 +1,9 @@
-import { measureFactory, QueryResultData } from '@sisense/sdk-data';
-import { JaqlQueryPayload, QueryExecutionConfig } from '@sisense/sdk-query-client';
+import type { QueryResultData } from '@sisense/sdk-data';
+import { measureFactory } from '@sisense/sdk-data';
+import type { JaqlQueryPayload, QueryExecutionConfig } from '@sisense/sdk-query-client';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
-import { QueryDescription } from '@/domains/query-execution/core/execute-query.js';
+import type { QueryDescription } from '@/domains/query-execution/core/execute-query.js';
 import { type ClientApplication } from '@/infra/app/types.js';
 
 import { loadDataBySingleQuery } from '../../helpers/data-loading.js';

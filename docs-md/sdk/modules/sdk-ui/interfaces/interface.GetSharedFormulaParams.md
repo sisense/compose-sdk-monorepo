@@ -12,7 +12,7 @@ Parameters for [useGetSharedFormula](../fusion-assets/function.useGetSharedFormu
 
 > **dashboardOid**: `string`
 
-Dashboard identifier
+Dashboard identifier.
 
 ***
 
@@ -20,7 +20,7 @@ Dashboard identifier
 
 > **dataSource**?: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-Data source - e.g. `Sample ECommerce`
+Data source - e.g. `Sample ECommerce`.
 
 ***
 
@@ -28,9 +28,9 @@ Data source - e.g. `Sample ECommerce`
 
 > **enabled**?: `boolean`
 
-Boolean flag to control if the hook is executed
+Boolean flag to control if the hook is executed.
 
-If not specified, the default value is `true`
+If not specified, the default value is `true`.
 
 ***
 
@@ -38,7 +38,7 @@ If not specified, the default value is `true`
 
 > **name**?: `string`
 
-Formula name
+Formula name.
 
 ***
 
@@ -46,4 +46,4 @@ Formula name
 
 > **oid**?: `string`
 
-Formula identifier
+Formula identifier.

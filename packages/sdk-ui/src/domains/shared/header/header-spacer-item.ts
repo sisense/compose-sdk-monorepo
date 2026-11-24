@@ -1,4 +1,4 @@
-import { HeaderItem } from './types.js';
+import type { HeaderItem } from './types.js';
 
 /**
  * Creates a flexible, empty "spacer" header item.

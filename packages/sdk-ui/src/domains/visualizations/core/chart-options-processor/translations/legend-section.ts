@@ -1,4 +1,5 @@
-import { HighchartsGradientColorObject, withGradientConversion } from '@/shared/utils/gradient';
+import type { HighchartsGradientColorObject } from '@/shared/utils/gradient';
+import { withGradientConversion } from '@/shared/utils/gradient';
 import { omitUndefinedAndEmpty } from '@/shared/utils/omit-undefined';
 import type { LegendOptions } from '@/types';
 

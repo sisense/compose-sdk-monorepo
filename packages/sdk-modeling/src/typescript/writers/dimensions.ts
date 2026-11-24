@@ -23,13 +23,11 @@ export class DimensionWriter extends ElementWriter<Dimension> {
     this.isMultiAtts = dimension.attributes.length > 1;
     this.isCompound = dimension.dimensions.length > 1;
     this.attributes = dimension.attributes.map((att) => new AttributeWriter(att));
-    this.dims = <DimensionWriter[]>(
-      dimension.dimensions.map((d) =>
-        MetadataTypes.isDateDimension(d.type)
-          ? new DateDimensionWriter(<DateDimension>d, true)
-          : new DimensionWriter(d, true),
-      )
-    );
+    this.dims = dimension.dimensions.map((d) =>
+      MetadataTypes.isDateDimension(d.type)
+        ? new DateDimensionWriter(d as DateDimension, true)
+        : new DimensionWriter(d, true),
+    ) as DimensionWriter[];
   }
 
   isCustom(): boolean {
@@ -111,7 +109,7 @@ export class DateDimensionWriter extends ElementWriter<DateDimension> {
   constructor(dimension: DateDimension, isNested: boolean) {
     super(dimension, normalizeName(dimension.name));
     this.isNested = isNested;
-    this.levels = dimension.attributes.map((l) => new LevelWriter(<LevelAttribute>(<any>l)));
+    this.levels = dimension.attributes.map((l) => new LevelWriter(l as any as LevelAttribute));
   }
 
   isCustom(): boolean {
@@ -120,7 +118,7 @@ export class DateDimensionWriter extends ElementWriter<DateDimension> {
     // DateLevels gains date-part levels (e.g. WeekOfYear) that standard date
     // dimensions don't auto-generate.
     return this.element.attributes.some(
-      (att, i) => (<LevelAttribute>att).granularity !== DateLevels.all[i],
+      (att, i) => (att as LevelAttribute).granularity !== DateLevels.all[i],
     );
   }
 

@@ -2,12 +2,12 @@ import { measureFactory } from '@sisense/sdk-data';
 import { describe, expect, it, vi } from 'vitest';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
-import {
+import type {
   ChartDataOptions,
   ChartDataOptionsInternal,
 } from '@/domains/visualizations/core/chart-data-options/types.js';
 
-import { FunnelChartDataOptions, FunnelChartDataOptionsInternal } from '../types.js';
+import type { FunnelChartDataOptions, FunnelChartDataOptionsInternal } from '../types.js';
 import { dataOptionsTranslators } from './index.js';
 
 // Mock console.warn for validation tests

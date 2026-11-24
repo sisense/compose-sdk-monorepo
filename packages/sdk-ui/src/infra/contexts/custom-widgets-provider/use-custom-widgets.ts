@@ -1,9 +1,11 @@
 import { useCallback } from 'react';
 
 import { useWidgetDefinitionRegistryRoot } from '@/domains/widgets/widget-definitions';
+import { customWidgetKey } from '@/domains/widgets/widget-identity';
+import { toLegacyWidgetDefinition } from '@/infra/plugins/widget-plugins/to-legacy-widget-definition';
 import type { CustomVisualization } from '@/infra/plugins/widget-plugins/types';
 
-import { CustomWidgetComponent, CustomWidgetComponentProps } from './types';
+import type { CustomWidgetComponent, CustomWidgetComponentProps } from './types';
 
 /**
  * Hook that provides API for configuring custom widgets.
@@ -37,9 +39,8 @@ export const useCustomWidgets = (): UseCustomWidgetsResult => {
 
   const registerCustomWidget = useCallback(
     <T = unknown>(customWidgetType: string, customWidget: CustomWidgetComponent<T>) => {
-      widgetRegistry.registerComponent(
-        customWidgetType,
-        customWidget as CustomVisualization,
+      widgetRegistry.register(
+        toLegacyWidgetDefinition(customWidgetType, customWidget as CustomVisualization),
         'legacy',
       );
     },
@@ -48,19 +49,21 @@ export const useCustomWidgets = (): UseCustomWidgetsResult => {
 
   const unregisterCustomWidget = useCallback(
     (customWidgetType: string) => {
-      widgetRegistry.unregisterComponent(customWidgetType, 'legacy');
+      widgetRegistry.unregister(customWidgetKey(customWidgetType), 'legacy');
     },
     [widgetRegistry],
   );
 
   const hasCustomWidget = useCallback(
-    (customWidgetType: string) => widgetRegistry.hasComponent(customWidgetType, 'legacy'),
+    (customWidgetType: string) => widgetRegistry.has(customWidgetKey(customWidgetType), 'legacy'),
     [widgetRegistry],
   );
 
   const getCustomWidget = useCallback(
     (customWidgetType: string) =>
-      widgetRegistry.getComponent(customWidgetType, 'legacy') as CustomWidgetComponent | undefined,
+      widgetRegistry.get(customWidgetKey(customWidgetType), 'legacy')?.visualization.Component as
+        | CustomWidgetComponent
+        | undefined,
     [widgetRegistry],
   );
 
@@ -78,15 +81,27 @@ export const useCustomWidgets = (): UseCustomWidgetsResult => {
  * @public
  */
 export type UseCustomWidgetsResult = {
-  /** Registers a custom widget. */
+  /**
+   * Registers a custom widget. A key a widget plugin also holds is kept and takes effect when the
+   * plugin is removed.
+   */
   registerCustomWidget: <T = CustomWidgetComponentProps>(
     customWidgetType: string,
     customWidget: CustomWidgetComponent<T>,
   ) => void;
   /** Unregisters a legacy custom widget for the given type name. */
   unregisterCustomWidget: (customWidgetType: string) => void;
-  /** Checks if a custom widget is registered. */
+  /**
+   * Checks if a custom widget is registered through this hook (or the framework adapter). Answers
+   * for that registration only: a widget plugin's widget is not reported, and a registration under
+   * a key a plugin also holds is reported although the plugin's widget renders until the plugin is
+   * removed.
+   */
   hasCustomWidget: (customWidgetType: string) => boolean;
-  /** Gets a custom widget. */
+  /**
+   * Gets a custom widget registered through this hook (or the framework adapter). Answers for that
+   * registration only: a widget plugin's widget is not returned, and a registration under a key a
+   * plugin also holds is returned although the plugin's widget renders until the plugin is removed.
+   */
   getCustomWidget: (customWidgetType: string) => CustomWidgetComponent | undefined;
 };

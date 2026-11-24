@@ -1,4 +1,4 @@
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 
 export default function ThumbsDownIcon({ theme }: Themable) {
   return (

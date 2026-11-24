@@ -27,7 +27,7 @@ export type KpiConditionalIconProps = {
  * on the {@link KpiIcon} variant: `text` renders the glyph in the em-scaled span (the legacy
  * behavior); `built-in` renders the bundled SVG element; `svg-path` renders the caller's path
  * geometry on its declared grid. SVG variants fill with `currentColor`, so
- * `icon.color ?? color` drives every variant through the same span mechanism.
+ * `icon.color` (falling back to `color`) drives every variant through the same span mechanism.
  */
 export function KpiConditionalIcon({ icon, color }: KpiConditionalIconProps) {
   const iconColor = icon.color ?? color;
@@ -88,11 +88,11 @@ export function KpiConditionalIcon({ icon, color }: KpiConditionalIconProps) {
  * its host text's `text-transform` (both sit in the same `ValueText` / `ComparisonPrimaryText`
  * box), so `textTransform` must be applied here too -- otherwise the fit measures the icon's raw
  * value while the browser paints it transformed, under-budgeting the width.
- * @param icon - The resolved icon to budget into the fit
- * @param extraGapPx - Extra fixed gap the host layout adds around the icon, in px
+ * @param icon - The resolved icon to budget into the fit.
+ * @param extraGapPx - Extra fixed gap the host layout adds around the icon, in px.
  * @param textTransform - The host text element's resolved case transform, mirrored onto a `text`
  * icon's glyph so it's measured as painted; ignored for SVG variants, which carry no text.
- * @returns The affix entry describing the icon's width contribution
+ * @returns The affix entry describing the icon's width contribution.
  */
 export function toIconAffix(
   icon: KpiIcon,

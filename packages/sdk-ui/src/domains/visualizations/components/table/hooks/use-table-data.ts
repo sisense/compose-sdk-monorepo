@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 
-import {
+import type {
   Attribute,
   Data,
   DataSource,
   Filter,
   FilterRelationsJaql,
-  isDataSource,
   Measure,
 } from '@sisense/sdk-data';
+import { isDataSource } from '@sisense/sdk-data';
 import isEqual from 'lodash-es/isEqual';
 
 import { hasAdvancedAnalyticsMeasure } from '@/domains/visualizations/core/chart-data-options/apply-styled-options-to-query';
@@ -27,8 +27,8 @@ import {
   executeQuery as executeQueryWithoutCache,
   executeQueryWithRowCount,
 } from '../../../../query-execution/core/execute-query';
-import { TableDataOptionsInternal } from '../../../core/chart-data-options/types';
-import { DataColumnNamesMapping } from '../../../core/chart-data-options/validate-data-options';
+import type { TableDataOptionsInternal } from '../../../core/chart-data-options/types';
+import type { DataColumnNamesMapping } from '../../../core/chart-data-options/validate-data-options';
 
 type UseDataProps = {
   dataSet: Data | DataSource | undefined;
@@ -86,7 +86,6 @@ export const getTableAttributesAndMeasures = (dataOptions: TableDataOptionsInter
   return { attributes, measures };
 };
 
-// eslint-disable-next-line max-lines-per-function
 export const useTableData = ({
   dataSet,
   dataOptions: originalDataOptions,

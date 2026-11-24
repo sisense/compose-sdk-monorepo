@@ -36,7 +36,7 @@ import { familyOfKey, type WidgetKey } from '../widget-identity/widget-key';
 import { widgetMetadataOfKey } from '../widget-identity/widget-metadata-lookup';
 import { METADATA_FIELDS } from '../widget-metadata/types';
 import { BUILT_IN_WIDGET_DEFINITIONS } from './built-in-definitions';
-import { eraseWidgetDefinition, renderWidgetBody } from './erase-widget-definition';
+import { eraseWidgetDefinition } from './erase-widget-definition';
 import type { WidgetDefinition } from './types';
 
 type VisualizationWidgetKey = Exclude<BuiltInWidgetKey, 'text' | 'filter' | 'narrative'>;
@@ -146,13 +146,14 @@ describe('BUILT_IN_WIDGET_DEFINITIONS', () => {
       duplicable: true,
       editableTitle: true,
       tableView: false,
+      signalsReady: false,
       layout: { autoHeight: false, defaultSize: { width: 512, height: 32 } },
     });
   });
 });
 
-describe('renderWidgetBody', () => {
-  it('renders the body of an erased definition with the forwarded props', () => {
+describe('an erased definition', () => {
+  it('keeps a body that renders from the forwarded props', () => {
     type Props = { dataOptions: object; label: string };
     const Body = ({ label }: Props) => createElement('span', null, label);
     const definition: WidgetDefinition<Props> = {
@@ -162,8 +163,10 @@ describe('renderWidgetBody', () => {
       visualization: { Component: Body },
     };
 
+    const erased = eraseWidgetDefinition(definition);
+
     const { getByText } = render(
-      renderWidgetBody(eraseWidgetDefinition(definition), { dataOptions: {}, label: 'hello' }),
+      createElement(erased.visualization.Component, { dataOptions: {}, label: 'hello' }),
     );
 
     expect(getByText('hello')).toBeTruthy();

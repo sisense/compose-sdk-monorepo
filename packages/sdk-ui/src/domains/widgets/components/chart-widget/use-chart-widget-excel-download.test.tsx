@@ -79,6 +79,7 @@ describe('useChartWidgetExcelDownload', () => {
   beforeEach(() => {
     latestOnDownloadExcel.fn = null;
     mockExecute.mockClear();
+    vi.mocked(getTranslatedDataOptions).mockClear();
     vi.mocked(getTranslatedDataOptions).mockReturnValue({
       dataOptions: {},
       attributes: [],
@@ -86,6 +87,27 @@ describe('useChartWidgetExcelDownload', () => {
       dataColumnNamesMapping: {},
     });
   });
+
+  // The hook runs during the host's render, so a throw here replaces the whole widget with an
+  // error box; the host would otherwise render the unsupported widget box for such a chart type.
+  // It translates only when the Excel action is enabled, so it is checked with it enabled.
+  it.each(['no-such-chart', 'pivot', 'text'])(
+    'does not translate the data options for %s, which names no chart',
+    (chartType) => {
+      const { result } = renderHook(() =>
+        useChartWidgetExcelDownload({
+          ...baseParams,
+          chartType: chartType as UseChartWidgetExcelDownloadParams['chartType'],
+          dataOptions: { category: [DM.Commerce.Gender], value: [], breakBy: [] },
+          config: { actions: { downloadExcel: { enabled: true } } },
+        }),
+      );
+
+      expect(getTranslatedDataOptions).not.toHaveBeenCalled();
+      expect(findExcelRepeatRowsOnClick(result.current.headerConfig)).toBeUndefined();
+      expect(findExcelMergeRowsOnClick(result.current.headerConfig)).toBeUndefined();
+    },
+  );
 
   it('does not add Excel menu when chart has no dimensions or measures', async () => {
     const { result } = renderHook(() => useChartWidgetExcelDownload(baseParams));

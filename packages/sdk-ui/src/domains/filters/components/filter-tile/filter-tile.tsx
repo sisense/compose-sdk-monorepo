@@ -1,6 +1,5 @@
+import type { DataSource, Filter, LevelAttribute } from '@sisense/sdk-data';
 import {
-  DataSource,
-  Filter,
   isCascadingFilter,
   isCustomFilter,
   isDateRangeFilter,
@@ -10,7 +9,6 @@ import {
   isRankingFilter,
   isRelativeDateFilter,
   isTextFilter,
-  LevelAttribute,
 } from '@sisense/sdk-data';
 
 import { UnsupportedFilterTile } from '@/domains/filters/components/unsupported-filter-tile';
@@ -20,33 +18,33 @@ import { CriteriaFilterTile } from '../criteria-filter-tile/index.js';
 import { CustomFilterTile } from '../custom-filter-tile.js';
 import { DateRangeFilterTile, RelativeDateFilterTile } from '../date-filter/index.js';
 import { MemberFilterTile } from '../member-filter-tile/index.js';
-import { FilterTileConfig } from './types.js';
+import type { FilterTileConfig } from './types.js';
 
 /**
- * Props of the {@link FilterTile} component
+ * Props of the {@link FilterTile} component.
  *
  * @public
  */
 export interface FilterTileProps {
-  /** Filter to display */
+  /** Filter to display. */
   filter: Filter;
-  /** Callback to handle filter change */
+  /** Callback to handle filter change. */
   onChange: (filter: Filter | null) => void;
-  /** Filter delete callback */
+  /** Filter delete callback. */
   onDelete?: () => void;
-  /** Filter edit callback */
+  /** Filter edit callback. */
   onEdit?: (
-    /** Index of the filter level that triggers the onEdit action (in the case of a CascadingFilter) */
+    /** Index of the filter level that triggers the onEdit action (in the case of a CascadingFilter). */
     levelIndex?: number,
   ) => void;
-  /** Default data source used for filter tiles */
+  /** Default data source used for filter tiles. */
   defaultDataSource?: DataSource;
   /**
    * Configuration for the filter tile.
    */
   config?: FilterTileConfig;
   /**
-   * Render header title
+   * Render header title.
    *
    * @internal
    */
@@ -60,7 +58,7 @@ export interface FilterTileProps {
 }
 
 /**
- * Facade component that renders a filter tile based on filter type
+ * Facade component that renders a filter tile based on filter type.
  *
  * @group Filter Tiles
  * @shortDescription Facade component rendering a filter tile based on filter type

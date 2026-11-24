@@ -1,14 +1,5 @@
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnDestroy,
-  Output,
-  ViewChild,
-} from '@angular/core';
+import type { AfterViewInit, ElementRef, OnChanges, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import {
   type FilterTileActionsConfig,
   type FilterTileConfig,
@@ -42,7 +33,7 @@ import type {
   FilterEditEvent,
 } from '../../types';
 
-/** Reexport related types */
+/** Reexport related types. */
 export {
   FilterTileMenuTargets,
   type FilterTileActionsConfig,
@@ -65,7 +56,7 @@ export interface FilterTileProps
     BaseFilterTileEventProps {}
 
 /**
- * UI component that renders a filter tile based on filter type
+ * UI component that renders a filter tile based on filter type.
  *
  * @example
  * Here’s how to render a filter model as a filter tile.
@@ -160,18 +151,18 @@ export class FilterTileComponent implements AfterViewInit, OnChanges, OnDestroy 
   /**
    * Constructor for the `FilterTileComponent`.
    *
-   * @param sisenseContextService - Sisense context service
-   * @param themeService - Theme service
+   * @param sisenseContextService - Sisense context service.
+   * @param themeService - Theme service.
    */
   constructor(
     /**
-     * Sisense context service
+     * Sisense context service.
      *
      * @category Constructor
      */
     public sisenseContextService: SisenseContextService,
     /**
-     * Theme service
+     * Theme service.
      *
      * @category Constructor
      */

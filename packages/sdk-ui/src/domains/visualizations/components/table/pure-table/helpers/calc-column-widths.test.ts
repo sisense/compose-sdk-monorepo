@@ -5,6 +5,12 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { server } from '@/__mocks__/msw';
 
+import {
+  CELL_BORDERS_WIDTH,
+  CELL_CONTENT_HORIZONTAL_PADDING,
+  HEADER_PADDING,
+  HEADER_TYPE_ICON_SPACING,
+} from '../styles/style-constants.js';
 import { calcColumnWidths } from './calc-column-widths.js';
 
 describe('calcColumnWidths', () => {
@@ -109,5 +115,25 @@ describe('calcColumnWidths', () => {
 
     expect(alertSpy).not.toHaveBeenCalled();
     alertSpy.mockRestore();
+  });
+
+  describe('content width', () => {
+    // The canvas mock measures one pixel per character.
+    const table = (header: string, value: string) => ({
+      columns: [{ name: header, type: 'string', index: 0, direction: 0 }],
+      rows: [[{ displayValue: value }]],
+    });
+
+    it('reserves the cell padding and borders around the widest value', () => {
+      const [width] = calcColumnWidths(table('h', 'v'.repeat(200)), false, [{ isHtml: false }]);
+
+      expect(width).toBe(200 + CELL_CONTENT_HORIZONTAL_PADDING + CELL_BORDERS_WIDTH);
+    });
+
+    it('reserves the header padding, borders and field type icon around the title', () => {
+      const [width] = calcColumnWidths(table('h'.repeat(200), 'v'), true, [{ isHtml: false }]);
+
+      expect(width).toBe(200 + HEADER_PADDING + CELL_BORDERS_WIDTH + HEADER_TYPE_ICON_SPACING);
+    });
   });
 });

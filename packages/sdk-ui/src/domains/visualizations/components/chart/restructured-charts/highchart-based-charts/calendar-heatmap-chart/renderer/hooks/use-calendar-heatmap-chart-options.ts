@@ -1,20 +1,20 @@
 import { useMemo } from 'react';
 
-import {
+import type {
   SisenseChartDataPointEventHandler,
   SisenseChartDataPointsEventHandler,
 } from '@/domains/visualizations/components/chart/components/sisense-chart/types.js';
-import { CalendarHeatmapChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
-import { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
-import { CalendarHeatmapChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
-import { BeforeRenderHandler } from '@/props';
-import { CalendarHeatmapChartEventProps } from '@/props.jsx';
-import { ContainerSize } from '@/shared/components/dynamic-size-container/dynamic-size-container';
-import { CalendarHeatmapSubtype, CalendarHeatmapViewType } from '@/types.js';
+import type { CalendarHeatmapChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
+import type { CalendarHeatmapChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
+import type { BeforeRenderHandler } from '@/props';
+import type { CalendarHeatmapChartEventProps } from '@/props.jsx';
+import type { ContainerSize } from '@/shared/components/dynamic-size-container/dynamic-size-container';
+import type { CalendarHeatmapSubtype, CalendarHeatmapViewType } from '@/types.js';
 
 import { buildHighchartsOptions } from '../../../highcharts-based-chart-renderer/build-highchart-options.js';
 import { useExtraConfig } from '../../../highcharts-based-chart-renderer/use-extra-config.js';
-import { CalendarHeatmapChartData } from '../../data.js';
+import type { CalendarHeatmapChartData } from '../../data.js';
 import { getCalendarHeatmapHighchartsOptionsBuilder } from '../../highchart-options-builder/index.js';
 import {
   getCalendarHeatmapDefaultColorOptions,
@@ -22,12 +22,13 @@ import {
 } from '../../utils/with-calendar-heatmap-data-coloring.js';
 import { getDataPerChartInstance } from '../helpers/data-per-chart-instance.js';
 import { calculateChartInstanceSize } from '../helpers/sizing-helpers.js';
-import { getDisplayMonths, MonthData, MonthInfo } from '../helpers/view-helpers.js';
+import type { MonthData, MonthInfo } from '../helpers/view-helpers.js';
+import { getDisplayMonths } from '../helpers/view-helpers.js';
 
 /**
  * Custom hook for generating extra config for calendar heatmap chart.
  *
- * @returns Extra config object
+ * @returns Extra config object.
  */
 const useCalendarHeatmapExtraConfig = () => {
   const extraConfig = useExtraConfig();
@@ -76,17 +77,17 @@ export interface UseCalendarHeatmapChartOptionsParams {
  * objects for each month in the current view. Each month gets its own chart instance
  * with filtered data and appropriate sizing.
  *
- * @param params - Configuration object containing all required parameters
- * @param params.chartData - The complete calendar heatmap chart data
- * @param params.dataOptions - Internal data options configuration
- * @param params.designOptions - Design and styling options for the chart
- * @param params.availableMonths - Array of all available months
- * @param params.currentMonth - Current month
- * @param params.viewType - View type that determines how many months to display
- * @param params.containerSize - Container size for calculating optimal chart dimensions
- * @param params.eventHandlers - Event handlers for data point interactions
- * @param params.onBeforeRender - Optional callback executed before chart rendering
- * @returns Array of Highcharts options objects, one for each month in the current view
+ * @param params - Configuration object containing all required parameters.
+ * @param params.chartData - The complete calendar heatmap chart data.
+ * @param params.dataOptions - Internal data options configuration.
+ * @param params.designOptions - Design and styling options for the chart.
+ * @param params.availableMonths - Array of all available months.
+ * @param params.currentMonth - Current month.
+ * @param params.viewType - View type that determines how many months to display.
+ * @param params.containerSize - Container size for calculating optimal chart dimensions.
+ * @param params.eventHandlers - Event handlers for data point interactions.
+ * @param params.onBeforeRender - Optional callback executed before chart rendering.
+ * @returns Array of Highcharts options objects, one for each month in the current view.
  *
  * @example
  * ```typescript

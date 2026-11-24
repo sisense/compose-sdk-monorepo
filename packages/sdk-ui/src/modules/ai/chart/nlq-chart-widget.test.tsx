@@ -12,7 +12,8 @@ import { NlqChartWidget } from '@/modules/ai';
 import MOCK_NLQ_RESPONSE from '@/modules/ai/__mocks__/nlq-response';
 
 import { AiTestWrapper } from '../__mocks__';
-import { GetNlgInsightsResponse, type NlqResponseData } from '../api/types';
+import type { GetNlgInsightsResponse } from '../api/types';
+import { type NlqResponseData } from '../api/types';
 
 vi.mock(
   '@/domains/widgets/components/chart-widget',

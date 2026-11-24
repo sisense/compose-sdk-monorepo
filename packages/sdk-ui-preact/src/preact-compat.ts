@@ -1,6 +1,6 @@
 /**
  * Re-exports preact/compat so plugins can import from @sisense/sdk-ui-preact/preact/compat
- * and share the same Preact instance. preact/compat uses "export =" (single default), so
+ * and share the same Preact instance. The `preact/compat` module uses "export =" (single default), so
  * we cannot use "export * from 'preact/compat'"; we re-export the default and named APIs explicitly.
  * Mirrors all runtime exports from preact/compat/src/index.d.ts (React namespace).
  */
@@ -102,6 +102,6 @@ export {
   SuspenseList,
   startTransition,
   flushSync,
-  unstable_batchedUpdates, // eslint-disable-line @typescript-eslint/naming-convention
+  unstable_batchedUpdates,
   Children,
 };

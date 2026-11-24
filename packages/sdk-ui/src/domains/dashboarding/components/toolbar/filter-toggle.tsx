@@ -12,11 +12,11 @@ const FILTER_TOGGLE_ICON_FONT_SIZE = 20;
 
 export interface FilterToggleProps {
   /**
-   * Whether the filter panel is currently collapsed
+   * Whether the filter panel is currently collapsed.
    */
   isFilterPanelCollapsed: boolean;
   /**
-   * Color of the filter toggle button
+   * Color of the filter toggle button.
    */
   color?: string;
   /**
@@ -25,7 +25,7 @@ export interface FilterToggleProps {
    */
   size?: number;
   /**
-   * Callback function called when the filter toggle button is clicked
+   * Callback function called when the filter toggle button is clicked.
    */
   onToggleClick: () => void;
 }

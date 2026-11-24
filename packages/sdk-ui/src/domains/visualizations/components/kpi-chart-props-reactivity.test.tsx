@@ -7,9 +7,9 @@ import get from 'lodash-es/get';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import { executeQueryMock } from '@/domains/query-execution/core/__mocks__/execute-query';
-import { QueryDescription } from '@/domains/query-execution/core/execute-query';
+import type { QueryDescription } from '@/domains/query-execution/core/execute-query';
 import { useSisenseContextMock } from '@/infra/contexts/sisense-context/__mocks__/sisense-context';
-import { SisenseContextPayload } from '@/infra/contexts/sisense-context/sisense-context';
+import type { SisenseContextPayload } from '@/infra/contexts/sisense-context/sisense-context';
 import { translation } from '@/infra/translation/resources/en';
 import type { KpiChartProps } from '@/props';
 import type { KpiRenderOptions } from '@/types';

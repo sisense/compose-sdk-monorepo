@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Attribute, filterFactory } from '@sisense/sdk-data';
+import type { Attribute } from '@sisense/sdk-data';
+import { filterFactory } from '@sisense/sdk-data';
 import debounce from 'lodash-es/debounce';
 
 import { useGetFilterMembers } from '@/domains/filters';
@@ -9,7 +10,7 @@ import {
   SearchableMultiSelect,
   SearchableSingleSelect,
 } from '@/domains/filters/components/filter-editor-popover/common';
-import { ScrollWrapperOnScrollEvent } from '@/domains/filters/components/filter-editor-popover/common/scroll-wrapper';
+import type { ScrollWrapperOnScrollEvent } from '@/domains/filters/components/filter-editor-popover/common/scroll-wrapper';
 
 import { useFilterEditorContext } from '../../filter-editor-context';
 

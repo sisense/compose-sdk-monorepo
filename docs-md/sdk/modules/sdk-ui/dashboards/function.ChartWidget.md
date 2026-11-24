@@ -6,7 +6,8 @@ title: ChartWidget
 
 > **ChartWidget**(`props`): `Promise`\< `ReactNode` \> \| `ReactNode`
 
-The Chart Widget component extending the [Chart](../charts/function.Chart.md) component to support widget style options.
+The Chart Widget component rendering a chart of the type given by `chartType`, with the widget
+chrome around it: a header, a toolbar and widget style options.
 It can be used along with the [DrilldownWidget](../drilldown/function.DrilldownWidget.md) component to support advanced data drilldown.
 
 ## Parameters

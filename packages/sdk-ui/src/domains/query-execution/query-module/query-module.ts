@@ -1,4 +1,4 @@
-import { Module } from '@/infra/modules/types';
+import type { Module } from '@/infra/modules/types';
 
 /**
  * Name of the `query` module.

@@ -1,24 +1,23 @@
-/* eslint-disable max-params */
-
-/* eslint-disable no-case-declarations */
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 
 import { TranslatableError } from '@/infra/translation/translatable-error';
 
-import { ChartType, CompleteThemeSettingsInternal, OptionsWithAlerts } from '../../../../../types';
-import {
+import type {
+  ChartType,
+  CompleteThemeSettingsInternal,
+  OptionsWithAlerts,
+} from '../../../../../types';
+import type {
   CategoricalChartDataOptionsInternal,
   ChartDataOptionsInternal,
 } from '../../chart-data-options/types';
-import { CategoricalChartData } from '../../chart-data/types';
-import { HighchartsOptionsInternal } from '../chart-options-service';
-import {
-  FunnelChartDesignOptions,
-  PieChartDesignOptions,
+import type { CategoricalChartData } from '../../chart-data/types';
+import type { HighchartsOptionsInternal } from '../chart-options-service';
+import type {
   SunburstChartDesignOptions,
   TreemapChartDesignOptions,
 } from '../translations/design-options';
-import { ChartDesignOptions } from '../translations/types';
+import type { ChartDesignOptions } from '../translations/types';
 import { getFunnelChartOptions } from './funnel-chart-options';
 // Import individual chart option functions for use in main function
 import { getPieChartOptions } from './pie-chart-options';
@@ -35,11 +34,11 @@ export { getSunburstChartOptions } from './sunburst-chart-options';
  * Convert intermediate chart data, data options, and design options
  * into pure highcharts config data.
  *
- * @param chartData - the data for the chart in an intermediate format
- * @param chartType -
- * @param globalDesignOptions -
- * @param dataOptions -
- * @param themeSettings -
+ * @param chartData - The data for the chart in an intermediate format.
+ * @param chartType -.
+ * @param globalDesignOptions -.
+ * @param dataOptions -.
+ * @param themeSettings -.
  */
 export const getCategoricalChartOptions = (
   chartData: CategoricalChartData,
@@ -53,14 +52,14 @@ export const getCategoricalChartOptions = (
     case 'pie':
       return getPieChartOptions(
         chartData,
-        chartDesignOptions as PieChartDesignOptions,
+        chartDesignOptions,
         dataOptions as CategoricalChartDataOptionsInternal,
         themeSettings,
       );
     case 'funnel':
       return getFunnelChartOptions(
         chartData,
-        chartDesignOptions as FunnelChartDesignOptions,
+        chartDesignOptions,
         dataOptions as CategoricalChartDataOptionsInternal,
         themeSettings,
       );

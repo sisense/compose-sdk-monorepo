@@ -33,6 +33,9 @@ import { CATALOGUE_ORDER, specKey } from './time-frame-catalogue';
 import type { RelativeSpec } from './time-frame-catalogue';
 import { useDataSpanLabel, useTimeFrameLabel, useTimeFrameRangeLabel } from './time-frame-labels';
 
+/** The empty trigger's text — its value, and its placeholder. */
+const SET_FILTER_KEY = 'filterWidget.placeholders.setFilter';
+
 /**
  * How tall the row list gets before it scrolls. A ~9-row fixed-height box
  * (10 × 30px = 300px) that scrolls once the offered set exceeds it. The default
@@ -278,8 +281,15 @@ export function TimeFrameFilter(props: TimeFrameFilterProps) {
       controlStyle={controlStyle}
       className={className}
       dataTestId="filter-widget-time-frame-trigger"
-      value={selectedLabel}
-      placeholder={placeholder ?? t('filterWidget.placeholders.setFilter')}
+      /* An empty trigger paints "Set filter" as its value, in primary ink, as the Condition's
+         does (condition-filter-shell): an HTML placeholder lands on secondary, and only a host's
+         fill-colour override had made the List's and the Time Frame's read primary. */
+      value={
+        selectedLabel ||
+        // A disabled trigger keeps the placeholder: secondary ink says there is nothing to pick.
+        (disabled ? undefined : placeholder ?? t(SET_FILTER_KEY))
+      }
+      placeholder={placeholder ?? t(SET_FILTER_KEY)}
       /*
        * The trigger only ever shows the frame's NAME ("Last week"). Its hover reveals
        * the exact dates that name resolves to right now ("Sep 20, 2026 – Sep 26, 2026")
@@ -384,7 +394,7 @@ export function PreviewBar(props: PreviewBarProps) {
   const { t } = useTranslation();
 
   const isPrimary = activeRange !== undefined;
-  const text = isPrimary ? activeLabel : spanLabel || t('filterWidget.placeholders.setFilter');
+  const text = isPrimary ? activeLabel : spanLabel || t(SET_FILTER_KEY);
   // Which of the four states the bar is showing right now, exposed for e2e locators so
   // a Playwright test can assert `hovered` vs `selected` vs `data-span` vs `empty` without
   // reasoning about text or computed style — mirrors the `data-*` state hooks the Selector

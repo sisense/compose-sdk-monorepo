@@ -4,7 +4,7 @@ import { normalizeUrl } from '@sisense/sdk-common';
 import { BaseAuthenticator } from './base-authenticator.js';
 import { appendHeaders } from './helpers.js';
 import { getErrorInterceptor } from './interceptors.js';
-import { Authenticator } from './interfaces.js';
+import type { Authenticator } from './interfaces.js';
 
 export class PasswordAuthenticator extends BaseAuthenticator {
   private readonly url: string;
@@ -59,7 +59,7 @@ export class PasswordAuthenticator extends BaseAuthenticator {
 
 /**
  * Checks if an authenticator is a PasswordAuthenticator.
- * @param authenticator - the authenticator to check
+ * @param authenticator - The authenticator to check.
  * @internal
  */
 export function isPasswordAuthenticator(

@@ -12,13 +12,13 @@ Creates a calculated measure from a numeric value.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `value` | `number` | Value to be returned as a measure |
+| `value` | `number` | Value to be returned as a measure. |
 
 ## Returns
 
 [`CalculatedMeasure`](../../../interfaces/interface.CalculatedMeasure.md)
 
-A calculated measure instance
+A calculated measure instance.
 
 ## Example
 

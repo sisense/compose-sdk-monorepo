@@ -1,7 +1,8 @@
-import { ErrorBoundary, FallbackProps } from 'react-error-boundary';
+import type { FallbackProps } from 'react-error-boundary';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 
-import { ChatMessage } from '../api/types.js';
+import type { ChatMessage } from '../api/types.js';
 import MessageResolver from './message-resolver.js';
 import TextMessage from './text-message.js';
 

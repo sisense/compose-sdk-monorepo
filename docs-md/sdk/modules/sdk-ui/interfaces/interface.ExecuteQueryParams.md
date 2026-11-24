@@ -12,9 +12,9 @@ Parameters for [useExecuteQuery](../queries/function.useExecuteQuery.md) hook.
 
 > **count**?: `number`
 
-Number of rows to return in the query result
+Number of rows to return in the query result.
 
-If not specified, the default value is `20000`
+If not specified, the default value is `20000`.
 
 ***
 
@@ -22,7 +22,7 @@ If not specified, the default value is `20000`
 
 > **dataSource**?: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-Data source the query is run against - e.g. `Sample ECommerce`
+Data source the query is run against - e.g. `Sample ECommerce`.
 
 If not specified, the query will use the `defaultDataSource` specified in the parent Sisense Context.
 
@@ -32,7 +32,7 @@ If not specified, the query will use the `defaultDataSource` specified in the pa
 
 > **dimensions**?: [`Attribute`](../../sdk-data/interfaces/interface.Attribute.md)[]
 
-Dimensions of the query
+Dimensions of the query.
 
 ***
 
@@ -40,9 +40,9 @@ Dimensions of the query
 
 > **enabled**?: `boolean`
 
-Boolean flag to control if query is executed
+Boolean flag to control if query is executed.
 
-If not specified, the default value is `true`
+If not specified, the default value is `true`.
 
 ***
 
@@ -50,7 +50,7 @@ If not specified, the default value is `true`
 
 > **filters**?: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Filters that will slice query results
+Filters that will slice query results.
 
 ***
 
@@ -79,7 +79,7 @@ The retrieved total is reused for subsequent pages of the same query.
 Row count feature requires a Sisense instance version of 2026.3.0 or greater.
 On older versions, the query still succeeds and `rowCount` stays `undefined`.
 
-If not specified, the default value is `false`
+If not specified, the default value is `false`.
 
 ***
 
@@ -87,7 +87,7 @@ If not specified, the default value is `false`
 
 > **measures**?: [`Measure`](../../sdk-data/interfaces/interface.Measure.md)[]
 
-Measures of the query
+Measures of the query.
 
 ***
 
@@ -95,9 +95,9 @@ Measures of the query
 
 > **offset**?: `number`
 
-Offset of the first row to return
+Offset of the first row to return.
 
-If not specified, the default value is `0`
+If not specified, the default value is `0`.
 
 ***
 
@@ -133,6 +133,6 @@ const onBeforeQuery = useCallback((jaql) => {
 
 Boolean flag whether to include `ungroup: true` in non-aggregated JAQL queries.
 
-This improves computation and performance of querying tables when no aggregation is needed
+This improves computation and performance of querying tables when no aggregation is needed.
 
-If not specified, the default value is `false`
+If not specified, the default value is `false`.

@@ -170,7 +170,7 @@ describe('drilldown-utils', () => {
       };
 
       // 'table' is not a supported chart type for drilldown
-      const result = isDrilldownApplicableToChart('table' as any, dataOptions);
+      const result = isDrilldownApplicableToChart('table', dataOptions);
 
       expect(result).toBe(false);
     });

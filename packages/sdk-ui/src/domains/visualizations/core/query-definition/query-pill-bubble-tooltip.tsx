@@ -81,7 +81,7 @@ export interface QueryPillBubbleTooltipProps {
   content: ReactNode;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** false = prefer above pill (default); true = prefer below (>3 lines of JSON). */
+  /** When `true`, prefer below the pill (>3 lines of JSON); default is above. */
   preferBelow?: boolean;
   /** Tooltip stays inside this box (e.g. widget / story panel); intersects with viewport. */
   boundaryElement?: HTMLElement | null;

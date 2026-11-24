@@ -2,13 +2,13 @@
 import { EMPTY_PIVOT_QUERY_RESULT_DATA } from '@sisense/sdk-data';
 import type { PivotBuilder } from '@sisense/sdk-pivot-ui';
 import { type JaqlQueryPayload, type QueryExecutionConfig } from '@sisense/sdk-query-client';
-import { act, render } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 
 import { setupI18nMock } from '@/__test-helpers__';
 import { executePivotQueryMock } from '@/domains/query-execution/core/__mocks__/execute-query';
 import { type ClientApplication } from '@/infra/app/types';
 import { useSisenseContextMock } from '@/infra/contexts/sisense-context/__mocks__/sisense-context';
-import { SisenseContextPayload } from '@/infra/contexts/sisense-context/sisense-context';
+import type { SisenseContextPayload } from '@/infra/contexts/sisense-context/sisense-context';
 
 import { mockPivotTableProps } from './__mocks__/mocks';
 import { PivotBuilderMock } from './__mocks__/pivot-builder-mock';
@@ -98,5 +98,41 @@ describe('PivotTable', () => {
 
     // The default reload loader is the dots, which carry no skeleton variant.
     expect(await findByTestId('csdk-loading-overlay')).not.toHaveAttribute('data-variant');
+  });
+
+  it('reloads the data and stays on screen when the refresh counter goes up', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    executePivotQueryMock.mockImplementation(
+      (query: { dataSource: unknown }, _app: unknown, config?: QueryExecutionConfig) => {
+        config?.onBeforeQuery?.({ datasource: query.dataSource } as unknown as JaqlQueryPayload);
+        return Promise.resolve(EMPTY_PIVOT_QUERY_RESULT_DATA);
+      },
+    );
+    // One builder across renders, so its calls can be counted.
+    const pivotBuilder = new PivotBuilderMock();
+    const updateJaql = vi.spyOn(pivotBuilder, 'updateJaql');
+    vi.mocked(usePivotBuilder).mockImplementation(() => pivotBuilder as unknown as PivotBuilder);
+    const { findByTestId, queryByLabelText, rerender } = render(
+      <PivotTable {...mockPivotTableProps} />,
+    );
+
+    await waitFor(() => expect(updateJaql).toHaveBeenCalledTimes(1));
+    expect(await findByTestId('mock-pivot-element')).toBeInTheDocument();
+
+    // The refresh button of the widget header raises the counter from its initial 0.
+    rerender(<PivotTable {...mockPivotTableProps} refreshCounter={1} />);
+
+    await waitFor(() => expect(updateJaql).toHaveBeenCalledTimes(2));
+    expect(queryByLabelText('error-box')).toBeNull();
+    // The region wrapper renders even without a pivot body, so check the body itself.
+    expect(await findByTestId('mock-pivot-element')).toBeInTheDocument();
+    // React reports a change in the order of hooks through `console.error`. Other errors can
+    // land there too, such as jsdom failing to load the no-results image, so match only that one.
+    const hookOrderErrors = consoleError.mock.calls.filter(([message]) =>
+      String(message).includes('change in the order of Hooks'),
+    );
+    expect(hookOrderErrors).toEqual([]);
+
+    consoleError.mockRestore();
   });
 });

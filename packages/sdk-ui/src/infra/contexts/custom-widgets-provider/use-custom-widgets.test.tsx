@@ -8,6 +8,8 @@ import {
   WidgetDefinitionRegistryRootContext,
 } from '@/domains/widgets/widget-definitions';
 import { BUILT_IN_WIDGET_DEFINITIONS } from '@/domains/widgets/widget-definitions/built-in-definitions';
+import { customWidgetKey } from '@/domains/widgets/widget-identity';
+import { toLegacyWidgetDefinition } from '@/infra/plugins/widget-plugins/to-legacy-widget-definition';
 
 import type { CustomWidgetComponent } from './types';
 import { useCustomWidgets } from './use-custom-widgets';
@@ -33,24 +35,24 @@ describe('useCustomWidgets', () => {
 
     act(() => result.current.registerCustomWidget('widget-a', widgetA));
 
-    expect(widgetRegistry.getComponent('widget-a')).toBe(widgetA);
+    expect(widgetRegistry.get(customWidgetKey('widget-a'))?.visualization.Component).toBe(widgetA);
     expect(result.current.hasCustomWidget('widget-a')).toBe(true);
     expect(result.current.getCustomWidget('widget-a')).toBe(widgetA);
 
     act(() => result.current.registerCustomWidget('widget-a', widgetB));
 
-    expect(widgetRegistry.getComponent('widget-a')).toBe(widgetA);
+    expect(widgetRegistry.get(customWidgetKey('widget-a'))?.visualization.Component).toBe(widgetA);
     expect(result.current.hasCustomWidget('missing')).toBe(false);
   });
 
-  it('returns only legacy registrations; plugin entries are not visible', () => {
+  it('answers for the legacy tier: a plugin entry is not visible, a legacy registration under one is', () => {
     const widgetRegistry = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
     const Wrapper = createWrapper(widgetRegistry);
 
     const pluginWidget = vi.fn(() => null);
     const legacyWidget = vi.fn(() => null);
 
-    widgetRegistry.registerComponent('shared-type', pluginWidget, 'plugin');
+    widgetRegistry.register(toLegacyWidgetDefinition('shared-type', pluginWidget), 'plugin');
 
     const { result } = renderHook(() => useCustomWidgets(), { wrapper: Wrapper });
 
@@ -58,8 +60,12 @@ describe('useCustomWidgets', () => {
     expect(result.current.getCustomWidget('shared-type')).toBeUndefined();
 
     act(() => result.current.registerCustomWidget('shared-type', legacyWidget));
-    expect(result.current.hasCustomWidget('shared-type')).toBe(false);
-    expect(result.current.getCustomWidget('shared-type')).toBeUndefined();
+    expect(result.current.hasCustomWidget('shared-type')).toBe(true);
+    expect(result.current.getCustomWidget('shared-type')).toBe(legacyWidget);
+    // The other half of the rule: the plugin still wins what actually renders.
+    expect(widgetRegistry.get(customWidgetKey('shared-type'))?.visualization.Component).toBe(
+      pluginWidget,
+    );
 
     act(() => result.current.registerCustomWidget('legacy-only', legacyWidget));
     expect(result.current.hasCustomWidget('legacy-only')).toBe(true);
@@ -80,7 +86,9 @@ describe('useCustomWidgets', () => {
 
     expect(result.current.hasCustomWidget('widget-x')).toBe(false);
     expect(result.current.getCustomWidget('widget-x')).toBeUndefined();
-    expect(widgetRegistry.getComponent('widget-x', 'legacy')).toBeUndefined();
+    expect(
+      widgetRegistry.get(customWidgetKey('widget-x'), 'legacy')?.visualization.Component,
+    ).toBeUndefined();
   });
 
   it('unregisterCustomWidget for unknown type does not throw', () => {
@@ -99,13 +107,15 @@ describe('useCustomWidgets', () => {
     const Wrapper = createWrapper(widgetRegistry);
     const pluginWidget = vi.fn(() => null);
 
-    widgetRegistry.registerComponent('plugin-only', pluginWidget, 'plugin');
+    widgetRegistry.register(toLegacyWidgetDefinition('plugin-only', pluginWidget), 'plugin');
 
     const { result } = renderHook(() => useCustomWidgets(), { wrapper: Wrapper });
 
     act(() => result.current.unregisterCustomWidget('plugin-only'));
 
-    expect(widgetRegistry.getComponent('plugin-only', 'plugin')).toBe(pluginWidget);
+    expect(
+      widgetRegistry.get(customWidgetKey('plugin-only'), 'plugin')?.visualization.Component,
+    ).toBe(pluginWidget);
     expect(result.current.hasCustomWidget('plugin-only')).toBe(false);
   });
 
@@ -122,7 +132,9 @@ describe('useCustomWidgets', () => {
     act(() => result.current.registerCustomWidget('reusable-type', widgetB));
 
     expect(result.current.getCustomWidget('reusable-type')).toBe(widgetB);
-    expect(widgetRegistry.getComponent('reusable-type', 'legacy')).toBe(widgetB);
+    expect(
+      widgetRegistry.get(customWidgetKey('reusable-type'), 'legacy')?.visualization.Component,
+    ).toBe(widgetB);
   });
 
   it('does not re-render its caller on a registration', () => {

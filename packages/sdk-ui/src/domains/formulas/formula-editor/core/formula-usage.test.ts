@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  describeBlastRadius,
-  describeReferences,
-  isDeletable,
-  normalizeUsage,
-} from './formula-usage';
+import { describeReach, describeReferences, normalizeUsage } from './formula-usage';
 
 const fusionShape = {
   usedByDashboards: [{ dashboardTitle: 'Q3 revenue review', oid: 'd1' }],
@@ -65,11 +60,12 @@ describe('normalizeUsage — real instance response', () => {
     expect(usage.total).toBe(2);
   });
 
-  it('blocks deletion and describes the references', () => {
+  it('describes the references', () => {
     const usage = normalizeUsage(realResponse, oid);
 
-    expect(isDeletable(usage)).toBe(false);
-    expect(describeReferences(usage)).toBe('It is referenced in 1 dashboard and 1 widget.');
+    expect(describeReferences(usage)).toBe(
+      'It is used in 1 dashboard and 1 widget. Each of them will keep a copy of its current definition and will no longer receive updates from this formula.',
+    );
   });
 
   it('falls back to the only entry when the response is untagged', () => {
@@ -124,30 +120,36 @@ describe('normalizeUsage', () => {
     const usage = normalizeUsage({ usedByDashboards: [], usedByWidgets: [] });
 
     expect(usage).toMatchObject({ total: 0, unknown: false });
-    expect(isDeletable(usage)).toBe(true);
   });
 
   it('reports an unrecognized or failed response as UNKNOWN, never as unused', () => {
     for (const raw of [null, undefined, 'nope', 42, { somethingElse: true }]) {
       const usage = normalizeUsage(raw);
-      expect(usage.unknown).toBe(true);
-      // The safety property: unknown usage must never allow a delete.
-      expect(isDeletable(usage)).toBe(false);
+      // The safety property: usage that could not be read never reads as unused.
+      expect(usage).toMatchObject({ total: 0, unknown: true });
     }
   });
 
-  it('skips entries with no usable name rather than rendering blanks', () => {
-    const usage = normalizeUsage({ usedByWidgets: [{ nothing: 1 }, '', { title: 'Real' }] });
+  it('counts an entry with no usable name, so its formula does not look unused', () => {
+    const usage = normalizeUsage({
+      usedByWidgets: [{ nothing: 1 }, '', { dashboardid: 'd1', dashboardTitle: 'Sales' }],
+    });
 
-    expect(usage.groups[0].items).toEqual([{ name: 'Real' }]);
-    expect(usage.total).toBe(1);
+    // Never a blank row: the widget with no title of its own still names its dashboard.
+    expect(usage.groups[0].items).toEqual([
+      { name: '' },
+      { name: '' },
+      { name: 'Sales', dashboardOid: 'd1' },
+    ]);
+    expect(usage.total).toBe(3);
+    expect(normalizeUsage({ usedByWidgets: [{ oid: 'w1' }] }).total).toBe(1);
   });
 });
 
 describe('describeReferences', () => {
   it('lists the groups largest-first, in prose', () => {
     expect(describeReferences(normalizeUsage(fusionShape))).toBe(
-      'It is referenced in 2 widgets, 1 dashboard and 1 other shared formula.',
+      'It is used in 2 widgets, 1 dashboard and 1 other shared formula. Each of them will keep a copy of its current definition and will no longer receive updates from this formula.',
     );
   });
 
@@ -156,15 +158,24 @@ describe('describeReferences', () => {
   });
 });
 
-describe('describeBlastRadius', () => {
-  it('states the total and the breakdown before an update is applied', () => {
-    expect(describeBlastRadius(normalizeUsage(fusionShape))).toBe(
-      'This formula is used in 4 places — 2 widgets, 1 dashboard and 1 other shared formula. They all pick up the new definition.',
+describe('describeReach', () => {
+  it('counts every place an edit reaches', () => {
+    expect(describeReach(normalizeUsage(fusionShape))).toBe(
+      'Changes apply to all 4 places that use it',
     );
   });
 
-  it('says nothing when the formula is unused or the usage is unknown', () => {
-    expect(describeBlastRadius(normalizeUsage({ usedByWidgets: [] }))).toBe('');
-    expect(describeBlastRadius(normalizeUsage(null))).toBe('');
+  it('reads one place in the singular', () => {
+    expect(describeReach(normalizeUsage({ usedByWidgets: [{ title: 'Revenue by brand' }] }))).toBe(
+      'Changes apply to the 1 place that uses it',
+    );
+  });
+
+  it('reaches everywhere it is used when the usage is unknown', () => {
+    expect(describeReach(normalizeUsage(null))).toBe('Changes apply everywhere it is used');
+  });
+
+  it('says nothing when nothing uses the formula', () => {
+    expect(describeReach(normalizeUsage({ usedByWidgets: [] }))).toBe('');
   });
 });

@@ -1,9 +1,7 @@
-import {
-  isLegendOnRight,
-  LegendSettings,
-} from '@/domains/visualizations/core/chart-options-processor/translations/legend-section.js';
+import type { LegendSettings } from '@/domains/visualizations/core/chart-options-processor/translations/legend-section.js';
+import { isLegendOnRight } from '@/domains/visualizations/core/chart-options-processor/translations/legend-section.js';
 
-import { BuildContext } from '../../../../types.js';
+import type { BuildContext } from '../../../../types.js';
 import { getBasicCartesianLegend } from '../../../helpers/highchart-options/legend.js';
 
 export const getLegend = (ctx: BuildContext<'bar'>): LegendSettings => {

@@ -6,6 +6,7 @@ import {
   isCompactYearWeekKey,
   isFourDigitYear,
   isValidIsoDateString,
+  NULL_MEMBER,
 } from './datetime-validation-utils.js';
 
 const WEEK_NUMBER_ONLY = /^\d{1,2}$/;
@@ -49,6 +50,10 @@ export function validateDatetimeMemberStrings(
 }
 
 function validateSingleDatetimeMember(member: string, granularity: string, path: string): void {
+  if (member === NULL_MEMBER) {
+    return;
+  }
+
   if (member === 'null' || member === 'undefined' || member.trim() === '') {
     throw new Error(`${path}: member must be a non-empty string.`);
   }

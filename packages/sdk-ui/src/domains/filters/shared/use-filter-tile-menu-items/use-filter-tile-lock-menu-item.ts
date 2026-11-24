@@ -7,9 +7,9 @@ import type { MenuActionItem } from '@/shared/types/menu-item';
 /**
  * Builds the lock menu item for the filter tile.
  *
- * @param locked - Current lock state
- * @param onLockToggle - Handler for lock toggle
- * @returns Filter tile lock menu item
+ * @param locked - Current lock state.
+ * @param onLockToggle - Handler for lock toggle.
+ * @returns Filter tile lock menu item.
  */
 export function useFilterTileLockMenuItem({
   locked,

@@ -1,5 +1,5 @@
-import { SharedFormulaDto } from '@/domains/widgets/components/widget-by-id/types';
-import { DashboardDto } from '@/infra/api/types/dashboard-dto';
+import type { SharedFormulaDto } from '@/domains/widgets/components/widget-by-id/types';
+import type { DashboardDto } from '@/infra/api/types/dashboard-dto';
 
 export const dashboardWithSharedFormulas = {
   title: 'shared-formula (1)',

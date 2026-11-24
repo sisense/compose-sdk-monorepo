@@ -1,5 +1,5 @@
 import { TranslatableError } from '../../../../../infra/translation/translatable-error';
-import {
+import type {
   AreaStyleOptions,
   BoxplotStyleOptions,
   ChartStyleOptions,
@@ -14,13 +14,14 @@ import {
   SunburstStyleOptions,
   TreemapStyleOptions,
 } from '../../../../../types';
-import {
+import type {
   CartesianChartDataOptionsInternal,
   ChartDataOptionsInternal,
   ValueStyle,
 } from '../../chart-data-options/types';
-import { ChartSubtype, chartSubtypeToDesignOptions } from '../subtype-to-design-options';
-import { DesignOptions } from '../translations/types';
+import type { ChartSubtype } from '../subtype-to-design-options';
+import { chartSubtypeToDesignOptions } from '../subtype-to-design-options';
+import type { DesignOptions } from '../translations/types';
 import {
   getAreaChartDesignOptions,
   getBoxplotChartDesignOptions,

@@ -4,13 +4,15 @@ import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-cont
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 import { withTracking } from '@/infra/decorators/hook-decorators';
 import { TranslatableError } from '@/infra/translation/translatable-error';
-import { dataLoadStateReducer, DataState } from '@/shared/hooks/data-load-state-reducer';
-import { HookEnableParam } from '@/shared/hooks/types';
+import type { DataState } from '@/shared/hooks/data-load-state-reducer';
+import { dataLoadStateReducer } from '@/shared/hooks/data-load-state-reducer';
+import type { HookEnableParam } from '@/shared/hooks/types';
 import { useHasChanged } from '@/shared/hooks/use-has-changed';
 import { useShouldLoad } from '@/shared/hooks/use-should-load';
 
-import { DashboardModel } from './dashboard-model';
-import { getDashboardModel, GetDashboardModelOptions } from './get-dashboard-model';
+import type { DashboardModel } from './dashboard-model';
+import type { GetDashboardModelOptions } from './get-dashboard-model';
+import { getDashboardModel } from './get-dashboard-model';
 
 /**
  * Parameters for {@link useGetDashboardModel} hook.
@@ -19,7 +21,7 @@ import { getDashboardModel, GetDashboardModelOptions } from './get-dashboard-mod
  */
 export interface GetDashboardModelParams extends GetDashboardModelOptions, HookEnableParam {
   /**
-   * Dashboard identifier
+   * Dashboard identifier.
    */
   dashboardOid: string;
 }
@@ -40,17 +42,17 @@ export type DashboardModelState =
  * @public
  */
 export type DashboardModelLoadingState = {
-  /** Whether the dashboard model is loading */
+  /** Whether the dashboard model is loading. */
   isLoading: true;
-  /** Whether the dashboard model load has failed */
+  /** Whether the dashboard model load has failed. */
   isError: false;
-  /** Whether the dashboard model load has succeeded */
+  /** Whether the dashboard model load has succeeded. */
   isSuccess: false;
-  /** The error if any occurred */
+  /** The error if any occurred. */
   error: undefined;
-  /** The result dashboard model if the load has succeeded */
+  /** The result dashboard model if the load has succeeded. */
   dashboard: DashboardModel | undefined;
-  /** The status of the dashboard model load */
+  /** The status of the dashboard model load. */
   status: 'loading';
 };
 
@@ -60,17 +62,17 @@ export type DashboardModelLoadingState = {
  * @public
  */
 export type DashboardModelErrorState = {
-  /** Whether the dashboard model is loading */
+  /** Whether the dashboard model is loading. */
   isLoading: false;
-  /** Whether the dashboard model load has failed */
+  /** Whether the dashboard model load has failed. */
   isError: true;
-  /** Whether the dashboard model load has succeeded */
+  /** Whether the dashboard model load has succeeded. */
   isSuccess: false;
-  /** The error if any occurred */
+  /** The error if any occurred. */
   error: Error;
-  /** The result dashboard model if the load has succeeded */
+  /** The result dashboard model if the load has succeeded. */
   dashboard: undefined;
-  /** The status of the dashboard model load */
+  /** The status of the dashboard model load. */
   status: 'error';
 };
 
@@ -80,17 +82,17 @@ export type DashboardModelErrorState = {
  * @public
  */
 export type DashboardModelSuccessState = {
-  /** Whether the dashboard model is loading */
+  /** Whether the dashboard model is loading. */
   isLoading: false;
-  /** Whether the dashboard model load has failed */
+  /** Whether the dashboard model load has failed. */
   isError: false;
-  /** Whether the dashboard model load has succeeded */
+  /** Whether the dashboard model load has succeeded. */
   isSuccess: true;
-  /** The error if any occurred */
+  /** The error if any occurred. */
   error: undefined;
-  /** The result dashboard model if the load has succeeded */
+  /** The result dashboard model if the load has succeeded. */
   dashboard: DashboardModel;
-  /** The status of the dashboard model load */
+  /** The status of the dashboard model load. */
   status: 'success';
 };
 
@@ -124,7 +126,7 @@ export type DashboardModelSuccessState = {
   }
   return null;
  ```
- * @returns Dashboard load state that contains the status of the execution, the result dashboard model, or the error if any
+ * @returns Dashboard load state that contains the status of the execution, the result dashboard model, or the error if any.
  * @group Fusion Assets
  * @fusionEmbed
  * @public
@@ -136,7 +138,7 @@ export const useGetDashboardModel = withTracking('useGetDashboardModel')(
 /**
  * {@link useGetDashboardModel} without tracking to be used inside other hooks or components in Compose SDK.
  *
- * @param params - Parameters of the dashboard to be retrieved
+ * @param params - Parameters of the dashboard to be retrieved.
  */
 export function useGetDashboardModelInternal(params: GetDashboardModelParams): DashboardModelState {
   const isParamsChanged = useHasChanged(params, ['dashboardOid', 'sharedMode', 'adminAccess']);
@@ -205,7 +207,7 @@ export function useGetDashboardModelInternal(params: GetDashboardModelParams): D
  * Translates the data state to the dashboard model state.
  *
  * @internal
- * @param dataState - The data state to be translated
+ * @param dataState - The data state to be translated.
  */
 export function translateToDashboardResponse(dataState: DataState<DashboardModel>) {
   const { data, ...rest } = dataState;

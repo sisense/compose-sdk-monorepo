@@ -1,12 +1,7 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 import { DateLevels, DimensionalLevelAttribute, measureFactory } from '@sisense/sdk-data';
 
 import { getDataFromQueryResult } from '../query-result/get-data-from-query-result.js';
-import { CountRowsResponse } from '../types.js';
+import type { CountRowsResponse } from '../types.js';
 import {
   buildResultColumnsMetadata,
   validateCountRowsResponse,

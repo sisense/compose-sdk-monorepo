@@ -6,4 +6,4 @@ title: DataSource
 
 > **DataSource**: [`DataSourceInfo`](type-alias.DataSourceInfo.md) \| `string`
 
-Data source for queries to run against
+Data source for queries to run against.

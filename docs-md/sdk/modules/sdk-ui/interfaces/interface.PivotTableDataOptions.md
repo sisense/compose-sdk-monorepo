@@ -14,7 +14,7 @@ Configuration for how to query data and assign data to PivotTable.
 
 > **columns**?: ([`CalculatedColumn`](../../sdk-data/interfaces/interface.CalculatedColumn.md) \| [`Column`](../../sdk-data/interfaces/interface.Column.md) \| [`StyledColumn`](interface.StyledColumn.md))[]
 
-Dimensions for the columns of the pivot table
+Dimensions for the columns of the pivot table.
 
 ***
 
@@ -22,7 +22,7 @@ Dimensions for the columns of the pivot table
 
 > **grandTotals**?: [`PivotGrandTotals`](../../sdk-data/type-aliases/type-alias.PivotGrandTotals.md)
 
-Options for grand totals
+Options for grand totals.
 
 ***
 
@@ -30,7 +30,7 @@ Options for grand totals
 
 > **rows**?: ([`CalculatedColumn`](../../sdk-data/interfaces/interface.CalculatedColumn.md) \| [`Column`](../../sdk-data/interfaces/interface.Column.md) \| [`StyledColumn`](interface.StyledColumn.md))[]
 
-Dimensions for the rows of the pivot table
+Dimensions for the rows of the pivot table.
 
 ***
 
@@ -38,4 +38,4 @@ Dimensions for the rows of the pivot table
 
 > **values**?: ([`CalculatedMeasureColumn`](../../sdk-data/interfaces/interface.CalculatedMeasureColumn.md) \| [`MeasureColumn`](../../sdk-data/interfaces/interface.MeasureColumn.md) \| [`StyledMeasureColumn`](interface.StyledMeasureColumn.md))[]
 
-Measures for the values of the pivot table
+Measures for the values of the pivot table.

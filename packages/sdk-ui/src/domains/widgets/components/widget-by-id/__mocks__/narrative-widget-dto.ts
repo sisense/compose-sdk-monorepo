@@ -1,4 +1,4 @@
-import { WidgetDto } from '../types.js';
+import type { WidgetDto } from '../types.js';
 
 /** A Fusion dashboard narrative widget as saved by the dashboard toolbar action: no panels, no style keys of its own. */
 export const narrativeWidgetDto: WidgetDto = {

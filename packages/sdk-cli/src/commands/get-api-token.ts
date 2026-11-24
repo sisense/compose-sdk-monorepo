@@ -1,7 +1,7 @@
-import { Arguments, Argv, CommandModule } from 'yargs';
+import type { Arguments, Argv, CommandModule } from 'yargs';
 
 import { trackExecution } from '../tracking.js';
-import { Command, GetApiTokenOptions } from '../types.js';
+import type { Command, GetApiTokenOptions } from '../types.js';
 import { getHttpClient } from './helpers.js';
 import { promptPasswordInteractive } from './prompts.js';
 

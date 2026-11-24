@@ -1,4 +1,4 @@
-import { CompleteThemeSettingsInternal } from '../../../../../../types.js';
+import type { CompleteThemeSettingsInternal } from '../../../../../../types.js';
 import { getCellStyles } from './get-cell-styles.js';
 
 describe('getCellThemeAndDesignBasedStyles', () => {

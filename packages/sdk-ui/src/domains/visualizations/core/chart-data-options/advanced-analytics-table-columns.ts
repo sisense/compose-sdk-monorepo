@@ -1,4 +1,5 @@
-import { isForecastMeasure, isMeasureInstance, isTrendMeasure, Measure } from '@sisense/sdk-data';
+import type { Measure } from '@sisense/sdk-data';
+import { isForecastMeasure, isMeasureInstance, isTrendMeasure } from '@sisense/sdk-data';
 
 import { adaptMeasuresForQuery } from './apply-styled-options-to-query.js';
 import type {

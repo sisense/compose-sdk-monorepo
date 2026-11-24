@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 import ExclamationMarkIcon from '@/shared/icons/exclamation-mark-icon';
 
 type ErrorPageProps = {

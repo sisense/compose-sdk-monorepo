@@ -1,9 +1,5 @@
-import {
-  AggregationTypes,
-  DimensionalBaseMeasure,
-  MetadataItem,
-  MetadataItemJaql,
-} from '@sisense/sdk-data';
+import type { MetadataItem, MetadataItemJaql } from '@sisense/sdk-data';
+import { AggregationTypes, DimensionalBaseMeasure } from '@sisense/sdk-data';
 
 /**
  * Concatenates Aggregation Types.
@@ -16,8 +12,8 @@ const concatAggTypes = (): string => {
 /**
  * Simplifies Aggregation Formula defined in MetadataItemJaql returned from chat response.
  *
- * @param aggFormula - The Aggregation Formula to simplify
- * @returns The equivalent measure
+ * @param aggFormula - The Aggregation Formula to simplify.
+ * @returns The equivalent measure.
  * @privateRemarks
  * See unit tests for examples of aggregation formulas and their equivalent measures.
  */
@@ -61,8 +57,8 @@ const simplifyAggFormula = (aggFormula: MetadataItemJaql): MetadataItemJaql => {
 /**
  * Simplifies MetadataItemJaql.
  *
- * @param item - The MetadataItemJaql to simplify
- * @returns The simplified MetadataItemJaql
+ * @param item - The MetadataItemJaql to simplify.
+ * @returns The simplified MetadataItemJaql.
  */
 const simplifyMetadataItemJaql = (item: MetadataItemJaql): MetadataItemJaql => {
   // if item contains a simple aggregation formula, simplify it
@@ -83,10 +79,10 @@ const simplifyMetadataItemJaql = (item: MetadataItemJaql): MetadataItemJaql => {
 };
 
 /**
- * Simplify filter
+ * Simplify filter.
  *
- * @param item - the MetadataItem
- * @return the MetadataItem with simplified filter
+ * @param item - The MetadataItem.
+ * @return The MetadataItem with simplified filter.
  */
 const simplifyMetadataItemFilter = (item: MetadataItem): MetadataItem => {
   const simplifiedItem = item;
@@ -103,8 +99,8 @@ const simplifyMetadataItemFilter = (item: MetadataItem): MetadataItem => {
 /**
  * Simplifies MetadataItem.
  *
- * @param item - The MetadataItem to simplify
- * @returns The simplified MetadataItem
+ * @param item - The MetadataItem to simplify.
+ * @returns The simplified MetadataItem.
  * @sisenseInternal
  */
 export const simplifyMetadataItem = (item: MetadataItem): MetadataItem => {

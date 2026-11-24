@@ -1,7 +1,7 @@
-import { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor.js';
+import type { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor.js';
 
 import { getCategoricalChartDataFromTable, loadCategoricalData } from '../../helpers/data.js';
-import { PieChartData, PieChartDataOptionsInternal } from '../types.js';
+import type { PieChartData, PieChartDataOptionsInternal } from '../types.js';
 
 /**
  * Data translators for pie charts.

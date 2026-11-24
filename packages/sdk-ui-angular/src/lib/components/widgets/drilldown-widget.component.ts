@@ -1,18 +1,9 @@
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnDestroy,
-  Output,
-  ViewChild,
-} from '@angular/core';
+import type { AfterViewInit, ElementRef, OnChanges, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import type { DrilldownBreadcrumbsProps } from '@sisense/sdk-ui-preact';
 import {
   type ContextMenuProps,
   type CustomDrilldownResult as CustomDrilldownResultBase,
-  DrilldownBreadcrumbsProps,
   DrilldownWidget as DrilldownWidgetPreact,
   type DrilldownWidgetProps,
 } from '@sisense/sdk-ui-preact';
@@ -47,18 +38,18 @@ export type CustomDrilldownResult = CustomDrilldownResultBase & {
 /**
  * An Angular component designed to add drilldown functionality to any type of chart.
  *
- * It acts as a wrapper around a given chart component, enhancing it with drilldown capabilities
+ * It acts as a wrapper around a given chart component, enhancing it with drilldown capabilities.
  *
  * The widget offers several features including:
  * - A context menu for initiating drilldown actions (can be provided as a custom component)
  * - Breadcrumbs that not only allow for drilldown selection slicing but also
  * provide an option to clear the selection (can be provided as a custom component)
  * - Filters specifically created for drilldown operation
- * - An option to navigate to the next drilldown dimension
+ * - An option to navigate to the next drilldown dimension.
  *
  * When an `initialDimension` is specified, the `drilldownDimension` will automatically inherit its value,
  * even before any points on the chart are selected.
- * This allows for complete control over the chart's dimensions to be handed over to the DrilldownWidget
+ * This allows for complete control over the chart's dimensions to be handed over to the DrilldownWidget.
  *
  * @example
  * An example of using the `csdk-drilldown-widget` component to plot a `csdk-column-chart`
@@ -160,7 +151,7 @@ export class DrilldownWidgetComponent implements AfterViewInit, OnChanges, OnDes
   };
 
   /**
-   * Drilldown result change handler callback
+   * Drilldown result change handler callback.
    *
    * @category Callbacks
    */
@@ -172,18 +163,18 @@ export class DrilldownWidgetComponent implements AfterViewInit, OnChanges, OnDes
   /**
    * Constructor for the `DrilldownWidgetComponent`.
    *
-   * @param sisenseContextService - Sisense context service
-   * @param themeService - Theme service
+   * @param sisenseContextService - Sisense context service.
+   * @param themeService - Theme service.
    */
   constructor(
     /**
-     * Sisense context service
+     * Sisense context service.
      *
      * @category Constructor
      */
     public sisenseContextService: SisenseContextService,
     /**
-     * Theme service
+     * Theme service.
      *
      * @category Constructor
      */
@@ -233,7 +224,7 @@ export class DrilldownWidgetComponent implements AfterViewInit, OnChanges, OnDes
           ...(breadcrumbsComponent && {
             breadcrumbsComponent: { render: createComponentRenderer(breadcrumbsComponent) },
           }),
-        } as CustomDrilldownResult);
+        });
         return createWrapperElement(this.preactContentRef.nativeElement);
       },
     } as DrilldownWidgetProps;

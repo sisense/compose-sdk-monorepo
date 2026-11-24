@@ -48,7 +48,7 @@ Comparison readout styling (polarity, icon, colors).
 Total height of the component, which is considered in the following order of priority:
 
 1. Value passed to this property (in pixels).
-2. Height of the container wrapping this component
+2. Height of the container wrapping this component.
 3. Default value of 400px (for component without header) or 425px (for component with header).
 
 ***
@@ -104,6 +104,6 @@ Headline value styling.
 
 Total width of the component, which is considered in the following order of priority:
 
-1. Value passed to this property (in pixels)
-2. Width of the container wrapping this component
-3. Default value of 400px
+1. Value passed to this property (in pixels).
+2. Width of the container wrapping this component.
+3. Default value of 400px.

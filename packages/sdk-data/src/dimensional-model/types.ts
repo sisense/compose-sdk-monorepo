@@ -1,9 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
 /*
  * Types
  */
@@ -12,7 +6,7 @@ import type {
   JaqlDataSource,
   JaqlDataSourceForDto,
 } from './filters/utils/types.js';
-import { Attribute } from './interfaces.js';
+import type { Attribute } from './interfaces.js';
 import type { FunctionCall } from './parse-compose-code.js';
 
 /**
@@ -21,43 +15,43 @@ import type { FunctionCall } from './parse-compose-code.js';
 export type { ConditionFilterJaql, JaqlDataSource, JaqlDataSourceForDto };
 
 /**
- * Different aggregation types
+ * Different aggregation types.
  */
 export const AggregationTypes = {
-  /** Sum aggregation type */
+  /** Sum aggregation type. */
   Sum: 'sum',
 
-  /** Average aggregation type */
+  /** Average aggregation type. */
   Average: 'avg',
 
-  /** Min aggregation type */
+  /** Min aggregation type. */
   Min: 'min',
 
-  /** Max aggregation type */
+  /** Max aggregation type. */
   Max: 'max',
 
-  /** Count aggregation type */
+  /** Count aggregation type. */
   Count: 'count',
 
-  /** Count distinct aggregation type */
+  /** Count distinct aggregation type. */
   CountDistinct: 'countDistinct',
 
-  /** Median aggregation type */
+  /** Median aggregation type. */
   Median: 'median',
 
-  /** Variance aggregation type */
+  /** Variance aggregation type. */
   Variance: 'var',
 
-  /** Standard deviation aggregation type */
+  /** Standard deviation aggregation type. */
   StandardDeviation: 'stdev',
 
-  /** Population standard deviation aggregation type */
+  /** Population standard deviation aggregation type. */
   StandardDeviationPop: 'stdevp',
 
-  /** Population variance aggregation type */
+  /** Population variance aggregation type. */
   VariancePop: 'varp',
 
-  /** Mode (most frequent value) aggregation type */
+  /** Mode (most frequent value) aggregation type. */
   Mode: 'mode',
 } as const;
 
@@ -71,13 +65,13 @@ export type AggregationType = (typeof aggTypes)[number];
  * Different sort types.
  */
 export enum Sort {
-  /** No sort definition  */
+  /** No sort definition. */
   None,
 
-  /** Sort Ascending */
+  /** Sort Ascending. */
   Ascending,
 
-  /** Sort Descending */
+  /** Sort Descending. */
   Descending,
 }
 
@@ -119,7 +113,7 @@ export const isCalculatedAttributeDataType = (
   CALCULATED_ATTRIBUTE_DATA_TYPES.some((type) => type === value);
 
 /**
- * Different metadata types
+ * Different metadata types.
  *
  * @internal
  */
@@ -145,10 +139,10 @@ export const MetadataTypes = {
   MeasureFilter: 'measurefilter',
 
   /**
-   * Checks whether the given object or type is a metadata element
+   * Checks whether the given object or type is a metadata element.
    *
-   * @param o - object to check
-   * @returns true if the object or type is a metadata element
+   * @param o - Object to check.
+   * @returns True if the object or type is a metadata element.
    */
   isMetadata(o: any) {
     return (
@@ -160,10 +154,10 @@ export const MetadataTypes = {
   },
 
   /**
-   * Checks whether the given object or type is a measure template
+   * Checks whether the given object or type is a measure template.
    *
-   * @param o - object to check
-   * @returns true if the object or type is a measure template
+   * @param o - Object to check.
+   * @returns True if the object or type is a measure template.
    */
   isMeasureTemplate(o: any): boolean {
     if (!o) {
@@ -178,15 +172,15 @@ export const MetadataTypes = {
     return (
       o.agg === '*' ||
       o.aggregation === '*' ||
-      (o.type && (<string>o.type).toLowerCase() === MetadataTypes.MeasureTemplate)
+      (o.type && (o.type as string).toLowerCase() === MetadataTypes.MeasureTemplate)
     );
   },
 
   /**
-   * Checks whether the given object or type is a base measure
+   * Checks whether the given object or type is a base measure.
    *
-   * @param o - object to check
-   * @returns true if the object or type is a base measure
+   * @param o - Object to check.
+   * @returns True if the object or type is a base measure.
    */
   isBaseMeasure(o: any): boolean {
     if (!o) {
@@ -206,10 +200,10 @@ export const MetadataTypes = {
   },
 
   /**
-   * Checks whether the given object or type is a measure - of any type
+   * Checks whether the given object or type is a measure - of any type.
    *
-   * @param o - object to check
-   * @returns true if the object or type is a measure - of any type
+   * @param o - Object to check.
+   * @returns True if the object or type is a measure - of any type.
    */
   isMeasure(o: any): boolean {
     if (!o) {
@@ -230,10 +224,10 @@ export const MetadataTypes = {
   },
 
   /**
-   * Checks whether the given object or type is a calculated measure
+   * Checks whether the given object or type is a calculated measure.
    *
-   * @param o - object to check
-   * @returns true if the object or type is a calculated measure
+   * @param o - Object to check.
+   * @returns True if the object or type is a calculated measure.
    */
   isCalculatedMeasure(o: any): boolean {
     if (!o) {
@@ -257,8 +251,8 @@ export const MetadataTypes = {
    * `context` like a calculated measure, but is consumed as a dimension and emits
    * `type: "calculated_dimension"` in its JAQL.
    *
-   * @param o - object to check
-   * @returns true if the object or type is a calculated attribute
+   * @param o - Object to check.
+   * @returns True if the object or type is a calculated attribute.
    */
   isCalculatedAttribute(o: any): boolean {
     if (!o) {
@@ -270,8 +264,12 @@ export const MetadataTypes = {
       return type === MetadataTypes.CalculatedAttribute || type === CALCULATED_DIMENSION_JAQL_TYPE;
     }
 
-    // CSDK instance (or its serialized form, which also carries `__serializable`)
-    if (o.__serializable === 'DimensionalCalculatedAttribute') {
+    // CSDK instance (or its serialized form, which also carries `__serializable`), with or
+    // without a date level
+    if (
+      o.__serializable === 'DimensionalCalculatedAttribute' ||
+      o.__serializable === 'DimensionalCalculatedLevelAttribute'
+    ) {
       return true;
     }
 
@@ -285,10 +283,10 @@ export const MetadataTypes = {
   },
 
   /**
-   * Checks whether the given object or type is a date dimension
+   * Checks whether the given object or type is a date dimension.
    *
-   * @param o - object to check
-   * @returns true if the object or type is a date dimension
+   * @param o - Object to check.
+   * @returns True if the object or type is a date dimension.
    */
   isDateDimension(o: any): boolean {
     if (!o) {
@@ -304,10 +302,10 @@ export const MetadataTypes = {
   },
 
   /**
-   * Checks whether the given object or type is a text dimension
+   * Checks whether the given object or type is a text dimension.
    *
-   * @param o - object to check
-   * @returns true if the object or type is a text dimension
+   * @param o - Object to check.
+   * @returns True if the object or type is a text dimension.
    */
   isTextDimension(o: any): boolean {
     if (!o) {
@@ -323,10 +321,10 @@ export const MetadataTypes = {
   },
 
   /**
-   * Checks whether the given object or type is a numeric dimension
+   * Checks whether the given object or type is a numeric dimension.
    *
-   * @param o - object to check
-   * @returns true if the object or type is a numeric dimension
+   * @param o - Object to check.
+   * @returns True if the object or type is a numeric dimension.
    */
   isNumericDimension(o: any): boolean {
     if (!o) {
@@ -342,10 +340,10 @@ export const MetadataTypes = {
   },
 
   /**
-   * Checks whether the given object or type is a dimension - of any type
+   * Checks whether the given object or type is a dimension - of any type.
    *
-   * @param o - object to check
-   * @returns true if the object or type is a dimension - of any type
+   * @param o - Object to check.
+   * @returns True if the object or type is a dimension - of any type.
    */
   isDimension(o: any): boolean {
     if (o && typeof o === 'object') {
@@ -365,10 +363,10 @@ export const MetadataTypes = {
   },
 
   /**
-   * Checks whether the given object or type is an attribute - of any type
+   * Checks whether the given object or type is an attribute - of any type.
    *
-   * @param o - object to check
-   * @returns true if the object or type is an attribute - of any type
+   * @param o - Object to check.
+   * @returns True if the object or type is an attribute - of any type.
    */
   isAttribute(o: any): o is Attribute {
     if (typeof o === 'string') {
@@ -390,10 +388,10 @@ export const MetadataTypes = {
   },
 
   /**
-   * Checks whether the given object or type is a filter
+   * Checks whether the given object or type is a filter.
    *
-   * @param o - object to check
-   * @returns true if the object or type is a filter
+   * @param o - Object to check.
+   * @returns True if the object or type is a filter.
    */
   isFilter(o: any): boolean {
     if (o && typeof o === 'object') {
@@ -413,7 +411,7 @@ export const MetadataTypes = {
   },
 };
 /**
- * Levels for {@link DateDimension}
+ * Levels for {@link DateDimension}.
  */
 export const DateLevels = {
   Years: 'Years',
@@ -655,12 +653,12 @@ export type OrFilterJaql<FilterItem> = {
 };
 
 /**
- * Abstract object with any unknown values
+ * Abstract object with any unknown values.
  */
 export type AnyObject = Record<string, any>;
 
 /**
- * JSON Value
+ * JSON Value.
  *
  * Includes {@link FunctionCall} trees produced by compose-code parsing (serializable NLQ/query JSON).
  *
@@ -677,14 +675,14 @@ export type JSONValue =
   | FunctionCall;
 
 /**
- * JSON Array
+ * JSON Array.
  *
  * @internal
  */
 export interface JSONArray extends Array<JSONValue> {}
 
 /**
- * JSON Object
+ * JSON Object.
  *
  * @internal
  */

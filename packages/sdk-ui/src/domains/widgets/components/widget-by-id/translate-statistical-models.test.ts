@@ -1,6 +1,6 @@
-import { StyledMeasureColumn } from '../../../../domains/visualizations/core/chart-data-options/types.js';
+import type { StyledMeasureColumn } from '../../../../domains/visualizations/core/chart-data-options/types.js';
 import { applyStatisticalModels, createStatisticalModels } from './translate-statistical-models';
-import { StatisticalModels } from './types.js';
+import type { StatisticalModels } from './types.js';
 
 describe('createStatisticalModels', () => {
   const mockMeasureColumn = {
@@ -17,7 +17,7 @@ describe('createStatisticalModels', () => {
         modelType: 'linear',
         ignoreAnomalies: true,
       },
-    } as StyledMeasureColumn;
+    };
 
     const result = createStatisticalModels(column);
     const expectedTrend = {
@@ -44,7 +44,7 @@ describe('createStatisticalModels', () => {
         confidenceInterval: 0.8,
         forecastHorizon: 3,
       },
-    } as StyledMeasureColumn;
+    };
 
     const result = createStatisticalModels(column);
     const expectedForecast = {
@@ -89,7 +89,7 @@ describe('createStatisticalModels', () => {
         lowerBound: 0,
         roundToInt: true,
       },
-    } as StyledMeasureColumn;
+    };
 
     const result = createStatisticalModels(column);
     expect(result?.forecast?.boundaries).toEqual({
@@ -118,7 +118,7 @@ describe('createStatisticalModels', () => {
         confidenceInterval: 0.8,
         forecastHorizon: 3,
       },
-    } as StyledMeasureColumn;
+    };
 
     const result = createStatisticalModels(column);
     const expectedModels = {
@@ -169,7 +169,7 @@ describe('createStatisticalModels', () => {
   it('should return undefined when no statistical models present', () => {
     const column: StyledMeasureColumn = {
       ...mockMeasureColumn,
-    } as StyledMeasureColumn;
+    };
 
     const result = createStatisticalModels(column);
     expect(result).toBeUndefined();
@@ -182,7 +182,7 @@ describe('applyStatisticalModels', () => {
       name: 'Profit',
       type: 'measure',
     },
-  } as StyledMeasureColumn;
+  };
 
   // Helper functions to create valid model objects
   const createValidForecastModel = (

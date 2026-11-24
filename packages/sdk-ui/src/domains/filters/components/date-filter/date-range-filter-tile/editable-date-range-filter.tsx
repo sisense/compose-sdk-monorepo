@@ -1,8 +1,9 @@
-import { DateRangeFilter, filterFactory } from '@sisense/sdk-data';
+import type { DateRangeFilter } from '@sisense/sdk-data';
+import { filterFactory } from '@sisense/sdk-data';
 
 import { DateFilter } from '../date-filter/index.js';
 import type { DateRangeFilterTileProps } from './date-range-filter-tile.js';
-import { DateLimits } from './use-date-limits.js';
+import type { DateLimits } from './use-date-limits.js';
 
 type EditableDateRangeFilterProps = DateRangeFilterTileProps & {
   filter: DateRangeFilter;

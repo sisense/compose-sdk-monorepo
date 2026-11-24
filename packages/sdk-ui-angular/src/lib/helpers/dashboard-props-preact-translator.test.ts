@@ -1,24 +1,17 @@
 /** @vitest-environment jsdom */
 import type {
-  DashboardConfig as DashboardConfigPreact,
   DashboardHeaderItemComponent as DashboardHeaderItemComponentPreact,
-  DashboardLayoutOptions,
   DashboardProps as DashboardPropsPreact,
   DashboardResolvedHeaderItem as DashboardResolvedHeaderItemPreact,
-  WidgetsOptions,
 } from '@sisense/sdk-ui-preact';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { DashboardHeaderItemComponent } from '../components/dashboard/dashboard-header-config';
-import type {
-  DashboardConfig,
-  DashboardProps as DashboardPropsAngular,
-} from '../components/dashboard/dashboard.component';
+import type { DashboardProps as DashboardPropsAngular } from '../components/dashboard/dashboard.component';
 import type { WidgetProps } from '../components/widgets';
 import { ComponentTranslator } from '../services/component-translator.service';
 import type { DynamicRenderer } from '../services/dynamic-renderer.service';
 import {
-  toDashboardByIdProps,
   toDashboardProps,
   toPreactDashboardByIdProps,
   toPreactDashboardProps,
@@ -67,7 +60,7 @@ describe('dashboard-props-preact-translator', () => {
             },
           },
         ] as WidgetProps[],
-        layoutOptions: {} as DashboardLayoutOptions,
+        layoutOptions: {},
       };
 
       const result = toPreactDashboardProps(angularProps);
@@ -78,7 +71,7 @@ describe('dashboard-props-preact-translator', () => {
           { ...angularProps.widgets[0], translated: true },
           { ...angularProps.widgets[1], translated: true },
         ],
-        layoutOptions: {} as DashboardLayoutOptions,
+        layoutOptions: {},
       });
       expect(toPreactWidgetPropsMock).toHaveBeenCalledTimes(2);
       expect(toPreactWidgetPropsMock).toHaveBeenNthCalledWith(
@@ -101,9 +94,9 @@ describe('dashboard-props-preact-translator', () => {
         widgets: [],
         filters: [],
         defaultDataSource: 'Sample ECommerce',
-        config: {} as DashboardConfig,
-        layoutOptions: {} as DashboardLayoutOptions,
-        widgetsOptions: {} as WidgetsOptions,
+        config: {},
+        layoutOptions: {},
+        widgetsOptions: {},
         styleOptions: { backgroundColor: 'white' },
       };
 
@@ -177,7 +170,7 @@ describe('dashboard-props-preact-translator', () => {
             widgetType: 'text',
           },
         ] as any,
-        layoutOptions: {} as DashboardLayoutOptions,
+        layoutOptions: {},
       };
 
       const result = toDashboardProps(preactProps);
@@ -188,7 +181,7 @@ describe('dashboard-props-preact-translator', () => {
           { ...preactProps.widgets[0], translated: true },
           { ...preactProps.widgets[1], translated: true },
         ],
-        layoutOptions: {} as DashboardLayoutOptions,
+        layoutOptions: {},
       });
       expect(toWidgetPropsMock).toHaveBeenCalledTimes(2);
       expect(toWidgetPropsMock).toHaveBeenNthCalledWith(
@@ -211,9 +204,9 @@ describe('dashboard-props-preact-translator', () => {
         widgets: [],
         filters: [],
         defaultDataSource: 'Sample Healthcare',
-        config: {} as DashboardConfigPreact,
-        layoutOptions: {} as DashboardLayoutOptions,
-        widgetsOptions: {} as WidgetsOptions,
+        config: {},
+        layoutOptions: {},
+        widgetsOptions: {},
         styleOptions: { backgroundColor: 'black' },
       };
 
@@ -333,7 +326,7 @@ describe('dashboard-props-preact-translator', () => {
 
         const result = toDashboardProps({
           widgets: [],
-          config: { header: { onBeforeRender } } as DashboardConfigPreact,
+          config: { header: { onBeforeRender } },
         });
 
         expect(result.config?.header).not.toHaveProperty('onBeforeRender');
@@ -530,22 +523,6 @@ describe('dashboard-props-preact-translator', () => {
 
     it('omits a missing config', () => {
       expect('config' in toPreactDashboardByIdProps({ dashboardOid: 'oid-1' })).toBe(false);
-      expect('config' in toDashboardByIdProps({ dashboardOid: 'oid-1' })).toBe(false);
-    });
-
-    it('round-trips the header items back to the Angular class', () => {
-      const componentTranslator = createComponentTranslator();
-      const preactProps = toPreactDashboardByIdProps(
-        {
-          dashboardOid: 'oid-1',
-          config: { header: { items: [{ id: 'my-item', component: headerItemComponent }] } },
-        },
-        componentTranslator,
-      );
-
-      const angularProps = toDashboardByIdProps(preactProps, componentTranslator);
-
-      expect(angularProps.config?.header?.items?.[0].component).toBe(headerItemComponent);
     });
   });
 });

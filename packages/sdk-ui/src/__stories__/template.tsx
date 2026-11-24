@@ -7,7 +7,7 @@ import { SisenseContextProvider } from '../infra/contexts/sisense-context/sisens
 
 const url = import.meta.env.VITE_APP_SISENSE_URL ?? '';
 const token = import.meta.env.VITE_APP_SISENSE_TOKEN;
-const themeSettings = {
+const themeSettings: ThemeSettings = {
   chart: {
     animation: {
       ...(import.meta.env.VITE_APP_DISABLE_ANIMATION === 'true' && {
@@ -16,7 +16,7 @@ const themeSettings = {
       }),
     },
   },
-} as ThemeSettings;
+};
 
 const contextDecorator = {
   decorators: [

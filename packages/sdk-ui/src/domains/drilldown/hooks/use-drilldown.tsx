@@ -1,17 +1,17 @@
-/* eslint-disable @typescript-eslint/no-use-before-define */
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { type TFunction } from '@sisense/sdk-common';
-import { Attribute, Column, MetadataTypes } from '@sisense/sdk-data';
+import type { Attribute, Column } from '@sisense/sdk-data';
+import { MetadataTypes } from '@sisense/sdk-data';
 import partition from 'lodash-es/partition';
 import uniq from 'lodash-es/uniq';
 
 import { SELECTION_TITLE_MAXIMUM_ITEMS } from '@/domains/dashboarding/common-filters/selection-utils';
 import { MenuIds, MenuSectionIds } from '@/infra/contexts/menu-provider/menu-ids';
-import { OpenMenuFn } from '@/infra/contexts/menu-provider/types';
+import type { OpenMenuFn } from '@/infra/contexts/menu-provider/types';
 import { isSameAttribute } from '@/shared/utils/filters';
-import {
+import type {
   DataPoint,
   DrilldownSelection,
   MenuItemSection,
@@ -21,15 +21,15 @@ import {
 
 import { DrilldownBreadcrumbs } from '../components/drilldown-breadcrumbs/drilldown-breadcrumbs.js';
 import '../drilldown.scss';
-import { Hierarchy } from '../hierarchy-model';
+import type { Hierarchy } from '../hierarchy-model';
 import { getDisplayMemberNameFromDataPoint, useDrilldownCore } from './use-drilldown-core.js';
 
 type UseDrilldownParams = {
   initialDimension: Column | StyledColumn;
   initialDrilldownSelections?: DrilldownSelection[];
   /**
-   * todo: make it optional when we will have a public `MenuProvider`.
-   * Without provided function, it should open internal menu with the help of `useMenu` hook
+   * Todo: make it optional when we will have a public `MenuProvider`.
+   * Without provided function, it should open internal menu with the help of `useMenu` hook.
    */
   openMenu: OpenMenuFn;
   onDrilldownSelectionsChange?: (selections: DrilldownSelection[]) => void;

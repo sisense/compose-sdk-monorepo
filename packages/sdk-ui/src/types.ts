@@ -1,5 +1,5 @@
-/* eslint-disable max-lines */
-import { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties } from 'react';
+import { ReactNode } from 'react';
 
 import type {
   Attribute,
@@ -9,20 +9,20 @@ import type {
   MeasureColumn,
   MembersFilter,
 } from '@sisense/sdk-data';
-import { DeepRequired } from 'ts-essentials';
+import type { DeepRequired } from 'ts-essentials';
 
-import { AbstractDataPointWithEntries } from '@/domains/dashboarding/common-filters/types';
-import { Coordinates } from '@/domains/visualizations/components/chart/components/scattermap/types';
+import type { AbstractDataPointWithEntries } from '@/domains/dashboarding/common-filters/types';
+import type { Coordinates } from '@/domains/visualizations/components/chart/components/scattermap/types';
 
-import { Hierarchy, HierarchyId, StyledColumn, StyledMeasureColumn } from '.';
-import { GeoDataElement } from './domains/visualizations/components/chart/restructured-charts/areamap-chart/types';
-import { CalendarDayOfWeek } from './domains/visualizations/components/chart/restructured-charts/highchart-based-charts/calendar-heatmap-chart/utils';
+import type { Hierarchy, HierarchyId, StyledColumn, StyledMeasureColumn } from '.';
+import type { GeoDataElement } from './domains/visualizations/components/chart/restructured-charts/areamap-chart/types';
+import type { CalendarDayOfWeek } from './domains/visualizations/components/chart/restructured-charts/highchart-based-charts/calendar-heatmap-chart/utils';
 import type {
   DataColorCondition,
   DataColorOptions,
 } from './domains/visualizations/core/chart-data/data-coloring/types';
-import { HighchartsOptionsInternal } from './domains/visualizations/core/chart-options-processor/chart-options-service';
-import {
+import type { HighchartsOptionsInternal } from './domains/visualizations/core/chart-options-processor/chart-options-service';
+import type {
   AreaRangeSubtype,
   AreaSubtype,
   BoxplotSubtype,
@@ -31,18 +31,18 @@ import {
   PolarSubtype,
   StackableSubtype,
 } from './domains/visualizations/core/chart-options-processor/subtype-to-design-options';
-import {
+import type {
   IndicatorComponents,
   TableColorOptions,
 } from './domains/visualizations/core/chart-options-processor/translations/design-options';
-import {
+import type {
   FunnelDirection,
   FunnelSize,
   FunnelType,
 } from './domains/visualizations/core/chart-options-processor/translations/funnel-plot-options';
-import { LegendPosition } from './domains/visualizations/core/chart-options-processor/translations/legend-section';
-import { ScatterMarkerSize } from './domains/visualizations/core/chart-options-processor/translations/scatter-plot-options';
-import {
+import type { LegendPosition } from './domains/visualizations/core/chart-options-processor/translations/legend-section';
+import type { ScatterMarkerSize } from './domains/visualizations/core/chart-options-processor/translations/scatter-plot-options';
+import type {
   AreamapChartType,
   BoxplotChartType,
   CalendarHeatmapChartType,
@@ -57,9 +57,9 @@ import {
   TableChartType,
   TextStyle,
 } from './domains/visualizations/core/chart-options-processor/translations/types';
-import { DataPointsEventHandler } from './props';
-import { GradientColor } from './shared/utils/gradient';
-import { SoftUnion } from './shared/utils/utility-types';
+import type { DataPointsEventHandler } from './props';
+import type { GradientColor } from './shared/utils/gradient';
+import type { SoftUnion } from './shared/utils/utility-types';
 
 export type { SortDirection, PivotRowsSort } from '@sisense/sdk-data';
 export type { AppConfig } from './infra/app/types';
@@ -149,9 +149,9 @@ export type Components = {
  * @public
  */
 export type Navigator = {
-  /** Boolean flag that defines if navigator should be shown on the chart */
+  /** Boolean flag that defines if navigator should be shown on the chart. */
   enabled: boolean;
-  /** The scroll location of the navigator scroller / auto zoom feature */
+  /** The scroll location of the navigator scroller / auto zoom feature. */
   scrollerLocation?: { min: number; max: number };
   /**
    * Callback invoked when the user moves the navigator scroller.
@@ -162,17 +162,17 @@ export type Navigator = {
 };
 
 /**
- * Configuration that defines line width
+ * Configuration that defines line width.
  *
  * @public
  */
 export type LineWidth = {
-  /** Line width type */
+  /** Line width type. */
   width: 'thin' | 'bold' | 'thick';
 };
 
 /**
- * Configuration that defines line dash type
+ * Configuration that defines line dash type.
  *
  * @public
  */
@@ -190,7 +190,7 @@ export type DashStyle =
   | 'LongDashDotDot';
 
 /**
- * Configuration that defines line end cap type
+ * Configuration that defines line end cap type.
  *
  * @public
  */
@@ -221,8 +221,8 @@ export type LineOptions = {
    * Style of the line end caps.
    *
    * Controls how the ends of lines are rendered:
-   * - `'Round'`: Rounded ends for a softer appearance
-   * - `'Square'`: Sharp, flat ends for a crisp appearance
+   * - `'Round'`: Rounded ends for a softer appearance.
+   * - `'Square'`: Sharp, flat ends for a crisp appearance.
    */
   endCap?: EndCapType;
 
@@ -240,14 +240,14 @@ export type LineOptions = {
  * @public
  */
 export type Markers = {
-  /** Boolean flag that defines if markers should be shown on the chart */
+  /** Boolean flag that defines if markers should be shown on the chart. */
   enabled: boolean;
   /**
-   * Marker fill style
+   * Marker fill style.
    */
   fill?: 'filled' | 'hollow';
   /**
-   * Size of markers
+   * Size of markers.
    */
   size?: 'small' | 'large';
 };
@@ -262,7 +262,7 @@ export type X2Title = {
 export type SeriesLabelsTextStyle = Omit<TextStyle, 'pointerEvents' | 'textOverflow' | 'color'> & {
   /**
    * Color of the labels text
-   * The default color setting is "contrast", which applies the maximum contrast between the background and the text
+   * The default color setting is "contrast", which applies the maximum contrast between the background and the text.
    *
    * @default 'contrast'
    */
@@ -271,57 +271,57 @@ export type SeriesLabelsTextStyle = Omit<TextStyle, 'pointerEvents' | 'textOverf
 
 /** @public */
 export type SeriesLabelsBase = {
-  /** Boolean flag that defines if series labels should be shown on the chart */
+  /** Boolean flag that defines if series labels should be shown on the chart. */
   enabled: boolean;
   /**
    * Rotation of series labels (in degrees)
-   * Note that due to a more complex structure, backgrounds, borders and padding will be lost on a rotated data label
-   * */
+   * Note that due to a more complex structure, backgrounds, borders and padding will be lost on a rotated data label.
+   */
   rotation?: number;
   /**
-   * Styling for labels text
+   * Styling for labels text.
    */
   textStyle?: SeriesLabelsTextStyle;
   /**
-   * Background color of the labels. `auto` uses the same color as the data point
+   * Background color of the labels. `auto` uses the same color as the data point.
    */
   backgroundColor?: 'auto' | string | GradientColor;
   /**
-   * Color of the labels border
+   * Color of the labels border.
    */
   borderColor?: string | GradientColor;
   /**
-   * Border radius in pixels applied to the labels border, if visible
+   * Border radius in pixels applied to the labels border, if visible.
    *
    * @default 0
    */
   borderRadius?: number;
   /**
-   * Border width of the series labels, in pixels
+   * Border width of the series labels, in pixels.
    */
   borderWidth?: number;
   /**
-   * Padding of the series labels, in pixels
+   * Padding of the series labels, in pixels.
    */
   padding?: number;
   /**
-   * Horizontal offset of the labels in pixels, relative to its horizontal alignment specified via `align`
+   * Horizontal offset of the labels in pixels, relative to its horizontal alignment specified via `align`.
    *
    * @default 0
    */
   xOffset?: number;
   /**
-   * Vertical offset of the labels in pixels, relative to its vertical alignment specified via `verticalAlign`
+   * Vertical offset of the labels in pixels, relative to its vertical alignment specified via `verticalAlign`.
    *
    * @default 0
    */
   yOffset?: number;
   /**
-   * Text to be shown before the series labels
+   * Text to be shown before the series labels.
    */
   prefix?: string;
   /**
-   * Text to be shown after the series labels
+   * Text to be shown after the series labels.
    */
   suffix?: string;
 };
@@ -329,17 +329,17 @@ export type SeriesLabelsBase = {
 /** @public */
 export type SeriesLabelsAligning = {
   /**
-   * If `true`, series labels appear inside bars/columns instead of at the datapoints. Not applicable for some chart types e.g. line, area
+   * If `true`, series labels appear inside bars/columns instead of at the datapoints. Not applicable for some chart types e.g. line, area.
    */
   alignInside?: boolean;
   /**
-   * The horizontal alignment of the data label compared to the point
+   * The horizontal alignment of the data label compared to the point.
    *
    * For some chart types, this will only apply when `alignInside` is `true`.
    */
   align?: 'left' | 'center' | 'right';
   /**
-   * The vertical alignment of the data label
+   * The vertical alignment of the data label.
    *
    * For some chart types, this will only apply when `alignInside` is `true`.
    */
@@ -355,17 +355,17 @@ export type SeriesLabels = SeriesLabelsBase &
   SeriesLabelsAligning & {
     /**
      * Boolean flag that defines if value should be shown in series labels
-     * (if not specified, default is determined by chart type)
+     * (if not specified, default is determined by chart type).
      */
     showValue?: boolean;
     /**
      * Boolean flag that defines if percentage should be shown in series labels
-     * (only applicable for subtypes that support percentage, like "stacked100")
+     * (only applicable for subtypes that support percentage, like "stacked100").
      */
     showPercentage?: boolean;
     /**
      * Boolean flag that defines if percentage should be shown with decimals
-     * (will work only if `showPercentage` is `true`)
+     * (will work only if `showPercentage` is `true`).
      */
     showPercentDecimals?: boolean;
   };
@@ -379,7 +379,7 @@ export type SeriesLabels = SeriesLabelsBase &
  */
 export type TotalLabelsTextStyle = Omit<TextStyle, 'pointerEvents' | 'textOverflow'> & {
   /**
-   * Horizontal alignment of the total label text
+   * Horizontal alignment of the total label text.
    */
   align?: 'left' | 'center' | 'right';
 };
@@ -395,97 +395,97 @@ export type TotalLabelsTextStyle = Omit<TextStyle, 'pointerEvents' | 'textOverfl
 export type TotalLabels = {
   /**
    * Boolean flag that defines if total labels should be shown on the chart
-   * Total labels are only supported for stacked chart subtypes (Column, Bar, Area)
-   * */
+   * Total labels are only supported for stacked chart subtypes (Column, Bar, Area).
+   */
   enabled: boolean;
   /**
-   * Rotation of total labels (in degrees)
-   * */
+   * Rotation of total labels (in degrees).
+   */
   rotation?: number;
   /**
-   * The horizontal alignment of the total label compared to the point
+   * The horizontal alignment of the total label compared to the point.
    */
   align?: 'left' | 'center' | 'right';
   /**
-   * The vertical alignment of the total label compared to the point
+   * The vertical alignment of the total label compared to the point.
    */
   verticalAlign?: 'top' | 'middle' | 'bottom';
   /**
-   * The animation delay time in milliseconds. Set to 0 to render the data labels immediately
+   * The animation delay time in milliseconds. Set to 0 to render the data labels immediately.
    */
   delay?: number;
   /**
-   * Background color of the labels. `auto` uses the same color as the data point
+   * Background color of the labels. `auto` uses the same color as the data point.
    */
   backgroundColor?: 'auto' | string | GradientColor;
   /**
-   * Color of the labels border
+   * Color of the labels border.
    */
   borderColor?: string | GradientColor;
   /**
-   * Border radius in pixels applied to the labels border, if visible
+   * Border radius in pixels applied to the labels border, if visible.
    *
    * @default 0
    */
   borderRadius?: number;
   /**
-   * Border width of the series labels, in pixels
+   * Border width of the series labels, in pixels.
    */
   borderWidth?: number;
   /**
-   * Styling for labels text
+   * Styling for labels text.
    */
   textStyle?: TotalLabelsTextStyle;
   /**
-   * Horizontal offset of the total label in pixels, relative to its horizontal alignment specified via `align`
+   * Horizontal offset of the total label in pixels, relative to its horizontal alignment specified via `align`.
    */
   xOffset?: number;
   /**
-   * Vertical offset of the total label in pixels, relative to its vertical alignment specified via `verticalAlign`
+   * Vertical offset of the total label in pixels, relative to its vertical alignment specified via `verticalAlign`.
    */
   yOffset?: number;
   /**
-   * Text to be shown before the total label
+   * Text to be shown before the total label.
    */
   prefix?: string;
   /**
-   * Text to be shown after the total label
+   * Text to be shown after the total label.
    */
   suffix?: string;
 };
 
 /**
- * Configuration for the legend title
+ * Configuration for the legend title.
  *
  * @public
  */
 export interface LegendTitleOptions {
-  /** Whether the legend title is enabled */
+  /** Whether the legend title is enabled. */
   enabled?: boolean;
-  /** The text content of the legend title */
+  /** The text content of the legend title. */
   text?: string;
-  /** Styling for the legend title */
+  /** Styling for the legend title. */
   textStyle?: TextStyle;
 }
 
 /**
- * Configuration for individual legend items
+ * Configuration for individual legend items.
  *
  * @public
  */
 export interface LegendItemsOptions {
   /**
-   * Layout direction for legend items
+   * Layout direction for legend items.
    *
    * Can be one of 'horizontal' or 'vertical' or 'proximate'.
    * When 'proximate', the legend items will be placed as close as possible to the graphs they're representing, except in inverted charts or when the legend position doesn't allow it.
    */
   layout?: 'horizontal' | 'vertical' | 'proximate';
-  /** Distance between legend items in pixels */
+  /** Distance between legend items in pixels. */
   distance?: number;
-  /** Top margin applied to each legend item, in pixels */
+  /** Top margin applied to each legend item, in pixels. */
   marginTop?: number;
-  /** Bottom margin applied to each legend item, in pixels */
+  /** Bottom margin applied to each legend item, in pixels. */
   marginBottom?: number;
   /**
    * Width of legend items, in pixels.
@@ -493,16 +493,16 @@ export interface LegendItemsOptions {
    * @default undefined
    */
   width?: number;
-  /** Styling for legend items text */
+  /** Styling for legend items text. */
   textStyle?: TextStyle;
   /**
-   * Styling for legend items on hover
+   * Styling for legend items on hover.
    *
    * @internal
    */
   hoverTextStyle?: TextStyle;
   /**
-   * Styling for hidden legend items
+   * Styling for hidden legend items.
    *
    * @internal
    */
@@ -510,14 +510,14 @@ export interface LegendItemsOptions {
 }
 
 /**
- * Configuration for legend symbols
+ * Configuration for legend symbols.
  *
  * @public
  */
 export interface LegendSymbolsOptions {
-  /** Width of the legend symbol in pixels */
+  /** Width of the legend symbol in pixels. */
   width?: number;
-  /** Height of the legend symbol in pixels */
+  /** Height of the legend symbol in pixels. */
   height?: number;
   /**
    * If true, the `width` of the symbol will be the same as the `height`.
@@ -525,9 +525,9 @@ export interface LegendSymbolsOptions {
    * @default true
    */
   squared?: boolean;
-  /** Border radius applied to symbols. Set to half of the `height` value to create a circle*/
+  /** Border radius applied to symbols. Set to half of the `height` value to create a circle. */
   radius?: number;
-  /** Padding between the symbol and text of each legend item, in pixels */
+  /** Padding between the symbol and text of each legend item, in pixels. */
   padding?: number;
 }
 
@@ -537,32 +537,32 @@ export interface LegendSymbolsOptions {
  * @public
  */
 export type LegendOptions = {
-  /** Boolean flag that defines if legend should be shown on the chart */
+  /** Boolean flag that defines if legend should be shown on the chart. */
   enabled: boolean;
   /**
-   * Position of the legend
+   * Position of the legend.
    *
-   * @deprecated Please use `align`, `verticalAlign` and `items.layout` properties instead
+   * @deprecated Please use `align`, `verticalAlign` and `items.layout` properties instead.
    */
   position?: LegendPosition;
-  /** Horizontal alignment of the legend */
+  /** Horizontal alignment of the legend. */
   align?: 'left' | 'center' | 'right';
-  /** Vertical alignment of the legend */
+  /** Vertical alignment of the legend. */
   verticalAlign?: 'top' | 'middle' | 'bottom';
   /**
    * Maximum height of the legend in pixels.
-   * When the maximum height is exceeded by the number of items in the legend, scroll navigation arrows will appear
+   * When the maximum height is exceeded by the number of items in the legend, scroll navigation arrows will appear.
    */
   maxHeight?: number;
-  /** Margin in pixels between the legend and the axis labels or plot area */
+  /** Margin in pixels between the legend and the axis labels or plot area. */
   margin?: number;
-  /** Padding inside the legend, in pixels */
+  /** Padding inside the legend, in pixels. */
   padding?: number;
-  /** Background color of the legend */
+  /** Background color of the legend. */
   backgroundColor?: string | GradientColor;
-  /** Width of the legend border in pixels */
+  /** Width of the legend border in pixels. */
   borderWidth?: number;
-  /** Color of the legend border */
+  /** Color of the legend border. */
   borderColor?: string | GradientColor;
   /**
    * Border radius in pixels applied to the legend border, if visible.
@@ -571,11 +571,11 @@ export type LegendOptions = {
    */
   borderRadius?: number;
   /**
-   * Whether to show shadow on the legend
+   * Whether to show shadow on the legend.
    */
   shadow?: boolean;
-  /** If `true`, the order of legend items is reversed.
-   *
+  /**
+   * If `true`, the order of legend items is reversed.
    * @default false
    */
   reversed?: boolean;
@@ -591,13 +591,13 @@ export type LegendOptions = {
    * @default false
    */
   floating?: boolean;
-  /** Width of the legend, specified in pixels e.g. `200` or percentage of the chart width e.g. `'30%'` */
+  /** Width of the legend, specified in pixels e.g. `200` or percentage of the chart width e.g. `'30%'`. */
   width?: number | string;
-  /** Configuration for the legend title */
+  /** Configuration for the legend title. */
   title?: LegendTitleOptions;
-  /** Configuration for legend items */
+  /** Configuration for legend items. */
   items?: LegendItemsOptions;
-  /** Configuration for legend symbols in pixels */
+  /** Configuration for legend symbols in pixels. */
   symbols?: LegendSymbolsOptions;
   /**
    * Horizontal offset of the legend in pixels, relative to its horizontal alignment specified via `align`.
@@ -614,28 +614,28 @@ export type LegendOptions = {
 };
 
 /**
- * Alias for LegendOptions for backward compatibility
+ * Alias for LegendOptions for backward compatibility.
  *
- * @deprecated Please use {@link LegendOptions} instead
+ * @deprecated Please use {@link LegendOptions} instead.
  * @public
  */
 export type Legend = LegendOptions;
 
 /**
- * Configuration that defines behavior of data labels on chart
+ * Configuration that defines behavior of data labels on chart.
  *
  * @public
  */
 export type Labels = {
-  /** Boolean flag that defines if categories names should be shown */
+  /** Boolean flag that defines if categories names should be shown. */
   categories?: boolean;
-  /** Boolean flag that defines if any labels should be shown */
+  /** Boolean flag that defines if any labels should be shown. */
   enabled?: boolean;
-  /** Boolean flag that defines if percents of Pie should be shown on slices */
+  /** Boolean flag that defines if percents of Pie should be shown on slices. */
   percent?: boolean;
-  /** Boolean flag that defines if decimals should be shown for percent labels */
+  /** Boolean flag that defines if decimals should be shown for percent labels. */
   decimals?: boolean;
-  /** Boolean flag that defines if original values per category should be shown */
+  /** Boolean flag that defines if original values per category should be shown. */
   value?: boolean;
 };
 /**
@@ -644,41 +644,41 @@ export type Labels = {
  * @public
  */
 export type AxisLabel = {
-  /** Boolean flag that defines if this axis should be shown on the chart */
+  /** Boolean flag that defines if this axis should be shown on the chart. */
   enabled?: boolean;
-  /** Boolean flag that defines if grid lines should be shown on the chart */
+  /** Boolean flag that defines if grid lines should be shown on the chart. */
   gridLines?: boolean;
   /** Interval of the tick marks (jumps) in axis units. */
   intervalJumps?: number;
-  /** Boolean flag that defines if tick marks should be shown on the axis */
+  /** Boolean flag that defines if tick marks should be shown on the axis. */
   isIntervalEnabled?: boolean;
-  /** Configuration for labels on the axis */
+  /** Configuration for labels on the axis. */
   labels?: {
-    /** Boolean flag that defines if labels should be shown on the axis */
+    /** Boolean flag that defines if labels should be shown on the axis. */
     enabled: boolean;
   };
-  /** Boolean flag that defines if the axis should have logarithmic scale */
+  /** Boolean flag that defines if the axis should have logarithmic scale. */
   logarithmic?: boolean;
-  /** The minimum value of the axis. If 'undefined' the min value is automatically calculated */
+  /** The minimum value of the axis. If 'undefined' the min value is automatically calculated. */
   min?: number;
-  /** The maximum value of the axis. If 'undefined' the max value is automatically calculated */
+  /** The maximum value of the axis. If 'undefined' the max value is automatically calculated. */
   max?: number;
   /**
-   * Boolean flag that defines if the Y axis should have grid lines extending the ticks across the plot area
+   * Boolean flag that defines if the Y axis should have grid lines extending the ticks across the plot area.
    */
   /* @privateRemarks
    This property is specific to Y axis and not relevant to all other possible axes.
    It should be moved to separate specific type.
   */
   templateMainYHasGridLines?: boolean;
-  /** Configuration for title of the axis */
+  /** Configuration for title of the axis. */
   title?: {
-    /** Boolean flag that defines if title should be shown */
+    /** Boolean flag that defines if title should be shown. */
     enabled: boolean;
-    /** Textual content of the title */
+    /** Textual content of the title. */
     text?: string;
   };
-  /** Configuration for title of the second X axis */
+  /** Configuration for title of the second X axis. */
   /* @privateRemarks
    This property is specific to the second X axis and not relevant to all other possible axes.
    It should be moved to separate specific type.
@@ -693,13 +693,13 @@ export type AxisLabel = {
  * @public
  */
 export type Convolution = {
-  /** Boolean flag that defines if convolution ability should be enabled on chart */
+  /** Boolean flag that defines if convolution ability should be enabled on chart. */
   enabled: boolean;
-  /** Selected type of convolution behavior */
+  /** Selected type of convolution behavior. */
   selectedConvolutionType?: 'byPercentage' | 'bySlicesCount';
-  /** Value that defines what minimal size in percent should a slice take to fall under the convolution */
+  /** Value that defines what minimal size in percent should a slice take to fall under the convolution. */
   minimalIndependentSlicePercentage?: number;
-  /** Number that defines of how many independent slices should be present in chart (other will be convolved) */
+  /** Number that defines of how many independent slices should be present in chart (other will be convolved). */
   independentSlicesCount?: number;
 };
 
@@ -726,28 +726,28 @@ interface ReservedStyleOptions {
  * @public
  */
 export interface DataLimits {
-  /** Maximum number of series to chart */
+  /** Maximum number of series to chart. */
   seriesCapacity?: number;
-  /** Maximum number of categories to chart */
+  /** Maximum number of categories to chart. */
   categoriesCapacity?: number;
 }
 
 /**
- * Basic configuration options that define functional style of the various elements of chart
+ * Basic configuration options that define functional style of the various elements of chart.
  */
 export interface BaseStyleOptions extends ReservedStyleOptions {
   /**
-   * Configuration for legend - a key that provides information about the data series or colors used in chart
-   * */
+   * Configuration for legend - a key that provides information about the data series or colors used in chart.
+   */
   legend?: LegendOptions;
-  /** Data limit for series or categories that will be plotted */
+  /** Data limit for series or categories that will be plotted. */
   dataLimits?: DataLimits;
   /**
    * Total width of the component, which is considered in the following order of priority:
    *
-   * 1. Value passed to this property (in pixels)
-   * 2. Width of the container wrapping this component
-   * 3. Default value of 400px
+   * 1. Value passed to this property (in pixels).
+   * 2. Width of the container wrapping this component.
+   * 3. Default value of 400px.
    *
    */
   width?: number;
@@ -755,112 +755,112 @@ export interface BaseStyleOptions extends ReservedStyleOptions {
    * Total height of the component, which is considered in the following order of priority:
    *
    * 1. Value passed to this property (in pixels).
-   * 2. Height of the container wrapping this component
+   * 2. Height of the container wrapping this component.
    * 3. Default value of 400px (for component without header) or 425px (for component with header).
    */
   height?: number;
 }
 
 /**
- * Configuration options that define functional style of axes and related elements
+ * Configuration options that define functional style of axes and related elements.
  */
 export interface BaseAxisStyleOptions {
-  /** Configuration for markers - symbols or data points that highlight specific values */
+  /** Configuration for markers - symbols or data points that highlight specific values. */
   markers?: Markers;
-  /** Configuration for navigator - zoom/pan tool for large datasets in a chart */
+  /** Configuration for navigator - zoom/pan tool for large datasets in a chart. */
   navigator?: Navigator;
-  /** Configuration for X axis */
+  /** Configuration for X axis. */
   xAxis?: AxisLabel;
-  /** Configuration for Y axis */
+  /** Configuration for Y axis. */
   yAxis?: AxisLabel;
-  /** Configuration for second Y axis */
+  /** Configuration for second Y axis. */
   y2Axis?: AxisLabel;
 }
 
-/** Style options for charts of cartesian family */
+/** Style options for charts of cartesian family. */
 export type CartesianStyleOptions = LineStyleOptions | AreaStyleOptions | StackableStyleOptions;
 
 /**
- * Configuration options that define functional style of the various elements of LineChart
+ * Configuration options that define functional style of the various elements of LineChart.
  *
  * @public
  */
 export interface LineStyleOptions extends BaseStyleOptions, BaseAxisStyleOptions {
   /**
-   * Configuration that defines line width
+   * Configuration that defines line width.
    *
    * @deprecated
-   * Use line.width instead
+   * Use line.width instead.
    */
   lineWidth?: LineWidth;
-  /** Configuration that defines line style */
+  /** Configuration that defines line style. */
   line?: LineOptions;
-  /** Subtype of LineChart */
+  /** Subtype of LineChart. */
   subtype?: LineSubtype;
   /**
-   * For step charts: defines where the step occurs (before, between, or after points)
-   * Only used when subtype is 'line/step'
+   * For step charts: defines where the step occurs (before, between, or after points).
+   * Only used when subtype is 'line/step'.
    *
    * **Values**
    *
-   * - `left` - step occurs before the point (default)
-   * - `center` - step occurs between points
-   * - `right` - step occurs after the point
+   * - `left` - step occurs before the point (default).
+   * - `center` - step occurs between points.
+   * - `right` - step occurs after the point.
    */
   stepPosition?: 'left' | 'center' | 'right';
   /**
-   * Configuration for series labels - titles/names identifying data series in a chart
+   * Configuration for series labels - titles/names identifying data series in a chart.
    */
   seriesLabels?: SeriesLabels;
 }
 
 /**
- * Configuration options that define functional style of the various elements of AreaRangeChart
+ * Configuration options that define functional style of the various elements of AreaRangeChart.
  *
  * @public
  */
 export interface AreaRangeStyleOptions extends BaseStyleOptions, BaseAxisStyleOptions {
   /**
-   * Configuration that defines line width
+   * Configuration that defines line width.
    *
    * @deprecated
-   * Use line.width instead
+   * Use line.width instead.
    */
   lineWidth?: LineWidth;
-  /** Configuration that defines line style */
+  /** Configuration that defines line style. */
   line?: LineOptions;
-  /** Subtype of AreaRangeChart */
+  /** Subtype of AreaRangeChart. */
   subtype?: AreaRangeSubtype;
   /**
-   * Configuration for series labels - titles/names identifying data series in a chart
+   * Configuration for series labels - titles/names identifying data series in a chart.
    */
   seriesLabels?: SeriesLabels;
 }
 
 /**
- * Configuration options that define functional style of the various elements of AreaChart
+ * Configuration options that define functional style of the various elements of AreaChart.
  *
  * @public
  */
 export interface AreaStyleOptions extends BaseStyleOptions, BaseAxisStyleOptions {
   /**
-   * Configuration that defines line width
+   * Configuration that defines line width.
    *
    * @deprecated
-   * Use line.width instead
+   * Use line.width instead.
    */
   lineWidth?: LineWidth;
-  /** Configuration that defines line style */
+  /** Configuration that defines line style. */
   line?: LineOptions;
-  /** Subtype of AreaChart*/
+  /** Subtype of AreaChart. */
   subtype?: AreaSubtype;
   /**
-   * Configuration for series labels - titles/names identifying data series in a chart
+   * Configuration for series labels - titles/names identifying data series in a chart.
    */
   seriesLabels?: SeriesLabels;
   /**
    * Configuration for total labels
-   * Only supported for stacked chart subtypes
+   * Only supported for stacked chart subtypes.
    */
   totalLabels?: TotalLabels;
 }
@@ -884,7 +884,7 @@ export interface StreamgraphStyleOptions extends BaseStyleOptions, BaseAxisStyle
    * Configuration that defines line width for area boundaries.
    *
    * @deprecated
-   * Use line.width instead
+   * Use line.width instead.
    */
   lineWidth?: LineWidth;
 
@@ -894,45 +894,45 @@ export interface StreamgraphStyleOptions extends BaseStyleOptions, BaseAxisStyle
   seriesLabels?: SeriesLabels;
 
   /**
-   * Configuration for titles of series
+   * Configuration for titles of series.
    * @internal
-   **/
+   */
   seriesTitles?: {
-    /** Boolean flag that defines if titles of series should be shown */
+    /** Boolean flag that defines if titles of series should be shown. */
     enabled: boolean;
 
     /**
-     * Text style for series titles
+     * Text style for series titles.
      *
-     * Font size and weight are calculated automatically
-     * */
+     * Font size and weight are calculated automatically.
+     */
     textStyle?: Omit<TextStyle, 'pointerEvents' | 'textOverflow' | 'fontSize' | 'fontWeight'>;
   };
 }
 
 /**
- * Configuration options that define functional style of the various elements of stackable charts, like Column or Bar
+ * Configuration options that define functional style of the various elements of stackable charts, like Column or Bar.
  *
  * @public
  */
 export interface StackableStyleOptions extends BaseStyleOptions, BaseAxisStyleOptions {
-  /** Subtype of stackable chart */
+  /** Subtype of stackable chart. */
   /* @privateRemarks
    Subtypes for columns and bars should be separate - currently it is possible to have
    Bar chart with 'column/classic' subtype and Column chart with 'bar/classic' subtype
   */
   subtype?: StackableSubtype;
   /**
-   * Configuration for series labels - titles/names identifying data series in a chart
+   * Configuration for series labels - titles/names identifying data series in a chart.
    */
   seriesLabels?: SeriesLabels;
   /**
    * Configuration for total labels
-   * Only supported for stacked chart subtypes
+   * Only supported for stacked chart subtypes.
    */
   totalLabels?: TotalLabels;
   /**
-   * Configuration for series styling
+   * Configuration for series styling.
    */
   series?: {
     /**
@@ -960,17 +960,17 @@ export interface StackableStyleOptions extends BaseStyleOptions, BaseAxisStyleOp
 
 /**
  * Configuration for percentage labels
- * Percentage labels are shown on top of series slices
+ * Percentage labels are shown on top of series slices.
  *
  * @public
  */
 export type PiePercentageLabels = {
   /**
-   * Boolean flag that defines if percentage label should be shown
+   * Boolean flag that defines if percentage label should be shown.
    */
   enabled: boolean;
   /**
-   * Boolean flag that defines if percentage label should be shown with decimals
+   * Boolean flag that defines if percentage label should be shown with decimals.
    */
   showDecimals?: boolean;
 };
@@ -979,28 +979,28 @@ export type PiePercentageLabels = {
 export type PieSeriesLabels = SeriesLabelsBase & {
   /**
    * Boolean flag that defines if value should be shown in series labels
-   * (if not specified, default is determined by chart type)
+   * (if not specified, default is determined by chart type).
    */
   showValue?: boolean;
   /**
-   * Boolean flag that defines if the category should be shown
+   * Boolean flag that defines if the category should be shown.
    * @default `true`
    */
   showCategory?: boolean;
   /**
    * Configuration for percentage labels
    * Percentage labels are shown on top of series slices
-   * Styling from series labels are not applied to percentage labels
+   * Styling from series labels are not applied to percentage labels.
    */
   percentageLabels?: PiePercentageLabels;
   /**
-   * Styling for labels text
+   * Styling for labels text.
    */
   textStyle?: Omit<TextStyle, 'pointerEvents' | 'textOverflow'>;
 };
 
 /**
- * Configuration options that define functional style of the various elements of Pie chart
+ * Configuration options that define functional style of the various elements of Pie chart.
  *
  * @public
  */
@@ -1011,70 +1011,70 @@ export interface PieStyleOptions extends BaseStyleOptions {
    */
   convolution?: Convolution;
   /**
-   * Configuration that defines behavior of data labels on Pie chart
+   * Configuration that defines behavior of data labels on Pie chart.
    *
    * @deprecated
-   * Use seriesLabels instead
+   * Use seriesLabels instead.
    */
   labels?: Labels;
-  /** Subtype of Pie chart*/
+  /** Subtype of Pie chart. */
   subtype?: PieSubtype;
   /**
-   * Boolean flag that defines if the pie chart should be displayed as a semi-circle
+   * Boolean flag that defines if the pie chart should be displayed as a semi-circle.
    */
   semiCircle?: boolean;
   /**
-   * Configuration for series labels - titles/names identifying data series in a chart
+   * Configuration for series labels - titles/names identifying data series in a chart.
    */
   seriesLabels?: PieSeriesLabels;
 }
 
 /** @public */
 export interface FunnelSeriesLabels extends SeriesLabels {
-  /** Boolean flag that defines if category names should be shown in series labels */
+  /** Boolean flag that defines if category names should be shown in series labels. */
   showCategory?: boolean;
 }
 
 /**
- * Configuration options that define functional style of the various elements of FunnelChart
+ * Configuration options that define functional style of the various elements of FunnelChart.
  *
  * @public
  */
 export interface FunnelStyleOptions extends BaseStyleOptions {
-  /** Visual size of the lowest slice (degree of funnel narrowing from highest to lowest slices)*/
+  /** Visual size of the lowest slice (degree of funnel narrowing from highest to lowest slices). */
   funnelSize?: FunnelSize;
-  /** Visual type of the lowest slice of FunnelChart */
+  /** Visual type of the lowest slice of FunnelChart. */
   funnelType?: FunnelType;
-  /** Direction of FunnelChart narrowing */
+  /** Direction of FunnelChart narrowing. */
   funnelDirection?: FunnelDirection;
   /**
-   * Configuration that defines behavior of data labels on FunnelChart
+   * Configuration that defines behavior of data labels on FunnelChart.
    *
-   * @deprecated Use seriesLabels instead
+   * @deprecated Use seriesLabels instead.
    */
   labels?: Labels;
-  /** Subtype of FunnelChart*/
+  /** Subtype of FunnelChart. */
   subtype?: never;
-  /** Configuration for series labels */
+  /** Configuration for series labels. */
   seriesLabels?: FunnelSeriesLabels;
 }
 
 /**
- * Configuration options that define functional style of the various elements of PolarChart
+ * Configuration options that define functional style of the various elements of PolarChart.
  *
  * @public
  */
 export interface PolarStyleOptions extends BaseStyleOptions, BaseAxisStyleOptions {
   /**
-   * Configuration for series labels - titles/names identifying data series in a chart
+   * Configuration for series labels - titles/names identifying data series in a chart.
    */
   seriesLabels?: SeriesLabels;
-  /** Subtype of PolarChart*/
+  /** Subtype of PolarChart. */
   subtype?: PolarSubtype;
 }
 
 /**
- * Configuration options that define functional style of the various elements of IndicatorChart
+ * Configuration options that define functional style of the various elements of IndicatorChart.
  *
  * @public
  */
@@ -1086,9 +1086,9 @@ export type IndicatorStyleOptions = (
   /**
    * Total width of the component, which is considered in the following order of priority:
    *
-   * 1. Value passed to this property (in pixels)
-   * 2. Width of the container wrapping this component
-   * 3. Default value of 200px
+   * 1. Value passed to this property (in pixels).
+   * 2. Width of the container wrapping this component.
+   * 3. Default value of 200px.
    *
    */
   width?: number;
@@ -1096,43 +1096,43 @@ export type IndicatorStyleOptions = (
    * Total height of the component, which is considered in the following order of priority:
    *
    * 1. Value passed to this property (in pixels).
-   * 2. Height of the container wrapping this component
+   * 2. Height of the container wrapping this component.
    * 3. Default value of 200px (for component without header) or 225px (for component with header).
    */
   height?: number;
 };
 
 /**
- * Configuration options that define functional style of the various elements of the Table Component
+ * Configuration options that define functional style of the various elements of the Table Component.
  *
  * @public
  */
 export interface TableStyleOptions {
   /**
    * Vertical padding around whole table
-   * Default value is 8px
+   * Default value is 8px.
    *
    */
   paddingVertical?: number;
   /**
    * Horizontal padding around whole table
-   * Default value is 8px
+   * Default value is 8px.
    *
    */
   paddingHorizontal?: number;
   /**
-   * Number of rows per page
+   * Number of rows per page.
    *
-   * Default value is 25
+   * Default value is 25.
    *
    */
   rowsPerPage?: number;
   /**
    * Total width of the component, which is considered in the following order of priority:
    *
-   * 1. Value passed to this property (in pixels)
-   * 2. Width of the container wrapping this component
-   * 3. Default value of 400px
+   * 1. Value passed to this property (in pixels).
+   * 2. Width of the container wrapping this component.
+   * 3. Default value of 400px.
    *
    */
   width?: number;
@@ -1140,12 +1140,12 @@ export interface TableStyleOptions {
    * Total height of the component, which is considered in the following order of priority:
    *
    * 1. Value passed to this property (in pixels).
-   * 2. Height of the container wrapping this component
+   * 2. Height of the container wrapping this component.
    * 3. Default value of 500px (for component without header) or 525px (for component with header).
    */
   height?: number;
   /**
-   * Boolean flag whether the height of the component should be automatically adjusted to fit the content
+   * Boolean flag whether the height of the component should be automatically adjusted to fit the content.
    *
    * When enabled, the table grows to fit all rows of the current page without an inner vertical
    * scrollbar, and reports its height to the containing dashboard row.
@@ -1155,26 +1155,35 @@ export interface TableStyleOptions {
    */
   isAutoHeight?: boolean;
   /**
-   * Header options
+   * Header options.
    */
   header?: {
     /**
-     * Color of header
+     * Color of header.
      */
     color?: TableColorOptions;
+    /**
+     * Boolean flag whether long column titles wrap onto several lines.
+     *
+     * When enabled, the header row grows to fit the tallest wrapped title. When disabled, a title
+     * that does not fit stays on one line and is cut off with an ellipsis.
+     *
+     * Default value is `false`.
+     */
+    wordWrap?: boolean;
   };
   /**
-   * Columns options
+   * Columns options.
    */
   columns?: {
     /**
-     * Alternating color for columns
+     * Alternating color for columns.
      */
     alternatingColor?: TableColorOptions;
     /**
      * Modes of columns width
      * 'auto' - all columns will have the same width and fit the table width (no horizontal scroll)
-     * 'content' - columns width will be based on content (default option)
+     * 'content' - columns width will be based on content (default option).
      *
      * In `'auto'` mode the even column width takes precedence over any per-column `width` set in
      * `dataOptions`, and interactive resizing is disabled regardless of `resizable` configuration.
@@ -1214,13 +1223,57 @@ export interface TableStyleOptions {
     onColumnsResize?: (widths: number[]) => void;
   };
   /**
-   * Rows options
+   * Rows options.
    */
   rows?: {
     /**
-     * Alternating color for rows
+     * Alternating color for rows.
      */
     alternatingColor?: TableColorOptions;
+    /**
+     * Boolean flag whether long cell values wrap onto several lines.
+     *
+     * When enabled, each row grows to fit its tallest wrapped value. When disabled, a value that
+     * does not fit stays on one line and is cut off with an ellipsis.
+     *
+     * Default value is `false`.
+     */
+    wordWrap?: boolean;
+  };
+  /**
+   * Borders options.
+   *
+   * Every border is shown by default. The line between the header and the first row is always
+   * shown.
+   *
+   * @example
+   * Show only the inner borders, without the outer frame:
+   * ```ts
+   * const styleOptions: TableStyleOptions = {
+   *   borders: { outer: false },
+   * };
+   * ```
+   */
+  borders?: {
+    /**
+     * Boolean flag whether to show the outer frame of the table
+     * (top of the header, left and right sides, bottom of the last row).
+     *
+     * Default value is `true`.
+     */
+    outer?: boolean;
+    /**
+     * Boolean flag whether to show the horizontal borders between rows.
+     *
+     * Default value is `true`.
+     */
+    rows?: boolean;
+    /**
+     * Boolean flag whether to show the vertical borders between columns.
+     *
+     * Default value is `true`.
+     */
+    columns?: boolean;
   };
 }
 
@@ -1238,7 +1291,7 @@ export type TabularChartStyleOptions = TableStyleOptions;
  */
 export interface PivotTableStyleOptions {
   /**
-   * Boolean flag whether to fill header cells with background color
+   * Boolean flag whether to fill header cells with background color.
    */
   headersColor?: boolean;
   /**
@@ -1246,30 +1299,30 @@ export interface PivotTableStyleOptions {
    */
   alternatingRowsColor?: boolean;
   /**
-   * Boolean flag whether to apply background color to alternate columns
+   * Boolean flag whether to apply background color to alternate columns.
    */
   alternatingColumnsColor?: boolean;
   /**
-   * Boolean flag whether to fill row members cells with background color
+   * Boolean flag whether to fill row members cells with background color.
    */
   membersColor?: boolean;
   /**
-   * Boolean flag whether to fill totals and subtotals cells with background color
+   * Boolean flag whether to fill totals and subtotals cells with background color.
    */
   totalsColor?: boolean;
   /**
-   * Number of rows per page
+   * Number of rows per page.
    *
-   * Default value is 25
+   * Default value is 25.
    *
    */
   rowsPerPage?: number;
   /**
    * Total width of the component, which is considered in the following order of priority:
    *
-   * 1. Value passed to this property (in pixels)
-   * 2. Width of the container wrapping this component
-   * 3. Default value of 400px
+   * 1. Value passed to this property (in pixels).
+   * 2. Width of the container wrapping this component.
+   * 3. Default value of 400px.
    *
    */
   width?: number;
@@ -1277,17 +1330,17 @@ export interface PivotTableStyleOptions {
    * Total height of the component, which is considered in the following order of priority:
    *
    * 1. Value passed to this property (in pixels).
-   * 2. Height of the container wrapping this component
+   * 2. Height of the container wrapping this component.
    * 3. Default value of 500px (for component without header) or 525px (for component with header).
    */
   height?: number;
 
   /**
-   * Boolean flag whether the height of the component should be automatically adjusted to fit the content
+   * Boolean flag whether the height of the component should be automatically adjusted to fit the content.
    */
   isAutoHeight?: boolean;
   /**
-   * Manual height of each row (default is 25px)
+   * Manual height of each row (default is 25px).
    */
   rowHeight?: number;
   /**
@@ -1309,15 +1362,15 @@ export interface PivotTableStyleOptions {
    */
   isAutoContentWidth?: boolean;
   /**
-   * Array of column indexes where images are displayed in table cells
+   * Array of column indexes where images are displayed in table cells.
    *
-   * todo Raw interface only for Fusion parity, should be changed before goes public
+   * Raw interface, kept only for Fusion parity. It should change before it goes public.
    * @internal
    */
   imageColumns?: number[];
 
   /**
-   * Boolean flag whether to always show the results per page select
+   * Boolean flag whether to always show the results per page select.
    *
    * If `true`, the results per page select will be shown even if there is only one page of results.
    *
@@ -1326,7 +1379,7 @@ export interface PivotTableStyleOptions {
   alwaysShowResultsPerPage?: boolean;
 
   /**
-   * Boolean flag whether to highlight clickable cells with a background color
+   * Boolean flag whether to highlight clickable cells with a background color.
    *
    * @internal
    * @default false
@@ -1335,16 +1388,16 @@ export interface PivotTableStyleOptions {
 }
 
 /**
- * Common part of IndicatorStyleOptions for all types of indicator
+ * Common part of IndicatorStyleOptions for all types of indicator.
  */
 export interface BaseIndicatorStyleOptions {
   indicatorComponents?: IndicatorComponents;
-  /** Boolean flag to force render indicator in ticker mode regardless of display size */
+  /** Boolean flag to force render indicator in ticker mode regardless of display size. */
   forceTickerView?: boolean;
 }
 
 /**
- * Configuration options that define functional style of the various elements of Numeric Simple IndicatorChart
+ * Configuration options that define functional style of the various elements of Numeric Simple IndicatorChart.
  *
  * @public
  */
@@ -1355,7 +1408,7 @@ export interface NumericSimpleIndicatorStyleOptions extends BaseIndicatorStyleOp
 }
 
 /**
- * Configuration options that define functional style of the various elements of Numeric Bar IndicatorChart
+ * Configuration options that define functional style of the various elements of Numeric Bar IndicatorChart.
  *
  * @public
  */
@@ -1365,14 +1418,14 @@ export interface NumericBarIndicatorStyleOptions extends BaseIndicatorStyleOptio
 }
 
 /**
- * Configuration options that define functional style of the various elements of Gauge IndicatorChart
+ * Configuration options that define functional style of the various elements of Gauge IndicatorChart.
  *
  * @public
  */
 export interface GaugeIndicatorStyleOptions extends BaseIndicatorStyleOptions {
   subtype: 'indicator/gauge';
   skin: 1 | 2;
-  /** Bar height for gauge indicator in ticker mode */
+  /** Bar height for gauge indicator in ticker mode. */
   tickerBarHeight?: number;
 }
 
@@ -1380,12 +1433,12 @@ export interface GaugeIndicatorStyleOptions extends BaseIndicatorStyleOptions {
 export type ScatterSeriesLabels = SeriesLabelsBase & SeriesLabelsAligning;
 
 /**
- * Configuration options that define functional style of the various elements of ScatterChart
+ * Configuration options that define functional style of the various elements of ScatterChart.
  *
  * @public
  */
 export interface ScatterStyleOptions extends BaseStyleOptions, BaseAxisStyleOptions {
-  /** Subtype of ScatterChart*/
+  /** Subtype of ScatterChart. */
   subtype?: never;
   markerSize?: ScatterMarkerSize;
   seriesLabels?: ScatterSeriesLabels;
@@ -1397,19 +1450,19 @@ export type TreemapSeriesLabels =
   | (SeriesLabelsBase & SeriesLabelsAligning)[];
 
 /**
- * Configuration options that define functional style of the various elements of TreemapChart
+ * Configuration options that define functional style of the various elements of TreemapChart.
  *
  * @public
  */
 export interface TreemapStyleOptions extends BaseStyleOptions {
   /**
-   * Labels options object
-   * @deprecated Please use `seriesLabels` instead
+   * Labels options object.
+   * @deprecated Please use `seriesLabels` instead.
    */
   labels?: {
-    /** Array with single label options objects (order of items relative to dataOptions.category) */
+    /** Array with single label options objects (order of items relative to dataOptions.category). */
     category?: {
-      /** Define visibility of label */
+      /** Define visibility of label. */
       enabled?: boolean;
     }[];
   };
@@ -1444,9 +1497,9 @@ export interface TreemapStyleOptions extends BaseStyleOptions {
    * ```
    */
   seriesLabels?: TreemapSeriesLabels;
-  /** Tooltip options object */
+  /** Tooltip options object. */
   tooltip?: {
-    /** Define mode of data showing */
+    /** Define mode of data showing. */
     mode?: 'value' | 'contribution';
   };
 }
@@ -1454,7 +1507,7 @@ export interface TreemapStyleOptions extends BaseStyleOptions {
 /** @public */
 export type SunburstSeriesLabelsBase = SeriesLabelsBase & {
   /**
-   * Color of the labels border
+   * Color of the labels border.
    */
   borderColor?: string;
   /**
@@ -1467,20 +1520,20 @@ export type SunburstSeriesLabelsBase = SeriesLabelsBase & {
 export type SunburstSeriesLabels = SunburstSeriesLabelsBase | SunburstSeriesLabelsBase[];
 
 /**
- * Configuration options that define functional style of the various elements of the SunburstChart component
+ * Configuration options that define functional style of the various elements of the SunburstChart component.
  *
  * @public
  */
 export interface SunburstStyleOptions extends BaseStyleOptions {
   /**
-   * Labels options object
+   * Labels options object.
    *
-   * @deprecated Please use `seriesLabels` instead
+   * @deprecated Please use `seriesLabels` instead.
    */
   labels?: {
-    /** Array with single label options objects (order of items relative to dataOptions.category) */
+    /** Array with single label options objects (order of items relative to dataOptions.category). */
     category?: {
-      /** Define visibility of label */
+      /** Define visibility of label. */
       enabled?: boolean;
     }[];
   };
@@ -1515,65 +1568,65 @@ export interface SunburstStyleOptions extends BaseStyleOptions {
    * ```
    */
   seriesLabels?: SunburstSeriesLabels;
-  /** Tooltip options object */
+  /** Tooltip options object. */
   tooltip?: {
-    /** Define mode of data showing */
+    /** Define mode of data showing. */
     mode?: 'value' | 'contribution';
   };
 }
 
 /**
- * Configuration options that define functional style of the various elements of the BoxplotChart component
+ * Configuration options that define functional style of the various elements of the BoxplotChart component.
  *
  * @public
  */
 export interface BoxplotStyleOptions extends BaseStyleOptions, BaseAxisStyleOptions {
-  /** Subtype of the BoxplotChart component*/
+  /** Subtype of the BoxplotChart component. */
   subtype?: BoxplotSubtype;
   /**
-   * Configuration for series labels - titles/names identifying data series in a chart
+   * Configuration for series labels - titles/names identifying data series in a chart.
    */
   seriesLabels?: SeriesLabels;
 }
 
 /**
- * Type of map to display on the AreamapChart component
+ * Type of map to display on the AreamapChart component.
  *
  * @public
  */
 export type AreamapType = 'world' | 'usa';
 
 /**
- * Configuration options that define functional style of the various elements of the AreamapChart component
+ * Configuration options that define functional style of the various elements of the AreamapChart component.
  *
  * @public
  */
 export interface AreamapStyleOptions extends Pick<BaseStyleOptions, 'width' | 'height'> {
-  /** Type of map to display on the AreamapChart component */
+  /** Type of map to display on the AreamapChart component. */
   mapType?: AreamapType;
 }
 
 /**
- * Markers style configuration of Scattermap chart
+ * Markers style configuration of Scattermap chart.
  *
  * @public
  */
 export type ScattermapMarkers = {
-  /** Specifies the fill style of the markers */
+  /** Specifies the fill style of the markers. */
   fill?: 'filled' | 'filled-light' | 'hollow' | 'hollow-bold';
-  /** Specifies the size configuration for the markers */
+  /** Specifies the size configuration for the markers. */
   size?: {
-    /** The default size of the markers */
+    /** The default size of the markers. */
     defaultSize?: number;
-    /** The minimum size of the markers when using a "size" data field */
+    /** The minimum size of the markers when using a "size" data field. */
     minSize?: number;
-    /** The maximum size of the markers when using a "size" data field */
+    /** The maximum size of the markers when using a "size" data field. */
     maxSize?: number;
   };
 };
 
 /**
- * Configuration options that define functional style of the various elements of ScattermapChart
+ * Configuration options that define functional style of the various elements of ScattermapChart.
  *
  * @public
  */
@@ -1583,50 +1636,50 @@ export interface ScattermapStyleOptions extends Pick<BaseStyleOptions, 'width' |
 }
 
 /**
- * Configuration for day numbers (1-31) labels in calendar-heatmap cells
+ * Configuration for day numbers (1-31) labels in calendar-heatmap cells.
  *
  * @public
  */
 export type CalendarHeatmapCellLabels = {
   /**
-   * Boolean flag that defines if calendar day numbers should be shown in cells
+   * Boolean flag that defines if calendar day numbers should be shown in cells.
    *
    * @default true
    */
   enabled?: boolean;
-  /** Style configuration for calendar day numbers in cells */
+  /** Style configuration for calendar day numbers in cells. */
   textStyle?: Omit<TextStyle, 'color'> & {
     /**
-     * Color of the labels text
+     * Color of the labels text.
      *
-     * The "contrast" color applies the maximum contrast between the background and the text
+     * The "contrast" color applies the maximum contrast between the background and the text.
      */
     color?: string | 'contrast';
   };
   /**
-   * Style configuration for calendar day numbers in cells
+   * Style configuration for calendar day numbers in cells.
    *
-   * @deprecated Please use `textStyle` instead
+   * @deprecated Please use `textStyle` instead.
    */
   style?: Omit<TextStyle, 'color'> & {
     /**
-     * Color of the labels text
+     * Color of the labels text.
      *
-     * The "contrast" color applies the maximum contrast between the background and the text
+     * The "contrast" color applies the maximum contrast between the background and the text.
      */
     color?: string | 'contrast';
   };
 };
 
 /**
- * Calendar heatmap chart subtype
+ * Calendar heatmap chart subtype.
  *
  * @public
  */
 export type CalendarHeatmapSubtype = 'calendar-heatmap/split' | 'calendar-heatmap/continuous';
 
 /**
- * Configuration options that define functional style of the various elements of calendar-heatmap chart
+ * Configuration options that define functional style of the various elements of calendar-heatmap chart.
  *
  * @public
  */
@@ -1643,75 +1696,75 @@ export interface CalendarHeatmapStyleOptions extends Pick<BaseStyleOptions, 'wid
   viewType?: CalendarHeatmapViewType;
 
   /**
-   * Determines which day of the week to start the calendar with
+   * Determines which day of the week to start the calendar with.
    * @default 'sunday'
    */
   startOfWeek?: CalendarDayOfWeek;
 
   /**
-   * Configuration for day numbers (1-31) in calendar cells
+   * Configuration for day numbers (1-31) in calendar cells.
    */
   cellLabels?: CalendarHeatmapCellLabels;
 
   /**
-   * Configuration for weekday names in the header
+   * Configuration for weekday names in the header.
    */
   dayLabels?: {
     /**
-     * Boolean flag that defines if calendar weekday names should be shown
+     * Boolean flag that defines if calendar weekday names should be shown.
      *
      * @default true
      */
     enabled?: boolean;
-    /** Style configuration for calendar weekday names */
+    /** Style configuration for calendar weekday names. */
     textStyle?: TextStyle;
     /**
-     * Style configuration for calendar weekday names
+     * Style configuration for calendar weekday names.
      *
-     * @deprecated Please use `textStyle` instead
+     * @deprecated Please use `textStyle` instead.
      */
     style?: TextStyle;
   };
 
   /**
-   * Configuration for month names in multi-month view types
+   * Configuration for month names in multi-month view types.
    */
   monthLabels?: {
     /**
-     * Boolean flag that defines if month names should be shown
+     * Boolean flag that defines if month names should be shown.
      *
      * @default true
      */
     enabled?: boolean;
-    /** Style configuration for month names */
+    /** Style configuration for month names. */
     textStyle?: TextStyle;
     /**
-     * Style configuration for month names
-     * @deprecated Please use `textStyle` instead
+     * Style configuration for month names.
+     * @deprecated Please use `textStyle` instead.
      */
     style?: TextStyle;
   };
 
   /**
-   * Configuration for weekend days
+   * Configuration for weekend days.
    */
   weekends?: {
     /**
-     * Boolean flag that enables/disables weekend highlighting
+     * Boolean flag that enables/disables weekend highlighting.
      *
      * @default false
      */
     enabled?: boolean;
-    /** Weekend days - defaults to ['saturday', 'sunday'] */
+    /** Weekend days - defaults to ['saturday', 'sunday']. */
     days?: CalendarDayOfWeek[];
     /**
-     * Calendar cell color for weekend days
+     * Calendar cell color for weekend days.
      *
      * @default '#e6e6e6'
      */
     cellColor?: string;
     /**
-     * Whether to hide values in tooltip for weekend days
+     * Whether to hide values in tooltip for weekend days.
      *
      * @default false
      */
@@ -1719,24 +1772,24 @@ export interface CalendarHeatmapStyleOptions extends Pick<BaseStyleOptions, 'wid
   };
 
   /**
-   * Configuration for pagination controls in multi-month view types
+   * Configuration for pagination controls in multi-month view types.
    */
   pagination?: {
     /**
-     * Boolean flag that defines if pagination controls should be shown
+     * Boolean flag that defines if pagination controls should be shown.
      *
      * @default true
      */
     enabled?: boolean;
-    /** Style configuration for pagination controls text */
+    /** Style configuration for pagination controls text. */
     textStyle?: TextStyle;
-    /** Start month to display when the chart is first rendered */
+    /** Start month to display when the chart is first rendered. */
     startMonth?: Date;
   };
 }
 
 /**
- * View type determines how many months to display: 'month' (1), 'quarter' (3), 'half-year' (6), 'year' (12)
+ * View type determines how many months to display: 'month' (1), 'quarter' (3), 'half-year' (6), 'year' (12).
  *
  * @public
  */
@@ -1985,9 +2038,9 @@ export type KpiDataPoint = {
  * @public
  */
 export type KpiDataPointEventHandler = (
-  /** Data point that was clicked */
+  /** Data point that was clicked. */
   point: KpiDataPoint,
-  /** Native MouseEvent */
+  /** Native MouseEvent. */
   nativeEvent: MouseEvent,
 ) => void;
 
@@ -2047,7 +2100,7 @@ export type KpiRenderOptions = {
  * @public
  */
 export type KpiBeforeRenderHandler = (
-  /** KPI render options */
+  /** KPI render options. */
   renderOptions: KpiRenderOptions,
 ) => KpiRenderOptions;
 
@@ -2467,7 +2520,7 @@ export interface KpiStyleOptions extends Pick<BaseStyleOptions, 'width' | 'heigh
 export type ChartStyleOptions = RegularChartStyleOptions | TabularChartStyleOptions;
 
 /**
- * Style options for regular chart types
+ * Style options for regular chart types.
  *
  * @public
  */
@@ -2510,7 +2563,7 @@ export type MultiColumnValueToColorMap = {
 };
 
 /**
- * Chart type of one of the supported chart families
+ * Chart type of one of the supported chart families.
  *
  * @public
  */
@@ -2529,7 +2582,7 @@ export type ChartType =
   | TableChartType;
 
 /**
- * Chart type of the regular charts
+ * Chart type of the regular charts.
  *
  * @public
  */
@@ -2553,7 +2606,7 @@ export type SeriesChartType =
   | 'arearange';
 
 /**
- * The number of decimal places
+ * The number of decimal places.
  *
  * @public
  */
@@ -2566,41 +2619,41 @@ export type DecimalScale = number | 'auto';
  */
 export type NumberFormatConfig = {
   /**
-   * Supported formats
+   * Supported formats.
    */
   name?: 'Numbers' | 'Currency' | 'Percent';
   /**
-   * The number of decimal places
+   * The number of decimal places.
    */
   decimalScale?: DecimalScale;
   /**
    * Boolean flag whether to show an abbreviation
-   * for a number greater than or equal one trillion - e.g. 1T
+   * for a number greater than or equal one trillion - e.g. 1T.
    */
   trillion?: boolean;
   /**
    * Boolean flag whether to show an abbreviation
-   * for a number greater than or equal one billion - e.g. 1B
+   * for a number greater than or equal one billion - e.g. 1B.
    */
   billion?: boolean;
   /**
    * Boolean flag whether to show an abbreviation
-   * for a number greater than or equal one million - e.g. 1M
+   * for a number greater than or equal one million - e.g. 1M.
    */
   million?: boolean;
   /**
    * Boolean flag whether to show an abbreviation
-   * for a number greater than or equal one thousand - e.g. 1K
+   * for a number greater than or equal one thousand - e.g. 1K.
    */
   kilo?: boolean;
   /**
-   * Boolean flag whether the thousand separator is shown
+   * Boolean flag whether the thousand separator is shown.
    *
-   * If true, show the thousand separator, e.g. `1,000`. Otherwise, show `1000`
+   * If true, show the thousand separator, e.g. `1,000`. Otherwise, show `1000`.
    */
   thousandSeparator?: boolean;
   /**
-   * Boolean flag whether `symbol` is shown in front of or after the number
+   * Boolean flag whether `symbol` is shown in front of or after the number.
    *
    * If true, append `symbol` in front of the number, e.g. show `$1000` when `symbol` is `$`.
    *
@@ -2614,7 +2667,7 @@ export type NumberFormatConfig = {
 };
 
 /**
- * {@link NumberFormatConfig} with all props required
+ * {@link NumberFormatConfig} with all props required.
  */
 export type CompleteNumberFormatConfig = Required<NumberFormatConfig>;
 
@@ -2626,20 +2679,20 @@ export type CompleteNumberFormatConfig = Required<NumberFormatConfig>;
 export type ThemeOid = string;
 
 /**
- * Chart theme settings
+ * Chart theme settings.
  *
  * @public
  */
 export interface ChartThemeSettings {
-  /** Text color */
+  /** Text color. */
   textColor?: string;
-  /** Secondary text color - e.g., for the indicator chart's secondary value title */
+  /** Secondary text color - e.g., for the indicator chart's secondary value title. */
   secondaryTextColor?: string;
-  /** Background color */
+  /** Background color. */
   backgroundColor?: string;
-  /** Animation options */
+  /** Animation options. */
   animation?: {
-    /** Chart initialization animation options */
+    /** Chart initialization animation options. */
     init?: {
       /**
        * Animation duration in milliseconds.
@@ -2647,7 +2700,7 @@ export interface ChartThemeSettings {
        */
       duration?: number | 'auto';
     };
-    /** Chart redraw animation options */
+    /** Chart redraw animation options. */
     redraw?: {
       /**
        * Animation duration in milliseconds.
@@ -2659,187 +2712,187 @@ export interface ChartThemeSettings {
 }
 
 /**
- * Theme settings specific to the AI Chatbot component
+ * Theme settings specific to the AI Chatbot component.
  *
  * @public
  */
 export interface AiChatThemeSettings {
-  /** Background color of the chatbot */
+  /** Background color of the chatbot. */
   backgroundColor?: string;
-  /** Text color of the chatbot */
+  /** Text color of the chatbot. */
   primaryTextColor?: string;
-  /** Secondary text color of the chatbot */
+  /** Secondary text color of the chatbot. */
   secondaryTextColor?: string;
-  /** Primary font size for text in the chatbot */
+  /** Primary font size for text in the chatbot. */
   primaryFontSize?: [fontSize: string, lineHeight: string];
-  /** Border of the chatbot */
+  /** Border of the chatbot. */
   border?: false | string;
-  /** Border radius of the chatbot */
+  /** Border radius of the chatbot. */
   borderRadius?: false | string;
 
-  /** Settings for the main chat body */
+  /** Settings for the main chat body. */
   body?: {
-    /** Left padding of the chat body */
+    /** Left padding of the chat body. */
     paddingLeft?: string;
-    /** Right padding of the chat body */
+    /** Right padding of the chat body. */
     paddingRight?: string;
-    /** Top padding of the chat body */
+    /** Top padding of the chat body. */
     paddingTop?: string;
-    /** Bottom padding of the chat body */
+    /** Bottom padding of the chat body. */
     paddingBottom?: string;
-    /** Gap size between each message in the chat body */
+    /** Gap size between each message in the chat body. */
     gapBetweenMessages?: string;
   };
 
-  /** Settings for the chat footer */
+  /** Settings for the chat footer. */
   footer?: {
-    /** Left padding of the chat footer */
+    /** Left padding of the chat footer. */
     paddingLeft?: string;
-    /** Right padding of the chat footer */
+    /** Right padding of the chat footer. */
     paddingRight?: string;
-    /** Top padding of the chat footer */
+    /** Top padding of the chat footer. */
     paddingTop?: string;
-    /** Bottom padding of the chat footer */
+    /** Bottom padding of the chat footer. */
     paddingBottom?: string;
   };
 
-  /** Settings for user chat messages */
+  /** Settings for user chat messages. */
   userMessages?: {
-    /** Background color of user chat messages */
+    /** Background color of user chat messages. */
     backgroundColor?: string;
   };
 
-  /** Settings for system chat messages */
+  /** Settings for system chat messages. */
   systemMessages?: {
-    /** Background color of system chat messages */
+    /** Background color of system chat messages. */
     backgroundColor?: string;
   };
 
-  /** Settings for the chatbot input */
+  /** Settings for the chatbot input. */
   input?: {
-    /** Background color of the input */
+    /** Background color of the input. */
     backgroundColor?: string;
-    /** Settings to be applied on input focus */
+    /** Settings to be applied on input focus. */
     focus?: {
-      /** Outline color of the input */
+      /** Outline color of the input. */
       outlineColor?: string;
     };
   };
 
-  /** Settings for the chatbot header */
+  /** Settings for the chatbot header. */
   header?: {
-    /** Background color of the chatbot header */
+    /** Background color of the chatbot header. */
     backgroundColor?: string;
-    /** Text color of the chatbot header */
+    /** Text color of the chatbot header. */
     textColor?: string;
-    /** Settings to be applied on hover of the header */
+    /** Settings to be applied on hover of the header. */
   };
 
-  /** Settings for chatbot dropup */
+  /** Settings for chatbot dropup. */
   dropup?: {
-    /** Background color of the dropup */
+    /** Background color of the dropup. */
     backgroundColor?: string;
-    /** Box shadow of the dropup */
+    /** Box shadow of the dropup. */
     boxShadow?: string;
-    /** Border radius of the dropup */
+    /** Border radius of the dropup. */
     borderRadius?: string;
-    /** Settings for the section headers of the dropup */
+    /** Settings for the section headers of the dropup. */
     headers?: {
-      /** Text color of headers */
+      /** Text color of headers. */
       textColor?: string;
-      /** Settings to be applied on hover of the headers */
+      /** Settings to be applied on hover of the headers. */
       hover?: {
-        /** Background color of headers on hover */
+        /** Background color of headers on hover. */
         backgroundColor?: string;
       };
     };
-    /** Settings for the dropup items */
+    /** Settings for the dropup items. */
     items?: {
-      /** Text color of the dropup items */
+      /** Text color of the dropup items. */
       textColor?: string;
-      /** Settings to be applied on hover of dropup items */
+      /** Settings to be applied on hover of dropup items. */
       hover?: {
-        /** Background color of dropup items on hover */
+        /** Background color of dropup items on hover. */
         backgroundColor?: string;
       };
     };
   };
 
-  /** Settings for the chatbot suggestions */
+  /** Settings for the chatbot suggestions. */
   suggestions?: {
-    /** Text color of the chatbot suggestions */
+    /** Text color of the chatbot suggestions. */
     textColor?: string;
-    /** Background color of the chatbot suggestions */
+    /** Background color of the chatbot suggestions. */
     backgroundColor?: string;
-    /** Border of the chatbot suggestions */
+    /** Border of the chatbot suggestions. */
     border?: string;
-    /** 2-color gradient to be applied on the border */
+    /** 2-color gradient to be applied on the border. */
     borderGradient?: [string, string] | null;
-    /** Border radius of the chatbot suggestions */
+    /** Border radius of the chatbot suggestions. */
     borderRadius?: string;
-    /** Setting to be applied on hover */
+    /** Setting to be applied on hover. */
     hover?: {
-      /** Text color of the chatbot suggestions on hover */
+      /** Text color of the chatbot suggestions on hover. */
       textColor?: string;
-      /** Background color of the chatbot suggestions on hover */
+      /** Background color of the chatbot suggestions on hover. */
       backgroundColor?: string;
     };
-    /** 2-color gradient to be applied on suggestions loading animation */
+    /** 2-color gradient to be applied on suggestions loading animation. */
     loadingGradient?: [string, string];
-    /** Gap size between each suggestion item */
+    /** Gap size between each suggestion item. */
     gap?: string;
   };
 
-  /** Settings for the chatbot clickable messages */
+  /** Settings for the chatbot clickable messages. */
   clickableMessages?: {
-    /** Text color of the chatbot clickable messages */
+    /** Text color of the chatbot clickable messages. */
     textColor?: string;
-    /** Background color of the chatbot clickable messages */
+    /** Background color of the chatbot clickable messages. */
     backgroundColor?: string;
-    /** Border of the chatbot clickable messages */
+    /** Border of the chatbot clickable messages. */
     border?: false | string;
-    /** 2-color gradient to be applied on the border */
+    /** 2-color gradient to be applied on the border. */
     borderGradient?: [string, string] | null;
-    /** Setting to be applied on hover */
+    /** Setting to be applied on hover. */
     hover?: {
-      /** Text color of the chatbot clickable messages on hover */
+      /** Text color of the chatbot clickable messages on hover. */
       textColor?: string;
-      /** Background color of the chatbot clickable messages on hover */
+      /** Background color of the chatbot clickable messages on hover. */
       backgroundColor?: string;
     };
   };
 
-  /** Settings for the data topics screen */
+  /** Settings for the data topics screen. */
   dataTopics?: {
-    /** Background color of the data topics screen */
+    /** Background color of the data topics screen. */
     backgroundColor?: string;
-    /** Settings for the individual data topic items */
+    /** Settings for the individual data topic items. */
     items?: {
-      /** Text color of the data topic items */
+      /** Text color of the data topic items. */
       textColor?: string;
-      /** Background color of the data topic items */
+      /** Background color of the data topic items. */
       backgroundColor?: string;
     };
   };
 
-  /** Settings for the chatbot icons */
+  /** Settings for the chatbot icons. */
   icons?: {
-    /** Color of the chatbot icons */
+    /** Color of the chatbot icons. */
     color?: string;
-    /** Settings for feedback icons */
+    /** Settings for feedback icons. */
     feedbackIcons?: {
-      /** Background color of the feedback icons on hover */
+      /** Background color of the feedback icons on hover. */
       hoverColor?: string;
     };
   };
 
-  /** Settings for the chatbot tooltips */
+  /** Settings for the chatbot tooltips. */
   tooltips?: {
-    /** Background color of the tooltips */
+    /** Background color of the tooltips. */
     backgroundColor?: string;
-    /** Text color of the tooltips */
+    /** Text color of the tooltips. */
     textColor?: string;
-    /** Box shadow of the tooltips */
+    /** Box shadow of the tooltips. */
     boxShadow?: string;
   };
 }
@@ -2858,7 +2911,7 @@ export type ThemeSettingsFontSource =
     };
 
 /**
- * Loading font details
+ * Loading font details.
  *
  * @public
  */
@@ -2870,37 +2923,37 @@ export interface ThemeSettingsFont {
 }
 
 /**
- * Settings for fonts loading
+ * Settings for fonts loading.
  *
  * @public
  */
 export interface FontsLoaderSettings {
-  /** List of fonts */
+  /** List of fonts. */
   fonts: ThemeSettingsFont[];
 }
 
 /**
- * Text theme settings
+ * Text theme settings.
  *
  * @public
  */
 export interface TypographyThemeSettings {
-  /** Font family name to style component text */
+  /** Font family name to style component text. */
   fontFamily?: string;
-  /** Primary text color */
+  /** Primary text color. */
   primaryTextColor?: string;
-  /** Secondary text color */
+  /** Secondary text color. */
   secondaryTextColor?: string;
-  /** Hyperlink color */
+  /** Hyperlink color. */
   hyperlinkColor?: string;
-  /** Hyperlink hover color */
+  /** Hyperlink hover color. */
   hyperlinkHoverColor?: string;
-  /** Settings for font loading */
+  /** Settings for font loading. */
   fontsLoader?: FontsLoaderSettings;
 }
 
 /**
- * General theme settings
+ * General theme settings.
  *
  * @public
  */
@@ -2909,18 +2962,18 @@ export interface GeneralThemeSettings {
   brandColor?: string;
   /** Background color used for elements like tiles, etc. */
   backgroundColor?: string;
-  /** Text color for primary buttons */
+  /** Text color for primary buttons. */
   primaryButtonTextColor?: string;
-  /** Hover color for primary buttons */
+  /** Hover color for primary buttons. */
   primaryButtonHoverColor?: string;
   /**
-   * Theme settings for popover
+   * Theme settings for popover.
    *
    * @internal
    */
   popover?: PopoverThemeSettings;
   /**
-   * Theme settings for buttons
+   * Theme settings for buttons.
    *
    * @internal
    */
@@ -2953,44 +3006,44 @@ export type ShadowsTypes = 'None' | 'Light' | 'Medium' | 'Dark';
 export type AlignmentTypes = 'Left' | 'Center' | 'Right';
 
 /**
- * Widget theme settings
+ * Widget theme settings.
  *
  * @public
  */
 export type WidgetThemeSettings = {
-  /** Space between widget container edge and the chart */
+  /** Space between widget container edge and the chart. */
   spaceAround?: SpaceSizes;
-  /** Corner radius of the widget container */
+  /** Corner radius of the widget container. */
   cornerRadius?: RadiusSizes;
   /**
-   * Shadow level of the widget container
+   * Shadow level of the widget container.
    *
-   * Effective only when spaceAround is defined
+   * Effective only when spaceAround is defined.
    */
   shadow?: ShadowsTypes;
-  /** Widget container border toggle */
+  /** Widget container border toggle. */
   border?: boolean;
-  /** Widget container border color */
+  /** Widget container border color. */
   borderColor?: string;
-  /** Widget header styles */
+  /** Widget header styles. */
   header?: {
-    /** Header title text color */
+    /** Header title text color. */
     titleTextColor?: string;
-    /** Header title alignment */
+    /** Header title alignment. */
     titleAlignment?: AlignmentTypes;
-    /** Header title font size */
+    /** Header title font size. */
     titleFontSize?: number;
-    /** Toggle of the divider line between widget header and chart */
+    /** Toggle of the divider line between widget header and chart. */
     dividerLine?: boolean;
-    /** Divider line color */
+    /** Divider line color. */
     dividerLineColor?: string;
-    /** Header background color */
+    /** Header background color. */
     backgroundColor?: string;
   };
 };
 
 /**
- * Dashboard theme settings
+ * Dashboard theme settings.
  */
 export type DashboardThemeSettings = {
   backgroundColor?: string;
@@ -2999,54 +3052,54 @@ export type DashboardThemeSettings = {
   borderWidth?: number;
   borderColor?: string;
   /**
-   * Toolbar style settings for dashboard
+   * Toolbar style settings for dashboard.
    */
   toolbar?: {
-    /** Primary text color for the dashboard toolbar */
+    /** Primary text color for the dashboard toolbar. */
     primaryTextColor?: string;
-    /** Secondary text color for the dashboard toolbar */
+    /** Secondary text color for the dashboard toolbar. */
     secondaryTextColor?: string;
-    /** Background color for the dashboard toolbar */
+    /** Background color for the dashboard toolbar. */
     backgroundColor?: string;
-    /** Divider line color for the dashboard toolbar */
+    /** Divider line color for the dashboard toolbar. */
     dividerLineColor?: string;
-    /** Divider line width for the dashboard toolbar */
+    /** Divider line width for the dashboard toolbar. */
     dividerLineWidth?: number;
   };
 };
 
 /**
- * Filter theme settings
+ * Filter theme settings.
  *
  * @public
  */
 export type FilterThemeSettings = {
   panel: {
-    /** Title color */
+    /** Title color. */
     titleColor?: string;
-    /** Background color */
+    /** Background color. */
     backgroundColor?: string;
-    /** Divider line color for the filter panel */
+    /** Divider line color for the filter panel. */
     dividerLineColor?: string;
-    /** Divider line width for the filter panel */
+    /** Divider line width for the filter panel. */
     dividerLineWidth?: number;
     /**
-     * Border color for the filter panel component
+     * Border color for the filter panel component.
      *
      * **Note:** Does not apply to filter panel inside `Dashboard`
-     * use dividerLineColor and dividerLineWidth instead
+     * use dividerLineColor and dividerLineWidth instead.
      *
      * @internal
-     * */
+     */
     borderColor?: string;
     /**
-     * Border width for the filter panel component
+     * Border width for the filter panel component.
      *
      * **Note:** Does not apply to filter panel inside `Dashboard`
-     * use dividerLineColor and dividerLineWidth instead
+     * use dividerLineColor and dividerLineWidth instead.
      *
      * @internal
-     * */
+     */
     borderWidth?: number;
   };
 };
@@ -3061,11 +3114,11 @@ export enum ElementStates {
  * Represents state-based color settings for an element.
  */
 export type ElementStateColors = {
-  /** Default color */
+  /** Default color. */
   default: string;
-  /** Hover state color */
+  /** Hover state color. */
   hover?: string;
-  /** Focus state color */
+  /** Focus state color. */
   focus?: string;
 };
 
@@ -3073,120 +3126,120 @@ export type ElementStateColors = {
  * Theme settings for input elements.
  */
 export type InputThemeSettings = {
-  /** Background color */
+  /** Background color. */
   backgroundColor?: string;
-  /** Text color */
+  /** Text color. */
   textColor?: string;
-  /** Border color */
+  /** Border color. */
   borderColor?: string | ElementStateColors;
-  /** Corner radius */
+  /** Corner radius. */
   cornerRadius?: number;
-  /** Theme settings for dropdown list */
+  /** Theme settings for dropdown list. */
   dropdownList?: {
-    /** Background color */
+    /** Background color. */
     backgroundColor?: string;
-    /** Text color */
+    /** Text color. */
     textColor?: string;
-    /** Border color */
+    /** Border color. */
     borderColor?: string;
-    /** Corner radius */
+    /** Corner radius. */
     cornerRadius?: number;
-    /** Shadow */
+    /** Shadow. */
     shadow?: string;
-    /** Theme settings for dropdown list item */
+    /** Theme settings for dropdown list item. */
     item?: {
-      /** Background color */
+      /** Background color. */
       backgroundColor?: string | ElementStateColors;
-      /** Text color */
+      /** Text color. */
       textColor?: string;
     };
   };
-  /** Theme settings for datepicker */
+  /** Theme settings for datepicker. */
   datepicker?: {
-    /** Background color */
+    /** Background color. */
     backgroundColor?: string;
-    /** Text color */
+    /** Text color. */
     textColor?: string;
-    /** Corner radius */
+    /** Corner radius. */
     cornerRadius?: number;
-    /** Shadow */
+    /** Shadow. */
     shadow?: string;
-    /** Theme settings for datepicker day item */
+    /** Theme settings for datepicker day item. */
     item?: {
-      /** Background color */
+      /** Background color. */
       backgroundColor?: string | ElementStateColors;
-      /** Text color */
+      /** Text color. */
       textColor?: string | ElementStateColors;
     };
   };
 };
 
 /**
- * Theme settings for popover
+ * Theme settings for popover.
  */
 export type PopoverThemeSettings = {
-  /** Corner radius */
+  /** Corner radius. */
   cornerRadius?: number;
-  /** Shadow */
+  /** Shadow. */
   shadow?: string;
-  /** Theme settings for popover header */
+  /** Theme settings for popover header. */
   header?: {
-    /** Background color */
+    /** Background color. */
     backgroundColor?: string;
-    /** Text color */
+    /** Text color. */
     textColor?: string;
   };
-  /** Theme settings for popover footer */
+  /** Theme settings for popover footer. */
   footer?: {
-    /** Background color */
+    /** Background color. */
     backgroundColor?: string;
-    /** Text color */
+    /** Text color. */
     textColor?: string;
   };
-  /** Theme settings for popover content */
+  /** Theme settings for popover content. */
   content?: {
-    /** Background color */
+    /** Background color. */
     backgroundColor?: string;
-    /** Text color */
+    /** Text color. */
     textColor?: string;
 
-    /** Theme settings for clickable list */
+    /** Theme settings for clickable list. */
     clickableList?: {
-      /** Theme settings for clickable list item */
+      /** Theme settings for clickable list item. */
       item?: {
-        /** Text color */
+        /** Text color. */
         textColor?: string;
-        /** Background color */
+        /** Background color. */
         backgroundColor?: string;
-        /** Setting to be applied on hover */
+        /** Setting to be applied on hover. */
         hover?: {
-          /** Text color */
+          /** Text color. */
           textColor?: string;
-          /** Background color */
+          /** Background color. */
           backgroundColor?: string;
         };
       };
     };
   };
-  /** Theme settings for popover input */
+  /** Theme settings for popover input. */
   input?: InputThemeSettings;
 };
 /**
- * Theme settings for buttons
+ * Theme settings for buttons.
  */
 export type ButtonsThemeSettings = {
-  /** Theme settings for primary button */
+  /** Theme settings for primary button. */
   primary?: {
-    /** Background color */
+    /** Background color. */
     backgroundColor?: string | ElementStateColors;
-    /** Text color */
+    /** Text color. */
     textColor?: string;
   };
-  /** Theme settings for cancel button */
+  /** Theme settings for cancel button. */
   cancel?: {
-    /** Background color */
+    /** Background color. */
     backgroundColor?: string | ElementStateColors;
-    /** Text color */
+    /** Text color. */
     textColor?: string;
   };
 };
@@ -3197,33 +3250,33 @@ export type ButtonsThemeSettings = {
  * @public
  */
 export interface ThemeSettings {
-  /** Chart theme settings */
+  /** Chart theme settings. */
   chart?: ChartThemeSettings;
 
-  /** Collection of colors used to color various elements */
+  /** Collection of colors used to color various elements. */
   palette?: ColorPaletteTheme;
 
-  /** Text theme settings */
+  /** Text theme settings. */
   typography?: TypographyThemeSettings;
 
-  /** General theme settings */
+  /** General theme settings. */
   general?: GeneralThemeSettings;
 
-  /** Widget theme settings */
+  /** Widget theme settings. */
   widget?: WidgetThemeSettings;
 
   /**
-   * Dashboard theme settings
+   * Dashboard theme settings.
    *
    * @internal
    */
   dashboard?: DashboardThemeSettings;
 
-  /** Filter theme settings */
+  /** Filter theme settings. */
   filter?: FilterThemeSettings;
 
   /**
-   * Theme settings specific to the AI Chatbot component
+   * Theme settings specific to the AI Chatbot component.
    */
   aiChat?: AiChatThemeSettings;
 }
@@ -3248,115 +3301,115 @@ export type CompleteThemeSettingsInternal = DeepRequired<Omit<ThemeSettings, 'ty
  * @public
  */
 export type CompleteThemeSettings = {
-  /** Chart theme settings */
+  /** Chart theme settings. */
   chart: {
-    /** Text color */
+    /** Text color. */
     textColor: string;
-    /** Secondary text color */
+    /** Secondary text color. */
     secondaryTextColor: string;
-    /** Background color */
+    /** Background color. */
     backgroundColor: string;
-    /** Animation options */
+    /** Animation options. */
     animation: {
-      /** Chart initialization animation options */
+      /** Chart initialization animation options. */
       init: {
-        /** Animation duration in milliseconds */
+        /** Animation duration in milliseconds. */
         duration: number | 'auto';
       };
-      /** Chart redraw animation options */
+      /** Chart redraw animation options. */
       redraw: {
-        /** Animation duration in milliseconds */
+        /** Animation duration in milliseconds. */
         duration: number | 'auto';
       };
     };
   };
-  /** Collection of colors used to color various elements */
+  /** Collection of colors used to color various elements. */
   palette: {
-    /** Set of colors used to color chart elements */
+    /** Set of colors used to color chart elements. */
     variantColors: Color[];
   };
-  /** Text theme settings */
+  /** Text theme settings. */
   typography: {
-    /** Font family name to style component text */
+    /** Font family name to style component text. */
     fontFamily: string;
-    /** Primary text color */
+    /** Primary text color. */
     primaryTextColor: string;
-    /** Secondary text color */
+    /** Secondary text color. */
     secondaryTextColor: string;
-    /** Hyperlink color */
+    /** Hyperlink color. */
     hyperlinkColor: string;
-    /** Hyperlink hover color */
+    /** Hyperlink hover color. */
     hyperlinkHoverColor: string;
-    /** Settings for font loading */
+    /** Settings for font loading. */
     fontsLoader?: FontsLoaderSettings;
   };
-  /** General theme settings */
+  /** General theme settings. */
   general: {
     /** Main color used for various elements like primary buttons, switches, etc. */
     brandColor: string;
     /** Background color used for elements like tiles, etc. */
     backgroundColor: string;
-    /** Text color for primary buttons */
+    /** Text color for primary buttons. */
     primaryButtonTextColor: string;
-    /** Hover color for primary buttons */
+    /** Hover color for primary buttons. */
     primaryButtonHoverColor: string;
   };
-  /** Widget theme settings */
+  /** Widget theme settings. */
   widget: {
-    /** Space between widget container edge and the chart */
+    /** Space between widget container edge and the chart. */
     spaceAround: SpaceSizes;
-    /** Corner radius of the widget container */
+    /** Corner radius of the widget container. */
     cornerRadius: RadiusSizes;
-    /** Shadow level of the widget container */
+    /** Shadow level of the widget container. */
     shadow: ShadowsTypes;
-    /** Widget container border toggle */
+    /** Widget container border toggle. */
     border: boolean;
-    /** Widget container border color */
+    /** Widget container border color. */
     borderColor: string;
-    /** Widget header styles */
+    /** Widget header styles. */
     header: {
-      /** Header title text color */
+      /** Header title text color. */
       titleTextColor: string;
-      /** Header title alignment */
+      /** Header title alignment. */
       titleAlignment: AlignmentTypes;
-      /** Header title font size */
+      /** Header title font size. */
       titleFontSize: number;
-      /** Toggle of the divider line between widget header and chart */
+      /** Toggle of the divider line between widget header and chart. */
       dividerLine: boolean;
-      /** Divider line color */
+      /** Divider line color. */
       dividerLineColor: string;
-      /** Header background color */
+      /** Header background color. */
       backgroundColor: string;
     };
   };
-  /** Filter theme settings */
+  /** Filter theme settings. */
   filter: {
     panel: {
-      /** Title color */
+      /** Title color. */
       titleColor: string;
-      /** Background color */
+      /** Background color. */
       backgroundColor: string;
-      /** Divider line color for the filter panel */
+      /** Divider line color for the filter panel. */
       dividerLineColor: string;
-      /** Divider line width for the filter panel */
+      /** Divider line width for the filter panel. */
       dividerLineWidth: number;
     };
   };
-  /** Theme settings specific to the AI Chatbot component */
+  /** Theme settings specific to the AI Chatbot component. */
   aiChat: {
-    /** Background color of the chatbot */
+    /** Background color of the chatbot. */
     backgroundColor: string;
-    /** Text color of the chatbot */
+    /** Text color of the chatbot. */
     primaryTextColor: string;
-    /** Secondary text color of the chatbot */
+    /** Secondary text color of the chatbot. */
     secondaryTextColor: string;
-    /** Primary font size for text in the chatbot */
+    /** Primary font size for text in the chatbot. */
     primaryFontSize: [fontSize: string, lineHeight: string];
-    /** Border of the chatbot */
+    /** Border of the chatbot. */
     border: false | string;
-    /** Border radius of the chatbot */
+    /** Border radius of the chatbot. */
     borderRadius: false | string;
-    /** Settings for the main chat body */
+    /** Settings for the main chat body. */
     body: {
       paddingLeft: string;
       paddingRight: string;
@@ -3364,34 +3417,34 @@ export type CompleteThemeSettings = {
       paddingBottom: string;
       gapBetweenMessages: string;
     };
-    /** Settings for the chat footer */
+    /** Settings for the chat footer. */
     footer: {
       paddingLeft: string;
       paddingRight: string;
       paddingTop: string;
       paddingBottom: string;
     };
-    /** Settings for user chat messages */
+    /** Settings for user chat messages. */
     userMessages: {
       backgroundColor: string;
     };
-    /** Settings for system chat messages */
+    /** Settings for system chat messages. */
     systemMessages: {
       backgroundColor: string;
     };
-    /** Settings for the chatbot input */
+    /** Settings for the chatbot input. */
     input: {
       backgroundColor: string;
       focus: {
         outlineColor: string;
       };
     };
-    /** Settings for the chatbot header */
+    /** Settings for the chatbot header. */
     header: {
       backgroundColor: string;
       textColor: string;
     };
-    /** Settings for chatbot dropup */
+    /** Settings for chatbot dropup. */
     dropup: {
       backgroundColor: string;
       boxShadow: string;
@@ -3409,7 +3462,7 @@ export type CompleteThemeSettings = {
         };
       };
     };
-    /** Settings for the chatbot suggestions */
+    /** Settings for the chatbot suggestions. */
     suggestions: {
       textColor: string;
       backgroundColor: string;
@@ -3423,7 +3476,7 @@ export type CompleteThemeSettings = {
       loadingGradient: [string, string];
       gap: string;
     };
-    /** Settings for the chatbot clickable messages */
+    /** Settings for the chatbot clickable messages. */
     clickableMessages: {
       textColor: string;
       backgroundColor: string;
@@ -3434,7 +3487,7 @@ export type CompleteThemeSettings = {
         backgroundColor: string;
       };
     };
-    /** Settings for the data topics screen */
+    /** Settings for the data topics screen. */
     dataTopics: {
       backgroundColor: string;
       items: {
@@ -3442,14 +3495,14 @@ export type CompleteThemeSettings = {
         backgroundColor: string;
       };
     };
-    /** Settings for the chatbot icons */
+    /** Settings for the chatbot icons. */
     icons: {
       color: string;
       feedbackIcons: {
         hoverColor: string;
       };
     };
-    /** Settings for the chatbot tooltips */
+    /** Settings for the chatbot tooltips. */
     tooltips: {
       backgroundColor: string;
       textColor: string;
@@ -3476,50 +3529,50 @@ export type WidgetStyleOptions =
       WidgetContainerStyleOptions;
 
 /**
- * Style settings defining the look and feel of widget itself and widget header
+ * Style settings defining the look and feel of widget itself and widget header.
  *
  * @public
  */
 export interface WidgetContainerStyleOptions {
-  /** Space between widget container edge and the chart */
+  /** Space between widget container edge and the chart. */
   spaceAround?: SpaceSizes;
-  /** Corner radius of the widget container */
+  /** Corner radius of the widget container. */
   cornerRadius?: RadiusSizes;
   /**
-   * Shadow level of the widget container
+   * Shadow level of the widget container.
    *
-   * Effective only when spaceAround is defined
+   * Effective only when spaceAround is defined.
    */
   shadow?: ShadowsTypes;
-  /** Widget container border toggle */
+  /** Widget container border toggle. */
   border?: boolean;
-  /** Widget container border color */
+  /** Widget container border color. */
   borderColor?: string;
   /**
-   * Widget background color
+   * Widget background color.
    *
-   * Affects chart background color as well
+   * Affects chart background color as well.
    */
   backgroundColor?: string;
-  /** Widget header styles */
+  /** Widget header styles. */
   header?: {
-    /** Header visibility toggle */
+    /** Header visibility toggle. */
     hidden?: boolean;
-    /** Header title text color */
+    /** Header title text color. */
     titleTextColor?: string;
-    /** Header title alignment */
+    /** Header title alignment. */
     titleAlignment?: AlignmentTypes;
-    /** Toggle of the divider line between widget header and chart */
+    /** Toggle of the divider line between widget header and chart. */
     dividerLine?: boolean;
-    /** Divider line color */
+    /** Divider line color. */
     dividerLineColor?: string;
-    /** Header background color */
+    /** Header background color. */
     backgroundColor?: string;
   };
 }
 
 /**
- * Configuration options that define functional style of the various elements of the Nlq Chart Widget
+ * Configuration options that define functional style of the various elements of the Nlq Chart Widget.
  *
  * @sisenseInternal
  */
@@ -3530,7 +3583,7 @@ export type NlqChartWidgetStyleOptions = {
 };
 
 /**
- * Style settings defining the look and feel of the widget created in Fusion
+ * Style settings defining the look and feel of the widget created in Fusion.
  *
  * @public
  */
@@ -3538,9 +3591,9 @@ export interface WidgetByIdStyleOptions extends WidgetContainerStyleOptions {
   /**
    * Total width of the component, which is considered in the following order of priority:
    *
-   * 1. Value passed to this property (in pixels)
-   * 2. Width of the container wrapping this component
-   * 3. Default value as specified per chart type
+   * 1. Value passed to this property (in pixels).
+   * 2. Width of the container wrapping this component.
+   * 3. Default value as specified per chart type.
    *
    */
   width?: number;
@@ -3548,27 +3601,27 @@ export interface WidgetByIdStyleOptions extends WidgetContainerStyleOptions {
    * Total height of the component, which is considered in the following order of priority:
    *
    * 1. Value passed to this property (in pixels).
-   * 2. Height of the container wrapping this component
-   * 3. Default value as specified per chart type
+   * 2. Height of the container wrapping this component.
+   * 3. Default value as specified per chart type.
    */
   height?: number;
 }
 /**
- * Style settings defining the look and feel of ChartWidget
+ * Style settings defining the look and feel of ChartWidget.
  *
  * @public
  */
 export type ChartWidgetStyleOptions = ChartStyleOptions & WidgetContainerStyleOptions;
 
 /**
- * Style settings defining the look and feel of PivotTableWidget
+ * Style settings defining the look and feel of PivotTableWidget.
  *
  * @public
  */
 export type PivotTableWidgetStyleOptions = PivotTableStyleOptions & WidgetContainerStyleOptions;
 
 /**
- * Style settings defining the look and feel of TextWidget
+ * Style settings defining the look and feel of TextWidget.
  *
  * @public
  */
@@ -3577,13 +3630,13 @@ export type TextWidgetStyleOptions = {
   vAlign: `valign-${'middle' | 'top' | 'bottom'}`;
   bgColor: string;
   /**
-   * Widget header styles
+   * Widget header styles.
    *
    * @internal
    */
   header?: {
     /**
-     * Header visibility toggle
+     * Header visibility toggle.
      *
      * @internal
      */
@@ -3592,7 +3645,7 @@ export type TextWidgetStyleOptions = {
 };
 
 /**
- * Style settings defining the look and feel of CustomWidget
+ * Style settings defining the look and feel of CustomWidget.
  *
  * @public
  */
@@ -3628,12 +3681,12 @@ export declare type Color = string | null;
  * @public
  */
 export declare type ColorPaletteTheme = {
-  /** Set of colors used to color chart elements */
+  /** Set of colors used to color chart elements. */
   variantColors: Color[];
 };
 
 /**
- * Configuration for the drilldown
+ * Configuration for the drilldown.
  *
  * @public
  */
@@ -3642,12 +3695,12 @@ export type DrilldownOptions = {
    * Dimensions and hierarchies available for drilldown on.
    */
   drilldownPaths?: (Attribute | Hierarchy | HierarchyId)[];
-  /** Current selections for multiple drilldowns */
+  /** Current selections for multiple drilldowns. */
   drilldownSelections?: DrilldownSelection[];
 };
 
 /**
- * Configuration for the pivot table drilldown
+ * Configuration for the pivot table drilldown.
  *
  * @public
  */
@@ -3656,48 +3709,48 @@ export type PivotTableDrilldownOptions =
   | PivotTableNonSelectableDrilldownOptions;
 
 /**
- * Configuration for the pivot table drilldown with initial target and selections defined
+ * Configuration for the pivot table drilldown with initial target and selections defined.
  *
  * @public
  */
 export type PivotTableSelectableDrilldownOptions = {
-  /** Dimensions and hierarchies available for drilldown on */
+  /** Dimensions and hierarchies available for drilldown on. */
   drilldownPaths?: (Attribute | Hierarchy | HierarchyId)[];
-  /** Current selections for multiple drilldowns */
+  /** Current selections for multiple drilldowns. */
   drilldownSelections: DrilldownSelection[];
   /**
-   * Current pivot table data option target for the drilldown
+   * Current pivot table data option target for the drilldown.
    *
    * Can be either:
-   * - An `Attribute` directly (when you know the specific attribute to target)
-   * - A `DataOptionLocation` (when you need to reference a data option by its position in the data options structure)
+   * - An `Attribute` directly (when you know the specific attribute to target).
+   * - A `DataOptionLocation` (when you need to reference a data option by its position in the data options structure).
    */
   drilldownTarget: Attribute | DataOptionLocation;
 };
 
 /**
- * Configuration for the pivot table drilldown without initial target and selections
+ * Configuration for the pivot table drilldown without initial target and selections.
  *
  * @public
  */
 export type PivotTableNonSelectableDrilldownOptions = {
-  /** Dimensions and hierarchies available for drilldown on */
+  /** Dimensions and hierarchies available for drilldown on. */
   drilldownPaths?: (Attribute | Hierarchy | HierarchyId)[];
-  /** Current selections for multiple drilldowns */
+  /** Current selections for multiple drilldowns. */
   drilldownSelections?: never;
-  /** Current pivot table data option target for the drilldown */
+  /** Current pivot table data option target for the drilldown. */
   drilldownTarget?: never;
 };
 
 /**
- * Selection for the drilldown
+ * Selection for the drilldown.
  *
  * @public
  */
 export type DrilldownSelection = {
-  /** Points selected for drilldown */
+  /** Points selected for drilldown. */
   points: ChartDataPoint[];
-  /** Dimension to drilldown to */
+  /** Dimension to drilldown to. */
   nextDimension: Attribute;
 };
 
@@ -3717,9 +3770,9 @@ export type DataOptionLocation = {
    * Data option location name that identifies the property containing the data option.
    *
    * Examples:
-   * - PivotTable: `'rows'` | `'columns'` | `'values'`
-   * - Cartesian charts: `'category'` | `'value'` | `'breakBy'`
-   * - Scatter charts: `'x'` | `'y'` | `'breakByPoint'` | `'breakByColor'` | `'size'`
+   * - PivotTable: `'rows'` | `'columns'` | `'values'`.
+   * - Cartesian charts: `'category'` | `'value'` | `'breakBy'`.
+   * - Scatter charts: `'x'` | `'y'` | `'breakByPoint'` | `'breakByColor'` | `'size'`.
    */
   dataOptionName:
     | 'rows'
@@ -3789,7 +3842,7 @@ export type HighchartsBasedChartDataPoint =
   | CalendarHeatmapDataPoint;
 
 /**
- * Abstract event handler for data point click event
+ * Abstract event handler for data point click event.
  */
 export type ChartDataPointEventHandler = (
   point: ChartDataPoint,
@@ -3802,23 +3855,23 @@ export type ChartDataPointEventHandler = (
  * @public
  */
 export type DataPoint = {
-  /** Value of the data point */
+  /** Value of the data point. */
   value?: string | number;
-  /** Categorical value of the data point */
+  /** Categorical value of the data point. */
   categoryValue?: string | number;
-  /** Display value of categorical value of the data point */
+  /** Display value of categorical value of the data point. */
   categoryDisplayValue?: string;
-  /** Series associated with the data point */
+  /** Series associated with the data point. */
   seriesValue?: string | number;
   /**
    * A collection of data point entries that represents values for all related `dataOptions`.
    */
   entries?: {
-    /** Data point entries for the `category` data options */
+    /** Data point entries for the `category` data options. */
     category: DataPointEntry[];
-    /** Data point entries for the `value` data options */
+    /** Data point entries for the `value` data options. */
     value: DataPointEntry[];
-    /** Data point entries for the `breakBy` data options */
+    /** Data point entries for the `breakBy` data options. */
     breakBy?: DataPointEntry[];
   };
 };
@@ -3836,16 +3889,16 @@ export type DataPointEntry = BasicDataPointEntry | AttributeDataPointEntry | Mea
  * @public
  */
 export interface BasicDataPointEntry {
-  /** The data option associated with this entry */
+  /** The data option associated with this entry. */
   dataOption: Column | StyledColumn | MeasureColumn | CalculatedMeasureColumn | StyledMeasureColumn;
   /**
-   * The location of the data option in the data options structure
+   * The location of the data option in the data options structure.
    * @internal
    */
   dataOptionLocation?: DataOptionLocation;
-  /** The raw value of the data point */
+  /** The raw value of the data point. */
   value: string | number;
-  /** The formatted value of the data point */
+  /** The formatted value of the data point. */
   displayValue?: string;
 }
 
@@ -3855,7 +3908,7 @@ export interface BasicDataPointEntry {
  * @public
  */
 export interface AttributeDataPointEntry extends BasicDataPointEntry {
-  /** The attribute associated with this data point entry */
+  /** The attribute associated with this data point entry. */
   attribute: Attribute;
 }
 
@@ -3865,7 +3918,7 @@ export interface AttributeDataPointEntry extends BasicDataPointEntry {
  * @public
  */
 export interface MeasureDataPointEntry extends BasicDataPointEntry {
-  /** The measure associated with this data point entry */
+  /** The measure associated with this data point entry. */
   measure: Measure;
 }
 
@@ -3875,29 +3928,29 @@ export interface MeasureDataPointEntry extends BasicDataPointEntry {
  * @public
  */
 export type ScatterDataPoint = {
-  /** Value of the x axis */
+  /** Value of the x axis. */
   x?: string | number;
-  /** Value of the y axis */
+  /** Value of the y axis. */
   y?: string | number;
-  /** Size of the data point */
+  /** Size of the data point. */
   size?: number;
-  /** Value of the break by point */
+  /** Value of the break by point. */
   breakByPoint?: string;
-  /** Value of the break by color */
+  /** Value of the break by color. */
   breakByColor?: string;
   /**
    * A collection of data point entries that represents values for all related `dataOptions`.
    */
   entries?: {
-    /** Data point entry for the `x` data options */
+    /** Data point entry for the `x` data options. */
     x?: DataPointEntry;
-    /** Data point entry for the `y` data options */
+    /** Data point entry for the `y` data options. */
     y?: DataPointEntry;
-    /** Data point entry for the `size` data options */
+    /** Data point entry for the `size` data options. */
     size?: DataPointEntry;
-    /** Data point entry for the `breakByPoint` data options */
+    /** Data point entry for the `breakByPoint` data options. */
     breakByPoint?: DataPointEntry;
-    /** Data point entry for the `breakByColor` data options */
+    /** Data point entry for the `breakByColor` data options. */
     breakByColor?: DataPointEntry;
   };
 };
@@ -3908,31 +3961,31 @@ export type ScatterDataPoint = {
  * @public
  */
 export type BoxplotDataPoint = {
-  /** Value of the box minimum */
+  /** Value of the box minimum. */
   boxMin?: number;
-  /** Value of the box median */
+  /** Value of the box median. */
   boxMedian?: number;
-  /** Value of the box maximum */
+  /** Value of the box maximum. */
   boxMax?: number;
-  /** Value of the box minimal whisker */
+  /** Value of the box minimal whisker. */
   whiskerMin?: number;
-  /** Value of the box maximal whisker */
+  /** Value of the box maximal whisker. */
   whiskerMax?: number;
-  /** Value of the category for the data point */
+  /** Value of the category for the data point. */
   categoryValue?: string | number;
-  /** Display value of category of the data point */
+  /** Display value of category of the data point. */
   categoryDisplayValue?: string;
-  /** Value of the outlier */
+  /** Value of the outlier. */
   outlier?: number;
   /**
    * A collection of data point entries that represents values for all related `dataOptions`.
    */
   entries?: {
-    /** Data point entries for the `category` data options */
+    /** Data point entries for the `category` data options. */
     category: DataPointEntry[];
-    /** Data point entries for the `value` data options */
+    /** Data point entries for the `value` data options. */
     value: DataPointEntry[];
-    /** Data point entries for the `outliers` data options */
+    /** Data point entries for the `outliers` data options. */
     outliers: DataPointEntry[];
   };
 };
@@ -3947,13 +4000,13 @@ export type IndicatorDataPoint = {
    * A collection of data point entries that represents values for all related `dataOptions`.
    */
   entries?: {
-    /** Data point entry for the `value` data options */
+    /** Data point entry for the `value` data options. */
     value?: DataPointEntry;
-    /** Data point entry for the `secondary` data options */
+    /** Data point entry for the `secondary` data options. */
     secondary?: DataPointEntry;
-    /** Data point entry for the `min` data options */
+    /** Data point entry for the `min` data options. */
     min?: DataPointEntry;
-    /** Data point entry for the `max` data options */
+    /** Data point entry for the `max` data options. */
     max?: DataPointEntry;
   };
 };
@@ -3968,9 +4021,9 @@ export type CalendarHeatmapDataPoint = {
    * A collection of data point entries that represents values for all related `dataOptions`.
    */
   entries?: {
-    /** Data point entry for the `date` data options */
+    /** Data point entry for the `date` data options. */
     date: DataPointEntry;
-    /** Data point entry for the `value` data options */
+    /** Data point entry for the `value` data options. */
     value?: DataPointEntry;
   };
 };
@@ -3981,7 +4034,7 @@ export type CalendarHeatmapDataPoint = {
  * @internal
  */
 export type TextWidgetDataPoint = {
-  /** HTML content of the text widget */
+  /** HTML content of the text widget. */
   html?: string;
 };
 
@@ -3992,26 +4045,26 @@ export type TextWidgetDataPoint = {
  */
 export type PivotTableDataPoint = {
   /**
-   * Boolean flag that defines if the data point is a data cell
+   * Boolean flag that defines if the data point is a data cell.
    */
   isDataCell: boolean;
   /**
-   * Boolean flag that defines if the data point is a caption cell
+   * Boolean flag that defines if the data point is a caption cell.
    */
   isCaptionCell: boolean;
   /**
-   * Boolean flag that defines if the data point is a total cell (subtotal or grandtotal)
+   * Boolean flag that defines if the data point is a total cell (subtotal or grandtotal).
    */
   isTotalCell: boolean;
   /**
    * A collection of data point entries that represents values for all related `dataOptions`.
    */
   entries: {
-    /** Data point entries for the `rows` data options */
+    /** Data point entries for the `rows` data options. */
     rows?: DataPointEntry[];
-    /** Data point entries for the `columns` data options */
+    /** Data point entries for the `columns` data options. */
     columns?: DataPointEntry[];
-    /** Data point entries for the `values` data options */
+    /** Data point entries for the `values` data options. */
     values?: DataPointEntry[];
   };
 };
@@ -4026,9 +4079,9 @@ export type AreamapDataPoint = GeoDataElement & {
    * A collection of data point entries that represents values for all related `dataOptions`.
    */
   entries?: {
-    /** Data point entries for the `geo` data options */
+    /** Data point entries for the `geo` data options. */
     geo: DataPointEntry[];
-    /** Data point entries for the `color` data options */
+    /** Data point entries for the `color` data options. */
     color: DataPointEntry[];
   };
 };
@@ -4039,25 +4092,25 @@ export type AreamapDataPoint = GeoDataElement & {
  * @public
  */
 export type ScattermapDataPoint = {
-  /** Location name displayed on marker */
+  /** Location name displayed on marker. */
   displayName: string;
-  /** Array with categories strings used for location definition */
+  /** Array with categories strings used for location definition. */
   categories: string[];
-  /** Numeric measure value */
+  /** Numeric measure value. */
   value: number;
-  /** Location coordinates */
+  /** Location coordinates. */
   coordinates: Coordinates;
   /**
    * A collection of data point entries that represents values for all related `dataOptions`.
    */
   entries?: {
-    /** Data point entries for the `geo` data options */
+    /** Data point entries for the `geo` data options. */
     geo: DataPointEntry[];
-    /** Data point entry for the `size` data options */
+    /** Data point entry for the `size` data options. */
     size?: DataPointEntry;
-    /** Data point entry for the `colorBy` data options */
+    /** Data point entry for the `colorBy` data options. */
     colorBy?: DataPointEntry;
-    /** Data point entry for the `details` data options */
+    /** Data point entry for the `details` data options. */
     details?: DataPointEntry;
   };
 };
@@ -4105,9 +4158,9 @@ export type CustomWidgetDataPoint<
 export type CustomWidgetDataPointEventHandler<
   T extends AbstractDataPointWithEntries = AbstractDataPointWithEntries,
 > = (
-  /** Data point that was clicked */
+  /** Data point that was clicked. */
   point: CustomWidgetDataPoint<T>,
-  /** Native browser event */
+  /** Native browser event. */
   nativeEvent: PointerEvent | MouseEvent,
 ) => void;
 
@@ -4120,9 +4173,9 @@ export type CustomWidgetDataPointEventHandler<
 export type CustomWidgetDataPointContextMenuHandler<
   T extends AbstractDataPointWithEntries = AbstractDataPointWithEntries,
 > = (
-  /** Data point that triggered the context menu */
+  /** Data point that triggered the context menu. */
   point: CustomWidgetDataPoint<T>,
-  /** Native browser event */
+  /** Native browser event. */
   nativeEvent: MouseEvent,
 ) => void;
 
@@ -4142,9 +4195,9 @@ export type CustomWidgetDataPointContextMenuHandler<
 export type CustomWidgetDataPointsEventHandler<
   T extends AbstractDataPointWithEntries = AbstractDataPointWithEntries,
 > = (
-  /** Data points that were selected */
+  /** Data points that were selected. */
   points: CustomWidgetDataPoint<T>[],
-  /** Native browser event */
+  /** Native browser event. */
   nativeEvent: MouseEvent,
 ) => void;
 
@@ -4158,21 +4211,21 @@ export interface CustomWidgetEventProps<
   DataPoint extends AbstractDataPointWithEntries = AbstractDataPointWithEntries,
 > {
   /**
-   * Click handler callback for a data point
+   * Click handler callback for a data point.
    *
    * @category Callbacks
    */
   onDataPointClick?: CustomWidgetDataPointEventHandler<DataPoint>;
 
   /**
-   * Context menu handler callback for a data point
+   * Context menu handler callback for a data point.
    *
    * @category Callbacks
    */
   onDataPointContextMenu?: CustomWidgetDataPointContextMenuHandler<DataPoint>;
 
   /**
-   * Handler callback for selection of multiple data points
+   * Handler callback for selection of multiple data points.
    *
    * @category Callbacks
    */
@@ -4184,7 +4237,7 @@ export type { AbstractDataPointWithEntries } from '@/domains/dashboarding/common
  * This is the minimum definition of Highcharts
  * events, Series, and Point that we require. As
  * we add more capabilities we may add more to
- * these type definitions
+ * these type definitions.
  */
 export type HighchartsPointerEvent = PointerEvent & {
   point: HighchartsPoint;
@@ -4271,40 +4324,40 @@ export type SeriesWithAlerts<T> = {
 
 /**
  * Context menu position coordinates
- * Used in {@link @sisense/sdk-ui!ContextMenuProps | `ContextMenuProps`}
+ * Used in {@link @sisense/sdk-ui!ContextMenuProps | `ContextMenuProps`}.
  *
  * @public
  */
 export type MenuPosition = {
-  /** Horizontal position */
+  /** Horizontal position. */
   left: number;
-  /** Vertical position */
+  /** Vertical position. */
   top: number;
 };
 
 /**
  * Menu alignment configuration for positioning
- * Used in {@link @sisense/sdk-ui!ContextMenuProps | `ContextMenuProps`}
+ * Used in {@link @sisense/sdk-ui!ContextMenuProps | `ContextMenuProps`}.
  */
 export type MenuAlignment = {
-  /** Vertical alignment of the menu relative to its anchor point */
+  /** Vertical alignment of the menu relative to its anchor point. */
   vertical?: 'top' | 'bottom';
-  /** Horizontal alignment of the menu relative to its anchor point */
+  /** Horizontal alignment of the menu relative to its anchor point. */
   horizontal?: 'left' | 'right';
 };
 
 /**
  * Context menu section
- * Used in {@link @sisense/sdk-ui!ContextMenuProps | `ContextMenuProps`}
+ * Used in {@link @sisense/sdk-ui!ContextMenuProps | `ContextMenuProps`}.
  *
  * @public
  */
 export type MenuItemSection = {
   /** @internal */
   readonly id?: string;
-  /** Optional section title */
+  /** Optional section title. */
   sectionTitle?: string;
-  /** Optional list of menu items */
+  /** Optional list of menu items. */
   items?: {
     key?: string | number;
     onClick?: () => void;
@@ -4321,38 +4374,38 @@ export type MenuItemSection = {
 };
 
 /**
- * Result of custom drilldown execution
+ * Result of custom drilldown execution.
  *
  * User provides selected points and desired category to drilldown to
- * and receives set of filters to apply and new category to display
+ * and receives set of filters to apply and new category to display.
  *
  * @public
  */
 export type CustomDrilldownResult = {
   /**
-   * The drilldown filters that should be applied to the next drilldown
+   * The drilldown filters that should be applied to the next drilldown.
    */
   drilldownFilters: MembersFilter[];
   /**
-   * New dimension that should replace the current dimension
+   * New dimension that should replace the current dimension.
    */
   drilldownDimension: Attribute;
   /**
-   * Callback to provide next points to drilldown to
+   * Callback to provide next points to drilldown to.
    */
   onDataPointsSelected: DataPointsEventHandler;
   /**
-   * Callback to open context menu
+   * Callback to open context menu.
    */
   onContextMenu: (menuPosition: MenuPosition) => void;
   /**
-   * Breadcrumbs that only allow for selection slicing, clearing, & navigation
+   * Breadcrumbs that only allow for selection slicing, clearing, & navigation.
    */
   breadcrumbsComponent?: JSX.Element;
 };
 
 /**
- * A config that defines the behavior of the loading indicator
+ * A config that defines the behavior of the loading indicator.
  *
  * @public
  */
@@ -4364,7 +4417,7 @@ export type LoadingIndicatorConfig = {
    */
   delay?: number;
   /**
-   * Boolean flag that defines if the loading indicator should be shown
+   * Boolean flag that defines if the loading indicator should be shown.
    */
   enabled?: boolean;
   /**
@@ -4455,7 +4508,7 @@ export type CustomTranslationObject = {
 };
 
 /**
- * Translation Configuration
+ * Translation Configuration.
  *
  * @public
  */

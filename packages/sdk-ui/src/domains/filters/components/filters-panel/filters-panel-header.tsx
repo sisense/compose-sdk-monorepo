@@ -4,7 +4,7 @@ import styled from '@emotion/styled';
 import Button from '@mui/material/Button';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 import { PlusIcon } from '@/shared/icons/plus-icon';
 
 const PanelHeader = styled.div<Themable>`

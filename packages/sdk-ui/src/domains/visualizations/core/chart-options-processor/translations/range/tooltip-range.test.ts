@@ -1,10 +1,10 @@
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 import { describe, expect, it, vi } from 'vitest';
 
 import { translation } from '../../../../../../infra/translation/resources/en';
 import { colorChineseSilver, colorWhite } from '../../../chart-data-options/coloring/consts';
-import { RangeChartDataOptionsInternal } from '../../../chart-data-options/types';
-import { HighchartsDataPointContext } from '../tooltip-utils';
+import type { RangeChartDataOptionsInternal } from '../../../chart-data-options/types';
+import type { HighchartsDataPointContext } from '../tooltip-utils';
 import { getRangeTooltipSettings } from './tooltip-range';
 
 vi.mock('../tooltip', () => ({
@@ -386,7 +386,7 @@ describe('getRangeTooltipSettings', () => {
           high: 150,
           low: 50,
           custom: {
-            xDisplayValue: ['WEEK-31', '03.08.11'] as any,
+            xDisplayValue: ['WEEK-31', '03.08.11'],
           },
         },
         x: '03.08.11',

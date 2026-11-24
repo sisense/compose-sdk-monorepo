@@ -6,7 +6,7 @@ title: THEME_CONFIG_TOKEN
 
 > **`const`** **THEME\_CONFIG\_TOKEN**: `InjectionToken`\< [`ThemeConfig`](../type-aliases/type-alias.ThemeConfig.md) \>
 
-Token used to inject [ThemeConfig](../type-aliases/type-alias.ThemeConfig.md) into your application
+Token used to inject [ThemeConfig](../type-aliases/type-alias.ThemeConfig.md) into your application.
 
 ## Example
 

@@ -1,27 +1,20 @@
-import {
-  analyticsFactory,
-  Attribute,
-  Column,
-  Measure,
-  MeasureColumn,
-  measureFactory,
-} from '@sisense/sdk-data';
+import type { Attribute, Column, Measure, MeasureColumn } from '@sisense/sdk-data';
+import { analyticsFactory, measureFactory } from '@sisense/sdk-data';
 import { describe } from 'vitest';
 
-import { ChartType } from '../../../../types';
+import type { ChartType } from '../../../../types';
 import {
   getAttributes,
   getMeasures,
   translateChartDataOptions,
   translatePivotTableDataOptions,
 } from './translate-data-options';
-import {
+import type {
   AnyColumn,
   BoxplotChartCustomDataOptions,
   BoxplotChartDataOptions,
   CartesianChartDataOptions,
   CategoricalChartDataOptions,
-  ChartDataOptions,
   IndicatorChartDataOptions,
   PivotTableDataOptions,
   ScatterChartDataOptions,
@@ -299,7 +292,7 @@ describe('translate data options', () => {
   it('Should throw error if unsupported chartType provided', () => {
     let isErrorThrew = false;
     try {
-      translateChartDataOptions('test' as ChartType, {} as ChartDataOptions);
+      translateChartDataOptions('test' as ChartType, {});
     } catch (e) {
       isErrorThrew = true;
     }

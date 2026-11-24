@@ -4,10 +4,11 @@ import styled from '@emotion/styled';
 import Popper from '@mui/material/Popper';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider/theme-context';
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 import LoadingSpinner from '@/shared/components/loading-spinner';
 
-import DropupSection, { DropupSectionProps } from './common/dropup-section.js';
+import type { DropupSectionProps } from './common/dropup-section.js';
+import DropupSection from './common/dropup-section.js';
 
 const PopupContent = styled.div<Themable>`
   font-family: ${({ theme }) => theme.typography.fontFamily};

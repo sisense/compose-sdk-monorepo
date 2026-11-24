@@ -7,8 +7,8 @@ import cloneDeep from 'lodash-es/cloneDeep';
 import { usePrevious } from '@/shared/hooks/use-previous';
 
 import { applyOnReadyToHighchartsOptions } from './apply-on-ready-to-highcharts-options';
-import { HighchartsEventOptions } from './chart-options-processor/apply-event-handlers';
-import {
+import type { HighchartsEventOptions } from './chart-options-processor/apply-event-handlers';
+import type {
   HighchartsOptions,
   HighchartsOptionsInternal,
   SeriesType,
@@ -82,7 +82,7 @@ const defaultContainerProps = {
 };
 
 /**
- * Renders a Highcharts chart with optimized behavior
+ * Renders a Highcharts chart with optimized behavior.
  *
  * This component wraps the `HighchartsReact` component and ensures efficient re-renders
  * by detecting key changes that require chart re-initialization.

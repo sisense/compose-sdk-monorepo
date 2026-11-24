@@ -10,7 +10,7 @@ Use one of the following to authenticate:
 
 - [`ssoEnabled`](interface.SisenseContextConfig.md#ssoenabled)
 - [`token`](interface.SisenseContextConfig.md#token)
-- [`wat`](interface.SisenseContextConfig.md#wat)
+- [`wat`](interface.SisenseContextConfig.md#wat).
 
 ## Properties
 
@@ -36,7 +36,7 @@ Default data source explicitly set to be used by child components that are not d
 
 > **url**: `string`
 
-URL of the Sisense environment the app connects to
+URL of the Sisense environment the app connects to.
 
 ### Sisense Authentication
 

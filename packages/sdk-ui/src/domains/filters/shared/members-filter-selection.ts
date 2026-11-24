@@ -35,7 +35,7 @@ export type MemberToggleContext = {
 
 /**
  * Returns the select-all selection: empty exclusion list.
- * @returns Selection representing "all members included"
+ * @returns Selection representing "all members included".
  */
 export function asSelectAllSelection(): MembersFilterSelection {
   return { selectedMembers: [], excludeMembers: true };
@@ -43,7 +43,7 @@ export function asSelectAllSelection(): MembersFilterSelection {
 
 /**
  * Returns the clear / include-all selection: empty inclusion list.
- * @returns Selection representing "no members filter applied"
+ * @returns Selection representing "no members filter applied".
  */
 export function asClearAllSelection(): MembersFilterSelection {
   return { selectedMembers: [], excludeMembers: false };
@@ -55,13 +55,13 @@ export function asClearAllSelection(): MembersFilterSelection {
  * In multi-select, when every loaded member ends up selected, pagination is
  * complete, there is no search filter, and no deactivated members, the
  * selection collapses the same way classic members filters do:
- * - include mode → select-all (`[], excludeMembers: true`)
- * - exclude mode → include-all (`[], excludeMembers: false`)
- * @param selection - Current selection state
- * @param member - Member being toggled
- * @param isSelected - Whether the member should be in the selection list after the toggle
- * @param context - Multi-select / pagination / search context
- * @returns Next selection state
+ * - include mode → select-all (`[], excludeMembers: true`).
+ * - exclude mode → include-all (`[], excludeMembers: false`).
+ * @param selection - Current selection state.
+ * @param member - Member being toggled.
+ * @param isSelected - Whether the member should be in the selection list after the toggle.
+ * @param context - Multi-select / pagination / search context.
+ * @returns Next selection state.
  */
 export function applyMemberToggle(
   selection: MembersFilterSelection,
@@ -91,9 +91,9 @@ export function applyMemberToggle(
 /**
  * Toggles the inactive (deactivated) flag of a selected member by key.
  * Members not in the selection are left unchanged.
- * @param selectedMembers - Current selected members
- * @param memberKey - Key of the member whose inactive flag should flip
- * @returns New selected-members array
+ * @param selectedMembers - Current selected members.
+ * @param memberKey - Key of the member whose inactive flag should flip.
+ * @returns New selected-members array.
  */
 export function toggleSelectedMemberActivation(
   selectedMembers: readonly SelectedMember[],
@@ -108,8 +108,8 @@ export function toggleSelectedMemberActivation(
 
 /**
  * Splits selected members into active filter members and deactivated members.
- * @param selectedMembers - Selected members, both active and inactive
- * @returns Active and inactive member keys
+ * @param selectedMembers - Selected members, both active and inactive.
+ * @returns Active and inactive member keys.
  */
 export function splitToActiveAndInactiveFilterMembers(selectedMembers: readonly SelectedMember[]): {
   activeFilterMembers: string[];
@@ -138,9 +138,9 @@ export function splitToActiveAndInactiveFilterMembers(selectedMembers: readonly 
 /**
  * Builds a new {@link MembersFilter} from a selection, preserving guid and
  * other config from the previous filter.
- * @param filter - Existing members filter (config source)
- * @param selection - Next selection state
- * @returns New MembersFilter instance
+ * @param filter - Existing members filter (config source).
+ * @param selection - Next selection state.
+ * @returns New MembersFilter instance.
  */
 export function withMembersFilterSelection(
   filter: MembersFilter,
@@ -163,9 +163,9 @@ export function withMembersFilterSelection(
 
 /**
  * Returns a new selected-members list with `member` added when missing.
- * @param selectedMembers - Current selected members
- * @param member - Member to add
- * @returns New array; unchanged content when the member is already present
+ * @param selectedMembers - Current selected members.
+ * @param member - Member to add.
+ * @returns New array; unchanged content when the member is already present.
  */
 export function addSelectedMember(
   selectedMembers: readonly SelectedMember[],
@@ -179,9 +179,9 @@ export function addSelectedMember(
 
 /**
  * Returns a new selected-members list without `member`.
- * @param selectedMembers - Current selected members
- * @param member - Member to remove
- * @returns New array without the member
+ * @param selectedMembers - Current selected members.
+ * @param member - Member to remove.
+ * @returns New array without the member.
  */
 export function removeSelectedMember(
   selectedMembers: readonly SelectedMember[],
@@ -192,10 +192,10 @@ export function removeSelectedMember(
 
 /**
  * Whether a member row checkbox should appear checked under include/exclude semantics.
- * @param memberKey - Member key
- * @param selectedKeys - Keys currently in the selection list (Set or Map)
- * @param excludeMembers - Exclude-mode flag
- * @returns Visual checked state
+ * @param memberKey - Member key.
+ * @param selectedKeys - Keys currently in the selection list (Set or Map).
+ * @param excludeMembers - Exclude-mode flag.
+ * @returns Visual checked state.
  */
 export function isMemberVisuallySelected(
   memberKey: string,
@@ -209,9 +209,9 @@ export function isMemberVisuallySelected(
 /**
  * Maps a visual checkbox state to whether the member should be in the selection
  * list (inclusions or exclusions).
- * @param visuallySelected - Whether the row appears checked
- * @param excludeMembers - Exclude-mode flag
- * @returns `isSelected` for `applyMemberToggle` / `onSelectMember`
+ * @param visuallySelected - Whether the row appears checked.
+ * @param excludeMembers - Exclude-mode flag.
+ * @returns `isSelected` for `applyMemberToggle` / `onSelectMember`.
  */
 export function asSelectionListMembership(
   visuallySelected: boolean,
@@ -223,10 +223,10 @@ export function asSelectionListMembership(
 /**
  * Maps a visual checkbox toggle to whether the member should be in the selection
  * list after the click.
- * @param memberKey - Member key being toggled
- * @param selectedKeys - Keys currently in the selection list
- * @param excludeMembers - Exclude-mode flag
- * @returns Next `isSelected` value for `applyMemberToggle` / `onSelectMember`
+ * @param memberKey - Member key being toggled.
+ * @param selectedKeys - Keys currently in the selection list.
+ * @param excludeMembers - Exclude-mode flag.
+ * @returns Next `isSelected` value for `applyMemberToggle` / `onSelectMember`.
  */
 export function getSelectionListMembershipAfterToggle(
   memberKey: string,

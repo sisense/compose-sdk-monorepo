@@ -9,7 +9,7 @@ title: CustomWidgetStyleOptions
   `width?`: `number`;
  }
 
-Style settings defining the look and feel of CustomWidget
+Style settings defining the look and feel of CustomWidget.
 
 > ## `CustomWidgetStyleOptions.height`
 >

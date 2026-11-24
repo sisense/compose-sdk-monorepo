@@ -1,7 +1,7 @@
-import { Cell, Data, QueryResultData } from '@sisense/sdk-data';
+import type { Cell, Data, QueryResultData } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
-import { CommonDataOptions } from '@/domains/visualizations/core/chart-data-options/types';
+import type { CommonDataOptions } from '@/domains/visualizations/core/chart-data-options/types';
 
 import { formatDataSet } from './format-data-set';
 
@@ -11,7 +11,7 @@ const NOT_AVAILABLE = 'N\\A';
 
 // Casts a synthetic/loose dataOptions literal to the strict union; tests intentionally
 // exercise varied real-world shapes (single columns, raw columns, non-column props).
-const asOptions = (o: Record<string, unknown>): CommonDataOptions => o as CommonDataOptions;
+const asOptions = (o: Record<string, unknown>): CommonDataOptions => o;
 
 const UTC_DATE_CONFIG = {
   isFiscalOn: false,

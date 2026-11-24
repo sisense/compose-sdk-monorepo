@@ -1,19 +1,10 @@
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnDestroy,
-  Output,
-  ViewChild,
-} from '@angular/core';
+import type { AfterViewInit, ElementRef, OnChanges, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import type { TextWidgetProps as TextWidgetPropsPreact } from '@sisense/sdk-ui-preact';
 import {
   type CustomWidgetProps as CustomWidgetPropsPreact,
   type FilterWidgetProps as FilterWidgetPropsPreact,
   type NarrativeWidgetProps,
-  TextWidgetProps as TextWidgetPropsPreact,
   Widget as WidgetPreact,
   type WidgetProps as WidgetPropsPreact,
 } from '@sisense/sdk-ui-preact';
@@ -34,8 +25,8 @@ import {
 import { toPreactWidgetProps } from '../../helpers/widget-props-preact-translator';
 import { SisenseContextService } from '../../services/sisense-context.service';
 import { ThemeService } from '../../services/theme.service';
-import { TextWidgetEventProps, WithoutPreactChartEventProps } from '../../types';
-import {
+import type { TextWidgetEventProps, WithoutPreactChartEventProps } from '../../types';
+import type {
   ChartDataPointsEvent,
   ChartDataPointsEventHandler,
   WidgetDataPointClickEvent,
@@ -43,8 +34,8 @@ import {
   WidgetDataPointContextMenuEvent,
   WidgetDataPointContextMenuEventHandler,
 } from '../../types/data-point';
-import { ChartWidgetProps } from './chart-widget.component';
-import { PivotTableWidgetProps } from './pivot-table-widget.component';
+import type { ChartWidgetProps } from './chart-widget.component';
+import type { PivotTableWidgetProps } from './pivot-table-widget.component';
 import {
   type CustomWidgetConfig,
   type FilterWidgetConfig,
@@ -102,12 +93,12 @@ export interface FilterWidgetProps extends Omit<FilterWidgetPropsPreact, 'config
  */
 export type WithCommonWidgetProps<BaseWidget, Type> = BaseWidget & {
   /**
-   * Unique identifier of the widget within the container component (dashboard)
+   * Unique identifier of the widget within the container component (dashboard).
    *
    */
   readonly id: string;
   /**
-   * Widget type
+   * Widget type.
    */
   widgetType: Type;
   /**
@@ -196,14 +187,14 @@ export class WidgetComponent implements AfterViewInit, OnChanges, OnDestroy {
   preactRef!: ElementRef<HTMLDivElement>;
 
   /**
-   * Unique identifier of the widget
+   * Unique identifier of the widget.
    * @category Widget
    */
   @Input()
   id!: WidgetProps['id'];
 
   /**
-   * Widget type
+   * Widget type.
    * @category Widget
    */
   @Input()

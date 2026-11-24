@@ -1,24 +1,24 @@
-import { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
+import type { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
 
-import { BuildContext } from '../../../../types.js';
+import type { BuildContext } from '../../../../types.js';
 import { getLegacyCartesianChartOptions } from '../../../helpers/highchart-options/get-legacy-cartesian-chart-options.js';
 
 /**
  * Build plot options for streamgraph charts.
  *
  * Configures series-level defaults including:
- * - Series labels with adaptive sizing
- * - Accessibility settings
- * - Streamgraph-specific stacking
+ * - Series labels with adaptive sizing.
+ * - Accessibility settings.
+ * - Streamgraph-specific stacking.
  */
 
 /**
  * Build plot options for streamgraph charts.
  *
  * Configures series-level defaults including:
- * - Series labels with adaptive sizing
- * - Accessibility settings
- * - Streamgraph-specific stacking
+ * - Series labels with adaptive sizing.
+ * - Accessibility settings.
+ * - Streamgraph-specific stacking.
  */
 export const getPlotOptions = (
   ctx: BuildContext<'streamgraph'>,

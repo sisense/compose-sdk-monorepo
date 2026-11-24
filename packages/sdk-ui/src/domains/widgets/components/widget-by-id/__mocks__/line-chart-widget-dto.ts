@@ -1,4 +1,4 @@
-import { WidgetDto } from '../types.js';
+import type { WidgetDto } from '../types.js';
 
 export const lineChartWidgetDTO: WidgetDto = {
   _id: '66c35c158b702e002ae41724',

@@ -1,4 +1,4 @@
-import { Chart, PointLabelObject } from '@sisense/sisense-charts';
+import type { Chart, PointLabelObject } from '@sisense/sisense-charts';
 
 export type ParentValues = {
   direction: number;

@@ -113,8 +113,8 @@ export type IconProps = {
 
 /**
  * Renders a glyph centred in a square box, in the current ink colour.
- * @param props - Which glyph, and the box to centre it in
- * @returns The glyph, hidden from assistive technology
+ * @param props - Which glyph, and the box to centre it in.
+ * @returns The glyph, hidden from assistive technology.
  */
 export function Icon({ name, box, className }: IconProps) {
   const glyph: Glyph = GLYPHS[name];

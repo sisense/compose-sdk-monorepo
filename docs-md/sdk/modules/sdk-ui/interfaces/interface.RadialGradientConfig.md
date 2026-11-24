@@ -22,7 +22,7 @@ const radial: RadialGradientConfig = {
 
 > **centerX**: `number`
 
-X coordinate of the center point (0-1)
+X coordinate of the center point (0-1).
 
 ***
 
@@ -30,7 +30,7 @@ X coordinate of the center point (0-1)
 
 > **centerY**: `number`
 
-Y coordinate of the center point (0-1)
+Y coordinate of the center point (0-1).
 
 ***
 
@@ -38,4 +38,4 @@ Y coordinate of the center point (0-1)
 
 > **radius**: `number`
 
-Radius of the gradient (0-1)
+Radius of the gradient (0-1).

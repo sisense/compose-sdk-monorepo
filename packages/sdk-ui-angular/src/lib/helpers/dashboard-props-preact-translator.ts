@@ -204,20 +204,3 @@ export function toPreactDashboardByIdProps(
     }),
   };
 }
-
-/**
- * Converts preact `DashboardById` props into Angular props.
- *
- * Behaves like {@link toDashboardProps}: the structure is always translated, and
- * `componentTranslator` additionally resolves the components carried in `config.header`.
- */
-export function toDashboardByIdProps(
-  preactProps: DashboardByIdPropsPreact,
-  componentTranslator?: ComponentTranslator,
-): DashboardByIdProps {
-  const { config, ...rest } = preactProps;
-  return {
-    ...rest,
-    ...(config && { config: toConfig(config, componentTranslator) }),
-  };
-}

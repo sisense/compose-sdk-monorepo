@@ -14,7 +14,7 @@ Two options are supported:
 
 (1) `ThemeSettings` -- Custom theme settings that override the default theme settings.
 
-OR
+OR.
 
 (2) `ThemeOid` -- Theme identifier as defined in a Fusion instance (**Admin > App Configuration > Look and Feel**).
 See [Customizing the Sisense User Interface](https://docs.sisense.com/main/SisenseLinux/customizing-the-sisense-user-interface.htm) for more details.

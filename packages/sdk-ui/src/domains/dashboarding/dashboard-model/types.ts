@@ -1,11 +1,11 @@
-import { CommonFiltersOptions } from '@/domains/dashboarding/common-filters/types';
+import type { CommonFiltersOptions } from '@/domains/dashboarding/common-filters/types';
 import type {
   JumpToDashboardConfig,
   JumpToDashboardConfigForPivot,
 } from '@/domains/dashboarding/hooks/jtd/jtd-types';
 import type { UnsupportedStyleOptions } from '@/domains/widgets/components/widget-by-id/translate-widget-style-options/extract-unsupported-style-options.js';
 import type { Panel, WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
-import { ColorPaletteTheme } from '@/types';
+import type { ColorPaletteTheme } from '@/types';
 
 export type {
   CommonFiltersOptions,
@@ -14,13 +14,13 @@ export type {
 } from '@/domains/dashboarding/common-filters/types';
 
 /**
- * Part of Dashboard layout, which describes how widgets are arranged in a cell
+ * Part of Dashboard layout, which describes how widgets are arranged in a cell.
  *
  * @public
  */
 export interface WidgetsPanelCell {
   /**
-   * Flag that indicates if the cell is hidden
+   * Flag that indicates if the cell is hidden.
    *
    * @internal
    */
@@ -53,7 +53,7 @@ export interface WidgetsPanelCell {
 }
 
 /**
- * Part of Dashboard layout, which describes how widgets are arranged in a row
+ * Part of Dashboard layout, which describes how widgets are arranged in a row.
  *
  * @public
  */
@@ -62,7 +62,7 @@ export interface WidgetsPanelRow {
 }
 
 /**
- * Part of Dashboard layout, which describes how widgets are arranged in a column
+ * Part of Dashboard layout, which describes how widgets are arranged in a column.
  *
  * @public
  */
@@ -72,7 +72,7 @@ export interface WidgetsPanelColumn {
 }
 
 /**
- * Dashboard layout, which describes how widgets are arranged in the dashboard
+ * Dashboard layout, which describes how widgets are arranged in the dashboard.
  *
  * @public
  */
@@ -81,25 +81,25 @@ export interface WidgetsPanelColumnLayout {
 }
 
 /**
- * Layout of dashboard widgets panel, which is a union of different layout algorithms
+ * Layout of dashboard widgets panel, which is a union of different layout algorithms.
  *
  * @public
  */
 export type WidgetsPanelLayout = WidgetsPanelColumnLayout;
 
 /**
- * Widget ID
+ * Widget ID.
  *
  * @public
  */
 export type WidgetId = string;
 
 /**
- * Dashboard ID
+ * Dashboard ID.
  */
 export type DashboardId = string;
 /**
- * Options for widgets in a dashboard
+ * Options for widgets in a dashboard.
  *
  * For example, how common filters defined at the dashboard level should be applied to widgets.
  *
@@ -108,7 +108,7 @@ export type DashboardId = string;
 export type WidgetsOptions = Record<WidgetId, SpecificWidgetOptions>;
 
 /**
- * Dashboard-level options for a specific widget
+ * Dashboard-level options for a specific widget.
  *
  * @public
  */
@@ -150,8 +150,13 @@ export type SpecificWidgetOptions = {
    * @internal
    */
   filterWidgetOptions?: {
-    /** `config.guid` of the backing filter in the dashboard filters array. */
+    /** `config.guid` of the backing filter in the dashboard filters array — the first dimension's. */
     filterId: string;
+    /**
+     * Per dimension of a multi-dimension filter widget, in its order: `config.guid` of each
+     * dimension's backing filter; `null` where a dimension has none linked yet.
+     */
+    filterIds?: Array<string | null>;
   };
 };
 
@@ -161,12 +166,12 @@ export type SpecificWidgetOptions = {
  * @public
  */
 export type DashboardStyleOptions = {
-  /** Collection of colors used to color various elements */
+  /** Collection of colors used to color various elements. */
   palette?: ColorPaletteTheme;
-  /** Background color */
+  /** Background color. */
   backgroundColor?: string;
-  /** Width of the divider line between widgets */
+  /** Width of the divider line between widgets. */
   dividerLineWidth?: number;
-  /** Divider line color */
+  /** Divider line color. */
   dividerLineColor?: string;
 };

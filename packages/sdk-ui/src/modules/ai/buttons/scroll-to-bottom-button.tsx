@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 import { Color } from '@/shared/utils/color/colorjs';
 
 import ScrollToBottomIcon from '../icons/scroll-to-bottom-icon.js';

@@ -7,7 +7,7 @@ title: PiePercentageLabels
 > **PiePercentageLabels**: `object`
 
 Configuration for percentage labels
-Percentage labels are shown on top of series slices
+Percentage labels are shown on top of series slices.
 
 ## Type declaration
 
@@ -15,7 +15,7 @@ Percentage labels are shown on top of series slices
 
 **enabled**: `boolean`
 
-Boolean flag that defines if percentage label should be shown
+Boolean flag that defines if percentage label should be shown.
 
 ***
 
@@ -23,4 +23,4 @@ Boolean flag that defines if percentage label should be shown
 
 **showDecimals**?: `boolean`
 
-Boolean flag that defines if percentage label should be shown with decimals
+Boolean flag that defines if percentage label should be shown with decimals.

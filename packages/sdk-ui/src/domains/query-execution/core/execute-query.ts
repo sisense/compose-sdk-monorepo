@@ -1,4 +1,4 @@
-import {
+import type {
   Attribute,
   DataSource,
   Measure,
@@ -15,7 +15,8 @@ import type {
 } from '@sisense/sdk-query-client';
 import { getJaqlQueryPayload } from '@sisense/sdk-query-client';
 
-import { CacheKey, createCache, CreateCacheKeyFn } from '@/shared/utils/create-cache';
+import type { CacheKey, CreateCacheKeyFn } from '@/shared/utils/create-cache';
+import { createCache } from '@/shared/utils/create-cache';
 
 import { type ClientApplication } from '../../../infra/app/types.js';
 import { TranslatableError } from '../../../infra/translation/translatable-error.js';
@@ -25,7 +26,7 @@ import { TranslatableError } from '../../../infra/translation/translatable-error
  *
  * We use "dimensions" in public interface because the term is closer to the query and charting
  * as used in the industry (Sisense included).
- * internally, "dimensions" are represented by attributes as the latter is closer to the data model.
+ * Internally, "dimensions" are represented by attributes as the latter is closer to the data model.
  */
 export type QueryDescription = Partial<Omit<InternalQueryDescription, 'attributes'>> & {
   dimensions?: Attribute[];
@@ -36,7 +37,7 @@ export type QueryDescription = Partial<Omit<InternalQueryDescription, 'attribute
  *
  * We use "dimensions" in public interface because the term is closer to the query and charting
  * as used in the industry (Sisense included).
- * internally, "dimensions" are represented by attributes as the latter is closer to the data model.
+ * Internally, "dimensions" are represented by attributes as the latter is closer to the data model.
  *
  */
 export type PivotQueryDescription = Partial<

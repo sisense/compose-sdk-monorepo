@@ -4,7 +4,7 @@ title: GaugeIndicatorStyleOptions
 
 # Interface GaugeIndicatorStyleOptions
 
-Configuration options that define functional style of the various elements of Gauge IndicatorChart
+Configuration options that define functional style of the various elements of Gauge IndicatorChart.
 
 ## Properties
 
@@ -12,7 +12,7 @@ Configuration options that define functional style of the various elements of Ga
 
 > **forceTickerView**?: `boolean`
 
-Boolean flag to force render indicator in ticker mode regardless of display size
+Boolean flag to force render indicator in ticker mode regardless of display size.
 
 ***
 
@@ -38,4 +38,4 @@ Boolean flag to force render indicator in ticker mode regardless of display size
 
 > **tickerBarHeight**?: `number`
 
-Bar height for gauge indicator in ticker mode
+Bar height for gauge indicator in ticker mode.

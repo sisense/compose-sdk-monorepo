@@ -1,11 +1,9 @@
+import type { AggregationType, Attribute, Measure } from '@sisense/sdk-data';
 import {
-  AggregationType,
   AggregationTypes,
-  Attribute,
   getColumnNameFromAttribute,
   isDimensionalBaseMeasure,
   isLevelAttribute,
-  Measure,
 } from '@sisense/sdk-data';
 import type { TFunction } from 'i18next';
 

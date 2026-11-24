@@ -1,5 +1,5 @@
-import { DataSource } from '@sisense/sdk-data';
-import { Meta } from '@storybook/react-vite';
+import type { DataSource } from '@sisense/sdk-data';
+import type { Meta } from '@storybook/react-vite';
 
 import { ChartWidget } from '@/domains/widgets/components/chart-widget';
 

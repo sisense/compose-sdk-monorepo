@@ -1,7 +1,10 @@
 /* eslint-disable sonarjs/no-duplicate-string */
-
-/* eslint-disable @typescript-eslint/no-use-before-define */
-import { GaugeOptions, NumericBarOptions, NumericSimpleOptions, TickerOptions } from '../types.js';
+import type {
+  GaugeOptions,
+  NumericBarOptions,
+  NumericSimpleOptions,
+  TickerOptions,
+} from '../types.js';
 
 export const defaultNumericSimpleOptions: NumericSimpleOptions = {
   fontFamily: 'opensansregular, sans-serif',

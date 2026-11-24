@@ -1,6 +1,6 @@
-import { AnyArray, RestApiHookState } from '@/shared/utils/utility-types';
+import type { AnyArray, RestApiHookState } from '@/shared/utils/utility-types';
 
-import {
+import type {
   DataChunk,
   HookExecutionStatus,
   RestApiHookParams,

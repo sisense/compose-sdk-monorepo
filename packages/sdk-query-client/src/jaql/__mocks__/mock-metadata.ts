@@ -1,4 +1,4 @@
-import { MetadataItem } from '@sisense/sdk-data';
+import type { MetadataItem } from '@sisense/sdk-data';
 
 export const MOCK_METADATA = [
   {

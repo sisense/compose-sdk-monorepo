@@ -4,7 +4,7 @@ title: DrilldownWidgetProps
 
 # Interface DrilldownWidgetProps
 
-Props for the [DrilldownWidget](../drilldown/function.DrilldownWidget.md) component
+Props for the [DrilldownWidget](../drilldown/function.DrilldownWidget.md) component.
 
 ## Properties
 
@@ -14,9 +14,9 @@ Props for the [DrilldownWidget](../drilldown/function.DrilldownWidget.md) compon
 
 > **children**: (`customDrilldownResult`) => `ReactNode`
 
-React component to be rendered as context menu
+React component to be rendered as context menu.
 
-[ContextMenu](../drilldown/function.ContextMenu.md) will be used if not provided
+[ContextMenu](../drilldown/function.ContextMenu.md) will be used if not provided.
 
 ##### Parameters
 
@@ -34,7 +34,7 @@ React component to be rendered as context menu
 
 > **config**?: [`DrilldownWidgetConfig`](../type-aliases/type-alias.DrilldownWidgetConfig.md)
 
-An object that allows users to pass advanced configuration options as a prop for the `DrilldownWidget` component
+An object that allows users to pass advanced configuration options as a prop for the `DrilldownWidget` component.
 
 ***
 
@@ -50,4 +50,4 @@ Dimensions and hierarchies available for drilldown on.
 
 > **initialDimension**: [`Attribute`](../../sdk-data/interfaces/interface.Attribute.md)
 
-Initial dimension to apply first set of filters to
+Initial dimension to apply first set of filters to.

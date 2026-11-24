@@ -1,12 +1,12 @@
 import { measureFactory } from '@sisense/sdk-data';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
-import { IndicatorLegacyChartOptions } from '@/domains/visualizations/components/chart/components/indicator-canvas';
-import { IndicatorChartData } from '@/domains/visualizations/core/chart-data/types.js';
-import { IndicatorChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
-import { IndicatorChartDataOptions } from '@/types';
+import type { IndicatorLegacyChartOptions } from '@/domains/visualizations/components/chart/components/indicator-canvas';
+import type { IndicatorChartData } from '@/domains/visualizations/core/chart-data/types.js';
+import type { IndicatorChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
+import type { IndicatorChartDataOptions } from '@/types';
 
-import { IndicatorLegacyChartDataOptions } from '../indicator-legacy-chart-data-options.js';
+import type { IndicatorLegacyChartDataOptions } from '../indicator-legacy-chart-data-options.js';
 
 export const chartData: IndicatorChartData = {
   type: 'indicator',

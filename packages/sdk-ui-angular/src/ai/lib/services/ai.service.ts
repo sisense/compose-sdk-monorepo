@@ -1,18 +1,19 @@
 import { Inject, Injectable, InjectionToken, Optional } from '@angular/core';
-// eslint-disable-next-line import/no-extraneous-dependencies
-import { SisenseContextService, TrackableService, WidgetProps } from '@sisense/sdk-ui-angular';
-import {
+import { SisenseContextService, TrackableService, type WidgetProps } from '@sisense/sdk-ui-angular';
+import type {
   AiContextProviderProps,
-  ChatRestApi,
-  DEFAULT_RECOMMENDATIONS_COUNT,
-  type GetNarrativeOptions,
   GetNlgInsightsResponse,
   GetNlqResultParams,
   GetQueryRecommendationsParams,
-  prepareGetNlgInsightsPayload,
-  prepareGetNlqResultPayload,
   QueryRecommendation as QueryRecommendationPreact,
   UseGetNlgInsightsParams,
+} from '@sisense/sdk-ui-preact/ai';
+import {
+  ChatRestApi,
+  DEFAULT_RECOMMENDATIONS_COUNT,
+  type GetNarrativeOptions,
+  prepareGetNlgInsightsPayload,
+  prepareGetNlqResultPayload,
   widgetComposer,
 } from '@sisense/sdk-ui-preact/ai';
 
@@ -99,8 +100,8 @@ export class AiService {
    * Fetches an analysis of the provided query using natural language generation (NLG).
    * Specifying NLG parameters is similar to providing parameters to the {@link QueryService.executeQuery} service method, using dimensions, measures, and filters.
    *
-   * @param params - Parameters for getting NLG insights
-   * @returns NLG insights text summary
+   * @param params - Parameters for getting NLG insights.
+   * @returns NLG insights text summary.
    */
   async getNlgInsights(params: GetNlgInsightsParams): Promise<string | undefined> {
     const app = await this.sisenseContextService.getApp();
@@ -118,8 +119,8 @@ export class AiService {
   /**
    * Fetches recommended questions for a data model or perspective.
    *
-   * @param params - Parameters for recommendations
-   * @returns An array of objects, each containing recommended question text and its corresponding `widgetProps`
+   * @param params - Parameters for recommendations.
+   * @returns An array of objects, each containing recommended question text and its corresponding `widgetProps`.
    * @beta
    */
   async getQueryRecommendations(
@@ -149,10 +150,10 @@ export class AiService {
   }
 
   /**
-   * Executes a natural language query (NLQ) against a data model or perspective
+   * Executes a natural language query (NLQ) against a data model or perspective.
    *
-   * @param params - NLQ query parameters
-   * @returns The result as WidgetProps
+   * @param params - NLQ query parameters.
+   * @returns The result as WidgetProps.
    * @beta
    */
   async getNlqResult(params: GetNlqResultParams): Promise<WidgetProps | undefined> {

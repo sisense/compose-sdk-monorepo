@@ -117,6 +117,7 @@ TypeScript type aliases for components and hooks listed above
 - [FilterWidgetControlCornerRadius](type-alias.FilterWidgetControlCornerRadius.md) <Badge type="beta" text="Beta" />
 - [FilterWidgetControlSize](type-alias.FilterWidgetControlSize.md) <Badge type="beta" text="Beta" />
 - [FilterWidgetControlStyleOptions](type-alias.FilterWidgetControlStyleOptions.md) <Badge type="beta" text="Beta" />
+- [FilterWidgetDimension](type-alias.FilterWidgetDimension.md) <Badge type="beta" text="Beta" />
 - [FilterWidgetFilterType](type-alias.FilterWidgetFilterType.md) <Badge type="beta" text="Beta" />
 - [FilterWidgetStyleOptions](type-alias.FilterWidgetStyleOptions.md) <Badge type="beta" text="Beta" />
 - [FormatDataSetOptions](type-alias.FormatDataSetOptions.md)

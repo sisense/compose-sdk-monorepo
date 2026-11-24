@@ -6,7 +6,7 @@ title: ScattermapMarkers
 
 > **ScattermapMarkers**: `object`
 
-Markers style configuration of Scattermap chart
+Markers style configuration of Scattermap chart.
 
 ## Type declaration
 
@@ -14,7 +14,7 @@ Markers style configuration of Scattermap chart
 
 **fill**?: `"filled"` \| `"filled-light"` \| `"hollow"` \| `"hollow-bold"`
 
-Specifies the fill style of the markers
+Specifies the fill style of the markers.
 
 ***
 
@@ -22,24 +22,24 @@ Specifies the fill style of the markers
 
 **size**?: `object`
 
-Specifies the size configuration for the markers
+Specifies the size configuration for the markers.
 
 > #### `size.defaultSize`
 >
 > **defaultSize**?: `number`
 >
-> The default size of the markers
+> The default size of the markers.
 >
 > #### `size.maxSize`
 >
 > **maxSize**?: `number`
 >
-> The maximum size of the markers when using a "size" data field
+> The maximum size of the markers when using a "size" data field.
 >
 > #### `size.minSize`
 >
 > **minSize**?: `number`
 >
-> The minimum size of the markers when using a "size" data field
+> The minimum size of the markers when using a "size" data field.
 >
 >

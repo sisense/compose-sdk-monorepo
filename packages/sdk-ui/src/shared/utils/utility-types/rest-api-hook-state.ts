@@ -1,4 +1,4 @@
-import { AnyArray, AnyObject } from './basic-utility-types';
+import type { AnyArray, AnyObject } from './basic-utility-types';
 
 /**
  * Universal generic state for hooks that fetch data from the REST API.
@@ -11,7 +11,7 @@ export type RestApiHookState<
   | RestApiHookErrorState<DataKey>
   | RestApiHookLoadingState<DataKey>;
 
-/** Success state of the REST API hook */
+/** Success state of the REST API hook. */
 export type RestApiHookSuccessState<
   DataKey extends string,
   SuccessDataType extends AnyObject | AnyArray,
@@ -25,7 +25,7 @@ export type RestApiHookSuccessState<
   [key in DataKey]: SuccessDataType;
 };
 
-/** Error state of the REST API hook */
+/** Error state of the REST API hook. */
 export type RestApiHookErrorState<DataKey extends string> = {
   isLoading: false;
   isError: true;
@@ -36,7 +36,7 @@ export type RestApiHookErrorState<DataKey extends string> = {
   [key in DataKey]: undefined;
 };
 
-/** Loading state of the REST API hook */
+/** Loading state of the REST API hook. */
 export type RestApiHookLoadingState<DataKey extends string> = {
   isLoading: true;
   isError: false;

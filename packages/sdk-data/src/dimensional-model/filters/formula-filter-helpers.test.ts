@@ -1,14 +1,14 @@
 import flow from 'lodash-es/flow.js';
 
 import { DimensionalAttribute } from '../attributes/attributes.js';
-import { CalculatedMeasure, Filter } from '../interfaces.js';
+import type { CalculatedMeasure, Filter } from '../interfaces.js';
 import * as measureFactory from '../measures/factory.js';
 import { DimensionalCalculatedMeasure } from '../measures/measures.js';
 import { Sort } from '../types.js';
 import * as filterFactory from './factory.js';
+import type { FormulaFilterMatcher } from './formula-filter-helpers.js';
 import {
   findFormulaFilter,
-  FormulaFilterMatcher,
   getFormulaFilterEntries,
   getFormulaFilters,
   hasFormulaFilter,

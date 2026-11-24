@@ -14,7 +14,7 @@ Data point in a Scatter chart.
 
 **breakByColor**?: `string`
 
-Value of the break by color
+Value of the break by color.
 
 ***
 
@@ -22,7 +22,7 @@ Value of the break by color
 
 **breakByPoint**?: `string`
 
-Value of the break by point
+Value of the break by point.
 
 ***
 
@@ -36,31 +36,31 @@ A collection of data point entries that represents values for all related `dataO
 >
 > **breakByColor**?: [`DataPointEntry`](../../sdk-ui/type-aliases/type-alias.DataPointEntry.md)
 >
-> Data point entry for the `breakByColor` data options
+> Data point entry for the `breakByColor` data options.
 >
 > #### `entries.breakByPoint`
 >
 > **breakByPoint**?: [`DataPointEntry`](../../sdk-ui/type-aliases/type-alias.DataPointEntry.md)
 >
-> Data point entry for the `breakByPoint` data options
+> Data point entry for the `breakByPoint` data options.
 >
 > #### `entries.size`
 >
 > **size**?: [`DataPointEntry`](../../sdk-ui/type-aliases/type-alias.DataPointEntry.md)
 >
-> Data point entry for the `size` data options
+> Data point entry for the `size` data options.
 >
 > #### `entries.x`
 >
 > **x**?: [`DataPointEntry`](../../sdk-ui/type-aliases/type-alias.DataPointEntry.md)
 >
-> Data point entry for the `x` data options
+> Data point entry for the `x` data options.
 >
 > #### `entries.y`
 >
 > **y**?: [`DataPointEntry`](../../sdk-ui/type-aliases/type-alias.DataPointEntry.md)
 >
-> Data point entry for the `y` data options
+> Data point entry for the `y` data options.
 >
 >
 
@@ -70,7 +70,7 @@ A collection of data point entries that represents values for all related `dataO
 
 **size**?: `number`
 
-Size of the data point
+Size of the data point.
 
 ***
 
@@ -78,7 +78,7 @@ Size of the data point
 
 **x**?: `number` \| `string`
 
-Value of the x axis
+Value of the x axis.
 
 ***
 
@@ -86,4 +86,4 @@ Value of the x axis
 
 **y**?: `number` \| `string`
 
-Value of the y axis
+Value of the y axis.

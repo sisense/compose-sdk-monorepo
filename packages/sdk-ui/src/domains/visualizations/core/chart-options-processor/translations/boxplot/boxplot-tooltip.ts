@@ -1,17 +1,13 @@
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 import isUndefined from 'lodash-es/isUndefined';
 
 import { colorChineseSilver, colorWhite } from '../../../chart-data-options/coloring/consts';
-import { BoxplotChartDataOptionsInternal } from '../../../chart-data-options/types';
+import type { BoxplotChartDataOptionsInternal } from '../../../chart-data-options/types';
 import { spanSegment, tooltipSeparator, tooltipWrapper } from '../scatter-tooltip.js';
-import {
-  formatTooltipValue,
-  HighchartsDataPointContext,
-  TooltipSettings,
-} from '../tooltip-utils.js';
+import type { HighchartsDataPointContext, TooltipSettings } from '../tooltip-utils.js';
+import { formatTooltipValue } from '../tooltip-utils.js';
 import './boxplot-tooltip.scss';
 
-// eslint-disable-next-line max-lines-per-function
 export const getBoxplotTooltipSettings = (
   dataOptions: BoxplotChartDataOptionsInternal,
   translate: TFunction,
@@ -23,7 +19,6 @@ export const getBoxplotTooltipSettings = (
     borderRadius: 10,
     borderWidth: 1,
     useHTML: true,
-    // eslint-disable-next-line max-lines-per-function
     formatter(this: HighchartsDataPointContext) {
       const { x, y } = this;
       const {

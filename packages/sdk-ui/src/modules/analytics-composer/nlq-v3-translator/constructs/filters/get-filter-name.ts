@@ -7,8 +7,8 @@ const LOGICAL_FILTER_PREFIX = 'filterFactory.logic.';
 /**
  * Extracts a human-readable label from a filter FunctionCall.
  *
- * @param call - Filter factory function call
- * @returns Attribute name, measure name, or function suffix for logical combinators
+ * @param call - Filter factory function call.
+ * @returns Attribute name, measure name, or function suffix for logical combinators.
  */
 export function getFilterName(call: FunctionCall): string {
   if (call.function.startsWith(LOGICAL_FILTER_PREFIX)) {

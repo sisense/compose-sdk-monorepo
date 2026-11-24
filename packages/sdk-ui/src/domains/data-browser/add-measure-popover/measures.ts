@@ -1,11 +1,5 @@
-import {
-  AggregationType,
-  AggregationTypes,
-  DimensionalAttribute,
-  isDimensionalLevelAttribute,
-  LevelAttribute,
-  MetadataTypes,
-} from '@sisense/sdk-data';
+import type { AggregationType, Attribute } from '@sisense/sdk-data';
+import { AggregationTypes, isDimensionalLevelAttribute, MetadataTypes } from '@sisense/sdk-data';
 
 type MeasureConfig = {
   titleKey: string;
@@ -91,7 +85,7 @@ const numericMeasures: MeasureConfig[] = [
 const dateTimeMeasures: MeasureConfig[] = [countDuplicates, countDistinct];
 
 /** Returns the measures that can be created for the given attribute. */
-export function getMeasuresListForAttribute(attribute: DimensionalAttribute | LevelAttribute) {
+export function getMeasuresListForAttribute(attribute: Attribute) {
   const typeLowered = attribute.type.toLowerCase();
 
   const measures =

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useLastDefined } from '@/shared/hooks/use-last-defined';
 
-import { DataChunk, Slice } from '../../types';
+import type { DataChunk, Slice } from '../../types';
 import { calculateIfAllItemsLoaded } from '../utils';
 
 export function useManageSliceToLoad({

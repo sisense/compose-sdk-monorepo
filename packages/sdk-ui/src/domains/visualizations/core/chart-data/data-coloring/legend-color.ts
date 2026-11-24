@@ -1,6 +1,6 @@
 import { DEFAULT_COLOR } from '../../chart-data-options/coloring/consts.js';
 import { getUniformColorOptionsFromString } from '../../chart-data-options/coloring/uniform-coloring.js';
-import { DataColorOptions } from './types.js';
+import type { DataColorOptions } from './types.js';
 
 export const legendColor = (colorOpts?: DataColorOptions) => {
   if (colorOpts === undefined) {

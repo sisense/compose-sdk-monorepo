@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { TFunction } from '@sisense/sdk-common';
-import { Filter, filterFactory, NumericFilter } from '@sisense/sdk-data';
+import type { TFunction } from '@sisense/sdk-common';
+import type { Filter, NumericFilter } from '@sisense/sdk-data';
+import { filterFactory } from '@sisense/sdk-data';
 import isNumber from 'lodash-es/isNumber';
 
 import { useWasModified } from '@/shared/hooks/use-was-modified';

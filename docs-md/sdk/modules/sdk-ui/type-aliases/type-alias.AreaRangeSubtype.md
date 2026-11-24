@@ -6,9 +6,9 @@ title: AreaRangeSubtype
 
 > **AreaRangeSubtype**: `"arearange/basic"` \| `"arearange/spline"`
 
-Property of [AreaRangeStyleOptions](../interfaces/interface.AreaRangeStyleOptions.md)
+Property of [AreaRangeStyleOptions](../interfaces/interface.AreaRangeStyleOptions.md).
 
-Subtype of AreaRangeChart
+Subtype of AreaRangeChart.
 
 **Values**
 

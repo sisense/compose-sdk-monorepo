@@ -1,12 +1,5 @@
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  Input,
-  OnChanges,
-  OnDestroy,
-  ViewChild,
-} from '@angular/core';
+import type { AfterViewInit, ElementRef, OnChanges, OnDestroy } from '@angular/core';
+import { Component, Input, ViewChild } from '@angular/core';
 import {
   type DashboardConfig as DashboardConfigPreact,
   type DashboardFiltersPanelConfig,
@@ -34,7 +27,7 @@ import { ComponentTranslator } from '../../services/component-translator.service
 import { CustomWidgetsService } from '../../services/custom-widgets.service';
 import { SisenseContextService } from '../../services/sisense-context.service';
 import { ThemeService } from '../../services/theme.service';
-import { WidgetProps } from '../widgets/widget.component';
+import type { WidgetProps } from '../widgets/widget.component';
 import { type DashboardHeaderConfig } from './dashboard-header-config';
 
 // Re-exports related types
@@ -198,31 +191,31 @@ export class DashboardComponent implements AfterViewInit, OnChanges, OnDestroy {
   /**
    * Constructor for the `Dashboard` component.
    *
-   * @param sisenseContextService - Sisense context service
-   * @param themeService - Theme service
+   * @param sisenseContextService - Sisense context service.
+   * @param themeService - Theme service.
    */
   constructor(
     /**
-     * Sisense context service
+     * Sisense context service.
      *
      * @category Constructor
      */
     public sisenseContextService: SisenseContextService,
     /**
-     * Theme service
+     * Theme service.
      *
      * @category Constructor
      */
     public themeService: ThemeService,
     /**
-     * Custom widgets service
+     * Custom widgets service.
      *
      * @internal
      * @category Constructor
      */
     public customWidgetsService: CustomWidgetsService,
     /**
-     * Angular <-> preact component translator
+     * Angular <-> preact component translator.
      *
      * @internal
      * @category Constructor

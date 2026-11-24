@@ -11,20 +11,26 @@ export interface FormulaUsageState {
 }
 
 /**
- * Loads what references a shared formula (`GET api/v1/formulas/usage?oids=…`), for "Where used",
- * the delete rule and the update blast radius. Pass `undefined` to stand down.
+ * Loads what references a shared formula (`GET api/v1/formulas/usage?oids=…`), for Manage's Used
+ * in list, the delete dialog's note and the reach of an edit. Pass `undefined` to stand down.
  *
  * A failed or unrecognized response resolves to `UNKNOWN_USAGE`, which reads as "might be in use" —
- * never as "safe to delete" (see `core/formula-usage`).
+ * never as "not used" (see `core/formula-usage`).
  *
  * @param oid - The shared formula's server id, or `undefined` when no formula needs its usage.
  * @returns The formula's usage (`UNKNOWN_USAGE` until it has loaded) and whether it is loading.
  */
 export function useFormulaUsage(oid: string | undefined): FormulaUsageState {
-  const { app } = useSisenseContext();
+  const { app, isInitialized } = useSisenseContext();
+  // A provider still making its app asks once it has one, so the usage is loading until then, not
+  // unknown; with no provider there is nothing to ask.
+  // shortcut: a provider that failed to make its app but renders on, as it does when the host passes
+  // onError, reads as loading for good (as in use-data-sources); tell it apart once the context
+  // carries the provider's error.
+  const pending = !!oid && (!!app || isInitialized);
   const [state, setState] = useState<FormulaUsageState>({
     usage: UNKNOWN_USAGE,
-    isLoading: !!app && !!oid,
+    isLoading: pending,
   });
 
   // A new formula (or instance) starts over. The reset happens here, during render, rather than in
@@ -33,8 +39,7 @@ export function useFormulaUsage(oid: string | undefined): FormulaUsageState {
   const [requested, setRequested] = useState({ app, oid });
   if (requested.app !== app || requested.oid !== oid) {
     setRequested({ app, oid });
-    if (!oid) setState({ usage: UNKNOWN_USAGE, isLoading: false });
-    else if (app) setState({ usage: UNKNOWN_USAGE, isLoading: true });
+    setState({ usage: UNKNOWN_USAGE, isLoading: pending });
   }
 
   useEffect(() => {

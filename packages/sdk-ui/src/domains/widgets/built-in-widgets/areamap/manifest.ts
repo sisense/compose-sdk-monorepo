@@ -26,11 +26,15 @@ export const areamap = defineBuiltInWidget({
           name: 'color',
           type: 'measure',
           maxItems: 1,
+          // `AreamapChartDataOptions.color` is an optional one-item tuple: the body reads
+          // `color[0]` whenever the key holds a value, so a cleared slot gives no value.
+          cardinality: 'optional-tuple',
           canFormat: true,
           canColor: true,
           coloringModes: ['single', 'range', 'condition'],
         },
       ] as const),
+      selection: ['geo'],
     },
   },
   loadingSkeleton: 'areamap',

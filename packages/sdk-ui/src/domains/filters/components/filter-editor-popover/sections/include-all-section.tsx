@@ -1,7 +1,8 @@
 import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Filter, filterFactory } from '@sisense/sdk-data';
+import type { Filter } from '@sisense/sdk-data';
+import { filterFactory } from '@sisense/sdk-data';
 
 import { SelectableSection } from '../common/selectable-section.js';
 

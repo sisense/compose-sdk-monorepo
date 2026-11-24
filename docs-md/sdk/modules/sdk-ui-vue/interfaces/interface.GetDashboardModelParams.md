@@ -12,7 +12,7 @@ Parameters for [useGetDashboardModel](../fusion-assets/function.useGetDashboardM
 
 > **dashboardOid**: `string`
 
-Dashboard identifier
+Dashboard identifier.
 
 ***
 
@@ -20,9 +20,9 @@ Dashboard identifier
 
 > **enabled**?: `boolean`
 
-Boolean flag to control if the hook is executed
+Boolean flag to control if the hook is executed.
 
-If not specified, the default value is `true`
+If not specified, the default value is `true`.
 
 ***
 
@@ -30,9 +30,9 @@ If not specified, the default value is `true`
 
 > **includeFilters**?: `boolean`
 
-Boolean flag whether to include filters in the dashboard model
+Boolean flag whether to include filters in the dashboard model.
 
-If not specified, the default value is `false`
+If not specified, the default value is `false`.
 
 ***
 
@@ -40,6 +40,6 @@ If not specified, the default value is `false`
 
 > **includeWidgets**?: `boolean`
 
-Boolean flag whether to include widgets in the dashboard model
+Boolean flag whether to include widgets in the dashboard model.
 
-If not specified, the default value is `false`
+If not specified, the default value is `false`.

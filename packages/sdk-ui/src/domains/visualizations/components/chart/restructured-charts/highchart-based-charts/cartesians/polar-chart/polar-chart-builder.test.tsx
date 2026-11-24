@@ -111,16 +111,16 @@ describe('polar-chart-builder', () => {
         mockDataOptions,
       );
 
-      polarChartBuilder.dataOptions.getAttributes(mockDataOptions as any);
+      polarChartBuilder.dataOptions.getAttributes(mockDataOptions);
       expect(dataOptionsTranslators.getAttributes).toHaveBeenCalledWith(mockDataOptions);
 
-      polarChartBuilder.dataOptions.getMeasures(mockDataOptions as any);
+      polarChartBuilder.dataOptions.getMeasures(mockDataOptions);
       expect(dataOptionsTranslators.getMeasures).toHaveBeenCalledWith(mockDataOptions);
 
       polarChartBuilder.dataOptions.isCorrectDataOptions(mockDataOptions as any);
       expect(dataOptionsTranslators.isCorrectDataOptions).toHaveBeenCalledWith(mockDataOptions);
 
-      polarChartBuilder.dataOptions.isCorrectDataOptionsInternal(mockDataOptions as any);
+      polarChartBuilder.dataOptions.isCorrectDataOptionsInternal(mockDataOptions);
       expect(dataOptionsTranslators.isCorrectDataOptionsInternal).toHaveBeenCalledWith(
         mockDataOptions,
       );
@@ -162,7 +162,7 @@ describe('polar-chart-builder', () => {
       // Test method delegation
       polarChartBuilder.designOptions.translateStyleOptionsToDesignOptions(
         mockStyleOptions as any,
-        mockDataOptions as any,
+        mockDataOptions,
       );
       expect(designOptionsTranslators.translateStyleOptionsToDesignOptions).toHaveBeenCalledWith(
         mockStyleOptions,

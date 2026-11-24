@@ -1,7 +1,7 @@
 import type { CustomVisualization, CustomVisualizationProps } from '@sisense/sdk-ui';
 import { LineChart } from '@sisense/sdk-ui';
 
-import { DataOptions, StyleOptions } from '../types.js';
+import type { DataOptions, StyleOptions } from '../types.js';
 
 export type VisualizationProps = CustomVisualizationProps<DataOptions, StyleOptions>;
 

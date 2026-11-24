@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { DashboardStyleOptions } from '@/domains/dashboarding/dashboard-model';
+import type { DashboardStyleOptions } from '@/domains/dashboarding/dashboard-model';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 import { withTracking } from '@/infra/decorators/hook-decorators';
 
@@ -12,7 +12,7 @@ export interface DashboardThemeParams {
 /**
  * {@link useDashboardTheme} without tracking to be used inside other hooks or components in Compose SDK.
  *
- * @param params - Parameters of the dashboard to be retrieved
+ * @param params - Parameters of the dashboard to be retrieved.
  */
 export const useDashboardThemeInternal = ({ styleOptions }: DashboardThemeParams) => {
   const { themeSettings: appThemeSettings } = useThemeContext();
@@ -33,7 +33,7 @@ export const useDashboardThemeInternal = ({ styleOptions }: DashboardThemeParams
 };
 
 /**
- * React hook that returns dashboard theme settings
+ * React hook that returns dashboard theme settings.
  *
  * @example
  * ```tsx

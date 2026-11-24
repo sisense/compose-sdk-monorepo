@@ -1,12 +1,27 @@
-// useConvertFilterRelations.spec.tsx
-import { act } from 'react';
+import { act, useState } from 'react';
 
+import type { Filter, FilterRelations } from '@sisense/sdk-data';
 import { filterFactory, splitFiltersAndRelations } from '@sisense/sdk-data';
 import { renderHook } from '@testing-library/react';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 
 import { connectWidgetFilters, useConvertFilterRelations } from './use-convert-filter-relations.js';
+
+/**
+ * Holds the value the controlled hook reports, as the dashboard store does, so a setter's result is
+ * visible on the next render.
+ */
+function useControlledConvertFilterRelations(
+  initialValue: Filter[] | FilterRelations,
+  onChange?: (filters: Filter[] | FilterRelations) => void,
+) {
+  const [value, setValue] = useState(initialValue);
+  return useConvertFilterRelations(value, (next) => {
+    setValue(next);
+    onChange?.(next);
+  });
+}
 
 describe('useConvertFilterRelations', () => {
   const filter1 = filterFactory.members(DM.Commerce.AgeRange, ['0-18', '25-34']);
@@ -17,7 +32,7 @@ describe('useConvertFilterRelations', () => {
     it('should initialize with an array of filters', () => {
       const initialFilters = [filter1, filter2];
 
-      const { result } = renderHook(() => useConvertFilterRelations(initialFilters));
+      const { result } = renderHook(() => useControlledConvertFilterRelations(initialFilters));
 
       expect(result.current.regularFilters).toEqual(initialFilters);
       expect(result.current.filtersOrFilterRelations).toEqual(initialFilters);
@@ -26,7 +41,7 @@ describe('useConvertFilterRelations', () => {
     it('should initialize with FilterRelations', () => {
       const initialRelations = filterFactory.logic.or(filter1, filter2);
 
-      const { result } = renderHook(() => useConvertFilterRelations(initialRelations));
+      const { result } = renderHook(() => useControlledConvertFilterRelations(initialRelations));
 
       expect(result.current.regularFilters).toEqual([filter1, filter2]);
       expect(result.current.filtersOrFilterRelations).toEqual(initialRelations);
@@ -36,7 +51,7 @@ describe('useConvertFilterRelations', () => {
       const initialFilters = filterFactory.logic.or(filter1, filter2);
       const newFilter = filter3;
 
-      const { result } = renderHook(() => useConvertFilterRelations(initialFilters));
+      const { result } = renderHook(() => useControlledConvertFilterRelations(initialFilters));
 
       act(() => {
         result.current.addFilter(newFilter);
@@ -54,7 +69,7 @@ describe('useConvertFilterRelations', () => {
       const initialFilters = filterFactory.logic.or(filter1, filter2);
       const newFilters = [filter1, filter2, filter3];
 
-      const { result } = renderHook(() => useConvertFilterRelations(initialFilters));
+      const { result } = renderHook(() => useControlledConvertFilterRelations(initialFilters));
 
       act(() => {
         result.current.setFilters(newFilters);
@@ -70,7 +85,7 @@ describe('useConvertFilterRelations', () => {
       const initialFilters = filterFactory.logic.or(filter1, filter2);
       const newFilters = [filter1];
 
-      const { result } = renderHook(() => useConvertFilterRelations(initialFilters));
+      const { result } = renderHook(() => useControlledConvertFilterRelations(initialFilters));
 
       act(() => {
         result.current.setFilters(newFilters);
@@ -87,7 +102,7 @@ describe('useConvertFilterRelations', () => {
       );
       const newFilters = [filter1, filter3, filter4];
 
-      const { result } = renderHook(() => useConvertFilterRelations(initialFilters));
+      const { result } = renderHook(() => useControlledConvertFilterRelations(initialFilters));
 
       act(() => {
         result.current.setFilters(newFilters);
@@ -105,7 +120,7 @@ describe('useConvertFilterRelations', () => {
       const initialFilters = filterFactory.logic.or(filter1, filter2);
       const newFilters = [filter2, filter3];
 
-      const { result } = renderHook(() => useConvertFilterRelations(initialFilters));
+      const { result } = renderHook(() => useControlledConvertFilterRelations(initialFilters));
 
       act(() => {
         result.current.setFiltersOrFilterRelations(newFilters);
@@ -118,7 +133,7 @@ describe('useConvertFilterRelations', () => {
       const initialFilters = [filter1, filter2];
       const newFilterRelations = filterFactory.logic.or(filter3, filter4);
 
-      const { result } = renderHook(() => useConvertFilterRelations(initialFilters));
+      const { result } = renderHook(() => useControlledConvertFilterRelations(initialFilters));
 
       act(() => {
         result.current.setFiltersOrFilterRelations(newFilterRelations);
@@ -133,7 +148,7 @@ describe('useConvertFilterRelations', () => {
     it('should apply relations to new filters', () => {
       const initialRelations = filterFactory.logic.or(filter1, filter2);
 
-      const { result } = renderHook(() => useConvertFilterRelations(initialRelations));
+      const { result } = renderHook(() => useControlledConvertFilterRelations(initialRelations));
 
       const newFilters = [filter1, filter2, filter3, filter4];
 
@@ -155,7 +170,7 @@ describe('useConvertFilterRelations', () => {
       });
       const initialRelations = filterFactory.logic.or(filter1, cascadingFilter);
 
-      const { result } = renderHook(() => useConvertFilterRelations(initialRelations));
+      const { result } = renderHook(() => useControlledConvertFilterRelations(initialRelations));
 
       const newFilters = [filter1, filter2, filter3, filter4];
 
@@ -170,7 +185,7 @@ describe('useConvertFilterRelations', () => {
     });
     it('shouldn`t apply relations to new filters if there are no previous relations', () => {
       const initialFilters = [filter1, filter2];
-      const { result } = renderHook(() => useConvertFilterRelations(initialFilters));
+      const { result } = renderHook(() => useControlledConvertFilterRelations(initialFilters));
 
       const newFilters = [filter1, filter2, filter3, filter4];
 
@@ -187,7 +202,7 @@ describe('useConvertFilterRelations', () => {
         filter1,
         filterFactory.logic.or(filter2, filter3),
       );
-      const { result } = renderHook(() => useConvertFilterRelations(initialRelations));
+      const { result } = renderHook(() => useControlledConvertFilterRelations(initialRelations));
 
       // widgetFilter3 targets the same dimension as filter3 (Commerce.Condition) but with
       // different members, simulating a widget-level filter override.
@@ -208,7 +223,7 @@ describe('useConvertFilterRelations', () => {
     it('should append a widget filter with AND when it targets a dimension not present in dashboard filters', () => {
       // Dashboard relations: filter2 OR filter3
       const initialRelations = filterFactory.logic.or(filter2, filter3);
-      const { result } = renderHook(() => useConvertFilterRelations(initialRelations));
+      const { result } = renderHook(() => useControlledConvertFilterRelations(initialRelations));
 
       // filter4 is on a new dimension (Country.Country) not present in dashboard relations
       const otherFilters = [filter2, filter3, filter4];
@@ -233,7 +248,7 @@ describe('useConvertFilterRelations', () => {
         filter1,
         filterFactory.logic.or(disabledFilter2, filter3),
       );
-      const { result } = renderHook(() => useConvertFilterRelations(initialRelations));
+      const { result } = renderHook(() => useControlledConvertFilterRelations(initialRelations));
 
       const widgetFilter2 = filterFactory.members(DM.Commerce.Gender, ['Male']);
       const otherFilters = [filter1, disabledFilter2, filter3, widgetFilter2];
@@ -258,7 +273,7 @@ describe('useConvertFilterRelations', () => {
         filter1,
         filterFactory.logic.or(filter2, filter3),
       );
-      const { result } = renderHook(() => useConvertFilterRelations(initialRelations));
+      const { result } = renderHook(() => useControlledConvertFilterRelations(initialRelations));
 
       const widgetFilter3 = filterFactory.members(DM.Commerce.Condition, ['Used']);
       // filter3 is overridden by widgetFilter3; filter4 is a new addition
@@ -279,118 +294,94 @@ describe('useConvertFilterRelations', () => {
     });
   });
 
-  describe('onFiltersChange callback - double-fire prevention', () => {
-    it('should call onFiltersChange exactly once when filters are changed', () => {
+  describe('controlled value', () => {
+    it('reports the next value through onChange and renders the value it is given', () => {
       const initialFilters = [filter1];
-      const onFiltersChange = vi.fn();
+      const onChange = vi.fn();
 
-      const { result } = renderHook(() =>
-        useConvertFilterRelations(initialFilters, onFiltersChange),
+      // Not wrapped: nothing changes until the caller passes the next value.
+      const { result, rerender } = renderHook(
+        ({ value }: { value: Filter[] | FilterRelations }) =>
+          useConvertFilterRelations(value, onChange),
+        { initialProps: { value: initialFilters } },
       );
+      expect(onChange).not.toHaveBeenCalled();
 
-      // onFiltersChange should not be called on initialization
-      expect(onFiltersChange).not.toHaveBeenCalled();
-
-      const newFilters = [filter1, filter2];
       act(() => {
-        result.current.setFilters(newFilters);
+        result.current.setFilters([filter1, filter2]);
       });
 
-      // Should be called exactly once after the change
-      expect(onFiltersChange).toHaveBeenCalledTimes(1);
-      expect(onFiltersChange).toHaveBeenCalledWith(newFilters);
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledWith([filter1, filter2]);
+      expect(result.current.regularFilters).toEqual(initialFilters);
+
+      rerender({ value: [filter2] });
+      expect(result.current.regularFilters).toEqual([filter2]);
     });
 
-    it('should not call onFiltersChange when setting the same filters again', () => {
-      const initialFilters = [filter1, filter2];
-      const onFiltersChange = vi.fn();
+    it('reports every change, including a value equal to the current one', () => {
+      const onChange = vi.fn();
+      const { result } = renderHook(() => useControlledConvertFilterRelations([filter1], onChange));
 
-      const { result } = renderHook(() =>
-        useConvertFilterRelations(initialFilters, onFiltersChange),
-      );
-
-      // Change to new filters
-      const newFilters = [filter1, filter2, filter3];
       act(() => {
-        result.current.setFilters(newFilters);
+        result.current.setFilters([filter1, filter2]);
+      });
+      act(() => {
+        result.current.setFilters([filter1, filter2]);
       });
 
-      expect(onFiltersChange).toHaveBeenCalledTimes(1);
-
-      // Try to set the same filters again
-      act(() => {
-        result.current.setFilters(newFilters);
-      });
-
-      // Should still be called only once (no additional call)
-      expect(onFiltersChange).toHaveBeenCalledTimes(1);
+      // Deduplication is the dashboard store's job.
+      expect(onChange).toHaveBeenCalledTimes(2);
     });
 
-    it('should call onFiltersChange exactly once when adding a filter', () => {
-      const initialFilters = [filter1];
-      const onFiltersChange = vi.fn();
-
-      const { result } = renderHook(() =>
-        useConvertFilterRelations(initialFilters, onFiltersChange),
-      );
+    it('reports an added filter', () => {
+      const onChange = vi.fn();
+      const { result } = renderHook(() => useControlledConvertFilterRelations([filter1], onChange));
 
       act(() => {
         result.current.addFilter(filter2);
       });
 
-      // Should be called exactly once
-      expect(onFiltersChange).toHaveBeenCalledTimes(1);
-      expect(onFiltersChange).toHaveBeenCalledWith([filter1, filter2]);
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledWith([filter1, filter2]);
     });
 
-    it('should call onFiltersChange exactly once when replacing with setFiltersOrFilterRelations', () => {
-      const initialFilters = [filter1];
-      const onFiltersChange = vi.fn();
-
-      const { result } = renderHook(() =>
-        useConvertFilterRelations(initialFilters, onFiltersChange),
-      );
+    it('reports replaced filter relations', () => {
+      const onChange = vi.fn();
+      const { result } = renderHook(() => useControlledConvertFilterRelations([filter1], onChange));
 
       const newFilterRelations = filterFactory.logic.or(filter2, filter3);
       act(() => {
         result.current.setFiltersOrFilterRelations(newFilterRelations);
       });
 
-      // Should be called exactly once
-      expect(onFiltersChange).toHaveBeenCalledTimes(1);
-      expect(onFiltersChange).toHaveBeenCalledWith(newFilterRelations);
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledWith(newFilterRelations);
     });
 
-    it('should not call onFiltersChange when callback is not provided', () => {
-      const initialFilters = [filter1];
+    it('does not throw when no onChange is provided', () => {
+      const { result } = renderHook(() => useConvertFilterRelations([filter1]));
 
-      const { result } = renderHook(() => useConvertFilterRelations(initialFilters));
-
-      // Should not throw error when changing filters without callback
       expect(() => {
         act(() => {
           result.current.setFilters([filter1, filter2]);
         });
       }).not.toThrow();
+      expect(result.current.regularFilters).toEqual([filter1]);
     });
 
-    it('should call onFiltersChange with correct relations when filters change', () => {
-      const initialRelations = filterFactory.logic.or(filter1, filter2);
-      const onFiltersChange = vi.fn();
-
+    it('reports the recalculated relations when filters change', () => {
+      const onChange = vi.fn();
       const { result } = renderHook(() =>
-        useConvertFilterRelations(initialRelations, onFiltersChange),
+        useControlledConvertFilterRelations(filterFactory.logic.or(filter1, filter2), onChange),
       );
 
-      // Add a new filter to existing relations
-      const newFilters = [filter1, filter2, filter3];
       act(() => {
-        result.current.setFilters(newFilters);
+        result.current.setFilters([filter1, filter2, filter3]);
       });
 
-      // Should be called exactly once with the new filter relations
-      expect(onFiltersChange).toHaveBeenCalledTimes(1);
-      expect(onFiltersChange).toHaveBeenCalledWith(
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledWith(
         filterFactory.logic.and(filterFactory.logic.or(filter1, filter2), filter3),
       );
     });

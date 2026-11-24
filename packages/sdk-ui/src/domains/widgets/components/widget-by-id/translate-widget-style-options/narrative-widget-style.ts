@@ -12,7 +12,7 @@ type NarrativeWidgetStyle = {
  * The container design (`widgetDesign`) is flattened separately by the DTO pipeline, and the
  * per-widget `narration` feature does not apply; the widget's own key is `automaticHeight`.
  * @param style - Fusion DTO style of the widget.
- * @returns The dashboard narrative widget style options for CSDK
+ * @returns The dashboard narrative widget style options for CSDK.
  */
 export function extractNarrativeWidgetStyleOptions(
   style: NarrativeWidgetStyle | undefined,
@@ -25,7 +25,7 @@ export function extractNarrativeWidgetStyleOptions(
  * Container design is appended generically by the DTO pipeline, and runtime-only style options
  * (header render props) must not reach the DTO.
  * @param styleOptions - Style options of the widget model.
- * @returns The widget style for DTO
+ * @returns The widget style for DTO.
  */
 export function toNarrativeWidgetStyle(
   styleOptions: NarrativeWidgetStyleOptions | undefined,

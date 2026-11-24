@@ -4,7 +4,7 @@ import { screen, within } from '@testing-library/react';
 import { setup, setupI18nMock } from '@/__test-helpers__';
 
 import { SearchableMultiSelect } from './searchable-multi-select';
-import { SelectItem } from './types';
+import type { SelectItem } from './types';
 
 setupI18nMock();
 

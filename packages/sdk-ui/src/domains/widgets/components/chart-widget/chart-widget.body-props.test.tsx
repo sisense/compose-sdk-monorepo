@@ -1,11 +1,22 @@
 /** @vitest-environment jsdom */
-// Characterization of the props `ChartWidget` passes to its body (`Chart`). Written against the
-// host before the body-prop mapping was extracted, so it pins today's behaviour.
+// Characterization of the props `ChartWidget` passes to its body. Written against the host
+// before the body-prop mapping was extracted, so it pins today's behaviour, and kept agnostic of
+// where the host takes the body from: one spy stands in both for the `Chart` module the host used
+// to import and for the body of the chart types' definitions, so the same assertions hold before
+// and after the host started rendering its definition's body.
+import type { ReactElement, ReactNode } from 'react';
+
 import { act, render } from '@testing-library/react';
-import type { Mock } from 'vitest';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
-import { Chart } from '@/domains/visualizations/components/chart';
+import { BUILT_IN_CHART_TYPES } from '@/domains/widgets/built-in-widgets/__test-helpers__/chart-types';
+import {
+  eraseWidgetDefinition,
+  type InternalWidgetDefinitions,
+  type VisualizationLikeProps,
+  WidgetDefinitionRegistryProvider,
+} from '@/domains/widgets/widget-definitions';
+import { UNKNOWN_WIDGET_ABILITIES } from '@/domains/widgets/widget-identity';
 import type { ClientApplication } from '@/infra/app/types';
 import { MenuProvider } from '@/infra/contexts/menu-provider/menu-provider';
 import { useSisenseContextMock } from '@/infra/contexts/sisense-context/__mocks__/sisense-context';
@@ -15,10 +26,12 @@ import type { HighchartsOptions } from '@/props';
 import { ChartWidget } from './chart-widget';
 import type { ChartWidgetProps } from './types';
 
-vi.mock('@/infra/contexts/sisense-context/sisense-context');
-vi.mock('@/domains/visualizations/components/chart', () => ({
-  Chart: vi.fn(() => null),
+const { chartMock } = vi.hoisted(() => ({
+  chartMock: vi.fn((_props: VisualizationLikeProps & Record<string, unknown>) => null),
 }));
+
+vi.mock('@/infra/contexts/sisense-context/sisense-context');
+vi.mock('@/domains/visualizations/components/chart', () => ({ Chart: chartMock }));
 // The download hooks translate the data options eagerly, which throws when the chart type is
 // missing; the hooks-order test needs the host to reach its own early return.
 vi.mock('./use-chart-widget-csv-download.js', () => ({
@@ -32,7 +45,24 @@ vi.mock('./use-chart-widget-excel-download.js', () => ({
   }),
 }));
 
-const chartMock = Chart as unknown as Mock;
+// One definition per chart type, each holding the same spy as its body.
+const internalDefinitions: InternalWidgetDefinitions = new Map(
+  BUILT_IN_CHART_TYPES.map((chartType) => [
+    chartType,
+    eraseWidgetDefinition({
+      key: chartType,
+      displayName: chartType,
+      abilities: UNKNOWN_WIDGET_ABILITIES,
+      visualization: { Component: chartMock },
+    }),
+  ]),
+);
+
+const Wrapper = ({ children }: { children: ReactNode }) => (
+  <WidgetDefinitionRegistryProvider internalDefinitions={internalDefinitions}>
+    <MenuProvider>{children}</MenuProvider>
+  </WidgetDefinitionRegistryProvider>
+);
 
 type CapturedBodyProps = Record<string, unknown> & {
   onDataPointClick: (...args: unknown[]) => void;
@@ -44,7 +74,7 @@ type CapturedBodyProps = Record<string, unknown> & {
 
 const lastBodyProps = (): CapturedBodyProps => {
   const calls = chartMock.mock.calls;
-  return calls[calls.length - 1]?.[0] as CapturedBodyProps;
+  return calls[calls.length - 1]?.[0] as unknown as CapturedBodyProps;
 };
 
 const contextMock = ({ accessibility }: { accessibility: boolean }): SisenseContextPayload => ({
@@ -72,11 +102,10 @@ const highchartsOptions = (): HighchartsOptions => ({
 });
 
 const renderWidget = (props: ChartWidgetProps) =>
-  render(
-    <MenuProvider>
-      <ChartWidget {...props} />
-    </MenuProvider>,
-  );
+  render(<ChartWidget {...props} />, { wrapper: Wrapper });
+
+const rerenderWidget = (rerender: (ui: ReactElement) => void, props: ChartWidgetProps): void =>
+  rerender(<ChartWidget {...props} />);
 
 describe('ChartWidget body props (characterization)', () => {
   beforeEach(() => {
@@ -212,11 +241,7 @@ describe('ChartWidget body props (characterization)', () => {
     const { rerender } = renderWidget(widgetProps);
     const first = lastBodyProps();
 
-    rerender(
-      <MenuProvider>
-        <ChartWidget {...widgetProps} />
-      </MenuProvider>,
-    );
+    rerenderWidget(rerender, widgetProps);
     const second = lastBodyProps();
 
     expect(second).not.toBe(first);
@@ -305,7 +330,7 @@ describe('ChartWidget body props (characterization)', () => {
     renderWidget({
       chartType: 'column',
       dataOptions: columnDataOptions,
-      styleOptions: { isAutoHeight: true } as ChartWidgetProps['styleOptions'],
+      styleOptions: { isAutoHeight: true },
     });
 
     expect(lastBodyProps().onHeightChange).toBeUndefined();
@@ -340,15 +365,11 @@ describe('ChartWidget hooks order', () => {
     const { rerender } = renderWidget(withoutChartType);
     expect(chartMock).not.toHaveBeenCalled();
 
-    rerender(
-      <MenuProvider>
-        <ChartWidget
-          chartType="column"
-          dataSource={DM.DataSource}
-          dataOptions={columnDataOptions}
-        />
-      </MenuProvider>,
-    );
+    rerenderWidget(rerender, {
+      chartType: 'column',
+      dataSource: DM.DataSource,
+      dataOptions: columnDataOptions,
+    });
 
     expect(lastBodyProps()).toMatchObject({ chartType: 'column', dataOptions: columnDataOptions });
   });

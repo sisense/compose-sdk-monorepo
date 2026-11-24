@@ -1,5 +1,5 @@
-import { TFunction } from '@sisense/sdk-common';
-import { Filter } from '@sisense/sdk-data';
+import type { TFunction } from '@sisense/sdk-common';
+import type { Filter } from '@sisense/sdk-data';
 
 import { isNumericString } from '@/shared/utils/is-numeric-string.js';
 
@@ -24,7 +24,8 @@ import {
   getCriteriaFilterBuilder,
   getMembersWithoutDeactivated,
 } from '../utils.js';
-import { NumericCondition, NumericConditionFilterData, NumericConditionType } from './types.js';
+import type { NumericConditionFilterData, NumericConditionType } from './types.js';
+import { NumericCondition } from './types.js';
 
 export function validateInputValue(value: string, t: TFunction) {
   if (!isNumericString(value)) {

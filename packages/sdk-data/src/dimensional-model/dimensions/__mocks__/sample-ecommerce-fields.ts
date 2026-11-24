@@ -1,4 +1,4 @@
-import { AnyObject, DataSourceField } from '../../types.js';
+import type { AnyObject, DataSourceField } from '../../types.js';
 
 /**
  * Actual fields from the Sample ECommerce datasource returned by server.

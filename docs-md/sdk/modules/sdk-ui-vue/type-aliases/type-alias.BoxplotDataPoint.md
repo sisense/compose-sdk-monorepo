@@ -14,7 +14,7 @@ Data point in a Boxplot chart.
 
 **boxMax**?: `number`
 
-Value of the box maximum
+Value of the box maximum.
 
 ***
 
@@ -22,7 +22,7 @@ Value of the box maximum
 
 **boxMedian**?: `number`
 
-Value of the box median
+Value of the box median.
 
 ***
 
@@ -30,7 +30,7 @@ Value of the box median
 
 **boxMin**?: `number`
 
-Value of the box minimum
+Value of the box minimum.
 
 ***
 
@@ -38,7 +38,7 @@ Value of the box minimum
 
 **categoryDisplayValue**?: `string`
 
-Display value of category of the data point
+Display value of category of the data point.
 
 ***
 
@@ -46,7 +46,7 @@ Display value of category of the data point
 
 **categoryValue**?: `number` \| `string`
 
-Value of the category for the data point
+Value of the category for the data point.
 
 ***
 
@@ -60,19 +60,19 @@ A collection of data point entries that represents values for all related `dataO
 >
 > **category**: [`DataPointEntry`](../../sdk-ui/type-aliases/type-alias.DataPointEntry.md)[]
 >
-> Data point entries for the `category` data options
+> Data point entries for the `category` data options.
 >
 > #### `entries.outliers`
 >
 > **outliers**: [`DataPointEntry`](../../sdk-ui/type-aliases/type-alias.DataPointEntry.md)[]
 >
-> Data point entries for the `outliers` data options
+> Data point entries for the `outliers` data options.
 >
 > #### `entries.value`
 >
 > **value**: [`DataPointEntry`](../../sdk-ui/type-aliases/type-alias.DataPointEntry.md)[]
 >
-> Data point entries for the `value` data options
+> Data point entries for the `value` data options.
 >
 >
 
@@ -82,7 +82,7 @@ A collection of data point entries that represents values for all related `dataO
 
 **outlier**?: `number`
 
-Value of the outlier
+Value of the outlier.
 
 ***
 
@@ -90,7 +90,7 @@ Value of the outlier
 
 **whiskerMax**?: `number`
 
-Value of the box maximal whisker
+Value of the box maximal whisker.
 
 ***
 
@@ -98,4 +98,4 @@ Value of the box maximal whisker
 
 **whiskerMin**?: `number`
 
-Value of the box minimal whisker
+Value of the box minimal whisker.

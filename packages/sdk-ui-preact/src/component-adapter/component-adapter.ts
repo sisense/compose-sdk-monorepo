@@ -1,9 +1,8 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { createElement, render } from 'preact';
 
-import { ContextConnector } from './context-connector';
+import type { ContextConnector } from './context-connector';
 import type { AnyComponentFunction, Context, ContextData } from './types';
-import { Subscription } from './utils';
+import type { Subscription } from './utils';
 
 /** @internal */
 export class ComponentAdapter<Component extends AnyComponentFunction> {

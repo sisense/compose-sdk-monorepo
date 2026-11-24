@@ -3,8 +3,8 @@ import type { PivotGrandTotals } from '@sisense/sdk-data';
 import { CALENDAR_HEATMAP_DEFAULTS } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/calendar-heatmap-chart/constants.js';
 import type { BoxWhiskerType } from '@/domains/visualizations/core/chart-data-options/types.js';
 import { isWidgetDesignEnabled } from '@/domains/widgets/widget-model/widget-model-translator/utils.js';
-import { AppSettings } from '@/infra/app/settings/settings.js';
-import { LEGACY_DESIGN_TYPES } from '@/infra/themes/legacy-design-settings';
+import type { AppSettings } from '@/infra/app/settings/settings.js';
+import type { LEGACY_DESIGN_TYPES } from '@/infra/themes/legacy-design-settings';
 import type {
   AlignmentTypes,
   AreamapType,
@@ -145,7 +145,7 @@ export function toSeriesLabelsStyle(
 
 /**
  * Maps SDK navigator options to Fusion DTO navigator style.
- * scrollerLocation is not written back (stored in widget.options).
+ * The `scrollerLocation` option is not written back (it is stored in `widget.options`).
  */
 export function toNavigatorStyle(navigator?: Navigator): CartesianWidgetStyle['navigator'] {
   if (!navigator) return DEFAULT_NAVIGATOR;
@@ -424,7 +424,7 @@ export function toWidgetDesign(
     widgetTitleDividerEnabled: header?.dividerLine ?? widgetTheme.header.dividerLine,
     widgetTitleDividerColor: header?.dividerLineColor ?? widgetTheme.header.dividerLineColor,
     widgetTitleBackgroundColor: header?.backgroundColor ?? widgetTheme.header.backgroundColor,
-  } as WidgetDesign;
+  };
 }
 
 /**
@@ -432,11 +432,11 @@ export function toWidgetDesign(
  * When the feature flag is off, or when `styleOptions` carries no container fields, the
  * base style is returned unchanged.
  *
- * @param baseStyle - The base style to be attached with the widget design
- * @param styleOptions - The style options to be used for the widget design
- * @param themeSettings - The theme settings to be used for the widget design
- * @param appSettings - The application settings to be used for the widget design
- * @returns The widget style with the widget design
+ * @param baseStyle - The base style to be attached with the widget design.
+ * @param styleOptions - The style options to be used for the widget design.
+ * @param themeSettings - The theme settings to be used for the widget design.
+ * @param appSettings - The application settings to be used for the widget design.
+ * @returns The widget style with the widget design.
  */
 export function withWidgetDesign(
   baseStyle: WidgetStyle,
@@ -459,8 +459,8 @@ export function withWidgetDesign(
  * Inverse of {@link extractPieChartStyleOptions}. The pie model has no navigator, so a
  * default one is written; the original is restored from the partial DTO snapshot.
  *
- * @param styleOptions - Pie style options from WidgetModel.styleOptions
- * @returns Fusion PieWidgetStyle for the widget DTO
+ * @param styleOptions - Pie style options from WidgetModel.styleOptions.
+ * @returns Fusion PieWidgetStyle for the widget DTO.
  */
 export function toPieWidgetStyle(styleOptions: PieStyleOptions): WidgetStyle {
   const legend = toLegendStyle(styleOptions.legend);
@@ -484,8 +484,8 @@ export function toPieWidgetStyle(styleOptions: PieStyleOptions): WidgetStyle {
  * `secondaryTitle` component are not in the model, so Fusion defaults are written; the
  * originals are restored from the partial DTO snapshot.
  *
- * @param styleOptions - Indicator style options from WidgetModel.styleOptions
- * @returns Fusion IndicatorWidgetStyle for the widget DTO
+ * @param styleOptions - Indicator style options from WidgetModel.styleOptions.
+ * @returns Fusion IndicatorWidgetStyle for the widget DTO.
  */
 export function toIndicatorWidgetStyle(styleOptions: IndicatorStyleOptions): WidgetStyle {
   let dtoSubtype: 'simple' | 'bar' | 'round';
@@ -524,15 +524,15 @@ export function toIndicatorWidgetStyle(styleOptions: IndicatorStyleOptions): Wid
         enabled: true,
       },
     },
-  } as WidgetStyle;
+  };
 }
 
 /**
  * Maps SDK line chart style options to Fusion CartesianWidgetStyle (DTO).
  * Used when serializing a line chart widget back to WidgetDto.
  *
- * @param styleOptions - Extracted line chart style options from WidgetModel.styleOptions
- * @returns Fusion CartesianWidgetStyle for the widget DTO
+ * @param styleOptions - Extracted line chart style options from WidgetModel.styleOptions.
+ * @returns Fusion CartesianWidgetStyle for the widget DTO.
  */
 export function toLineWidgetStyle(styleOptions: LineStyleOptions): CartesianWidgetStyle {
   const line = toLineDashStyle(styleOptions.line);
@@ -547,9 +547,9 @@ export function toLineWidgetStyle(styleOptions: LineStyleOptions): CartesianWidg
  * Converts area chart style options to Fusion CartesianWidgetStyle DTO.
  * Used when serializing an area chart widget back to WidgetDto.
  *
- * @param styleOptions - Area style options from WidgetModel.styleOptions
- * @param widgetSubtype - Resolved Fusion widget subtype (e.g. after `area/basic` default)
- * @returns Fusion CartesianWidgetStyle for the widget DTO
+ * @param styleOptions - Area style options from WidgetModel.styleOptions.
+ * @param widgetSubtype - Resolved Fusion widget subtype (e.g. after `area/basic` default).
+ * @returns Fusion CartesianWidgetStyle for the widget DTO.
  */
 export function toAreaWidgetStyle(
   styleOptions: AreaStyleOptions,
@@ -580,8 +580,8 @@ function toStackedCartesianWidgetStyle(
  * Converts funnel chart style options to Fusion FunnelWidgetStyle DTO.
  * Inverse of {@link extractFunnelChartStyleOptions}.
  *
- * @param styleOptions - Funnel style options from WidgetModel.styleOptions
- * @returns Fusion FunnelWidgetStyle for the widget DTO
+ * @param styleOptions - Funnel style options from WidgetModel.styleOptions.
+ * @returns Fusion FunnelWidgetStyle for the widget DTO.
  */
 export function toFunnelWidgetStyle(styleOptions: FunnelStyleOptions): FunnelWidgetStyle {
   return {
@@ -594,15 +594,15 @@ export function toFunnelWidgetStyle(styleOptions: FunnelStyleOptions): FunnelWid
       styleOptions.labels,
       styleOptions.seriesLabels,
     ),
-  } as FunnelWidgetStyle;
+  };
 }
 
 /**
  * Converts sankey chart style options to Fusion SankeyWidgetStyle DTO.
  * Inverse of {@link extractSankeyChartStyleOptions}.
  *
- * @param styleOptions - Sankey style options from WidgetModel.styleOptions
- * @returns Fusion SankeyWidgetStyle for the widget DTO
+ * @param styleOptions - Sankey style options from WidgetModel.styleOptions.
+ * @returns Fusion SankeyWidgetStyle for the widget DTO.
  */
 export function toSankeyWidgetStyle(styleOptions: SankeyStyleOptions): SankeyWidgetStyle {
   return {
@@ -626,9 +626,9 @@ export function toSankeyWidgetStyle(styleOptions: SankeyStyleOptions): SankeyWid
  * treatment `boxType` / `outliersEnabled` get in {@link toBoxplotWidgetStyle}. It is omitted
  * when unset, leaving the chart's own `'last'` default to apply on the way back in.
  *
- * @param styleOptions - Kpi style options from WidgetModel.styleOptions
- * @param valueMode - Headline value mode from WidgetModel.dataOptions.valueMode
- * @returns Fusion KpiWidgetStyle for the widget DTO
+ * @param styleOptions - Kpi style options from WidgetModel.styleOptions.
+ * @param valueMode - Headline value mode from WidgetModel.dataOptions.valueMode.
+ * @returns Fusion KpiWidgetStyle for the widget DTO.
  */
 export function toKpiWidgetStyle(
   styleOptions: KpiStyleOptions,
@@ -652,8 +652,8 @@ export function toKpiWidgetStyle(
  * Converts treemap chart style options to Fusion TreemapWidgetStyle DTO.
  * Inverse of {@link extractTreemapChartStyleOptions}.
  *
- * @param styleOptions - Treemap style options from WidgetModel.styleOptions
- * @returns Fusion TreemapWidgetStyle for the widget DTO
+ * @param styleOptions - Treemap style options from WidgetModel.styleOptions.
+ * @returns Fusion TreemapWidgetStyle for the widget DTO.
  */
 export function toTreemapWidgetStyle(styleOptions: TreemapStyleOptions): TreemapWidgetStyle {
   const isValueMode = styleOptions.tooltip?.mode !== 'contribution';
@@ -670,8 +670,8 @@ export function toTreemapWidgetStyle(styleOptions: TreemapStyleOptions): Treemap
  * Converts sunburst chart style options to Fusion SunburstWidgetStyle DTO.
  * Inverse of {@link extractSunburstChartStyleOptions}.
  *
- * @param styleOptions - Sunburst style options from WidgetModel.styleOptions
- * @returns Fusion SunburstWidgetStyle for the widget DTO
+ * @param styleOptions - Sunburst style options from WidgetModel.styleOptions.
+ * @returns Fusion SunburstWidgetStyle for the widget DTO.
  */
 export function toSunburstWidgetStyle(styleOptions: SunburstStyleOptions): SunburstWidgetStyle {
   const isValueMode = styleOptions.tooltip?.mode !== 'contribution';
@@ -687,9 +687,9 @@ export function toSunburstWidgetStyle(styleOptions: SunburstStyleOptions): Sunbu
  * Converts bar chart style options to Fusion CartesianWidgetStyle DTO.
  * Used when serializing a bar chart widget back to WidgetDto.
  *
- * @param styleOptions - Bar/stackable style options from WidgetModel.styleOptions
- * @param widgetSubtype - Resolved Fusion widget subtype (e.g. 'bar/classic', 'bar/stacked', 'bar/stacked100')
- * @returns Fusion CartesianWidgetStyle for the widget DTO
+ * @param styleOptions - Bar/stackable style options from WidgetModel.styleOptions.
+ * @param widgetSubtype - Resolved Fusion widget subtype (e.g. 'bar/classic', 'bar/stacked', 'bar/stacked100').
+ * @returns Fusion CartesianWidgetStyle for the widget DTO.
  */
 export function toBarWidgetStyle(
   styleOptions: StackableStyleOptions,
@@ -702,9 +702,9 @@ export function toBarWidgetStyle(
  * Converts column chart style options to Fusion CartesianWidgetStyle DTO.
  * Used when serializing a column chart widget back to WidgetDto.
  *
- * @param styleOptions - Column/stackable style options from WidgetModel.styleOptions
- * @param widgetSubtype - Resolved Fusion widget subtype (e.g. 'column/classic', 'column/stackedcolumn', 'column/stackedcolumn100')
- * @returns Fusion CartesianWidgetStyle for the widget DTO
+ * @param styleOptions - Column/stackable style options from WidgetModel.styleOptions.
+ * @param widgetSubtype - Resolved Fusion widget subtype (e.g. 'column/classic', 'column/stackedcolumn', 'column/stackedcolumn100').
+ * @returns Fusion CartesianWidgetStyle for the widget DTO.
  */
 export const toColumnWidgetStyle = toBarWidgetStyle;
 
@@ -713,8 +713,8 @@ export const toColumnWidgetStyle = toBarWidgetStyle;
  * Uses `categories` / `axis` field names (instead of `xAxis` / `yAxis` used by Cartesian charts).
  * Used when serializing a polar chart widget back to WidgetDto.
  *
- * @param styleOptions - Polar style options from WidgetModel.styleOptions
- * @returns Fusion PolarWidgetStyle for the widget DTO
+ * @param styleOptions - Polar style options from WidgetModel.styleOptions.
+ * @returns Fusion PolarWidgetStyle for the widget DTO.
  */
 export function toPolarWidgetStyle(styleOptions: PolarStyleOptions): PolarWidgetStyle {
   const dataLimits = toDataLimitsStyle(styleOptions.dataLimits);
@@ -747,8 +747,8 @@ export function toScatterMarkerSizeStyle(
  * Converts scatter chart style options to Fusion ScatterWidgetStyle DTO.
  * Inverse of `extractScatterChartStyleOptions`.
  *
- * @param styleOptions - Scatter style options from WidgetModel.styleOptions
- * @returns Fusion ScatterWidgetStyle for the widget DTO
+ * @param styleOptions - Scatter style options from WidgetModel.styleOptions.
+ * @returns Fusion ScatterWidgetStyle for the widget DTO.
  */
 export function toScatterWidgetStyle(styleOptions: ScatterStyleOptions): ScatterWidgetStyle {
   const dataLimits = toDataLimitsStyle(styleOptions.dataLimits);
@@ -764,7 +764,7 @@ export function toScatterWidgetStyle(styleOptions: ScatterStyleOptions): Scatter
   };
 }
 
-/** Fusion's baked-in defaults for `style.markers` on a scattermap widget */
+/** Fusion's baked-in defaults for `style.markers` on a scattermap widget. */
 const DEFAULT_SCATTERMAP_MARKERS: ScattermapWidgetStyle['markers'] = {
   fill: 'filled',
   size: { defaultSize: 4, min: 4, max: 24 },
@@ -776,8 +776,8 @@ const DEFAULT_SCATTERMAP_MARKERS: ScattermapWidgetStyle['markers'] = {
  * to Fusion's scattermap defaults so the emitted DTO always carries a fully
  * populated `markers` object (Fusion assumes it is always set).
  *
- * @param styleOptions - Scattermap style options from WidgetModel.styleOptions
- * @returns Fusion ScattermapWidgetStyle for the widget DTO
+ * @param styleOptions - Scattermap style options from WidgetModel.styleOptions.
+ * @returns Fusion ScattermapWidgetStyle for the widget DTO.
  */
 export function toScattermapWidgetStyle(
   styleOptions: ScattermapStyleOptions,
@@ -833,10 +833,10 @@ function toBoxplotWhiskerStyle(boxType: BoxWhiskerType): BoxplotWidgetStyle['whi
  * so they are passed in separately. `boxType` defaults to `'iqr'` — the same default
  * the boxplot translator falls back to when no whisker flag is selected.
  *
- * @param styleOptions - Boxplot style options from WidgetModel.styleOptions
- * @param boxType - Whisker algorithm from WidgetModel.dataOptions.boxType
- * @param outliersEnabled - Whether to render boxplot outliers
- * @returns Fusion BoxplotWidgetStyle for the widget DTO
+ * @param styleOptions - Boxplot style options from WidgetModel.styleOptions.
+ * @param boxType - Whisker algorithm from WidgetModel.dataOptions.boxType.
+ * @param outliersEnabled - Whether to render boxplot outliers.
+ * @returns Fusion BoxplotWidgetStyle for the widget DTO.
  */
 export function toBoxplotWidgetStyle(
   styleOptions: BoxplotStyleOptions,
@@ -877,8 +877,8 @@ export function toBoxplotWidgetStyle(
  * `pagination.startMonth` is emitted as `{year, month}` because Fusion's startMonth
  * object form is the canonical write shape; the string form is read-only legacy input.
  *
- * @param styleOptions - Calendar heatmap style options from WidgetModel.styleOptions
- * @returns Fusion CalendarHeatmapWidgetStyle for the widget DTO
+ * @param styleOptions - Calendar heatmap style options from WidgetModel.styleOptions.
+ * @returns Fusion CalendarHeatmapWidgetStyle for the widget DTO.
  */
 export function toCalendarHeatmapWidgetStyle(
   styleOptions: CalendarHeatmapStyleOptions,
@@ -913,8 +913,8 @@ export function toCalendarHeatmapWidgetStyle(
  * Converts table style options to Fusion TableWidgetStyle DTO.
  * Used when serializing a table widget back to WidgetDto.
  *
- * @param styleOptions - Table style options from WidgetModel.styleOptions
- * @returns Fusion TableWidgetStyle for the widget DTO
+ * @param styleOptions - Table style options from WidgetModel.styleOptions.
+ * @returns Fusion TableWidgetStyle for the widget DTO.
  */
 export function toTableWidgetStyle(styleOptions: TableStyleOptions): TableWidgetStyle {
   const columnsWidth = styleOptions.columns?.width;
@@ -925,7 +925,56 @@ export function toTableWidgetStyle(styleOptions: TableStyleOptions): TableWidget
     'colors/columns': styleOptions.columns?.alternatingColor?.enabled ?? false,
     'width/content': columnsWidth === 'content' || columnsWidth === undefined,
     'width/window': columnsWidth === 'auto',
+    // Written only when set: Fusion fills a missing key from its own table defaults, so an absent
+    // key must stay absent rather than be pinned to `false` on save.
+    ...(styleOptions.header?.wordWrap !== undefined && {
+      'wordwrap/headers': styleOptions.header.wordWrap,
+    }),
+    ...(styleOptions.rows?.wordWrap !== undefined && {
+      'wordwrap/rows': styleOptions.rows.wordWrap,
+    }),
+    ...toTableBordersMode(styleOptions.borders),
     ...(styleOptions.isAutoHeight !== undefined && { automaticHeight: styleOptions.isAutoHeight }),
+  };
+}
+
+type TableBordersMode = 'all' | 'grid' | 'rows' | 'columns';
+
+/**
+ * Picks the Fusion table borders mode that is closest to the given borders options. Returns an
+ * empty object when no borders options are set, so the widget keeps Fusion's default.
+ *
+ * Fusion supports four modes only, so combinations without an exact match fall back. With the
+ * outer frame off the mode is `grid`, whatever the inner borders, since it is Fusion's only
+ * frameless mode. With the outer frame on and no inner borders the mode is `all`, since Fusion has
+ * no frame-only mode.
+ *
+ * @param borders - Table borders style options.
+ * @returns The Fusion `borders/*` keys with exactly one set to `true`, or an empty object.
+ */
+function toTableBordersMode(
+  borders: TableStyleOptions['borders'],
+): Pick<TableWidgetStyle, 'borders/all' | 'borders/grid' | 'borders/rows' | 'borders/columns'> {
+  if (!borders) {
+    return {};
+  }
+  const outer = borders.outer ?? true;
+  const rows = borders.rows ?? true;
+  const columns = borders.columns ?? true;
+
+  const mode: TableBordersMode = !outer
+    ? 'grid'
+    : rows && !columns
+    ? 'rows'
+    : columns && !rows
+    ? 'columns'
+    : 'all';
+
+  return {
+    'borders/all': mode === 'all',
+    'borders/grid': mode === 'grid',
+    'borders/rows': mode === 'rows',
+    'borders/columns': mode === 'columns',
   };
 }
 
@@ -936,9 +985,9 @@ export function toTableWidgetStyle(styleOptions: TableStyleOptions): TableWidget
  * Grand totals come from {@link PivotTableDataOptions.grandTotals} in the WidgetModel, not
  * from `styleOptions`, so they are passed in separately.
  *
- * @param styleOptions - Pivot table style options from WidgetModel.styleOptions
- * @param grandTotals - Grand totals config from WidgetModel.dataOptions.grandTotals
- * @returns Fusion PivotWidgetStyle for the widget DTO
+ * @param styleOptions - Pivot table style options from WidgetModel.styleOptions.
+ * @param grandTotals - Grand totals config from WidgetModel.dataOptions.grandTotals.
+ * @returns Fusion PivotWidgetStyle for the widget DTO.
  */
 export function toPivotTableWidgetStyle(
   styleOptions: PivotTableWidgetStyleOptions,

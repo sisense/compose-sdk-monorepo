@@ -1,7 +1,7 @@
 import { usePrevious } from '@/shared/hooks/use-previous.js';
-import { AnyArray, RestApiHookState } from '@/shared/utils/utility-types';
+import type { AnyArray, RestApiHookState } from '@/shared/utils/utility-types';
 
-import { HookExecutionStatus, WithLoadMore } from '../../types.js';
+import type { HookExecutionStatus, WithLoadMore } from '../../types.js';
 
 export function useGetHookStateResult<
   DataKey extends string,

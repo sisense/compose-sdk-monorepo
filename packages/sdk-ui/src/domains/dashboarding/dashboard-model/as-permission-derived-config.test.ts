@@ -442,8 +442,8 @@ describe('asPermissionDerivedConfig', () => {
 
       const result = withoutUndefinedDerivedFlags(config);
 
-      expect('isEditing' in result.widgetsPanel!.editMode!).toBe(true);
-      expect('enabled' in result.widgetsPanel!.editMode!).toBe(false);
+      expect('isEditing' in result.widgetsPanel.editMode).toBe(true);
+      expect('enabled' in result.widgetsPanel.editMode).toBe(false);
     });
 
     it('does not mutate the configuration it is given', () => {

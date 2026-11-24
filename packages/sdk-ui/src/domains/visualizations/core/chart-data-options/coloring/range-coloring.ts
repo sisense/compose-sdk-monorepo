@@ -1,10 +1,8 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
-
-/* eslint-disable max-params */
 import { hueDiff, toAvg, toGray, toRangeFn, toSteps } from '@/shared/utils/color';
 
-import { RelativeColoringFunction } from '.';
-import { RangeDataColorOptions } from '../../../../../types';
+import type { RelativeColoringFunction } from '.';
+import type { RangeDataColorOptions } from '../../../../../types';
 import { DEFAULT_COLOR } from './consts';
 
 /**

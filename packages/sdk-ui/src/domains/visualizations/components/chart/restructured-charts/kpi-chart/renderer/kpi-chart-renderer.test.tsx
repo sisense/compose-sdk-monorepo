@@ -5,13 +5,13 @@ import { createEvent, fireEvent, render } from '@testing-library/react';
 import get from 'lodash-es/get';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
-import { KpiChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { KpiChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
 import { translation } from '@/infra/translation/resources/en';
 import type { KpiRenderOptions, KpiStyleOptions } from '@/types.js';
 
 import { translateKpiChartDataOptions } from '../data-options/data-options.js';
 import { translateKpiStyleOptionsToDesignOptions } from '../design-options/design-options.js';
-import { KpiChartData } from '../types.js';
+import type { KpiChartData } from '../types.js';
 import { KpiChartRenderer } from './kpi-chart-renderer.js';
 
 // `paintLog` records the interleaving of sparkline draws and `onReady` paint signals, so the

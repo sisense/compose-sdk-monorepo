@@ -20,7 +20,7 @@ Event props for custom widgets with generic data point type.
 
 > **onDataPointClick**?: [`CustomWidgetDataPointEventHandler`](../type-aliases/type-alias.CustomWidgetDataPointEventHandler.md)\< `DataPoint` \>
 
-Click handler callback for a data point
+Click handler callback for a data point.
 
 ***
 
@@ -28,7 +28,7 @@ Click handler callback for a data point
 
 > **onDataPointContextMenu**?: [`CustomWidgetDataPointContextMenuHandler`](../type-aliases/type-alias.CustomWidgetDataPointContextMenuHandler.md)\< `DataPoint` \>
 
-Context menu handler callback for a data point
+Context menu handler callback for a data point.
 
 ***
 
@@ -36,4 +36,4 @@ Context menu handler callback for a data point
 
 > **onDataPointsSelected**?: [`CustomWidgetDataPointsEventHandler`](../type-aliases/type-alias.CustomWidgetDataPointsEventHandler.md)\< `DataPoint` \>
 
-Handler callback for selection of multiple data points
+Handler callback for selection of multiple data points.

@@ -1,7 +1,12 @@
-import { convertJaqlDataSourceForDto, DataSource } from '@sisense/sdk-data';
+import type { DataSource } from '@sisense/sdk-data';
+import { convertJaqlDataSourceForDto } from '@sisense/sdk-data';
 
-import { DashboardModel } from '@/domains/dashboarding/dashboard-model';
+import type { DashboardModel } from '@/domains/dashboarding/dashboard-model';
 import { withDashboardWidgetContext } from '@/domains/dashboarding/dashboard-model/translate-dashboard-utils';
+import {
+  withDeclaredSlotPanels,
+  withDeclaredSlots,
+} from '@/domains/dashboarding/dashboard-model/with-declared-slots';
 import { withPanelsSnapshotOf } from '@/domains/dashboarding/dashboard-model/with-saved-panels';
 import { withReplacedWidgetId } from '@/domains/dashboarding/hooks/duplicate-widget';
 import { deepMerge } from '@/domains/dashboarding/persistence/deep-merge.js';
@@ -22,19 +27,21 @@ import {
   customWidgetKey,
   type WidgetKey,
   type WidgetMetadataLookup,
+  widgetMetadataOfAnyKey,
 } from '@/domains/widgets/widget-identity';
 import { type WidgetModel, widgetModelTranslator } from '@/domains/widgets/widget-model';
-import { RestApi } from '@/infra/api/rest-api';
-import { AppSettings } from '@/infra/app/settings/settings';
-import { CompleteThemeSettingsInternal, TableStyleOptions, WidgetStyleOptions } from '@/types';
+import type { RestApi } from '@/infra/api/rest-api';
+import type { AppSettings } from '@/infra/app/settings/settings';
+import type {
+  CompleteThemeSettingsInternal,
+  GenericDataOptions,
+  TableStyleOptions,
+  WidgetStyleOptions,
+} from '@/types';
 
 import { layoutToLayoutDto } from '../../translate-dashboard-dto-utils.js';
-import {
-  UseDashboardModelActionType,
-  UseDashboardModelActionTypeInternal,
-  UseDashboardModelInternalAction,
-  WidgetPatch,
-} from './types.js';
+import type { UseDashboardModelInternalAction, WidgetPatch } from './types.js';
+import { UseDashboardModelActionType, UseDashboardModelActionTypeInternal } from './types.js';
 import { parseAddWidgetPayload, translateFiltersAndRelationsToDto } from './utils.js';
 
 /** Current DTO-derived state needed to build a replace-on-PATCH widget patch. */
@@ -54,8 +61,8 @@ type FusionPatchContext = {
  * Fusion renders each column as `(columnPx / sum(columns)) × tableSize`, so
  * `tableSize` must equal the sum of column pixel widths for absolute px rendering.
  *
- * @param columnWidths - Column pixel widths in display order
- * @returns Total table width in pixels
+ * @param columnWidths - Column pixel widths in display order.
+ * @returns Total table width in pixels.
  */
 export function toColResizeTableSize(columnWidths: readonly number[]): number {
   return columnWidths.reduce((sum, width) => sum + width, 0);
@@ -208,17 +215,17 @@ async function removeOrphanedWidget(
 }
 
 export type PersistDashboardModelMiddlewareParams = {
-  /** Dashboard OID, or undefined if not initialized */
+  /** Dashboard OID, or undefined if not initialized. */
   dashboardOid: string | undefined;
-  /** Internal dashboard model action to persist */
+  /** Internal dashboard model action to persist. */
   action: UseDashboardModelInternalAction;
-  /** Sisense REST API instance */
+  /** Sisense REST API instance. */
   restApi: RestApi;
-  /** Whether the dashboard is in shared mode */
+  /** Whether the dashboard is in shared mode. */
   sharedMode: boolean;
-  /** Application settings forwarded to {@link toWidgetDto} (controls widget design feature flag) */
+  /** Application settings forwarded to {@link toWidgetDto} (controls widget design feature flag). */
   appSettings: AppSettings;
-  /** Theme settings forwarded to {@link toWidgetDto} (used as defaults for widget design) */
+  /** Theme settings forwarded to {@link toWidgetDto} (used as defaults for widget design). */
   themeSettings: CompleteThemeSettingsInternal;
   /**
    * Dashboard-level data source. Used as a fallback data source for widgets
@@ -271,7 +278,7 @@ const abilitiesOfModel = (widget: WidgetModel, registry: WidgetMetadataLookup) =
  * Middleware that persists the dashboard model changes to the Sisense server.
  *
  * @param params - See {@link PersistDashboardModelMiddlewareParams}.
- * @returns Promise resolving to the action (possibly transformed, e.g. for ADD_WIDGET)
+ * @returns Promise resolving to the action (possibly transformed, e.g. for ADD_WIDGET).
  */
 export async function persistDashboardModelMiddleware(
   params: PersistDashboardModelMiddlewareParams,
@@ -316,20 +323,53 @@ export async function persistDashboardModelMiddleware(
           ? convertJaqlDataSourceForDto(dashboardDataSource)
           : undefined;
 
+      // A custom widget created in the SDK carries only the data options keys its caller passed,
+      // while one loaded from a dashboard holds one key per saved panel — every panel a host
+      // wrote, under `camelCase(panel.name)` and as a list. Write a created one as if it had been
+      // loaded: every declared slot, in declared order, under the declared name, as a list, empty
+      // when the caller gave it no items. A widget that already carries a saved panels
+      // snapshot (a duplicate) keeps the source's panels, and a type that declares no slots (an
+      // unregistered plugin, one without a data panel, or one whose data panel declares an empty
+      // slot list) is written as before.
+      const typeWithDeclaredSlots =
+        inputWidget.widgetType === 'custom' && !widgetOptions?.partialDtoOptions?.panels
+          ? widgetMetadataOfAnyKey(widgetKeyOfModel(inputWidget), widgetRegistry)
+          : undefined;
+      const slots = typeWithDeclaredSlots?.dataPanel?.config?.inputs;
+      // There is nothing to complete when the list is empty: the mapping of such a type still owns
+      // the keys its `settings` schema declares, and running it would hoist those keys ahead of
+      // the caller's, and so reorder the posted panels.
+      const declaredInputs = slots?.length ? slots : undefined;
+      const widgetToWrite: WidgetModel =
+        typeWithDeclaredSlots && declaredInputs
+          ? {
+              ...inputWidget,
+              // A custom widget model's data options are `GenericDataOptions`, as the translator
+              // reads them (`toCustomWidgetPanels`).
+              dataOptions: withDeclaredSlots(typeWithDeclaredSlots)(
+                inputWidget.dataOptions as GenericDataOptions,
+              ),
+            }
+          : inputWidget;
+      const translatedWidgetDto = widgetModelTranslator.toWidgetDto(
+        widgetToWrite,
+        dataSourceForDto,
+        themeSettings,
+        appSettings,
+      );
+      // The declared slots travel as the saved panels snapshot of this write, so the overlay
+      // writes each rebuilt panel under its declared name.
+      const widgetOptionsForWrite = declaredInputs
+        ? withDeclaredSlotPanels(declaredInputs, translatedWidgetDto.type)(widgetOptions)
+        : widgetOptions;
+
       // Re-project all dashboard-level widget context (common filters, JTD, and the
       // tabber show/hide mapping) onto the freshly-translated DTO, so config that lives
       // outside the widget model survives the model → DTO write path on add/duplicate.
       const widgetDto = withDashboardWidgetContext({
-        options: widgetOptions,
+        options: widgetOptionsForWrite,
         tabber: tabberConfig,
-      })(
-        widgetModelTranslator.toWidgetDto(
-          inputWidget,
-          dataSourceForDto,
-          themeSettings,
-          appSettings,
-        ),
-      );
+      })(translatedWidgetDto);
 
       const createdWidgetDto = await restApi.addWidgetToDashboard(
         dashboardOid,

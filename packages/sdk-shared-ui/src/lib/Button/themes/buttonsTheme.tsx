@@ -1,5 +1,5 @@
 import { createTheme } from '@mui/material/styles';
-import { Components } from '@mui/material/styles/components';
+import type { Components } from '@mui/material/styles/components';
 
 import { sfColors, siColors } from '../../themes';
 

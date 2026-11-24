@@ -1,4 +1,4 @@
-import { AnyArray } from '@/shared/utils/utility-types';
+import type { AnyArray } from '@/shared/utils/utility-types';
 
 import { useHasChanged } from '../../use-has-changed.js';
 import {
@@ -9,7 +9,7 @@ import {
   useManageSliceToLoad,
 } from './helpers/hooks/index.js';
 import { calculateIfAllItemsLoaded } from './helpers/utils/index.js';
-import {
+import type {
   HookWithLazyLoading,
   LazyLoadingConfig,
   RestApiHookParams,

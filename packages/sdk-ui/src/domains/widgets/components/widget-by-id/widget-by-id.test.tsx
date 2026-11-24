@@ -10,6 +10,7 @@ import type { DashboardDto } from '@/infra/api/types/dashboard-dto.js';
 import { SisenseContextProvider } from '@/infra/contexts/sisense-context/sisense-context-provider.js';
 
 import type { WidgetProps } from '../widget/types';
+import { jaqlMock } from './__mocks__/jaql-mock.js';
 import { WidgetById } from './widget-by-id.js';
 
 const { useScrollerLocationSaveMock } = vi.hoisted(() => {
@@ -623,6 +624,53 @@ describe('WidgetById', () => {
     expect(widgetSpy).toHaveBeenLastCalledWith(
       expect.objectContaining({ customWidgetType: 'some-plugin-widget' }),
     );
+  });
+
+  it('reads a boxplot widget without a selected whisker as the IQR box type', async () => {
+    const sourceWidget = dashboard.widgets?.[0];
+    const boxplotWidget = {
+      ...sourceWidget,
+      type: 'chart/boxplot',
+      subtype: 'boxplot/full',
+      metadata: {
+        ...sourceWidget?.metadata,
+        panels: [
+          { name: 'category', items: [{ jaql: jaqlMock.category }] },
+          { name: 'value', items: [{ jaql: jaqlMock.cost }] },
+        ],
+      },
+      // A boxplot style with no whisker option selected, as a saved widget may carry.
+      style: { outliers: { enabled: false } },
+    };
+    server.use(
+      http.get(`*/api/v1/dashboards/${dashboardId}`, () =>
+        HttpResponse.json({ ...dashboard, widgets: [boxplotWidget] }),
+      ),
+      http.get(`*/api/v1/dashboards/${dashboardId}/widgets`, () =>
+        HttpResponse.json([boxplotWidget]),
+      ),
+    );
+
+    render(
+      <SisenseContextProvider
+        url={mockUrl}
+        token={mockToken}
+        appConfig={{ trackingConfig: { enabled: false } }}
+      >
+        <WidgetById widgetOid={widgetId} dashboardOid={dashboardId} />
+      </SisenseContextProvider>,
+    );
+
+    await waitFor(() => expect(widgetSpy).toHaveBeenCalled());
+    expect(widgetSpy).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        dataOptions: expect.objectContaining({ boxType: 'iqr' }),
+      }),
+    );
+    // No assertion on the rendered body here: this fixture's query response is not boxplot-shaped,
+    // so the body never draws and an "it did not fail" check would pass whatever `boxType` says.
+    // That the body reads the box type is covered by the definition render tests and by the
+    // inspector's data options tests, which translate the boxplot's data options.
   });
 
   it('sketches its manifest shape on a reload of a built-in type without a definition', async () => {

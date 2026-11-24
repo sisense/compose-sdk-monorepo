@@ -61,7 +61,7 @@ function formatMetadataForXlsx(
   }
 
   if (format.mask && typeof format.mask === 'object') {
-    return { mask: mergeNumericMask(format.mask as Record<string, unknown>) };
+    return { mask: mergeNumericMask(format.mask) };
   }
 
   if (typeof format.number === 'string') {
@@ -285,8 +285,8 @@ function hasNonemptyFilterJaql(metadataItem: MetadataItem): boolean {
 /**
  * Returns `scope`-panel metadata for filters.
  *
- * @param filters - Scope filters (plain list or filter relations)
- * @returns Filter metadata for the export JAQL
+ * @param filters - Scope filters (plain list or filter relations).
+ * @returns Filter metadata for the export JAQL.
  */
 export function createFiltersMetadataForXlsx(
   filters: readonly Filter[] | FilterRelations | undefined,

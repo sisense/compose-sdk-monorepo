@@ -1,4 +1,8 @@
 import {
+  isMultiDimensionFilterWidget,
+  withFilterWidgetDimension,
+} from '@/domains/widgets/components/filter-widget/filter-widget-dimensions.js';
+import {
   isChartWidgetProps,
   isFilterWidgetProps,
   isPivotTableWidgetProps,
@@ -45,15 +49,14 @@ function isPivotDrilldownPayload(
  * Returns empty delta when payload structure is incompatible (e.g. chart array payload
  * for a pivot widget), avoiding silent corruption.
  *
- * @param event - The widget change event
- * @param currentWidget - The current widget state
- * @returns A partial props object to merge into the widget
+ * @param event - The widget change event.
+ * @param currentWidget - The current widget state.
+ * @returns A partial props object to merge into the widget.
  */
 export function widgetChangeEventToDelta(
   event: WidgetChangeEvent,
   currentWidget: WidgetProps,
 ): Partial<WidgetProps> {
-  // eslint-disable-next-line sonarjs/no-small-switch
   switch (event.type) {
     case 'title/changed':
       return { title: event.payload.title };
@@ -66,10 +69,20 @@ export function widgetChangeEventToDelta(
       // so adoption (isSameAttribute: expression + granularity) keeps matching the
       // re-leveled backing filter.
       if (isFilterWidgetProps(currentWidget)) {
+        // A multi-dimension widget re-levels the dimension the event names; the
+        // first one is mirrored onto `attribute`.
+        if (isMultiDimensionFilterWidget(currentWidget)) {
+          const { dimensions, attribute } = withFilterWidgetDimension(
+            currentWidget,
+            event.payload.index ?? 0,
+            { attribute: event.payload.attribute },
+          );
+          return { dimensions, attribute };
+        }
         // Cast rationale: `attribute` exists only on the FilterWidgetProps member of
         // the WidgetProps union; the isFilterWidgetProps guard above ensures the
         // delta is applied to a filter widget, but TS cannot narrow Partial unions.
-        return { attribute: event.payload.attribute } as Partial<WidgetProps>;
+        return { attribute: event.payload.attribute };
       }
       return {};
     case 'drilldownSelections/changed':

@@ -1,4 +1,4 @@
-import { HttpClient } from '@sisense/sdk-rest-client';
+import type { HttpClient } from '@sisense/sdk-rest-client';
 
 import { trackCliError, trackProductEvent, trackUiError } from './tracking.js';
 

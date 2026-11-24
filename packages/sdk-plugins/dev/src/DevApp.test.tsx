@@ -12,7 +12,6 @@ vi.mock('@sisense/sdk-ui', () => ({
   ThemeProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
-// eslint-disable-next-line no-unused-vars,@typescript-eslint/no-unused-vars
 const mockChartComponent = vi.fn((_props: CustomVisualizationProps) => (
   <div data-testid="chart-component" />
 ));

@@ -5,8 +5,8 @@ import { type RefObject, useEffect } from 'react';
  * Used to commit inline editors when the user clicks on elements that call
  * preventDefault() on mousedown (e.g. chart libraries), so the browser never fires blur.
  *
- * @param elementRef - Ref to the element that should lose focus on outside pointerdown
- * @param isActive - When true, the document listener is attached; when false, it is removed
+ * @param elementRef - Ref to the element that should lose focus on outside pointerdown.
+ * @param isActive - When true, the document listener is attached; when false, it is removed.
  */
 export function useBlurOnPointerDownOutside(
   elementRef: RefObject<HTMLElement | null>,

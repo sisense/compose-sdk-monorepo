@@ -128,8 +128,8 @@ export const fwVar = (role: keyof FieldPalette, fallback: string) =>
  *
  * These are an implementation detail, not a styling interface: the control is styled
  * through `styleOptions.control` and the dashboard theme, never by writing to a variable.
- * @param palette - The resolved colour roles
- * @returns The variables, ready to spread onto an element's `style`
+ * @param palette - The resolved colour roles.
+ * @returns The variables, ready to spread onto an element's `style`.
  */
 export function fieldPaletteVars(palette: FieldPalette): CSSProperties {
   return Object.fromEntries(
@@ -139,8 +139,8 @@ export function fieldPaletteVars(palette: FieldPalette): CSSProperties {
 
 /**
  * Resolves the control palette: the widget's own style wins, then the dashboard theme.
- * @param style - Per-widget overrides from the Filter Style panel, if any
- * @returns The colour roles the controls paint with
+ * @param style - Per-widget overrides from the Filter Style panel, if any.
+ * @returns The colour roles the controls paint with.
  */
 export function useFieldPalette(style: FilterControlStyle = {}): FieldPalette {
   const { themeSettings } = useThemeContext();

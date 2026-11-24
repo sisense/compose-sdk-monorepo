@@ -1,10 +1,11 @@
 import React from 'react';
 
 import { render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, Mock, vi } from 'vitest';
+import type { Mock } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CompleteThemeSettingsInternal } from '../../../types';
-import { ThemeSettings } from '../../../types';
+import type { CompleteThemeSettingsInternal } from '../../../types';
+import type { ThemeSettings } from '../../../types';
 import { getThemeSettingsByOid } from '../../themes/theme-loader';
 import { useSisenseContext } from '../sisense-context/sisense-context';
 import { getDefaultThemeSettings } from './default-theme-settings';

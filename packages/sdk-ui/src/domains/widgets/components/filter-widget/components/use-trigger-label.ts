@@ -25,11 +25,11 @@ export type TriggerLabel = {
  *
  * One hook so the two cannot word the same selection differently — the drift that splitting the
  * decision tree from its presentation is there to prevent.
- * @param selectedMembers - The current inclusions or exclusions
- * @param excludeMembers - Whether the list is in exclude mode
- * @param totalMembersCount - Members-query total, or undefined while searching
- * @param placeholder - Overrides the default `Set filter` placeholder
- * @returns The label, the values to name when there are any, and whether the placeholder shows
+ * @param selectedMembers - The current inclusions or exclusions.
+ * @param excludeMembers - Whether the list is in exclude mode.
+ * @param totalMembersCount - Members-query total, or undefined while searching.
+ * @param placeholder - Overrides the default `Set filter` placeholder.
+ * @returns The label, the values to name when there are any, and whether the placeholder shows.
  */
 export function useTriggerLabel(
   selectedMembers: readonly SelectedMember[],

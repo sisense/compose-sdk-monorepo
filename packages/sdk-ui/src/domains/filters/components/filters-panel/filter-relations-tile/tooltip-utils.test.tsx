@@ -1,9 +1,9 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 import { describe, expect, it } from 'vitest';
 
-import { FilterRelationsDescription } from '@/shared/utils/filter-relations';
+import type { FilterRelationsDescription } from '@/shared/utils/filter-relations';
 
 import { generateTooltipLines, trimUnnecessaryBrackets } from './tooltip-utils.js';
 

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { BuildContext } from '../../../../types.js';
-import { CalendarHeatmapChartData } from '../../../data.js';
+import type { BuildContext } from '../../../../types.js';
+import type { CalendarHeatmapChartData } from '../../../data.js';
 import { getSplitSeriesOptions } from './series-options.js';
 
 // Mock the calendar data generator

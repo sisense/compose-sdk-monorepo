@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import { filterFactory, measureFactory } from '@sisense/sdk-data';
 import type { QueryExecutionConfig } from '@sisense/sdk-query-client';
 

@@ -1,13 +1,17 @@
 /** @vitest-environment jsdom */
+import { createElement } from 'react';
+
 import { render, waitFor } from '@testing-library/react';
 
 import { MockedSisenseContextProvider } from '@/__test-helpers__';
 import type { HighchartsOptions } from '@/domains/visualizations/core/chart-options-processor/chart-options-service';
 
+import { BUILT_IN_WIDGETS } from '../built-in-widgets';
 import type { BuiltInWidgetKey } from '../widget-identity/types';
 import type { WidgetKey } from '../widget-identity/widget-key';
+import type { BuiltInWidget } from '../widget-metadata/built-in-widget';
+import { getDataOptionsMapping } from '../widget-metadata/data-options-mapping';
 import { BUILT_IN_WIDGET_DEFINITIONS } from './built-in-definitions';
-import { renderWidgetBody } from './erase-widget-definition';
 import type { ErasedVisualizationProps } from './types';
 
 // Highcharts cannot lay out SVG in jsdom; the options it would draw are checked through
@@ -130,13 +134,33 @@ const HIGHCHARTS_SAMPLES = {
 
 type HighchartsKey = keyof typeof HIGHCHARTS_SAMPLES;
 
+/**
+ * The sample data options each test below renders, by key: the Highcharts samples plus the ones
+ * the single-body tests use. The pivot renders in `built-in-definitions.pivot.render.test.tsx`.
+ */
+const SAMPLE_DATA_OPTIONS: Readonly<Record<string, object>> = {
+  ...Object.fromEntries(
+    Object.entries(HIGHCHARTS_SAMPLES).map(([key, sample]) => [key, sample.dataOptions]),
+  ),
+  indicator: { value: [quantity] },
+  kpi: { value: quantity },
+  table: { columns: [group, quantity] },
+  areamap: { geo: [country], color: [quantity] },
+  scattermap: { geo: [lat, lng], size: quantity },
+};
+
+/** The data set each sample renders against. */
+const sampleDataSet = (key: string): object =>
+  (HIGHCHARTS_SAMPLES[key as HighchartsKey] as HighchartsSample | undefined)?.dataSet ?? dataSet;
+
 /** Renders the body of a built-in definition, as the widget editor's preview does. */
 const renderBody = (key: WidgetKey, props: ErasedVisualizationProps) => {
   const definition = BUILT_IN_WIDGET_DEFINITIONS.get(key);
   if (!definition) {
     throw new Error(`No built-in definition for "${key}"`);
   }
-  return render(renderWidgetBody(definition, props));
+  const Body = definition.visualization.Component;
+  return render(<Body {...props} />);
 };
 
 /** Types rendered by the tests below and in `built-in-definitions.pivot.render.test.tsx`. */
@@ -233,7 +257,7 @@ describe('built-in widget definition bodies', () => {
     // Unlike the chart bodies, the tabber waits for an initialized Sisense context.
     const { findByText } = render(
       <MockedSisenseContextProvider tracking={{ enabled: false }}>
-        {renderWidgetBody(definition, {
+        {createElement(definition.visualization.Component, {
           id: 'tabber',
           widgetType: 'custom',
           customWidgetType: 'tabber-buttons',
@@ -245,5 +269,77 @@ describe('built-in widget definition bodies', () => {
 
     expect(await findByText('Overview')).toBeInTheDocument();
     expect(await findByText('Details')).toBeInTheDocument();
+  });
+});
+
+/**
+ * What each body draws once it has rendered its cleared data options. A Highcharts body mounts the
+ * stand-in above; the others draw their own marker. The indicator keeps a value: a cross-slot
+ * rule names its slots, so clearing them all would leave it nothing to plot.
+ */
+const CLEARED_BODY_MARKER: Readonly<
+  Record<string, (screen: ReturnType<typeof render>) => Promise<unknown>>
+> = {
+  ...Object.fromEntries(
+    Object.keys(HIGHCHARTS_SAMPLES).map((key) => [
+      key,
+      ({ findByText }: ReturnType<typeof render>) => findByText('Highcharts'),
+    ]),
+  ),
+  indicator: ({ container }) =>
+    waitFor(() => expect(container.querySelector('canvas')).not.toBeNull()),
+  kpi: ({ findByRole }) => findByRole('figure'),
+  table: ({ findByRole }) => findByRole('grid'),
+  areamap: ({ findByText }) => findByText('Areamap body'),
+  scattermap: ({ container }) =>
+    waitFor(() => expect(container.querySelector('.csdk-map-container')).not.toBeNull()),
+};
+
+describe('built-in widget definition bodies with every optional slot cleared', () => {
+  /**
+   * A slot stays filled when it must hold an item (`minItems >= 1`) or when a cross-slot
+   * constraint names it; every other slot is cleared. The data options are then built through the
+   * type's own mapping, as the editor builds them, never assembled by hand.
+   */
+  const clearedDataOptions = (key: BuiltInWidgetKey): object => {
+    const manifest: BuiltInWidget = BUILT_IN_WIDGETS[key];
+    const config = manifest.dataPanel?.config;
+    const constrained = new Set((config?.constraints ?? []).flatMap(({ anyOf }) => anyOf));
+    const mapping = getDataOptionsMapping(manifest);
+    const { slots, settings } = mapping.fromDataOptions(SAMPLE_DATA_OPTIONS[key]);
+    const cleared = Object.fromEntries(
+      (config?.inputs ?? []).map((input) => [
+        input.name,
+        (input.minItems ?? 0) >= 1 || constrained.has(input.name) ? slots[input.name] ?? [] : [],
+      ]),
+    );
+    return mapping.toDataOptions({ slots: cleared, settings });
+  };
+
+  // The pivot renders in `built-in-definitions.pivot.render.test.tsx`, which covers it there.
+  it('covers every built-in type with slots, except the pivot', () => {
+    const slotCount = (key: BuiltInWidgetKey) => {
+      const manifest: BuiltInWidget = BUILT_IN_WIDGETS[key];
+      return (manifest.dataPanel?.config?.inputs ?? []).length;
+    };
+    const withSlots = (Object.keys(BUILT_IN_WIDGETS) as BuiltInWidgetKey[]).filter(
+      (key) => slotCount(key) > 0,
+    );
+    expect(Object.keys(SAMPLE_DATA_OPTIONS).sort()).toEqual(
+      withSlots.filter((key) => key !== 'pivot').sort(),
+    );
+  });
+
+  it.each(Object.keys(SAMPLE_DATA_OPTIONS))('renders %s', async (key) => {
+    const screen = renderBody(key as BuiltInWidgetKey, {
+      dataSet: sampleDataSet(key),
+      dataOptions: clearedDataOptions(key as BuiltInWidgetKey),
+    });
+
+    // Wait for the body itself, not for any first child: a loading overlay would pass that and
+    // let the error assertion below run before an asynchronous error could appear.
+    await CLEARED_BODY_MARKER[key](screen);
+    // A body that rejects its data options renders the error box instead of drawing.
+    expect(screen.queryByLabelText('error-box')).toBeNull();
   });
 });

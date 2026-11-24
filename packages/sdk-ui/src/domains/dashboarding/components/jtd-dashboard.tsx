@@ -9,9 +9,9 @@ import {
 } from '@/domains/dashboarding/constants';
 import { Dashboard } from '@/domains/dashboarding/dashboard';
 import * as dashboardModelTranslator from '@/domains/dashboarding/dashboard-model/dashboard-model-translator';
-import { DashboardId } from '@/domains/dashboarding/dashboard-model/types';
+import type { DashboardId } from '@/domains/dashboarding/dashboard-model/types';
 import { useDashboardModel } from '@/domains/dashboarding/dashboard-model/use-dashboard-model/use-dashboard-model';
-import { DashboardConfig, DashboardProps } from '@/domains/dashboarding/types';
+import type { DashboardConfig, DashboardProps } from '@/domains/dashboarding/types';
 import { withErrorBoundary } from '@/infra/decorators/component-decorators/with-error-boundary';
 import { withTracking } from '@/infra/decorators/component-decorators/with-tracking';
 import { LoadingOverlay } from '@/shared/components/loading-overlay';
@@ -65,14 +65,14 @@ const JTD_READ_ONLY_CONFIG: DashboardConfig = {
 };
 
 /**
- * Type guard to check if dashboard prop is a DashboardId (string)
+ * Type guard to check if dashboard prop is a DashboardId (string).
  */
 const isDashboardId = (dashboard: DashboardId | DashboardProps): dashboard is DashboardId => {
   return typeof dashboard === 'string';
 };
 
 /**
- * Hook to prepare dashboard props from either ID or props
+ * Hook to prepare dashboard props from either ID or props.
  */
 const useJtdTargetDashboardProps = (dashboard: DashboardId | DashboardProps) => {
   const shouldLoadDashboard = isDashboardId(dashboard);
@@ -113,7 +113,7 @@ const useJtdTargetDashboardProps = (dashboard: DashboardId | DashboardProps) => 
 
 /**
  * JTD-specific Dashboard component that handles runtime filters
- * This component can render either by dashboard ID or with provided dashboard props
+ * This component can render either by dashboard ID or with provided dashboard props.
  */
 export const JtdDashboard = withTracking({ componentName: 'JtdDashboard', config: {} })(
   withErrorBoundary({
@@ -173,11 +173,7 @@ export const JtdDashboard = withTracking({ componentName: 'JtdDashboard', config
         }
 
         // Deep merge baseConfig with jtdDashboardConfig, giving priority to jtdDashboardConfig
-        return deepMerge.withOptions(
-          { mergeArrays: false },
-          baseConfig,
-          jtdDashboardConfig,
-        ) as DashboardConfig;
+        return deepMerge.withOptions({ mergeArrays: false }, baseConfig, jtdDashboardConfig);
       }, [baseConfig, jtdDashboardConfig]);
 
       if (isError && error) {

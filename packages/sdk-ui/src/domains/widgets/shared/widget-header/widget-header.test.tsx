@@ -1,18 +1,19 @@
 /** @vitest-environment jsdom */
 import { render } from '@testing-library/react';
-import { describe, expect, it, Mock, vi } from 'vitest';
+import type { Mock } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
+import type { HeaderItem } from '@/domains/shared/header';
 import {
   asBuiltInHeaderItem,
   getHeaderItemTestId,
   HEADER_ITEM_TESTID_PREFIX,
-  HeaderItem,
 } from '@/domains/shared/header';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 import type { AlignmentTypes } from '@/types';
 
 import { WIDGET_HEADER_ITEM_SIZE } from './constants';
-import type { WidgetHeaderConfig, WidgetHeaderItem } from './types';
+import type { WidgetHeaderConfig } from './types';
 import { WidgetHeader } from './widget-header';
 import { WidgetHeaderTargets } from './widget-header-targets';
 
@@ -305,7 +306,7 @@ describe('WidgetHeader', () => {
     it('places items contributed through config.items into their slots too', () => {
       // How dashboard-level features (JTD, drag handle, common filters) reach the header.
       const { container } = renderHeader({
-        config: { items: [contributed(WidgetHeaderTargets.DragIcon, 'drag') as WidgetHeaderItem] },
+        config: { items: [contributed(WidgetHeaderTargets.DragIcon, 'drag')] },
       });
 
       expect(renderedItemIds(container)[0]).toBe(WidgetHeaderTargets.DragIcon);

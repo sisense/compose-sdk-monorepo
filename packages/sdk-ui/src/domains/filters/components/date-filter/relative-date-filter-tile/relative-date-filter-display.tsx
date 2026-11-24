@@ -1,7 +1,8 @@
-import { FunctionComponent, useMemo } from 'react';
+import type { FunctionComponent } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { LevelAttribute, RelativeDateFilter } from '@sisense/sdk-data';
+import type { LevelAttribute, RelativeDateFilter } from '@sisense/sdk-data';
 import dayjs from 'dayjs';
 import isToday from 'dayjs/plugin/isToday';
 

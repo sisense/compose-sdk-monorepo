@@ -1,6 +1,7 @@
-import { CalendarHeatmapViewType } from '@/types.js';
+import type { CalendarHeatmapViewType } from '@/types.js';
 
-import { getDisplayMonths, MonthData, MonthInfo } from '../helpers/view-helpers.js';
+import type { MonthData, MonthInfo } from '../helpers/view-helpers.js';
+import { getDisplayMonths } from '../helpers/view-helpers.js';
 
 // Helper function to format the title based on viewType and current months
 export function formatViewTitle(

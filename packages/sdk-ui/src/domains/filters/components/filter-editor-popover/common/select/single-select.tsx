@@ -1,17 +1,18 @@
-import { CSSProperties, useCallback, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import styled from '@emotion/styled';
 import ClickAwayListener from '@mui/material/ClickAwayListener';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 import { Popper } from '@/shared/components/popper';
 import { DEFAULT_TEXT_COLOR } from '@/shared/const';
 
 import { ArrowDownIcon } from '../../../icons/index.js';
 import { SelectField, SelectIconContainer, SelectLabel } from './base.js';
 import { SingleSelectItem } from './single-select-item.js';
-import { SelectItem } from './types.js';
+import type { SelectItem } from './types.js';
 
 const SelectContainer = styled.div`
   box-sizing: border-box;
@@ -104,6 +105,7 @@ export function SingleSelect<Value = unknown>(props: SingleSelectProps<Value>) {
         <Popper
           open={open}
           anchorEl={selectElementRef.current}
+          onClose={() => setOpen(false)}
           style={{
             borderRadius: contentStyle?.borderRadius ?? 4,
           }}

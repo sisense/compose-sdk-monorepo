@@ -1,5 +1,6 @@
 import { renderHook } from '@testing-library/react';
-import { describe, expect, it, Mock } from 'vitest';
+import type { Mock } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { TranslatableError } from '@/infra/translation/translatable-error.js';
 

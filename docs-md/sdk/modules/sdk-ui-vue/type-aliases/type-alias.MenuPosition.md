@@ -7,7 +7,7 @@ title: MenuPosition
 > **MenuPosition**: `object`
 
 Context menu position coordinates
-Used in [`ContextMenuProps`](../../sdk-ui/interfaces/interface.ContextMenuProps.md)
+Used in [`ContextMenuProps`](../../sdk-ui/interfaces/interface.ContextMenuProps.md).
 
 ## Type declaration
 
@@ -15,7 +15,7 @@ Used in [`ContextMenuProps`](../../sdk-ui/interfaces/interface.ContextMenuProps.
 
 **left**: `number`
 
-Horizontal position
+Horizontal position.
 
 ***
 
@@ -23,4 +23,4 @@ Horizontal position
 
 **top**: `number`
 
-Vertical position
+Vertical position.

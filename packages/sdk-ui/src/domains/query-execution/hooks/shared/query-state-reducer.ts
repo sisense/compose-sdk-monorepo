@@ -1,7 +1,7 @@
-import { QueryResultData } from '@sisense/sdk-data';
+import type { QueryResultData } from '@sisense/sdk-data';
 
 import { dataLoadStateReducer } from '../../../../shared/hooks/data-load-state-reducer';
-import { QueryAction, QueryState } from '../../types';
+import type { QueryAction, QueryState } from '../../types';
 
 /** @internal */
 export function queryStateReducer(state: QueryState, action: QueryAction): QueryState {

@@ -1,5 +1,6 @@
-import { Filter } from '../../interfaces.js';
-import { isMembersFilter, MembersFilter } from '../filters.js';
+import type { Filter } from '../../interfaces.js';
+import type { MembersFilter } from '../filters.js';
+import { isMembersFilter } from '../filters.js';
 
 /**
  * Checks whether a filter is a no-op "include all" members filter — a members

@@ -1,5 +1,5 @@
 import { translateCategoricalChartDataOptions } from '@/domains/visualizations/core/chart-data-options/translate-data-options.js';
-import { ChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { ChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
 import { type ChartDataOptions } from '@/types';
 
 import {

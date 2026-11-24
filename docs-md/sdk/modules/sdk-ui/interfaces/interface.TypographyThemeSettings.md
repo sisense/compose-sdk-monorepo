@@ -4,7 +4,7 @@ title: TypographyThemeSettings
 
 # Interface TypographyThemeSettings
 
-Text theme settings
+Text theme settings.
 
 ## Properties
 
@@ -12,7 +12,7 @@ Text theme settings
 
 > **fontFamily**?: `string`
 
-Font family name to style component text
+Font family name to style component text.
 
 ***
 
@@ -20,7 +20,7 @@ Font family name to style component text
 
 > **fontsLoader**?: [`FontsLoaderSettings`](interface.FontsLoaderSettings.md)
 
-Settings for font loading
+Settings for font loading.
 
 ***
 
@@ -28,7 +28,7 @@ Settings for font loading
 
 > **hyperlinkColor**?: `string`
 
-Hyperlink color
+Hyperlink color.
 
 ***
 
@@ -36,7 +36,7 @@ Hyperlink color
 
 > **hyperlinkHoverColor**?: `string`
 
-Hyperlink hover color
+Hyperlink hover color.
 
 ***
 
@@ -44,7 +44,7 @@ Hyperlink hover color
 
 > **primaryTextColor**?: `string`
 
-Primary text color
+Primary text color.
 
 ***
 
@@ -52,4 +52,4 @@ Primary text color
 
 > **secondaryTextColor**?: `string`
 
-Secondary text color
+Secondary text color.

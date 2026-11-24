@@ -1,27 +1,28 @@
-/* eslint-disable security/detect-object-injection */
-import { CSSProperties, FunctionComponent, useMemo } from 'react';
+import type { CSSProperties, FunctionComponent } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import styled from '@emotion/styled';
-import { Attribute, FilterTypes, isLevelAttribute, Measure } from '@sisense/sdk-data';
+import type { Attribute, Measure } from '@sisense/sdk-data';
+import { FilterTypes, isLevelAttribute } from '@sisense/sdk-data';
 
 import { getRankingMeasureDisplayName } from '@/domains/data-browser/add-measure-popover/measure-ranking-title';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 
 import { Dropdown } from '../common/dropdown.js';
-import { FilterVariant, isVertical } from '../common/filter-utils.js';
+import type { FilterVariant } from '../common/filter-utils.js';
+import { isVertical } from '../common/filter-utils.js';
 import { BasicInput, RadioGroup } from '../common/index.js';
+import type { CriteriaFilterValueType, FilterOptionType } from './criteria-filter-operations.js';
 import {
   CRITERIA_FILTER_MAP,
-  CriteriaFilterValueType,
-  FilterOptionType,
   filterTypeToInputType,
   getRankingTypeLabel,
   translatedMsgNoVal,
 } from './criteria-filter-operations.js';
 
 /**
- * Props for {@link CriteriaFilterMenu}
+ * Props for {@link CriteriaFilterMenu}.
  */
 export interface CriteriaFilterMenuProps {
   /* Type of numeric filter desired as enum, e.g. BETWEEN, LESS_THAN, etc. */
@@ -53,10 +54,10 @@ const CriteriaFilterMenuSingle: FunctionComponent<CriteriaFilterMenuProps> = (pr
           containerStyle: {
             flexDirection: 'column',
             alignItems: 'flex-start',
-          } as CSSProperties,
+          } satisfies CSSProperties,
           labelStyle: {
             margin: '0 0 8px 10px',
-          } as CSSProperties,
+          } satisfies CSSProperties,
         }
       : {};
   const value = defaultValues?.[0]?.toString() ?? '';

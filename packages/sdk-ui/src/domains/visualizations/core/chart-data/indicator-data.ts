@@ -1,16 +1,12 @@
 import { isDateMeasure } from '@sisense/sdk-data';
 
-import {
+import type {
   IndicatorChartDataOptionsInternal,
   StyledMeasureColumn,
 } from '../chart-data-options/types';
-import {
-  DataTable,
-  getColumnByName,
-  getValue,
-  Value,
-} from '../chart-data-processor/table-processor';
-import { IndicatorChartData } from './types.js';
+import type { DataTable, Value } from '../chart-data-processor/table-processor';
+import { getColumnByName, getValue } from '../chart-data-processor/table-processor';
+import type { IndicatorChartData } from './types.js';
 
 type FirstRowValue = {
   value?: number;

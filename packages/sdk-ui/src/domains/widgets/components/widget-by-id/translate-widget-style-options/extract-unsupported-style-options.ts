@@ -25,7 +25,7 @@ import type {
  *
  * Typed as `Record<string, unknown>` because the keys and shapes go beyond
  * what `WidgetStyle` declares — e.g. `'center/value'` on sunburst, or
- * `'borders/grid'` on table widgets. Stored on
+ * `'scroll'` on table widgets. Stored on
  * `SpecificWidgetOptions.partialDtoOptions.style` and re-attached when
  * serializing back to a DTO via `applyPartialDtoStyle` so values survive
  * Fusion → CSDK → Fusion round-trips.
@@ -257,16 +257,7 @@ function extractPivotUnsupported(style: PivotWidgetStyle): UnsupportedStyleOptio
   return pickDefined(style, ['scroll'] as const) ?? {};
 }
 
-const TABLE_UNSUPPORTED_KEYS = [
-  'borders/all',
-  'borders/grid',
-  'borders/rows',
-  'borders/columns',
-  'wordwrap/headers',
-  'wordwrap/rows',
-  'scroll',
-  'tableState',
-] as const;
+const TABLE_UNSUPPORTED_KEYS = ['scroll', 'tableState'] as const;
 
 function extractTableUnsupported(style: TableWidgetStyle): UnsupportedStyleOptions {
   return pickDefined(style, TABLE_UNSUPPORTED_KEYS) ?? {};

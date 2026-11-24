@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 
 import { TranslatableError } from '@/infra/translation/translatable-error';
 
-import { RestApi, useRestApi } from '../../../../infra/api/rest-api.js';
-import { DashboardDto } from '../../../../infra/api/types/dashboard-dto.js';
-import { WidgetDto } from './types.js';
+import type { RestApi } from '../../../../infra/api/rest-api.js';
+import { useRestApi } from '../../../../infra/api/rest-api.js';
+import type { DashboardDto } from '../../../../infra/api/types/dashboard-dto.js';
+import type { WidgetDto } from './types.js';
 
 /**
  * Fetches a Widget DTO model and, optionally, a Dashboard DTO model.

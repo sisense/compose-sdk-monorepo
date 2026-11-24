@@ -1,14 +1,14 @@
-import { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
-import { HighchartsDataPointContext } from '@/domains/visualizations/core/chart-options-processor/tooltip.js';
+import type { HighchartsOptionsInternal } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
+import type { HighchartsDataPointContext } from '@/domains/visualizations/core/chart-options-processor/tooltip.js';
 
-import { BuildContext } from '../../../types.js';
+import type { BuildContext } from '../../../types.js';
 import { CALENDAR_HEATMAP_DEFAULTS, CALENDAR_TYPOGRAPHY } from '../../constants.js';
 
 /**
- * Calculates font size based on cell size
+ * Calculates font size based on cell size.
  *
- * @param cellSize - The size of each calendar cell
- * @returns Calculated font size in pixels
+ * @param cellSize - The size of each calendar cell.
+ * @returns Calculated font size in pixels.
  */
 function calculateFontSize(cellSize: number): number {
   const calculatedSize = cellSize * CALENDAR_TYPOGRAPHY.FONT_SIZE_RATIO;
@@ -19,10 +19,10 @@ function calculateFontSize(cellSize: number): number {
 }
 
 /**
- * Prepares the Highcharts's plot options for calendar heatmap
+ * Prepares the Highcharts's plot options for calendar heatmap.
  *
- * @param ctx - The highcharts options builder context
- * @returns Plot options object
+ * @param ctx - The highcharts options builder context.
+ * @returns Plot options object.
  */
 export function getPlotOptions(
   ctx: BuildContext<'calendar-heatmap'>,

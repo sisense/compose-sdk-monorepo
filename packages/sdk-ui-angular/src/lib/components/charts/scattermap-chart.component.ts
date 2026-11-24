@@ -2,11 +2,11 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { type ScattermapChartProps as ScattermapChartPropsPreact } from '@sisense/sdk-ui-preact';
 
 import { type ChartType } from '../../sdk-ui-core-exports';
-import {
+import type {
   ScattermapChartEventProps,
   WithoutPreactChartEventProps,
 } from '../../types/chart-event-props';
-import { ScattermapDataPointEvent } from '../../types/data-point';
+import type { ScattermapDataPointEvent } from '../../types/data-point';
 
 /**
  * Props of the {@link ScattermapChartComponent}.

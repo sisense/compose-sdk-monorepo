@@ -43,7 +43,7 @@ const props: GetNlgInsightsProps = {
 
 > **`readonly`** **dataSource**: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-The data source that the query targets - e.g. `Sample ECommerce`
+The data source that the query targets - e.g. `Sample ECommerce`.
 
 ***
 
@@ -51,7 +51,7 @@ The data source that the query targets - e.g. `Sample ECommerce`
 
 > **`readonly`** **dimensions**?: [`Attribute`](../../sdk-data/interfaces/interface.Attribute.md)[]
 
-Dimensions of the query
+Dimensions of the query.
 
 ***
 
@@ -59,7 +59,7 @@ Dimensions of the query
 
 > **`readonly`** **filters**?: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[]
 
-Filters of the query
+Filters of the query.
 
 ***
 
@@ -67,7 +67,7 @@ Filters of the query
 
 > **`readonly`** **measures**?: [`Measure`](../../sdk-data/interfaces/interface.Measure.md)[]
 
-Measures of the query
+Measures of the query.
 
 ***
 
@@ -75,4 +75,4 @@ Measures of the query
 
 > **`readonly`** **verbosity**?: `"High"` \| `"Low"`
 
-The verbosity of the NLG summarization
+The verbosity of the NLG summarization.

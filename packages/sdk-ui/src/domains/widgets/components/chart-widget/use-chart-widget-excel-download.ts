@@ -4,7 +4,7 @@ import type { Attribute, Measure } from '@sisense/sdk-data';
 
 import { getTranslatedDataOptions } from '@/domains/visualizations/components/chart/helpers/use-translated-data-options.js';
 import { translateTableDataOptions } from '@/domains/visualizations/core/chart-data-options/translate-data-options.js';
-import { TableDataOptions } from '@/domains/visualizations/core/chart-data-options/types';
+import type { TableDataOptions } from '@/domains/visualizations/core/chart-data-options/types';
 import {
   isDerivedResultColumn,
   isMeasureColumn,
@@ -19,8 +19,37 @@ import {
 import { useExcelQueryFileLoader } from '@/domains/widgets/hooks/use-excel-query-file-loader.js';
 import { useWithExcelDownloadMenuItem } from '@/domains/widgets/hooks/use-with-excel-download-menu-item.js';
 import type { WidgetHeaderConfig } from '@/domains/widgets/shared/widget-header/types.js';
+import { isBuiltInChartKey } from '@/domains/widgets/widget-identity';
 
 import type { ChartWidgetProps } from './types.js';
+
+/** No columns to export, for a widget whose chart type names no chart. */
+const NO_EXPORT_COLUMNS: { attributes: Attribute[]; measures: Measure[] } = {
+  attributes: [],
+  measures: [],
+};
+
+/**
+ * The attributes and measures an export of a non-table chart widget queries.
+ *
+ * A chart type that names no built-in chart — an unknown string, or a built-in key of another
+ * family — has no translation, and asking for one throws `errors.unexpectedChartType`. That throw
+ * would happen while the host renders, so the error boundary would replace the whole widget before
+ * the host could render the unsupported widget box it resolved for such a type. There is nothing to
+ * export for a widget that cannot render, so the columns are empty instead. The download menu item
+ * then switches itself off, which is intended: a widget with no body offers no download.
+ *
+ * @param chartType - The widget's chart type, from a possibly untyped caller.
+ * @param dataOptions - The widget's data options.
+ * @returns The columns to export; none when the chart type names no chart.
+ */
+const chartExportColumns = (
+  chartType: ChartWidgetProps['chartType'],
+  dataOptions: ChartWidgetProps['dataOptions'],
+): { attributes: Attribute[]; measures: Measure[] } =>
+  isBuiltInChartKey(chartType)
+    ? getTranslatedDataOptions(dataOptions, chartType)
+    : NO_EXPORT_COLUMNS;
 
 export type UseChartWidgetExcelDownloadParams = Pick<
   ChartWidgetProps,
@@ -39,7 +68,7 @@ export type UseChartWidgetExcelDownloadResult = {
  * **Repeat rows** sets `mergeRows: false`; **Merge rows** sets `mergeRows: true`).
  *
  * @param props - Chart data/config plus `baseHeaderConfig`. `id` is optional; when present it is forwarded as `widgetId` without validation.
- * @returns Header config for {@link WidgetContainer}
+ * @returns Header config for {@link WidgetContainer}.
  */
 export function useChartWidgetExcelDownload(
   props: UseChartWidgetExcelDownloadParams,
@@ -84,7 +113,7 @@ export function useChartWidgetExcelDownload(
             measures: mapMeasureColumnsForExcelExport(tableMeasureColumns),
           };
         })()
-      : getTranslatedDataOptions(dataOptions, chartType);
+      : chartExportColumns(chartType, dataOptions);
 
     return {
       dataSource,

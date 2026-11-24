@@ -14,6 +14,7 @@ start with the overview.
 
 - [Dashboard and DashboardById](dashboard-components.md) - Component tree, `DashboardConfig` family, `onChange` event union.
 - [useComposedDashboard](composed-dashboard.md) - The hook that wires filters, layout, JTD, tabber, header and persistence into widget props.
+- [Dashboard store and DashboardController](dashboard-controller.md) - Per-dashboard store, reducer, dispatcher, events, persistence port, and the `DashboardController` handed out by `onControllerReady`.
 - [Dashboard header](dashboard-header.md) - Header config, targets, header-item transforms, `dashboardHelpers`.
 - [Dashboard module](dashboard-module.md) - The `dashboard` module and its `customizations` middleware registry.
 

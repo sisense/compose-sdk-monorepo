@@ -1,14 +1,3 @@
-/* eslint-disable max-params */
-
-/* eslint-disable no-underscore-dangle */
-
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-
-/* eslint-disable sonarjs/no-nested-switch */
 import {
   asCalculatedDimensionContextEntry,
   createDimensionalElementFromJaql,
@@ -23,18 +12,18 @@ import {
 import { stringifyHelper } from '../compose-code-utils.js';
 import { DATA_MODEL_MODULE_NAME } from '../consts.js';
 import { create } from '../factory.js';
-import { Attribute, AttributeContext, LevelAttribute } from '../interfaces.js';
+import type { Attribute, AttributeContext, DateLevelJaql, LevelAttribute } from '../interfaces.js';
 import { simpleColumnType } from '../simple-column-types.js';
+import type { AnyObject, DateLevel, JaqlDataSource, JSONObject } from '../types.js';
+import { CALCULATED_DIMENSION_JAQL_TYPE, DateLevels, MetadataTypes, Sort } from '../types.js';
 import {
-  AnyObject,
-  CALCULATED_DIMENSION_JAQL_TYPE,
-  DateLevel,
-  DateLevels,
-  JaqlDataSource,
-  JSONObject,
-  MetadataTypes,
-  Sort,
-} from '../types.js';
+  getLevelIdSuffix,
+  getLevelMaskKey,
+  readCalculatedDimensionGranularity,
+  readStoredLevelFormat,
+  translateGranularityToJaql,
+  translateJaqlToGranularity,
+} from './date-level-jaql.js';
 
 /**
  * @internal
@@ -102,26 +91,26 @@ export class DimensionalAttribute extends DimensionalElement implements Attribut
   }
 
   /**
-   * gets the element's ID
+   * Gets the element's ID.
    */
   get id(): string {
     return this.expression;
   }
 
   /**
-   * Gets the sort definition of this instance
+   * Gets the sort definition of this instance.
    *
-   * @returns The Sort definition of this instance
+   * @returns The Sort definition of this instance.
    */
   getSort(): Sort {
     return this._sort;
   }
 
   /**
-   * Gets a sorted {@link Attribute} with the given definition
+   * Gets a sorted {@link Attribute} with the given definition.
    *
-   * @param sort - Sort definition
-   * @returns An instance representing the sorted {@link Attribute} of this instance
+   * @param sort - Sort definition.
+   * @returns An instance representing the sorted {@link Attribute} of this instance.
    */
   sort(sort: Sort): Attribute {
     return new DimensionalAttribute(
@@ -140,18 +129,18 @@ export class DimensionalAttribute extends DimensionalElement implements Attribut
   }
 
   /**
-   * Gets the JAQL representation of this instance
+   * Gets the JAQL representation of this instance.
    *
-   * @param nested - defines whether the JAQL is nested within parent JAQL statement or a root JAQL element
+   * @param nested - Defines whether the JAQL is nested within parent JAQL statement or a root JAQL element.
    */
   jaql(nested?: boolean): any {
-    const result = <any>{
+    const result = {
       jaql: {
         title: this.title,
         dim: this.expression,
         datatype: jaqlSimpleColumnType(this.type),
       },
-    };
+    } as any;
     if (this.panel) {
       result.panel = this.panel;
     }
@@ -164,7 +153,7 @@ export class DimensionalAttribute extends DimensionalElement implements Attribut
   }
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -261,40 +250,26 @@ export class DimensionalLevelAttribute extends DimensionalAttribute implements L
   }
 
   /**
-   * gets the element's ID
+   * Gets the element's ID.
    */
   get id(): string {
-    let id = `${this.expression}`;
-    const {
-      level = '',
-      dateTimeLevel = '',
-      dateTimePart = '',
-      bucket,
-    } = this.translateGranularityToJaql();
-
-    id += `_${(level || dateTimeLevel || dateTimePart).toLowerCase()}`;
-
-    if (bucket) {
-      id += `_${bucket}`;
-    }
-
-    return id;
+    return `${this.expression}${getLevelIdSuffix(this.translateGranularityToJaql())}`;
   }
 
   /**
-   * Gets the sort definition of this instance
+   * Gets the sort definition of this instance.
    *
-   * @returns The Sort definition of this instance
+   * @returns The Sort definition of this instance.
    */
   getSort(): Sort {
     return this._sort;
   }
 
   /**
-   * Gets a sorted {@link LevelAttribute} with the given definition
+   * Gets a sorted {@link LevelAttribute} with the given definition.
    *
-   * @param sort - Sort definition
-   * @returns An instance representing the sorted {@link LevelAttribute} of this instance
+   * @param sort - Sort definition.
+   * @returns An instance representing the sorted {@link LevelAttribute} of this instance.
    */
   sort(sort: Sort): LevelAttribute {
     return new DimensionalLevelAttribute(
@@ -314,19 +289,19 @@ export class DimensionalLevelAttribute extends DimensionalAttribute implements L
   }
 
   /**
-   * The string formatting of this instance
+   * The string formatting of this instance.
    *
-   * @returns string formatting
+   * @returns String formatting, or `undefined` if no format is set.
    */
   getFormat(): string | undefined {
     return this._format;
   }
 
   /**
-   * Gets a formatted {@link LevelAttribute} with the given definition
+   * Gets a formatted {@link LevelAttribute} with the given definition.
    *
-   * @param format - Format string
-   * @returns An instance representing the formatted {@link LevelAttribute} of this instance
+   * @param format - Format string.
+   * @returns An instance representing the formatted {@link LevelAttribute} of this instance.
    */
   format(format: string): LevelAttribute {
     return new DimensionalLevelAttribute(
@@ -346,10 +321,10 @@ export class DimensionalLevelAttribute extends DimensionalAttribute implements L
   }
 
   /**
-   * Gets a {@link LevelAttribute} with the given granularity
+   * Gets a {@link LevelAttribute} with the given granularity.
    *
-   * @param granularity - Date granularity
-   * @returns New instance representing {@link LevelAttribute} with provided granularity
+   * @param granularity - Date granularity.
+   * @returns New instance representing {@link LevelAttribute} with provided granularity.
    */
   setGranularity(granularity: DateLevel): LevelAttribute {
     return new DimensionalLevelAttribute(
@@ -369,7 +344,7 @@ export class DimensionalLevelAttribute extends DimensionalAttribute implements L
   }
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -383,28 +358,27 @@ export class DimensionalLevelAttribute extends DimensionalAttribute implements L
   }
 
   /**
-   * Gets the JAQL representation of this instance
+   * Gets the JAQL representation of this instance.
    *
-   * @param nested - defines whether the JAQL is nested within parent JAQL statement or a root JAQL element
+   * @param nested - Defines whether the JAQL is nested within parent JAQL statement or a root JAQL element.
    */
   jaql(nested?: boolean): any {
-    const r = <any>{
+    const r = {
       jaql: {
         title: this.title,
         dim: this.expression,
         datatype: jaqlSimpleColumnType(this.type),
         ...this.translateGranularityToJaql(),
       },
-    };
+    } as any;
 
     if (this.panel) {
       r.panel = this.panel;
     }
 
     if (this._format !== undefined) {
-      const levelName = r.jaql.dateTimeLevel || r.jaql.level || r.jaql.dateTimePart;
       r.format = { mask: {} };
-      r.format.mask[levelName] = this._format;
+      r.format.mask[getLevelMaskKey(r.jaql) as string] = this._format;
     }
 
     if (this._sort != Sort.None) {
@@ -415,139 +389,14 @@ export class DimensionalLevelAttribute extends DimensionalAttribute implements L
   }
 
   /**
-   * Obtain the JAQL representation of the level that depends on the granularity
+   * Obtain the JAQL representation of the level that depends on the granularity.
    */
-  translateGranularityToJaql() {
-    const MINUTES_LEVEL = 'minutes';
-    const SECONDS_LEVEL = 'seconds';
-    switch (this.granularity) {
-      case DateLevels.Years:
-      case DateLevels.Quarters:
-      case DateLevels.Months:
-      case DateLevels.Weeks:
-      case DateLevels.Days:
-        return { level: this.granularity.toLowerCase() };
-      case DateLevels.Hours:
-        return {
-          dateTimeLevel: MINUTES_LEVEL,
-          bucket: '60',
-        };
-      case DateLevels.MinutesRoundTo30:
-        return {
-          dateTimeLevel: MINUTES_LEVEL,
-          bucket: '30',
-        };
-      case DateLevels.MinutesRoundTo15:
-        return {
-          dateTimeLevel: MINUTES_LEVEL,
-          bucket: '15',
-        };
-      case DateLevels.Minutes:
-        return {
-          dateTimeLevel: MINUTES_LEVEL,
-          bucket: '1',
-        };
-      case DateLevels.Seconds:
-        return {
-          dateTimeLevel: SECONDS_LEVEL,
-          bucket: '0',
-        };
-      case DateLevels.AggHours:
-        return {
-          level: MINUTES_LEVEL,
-          bucket: '60',
-        };
-      case DateLevels.AggMinutesRoundTo30:
-        return {
-          level: MINUTES_LEVEL,
-          bucket: '30',
-        };
-      case DateLevels.AggMinutesRoundTo15:
-        return {
-          level: MINUTES_LEVEL,
-          bucket: '15',
-        };
-      case DateLevels.AggMinutesRoundTo1:
-        return {
-          level: MINUTES_LEVEL,
-          bucket: '1',
-        };
-      // Date-PART extraction → JAQL `dateTimePart` (engine DateTimeLevelPartFunction).
-      // Value is the lowercase Level token; e.g. week-of-year = 'weeks'. Live-verified
-      // against AE (dateTimePart:'weeks' → ordinals 1..53).
-      case DateLevels.WeekOfYear:
-        return { dateTimePart: 'weeks' };
-      default:
-        console.warn('Unsupported level');
-        return { level: this.granularity };
-    }
+  translateGranularityToJaql(): DateLevelJaql {
+    return translateGranularityToJaql(this.granularity);
   }
 
   static translateJaqlToGranularity(json: any) {
-    const returnUnsupported = (lvl: string) => {
-      console.warn('Unsupported granularity', lvl);
-      return lvl;
-    };
-
-    if (json.dateTimePart) {
-      return json.dateTimePart === 'weeks'
-        ? DateLevels.WeekOfYear
-        : returnUnsupported(json.dateTimePart);
-    }
-
-    if (json.dateTimeLevel) {
-      if (json.dateTimeLevel !== 'minutes' && json.dateTimeLevel !== 'seconds') {
-        return returnUnsupported(json.dateTimeLevel);
-      }
-
-      // Fusion stores the seconds level with no bucket; seconds has only one bucket ('0').
-      if (json.dateTimeLevel === 'seconds' && json.bucket === undefined) {
-        return DateLevels.Seconds;
-      }
-
-      switch (json.bucket) {
-        case '60':
-          return DateLevels.Hours;
-        case '30':
-          return DateLevels.MinutesRoundTo30;
-        case '15':
-          return DateLevels.MinutesRoundTo15;
-        case '1':
-          return DateLevels.Minutes;
-        case '0':
-          return DateLevels.Seconds;
-        default:
-          return returnUnsupported(json.dateTimeLevel);
-      }
-    }
-
-    switch (json.level) {
-      case 'years':
-        return DateLevels.Years;
-      case 'quarters':
-        return DateLevels.Quarters;
-      case 'months':
-        return DateLevels.Months;
-      case 'weeks':
-        return DateLevels.Weeks;
-      case 'days':
-        return DateLevels.Days;
-      case 'minutes':
-        switch (json.bucket) {
-          case '60':
-            return DateLevels.AggHours;
-          case '30':
-            return DateLevels.AggMinutesRoundTo30;
-          case '15':
-            return DateLevels.AggMinutesRoundTo15;
-          case '1':
-            return DateLevels.AggMinutesRoundTo1;
-          default:
-            return returnUnsupported(json.level);
-        }
-      default:
-        return returnUnsupported(json.level);
-    }
+    return translateJaqlToGranularity(json);
   }
 
   static getDefaultFormatForGranularity(granularity: string): string {
@@ -608,8 +457,10 @@ const CALENDAR_DIM_SUFFIX = '(Calendar)';
  * carries a `formula` and a `context`, but it is consumed as a dimension and produces
  * categorical/grouping values. Its JAQL is emitted with `type: "calculated_dimension"`.
  *
- * Only the `text` data type is supported, so its element `type` is {@link MetadataTypes.CalculatedAttribute}
- * (mirroring how a plain attribute uses {@link MetadataTypes.Attribute}).
+ * Its element `type` is {@link MetadataTypes.CalculatedAttribute} (mirroring how a plain attribute
+ * uses {@link MetadataTypes.Attribute}); the value type of its formula is carried in `dataType`.
+ * A datetime calculated dimension stored at a date level is created as a
+ * {@link DimensionalCalculatedLevelAttribute} instead.
  *
  * @internal
  */
@@ -620,12 +471,12 @@ export class DimensionalCalculatedAttribute extends DimensionalElement implement
   readonly __serializable: string = 'DimensionalCalculatedAttribute';
 
   /**
-   * Defines the calculated attribute's expression (the formula)
+   * Defines the calculated attribute's expression (the formula).
    */
   readonly expression: string;
 
   /**
-   * Defines the calculated attribute's context
+   * Defines the calculated attribute's context.
    */
   readonly context: AttributeContext;
 
@@ -688,26 +539,26 @@ export class DimensionalCalculatedAttribute extends DimensionalElement implement
   }
 
   /**
-   * gets the element's ID
+   * Gets the element's ID.
    */
   get id(): string {
     return this.expression;
   }
 
   /**
-   * Gets the sort definition of this instance
+   * Gets the sort definition of this instance.
    *
-   * @returns The Sort definition of this instance
+   * @returns The Sort definition of this instance.
    */
   getSort(): Sort {
     return this._sort;
   }
 
   /**
-   * Gets a sorted {@link Attribute} with the given definition
+   * Gets a sorted {@link Attribute} with the given definition.
    *
-   * @param sort - Sort definition
-   * @returns An instance representing the sorted {@link Attribute} of this instance
+   * @param sort - Sort definition.
+   * @returns An instance representing the sorted {@link Attribute} of this instance.
    */
   sort(sort: Sort): Attribute {
     return new DimensionalCalculatedAttribute(
@@ -727,7 +578,7 @@ export class DimensionalCalculatedAttribute extends DimensionalElement implement
   }
 
   /**
-   * Gets a serializable representation of the element
+   * Gets a serializable representation of the element.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -766,9 +617,9 @@ export class DimensionalCalculatedAttribute extends DimensionalElement implement
   }
 
   /**
-   * Gets the JAQL representation of this instance
+   * Gets the JAQL representation of this instance.
    *
-   * @param nested - defines whether the JAQL is nested within parent JAQL statement or a root JAQL element
+   * @param nested - Defines whether the JAQL is nested within parent JAQL statement or a root JAQL element.
    */
   jaql(nested?: boolean): any {
     const context: Record<string, any> = {};
@@ -818,14 +669,14 @@ export class DimensionalCalculatedAttribute extends DimensionalElement implement
       context[key] = entry;
     });
 
-    const result = <any>{
+    const result = {
       jaql: {
         type: CALCULATED_DIMENSION_JAQL_TYPE,
         title: this.title,
         formula: this.expression,
         context,
       },
-    };
+    } as any;
 
     // The analytical engine resolves a formula element's result type from its `datatype`; preserve
     // it so calculated-dimension filters/queries don't fail element data-type extraction. An unknown
@@ -856,6 +707,240 @@ export const isDimensionalCalculatedAttribute = (
 };
 
 /**
+ * A datetime calculated dimension grouped at a date level, the way Fusion stores one with a
+ * `level` (or `dateTimeLevel`/`dateTimePart` and `bucket`) and a `format.mask`.
+ *
+ * It is created only when the stored form has a level; a calculated dimension without one stays a
+ * plain {@link DimensionalCalculatedAttribute}.
+ *
+ * Its element `type` is {@link MetadataTypes.DateLevel}, like a date column at a level, so code
+ * that treats elements by type handles it as a date. Code that needs to know it is a calculated
+ * dimension uses {@link MetadataTypes.isCalculatedAttribute}.
+ *
+ * Known limitation: its `composeCode` is the plain calculated dimension's
+ * (`attributeFactory.customFormula(...)`), so generated code carries no level.
+ *
+ * @internal
+ */
+export class DimensionalCalculatedLevelAttribute
+  extends DimensionalCalculatedAttribute
+  implements LevelAttribute
+{
+  /**
+   * @internal
+   */
+  readonly __serializable: string = 'DimensionalCalculatedLevelAttribute';
+
+  /**
+   * Element type: a date level, like a date column at a level.
+   */
+  readonly type: string = MetadataTypes.DateLevel;
+
+  readonly granularity: string;
+
+  private readonly _format: string | undefined;
+
+  constructor(
+    name: string,
+    expression: string,
+    context: AttributeContext,
+    granularity: string,
+    format?: string,
+    desc?: string,
+    sort?: Sort,
+    dataSource?: JaqlDataSource,
+    composeCode?: string,
+    panel?: string,
+    indexed?: boolean,
+    merged?: boolean,
+    title?: string,
+    dataType?: string,
+  ) {
+    super(
+      name,
+      expression,
+      context,
+      desc,
+      sort,
+      dataSource,
+      composeCode,
+      panel,
+      indexed,
+      merged,
+      title,
+      dataType,
+    );
+    this.granularity = granularity;
+    this._format = format;
+  }
+
+  /**
+   * Gets the element's ID: the formula plus the level suffix.
+   *
+   * @returns The element ID.
+   */
+  get id(): string {
+    return `${this.expression}${getLevelIdSuffix(this.translateGranularityToJaql())}`;
+  }
+
+  /**
+   * Copies this instance with the given changes.
+   *
+   * @param changes - The fields to change.
+   * @returns A new instance.
+   */
+  private copy(
+    changes: Partial<Pick<LevelAttribute, 'granularity'> & { sort: Sort; format: string }>,
+  ): DimensionalCalculatedLevelAttribute {
+    return new DimensionalCalculatedLevelAttribute(
+      this.name,
+      this.expression,
+      this.context,
+      changes.granularity ?? this.granularity,
+      'format' in changes ? changes.format : this._format,
+      this.description,
+      changes.sort ?? this._sort,
+      this.dataSource,
+      this.composeCode,
+      this.panel,
+      this.indexed,
+      this.merged,
+      this.title,
+      this.dataType,
+    );
+  }
+
+  /**
+   * Gets a sorted copy of this instance.
+   *
+   * @param sort - Sort definition.
+   * @returns A sorted copy of this instance.
+   */
+  sort(sort: Sort): LevelAttribute {
+    return this.copy({ sort });
+  }
+
+  /**
+   * Gets the date format of this instance.
+   *
+   * @returns The date format.
+   */
+  getFormat(): string | undefined {
+    return this._format;
+  }
+
+  /**
+   * Gets a copy of this instance with the given date format.
+   *
+   * @param format - Format string.
+   * @returns A formatted copy of this instance.
+   */
+  format(format: string): LevelAttribute {
+    return this.copy({ format });
+  }
+
+  /**
+   * Gets a copy of this instance at the given granularity.
+   *
+   * @param granularity - Date granularity.
+   * @returns A copy of this instance at the given granularity.
+   */
+  setGranularity(granularity: DateLevel): LevelAttribute {
+    return this.copy({ granularity });
+  }
+
+  /**
+   * Gets the JAQL level fields of the granularity.
+   *
+   * @returns The JAQL level fields.
+   */
+  translateGranularityToJaql(): DateLevelJaql {
+    return translateGranularityToJaql(this.granularity);
+  }
+
+  /**
+   * Gets a serializable representation of the element, with its granularity and format.
+   *
+   * @returns The serialized element.
+   */
+  serialize(): JSONObject {
+    const result = super.serialize();
+    result.granularity = this.granularity;
+
+    if (this._format !== undefined) {
+      result.format = this._format;
+    }
+
+    return result;
+  }
+
+  /**
+   * Gets the JAQL representation of this instance: the calculated dimension JAQL plus its level
+   * fields and the `format.mask` entry of its level.
+   *
+   * @param nested - Whether the JAQL is nested within a parent JAQL statement.
+   * @returns The JAQL representation.
+   */
+  jaql(nested?: boolean) {
+    const levelJaql = this.translateGranularityToJaql();
+    const base = super.jaql();
+    const result = {
+      ...base,
+      jaql: { ...base.jaql, ...levelJaql },
+      ...(this._format !== undefined && {
+        format: { mask: { [getLevelMaskKey(levelJaql) as string]: this._format } },
+      }),
+    };
+
+    return nested === true ? result.jaql : result;
+  }
+}
+
+/**
+ * Checks whether the given value is a {@link DimensionalCalculatedLevelAttribute}.
+ *
+ * @param v - The value to check.
+ * @returns True for a leveled calculated dimension.
+ * @internal
+ */
+export const isDimensionalCalculatedLevelAttribute = (
+  v: AnyObject,
+): v is DimensionalCalculatedLevelAttribute => {
+  return Boolean(v && v.__serializable === 'DimensionalCalculatedLevelAttribute');
+};
+
+/**
+ * Places a calculated dimension at a date level, keeping every other field (compose code included).
+ *
+ * @param attribute - The calculated dimension.
+ * @param granularity - Date granularity.
+ * @param format - Date format of the level.
+ * @returns A leveled calculated dimension.
+ * @internal
+ */
+export const asCalculatedLevelAttribute = (
+  attribute: DimensionalCalculatedAttribute,
+  granularity: string,
+  format?: string,
+): DimensionalCalculatedLevelAttribute =>
+  new DimensionalCalculatedLevelAttribute(
+    attribute.name,
+    attribute.expression,
+    attribute.context,
+    granularity,
+    format,
+    attribute.description,
+    attribute.getSort(),
+    attribute.dataSource,
+    attribute.composeCode,
+    attribute.panel,
+    attribute.indexed,
+    attribute.merged,
+    attribute.title,
+    attribute.dataType,
+  );
+
+/**
  * Creates an Attribute instance from the given JSON object.
  * If the JSON object contains a granularity property, a {@link LevelAttribute} instance is created.
  *
@@ -874,8 +959,8 @@ export const isDimensionalCalculatedAttribute = (
  * });
  * ```
  *
- * @param json - JSON object representing the attribute
- * @returns An Attribute instance
+ * @param json - JSON object representing the attribute.
+ * @returns An Attribute instance.
  * @group Data Model Utilities
  */
 export function createAttribute(json: any): Attribute {
@@ -906,7 +991,7 @@ export function createAttribute(json: any): Attribute {
 /**
  * Creates a LevelAttribute instance from the given JSON object.
  *
- * @param json - JSON object representing the level attribute
+ * @param json - JSON object representing the level attribute.
  * @internal
  */
 export function createLevel(json: any): LevelAttribute {
@@ -935,8 +1020,8 @@ export function createLevel(json: any): LevelAttribute {
  * serialized form (`{ expression, context }`). Context items are themselves parsed
  * into dimensional elements.
  *
- * @param json - JSON object representing the calculated attribute
- * @returns A new calculated attribute instance
+ * @param json - JSON object representing the calculated attribute.
+ * @returns A new calculated attribute instance.
  * @internal
  */
 export function createCalculatedAttribute(json: any): Attribute {
@@ -968,7 +1053,7 @@ export function createCalculatedAttribute(json: any): Attribute {
       .map((arg) => stringifyHelper(arg))
       .join(', ')})`;
 
-  return new DimensionalCalculatedAttribute(
+  const attribute = new DimensionalCalculatedAttribute(
     name,
     expression,
     context,
@@ -982,16 +1067,22 @@ export function createCalculatedAttribute(json: any): Attribute {
     title,
     json.datatype,
   );
+
+  // Read exactly what was stored: a level makes a leveled calculated dimension, no level a plain one
+  const granularity = readCalculatedDimensionGranularity(json);
+  return granularity
+    ? asCalculatedLevelAttribute(attribute, granularity, readStoredLevelFormat(json, granularity))
+    : attribute;
 }
 
 /**
- * Normalize attribute name
+ * Normalize attribute name.
  *
- * @param tableName - Table name (e.g., Commerce Sales)
- * @param columnName - Column name (e.g., Order Date)
- * @param dateLevel - Date level (e.g., Years)
- * @param modelName - module name (e.g., DM)
- * @return full normalized attribute name (e.g., DM.CommerceSales.OrderDate.Years)
+ * @param tableName - Table name (e.g., Commerce Sales).
+ * @param columnName - Column name (e.g., Order Date).
+ * @param granularity - Date granularity (e.g., Years).
+ * @param modelName - Module name (e.g., DM).
+ * @returns Full normalized attribute name (e.g., DM.CommerceSales.OrderDate.Years).
  * @internal
  */
 export function normalizeAttributeName(

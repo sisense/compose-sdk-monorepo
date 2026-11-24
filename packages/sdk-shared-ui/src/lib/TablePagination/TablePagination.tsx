@@ -1,11 +1,12 @@
-import React, { ForwardedRef } from 'react';
+import type { ForwardedRef } from 'react';
+import React from 'react';
 import { useMeasure } from 'react-use';
 
 import ThemeProvider from '@mui/material/styles/ThemeProvider';
 import MuiTablePagination, {
   type TablePaginationProps as MuiTablePaginationProps,
 } from '@mui/material/TablePagination';
-import { UsePaginationProps } from '@mui/material/usePagination/usePagination';
+import type { UsePaginationProps } from '@mui/material/usePagination/usePagination';
 
 import { EmotionCacheProvider } from '../common/emotion-cache-provider';
 import { Icon, type IconProps } from '../Icon';
@@ -24,6 +25,10 @@ type MuiSelectDisplayProps = React.HTMLAttributes<HTMLDivElement> & {
   'data-testid'?: string;
 };
 
+const SELECT_DISPLAY_PROPS: MuiSelectDisplayProps = {
+  'data-testid': 'TablePaginationSelect',
+};
+
 export type TablePaginationProps = Omit<
   MuiTablePaginationProps,
   'onPageChange' | 'ActionsComponent' | 'labelRowsPerPage' | 'onRowsPerPageChange'
@@ -40,7 +45,6 @@ export type TablePaginationProps = Omit<
 const PAGE_START_ZERO_BASE_INDEX = 1;
 
 const TablePagination = React.forwardRef(
-  // eslint-disable-next-line max-lines-per-function
   (
     {
       count,
@@ -55,7 +59,7 @@ const TablePagination = React.forwardRef(
       theme = tablePaginationTheme,
       dataTestId,
       style,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars,no-unused-vars
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       ...rest
     }: TablePaginationProps,
     ref: ForwardedRef<HTMLDivElement>,
@@ -114,9 +118,7 @@ const TablePagination = React.forwardRef(
                 labelDisplayedRows={handleLabelDisplayedRows}
                 slotProps={{
                   select: {
-                    SelectDisplayProps: {
-                      'data-testid': 'TablePaginationSelect',
-                    } as MuiSelectDisplayProps,
+                    SelectDisplayProps: SELECT_DISPLAY_PROPS,
                     IconComponent: (props: IconProps) => (
                       <Icon {...props} name="general-arrow-big-down" />
                     ),

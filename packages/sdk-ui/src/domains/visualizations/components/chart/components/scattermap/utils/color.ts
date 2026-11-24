@@ -1,6 +1,6 @@
-import { DataColorOptions } from '../../../../../../../types.js';
+import type { DataColorOptions } from '../../../../../../../types.js';
 import { createDataColoringFunction } from '../../../../../core/chart-data/data-coloring/create-data-coloring-function.js';
-import { ScattermapChartLocation } from '../../../../../core/chart-data/types.js';
+import type { ScattermapChartLocation } from '../../../../../core/chart-data/types.js';
 
 const DEFAULT_COLOR = '#00cee6';
 

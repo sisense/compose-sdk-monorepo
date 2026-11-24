@@ -11,6 +11,8 @@ import security from 'eslint-plugin-security';
 import sonarjs from 'eslint-plugin-sonarjs';
 import tsdoc from 'eslint-plugin-tsdoc';
 import globals from 'globals';
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import tseslint from 'typescript-eslint';
 
 import rulesdir from './eslint-rules/index.js';
@@ -29,6 +31,23 @@ const typescriptEslintPlugin = {
     'no-throw-literal': noopRule,
   },
 };
+
+/**
+ * Workspaces that have their own `tsconfig.eslint.json`. Their files are type-checked by that
+ * program, not the root one: the root program does not know a workspace's compiler options (path
+ * aliases such as sdk-ui's `@/*`, `jsx`, `lib`), so it resolves those imports to `any`. Rules that
+ * need types are then wrong. For example, `no-unnecessary-type-assertion` reports `!` and `as` that
+ * `tsc` requires. The root `tsconfig.eslint.json` stays as the fallback for files a workspace program
+ * does not include (config files, scripts).
+ */
+const workspaceTypeProgramDirs = ['packages', 'packages/sdk-plugins', 'examples']
+  .flatMap((parent) =>
+    readdirSync(join(import.meta.dirname, parent), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => `${parent}/${entry.name}`),
+  )
+  .concat('e2e')
+  .filter((dir) => existsSync(join(import.meta.dirname, dir, 'tsconfig.eslint.json')));
 
 /**
  * Raises every enabled rule of a preset collection to `error`, preserving each rule's options.
@@ -373,6 +392,50 @@ const DEFINITION_PATTERNS = [
 ];
 
 /**
+ * The chart translator validates chart JSON against the widget metadata it is handed, so it never
+ * reaches for a widget's React parts or for a manifest of its own: the entry points pass
+ * `getWidgetMetadata()`, which the translator may import, and nothing else of the widget types.
+ */
+const TRANSLATOR_MESSAGE =
+  'The chart translator takes the widget metadata as a parameter: no React, no widget definition, ' +
+  'no manifest and no key lookup. The entry points pass getWidgetMetadata().';
+const TRANSLATOR_PATTERNS = [
+  {
+    group: [
+      'react/*',
+      'react-dom/*',
+      '**/widget-definitions',
+      '**/widget-definitions/**',
+      // Every spelling of a definition and of a manifest: sdk-ui `src` writes most relative
+      // specifiers with the `.js` extension Node resolution needs.
+      '**/definition',
+      '**/definition.js',
+      '**/definition.jsx',
+      '**/definition.ts',
+      '**/definition.tsx',
+      '**/built-in-widgets/*/manifest',
+      '**/built-in-widgets/*/manifest.js',
+      '**/built-in-widgets/*/manifest.ts',
+      '**/built-in-widgets/*/manifest.tsx',
+      // The key lookup resolves a widget type's facts; the translator is handed its metadata.
+      '**/widget-metadata-lookup',
+      '**/widget-metadata-lookup.js',
+      '**/widget-metadata-lookup.ts',
+    ],
+    message: TRANSLATOR_MESSAGE,
+  },
+  // The manifest index (`BUILT_IN_WIDGETS`), by relative path or alias, with or without the
+  // extension; `get-widget-metadata` imports stay allowed.
+  { regex: '(^|/)built-in-widgets(/index)?(\\.(js|ts))?$', message: TRANSLATOR_MESSAGE },
+];
+
+const TRANSLATOR_PATHS = [
+  ...BARREL_IMPORT_PATHS,
+  { name: 'react', message: TRANSLATOR_MESSAGE },
+  { name: 'react-dom', message: TRANSLATOR_MESSAGE },
+];
+
+/**
  * The widget definition registry, its provider and the `widget-definitions` barrel never import the
  * built-in definitions table: the mount points pass it in as `internalDefinitions`, so code that only
  * reads the registry (common filters, and through them the `ai` entry) imports no widget body.
@@ -383,6 +446,42 @@ const INTERNAL_DEFINITIONS_PATTERNS = [
     message:
       'The registry, its provider and the widget-definitions barrel never import the built-in ' +
       'definitions table; the mount points pass it in as internalDefinitions.',
+  },
+];
+
+const WIDGET_HOST_BODY_MESSAGE =
+  'A widget family host never imports a widget body or the built-in definitions table; it ' +
+  'renders the body of the definition the registry resolves for the widget key.';
+
+/**
+ * A widget family host takes its body from the registry, never from an import: importing the
+ * built-in definitions table, a built-in widget's definition, or a visualization component
+ * directly would pull every widget body back into the entries that only read the registry.
+ *
+ * The third pattern matches a visualization's own module and nothing below it: the folder
+ * (`components/pivot-table`), the same-named file inside it (`components/pivot-table/pivot-table`)
+ * and a flat body file (`components/line-chart`). Deeper paths such as
+ * `components/pivot-table/formatters/types` stay allowed, since they carry types, not a body.
+ * Like the other two, it anchors on a path ending rather than on the `@/domains` alias, so a
+ * relative specifier is caught as well; nothing else in the package is under
+ * `visualizations/components/`.
+ */
+const WIDGET_HOST_PATTERNS = [
+  { regex: '(^|/)built-in-definitions(\\.(js|ts))?$', message: WIDGET_HOST_BODY_MESSAGE },
+  {
+    regex: '(^|/)built-in-widgets/[^/]+/definition(\\.(js|jsx|ts|tsx))?$',
+    message: WIDGET_HOST_BODY_MESSAGE,
+  },
+  {
+    regex: '(^|/)visualizations/components/([a-z0-9-]+)(/\\2|/index)?(\\.(js|jsx|ts|tsx))?$',
+    message: WIDGET_HOST_BODY_MESSAGE,
+  },
+  {
+    // The package entries re-export every body, so they are a way around the patterns above.
+    // Types are fine: a host names its family's props, which the entries also carry.
+    regex: '^@/(index|public-api)(/.*)?$',
+    allowTypeImports: true,
+    message: WIDGET_HOST_BODY_MESSAGE,
   },
 ];
 
@@ -496,6 +595,8 @@ export default [
       '**/storybook-static/**',
       '**/public/**',
       '**/*autogenerated.ts',
+      // Written by `yarn widget-schemas:generate` in packages/sdk-ui; checked by tsc, not linted.
+      '**/*.generated.ts',
       '**/.nx/**',
       '**/.storybook/**',
       '**/*.config.{ts,js,mjs,cjs}',
@@ -511,6 +612,10 @@ export default [
       'packages/sdk-plugins/templates/repo/**',
     ],
   },
+
+  // An `eslint-disable` comment that suppresses nothing fails the lint;
+  // `eslint --fix --fix-type directive` removes it.
+  { linterOptions: { reportUnusedDisableDirectives: 'error' } },
 
   // Main layer: production source files (ts/tsx/js/jsx).
   {
@@ -551,6 +656,15 @@ export default [
     rules: baseRules,
   },
 
+  // Per-workspace type programs (see `workspaceTypeProgramDirs`). The first project that includes
+  // a file wins, so the workspace's own program comes before the root fallback.
+  ...workspaceTypeProgramDirs.map((dir) => ({
+    files: [`${dir}/**/*.{ts,tsx,js,jsx}`],
+    languageOptions: {
+      parserOptions: { project: [`./${dir}/tsconfig.eslint.json`, './tsconfig.eslint.json'] },
+    },
+  })),
+
   // Public-surface documentation: exported symbols in package sources must carry TSDoc.
   // The jsdoc fixers are disabled on purpose: they insert empty `/** */` blocks and bare
   // `@param root0` stubs, which then fail require-param-description / tsdoc/syntax under --fix
@@ -585,7 +699,12 @@ export default [
       'jsdoc/require-param': ['error', { enableFixer: false }],
       'jsdoc/require-returns': ['error'],
       'tsdoc/syntax': ['error'],
-      'jsdoc/require-description-complete-sentence': ['error'],
+      'jsdoc/require-description-complete-sentence': [
+        'error',
+        // Without these the fixer reads `e.g.` / `i.e.` as a sentence end and capitalises the next
+        // word. Not `etc`: a description ending in "…, etc." would then lack its final period.
+        { abbreviations: ['e.g', 'i.e'] },
+      ],
     },
   },
 
@@ -619,6 +738,20 @@ export default [
     },
   },
 
+  // sdk-ui: the chart translator, which validates against the widget metadata it is handed.
+  {
+    files: ['packages/sdk-ui/src/modules/analytics-composer/nlq-v3-translator/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: TRANSLATOR_PATHS,
+          patterns: [...ENTRY_POINT_IMPORT_PATTERNS, ...TRANSLATOR_PATTERNS],
+        },
+      ],
+    },
+  },
+
   // sdk-ui: the widget definition registry, its provider and the widget-definitions barrel.
   {
     files: [
@@ -632,6 +765,24 @@ export default [
         {
           paths: BARREL_IMPORT_PATHS,
           patterns: [...ENTRY_POINT_IMPORT_PATTERNS, ...INTERNAL_DEFINITIONS_PATTERNS],
+        },
+      ],
+    },
+  },
+
+  // sdk-ui: the widget family hosts that render the body of their widget definition.
+  {
+    files: [
+      'packages/sdk-ui/src/domains/widgets/components/chart-widget/**/*.{ts,tsx}',
+      'packages/sdk-ui/src/domains/widgets/components/pivot-table-widget/**/*.{ts,tsx}',
+    ],
+    ignores: ['**/*.test.ts', '**/*.test.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: BARREL_IMPORT_PATHS,
+          patterns: [...ENTRY_POINT_IMPORT_PATTERNS, ...WIDGET_HOST_PATTERNS],
         },
       ],
     },
@@ -774,6 +925,17 @@ export default [
       'import/no-extraneous-dependencies': 'off',
       'i18next/no-literal-string': 'off',
     },
+  },
+
+  // sdk-ui-angular's `ai` secondary entry point must import the primary entry point by package
+  // name (ng-packagr forbids relative imports across entry points). That self-import resolves only
+  // once the package's own dist is built, which `lint` does not depend on, so
+  // import/no-extraneous-dependencies would report it in a built checkout and stay silent in CI —
+  // no inline disable can be right in both. Classing just that import as internal exempts it from
+  // the rule and leaves every other import in the entry point checked.
+  {
+    files: ['packages/sdk-ui-angular/src/ai/**/*.ts'],
+    settings: { 'import/internal-regex': '^@sisense/sdk-ui-angular$' },
   },
 
   // vitest/valid-expect does not recognise the two-argument form expect(value, message),

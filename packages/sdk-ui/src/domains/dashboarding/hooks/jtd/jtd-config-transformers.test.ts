@@ -600,7 +600,7 @@ describe('jtd-config-transformers', () => {
       const back = normalizeToJtdConfig(jump, {
         dataOptions: { rows: [], columns: [], values: [] },
       } as unknown as WidgetProps);
-      back.jumpTargets.push({ caption: 'X', id: 'x' } as any);
+      back.jumpTargets.push({ caption: 'X', id: 'x' });
       expect(baseJtd.jumpTargets.length).toBe(1);
     });
 
@@ -649,7 +649,7 @@ describe('jtd-config-transformers', () => {
 
         const result = transformJumpToDashboardConfigToJtdConfigForPivot(
           pivotConfig,
-          emptyDataOptions as any,
+          emptyDataOptions,
         );
 
         expect(result.enabled).toBe(true);
@@ -685,7 +685,7 @@ describe('jtd-config-transformers', () => {
         // This should construct panels internally without throwing errors
         const result = transformJumpToDashboardConfigToJtdConfigForPivot(
           pivotConfig,
-          mockDataOptions as any,
+          mockDataOptions,
         );
 
         expect(result).toBeDefined();
@@ -738,13 +738,13 @@ describe('jtd-config-transformers', () => {
 
         const result = transformJumpToDashboardConfigToJtdConfigForPivot(
           pivotConfig,
-          mockDataOptions as any,
+          mockDataOptions,
         );
 
         expect(result.jumpTargets).toBeDefined();
         expect(result.jumpTargets.length).toBe(1); // Should group both into single target
 
-        const jumpTarget = result.jumpTargets[0] as JtdTarget & { pivotDimensions?: PivotDimId[] };
+        const jumpTarget = result.jumpTargets[0];
         expect(jumpTarget.caption).toBe('Date Dashboard');
         expect(jumpTarget.pivotDimensions).toContain('rows.0');
         expect(jumpTarget.pivotDimensions).toContain('columns.0');
@@ -939,7 +939,7 @@ describe('jtd-config-transformers', () => {
       });
 
       it('should return null when no panels provided', () => {
-        const result = dimensionToPivotDimId(dimensionWithRegularText as any, [] as any);
+        const result = dimensionToPivotDimId(dimensionWithRegularText as any, []);
 
         expect(result).toBeNull();
       });
@@ -951,7 +951,7 @@ describe('jtd-config-transformers', () => {
           { name: 'values', items: [] },
         ];
 
-        const result = dimensionToPivotDimId(dimensionWithRegularText as any, panels as any);
+        const result = dimensionToPivotDimId(dimensionWithRegularText as any, panels);
 
         expect(result).toBeNull();
       });
@@ -1211,10 +1211,7 @@ describe('jtd-config-transformers', () => {
           targetDashboardConfig: { toolbar: { visible: true } },
         };
 
-        const result = transformJumpToDashboardConfigToJtdConfigForPivot(
-          pivotConfig,
-          dataOptions as any,
-        );
+        const result = transformJumpToDashboardConfigToJtdConfigForPivot(pivotConfig, dataOptions);
 
         expect(result.enabled).toBe(true);
         expect(result.jumpTargets).toHaveLength(3);
@@ -1251,10 +1248,7 @@ describe('jtd-config-transformers', () => {
           targetDashboardConfig: { toolbar: { visible: true } },
         };
 
-        const result = transformJumpToDashboardConfigToJtdConfigForPivot(
-          pivotConfig,
-          dataOptions as any,
-        );
+        const result = transformJumpToDashboardConfigToJtdConfigForPivot(pivotConfig, dataOptions);
 
         // Should not include unmatched dimensions
         expect(result.jumpTargets).toHaveLength(0);
@@ -1285,10 +1279,7 @@ describe('jtd-config-transformers', () => {
           targetDashboardConfig: { toolbar: { visible: true } },
         };
 
-        const result = transformJumpToDashboardConfigToJtdConfigForPivot(
-          pivotConfig,
-          dataOptions as any,
-        );
+        const result = transformJumpToDashboardConfigToJtdConfigForPivot(pivotConfig, dataOptions);
 
         expect(result.enabled).toBe(true);
         expect(result.jumpTargets).toHaveLength(3); // Should have all 3 targets
@@ -1341,10 +1332,7 @@ describe('jtd-config-transformers', () => {
           targetDashboardConfig: { toolbar: { visible: true } },
         };
 
-        const result = transformJumpToDashboardConfigToJtdConfigForPivot(
-          pivotConfig,
-          dataOptions as any,
-        );
+        const result = transformJumpToDashboardConfigToJtdConfigForPivot(pivotConfig, dataOptions);
 
         expect(result.enabled).toBe(true);
         expect(result.jumpTargets).toHaveLength(5); // 2 category + 3 date = 5 total
@@ -1401,10 +1389,7 @@ describe('jtd-config-transformers', () => {
           targetDashboardConfig: { toolbar: { visible: true } },
         };
 
-        const result = transformJumpToDashboardConfigToJtdConfigForPivot(
-          pivotConfig,
-          dataOptions as any,
-        );
+        const result = transformJumpToDashboardConfigToJtdConfigForPivot(pivotConfig, dataOptions);
 
         expect(result.enabled).toBe(true);
         expect(result.jumpTargets).toHaveLength(2); // sharedTarget should appear once, categoryOnlyTarget once
@@ -1454,10 +1439,7 @@ describe('jtd-config-transformers', () => {
           },
         };
 
-        const result = transformJumpToDashboardConfigToJtdConfigForPivot(
-          pivotConfig,
-          dataOptions as any,
-        );
+        const result = transformJumpToDashboardConfigToJtdConfigForPivot(pivotConfig, dataOptions);
 
         expect(result.enabled).toBe(false);
         expect(result.jumpToDashboardRightMenuCaption).toBe('Navigate to');

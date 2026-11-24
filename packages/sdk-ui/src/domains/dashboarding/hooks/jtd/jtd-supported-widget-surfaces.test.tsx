@@ -7,7 +7,7 @@ import {
   type BuiltInWidgetKey,
   fusionTypesOfKey,
 } from '@/domains/widgets/widget-identity/index.js';
-import type { BeforeRenderHandler, HighchartsOptions } from '@/props';
+import type { BeforeRenderHandler } from '@/props';
 
 import { applyJtdToWidget } from '../use-jtd.js';
 import { canJumpToDashboard } from './can-jump-to-dashboard.js';
@@ -155,8 +155,8 @@ describe('JTD widget type list and abilities decide every JTD surface', () => {
     it('gets the pointer cursor exactly when it is a chart JTD applies to', () => {
       const isChart = BUILT_IN_WIDGETS[key].widgetType === 'chart';
       expect(
-        applyJtd(widgetProps, 'click').onBeforeRender?.({} as HighchartsOptions)?.plotOptions
-          ?.series?.cursor === 'pointer',
+        applyJtd(widgetProps, 'click').onBeforeRender?.({})?.plotOptions?.series?.cursor ===
+          'pointer',
       ).toBe(applicable('click') && isChart);
     });
 

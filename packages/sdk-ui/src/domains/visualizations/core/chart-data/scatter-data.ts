@@ -2,17 +2,17 @@ import { isNumber } from '@sisense/sdk-data';
 
 import { isMeasureColumn } from '@/domains/visualizations/core/chart-data-options/utils';
 
-import {
+import type {
   ScatterChartDataOptionsInternal,
   StyledColumn,
   StyledMeasureColumn,
 } from '../chart-data-options/types';
-import { ComparableData, DataTable, Row } from '../chart-data-processor/table-processor';
+import type { ComparableData, DataTable, Row } from '../chart-data-processor/table-processor';
 import {
   applyFormatPlainText,
   getCompleteNumberFormatConfig,
 } from '../chart-options-processor/translations/number-format-config';
-import {
+import type {
   ScatterAxisCategoriesMap,
   ScatterCategories,
   ScatterChartData,
@@ -151,11 +151,11 @@ export const groupData = (
 };
 
 /**
- * Creates data for scatter charts given chart data table and data options
+ * Creates data for scatter charts given chart data table and data options.
  *
- * @param chartDataOptions - Data options for scatter chart
- * @param dataTable - Chart data table
- * @returns Scatter chart data
+ * @param chartDataOptions - Data options for scatter chart.
+ * @param dataTable - Chart data table.
+ * @returns Scatter chart data.
  */
 export const scatterData = (
   dataOptions: ScatterChartDataOptionsInternal,

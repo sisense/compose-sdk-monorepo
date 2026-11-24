@@ -29,8 +29,8 @@ type ModalSettings = {
 export const ModalContext = createContext<ModalSettings | null>(null);
 
 /**
- * Hook to get the modal context (modal API)
+ * Hook to get the modal context (modal API).
  *
- * @returns The modal context
+ * @returns The modal context.
  */
 export const useModalContext = () => useContext(ModalContext);

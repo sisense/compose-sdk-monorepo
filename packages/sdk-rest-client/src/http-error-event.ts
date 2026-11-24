@@ -49,7 +49,7 @@ export interface HttpRequestContext {
 
 /**
  * Classifies a non-OK HTTP status.
- * @param status - HTTP response status code
+ * @param status - HTTP response status code.
  * @returns The matching {@link HttpErrorKind}.
  * @internal
  */
@@ -62,8 +62,8 @@ export function asHttpErrorKind(status: number): HttpErrorKind {
 
 /**
  * Invokes the request's `onError` listener, never letting a listener failure break the request.
- * @param context - Per-request context carrying the optional `onError` listener
- * @param event - The classified HTTP failure to report
+ * @param context - Per-request context carrying the optional `onError` listener.
+ * @param event - The classified HTTP failure to report.
  * @internal
  */
 export function emitHttpError(context: HttpRequestContext, event: HttpErrorEvent): void {

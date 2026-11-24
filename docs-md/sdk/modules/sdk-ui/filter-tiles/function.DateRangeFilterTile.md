@@ -12,13 +12,13 @@ Date Range Filter Tile component for filtering data by date range.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`DateRangeFilterTileProps`](../interfaces/interface.DateRangeFilterTileProps.md) | Date Range Filter Tile Props |
+| `props` | [`DateRangeFilterTileProps`](../interfaces/interface.DateRangeFilterTileProps.md) | Date Range Filter Tile Props. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Date Range Filter Tile component
+Date Range Filter Tile component.
 
 ## Example
 

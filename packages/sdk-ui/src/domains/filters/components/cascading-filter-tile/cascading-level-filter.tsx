@@ -1,8 +1,7 @@
 import { useMemo } from 'react';
 
+import type { DataSource, Filter, LevelAttribute } from '@sisense/sdk-data';
 import {
-  DataSource,
-  Filter,
   isCustomFilter,
   isDateRangeFilter,
   isMeasureFilter,
@@ -10,43 +9,42 @@ import {
   isRankingFilter,
   isRelativeDateFilter,
   isTextFilter,
-  LevelAttribute,
 } from '@sisense/sdk-data';
 
 import { UnsupportedFilterTile } from '@/domains/filters/components/unsupported-filter-tile.js';
 import { CustomFilterTile } from '@/domains/filters/index.js';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { MenuItem } from '@/shared/types/menu-item.js';
+import type { MenuItem } from '@/shared/types/menu-item.js';
 import { getSlightlyDifferentColor, TRIANGLE_COLOR_ADJUSTMENT } from '@/shared/utils/color';
 
 import { CriteriaFilterTile } from '../criteria-filter-tile/index.js';
 import { DateRangeFilterTile, RelativeDateFilterTile } from '../date-filter/index.js';
-import { CompleteFilterTileDesignOptions } from '../filter-tile-container.js';
+import type { CompleteFilterTileDesignOptions } from '../filter-tile-container.js';
 import type { FilterTileConfig } from '../filter-tile/types.js';
 import { MemberFilterTile } from '../member-filter-tile/index.js';
 
 /**
- * Props of the {@link CascadingLevelFilterTile} component
+ * Props of the {@link CascadingLevelFilterTile} component.
  */
 export type CascadingLevelFilterTileProps = {
-  /** Filter to display */
+  /** Filter to display. */
   filter: Filter;
   /**
-   * Data source the query is run against - e.g. `Sample ECommerce`
+   * Data source the query is run against - e.g. `Sample ECommerce`.
    *
    * If not specified, the query will use the `defaultDataSource` specified in the parent Sisense Context.
    */
   dataSource?: DataSource;
   parentFilters: Filter[];
-  /** Callback to handle filter change */
+  /** Callback to handle filter change. */
   onChange: (filter: Filter | null) => void;
-  /** Filter edit callback */
+  /** Filter edit callback. */
   onEdit?: () => void;
 
-  /** Whether the filter is the last in the list */
+  /** Whether the filter is the last in the list. */
   isLast?: boolean;
 
-  /** Menu items to be displayed in the cascading level filter header */
+  /** Menu items to be displayed in the cascading level filter header. */
   menuItems: MenuItem[];
 
   /**
@@ -55,7 +53,7 @@ export type CascadingLevelFilterTileProps = {
   config?: FilterTileConfig;
 
   /**
-   * Render header title
+   * Render header title.
    */
   renderHeaderTitle?: (title: React.ReactNode) => React.ReactNode;
 };
@@ -77,7 +75,7 @@ const cascadingLevelTileDesign: CompleteFilterTileDesignOptions = {
 } as const;
 
 /**
- * Filter tile component that renders a level filter based on its type
+ * Filter tile component that renders a level filter based on its type.
  */
 export const CascadingLevelFilterTile = ({
   filter,

@@ -52,15 +52,12 @@ import type { ChartWidgetProps } from '@/domains/widgets/components/chart-widget
 import type { CommonWidgetProps } from '@/domains/widgets/components/common-widget/types';
 import type { CustomWidgetProps } from '@/domains/widgets/components/custom-widget/types';
 import { extractFilterWidgetControlStyle } from '@/domains/widgets/components/filter-widget/filter-widget-design';
-import { isTimeFrameChipsControl } from '@/domains/widgets/components/filter-widget/time-frame-chips-control';
 import type {
+  FilterWidgetDimension,
   FilterWidgetFilterType,
   FilterWidgetProps,
 } from '@/domains/widgets/components/filter-widget/types';
-import type {
-  NarrativeWidgetProps,
-  NarrativeWidgetStyleOptions,
-} from '@/domains/widgets/components/narrative-widget/types';
+import type { NarrativeWidgetProps } from '@/domains/widgets/components/narrative-widget/types';
 import type { PivotTableWidgetProps } from '@/domains/widgets/components/pivot-table-widget/types';
 import type { TextWidgetProps } from '@/domains/widgets/components/text-widget/types';
 import { kpiSubtypeOfComparisonType } from '@/domains/widgets/components/widget-by-id/kpi-subtypes.js';
@@ -103,10 +100,12 @@ import {
   mergeWidgetStyleWithNarrativeForDto,
 } from '@/domains/widgets/components/widget-by-id/translate-widget-style-options/widget-narrative-style.js';
 import type {
+  FilterWidgetDtoItemSettings,
   FilterWidgetDtoStyle,
   FusionWidgetType,
   IndicatorWidgetStyle,
   Panel,
+  PanelItem,
   WidgetDto,
   WidgetStyle,
   WidgetSubtype,
@@ -144,7 +143,6 @@ import type {
   ChartStyleOptions,
   CompleteThemeSettingsInternal,
   CustomWidgetStyleOptions,
-  DrilldownOptions,
   FunnelStyleOptions,
   GenericDataOptions,
   IndicatorStyleOptions,
@@ -167,7 +165,7 @@ import type {
   WidgetStyleOptions,
 } from '@/types.js';
 
-import type { WidgetDataOptions, WidgetModel } from '../widget-model';
+import type { FilterWidgetDimensionData, WidgetDataOptions, WidgetModel } from '../widget-model';
 import { processTabberWidget } from './process-tabber-widget';
 import {
   isSerializableKpiTarget,
@@ -229,10 +227,10 @@ export function toExecuteQueryParams(widgetModel: WidgetModel): ExecuteQueryPara
     // The else branch is entered only when isTableWidgetModel(widgetModel) is false, and
     // every non-table WidgetModel carries a chartType — vite's stricter type-check refuses
     // to narrow through the isTableWidgetModel guard, so the non-null assertion has to
-    // stay explicit (the eslint auto-fix would otherwise remove it and the build fails).
+    // stay explicit.
     const { attributes: chartAttributes, measures: chartMeasures } = getTranslatedDataOptions(
       widgetModel.dataOptions as ChartDataOptions,
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion, @typescript-eslint/no-unnecessary-type-assertion -- tsc needs this cast; lint's type info disagrees
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- tsc needs this cast
       widgetModel.chartType!,
     );
     dimensions = chartAttributes;
@@ -409,7 +407,7 @@ export function toChartWidgetProps(widgetModel: WidgetModel): ChartWidgetProps {
     highlights: widgetModel.highlights,
     title: widgetModel.title,
     description: widgetModel.description || '',
-    drilldownOptions: widgetModel.drilldownOptions as DrilldownOptions,
+    drilldownOptions: widgetModel.drilldownOptions,
   };
 }
 
@@ -432,7 +430,7 @@ export function toPivotTableWidgetProps(widgetModel: WidgetModel): PivotTableWid
   }
   return {
     dataOptions: widgetModel.dataOptions as PivotTableDataOptions,
-    styleOptions: widgetModel.styleOptions as PivotTableWidgetStyleOptions,
+    styleOptions: widgetModel.styleOptions,
     config: widgetModel.config,
     dataSource: widgetModel.dataSource,
     filters: widgetModel.filters,
@@ -480,7 +478,7 @@ export function toNarrativeWidgetProps(widgetModel: WidgetModel): NarrativeWidge
   }
   return {
     title: widgetModel.title,
-    styleOptions: widgetModel.styleOptions as NarrativeWidgetProps['styleOptions'],
+    styleOptions: widgetModel.styleOptions,
   };
 }
 
@@ -550,6 +548,7 @@ function normalizeFilterWidgetType(
     'period',
     'condition',
     'rank',
+    'chips',
   ];
   const isKnownFilterType = (v: string | undefined): v is FilterWidgetFilterType =>
     v !== undefined && (known as string[]).includes(v);
@@ -584,17 +583,49 @@ function readRankByMeasure(raw: FilterWidgetDtoStyle['rankBy']): Measure | undef
 }
 
 /**
- * Extracts typed filter widget field data from the dimension panel JAQL and style.
- * Called once during model building so toFilterWidgetProps needs no raw DTO access.
+ * A dimension item's settings over the widget's style — the per-dimension read rule:
+ * a field the item carries under `filterWidget` wins, any other is the style's, so a
+ * widget saved before several dimensions reads exactly as it always has.
+ *
+ * @param item - The dimension panel item, if any.
+ * @param style - The widget's DTO style.
+ * @returns The style the dimension is read from.
  */
-function extractFilterWidgetData(
-  panels: Panel[],
+function readFilterWidgetItemStyle(
+  item: PanelItem | undefined,
   style: FilterWidgetDtoStyle,
-): NonNullable<WidgetModel['filterWidgetData']> {
-  const dimensionPanel = panels.find((p) => p.name === 'dimension');
-  // LIMITATION: FilterWidgetProps supports a single attribute, so only the first
-  // dimension item is rendered on CSDK dashboards.
-  const item = dimensionPanel?.items?.[0];
+): FilterWidgetDtoStyle {
+  const own = item?.filterWidget;
+  if (!own) return style;
+  /* An item's `rankBy: null` is its own "no measure", so the style's — the first dimension's —
+     is not read in its place. */
+  const { rankBy: ownRankBy, ...ownRest } = own;
+  const merged: FilterWidgetDtoStyle = {
+    ...style,
+    ...ownRest,
+    ...('rankBy' in own ? { rankBy: ownRankBy ?? undefined } : {}),
+  };
+  /* A host that keeps one multi-select key per item must not be overruled by the widget's other
+     key, which mirrors the first dimension only: whichever of the two the item carries sets both. */
+  if ('allowMultiselect' in own && !('multiSelection' in own)) {
+    merged.multiSelection = own.allowMultiselect;
+  } else if ('multiSelection' in own && !('allowMultiselect' in own)) {
+    merged.allowMultiselect = own.multiSelection;
+  }
+  return merged;
+}
+
+/**
+ * Extracts one dimension of a filter widget from its panel item and the style it is read from.
+ *
+ * @param item - The dimension panel item; none for an unconfigured widget.
+ * @param style - The style the dimension is read from (`readFilterWidgetItemStyle`).
+ * @returns The dimension's attribute and settings.
+ */
+function extractFilterWidgetDimension(
+  item: PanelItem | undefined,
+  style: FilterWidgetDtoStyle,
+): FilterWidgetDimensionData {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- raw JAQL access
   const jaql = item?.jaql as any;
 
@@ -636,8 +667,11 @@ function extractFilterWidgetData(
   // 'range' DTO falls back to 'members', the same way the legacy 'list' value normalises
   // regardless of the string alone.
   const isNumeric = !isDatetime && jaql?.datatype === 'numeric';
+  // 'chips' is the reverse: text and numeric values only — a date dimension's chips are the Time
+  // Frame's (`showAsChips`), so a 'chips' DTO on a datetime dimension falls back to 'members'.
   const filterType: FilterWidgetFilterType =
-    normalizedFilterType === 'range' && !isDatetime && !isNumeric
+    (normalizedFilterType === 'range' && !isDatetime && !isNumeric) ||
+    (normalizedFilterType === 'chips' && isDatetime)
       ? 'members'
       : normalizedFilterType;
 
@@ -662,11 +696,52 @@ function extractFilterWidgetData(
     filterType,
     // allowMultiselect: legacy Fusion DTO field; multiSelection: current Fusion filter field
     isMultiselect: style?.allowMultiselect !== false && style?.multiSelection !== false,
-    // `style.filterDesign` is the host's persisted key for the control's styling.
-    controlStyleOptions: extractFilterWidgetControlStyle(style?.filterDesign),
     ...(timeFrames ? { timeFrames } : {}),
     ...(showAsChips ? { showAsChips } : {}),
     ...(rankBy ? { rankBy } : {}),
+  };
+}
+
+/**
+ * Extracts typed filter widget field data from the dimension panel JAQL and style.
+ * Called once during model building so toFilterWidgetProps needs no raw DTO access.
+ *
+ * Every dimension item is read, each under the per-dimension read rule; the
+ * top-level fields are the first dimension's. `dimensions` is set for a widget with several, or
+ * one saved with `showTitle` — a widget that draws its filters in the labelled row.
+ *
+ * @param panels - The widget DTO's panels.
+ * @param style - The widget DTO's style.
+ * @returns The filter widget data.
+ */
+function extractFilterWidgetData(
+  panels: Panel[],
+  style: FilterWidgetDtoStyle,
+): NonNullable<WidgetModel['filterWidgetData']> {
+  const dimensionPanel = panels.find((p) => p.name === 'dimension');
+  const items = (dimensionPanel?.items ?? []).filter(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- raw JAQL access
+    (item) => Boolean((item?.jaql as any)?.dim),
+  );
+  const dimensions = (items.length ? items : [undefined]).map((item) =>
+    extractFilterWidgetDimension(item, readFilterWidgetItemStyle(item, style ?? {})),
+  );
+  const [first] = dimensions;
+  const showTitle = typeof style?.showTitle === 'boolean' ? style.showTitle : undefined;
+
+  // A host asks for a one-time height fit on the copy it renders after its editor's Apply —
+  // for every filter type, a row of several dimensions wrapping onto more lines as chips do.
+  const fitHeight = style?.fitHeight === true;
+
+  return {
+    ...first,
+    // `style.filterDesign` is the host's persisted key for the control's styling.
+    controlStyleOptions: extractFilterWidgetControlStyle(style?.filterDesign),
+    ...(fitHeight ? { fitHeight } : {}),
+    // A widget with no dimension yet stays without `dimensions`: it draws its empty state
+    // ("Set up filter" on a dashboard), which the row has none of.
+    ...(items.length > 1 || (items.length && showTitle !== undefined) ? { dimensions } : {}),
+    ...(showTitle !== undefined ? { showTitle } : {}),
   };
 }
 
@@ -720,6 +795,48 @@ function toFilterWidgetDtoStyle(
     ...(data.timeFrames ? { customizeTimeFrames: true, timeFrames: [...data.timeFrames] } : {}),
     ...(data.filterType === 'period' ? { showAsChips: data.showAsChips === true } : {}),
     ...(data.filterType === 'rank' && data.rankBy ? { rankBy: data.rankBy.jaql(true) } : {}),
+    ...(data.showTitle !== undefined ? { showTitle: data.showTitle } : {}),
+  };
+}
+
+/**
+ * One dimension's own settings for its panel item (`filterWidget`) — the per-dimension
+ * part of {@link toFilterWidgetDtoStyle}, under the same names.
+ *
+ * @param dimension - The dimension.
+ * @returns The item's settings.
+ */
+function toFilterWidgetDtoItemSettings(
+  dimension: FilterWidgetDimensionData,
+): FilterWidgetDtoItemSettings {
+  return {
+    filterType: dimension.filterType,
+    allowMultiselect: dimension.isMultiselect,
+    multiSelection: dimension.isMultiselect,
+    customizeTimeFrames: Boolean(dimension.timeFrames),
+    timeFrames: dimension.timeFrames ? [...dimension.timeFrames] : [],
+    showAsChips: dimension.filterType === 'period' && dimension.showAsChips === true,
+    /* Always written, `null` when there is no measure: an item without the field would read the
+       style's, which mirrors the first dimension — another dimension's measure. */
+    rankBy:
+      dimension.filterType === 'rank' && dimension.rankBy ? dimension.rankBy.jaql(true) : null,
+  };
+}
+
+/**
+ * The props of one dimension of a filter widget, from its model data.
+ *
+ * @param dimension - The dimension.
+ * @returns The dimension's props.
+ */
+function toFilterWidgetDimensionProps(dimension: FilterWidgetDimensionData): FilterWidgetDimension {
+  return {
+    attribute: dimension.attribute,
+    filterType: dimension.filterType,
+    isMultiselect: dimension.isMultiselect,
+    ...(dimension.timeFrames ? { timeFrames: dimension.timeFrames } : {}),
+    ...(dimension.showAsChips ? { showAsChips: true } : {}),
+    ...(dimension.rankBy ? { rankBy: dimension.rankBy } : {}),
   };
 }
 
@@ -729,12 +846,13 @@ function toFilterWidgetDtoStyle(
  */
 function toFilterWidgetProps(widgetModel: WidgetModel): CommonWidgetProps {
   const data = getFilterWidgetData(widgetModel);
-  /* Auto height is decided here alone: an `isAutoHeight` already on the model (a host's props,
-     say) is dropped, so it cannot put a non-chips filter's dashboard row in auto-height mode. */
+  /* A filter widget on a dashboard has no auto height: chips are fitted once, after the host's
+     editor applied the widget (`fitHeight`), and the height is the designer's from then on. An
+     `isAutoHeight` already on the model (a host's props, say) is dropped, so it cannot put the
+     widget's dashboard row in auto-height mode. */
   const modelStyle: WidgetModel['styleOptions'] & { isAutoHeight?: boolean } =
     widgetModel.styleOptions ?? {};
   const { isAutoHeight: modelAutoHeight, ...modelStyleOptions } = modelStyle;
-  const isTimeFrameChips = isTimeFrameChipsControl(data);
 
   // Cast rationale: this object is a FilterWidgetProps but the function's declared
   // return is the wider CommonWidgetProps union; TS cannot infer the discriminated
@@ -760,19 +878,23 @@ function toFilterWidgetProps(widgetModel: WidgetModel): CommonWidgetProps {
     ...(data.showAsChips ? { showAsChips: true } : {}),
     // Rank's measure — omitted unless the widget is a Rank filter that has one set.
     ...(data.rankBy ? { rankBy: data.rankBy } : {}),
+    // The one-time height fit a host asked for after its editor's Apply.
+    ...(data.fitHeight ? { fitHeight: true } : {}),
+    // Several dimensions — or one saved with Show title in view mode — draw the labelled row,
+    // each dimension with its own settings.
+    ...(data.dimensions ? { dimensions: data.dimensions.map(toFilterWidgetDimensionProps) } : {}),
+    // The header in view mode: the dashboard hides it when this is off.
+    ...(data.showTitle !== undefined ? { showTitleInViewMode: data.showTitle } : {}),
     // Carry the widget-design container style (space around, corner radius, shadow,
     // border, background, header) so the CSDK-rendered FilterWidget's WidgetContainer
     // applies the same Widget Style as every other widget type. (`styleOptions` is
     // already typed WidgetStyleOptions on WidgetModel, so no inner cast is needed.)
     // The control's own styling rides along under `control`, beside the chrome.
-    // Chips grow the widget as they wrap, as Fusion's automatic height does there; every other
-    // filter widget keeps the height the layout gives it.
     styleOptions: {
       ...modelStyleOptions,
       control: data.controlStyleOptions,
-      ...(isTimeFrameChips ? { isAutoHeight: true } : {}),
     },
-  } as CommonWidgetProps;
+  };
 }
 
 /**
@@ -972,7 +1094,7 @@ const processStandardWidget = (params: {
       variantColors,
       widgetDto.subtype,
     ),
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- extractStyleOptions returns a wider union including TabberButtonsWidgetStyleOptions, which is excluded here by design
+    // extractStyleOptions returns a wider union including TabberButtonsWidgetStyleOptions, which is excluded here by design.
     styleOptions: extractStyleOptions(fusionType, widgetDto) as
       | ChartStyleOptions
       | TableStyleOptions
@@ -1246,7 +1368,7 @@ export function fromPivotTableWidgetProps(
 export function fromTextWidgetProps(textWidgetProps: TextWidgetProps): WidgetModel {
   const widgetModel: WidgetModel = {
     ...DEFAULT_WIDGET_MODEL,
-    styleOptions: textWidgetProps.styleOptions as WidgetModel['styleOptions'],
+    styleOptions: textWidgetProps.styleOptions,
     widgetType: 'text',
   };
 
@@ -1285,6 +1407,12 @@ export function fromNarrativeWidgetProps(narrativeWidgetProps: NarrativeWidgetPr
 export function fromFilterWidgetProps(filterWidgetProps: FilterWidgetProps): WidgetModel {
   const { control, ...containerStyleOptions } = filterWidgetProps.styleOptions ?? {};
   const ownFilters = filterWidgetProps.dimensionFilters ?? filterWidgetProps.parentFilters ?? [];
+  /* Several dimensions: the top-level fields are the first one's, as the DTO style mirrors it —
+     the top-level props are ignored then. One dimension: the top-level props, read the same way. */
+  const dimensions = filterWidgetProps.dimensions?.length
+    ? filterWidgetProps.dimensions.map(fromFilterWidgetDimension)
+    : undefined;
+  const first = dimensions?.[0] ?? fromFilterWidgetDimension(filterWidgetProps);
 
   return {
     ...DEFAULT_WIDGET_MODEL,
@@ -1294,18 +1422,36 @@ export function fromFilterWidgetProps(filterWidgetProps: FilterWidgetProps): Wid
     styleOptions: containerStyleOptions,
     widgetType: 'filter',
     filterWidgetData: {
-      attribute: filterWidgetProps.attribute,
-      filterType: filterWidgetProps.filterType ?? 'members',
-      isMultiselect: filterWidgetProps.isMultiselect ?? true,
+      ...first,
       ...(control ? { controlStyleOptions: control } : {}),
-      ...(filterWidgetProps.timeFrames ? { timeFrames: [...filterWidgetProps.timeFrames] } : {}),
-      ...(filterWidgetProps.filterType === 'period' && filterWidgetProps.showAsChips === true
-        ? { showAsChips: true }
-        : {}),
-      ...(filterWidgetProps.filterType === 'rank' && filterWidgetProps.rankBy
-        ? { rankBy: filterWidgetProps.rankBy }
+      ...(dimensions ? { dimensions } : {}),
+      ...(filterWidgetProps.showTitleInViewMode !== undefined
+        ? { showTitle: filterWidgetProps.showTitleInViewMode }
+        : dimensions
+        ? /* `showTitle` is what keeps a one-dimension row a row once saved — the read rule, Fusion's
+             with it, takes item settings alone for a legacy widget's. A row given without the
+             setting is saved with the header it reads as: always shown. */
+          { showTitle: true }
         : {}),
     },
+  };
+}
+
+/**
+ * One dimension's model data, from its props.
+ *
+ * @param dimension - The dimension's props.
+ * @returns The dimension's model data.
+ */
+function fromFilterWidgetDimension(dimension: FilterWidgetDimension): FilterWidgetDimensionData {
+  const filterType = dimension.filterType ?? 'members';
+  return {
+    attribute: dimension.attribute,
+    filterType,
+    isMultiselect: dimension.isMultiselect ?? true,
+    ...(dimension.timeFrames ? { timeFrames: [...dimension.timeFrames] } : {}),
+    ...(filterType === 'period' && dimension.showAsChips === true ? { showAsChips: true } : {}),
+    ...(filterType === 'rank' && dimension.rankBy ? { rankBy: dimension.rankBy } : {}),
   };
 }
 
@@ -1402,10 +1548,7 @@ export function toWidgetDto(
     const pivotDataOptions = widgetModel.dataOptions as PivotTableDataOptions;
     panels.push(...toPivotTablePanels(pivotDataOptions));
     subtype = subtype || 'pivot2';
-    style = toPivotTableWidgetStyle(
-      widgetModel.styleOptions as PivotTableWidgetStyleOptions,
-      pivotDataOptions.grandTotals,
-    );
+    style = toPivotTableWidgetStyle(widgetModel.styleOptions, pivotDataOptions.grandTotals);
   } else if (isTextWidget(widgetModel.widgetType)) {
     const textStyleOptions = widgetModel.styleOptions as TextWidgetStyleOptions;
     subtype = 'richtexteditor';
@@ -1421,7 +1564,7 @@ export function toWidgetDto(
     // The widget runs no query; its one style key is the automatic height, and the container
     // design is appended below. The generated narrative never survives a reload.
     subtype = 'dashboardnarrative';
-    style = toNarrativeWidgetStyle(widgetModel.styleOptions as NarrativeWidgetStyleOptions);
+    style = toNarrativeWidgetStyle(widgetModel.styleOptions);
   } else if (isCustomWidget(widgetModel.widgetType)) {
     panels.push(...toCustomWidgetPanels(widgetModel.dataOptions as GenericDataOptions));
     if (widgetModel.customWidgetType && isSupportedPluginCsdkWidget(widgetModel.customWidgetType)) {
@@ -1441,7 +1584,15 @@ export function toWidgetDto(
     // Inverse of the filter branch of fromWidgetDto: the attribute is the single
     // `dimension` panel item, the rest of filterWidgetData lives in the DTO style.
     const filterWidgetData = getFilterWidgetData(widgetModel);
-    panels.push(...toFilterWidgetPanels(filterWidgetData.attribute));
+    // Every dimension, each item with its own settings; the style mirrors the first.
+    panels.push(
+      ...toFilterWidgetPanels(
+        filterWidgetData.dimensions?.map((dimension) => ({
+          attribute: dimension.attribute,
+          settings: toFilterWidgetDtoItemSettings(dimension),
+        })) ?? [{ attribute: filterWidgetData.attribute }],
+      ),
+    );
     subtype = 'filter';
     style = toFilterWidgetDtoStyle(filterWidgetData);
   } else if (!chartType) {

@@ -1,12 +1,15 @@
-/* eslint-disable i18next/no-literal-string -- design impl: user-facing strings pending i18n wiring */
 import styled from '@emotion/styled';
 
+import { useEditorTranslation } from '../hooks/use-editor-translation';
 import { tokens as T } from '../tokens';
 import { spin } from './common-styles';
 import { SparkleIcon, SpinnerIcon, WarningIcon } from './icons';
 
-/** The prompt input's accessible name: a placeholder is not a label. */
-const PROMPT_LABEL = 'Describe the formula for the AI to generate';
+/** The prompt input's accessible name, a key: a placeholder is not a label. */
+const PROMPT_LABEL = 'formulaEditor.ai.prompt.label';
+
+/** The prompt input's placeholder, a key. */
+const PROMPT_PLACEHOLDER = 'formulaEditor.ai.prompt.placeholder';
 
 /**
  * Props for {@link AiPromptBar}.
@@ -40,6 +43,7 @@ export interface AiPromptBarProps {
  */
 export function AiPromptBar(props: AiPromptBarProps) {
   const { value, onChange, onGenerate, busy, error, decide, onStop, onRetry } = props;
+  const { t } = useEditorTranslation();
   // Enter generates from the input in every state, as the Generate button beside it does.
   const generateOnEnter = (event: React.KeyboardEvent<HTMLInputElement>) => {
     // Enter that confirms an IME candidate is the input method's.
@@ -53,9 +57,16 @@ export function AiPromptBar(props: AiPromptBarProps) {
     return (
       <BusyBar>
         <Spinner color={T.brand800} />
-        <BusyText>Generating{value ? ` from “${value}”` : ''}…</BusyText>
+        <BusyText>
+          {value
+            ? t('formulaEditor.ai.prompt.generatingFrom', {
+                prompt: value,
+                interpolation: { escapeValue: false },
+              })
+            : t('formulaEditor.ai.prompt.generating')}
+        </BusyText>
         <GrayButton type="button" onClick={onStop}>
-          Stop
+          {t('formulaEditor.ai.prompt.stop')}
         </GrayButton>
       </BusyBar>
     );
@@ -68,7 +79,7 @@ export function AiPromptBar(props: AiPromptBarProps) {
           <ErrorIcon color={T.negative} />
           <ErrorText>{error}</ErrorText>
           <RetryButton type="button" onClick={onRetry}>
-            Try again
+            {t('formulaEditor.common.tryAgain')}
           </RetryButton>
         </ErrorRow>
         <ErrorPromptRow>
@@ -77,11 +88,11 @@ export function AiPromptBar(props: AiPromptBarProps) {
             value={value}
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={generateOnEnter}
-            aria-label={PROMPT_LABEL}
-            placeholder="Describe what you want to calculate…"
+            aria-label={t(PROMPT_LABEL)}
+            placeholder={t(PROMPT_PLACEHOLDER)}
           />
           <GenerateButton type="button" onClick={onGenerate} disabled={!value.trim()}>
-            Generate
+            {t('formulaEditor.ai.prompt.generate')}
           </GenerateButton>
         </ErrorPromptRow>
       </ErrorBox>
@@ -97,12 +108,12 @@ export function AiPromptBar(props: AiPromptBarProps) {
         disabled={decide}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={generateOnEnter}
-        aria-label={PROMPT_LABEL}
-        placeholder="Describe what you want to calculate…"
+        aria-label={t(PROMPT_LABEL)}
+        placeholder={t(PROMPT_PLACEHOLDER)}
       />
       <BarGenerateButton type="button" onClick={onGenerate} disabled={decide || !value.trim()}>
-        <SparkleIcon size={14} color={T.textPrimary} />
-        Generate
+        <SparkleIcon size={18} color={T.textPrimary} />
+        {t('formulaEditor.ai.prompt.generate')}
       </BarGenerateButton>
       {decide && <Veil />}
     </PromptBar>
@@ -125,7 +136,6 @@ const BusyBar = styled(Bar)`
 `;
 const PromptBar = styled(Bar)<{ $idle: boolean }>`
   border: 1px solid ${({ $idle }) => ($idle ? T.brand : T.borderDefault)};
-  box-shadow: ${({ $idle }) => ($idle ? '0 0 0 3px rgba(29,228,235,.18)' : 'none')};
   position: relative;
 `;
 const Spinner = styled(SpinnerIcon)`
@@ -160,7 +170,7 @@ const ErrorIcon = styled(WarningIcon)`
 const ErrorText = styled.div`
   flex: 1;
   font-family: ${T.fontUi};
-  font-size: 12px;
+  font-size: 13px;
   line-height: 18px;
   color: ${T.textPrimary};
 `;
@@ -209,11 +219,11 @@ const GrayButton = styled.button`
   height: 32px;
   padding: 0 16px;
   border: none;
-  background: ${T.borderSubtle};
+  background: ${T.secondaryFill};
   border-radius: ${T.radiusS};
   font-family: ${T.fontUi};
   font-size: 13px;
-  color: ${T.textPrimary};
+  color: ${T.secondaryText};
   cursor: pointer;
   flex: none;
 `;
@@ -225,6 +235,6 @@ const Veil = styled.div`
   position: absolute;
   inset: 0;
   border-radius: ${T.radiusM};
-  background: rgba(249, 249, 251, 0.68);
+  background: ${T.veil};
   cursor: not-allowed;
 `;

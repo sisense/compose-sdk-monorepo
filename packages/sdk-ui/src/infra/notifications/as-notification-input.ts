@@ -61,7 +61,7 @@ const SPECS_BY_KIND: Record<Exclude<HttpErrorEvent['kind'], 'unauthorized'>, Not
 /**
  * Determines whether an authenticator type keeps the user signed in through a server-side
  * session that can expire independently of any credential the SDK holds.
- * @param authType - Authenticator type from a {@link HttpErrorEvent}
+ * @param authType - Authenticator type from a {@link HttpErrorEvent}.
  * @returns `true` for SSO and Fusion authenticators, `false` otherwise.
  */
 const isSessionBasedAuth = (authType: HttpErrorEvent['authType']): boolean =>
@@ -69,7 +69,7 @@ const isSessionBasedAuth = (authType: HttpErrorEvent['authType']): boolean =>
 
 /**
  * Picks the notification spec matching a classified HTTP failure.
- * @param event - Classified HTTP failure emitted by `HttpClient`
+ * @param event - Classified HTTP failure emitted by `HttpClient`.
  * @returns The {@link NotificationSpec} to build the notification from.
  */
 const asNotificationSpec = (event: HttpErrorEvent): NotificationSpec =>
@@ -82,8 +82,8 @@ const asNotificationSpec = (event: HttpErrorEvent): NotificationSpec =>
 /**
  * Determines whether notifications of a category are raised, honoring the caller's
  * configuration and falling back to the SDK default per category.
- * @param category - Notification category to check
- * @param config - Notifications configuration supplying the category overrides
+ * @param category - Notification category to check.
+ * @param config - Notifications configuration supplying the category overrides.
  * @returns Whether notifications of `category` should be raised.
  */
 const isCategoryEnabled = (category: NotificationCategory, config: NotificationsConfig): boolean =>
@@ -94,8 +94,8 @@ const isCategoryEnabled = (category: NotificationCategory, config: Notifications
  * notification's category is disabled by the configuration.
  *
  * Pure: the same event and config always yield the same result.
- * @param event - Classified HTTP failure emitted by `HttpClient`
- * @param config - Notifications configuration (categories and actions)
+ * @param event - Classified HTTP failure emitted by `HttpClient`.
+ * @param config - Notifications configuration (categories and actions).
  * @returns Notification input for the center, or `undefined` to stay silent.
  */
 export function asNotificationInput(

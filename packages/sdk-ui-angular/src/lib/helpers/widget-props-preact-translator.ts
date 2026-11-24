@@ -13,7 +13,7 @@ import type {
   TextWidgetProps,
   WidgetProps,
 } from '../components/widgets';
-import {
+import type {
   Arguments,
   ChartDataPointClickEvent,
   ChartDataPointContextMenuEvent,
@@ -42,7 +42,7 @@ export function toPreactWidgetProps(angularProps: WidgetProps): WidgetPropsPreac
     onBeforeMenuOpen: beforeMenuOpen,
     onDataPointClick: dataPointClick
       ? (...[point, nativeEvent]: Arguments<SoftWidgetPropsPreact['onDataPointClick']>) =>
-          (dataPointClick as WidgetDataPointClickEventHandler)({
+          dataPointClick({
             point,
             nativeEvent,
           } as WidgetDataPointClickEvent)
@@ -86,7 +86,7 @@ export function toWidgetProps(preactProps: WidgetPropsPreact): WidgetProps {
       : undefined,
     dataPointsSelect: onDataPointsSelected
       ? ({ points, nativeEvent }: ChartDataPointsEvent) =>
-          onDataPointsSelected(points as any, nativeEvent as any)
+          onDataPointsSelected(points as any, nativeEvent)
       : undefined,
   } as WidgetProps;
 }

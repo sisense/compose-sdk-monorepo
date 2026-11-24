@@ -1,6 +1,6 @@
+import type { Filter } from '@sisense/sdk-data';
 import {
   DateLevels,
-  Filter,
   isDateMeasureMembersFilter,
   isDateMeasureRelativeFilter,
   isFilterRelations,
@@ -21,7 +21,7 @@ import {
   getSuccessData,
 } from '../../shared/utils/translation-helpers.js';
 import { flattenFilters } from '../../shared/validation/flatten-filters.js';
-import { FunctionCall } from '../../types.js';
+import type { FunctionCall } from '../../types.js';
 import {
   translateFiltersFromJSON,
   translateFiltersFromJSONFunctionCall,
@@ -930,6 +930,26 @@ describe('translateFilters', () => {
       expect(isMembersFilter(data[0])).toBe(true);
       if (!isMembersFilter(data[0])) throw new Error('Expected members filter');
       expect(data[0].members[0]).toMatch(/^2024-12-30T00:00:00$/);
+    });
+
+    it('should keep the null member and normalize the other Years members', () => {
+      const result = translateFiltersFromJSONFunctionCall({
+        data: [
+          {
+            function: 'filterFactory.members',
+            args: ['DM.Commerce.Date.Years', ['N\\A', '2024']],
+          },
+        ],
+        context: {
+          dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
+          schemaIndex: MOCK_SCHEMA_INDEX_SAMPLE_ECOMMERCE,
+        },
+      });
+
+      expect(result.success).toBe(true);
+      const data = getSuccessData(result) as Filter[];
+      if (!isMembersFilter(data[0])) throw new Error('Expected members filter');
+      expect(data[0].members).toEqual(['N\\A', '2024-01-01T00:00:00']);
     });
 
     it('should normalize Weeks members nested inside filter relations', () => {

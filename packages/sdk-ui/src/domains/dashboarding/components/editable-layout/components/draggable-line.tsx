@@ -46,34 +46,34 @@ const VerticalLine = styled.div<{ disabled?: boolean }>`
 `;
 
 /**
- * The orientation of the draggable line
+ * The orientation of the draggable line.
  */
 type DraggableLineOrientation = 'vertical' | 'horizontal';
 
 /**
- * Props for the DraggableLine component
+ * Props for the DraggableLine component.
  */
 type DraggableLineProps = {
   /**
-   * The unique identifier for the draggable line
+   * The unique identifier for the draggable line.
    */
   id: string;
   /**
-   * The orientation of the draggable line
+   * The orientation of the draggable line.
    */
   orientation?: DraggableLineOrientation;
   /**
-   * The aria-label of the draggable line
+   * The aria-label of the draggable line.
    */
   ariaLabel?: string;
   /**
-   * Boolean flag to disable the draggable line
+   * Boolean flag to disable the draggable line.
    */
   disabled?: boolean;
 };
 
 /**
- * Renders a draggable line component that can be used to resize columns or rows
+ * Renders a draggable line component that can be used to resize columns or rows.
  */
 export const DraggableLine = ({
   id,

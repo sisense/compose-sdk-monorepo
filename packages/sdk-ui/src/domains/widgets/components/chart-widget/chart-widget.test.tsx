@@ -1,4 +1,6 @@
 /** @vitest-environment jsdom */
+import type { ReactNode } from 'react';
+
 import { type TFunction } from '@sisense/sdk-common';
 import { measureFactory } from '@sisense/sdk-data';
 import { HttpClient, SsoAuthenticator } from '@sisense/sdk-rest-client';
@@ -8,10 +10,12 @@ import get from 'lodash-es/get';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import { executeQueryMock } from '@/domains/query-execution/core/__mocks__/execute-query';
+import { WidgetDefinitionRegistryProvider } from '@/domains/widgets/widget-definitions';
+import { BUILT_IN_WIDGET_DEFINITIONS } from '@/domains/widgets/widget-definitions/built-in-definitions';
 import { type ClientApplication } from '@/infra/app/types';
 import { MenuProvider } from '@/infra/contexts/menu-provider/menu-provider';
 import { useSisenseContextMock } from '@/infra/contexts/sisense-context/__mocks__/sisense-context';
-import { SisenseContextPayload } from '@/infra/contexts/sisense-context/sisense-context';
+import type { SisenseContextPayload } from '@/infra/contexts/sisense-context/sisense-context';
 import { translation } from '@/infra/translation/resources/en';
 
 import { mockChartWidgetPropsForTable, mockResolvedQuery } from '../../__mocks__/mocks';
@@ -57,6 +61,14 @@ vi.mock('./use-with-chart-widget-drilldown', async (importOriginal) => {
   };
 });
 
+// The host takes its body from the registry, so the real built-in definitions are mounted: the
+// bodies these cases render are the ones the definitions declare.
+const Wrapper = ({ children }: { children: ReactNode }) => (
+  <WidgetDefinitionRegistryProvider internalDefinitions={BUILT_IN_WIDGET_DEFINITIONS}>
+    <MenuProvider>{children}</MenuProvider>
+  </WidgetDefinitionRegistryProvider>
+);
+
 const translateMock = vi.fn((key: string) => get(translation, key)) as unknown as TFunction;
 
 vi.mock('react-i18next', async (importOriginal) => {
@@ -92,9 +104,8 @@ describe('ChartWidget', () => {
   it('should render table widget', async () => {
     executeQueryMock.mockResolvedValue(mockResolvedQuery);
     const { findByTestId, findAllByRole } = render(
-      <MenuProvider>
-        <ChartWidget {...mockChartWidgetPropsForTable} />
-      </MenuProvider>,
+      <ChartWidget {...mockChartWidgetPropsForTable} />,
+      { wrapper: Wrapper },
     );
     const table = await findByTestId('table-root');
     expect(table).toBeTruthy();
@@ -111,7 +122,7 @@ describe('ChartWidget', () => {
 
     executeQueryMock.mockResolvedValue(dataMock);
     const { findByTestId, findByText } = render(
-      <MenuProvider>
+      <>
         <ChartWidget
           {...{
             chartType: 'column',
@@ -137,7 +148,8 @@ describe('ChartWidget', () => {
             },
           }}
         />
-      </MenuProvider>,
+      </>,
+      { wrapper: Wrapper },
     );
 
     // verifies rendered chart
@@ -163,22 +175,21 @@ describe('ChartWidget onChange', () => {
   it('should call onChange with drilldownSelections/changed event when drilldown selections change', async () => {
     const onChange = vi.fn();
     render(
-      <MenuProvider>
-        <ChartWidget
-          chartType="column"
-          dataSource={DM.DataSource}
-          dataOptions={{
-            category: [DM.Commerce.Gender],
-            value: [measureFactory.sum(DM.Commerce.Revenue)],
-            breakBy: [],
-          }}
-          drilldownOptions={{
-            drilldownPaths: [DM.Commerce.AgeRange],
-            drilldownSelections: [],
-          }}
-          onChange={onChange}
-        />
-      </MenuProvider>,
+      <ChartWidget
+        chartType="column"
+        dataSource={DM.DataSource}
+        dataOptions={{
+          category: [DM.Commerce.Gender],
+          value: [measureFactory.sum(DM.Commerce.Revenue)],
+          breakBy: [],
+        }}
+        drilldownOptions={{
+          drilldownPaths: [DM.Commerce.AgeRange],
+          drilldownSelections: [],
+        }}
+        onChange={onChange}
+      />,
+      { wrapper: Wrapper },
     );
 
     await vi.waitFor(() => {

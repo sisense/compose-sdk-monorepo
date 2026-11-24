@@ -15,15 +15,15 @@ Calculates the covariance between two given numeric attributes across the entire
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `attributeA` | [`Attribute`](../../../interfaces/interface.Attribute.md) | First attribute |
-| `attributeB` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Second attribute |
-| `name`? | `string` | Optional name for the new measure |
+| `attributeA` | [`Attribute`](../../../interfaces/interface.Attribute.md) | First attribute. |
+| `attributeB` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Second attribute. |
+| `name`? | `string` | Optional name for the new measure. |
 
 ## Returns
 
 [`CalculatedMeasure`](../../../interfaces/interface.CalculatedMeasure.md)
 
-A measure instance
+A measure instance.
 
 ## Example
 

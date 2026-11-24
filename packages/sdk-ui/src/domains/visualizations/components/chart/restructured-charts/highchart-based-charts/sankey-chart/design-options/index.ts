@@ -2,9 +2,9 @@ import cloneDeep from 'lodash-es/cloneDeep';
 
 import { BaseDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/base-design-options';
 import { SANKEY_STYLE_DEFAULTS } from '@/domains/widgets/built-in-widgets/sankey/style-defaults';
-import { ChartStyleOptions, SankeyStyleOptions } from '@/types';
+import type { ChartStyleOptions, SankeyStyleOptions } from '@/types';
 
-import { SankeyChartDesignOptions } from '../types';
+import type { SankeyChartDesignOptions } from '../types';
 
 function resolveSankeyOrientation(styleOptions: SankeyStyleOptions): 'horizontal' | 'vertical' {
   return styleOptions.orientation === 'vertical' ? 'vertical' : 'horizontal';

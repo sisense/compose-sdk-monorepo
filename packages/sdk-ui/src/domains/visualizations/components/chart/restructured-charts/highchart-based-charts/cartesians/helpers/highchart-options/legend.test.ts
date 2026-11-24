@@ -1,4 +1,4 @@
-import {
+import type {
   LegendPosition,
   LegendSettings,
 } from '@/domains/visualizations/core/chart-options-processor/translations/legend-section.js';

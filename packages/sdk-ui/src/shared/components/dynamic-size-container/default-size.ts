@@ -2,7 +2,7 @@ import { DEFAULT_WIDGET_HEADER_HEIGHT } from '@/domains/widgets/constants';
 import { abilitiesOfAnyKey } from '@/domains/widgets/widget-identity';
 
 import type { TableType } from '../../../domains/visualizations/core/chart-options-processor/translations/types';
-import { ChartType } from '../../../types';
+import type { ChartType } from '../../../types';
 import { DEFAULT_PIVOT_TABLE_SIZE } from './default-sizes';
 
 export { DEFAULT_PIVOT_TABLE_SIZE };

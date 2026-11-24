@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { ContextMenu } from '@/shared/components/menu/context-menu/index.js';
 
 import { MenuContext, useMenuContext } from './menu-context.js';
-import { BeforeMenuOpenHandler, MenuOptions } from './types.js';
+import type { BeforeMenuOpenHandler, MenuOptions } from './types.js';
 
 export interface MenuProviderProps {
   /** Optional handler function to process menu options before opening the menu. */

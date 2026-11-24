@@ -1,9 +1,9 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 
+import type { FilterRelationsDescription } from '@/shared/utils/filter-relations';
 import {
-  FilterRelationsDescription,
   isAttributeDescriptionNode,
   isCloseBracketDescriptionNode,
   isOpenBracketDescriptionNode,

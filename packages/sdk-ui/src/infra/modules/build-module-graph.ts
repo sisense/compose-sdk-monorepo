@@ -141,7 +141,7 @@ const validateIntegrations = (
     }
 
     const targetApi: Record<string, unknown> = target.api ?? {};
-    const contributionFields = Object.keys(contribution as Record<string, unknown>);
+    const contributionFields = Object.keys(contribution);
     for (const fieldName of contributionFields) {
       if (!(fieldName in targetApi)) {
         throw new Error(

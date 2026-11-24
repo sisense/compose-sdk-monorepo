@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { ChartType } from '../../../../../../types';
-import { CartesianChartDataOptionsInternal } from '../../../chart-data-options/types';
-import { CategoricalSeriesValues } from '../../../chart-data/types';
-import { ChartDesignOptions, SeriesDesignOptions } from '../../translations/types';
+import type { CartesianChartDataOptionsInternal } from '../../../chart-data-options/types';
+import type { CategoricalSeriesValues } from '../../../chart-data/types';
+import type { ChartDesignOptions } from '../../translations/types';
 import { processSeries, type SeriesProcessingConfig } from './series-processor';
 
 /**
@@ -58,7 +57,7 @@ const createBaseConfig = (): SeriesProcessingConfig => ({
   chartData: {
     series: createMockSeriesData(),
   },
-  chartType: 'line' as ChartType,
+  chartType: 'line',
   chartDesignOptions: {
     dataLimits: {
       seriesCapacity: 10,
@@ -488,7 +487,7 @@ describe('processSeries', () => {
               size: 'small',
               fill: 'full',
             },
-          } as SeriesDesignOptions,
+          },
         },
       } as ChartDesignOptions;
 
@@ -526,7 +525,7 @@ describe('processSeries', () => {
               size: 'small',
               fill: 'full',
             },
-          } as SeriesDesignOptions,
+          },
         },
       } as ChartDesignOptions;
 
@@ -595,7 +594,7 @@ describe('processSeries', () => {
       config.chartDesignOptions = {
         ...config.chartDesignOptions,
         // line property intentionally omitted
-      } as ChartDesignOptions;
+      };
 
       const result = processSeries(config);
 

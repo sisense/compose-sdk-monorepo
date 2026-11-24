@@ -1,4 +1,4 @@
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 import { DateLevels } from '@sisense/sdk-data';
 
 const datetimeTraslationKeysByGranularity: Partial<Record<string, string>> = {

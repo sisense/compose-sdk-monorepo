@@ -144,7 +144,7 @@ describe('useConvertFilterToWidget — what is offered', () => {
       filters: dashboardFilters({
         ...stored('no-source'),
         jaql: { ...stored('no-source').jaql, datasource: undefined },
-      } as FilterDto),
+      }),
     });
 
     expect(hook.result.current.filterTilePropsMap).toEqual({});
@@ -190,12 +190,35 @@ describe('useConvertFilterToWidget — a filter that needs no confirmation', () 
   });
 
   it('does not write a filter that stays as it is', () => {
-    const hook = setup();
+    const collapsedFilter = {
+      ...regular(textJaql(members(['Cell Phones']), { title: 'filter-1', collapsed: true })),
+      instanceid: 'filter-1',
+    };
+    const hook = setup({ filters: dashboardFilters(collapsedFilter) });
 
     click(hook, 'filter-1');
 
     expect(hook.setFilters).not.toHaveBeenCalled();
     expect(hook.addWidget).toHaveBeenCalledTimes(1);
+  });
+
+  it('writes the filter collapsed when its tile was expanded', () => {
+    const expandedFilter = {
+      ...regular(textJaql(members(['Cell Phones']), { title: 'filter-1', collapsed: false })),
+      instanceid: 'filter-1',
+    };
+    const filters = dashboardFilters(expandedFilter);
+    expect(getFiltersArray(filters)[0].config.collapsed).toBe(false);
+    const hook = setup({ filters });
+
+    click(hook, 'filter-1');
+
+    expect(hook.setFilters).toHaveBeenCalledTimes(1);
+    const [written] = hook.setFilters.mock.calls[0];
+    expect(
+      getFiltersArray(written).find((filter) => filter.config.guid === 'filter-1')?.config
+        .collapsed,
+    ).toBe(true);
   });
 
   it('adds a filter widget titled like the filter, first in the layout, ignoring dashboard filters', () => {

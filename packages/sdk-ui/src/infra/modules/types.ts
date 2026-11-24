@@ -10,7 +10,7 @@ export interface ApiField<TValue, TRegistry> {
 
 /**
  * The shape of a producer module's `api` property — a record of `ApiField` declarations.
- * Each module declares its own concrete schema (e.g. `CoreModuleApiDefinition`);
+ * Each module declares its own concrete schema (e.g. `CoreModuleApiDefinition`).
  */
 // any is required here to allow heterogeneous ApiField generics in the record;
 // concrete modules use their own schema type instead.

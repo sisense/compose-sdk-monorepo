@@ -1,3 +1,4 @@
+import type { JaqlDataSource } from '@sisense/sdk-data';
 import {
   CascadingFilter,
   CustomFilter,
@@ -7,6 +8,7 @@ import {
   DimensionalAttribute,
   DimensionalBaseMeasure,
   DimensionalCalculatedAttribute,
+  DimensionalCalculatedLevelAttribute,
   DimensionalCalculatedMeasure,
   DimensionalDateDimension,
   DimensionalDimension,
@@ -14,7 +16,6 @@ import {
   DimensionalMeasureTemplate,
   EmptyFilter,
   ExcludeFilter,
-  JaqlDataSource,
   JaqlElement,
   LogicalAttributeFilter,
   MeasureFilter,
@@ -560,6 +561,22 @@ describe('CustomSuperJSON', () => {
       undefined,
       'text',
     );
+    const calculatedLevelAttribute = new DimensionalCalculatedLevelAttribute(
+      'Plus month',
+      'AddMonths([d], 1)',
+      { '[d]': attribute },
+      'Years',
+      'yyyy',
+      undefined,
+      Sort.Ascending,
+      jaqlDataSource,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      'datetime',
+    );
     const emptyFilter = new EmptyFilter(attribute, true);
 
     /* What a client that stores props between calls does: persist the serialized props as JSON,
@@ -574,6 +591,7 @@ describe('CustomSuperJSON', () => {
       DimensionalAttribute: () => attribute,
       DimensionalLevelAttribute: () => levelAttribute,
       DimensionalCalculatedAttribute: () => calculatedAttribute,
+      DimensionalCalculatedLevelAttribute: () => calculatedLevelAttribute,
       DimensionalDimension: () => dimension,
       DimensionalDateDimension: () => dateDimension,
       DimensionalBaseMeasure: () => baseMeasure,
@@ -644,6 +662,19 @@ describe('CustomSuperJSON', () => {
 
       expect(parsed.panel).toBe('columns');
       expect(parsed.jaql()).toEqual(column.jaql());
+    });
+
+    it('should keep the level and format of a leveled calculated attribute', () => {
+      const parsed = jsonRoundTrip(calculatedLevelAttribute);
+
+      expect(parsed).toBeInstanceOf(DimensionalCalculatedLevelAttribute);
+      expect(parsed.granularity).toBe('Years');
+      expect(parsed.getFormat()).toBe('yyyy');
+      expect(parsed.jaql()).toEqual(calculatedLevelAttribute.jaql());
+      expect(parsed.jaql()).toMatchObject({
+        jaql: { level: 'years' },
+        format: { mask: { years: 'yyyy' } },
+      });
     });
 
     it('should rebuild a calculated attribute with a live context', () => {

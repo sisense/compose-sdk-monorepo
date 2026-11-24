@@ -1,4 +1,4 @@
-import { DashboardDto } from '@/infra/api/types/dashboard-dto';
+import type { DashboardDto } from '@/infra/api/types/dashboard-dto';
 
 /**
  * Dashboard DTO with complex filtering config.

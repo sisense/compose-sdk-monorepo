@@ -1,17 +1,15 @@
 /** @vitest-environment jsdom */
-
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 import { DateLevels } from '@sisense/sdk-data';
 import type { SeriesPieOptions } from '@sisense/sisense-charts';
 import { describe } from 'vitest';
 
 import { withYAxisNormalizationForPolar } from '@/domains/visualizations/core/chart-options-processor/cartesian/utils/axis/axis-builders';
-import { StackableChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
+import type { StackableChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
 import { getDefaultThemeSettings } from '@/infra/contexts/theme-provider/default-theme-settings';
 
 import { formatDateValue } from '../../../query-execution/core/date-formats/apply-date-format';
-import {
+import type {
   CartesianChartDataOptionsInternal,
   CategoricalChartDataOptionsInternal,
   ChartDataOptionsInternal,
@@ -20,11 +18,12 @@ import {
 import { createDataTableFromData } from '../chart-data-processor/table-creators';
 import { cartesianData } from '../chart-data/cartesian-data';
 import { categoricalData } from '../chart-data/categorical-data';
-import { CartesianChartData, CategoricalChartData } from '../chart-data/types';
-import { HighchartsOptionsInternal, highchartsOptionsService } from './chart-options-service';
+import type { CartesianChartData, CategoricalChartData } from '../chart-data/types';
+import type { HighchartsOptionsInternal } from './chart-options-service';
+import { highchartsOptionsService } from './chart-options-service';
 import { applyNumberFormatToPlotBands } from './plot-bands';
 import { BaseDesignOptions } from './translations/base-design-options';
-import { ChartDesignOptions, DesignOptions } from './translations/types';
+import type { ChartDesignOptions, DesignOptions } from './translations/types';
 
 const translateMock = ((key: string) => key) as TFunction;
 

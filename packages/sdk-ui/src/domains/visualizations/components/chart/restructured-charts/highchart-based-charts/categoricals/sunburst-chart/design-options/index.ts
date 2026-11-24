@@ -1,5 +1,5 @@
 import cloneDeep from 'lodash-es/cloneDeep';
-import { DeepPartial } from 'ts-essentials';
+import type { DeepPartial } from 'ts-essentials';
 
 import { getSunburstChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/style-to-design-options-translator/translate-to-highcharts-options.js';
 import { SUNBURST_STYLE_DEFAULTS } from '@/domains/widgets/built-in-widgets/sunburst/style-defaults';

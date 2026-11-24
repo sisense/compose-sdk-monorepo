@@ -1,7 +1,7 @@
 import { filterFactory, measureFactory } from '@sisense/sdk-data';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
-import { PivotTableProps } from '@/props';
+import type { PivotTableProps } from '@/props';
 
 export const mockPivotTableProps: PivotTableProps = {
   dataSet: DM.DataSource,

@@ -1,11 +1,11 @@
 /** @vitest-environment jsdom */
-import {
+import type {
   AreamapChartDataOptionsInternal,
   CartesianChartDataOptionsInternal,
   CategoricalChartDataOptionsInternal,
   ScattermapChartDataOptionsInternal,
 } from '@/domains/visualizations/core/chart-data-options/types';
-import {
+import type {
   AreamapStyleOptions,
   FunnelStyleOptions,
   LineStyleOptions,

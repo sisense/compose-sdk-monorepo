@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
 
 import Collapsible from './common/collapsible.js';
-import { useGetNlgInsightsInternal, UseGetNlgInsightsParams } from './use-get-nlg-insights.js';
+import type { UseGetNlgInsightsParams } from './use-get-nlg-insights.js';
+import { useGetNlgInsightsInternal } from './use-get-nlg-insights.js';
 
 /**
  * Props for {@link GetNlgInsights} component.
@@ -24,8 +25,8 @@ export interface GetNlgInsightsProps extends Omit<UseGetNlgInsightsParams, 'enab
  *   measures={[measureFactory.sum(DM.Commerce.Revenue)]}
  * />
  * ```
- * @param props - {@link GetNlgInsightsProps}
- * @returns Collapsible container wrapping a text summary
+ * @param props - {@link GetNlgInsightsProps}.
+ * @returns Collapsible container wrapping a text summary.
  * @group Generative AI
  * @public
  */

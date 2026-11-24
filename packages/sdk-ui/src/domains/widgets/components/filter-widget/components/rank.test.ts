@@ -3,6 +3,7 @@ import {
   createAttribute,
   DateLevels,
   DimensionalAttribute,
+  DimensionalCalculatedLevelAttribute,
   type DimensionalLevelAttribute,
   filterFactory,
   isMeasureRankingFilter,
@@ -377,5 +378,27 @@ describe('filter-widget-rank.unit:hover-rows', () => {
 
   it('splits the empty state into "Ranked by:" and the measure', () => {
     expect(rankEmptyRows(customRevenue, t)).toEqual(['Ranked by:', 'Weighted Revenue']);
+  });
+});
+
+describe('filter-widget-rank.unit:leveled-calculated-dimension', () => {
+  it('re-levels it in place: its JAQL keeps the formula and context, with no dim', () => {
+    const cd = new DimensionalCalculatedLevelAttribute(
+      'Plus week',
+      'AddDays([A1],7)',
+      { '[A1]': Commerce.Date.Days },
+      DateLevels.Years,
+    );
+    const filter = rankDraftToFilter(
+      { direction: 'top', count: '5', level: DateLevels.Months },
+      cd,
+      revenue,
+      t,
+    ) as RankingFilter;
+    const jaql = filter.attribute.jaql(true) as Record<string, unknown>;
+
+    expect(jaql).toMatchObject({ formula: 'AddDays([A1],7)', level: 'months' });
+    expect(jaql).toHaveProperty('context');
+    expect(jaql).not.toHaveProperty('dim');
   });
 });

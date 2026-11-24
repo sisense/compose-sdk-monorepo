@@ -1,8 +1,8 @@
-import { PropsWithChildren } from 'react';
+import type { PropsWithChildren } from 'react';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-import { CustomContextProviderProps } from '../../types';
+import type { CustomContextProviderProps } from '../../types';
 import { ChatApiContext } from './api/chat-api-provider';
 import { type ChatRestApi } from './api/chat-rest-api';
 import { ChatIdStorageProvider } from './chat-id-storage-provider';

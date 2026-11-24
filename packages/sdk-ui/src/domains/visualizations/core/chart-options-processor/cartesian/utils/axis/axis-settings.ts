@@ -1,11 +1,11 @@
 import { isNumber } from '@sisense/sdk-data';
 import merge from 'deepmerge';
 
-import {
+import type {
   CompleteNumberFormatConfig,
   CompleteThemeSettingsInternal,
 } from '../../../../../../../types';
-import {
+import type {
   CartesianChartDataOptionsInternal,
   ChartDataOptionsInternal,
 } from '../../../../chart-data-options/types';
@@ -16,7 +16,7 @@ import {
   xAxisDefaults,
   yAxisDefaults,
 } from '../../../defaults/cartesian';
-import {
+import type {
   Axis,
   AxisMinMax,
   AxisOrientation,
@@ -28,18 +28,18 @@ import {
   applyFormatPlainText,
   getCompleteNumberFormatConfig,
 } from '../../../translations/number-format-config';
-import { AxisClipped } from '../../../translations/translations-to-highcharts';
+import type { AxisClipped } from '../../../translations/translations-to-highcharts';
 
 /**
- * Builds X-axis settings for categorical axes
+ * Builds X-axis settings for categorical axes.
  *
- * @param axis - Primary X-axis configuration
- * @param axis2 - Secondary X-axis configuration (optional)
- * @param categories - Array of category labels
- * @param plotBands - Array of plot band configurations
- * @param xAxisOrientation - X-axis orientation ('horizontal' or 'vertical')
- * @param dataOptions - Chart data options
- * @returns Array of X-axis settings
+ * @param axis - Primary X-axis configuration.
+ * @param axis2 - Secondary X-axis configuration (optional).
+ * @param categories - Array of category labels.
+ * @param plotBands - Array of plot band configurations.
+ * @param xAxisOrientation - X-axis orientation ('horizontal' or 'vertical').
+ * @param dataOptions - Chart data options.
+ * @returns Array of X-axis settings.
  */
 export const getXAxisSettings = (
   axis: Axis,
@@ -138,10 +138,10 @@ export const getXAxisSettings = (
 /**
  * Creates Y-axis clipping information for cartesian charts.
  *
- * @param axis - Primary Y-axis configuration
- * @param axis2 - Secondary Y-axis configuration (optional)
- * @param axis2MinMax - Min/max values for secondary axis (optional)
- * @returns Array of axis clipping information
+ * @param axis - Primary Y-axis configuration.
+ * @param axis2 - Secondary Y-axis configuration (optional).
+ * @param axis2MinMax - Min/max values for secondary axis (optional).
+ * @returns Array of axis clipping information.
  */
 export const getYClippings = (
   axis: Axis,
@@ -167,13 +167,13 @@ export const getYClippings = (
  * This function provides core Y-axis functionality without stacking-specific features.
  * Use the withStacking transformer to add stacking capabilities when needed.
  *
- * @param axis - Primary Y-axis configuration
- * @param axis2 - Secondary Y-axis configuration (optional)
- * @param axisMinMax - Min/max values for primary axis
- * @param axis2MinMax - Min/max values for secondary axis (optional)
- * @param dataOptions - Chart data options
- * @param themeSettings - Theme settings for styling (optional)
- * @returns Array of basic axis settings
+ * @param axis - Primary Y-axis configuration.
+ * @param axis2 - Secondary Y-axis configuration (optional).
+ * @param axisMinMax - Min/max values for primary axis.
+ * @param axis2MinMax - Min/max values for secondary axis (optional).
+ * @param dataOptions - Chart data options.
+ * @param themeSettings - Theme settings for styling (optional).
+ * @returns Array of basic axis settings.
  */
 export const getYAxisSettings = (
   axis: Axis,

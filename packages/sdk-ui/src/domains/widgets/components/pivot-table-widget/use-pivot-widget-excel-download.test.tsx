@@ -72,7 +72,7 @@ function findExcelMergeRowsOnClick(header: WidgetHeaderConfig): (() => void) | u
 }
 
 const baseParams: UsePivotWidgetExcelDownloadParams = {
-  dataOptions: {} as UsePivotWidgetExcelDownloadParams['dataOptions'],
+  dataOptions: {},
   title: 'Pivot',
   filters: undefined,
   dataSource: undefined,
@@ -88,7 +88,7 @@ describe('usePivotWidgetExcelDownload', () => {
       rows: [],
       columns: [],
       values: [],
-    } as ReturnType<typeof translatePivotTableDataOptions>);
+    });
   });
 
   it('does not add Excel menu when pivot has no rows, columns, or values', () => {
@@ -108,7 +108,7 @@ describe('usePivotWidgetExcelDownload', () => {
       rows: [{ id: 'r1' } as never],
       columns: [],
       values: [],
-    } as ReturnType<typeof translatePivotTableDataOptions>);
+    });
 
     const { result } = renderHook(() =>
       usePivotWidgetExcelDownload({
@@ -126,7 +126,7 @@ describe('usePivotWidgetExcelDownload', () => {
       rows: [{ id: 'r1' } as never],
       columns: [],
       values: [],
-    } as ReturnType<typeof translatePivotTableDataOptions>);
+    });
 
     const { rerender } = renderHook(
       (p: UsePivotWidgetExcelDownloadParams) => usePivotWidgetExcelDownload(p),
@@ -152,7 +152,7 @@ describe('usePivotWidgetExcelDownload', () => {
       rows: [{ id: 'r1' } as never],
       columns: [],
       values: [],
-    } as ReturnType<typeof translatePivotTableDataOptions>);
+    });
 
     const { rerender } = renderHook(
       (p: UsePivotWidgetExcelDownloadParams) => usePivotWidgetExcelDownload(p),
@@ -165,7 +165,7 @@ describe('usePivotWidgetExcelDownload', () => {
       rows: [],
       columns: [],
       values: [],
-    } as ReturnType<typeof translatePivotTableDataOptions>);
+    });
     rerender({ ...baseParams, dataOptions: { __rerender: 1 } as never });
 
     mockExecute.mockClear();
@@ -181,7 +181,7 @@ describe('usePivotWidgetExcelDownload', () => {
       rows: [{ id: 'r1' } as never],
       columns: [],
       values: [],
-    } as ReturnType<typeof translatePivotTableDataOptions>);
+    });
 
     const { result } = renderHook(() => usePivotWidgetExcelDownload(baseParams));
 
@@ -208,7 +208,7 @@ describe('usePivotWidgetExcelDownload', () => {
       rows: [{ id: 'r1' } as never],
       columns: [],
       values: [],
-    } as ReturnType<typeof translatePivotTableDataOptions>);
+    });
 
     const { result } = renderHook(() => usePivotWidgetExcelDownload(baseParams));
 
@@ -227,7 +227,7 @@ describe('usePivotWidgetExcelDownload', () => {
       rows: [{ id: 'r1' } as never],
       columns: [],
       values: [],
-    } as ReturnType<typeof translatePivotTableDataOptions>);
+    });
 
     const filters = [filterFactory.members(DM.Commerce.Gender, ['Male'])];
 

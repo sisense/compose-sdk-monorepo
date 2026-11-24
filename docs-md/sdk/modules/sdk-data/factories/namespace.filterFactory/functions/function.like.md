@@ -14,7 +14,7 @@ Creates a filter to isolate attribute values that match a specified string patte
 The pattern can include the following wildcard characters:
 
 + `_`: Matches a single character
-+ `%`: Matches multiple characters
++ `%`: Matches multiple characters.
 
 To search for a literal underscore (`_`) or percent symbol (`%`), use the backslash (``) escape
 character.
@@ -25,15 +25,15 @@ Matching is case insensitive.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `attribute` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Text attribute to filter on |
-| `value` | `string` | Value to filter by |
-| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter |
+| `attribute` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Text attribute to filter on. |
+| `value` | `string` | Value to filter by. |
+| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter. |
 
 ## Returns
 
 [`Filter`](../../../interfaces/interface.Filter.md)
 
-A filter instance
+A filter instance.
 
 ## Example
 

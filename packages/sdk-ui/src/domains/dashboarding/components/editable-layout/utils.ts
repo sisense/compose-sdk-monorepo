@@ -1,6 +1,6 @@
-import { DragStartEvent } from '@dnd-kit/core';
+import type { DragStartEvent } from '@dnd-kit/core';
 
-import {
+import type {
   EditableLayoutDragData,
   EditableLayoutDropData,
 } from '@/domains/dashboarding/components/editable-layout/types';

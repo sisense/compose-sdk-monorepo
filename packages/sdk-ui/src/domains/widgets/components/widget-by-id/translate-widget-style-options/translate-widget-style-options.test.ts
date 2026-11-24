@@ -2,7 +2,7 @@ import cloneDeep from 'lodash-es/cloneDeep';
 import merge from 'lodash-es/merge';
 import { describe } from 'vitest';
 
-import {
+import type {
   AreaStyleOptions,
   BaseAxisStyleOptions,
   CalendarHeatmapStyleOptions,
@@ -13,7 +13,7 @@ import {
 } from '@/types.js';
 
 import { jaqlMock } from '../__mocks__/jaql-mock.js';
-import {
+import type {
   CalendarHeatmapWidgetStyle,
   CartesianWidgetStyle,
   FunnelWidgetStyle,
@@ -1019,8 +1019,9 @@ describe('translate widget style options', () => {
 
       const expectedOptions = {
         columns: { alternatingColor: { enabled: true }, width: undefined },
-        rows: { alternatingColor: { enabled: false } },
-        header: { color: { enabled: true } },
+        // Missing `wordwrap/*` keys stay unset, so saving doesn't pin them to a value.
+        rows: { alternatingColor: { enabled: false }, wordWrap: undefined },
+        header: { color: { enabled: true }, wordWrap: undefined },
         rowsPerPage: undefined,
         // Fusion treats a missing `automaticHeight` as enabled.
         isAutoHeight: true,
@@ -1051,6 +1052,25 @@ describe('translate widget style options', () => {
         expect(styleOptions.isAutoHeight).toBe(expected);
       },
     );
+    it.each([
+      { headers: true, rows: false },
+      { headers: false, rows: true },
+      { headers: true, rows: true },
+    ])(
+      'maps wordwrap/headers $headers and wordwrap/rows $rows to header and rows wordWrap',
+      ({ headers, rows }) => {
+        const widgetStyle = { 'wordwrap/headers': headers, 'wordwrap/rows': rows };
+
+        const styleOptions = extractStyleOptions(
+          'tablewidget',
+          mockWidgetDto('', widgetStyle, []),
+        ) as TableStyleOptions;
+
+        expect(styleOptions.header?.wordWrap).toBe(headers);
+        expect(styleOptions.rows?.wordWrap).toBe(rows);
+      },
+    );
+
     it('should extract table column auto width correctly', () => {
       const widgetStyleAutoWidth = {
         'width/window': true,
@@ -1077,6 +1097,37 @@ describe('translate widget style options', () => {
       expect(extractStyleOptions('tablewidget', mockWidgetDto('', {}, []))).toMatchObject({
         columns: { alternatingColor: { enabled: undefined }, width: undefined },
       });
+    });
+
+    it.each([
+      { mode: 'borders/all', expected: { outer: true, rows: true, columns: true } },
+      { mode: 'borders/grid', expected: { outer: false, rows: true, columns: true } },
+      { mode: 'borders/rows', expected: { outer: true, rows: true, columns: false } },
+      { mode: 'borders/columns', expected: { outer: true, rows: false, columns: true } },
+    ])('maps Fusion $mode to borders $expected', ({ mode, expected }) => {
+      const widgetStyle = {
+        'borders/all': false,
+        'borders/grid': false,
+        'borders/rows': false,
+        'borders/columns': false,
+        [mode]: true,
+      };
+
+      const styleOptions = extractStyleOptions(
+        'tablewidget',
+        mockWidgetDto('', widgetStyle, []),
+      ) as TableStyleOptions;
+
+      expect(styleOptions.borders).toEqual(expected);
+    });
+
+    it('leaves borders unset when the widget has no borders mode', () => {
+      const styleOptions = extractStyleOptions(
+        'tablewidget',
+        mockWidgetDto('', { 'colors/headers': true }, []),
+      ) as TableStyleOptions;
+
+      expect('borders' in styleOptions).toBe(false);
     });
   });
 
@@ -1269,7 +1320,7 @@ describe('translate widget style options', () => {
         metadata: {
           panels: [],
         },
-      } as WidgetDto;
+      };
     };
 
     it('should extract calendar heatmap style options with startMonth', () => {

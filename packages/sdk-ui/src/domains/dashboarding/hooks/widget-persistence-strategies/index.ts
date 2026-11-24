@@ -4,7 +4,11 @@ import { chartPersistenceStrategy } from './chart-persistence-strategy';
 import { customPersistenceStrategy } from './custom-persistence-strategy';
 import type { WidgetPersistenceStrategies, WidgetPersistenceStrategy } from './types';
 
-export type { WidgetPersistenceStrategies, WidgetPersistenceStrategy } from './types';
+export type {
+  LooseWidgetDelta,
+  WidgetPersistenceStrategies,
+  WidgetPersistenceStrategy,
+} from './types';
 
 /**
  * Persistence strategies by widget family. Partial by design: pivot, text, filter and narrative

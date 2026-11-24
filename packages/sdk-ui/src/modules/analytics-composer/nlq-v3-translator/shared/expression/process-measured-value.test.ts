@@ -1,7 +1,7 @@
 import { filterFactory, measureFactory } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
-import { FunctionContext, ProcessedArg } from '../../types.js';
+import type { FunctionContext, ProcessedArg } from '../../types.js';
 import { createSchemaIndex } from '../utils/schema-index.js';
 import { processMeasuredValue } from './process-measured-value.js';
 

@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import Stack from '@mui/material/Stack';
-import { DateLevels, Filter, isDateRangeFilter, LevelAttribute } from '@sisense/sdk-data';
+import type { Filter, LevelAttribute } from '@sisense/sdk-data';
+import { DateLevels, isDateRangeFilter } from '@sisense/sdk-data';
 
-import {
-  DatetimeAttributeStats,
-  useGetAttributeStats,
-} from '@/domains/filters/components/filter-editor-popover/hooks/use-get-attribute-stats';
+import type { DatetimeAttributeStats } from '@/domains/filters/components/filter-editor-popover/hooks/use-get-attribute-stats';
+import { useGetAttributeStats } from '@/domains/filters/components/filter-editor-popover/hooks/use-get-attribute-stats';
 import { NotSupportedSection } from '@/domains/filters/components/filter-editor-popover/sections/not-supported-section';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 
@@ -137,6 +136,7 @@ export const FilterEditorDatetime = ({
         <NotSupportedSection selected={selectedSection === FilterSections.NOT_SUPPORTED} />
       )}
       <Stack
+        data-row="include-all"
         direction="row"
         spacing={2}
         sx={{

@@ -4,7 +4,7 @@ title: QueryRecommendation
 
 # Interface QueryRecommendation
 
-AI-generated recommended query you can run on your data model
+AI-generated recommended query you can run on your data model.
 
 ## Properties
 
@@ -12,7 +12,7 @@ AI-generated recommended query you can run on your data model
 
 > **detailedDescription**: `string`
 
-Detailed description of the response
+Detailed description of the response.
 
 ***
 
@@ -20,7 +20,7 @@ Detailed description of the response
 
 > **nlqPrompt**: `string`
 
-NLQ prompt used in the request
+NLQ prompt used in the request.
 
 ***
 
@@ -28,7 +28,7 @@ NLQ prompt used in the request
 
 > **userMsg**: `string`
 
-The response message for the chat
+The response message for the chat.
 
 ***
 
@@ -36,4 +36,4 @@ The response message for the chat
 
 > **widgetProps**?: [`WidgetProps`](../type-aliases/type-alias.WidgetProps.md)
 
-Suggested widget props
+Suggested widget props.

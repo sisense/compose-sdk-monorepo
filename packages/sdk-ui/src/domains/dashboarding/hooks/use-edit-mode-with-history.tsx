@@ -1,4 +1,5 @@
-import { SVGProps, useCallback, useEffect, useRef } from 'react';
+import type { SVGProps } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import styled from '@emotion/styled';
@@ -7,7 +8,7 @@ import {
   DASHBOARD_HEADER_ITEM_SIZE,
   DASHBOARD_HEADER_ITEMS_GAP,
 } from '@/domains/dashboarding/components/dashboard-header/constants';
-import { WidgetsPanelLayout } from '@/domains/dashboarding/dashboard-model';
+import type { WidgetsPanelLayout } from '@/domains/dashboarding/dashboard-model';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 import { Button } from '@/shared/components/button';
 import { useStateWithHistory } from '@/shared/hooks/use-state-with-history';
@@ -59,62 +60,62 @@ const RedoIcon = (props: SVGProps<SVGSVGElement>) => (
 );
 
 /**
- * Props for the useEditModeToolbar hook
+ * Props for the useEditModeToolbar hook.
  */
 export interface UseEditModeToolbarProps {
   /**
-   * Initial layout to track history for
+   * Initial layout to track history for.
    */
   initialLayout: WidgetsPanelLayout;
 
   /**
-   * Optional callback when layout is applied
+   * Optional callback when layout is applied.
    */
   onApply?: (layout: WidgetsPanelLayout) => void;
 
   /**
-   * Optional callback when edit is canceled
+   * Optional callback when edit is canceled.
    */
   onCancel?: () => void;
 
   /**
-   * Maximum number of history entries to store
+   * Maximum number of history entries to store.
    * @default 20
    */
   historyCapacity?: number;
 }
 
 /**
- * Return type for the useEditModeToolbar hook
+ * Return type for the useEditModeToolbar hook.
  */
 export interface UseEditModeToolbarResult {
   /**
-   * Current layout state
+   * Current layout state.
    */
   layout: WidgetsPanelLayout;
 
   /**
-   * Function to update layout state and track in history
+   * Function to update layout state and track in history.
    */
   setLayout: (
     layout: WidgetsPanelLayout | ((prev: WidgetsPanelLayout) => WidgetsPanelLayout),
   ) => void;
 
   /**
-   * Whether there are unsaved changes
+   * Whether there are unsaved changes.
    */
   hasChanges: boolean;
 
   /**
-   * Toolbar component with undo, redo, cancel, apply buttons
+   * Toolbar component with undo, redo, cancel, apply buttons.
    */
   toolbar: () => JSX.Element;
 }
 
 /**
- * Hook that provides layout state management with history tracking and a toolbar with undo/redo/cancel/apply buttons
- * @param props Configuration options for the toolbar
- * @returns Layout state and toolbar component
+ * Hook that provides layout state management with history tracking and a toolbar with undo/redo/cancel/apply buttons.
+ * @param props Configuration options for the toolbar.
+ * @returns Layout state and toolbar component.
  */
 export function useEditModeWithHistory({
   initialLayout,

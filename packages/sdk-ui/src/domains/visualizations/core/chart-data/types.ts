@@ -1,14 +1,14 @@
-import { Coordinates } from '@/domains/visualizations/components/chart/components/scattermap/types';
-import { AreamapData } from '@/domains/visualizations/components/chart/restructured-charts/areamap-chart/types';
-import { CalendarHeatmapChartData } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/calendar-heatmap-chart/data';
-import { SankeyChartData } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/sankey-chart/types';
-import { KpiChartData } from '@/domains/visualizations/components/chart/restructured-charts/kpi-chart/types';
-import {
+import type { Coordinates } from '@/domains/visualizations/components/chart/components/scattermap/types';
+import type { AreamapData } from '@/domains/visualizations/components/chart/restructured-charts/areamap-chart/types';
+import type { CalendarHeatmapChartData } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/calendar-heatmap-chart/data';
+import type { SankeyChartData } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/sankey-chart/types';
+import type { KpiChartData } from '@/domains/visualizations/components/chart/restructured-charts/kpi-chart/types';
+import type {
   ComparableData,
   Value,
 } from '@/domains/visualizations/core/chart-data-processor/table-processor';
-import { IndicatorChartType } from '@/domains/visualizations/core/chart-options-processor/translations/types';
-import { NumberFormatConfig } from '@/types';
+import type { IndicatorChartType } from '@/domains/visualizations/core/chart-options-processor/translations/types';
+import type { NumberFormatConfig } from '@/types';
 
 export type CategoricalXValues = {
   key: string;
@@ -139,7 +139,7 @@ export type RangeChartData = {
 };
 
 /**
- * Fact final data that will be passed to chart-component to render
+ * Fact final data that will be passed to chart-component to render.
  */
 export type IndicatorChartData = {
   type: IndicatorChartType;
@@ -167,7 +167,7 @@ export type IndicatorChartData = {
 };
 
 /**
- * Fact final data that will be passed to chart-component to render
+ * Fact final data that will be passed to chart-component to render.
  */
 export type BoxplotChartData = {
   type: 'boxplot';
@@ -176,7 +176,7 @@ export type BoxplotChartData = {
 };
 
 /**
- * Fact final data that will be passed to chart-component to render
+ * Fact final data that will be passed to chart-component to render.
  */
 
 export type ChartData =

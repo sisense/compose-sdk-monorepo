@@ -1,5 +1,5 @@
-import { StaticColoringFunction } from '.';
-import { UniformDataColorOptions } from '../../../../../types';
+import type { StaticColoringFunction } from '.';
+import type { UniformDataColorOptions } from '../../../../../types';
 
 export const getUniformColorOptionsFromString = (color: string): UniformDataColorOptions => ({
   type: 'uniform',

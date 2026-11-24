@@ -6,7 +6,7 @@ title: FilterThemeSettings
 
 > **FilterThemeSettings**: `object`
 
-Filter theme settings
+Filter theme settings.
 
 ## Type declaration
 
@@ -18,24 +18,24 @@ Filter theme settings
 >
 > **backgroundColor**?: `string`
 >
-> Background color
+> Background color.
 >
 > #### `panel.dividerLineColor`
 >
 > **dividerLineColor**?: `string`
 >
-> Divider line color for the filter panel
+> Divider line color for the filter panel.
 >
 > #### `panel.dividerLineWidth`
 >
 > **dividerLineWidth**?: `number`
 >
-> Divider line width for the filter panel
+> Divider line width for the filter panel.
 >
 > #### `panel.titleColor`
 >
 > **titleColor**?: `string`
 >
-> Title color
+> Title color.
 >
 >

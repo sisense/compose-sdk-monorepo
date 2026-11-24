@@ -16,7 +16,7 @@ or [query result data set](interface.QueryResultData.md).
 Boolean flag representing three states that can be visualized in a chart:
 - `true`: the data value is in blur state
 - `false`: the data value is in highlight state
-- if not specified, the data value is neither in highlight nor blur state
+- if not specified, the data value is neither in highlight nor blur state.
 
 ***
 
@@ -24,7 +24,7 @@ Boolean flag representing three states that can be visualized in a chart:
 
 > **color**?: `string`
 
-Color associated with the data value when visualized in a chart
+Color associated with the data value when visualized in a chart.
 
 ***
 
@@ -32,7 +32,7 @@ Color associated with the data value when visualized in a chart
 
 > **data**: `any`
 
-Cell data value
+Cell data value.
 
 ***
 
@@ -40,4 +40,4 @@ Cell data value
 
 > **text**?: `string`
 
-Display text
+Display text.

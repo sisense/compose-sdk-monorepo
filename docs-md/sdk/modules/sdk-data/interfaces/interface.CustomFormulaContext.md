@@ -4,7 +4,7 @@ title: CustomFormulaContext
 
 # Interface CustomFormulaContext
 
-Context for a custom formula, as defined by `measureFactory.customFormula()`
+Context for a custom formula, as defined by `measureFactory.customFormula()`.
 
 ## Indexable
 

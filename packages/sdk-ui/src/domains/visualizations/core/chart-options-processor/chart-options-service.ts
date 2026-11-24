@@ -1,4 +1,4 @@
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 import type {
   DrilldownOptions,
   Options,
@@ -12,40 +12,43 @@ import {
 } from '@/domains/visualizations/core/chart-data/advanced-analytics-data';
 import { TranslatableError } from '@/infra/translation/translatable-error';
 
-import {
+import type {
   ChartStyleOptions,
   ChartType,
   CompleteThemeSettingsInternal,
   HighchartsSelectEvent,
   OptionsWithAlerts,
 } from '../../../../types';
-import {
+import type {
   BoxplotChartDataOptionsInternal,
   CartesianChartDataOptionsInternal,
   ChartDataOptionsInternal,
   RangeChartDataOptionsInternal,
 } from '../chart-data-options/types';
-import { ChartData, RangeChartData } from '../chart-data/types';
+import type { ChartData, RangeChartData } from '../chart-data/types';
 import { formatAdvancedAnalyticsSeries } from './advanced-chart-options';
 import { getBoxplotChartOptions } from './boxplot-chart-options';
 import { getCartesianChartOptions } from './cartesian/cartesian-chart-options';
 import { getCategoricalChartOptions } from './category-chart-options/category-chart-options';
 import { getRangeChartOptions } from './range-chart-options';
 import { getScatterChartOptions } from './scatter-chart-options';
-import { TooltipSettings } from './tooltip';
-import { AxisSettings } from './translations/axis-section';
-import { FunnelOptions } from './translations/funnel-plot-options';
-import { LegendSettings } from './translations/legend-section';
-import { MarkerSettings } from './translations/marker-section';
-import { PieOptions } from './translations/pie-plot-options';
-import { ScatterBubbleOptions } from './translations/scatter-plot-options';
-import { HighchartsSeriesValues, HighchartsType } from './translations/translations-to-highcharts';
-import { ChartDesignOptions } from './translations/types';
-import { DataLabelsSettings } from './translations/value-label-section';
+import type { TooltipSettings } from './tooltip';
+import type { AxisSettings } from './translations/axis-section';
+import type { FunnelOptions } from './translations/funnel-plot-options';
+import type { LegendSettings } from './translations/legend-section';
+import type { MarkerSettings } from './translations/marker-section';
+import type { PieOptions } from './translations/pie-plot-options';
+import type { ScatterBubbleOptions } from './translations/scatter-plot-options';
+import type {
+  HighchartsSeriesValues,
+  HighchartsType,
+} from './translations/translations-to-highcharts';
+import type { ChartDesignOptions } from './translations/types';
+import type { DataLabelsSettings } from './translations/value-label-section';
 
 // Notes: extends type by recreating it via `Pick` in order to force IntelliSense to use it as target type.
 /**
- * Highcharts options
+ * Highcharts options.
  *
  * @example
  * Used to type the `highchartsOptions` argument of a chart's `onBeforeRender` callback, which
@@ -85,12 +88,12 @@ export type HighchartsOptions = Pick<Options, keyof Options>;
  * Convert intermediate chart data, data options, and design options
  * into pure highcharts config data.
  *
- * @param chartData - the data for the chart in an intermediate format
- * @param chartType -
- * @param chartDesignOptions -
- * @param dataOptions -
- * @param translate - translation function
- * @param themeSettings -
+ * @param chartData - The data for the chart in an intermediate format.
+ * @param chartType -.
+ * @param chartDesignOptions -.
+ * @param dataOptions -.
+ * @param translate - Translation function.
+ * @param themeSettings -.
  * @param dateFormatter
  */
 export const highchartsOptionsService = (
@@ -121,7 +124,7 @@ export const highchartsOptionsService = (
             { ...chartData, type: 'range' } as RangeChartData,
             chartType,
             chartDesignOptions,
-            createForecastDataOptions(cartesianChartDataOptions) as RangeChartDataOptionsInternal,
+            createForecastDataOptions(cartesianChartDataOptions),
             translate,
             themeSettings,
             dateFormatter,
@@ -309,7 +312,7 @@ export type PlotOptions = {
 };
 
 /**
- * Highcharts options internal
+ * Highcharts options internal.
  */
 export type HighchartsOptionsInternal = {
   chart: {
@@ -467,7 +470,7 @@ const DEFAULT_STYLE_OPTIONS: ChartStyleOptions = {
 /**
  * Returns default style options, which can be used as base for custom style options.
  *
- * @returns Style options object
+ * @returns Style options object.
  */
 export const getDefaultStyleOptions = (): typeof DEFAULT_STYLE_OPTIONS =>
   cloneDeep(DEFAULT_STYLE_OPTIONS);

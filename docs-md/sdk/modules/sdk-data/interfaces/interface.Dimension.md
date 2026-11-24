@@ -19,7 +19,7 @@ Gets the sort definition.
 
 [`Sort`](../enumerations/enumeration.Sort.md)
 
-The Sort definition
+The Sort definition.
 
 ***
 
@@ -27,19 +27,19 @@ The Sort definition
 
 > **sort**(`sort`): [`Attribute`](interface.Attribute.md)
 
-Sorts the attribute by the given definition
+Sorts the attribute by the given definition.
 
 #### Parameters
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `sort` | [`Sort`](../enumerations/enumeration.Sort.md) | Sort definition |
+| `sort` | [`Sort`](../enumerations/enumeration.Sort.md) | Sort definition. |
 
 #### Returns
 
 [`Attribute`](interface.Attribute.md)
 
-A sorted instance of the attribute
+A sorted instance of the attribute.
 
 ## Properties
 
@@ -72,4 +72,4 @@ Label displayed in UI.
 
 > **`readonly`** **type**: `string`
 
-Element type
+Element type.

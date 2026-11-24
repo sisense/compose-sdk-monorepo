@@ -1,13 +1,13 @@
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 
-import {
+import type {
   CompleteThemeSettingsInternal,
   HighchartsSelectEvent,
   OptionsWithAlerts,
 } from '../../../../types';
-import { BoxplotChartDataOptionsInternal } from '../chart-data-options/types';
-import { BoxplotChartData } from '../chart-data/types';
-import { HighchartsOptionsInternal } from './chart-options-service';
+import type { BoxplotChartDataOptionsInternal } from '../chart-data-options/types';
+import type { BoxplotChartData } from '../chart-data/types';
+import type { HighchartsOptionsInternal } from './chart-options-service';
 import { withScrollerEvent } from './translations/axis-section';
 import {
   getBoxplotXAxisSettings,
@@ -16,11 +16,11 @@ import {
 import { getBoxplotPlotOptions } from './translations/boxplot/boxplot-plot-options';
 import { buildBoxplotSeries } from './translations/boxplot/boxplot-series';
 import { getBoxplotTooltipSettings } from './translations/boxplot/boxplot-tooltip';
-import { BoxplotChartDesignOptions } from './translations/design-options';
+import type { BoxplotChartDesignOptions } from './translations/design-options';
 import { getLegendSettings } from './translations/legend-section';
 import { getNavigator, setInitialScrollerPosition } from './translations/navigator';
 import { determineHighchartsChartType } from './translations/translations-to-highcharts';
-import { ChartDesignOptions } from './translations/types';
+import type { ChartDesignOptions } from './translations/types';
 
 /**
  * Convert intermediate chart data, data options, and design options

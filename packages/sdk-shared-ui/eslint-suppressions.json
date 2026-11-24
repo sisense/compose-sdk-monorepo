@@ -1,8 +1,5 @@
 {
   "src/lib/Breadcrumbs/Breadcrumbs.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 3
-    },
     "jsdoc/require-jsdoc": {
       "count": 2
     },
@@ -11,17 +8,11 @@
     }
   },
   "src/lib/Breadcrumbs/themes/breadcrumbsTheme.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/lib/Button/Button.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     },
@@ -30,9 +21,6 @@
     }
   },
   "src/lib/Button/themes/buttonsTheme.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }
@@ -43,9 +31,6 @@
     }
   },
   "src/lib/Checkbox/Checkbox.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     },
@@ -72,9 +57,6 @@
     }
   },
   "src/lib/DEPRECATED_Checkbox/DEPRECATED_Checkbox.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "@typescript-eslint/no-explicit-any": {
       "count": 1
     },
@@ -82,15 +64,7 @@
       "count": 2
     }
   },
-  "src/lib/DEPRECATED_Icon/DEPRECATED_Icon.test.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    }
-  },
   "src/lib/DEPRECATED_Icon/DEPRECATED_Icon.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 2
     }
@@ -104,9 +78,6 @@
     }
   },
   "src/lib/DEPRECATED_Tooltip/DEPRECATED_Tooltip.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 2
     }
@@ -120,25 +91,16 @@
     }
   },
   "src/lib/Dropdown/DropdownButton/DropdownButton.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 2
     }
   },
   "src/lib/Dropdown/DropdownButton/DropdownButtonBody/DropdownButtonBody.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 2
     }
   },
   "src/lib/Dropdown/DropdownButton/DropdownButtonSearch/DropdownButtonSearch.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     },
@@ -147,9 +109,6 @@
     }
   },
   "src/lib/Dropdown/DropdownButton/hooks/useDropdownButtonSearch.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     },
@@ -163,17 +122,11 @@
     }
   },
   "src/lib/Dropdown/types.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 2
-    },
     "jsdoc/require-jsdoc": {
       "count": 2
     }
   },
   "src/lib/Icon/Icon.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     },
@@ -187,9 +140,6 @@
     }
   },
   "src/lib/Input/Input.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 2
     },
@@ -198,9 +148,6 @@
     }
   },
   "src/lib/LazyLoader/LazyLoader.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 2
     }
@@ -229,9 +176,6 @@
     }
   },
   "src/lib/Popover/Popover.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 2
     }
@@ -247,9 +191,6 @@
     }
   },
   "src/lib/TablePagination/PaginationActionsComponent/PaginationActionsComponent.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 2
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     },
@@ -263,21 +204,10 @@
     }
   },
   "src/lib/TablePagination/TablePagination.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    },
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 2
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     },
     "react/display-name": {
-      "count": 1
-    }
-  },
-  "src/lib/TablePagination/TablePaginationContext.ts": {
-    "@typescript-eslint/consistent-type-imports": {
       "count": 1
     }
   },
@@ -308,9 +238,6 @@
     }
   },
   "src/lib/Typography/Typography.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     },
@@ -324,9 +251,6 @@
     }
   },
   "src/lib/common/emotion-cache-provider.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     },
@@ -338,9 +262,6 @@
     }
   },
   "src/lib/themes/types/SisenseTheme.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
     "jsdoc/require-jsdoc": {
       "count": 1
     }

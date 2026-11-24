@@ -1,4 +1,5 @@
-import { Injectable, Type } from '@angular/core';
+import type { Type } from '@angular/core';
+import { Injectable } from '@angular/core';
 import {
   createElement,
   ExternalComponentAdapterElement,
@@ -91,7 +92,7 @@ export class ComponentTranslator {
     const known = this.angularComponents.get(component);
     if (known) {
       // re-applies the caller's `Props` to the type-erased registry value
-      return known as Type<Props>;
+      return known;
     }
 
     const wrapped = wrapInAngularComponent(component);

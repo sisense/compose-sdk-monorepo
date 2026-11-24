@@ -20,19 +20,19 @@ A collection of data point entries that represents values for all related `dataO
 >
 > **columns**?: [`DataPointEntry`](type-alias.DataPointEntry.md)[]
 >
-> Data point entries for the `columns` data options
+> Data point entries for the `columns` data options.
 >
 > #### `entries.rows`
 >
 > **rows**?: [`DataPointEntry`](type-alias.DataPointEntry.md)[]
 >
-> Data point entries for the `rows` data options
+> Data point entries for the `rows` data options.
 >
 > #### `entries.values`
 >
 > **values**?: [`DataPointEntry`](type-alias.DataPointEntry.md)[]
 >
-> Data point entries for the `values` data options
+> Data point entries for the `values` data options.
 >
 >
 
@@ -42,7 +42,7 @@ A collection of data point entries that represents values for all related `dataO
 
 **isCaptionCell**: `boolean`
 
-Boolean flag that defines if the data point is a caption cell
+Boolean flag that defines if the data point is a caption cell.
 
 ***
 
@@ -50,7 +50,7 @@ Boolean flag that defines if the data point is a caption cell
 
 **isDataCell**: `boolean`
 
-Boolean flag that defines if the data point is a data cell
+Boolean flag that defines if the data point is a data cell.
 
 ***
 
@@ -58,4 +58,4 @@ Boolean flag that defines if the data point is a data cell
 
 **isTotalCell**: `boolean`
 
-Boolean flag that defines if the data point is a total cell (subtotal or grandtotal)
+Boolean flag that defines if the data point is a total cell (subtotal or grandtotal).

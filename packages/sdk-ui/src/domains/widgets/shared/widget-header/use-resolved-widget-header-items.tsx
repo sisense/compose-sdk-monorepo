@@ -1,14 +1,11 @@
 import { useMemo } from 'react';
 
-import {
-  partitionBuiltInHeaderItems,
-  ResolvedHeaderItem,
-  useResolvedHeaderItems,
-} from '@/domains/shared/header';
+import type { ResolvedHeaderItem } from '@/domains/shared/header';
+import { partitionBuiltInHeaderItems, useResolvedHeaderItems } from '@/domains/shared/header';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { WidgetContainerStyleOptions } from '@/types';
+import type { WidgetContainerStyleOptions } from '@/types';
 
-import { WidgetHeaderConfig } from './types.js';
+import type { WidgetHeaderConfig } from './types.js';
 import { buildWidgetHeaderSkeleton } from './widget-header-slots.js';
 import { createWidgetHeaderSpacerItems } from './widget-header-spacers.js';
 import { WidgetHeaderTargets } from './widget-header-targets.js';
@@ -27,7 +24,7 @@ export interface UseResolvedWidgetHeaderItemsParams {
  * Resolves a widget header's final, ordered item list.
  *
  * The header itself owns no content — only layout. It builds the two spacers (which is how
- * `titleAlignment` positions the title) and then places everything else by the slot order:
+ * `titleAlignment` positions the title) and then places everything else by the slot order:.
  *
  * ```text
  * [ DragIcon ][ JtdIcon ][ TitleAlignmentSpacer ][ Title ][ Spacer ]

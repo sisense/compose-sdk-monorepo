@@ -1,23 +1,17 @@
-import {
-  createDimensionalElementFromJaql,
-  Measure,
-  MetadataTypes,
-  normalizeName,
-} from '@sisense/sdk-data';
+import type { Measure } from '@sisense/sdk-data';
+import { createDimensionalElementFromJaql, MetadataTypes, normalizeName } from '@sisense/sdk-data';
 
 import { scaleBrightness, toGray } from '@/shared/utils/color/index.js';
 
 import { DEFAULT_COLOR } from '../../../../domains/visualizations/core/chart-data-options/coloring/consts.js';
 import { getUniformColorOptionsFromString } from '../../../../domains/visualizations/core/chart-data-options/coloring/uniform-coloring.js';
 import { getPaletteColor } from '../../../../domains/visualizations/core/chart-data-options/coloring/utils.js';
-import {
-  ConditionalDataColorOptions,
+import type {
   DataColorOptions,
   RangeDataColorOptions,
-  UniformDataColorOptions,
 } from '../../../../domains/visualizations/core/chart-data/data-coloring/index.js';
-import { Color, MultiColumnValueToColorMap, ValueToColorMap } from '../../../../types.js';
-import {
+import type { Color, MultiColumnValueToColorMap, ValueToColorMap } from '../../../../types.js';
+import type {
   PanelColorFormat,
   PanelColorFormatCondition,
   PanelColorFormatConditionJaql,
@@ -27,7 +21,7 @@ import {
 } from './types.js';
 
 /**
- * Infers the range mode based on the provided colors and palette
+ * Infers the range mode based on the provided colors and palette.
  */
 const inferRangeMode = (
   options: RangeDataColorOptions,
@@ -157,7 +151,7 @@ export const createValueColorOptions = (
         type: 'uniform',
         color: format.color || getPaletteColor(customPaletteColors, format.colorIndex || 0),
         ...(format.colorIndex !== undefined && { colorIndex: format.colorIndex }),
-      } as UniformDataColorOptions;
+      };
     case 'range':
       return createRangeDataColorOptions(format, customPaletteColors);
     case 'condition':
@@ -165,7 +159,7 @@ export const createValueColorOptions = (
         type: 'conditional',
         conditions: format.conditions.map(createValueColorCondition),
         defaultColor: getPaletteColor(customPaletteColors, 0),
-      } as ConditionalDataColorOptions;
+      };
     default:
       return getUniformColorOptionsFromString(getPaletteColor(customPaletteColors, 0));
   }
@@ -190,8 +184,8 @@ export const createValueToColorMap = (membersFormat: PanelMembersFormat): ValueT
 /**
  * Creates a value-to-color map from hand-picked panel member colors.
  *
- * @param membersFormat - Panel member formatting metadata
- * @returns A mapping of decoded member values to hand-picked colors
+ * @param membersFormat - Panel member formatting metadata.
+ * @returns A mapping of decoded member values to hand-picked colors.
  */
 export const createHandPickedValueToColorMap = (
   membersFormat: PanelMembersFormat,
@@ -208,12 +202,12 @@ export const createHandPickedValueToColorMap = (
 };
 
 /**
- * Creates a PanelColorFormat from DataColorOptions
+ * Creates a PanelColorFormat from DataColorOptions.
  *
- * TODO: basic use cases done for the studio assistant, need more testing with real Fusion widgets
+ * TODO: basic use cases done for the studio assistant, need more testing with real Fusion widgets.
  *
- * @param options The DataColorOptions to convert
- * @returns The corresponding PanelColorFormat
+ * @param options The DataColorOptions to convert.
+ * @returns The corresponding PanelColorFormat.
  */
 export const createPanelColorFormat = (
   options: DataColorOptions | undefined,

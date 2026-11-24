@@ -1,10 +1,10 @@
-import { Filter, Jaql } from '@sisense/sdk-data';
+import type { Filter, Jaql } from '@sisense/sdk-data';
 
 import { applyWidgetFiltersToRelations } from '@/shared/utils/filter-relations.js';
 
 import { lineChartWidgetDTO } from './__mocks__/line-chart-widget-dto.js';
 import { textWidgetDTO } from './__mocks__/text-widget-dto.js';
-import { PanelItem } from './types.js';
+import type { PanelItem } from './types.js';
 import {
   getFilterRelationsFromJaql,
   getFusionWidgetType,

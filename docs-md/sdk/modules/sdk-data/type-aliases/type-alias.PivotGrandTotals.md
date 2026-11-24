@@ -6,7 +6,7 @@ title: PivotGrandTotals
 
 > **PivotGrandTotals**: `object`
 
-Data options for grand totals of a pivot table
+Data options for grand totals of a pivot table.
 
 ## Type declaration
 

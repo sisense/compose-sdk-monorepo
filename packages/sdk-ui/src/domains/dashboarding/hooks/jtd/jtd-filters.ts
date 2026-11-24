@@ -16,26 +16,26 @@ import {
   startOfPeriod,
 } from '@/domains/visualizations/core/chart-data-processor/data-table-date-period';
 import { isChartWidgetProps } from '@/domains/widgets/components/widget-by-id/utils';
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
-import { DataPoint, DataPointEntry, KpiDataPoint, ScatterDataPoint } from '@/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { DataPoint, DataPointEntry, KpiDataPoint, ScatterDataPoint } from '@/types';
 
-import { JtdConfig } from './jtd-types.js';
+import type { JtdConfig } from './jtd-types.js';
 
 /**
  * Jump To Dashboard (JTD) Filter Merging Logic:
  *
  * When a user clicks on a datapoint to open a JTD modal, multiple types of filters are merged:
  *
- * 1. **Generated Filters**: Created from the clicked datapoint's category and breakBy entries
- * 2. **Dashboard Filters**: Current dashboard filters (filtered by includeDashFilterDims)
- * 3. **Widget Filters**: Original widget-specific filters (filtered by includeWidgetFilterDims)
- * 4. **Formula Context Filters**: Embedded filters from the clicked widget's datapoint calculations
+ * 1. **Generated Filters**: Created from the clicked datapoint's category and breakBy entries.
+ * 2. **Dashboard Filters**: Current dashboard filters (filtered by includeDashFilterDims).
+ * 3. **Widget Filters**: Original widget-specific filters (filtered by includeWidgetFilterDims).
+ * 4. **Formula Context Filters**: Embedded filters from the clicked widget's datapoint calculations.
  *
  * ## Formula Context Filters (New Feature)
  *
  * Formula context filters are embedded within datapoint calculations and represent intrinsic
  * filters that are part of the measure/column computation itself. They are extracted only from
- * the specific widget that was clicked, not from all widgets. For example:
+ * the specific widget that was clicked, not from all widgets. For example:.
  *
  * ```
  * clickedWidget.dataOptions.value[0].column.context = {
@@ -50,33 +50,33 @@ import { JtdConfig } from './jtd-types.js';
  * ```
  *
  * These filters:
- * - Represent calculation constraints that are intrinsic to the clicked widget's datapoint
- * - Are extracted from all dataOption fields of the clicked widget (value, category, breakBy, x, y, etc.)
- * - Support both object format and string reference format
+ * - Represent calculation constraints that are intrinsic to the clicked widget's datapoint.
+ * - Are extracted from all dataOption fields of the clicked widget (value, category, breakBy, x, y, etc.).
+ * - Support both object format and string reference format.
  *
  * ## Duplicate Filter Handling
  *
  * Complex formulas like `AVG(cost) - AVG(PREVMONTH(cost))` can contain multiple filters on the same dimension.
  * The `sendFormulaFiltersDuplicate` parameter controls how duplicates are handled:
  *
- * - **"none"**: Exclude all duplicate filters (only include filters that appear once)
- * - **Number (1+)**: Include only the filter at that position (1-indexed). Invalid numbers treated as "none"
- * - **Other values**: Include only the first duplicate filter
+ * - **"none"**: Exclude all duplicate filters (only include filters that appear once).
+ * - **Number (1+)**: Include only the filter at that position (1-indexed). Invalid numbers treated as "none".
+ * - **Other values**: Include only the first duplicate filter.
  *
  * Examples:
- * - Formula has 2 filters on Commerce.Cost dimension
- * - `sendFormulaFiltersDuplicate = "none"` → No Cost filters included
- * - `sendFormulaFiltersDuplicate = 1` → Include first Cost filter
- * - `sendFormulaFiltersDuplicate = 2` → Include second Cost filter
- * - `sendFormulaFiltersDuplicate = 3` → Invalid (out of range), treat as "none"
+ * - Formula has 2 filters on Commerce.Cost dimension.
+ * - `sendFormulaFiltersDuplicate = "none"` → No Cost filters included.
+ * - `sendFormulaFiltersDuplicate = 1` → Include first Cost filter.
+ * - `sendFormulaFiltersDuplicate = 2` → Include second Cost filter.
+ * - `sendFormulaFiltersDuplicate = 3` → Invalid (out of range), treat as "none".
  */
 
 /**
- * Extract formula context filters from data point
+ * Extract formula context filters from data point.
  *
- * @param clickedWidget - The clicked widget
- * @param jtdConfig - The JTD configuration
- * @returns Array of formula context filters
+ * @param clickedWidget - The clicked widget.
+ * @param jtdConfig - The JTD configuration.
+ * @returns Array of formula context filters.
  */
 export const getFormulaContextFilters = (
   clickedWidget: WidgetProps,
@@ -123,11 +123,11 @@ export const getFormulaContextFilters = (
 };
 
 /**
- * Handle duplicate formula filters based on sendFormulaFiltersDuplicate parameter
+ * Handle duplicate formula filters based on sendFormulaFiltersDuplicate parameter.
  *
- * @param filters - The filters to handle
- * @param sendFormulaFiltersDuplicate - The send formula filters duplicate parameter
- * @returns The filtered filters
+ * @param filters - The filters to handle.
+ * @param sendFormulaFiltersDuplicate - The send formula filters duplicate parameter.
+ * @returns The filtered filters.
  */
 export const handleFormulaDuplicateFilters = (
   filters: Filter[],
@@ -184,9 +184,9 @@ export const handleFormulaDuplicateFilters = (
 };
 
 /**
- * Maps granularity strings from DateLevels to DatePeriod enum values
- * @param granularity - The date granularity string (e.g., "Months", "Years")
- * @returns Corresponding DatePeriod enum value or null if unsupported
+ * Maps granularity strings from DateLevels to DatePeriod enum values.
+ * @param granularity - The date granularity string (e.g., "Months", "Years").
+ * @returns Corresponding DatePeriod enum value or null if unsupported.
  */
 const mapGranularityToDatePeriod = (granularity: string): DatePeriod | null => {
   switch (granularity) {
@@ -208,11 +208,11 @@ const mapGranularityToDatePeriod = (granularity: string): DatePeriod | null => {
 /**
  * Normalizes a date value to the start of the period for the given granularity
  * This ensures the filter member value matches what the backend query returns
- * Uses existing date utilities instead of manual parsing to reduce business logic
+ * Uses existing date utilities instead of manual parsing to reduce business logic.
  *
- * @param value - The raw date value (e.g., "2009-11-15T12:30:00.000")
- * @param granularity - The date granularity (e.g., "Months")
- * @returns Normalized date string that matches backend member query format
+ * @param value - The raw date value (e.g., "2009-11-15T12:30:00.000").
+ * @param granularity - The date granularity (e.g., "Months").
+ * @returns Normalized date string that matches backend member query format.
  */
 export const normalizeDateForGranularity = (value: string, granularity: string): string => {
   try {
@@ -242,9 +242,9 @@ export const normalizeDateForGranularity = (value: string, granularity: string):
 };
 
 /**
- * Creates a filter from a data point entry, handling both date-level and regular attributes
- * @param entry - The data point entry containing attribute and value
- * @returns Filter instance or null if entry is invalid
+ * Creates a filter from a data point entry, handling both date-level and regular attributes.
+ * @param entry - The data point entry containing attribute and value.
+ * @returns Filter instance or null if entry is invalid.
  */
 const createFilterFromEntry = (entry: DataPointEntry): Filter | null => {
   if (!('attribute' in entry) || entry.value === undefined || entry.value === null) {
@@ -267,8 +267,8 @@ const createFilterFromEntry = (entry: DataPointEntry): Filter | null => {
  * Type guard to check if a data point is a ScatterDataPoint.
  * Checks for actual scatter chart structure (x/y coordinates) and scatter-only properties.
  *
- * @param point - The data point to check
- * @returns True if the point is a ScatterDataPoint, false otherwise
+ * @param point - The data point to check.
+ * @returns True if the point is a ScatterDataPoint, false otherwise.
  */
 export const isScatterDataPoint = (
   point: DataPoint | ScatterDataPoint,
@@ -287,8 +287,8 @@ export const isScatterDataPoint = (
 /**
  * Extracts filters from scatter chart data point (breakByColor and breakByPoint).
  *
- * @param point - The scatter data point
- * @returns Array of filters generated from scatter chart breakBy properties
+ * @param point - The scatter data point.
+ * @returns Array of filters generated from scatter chart breakBy properties.
  */
 export const getFiltersFromScatterDataPoint = (point: ScatterDataPoint): Filter[] => {
   const filters: Filter[] = [];
@@ -312,7 +312,7 @@ export const getFiltersFromScatterDataPoint = (point: ScatterDataPoint): Filter[
 };
 
 /**
- * Type representing entries that may contain both regular and scatter properties
+ * Type representing entries that may contain both regular and scatter properties.
  */
 type MixedDataPointEntries = {
   category: DataPointEntry[]; // Keep required to match DataPoint
@@ -323,7 +323,7 @@ type MixedDataPointEntries = {
 };
 
 /**
- * Helper function to safely access mixed entries with proper typing
+ * Helper function to safely access mixed entries with proper typing.
  */
 const getMixedEntries = (point: DataPoint): MixedDataPointEntries | undefined => {
   // Ensure we preserve the required arrays from DataPoint while allowing additional properties
@@ -350,8 +350,8 @@ const getMixedEntries = (point: DataPoint): MixedDataPointEntries | undefined =>
  * Extracts filters from regular chart data point (category and breakBy array).
  * Also processes any scatter properties (breakByColor/breakByPoint) if present.
  *
- * @param point - The regular data point (may have mixed properties)
- * @returns Array of filters generated from all available entries
+ * @param point - The regular data point (may have mixed properties).
+ * @returns Array of filters generated from all available entries.
  */
 export const getFiltersFromRegularDataPoint = (point: DataPoint): Filter[] => {
   const filters: Filter[] = [];
@@ -405,8 +405,8 @@ export const getFiltersFromRegularDataPoint = (point: DataPoint): Filter[] => {
  * arrays. That difference is what this checks -- and why the KPI point can't be fed to
  * {@link getFiltersFromRegularDataPoint} directly (see {@link convertKpiToDataPoint}).
  *
- * @param point - The data point to check
- * @returns True if the point carries the KPI card's single-entry shape, false otherwise
+ * @param point - The data point to check.
+ * @returns True if the point carries the KPI card's single-entry shape, false otherwise.
  */
 export const isKpiDataPoint = (
   point: DataPoint | ScatterDataPoint | KpiDataPoint,
@@ -430,8 +430,8 @@ export const isKpiDataPoint = (
  * entry joins the headline measure under `value`, since both describe measures rather than
  * filterable dimensions.
  *
- * @param point - The KPI data point
- * @returns The equivalent regular data point
+ * @param point - The KPI data point.
+ * @returns The equivalent regular data point.
  */
 export const convertKpiToDataPoint = (point: KpiDataPoint): DataPoint => {
   const entries = point.entries ?? {};
@@ -450,13 +450,13 @@ export const convertKpiToDataPoint = (point: KpiDataPoint): DataPoint => {
  * Extracts filters from a data point for Jump To Dashboard functionality.
  *
  * This function handles regular DataPoint, ScatterDataPoint and KpiDataPoint types:
- * - If data point carries the KPI card's single-entry shape, normalize it first
- * - If data point has scatter properties (breakByColor/breakByPoint), process as scatter chart
- * - Otherwise, process as regular chart (category/breakBy entries)
- * - Scatter properties take priority over regular properties when both exist
+ * - If data point carries the KPI card's single-entry shape, normalize it first.
+ * - If data point has scatter properties (breakByColor/breakByPoint), process as scatter chart.
+ * - Otherwise, process as regular chart (category/breakBy entries).
+ * - Scatter properties take priority over regular properties when both exist.
  *
- * @param point - The data point from chart interaction
- * @returns Array of filters generated from the data point
+ * @param point - The data point from chart interaction.
+ * @returns Array of filters generated from the data point.
  */
 export const getFiltersFromDataPoint = (
   point: DataPoint | ScatterDataPoint | KpiDataPoint,
@@ -471,11 +471,11 @@ export const getFiltersFromDataPoint = (
 };
 
 /**
- * Filter filters based on allowed dimension names, supporting cascading filters
+ * Filter filters based on allowed dimension names, supporting cascading filters.
  *
- * @param filters - The filters to filter
- * @param allowedDims - The allowed dimensions
- * @returns The filtered filters
+ * @param filters - The filters to filter.
+ * @param allowedDims - The allowed dimensions.
+ * @returns The filtered filters.
  */
 export const filterByAllowedDimensions = (filters: Filter[], allowedDims?: string[]): Filter[] => {
   if (!allowedDims) {
@@ -521,13 +521,13 @@ export const filterByAllowedDimensions = (filters: Filter[], allowedDims?: strin
 };
 
 /**
- * Merge all types of filters for JTD functionality
+ * Merge all types of filters for JTD functionality.
  *
- * @param generatedFilters - Filters generated from data point
- * @param dashboardFilters - Current dashboard filters
- * @param widgetFilters - Widget-specific filters
- * @param formulaContextFilters - Formula context filters
- * @returns Merged filters array
+ * @param generatedFilters - Filters generated from data point.
+ * @param dashboardFilters - Current dashboard filters.
+ * @param widgetFilters - Widget-specific filters.
+ * @param formulaContextFilters - Formula context filters.
+ * @returns Merged filters array.
  */
 export const mergeJtdFilters = (
   generatedFilters: Filter[],

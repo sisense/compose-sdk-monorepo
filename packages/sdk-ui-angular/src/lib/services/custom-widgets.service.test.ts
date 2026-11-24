@@ -1,17 +1,18 @@
 /** @vitest-environment jsdom */
-import { Type } from '@angular/core';
+import type { Type } from '@angular/core';
 import type {
   CustomWidgetComponent as CustomWidgetComponentPreact,
   CustomWidgetComponentProps,
 } from '@sisense/sdk-ui-preact';
 import { createElement } from '@sisense/sdk-ui-preact/internal';
 import type { ExternalComponentAdapterElementProps } from '@sisense/sdk-ui-preact/internal';
-import { beforeEach, describe, expect, it, Mock, vi } from 'vitest';
+import type { Mock } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AngularComponentAdapter } from './angular-component-adapter';
 import { ComponentTranslator } from './component-translator.service';
 import { CustomWidgetsService } from './custom-widgets.service';
-import { DynamicRenderer } from './dynamic-renderer.service';
+import type { DynamicRenderer } from './dynamic-renderer.service';
 
 // Mock the Preact dependencies
 vi.mock('@sisense/sdk-ui-preact/internal', async () => {

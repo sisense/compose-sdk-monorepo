@@ -1,12 +1,11 @@
-import { Component, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { Component } from 'react';
 
-import { HttpClient } from '@sisense/sdk-rest-client';
-import { ErrorEventOptions } from '@sisense/sdk-tracking';
+import type { HttpClient } from '@sisense/sdk-rest-client';
+import type { ErrorEventOptions } from '@sisense/sdk-tracking';
 
-import {
-  SisenseContext,
-  SisenseContextPayload,
-} from '../../../../infra/contexts/sisense-context/sisense-context';
+import type { SisenseContextPayload } from '../../../../infra/contexts/sisense-context/sisense-context';
+import { SisenseContext } from '../../../../infra/contexts/sisense-context/sisense-context';
 
 type ErrorTrackerProps = {
   children: ReactNode;

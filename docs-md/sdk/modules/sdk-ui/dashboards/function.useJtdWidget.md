@@ -18,9 +18,9 @@ as they apply JTD configuration at the dashboard level rather than individual wi
 Note: dashboard-only 'includeDashboardFilters' is not supported and would just be ignored, since we do not have a dashboard in the current context.
 
 This hook enhances the provided widget props with JTD navigation capabilities, including:
-- Click and right-click event handlers for navigation
-- Hyperlink styling for actionable pivot cells (when applicable)
-- JTD icon display in widget headers
+- Click and right-click event handlers for navigation.
+- Hyperlink styling for actionable pivot cells (when applicable).
+- JTD icon display in widget headers.
 
 ## Parameters
 
@@ -32,7 +32,7 @@ This hook enhances the provided widget props with JTD navigation capabilities, i
 
 [`WidgetProps`](../type-aliases/type-alias.WidgetProps.md) \| `null`
 
-Enhanced widget props with JTD navigation capabilities, menu combination, and styling applied
+Enhanced widget props with JTD navigation capabilities, menu combination, and styling applied.
 
 ## Example
 

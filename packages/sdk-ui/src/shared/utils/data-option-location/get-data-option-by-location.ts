@@ -18,9 +18,9 @@ import type { DataOptionLocation } from '@/types';
  * and single-value locations (e.g., `x`, `y`, `date`). For array-based locations,
  * the `dataOptionIndex` specifies which item to retrieve (defaults to 0 if not provided).
  *
- * @param dataOptions - The data options structure to search within (e.g., from various chart types or pivot table)
- * @param location - The location of the data option to retrieve
- * @returns The data option at the specified location, or `undefined` if the location doesn't exist
+ * @param dataOptions - The data options structure to search within (e.g., from various chart types or pivot table).
+ * @param location - The location of the data option to retrieve.
+ * @returns The data option at the specified location, or `undefined` if the location doesn't exist.
  *
  * @example
  * ```typescript

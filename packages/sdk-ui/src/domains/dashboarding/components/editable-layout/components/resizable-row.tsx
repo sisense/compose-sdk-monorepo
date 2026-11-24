@@ -1,6 +1,8 @@
-import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { DndContext, DragMoveEvent } from '@dnd-kit/core';
+import type { DragMoveEvent } from '@dnd-kit/core';
+import { DndContext } from '@dnd-kit/core';
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import styled from '@emotion/styled';
 
@@ -33,31 +35,31 @@ const Overlay = styled.div`
 `;
 
 /**
- * Props for the ResizableRow component
+ * Props for the ResizableRow component.
  */
 type ResizableRowProps = {
   /**
-   * The child elements to render inside the resizable row
+   * The child elements to render inside the resizable row.
    */
   children: ReactNode;
   /**
-   * The unique identifier
+   * The unique identifier.
    */
   id: string;
   /**
-   * The height of the resizable row
+   * The height of the resizable row.
    */
   height: number;
   /**
-   * The minimum height of the resizable row
+   * The minimum height of the resizable row.
    */
   minHeight: number;
   /**
-   * The maximum height of the resizable row
+   * The maximum height of the resizable row.
    */
   maxHeight: number;
   /**
-   * The callback function to call when the height changes
+   * The callback function to call when the height changes.
    */
   onHeightChange: (height: number) => void;
 };

@@ -18,13 +18,13 @@ theme settings and reports the failure as a console warning.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`ThemeProviderProps`](../type-aliases/type-alias.ThemeProviderProps.md) | Theme provider props |
+| `props` | [`ThemeProviderProps`](../type-aliases/type-alias.ThemeProviderProps.md) | Theme provider props. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-A Theme Provider component
+A Theme Provider component.
 
 ## Example
 

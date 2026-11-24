@@ -15,15 +15,15 @@ Calculates the nth quartile value of the given numeric attribute.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `attribute` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Attribute to aggregate |
-| `quartileValue` | `number` | Quartile index: 0 (minimum), 1 (Q1), 2 (median), 3 (Q3), or 4 (maximum) |
-| `name`? | `string` | Optional name for the new measure |
+| `attribute` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Attribute to aggregate. |
+| `quartileValue` | `number` | Quartile index: 0 (minimum), 1 (Q1), 2 (median), 3 (Q3), or 4 (maximum). |
+| `name`? | `string` | Optional name for the new measure. |
 
 ## Returns
 
 [`CalculatedMeasure`](../../../interfaces/interface.CalculatedMeasure.md)
 
-A measure instance
+A measure instance.
 
 ## Example
 

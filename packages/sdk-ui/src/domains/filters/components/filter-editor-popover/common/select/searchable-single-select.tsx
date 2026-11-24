@@ -1,24 +1,23 @@
-import React, { CSSProperties, useCallback, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import styled from '@emotion/styled';
 import ClickAwayListener from '@mui/material/ClickAwayListener';
 
 import { SearchInput } from '@/domains/filters/components/filter-editor-popover/common';
-import {
-  ScrollWrapper,
-  ScrollWrapperOnScrollEvent,
-} from '@/domains/filters/components/filter-editor-popover/common/scroll-wrapper';
+import type { ScrollWrapperOnScrollEvent } from '@/domains/filters/components/filter-editor-popover/common/scroll-wrapper';
+import { ScrollWrapper } from '@/domains/filters/components/filter-editor-popover/common/scroll-wrapper';
 import { SmallLoader } from '@/domains/filters/components/filter-editor-popover/common/small-loader';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 import { Popper } from '@/shared/components/popper';
 import { DEFAULT_TEXT_COLOR } from '@/shared/const';
 
 import { ArrowDownIcon } from '../../../icons';
 import { SelectField, SelectLabel } from './base';
 import { SingleSelectItem } from './single-select-item';
-import { SelectItem } from './types';
+import type { SelectItem } from './types';
 import { getSelectedItemsDisplayValue } from './utils';
 
 const Content = styled.div<Themable>`
@@ -152,7 +151,12 @@ export function SearchableSingleSelect<Value = unknown>(props: SearchableSingleS
             />
           )}
         </div>
-        <Popper open={open} anchorEl={selectElementRef.current} preventClickPropagation={true}>
+        <Popper
+          open={open}
+          anchorEl={selectElementRef.current}
+          onClose={onClose}
+          preventClickPropagation={true}
+        >
           <ScrollWrapper onScroll={onListScroll}>
             <Content
               theme={themeSettings}

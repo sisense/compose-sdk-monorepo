@@ -118,16 +118,16 @@ function withWidgetChartTableToggle<T extends ChartTableToggleWidget>(
       ...config,
       header: withHeaderItemsInConfig([toggleItem])(config.header ?? {}),
     },
-  } as T;
+  };
 }
 
 /**
  * Wires an in-memory chart↔table toggle onto dashboard chart widgets.
  * Keys table-view state by `id`, then `title`, then a hash of chart type + data options.
  *
- * @param widgets - Dashboard widgets
- * @param options - Labels, reset key, and per-widget disabled predicate
- * @returns Widgets with the toggle on eligible charts
+ * @param widgets - Dashboard widgets.
+ * @param options - Labels, reset key, and per-widget disabled predicate.
+ * @returns Widgets with the toggle on eligible charts.
  * @example
  * ```tsx
  * const widgets = useWidgetsChartTableToggle(dashboard.widgets, { resetKey: dashboard.oid });

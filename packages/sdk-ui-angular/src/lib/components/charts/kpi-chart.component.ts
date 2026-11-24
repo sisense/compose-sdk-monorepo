@@ -2,8 +2,11 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { type KpiChartProps as KpiChartPropsPreact } from '@sisense/sdk-ui-preact';
 
 import { type ChartType } from '../../sdk-ui-core-exports';
-import { KpiChartEventProps, WithoutPreactChartEventProps } from '../../types/chart-event-props';
-import { KpiDataPointEvent } from '../../types/data-point';
+import type {
+  KpiChartEventProps,
+  WithoutPreactChartEventProps,
+} from '../../types/chart-event-props';
+import type { KpiDataPointEvent } from '../../types/data-point';
 
 /**
  * Props of the {@link KpiChartComponent} component.

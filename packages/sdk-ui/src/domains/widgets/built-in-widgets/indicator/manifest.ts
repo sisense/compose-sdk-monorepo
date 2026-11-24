@@ -23,6 +23,8 @@ export const indicator = defineBuiltInWidget({
     // No selectable attributes: dashboard selections always filter it.
     highlights: false,
     tableView: false,
+    // No chart builder: the renderer reports no paint, so the chart's `onReady` never fires.
+    signalsReady: false,
     layout: { defaultSize: DEFAULT_INDICATOR_SIZE },
   }),
   dataPanel: {
@@ -56,6 +58,11 @@ export const indicator = defineBuiltInWidget({
           visibleWhen: { path: 'styleOptions.subtype', equals: 'indicator/gauge' },
         },
       ] as const),
+      // An indicator draws whatever it is given: a value, a secondary value, or the range of a
+      // gauge. It needs one of them, and no slot of its own is required.
+      constraints: [{ anyOf: ['value', 'secondary', 'min', 'max'] }],
+      // An indicator has no dimension slot, so it emits no selections.
+      selection: [],
     },
   },
   loadingSkeleton: 'kpi',

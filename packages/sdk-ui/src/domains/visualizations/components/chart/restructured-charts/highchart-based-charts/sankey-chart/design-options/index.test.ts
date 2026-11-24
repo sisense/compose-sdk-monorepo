@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ChartStyleOptions, SankeyStyleOptions } from '@/types';
+import type { ChartStyleOptions } from '@/types';
 
 import { designOptionsTranslators } from './index';
 
@@ -8,14 +8,12 @@ describe('sankey designOptionsTranslators', () => {
   it('maps orientation vertical to design orientation', () => {
     const design = designOptionsTranslators.translateStyleOptionsToDesignOptions({
       orientation: 'vertical',
-    } as SankeyStyleOptions);
+    });
     expect(design.orientation).toBe('vertical');
   });
 
   it('defaults to horizontal', () => {
-    const design = designOptionsTranslators.translateStyleOptionsToDesignOptions(
-      {} as SankeyStyleOptions,
-    );
+    const design = designOptionsTranslators.translateStyleOptionsToDesignOptions({});
     expect(design.orientation).toBe('horizontal');
   });
 
@@ -35,7 +33,7 @@ describe('sankey designOptionsTranslators', () => {
   });
 
   it('isCorrectStyleOptions accepts plain style objects', () => {
-    expect(designOptionsTranslators.isCorrectStyleOptions({} as ChartStyleOptions)).toBe(true);
+    expect(designOptionsTranslators.isCorrectStyleOptions({})).toBe(true);
   });
 
   it('isCorrectStyleOptions rejects null and arrays', () => {

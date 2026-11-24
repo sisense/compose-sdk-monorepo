@@ -1,21 +1,19 @@
 import { filterFactory } from '@sisense/sdk-data';
-import { Authenticator, HttpClient } from '@sisense/sdk-rest-client';
+import type { Authenticator, HttpClient } from '@sisense/sdk-rest-client';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { Mock } from 'vitest';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
+import type { WidgetsPanelColumnLayout } from '@/domains/dashboarding/dashboard-model';
 import {
   dashboardModelTranslator,
   useDashboardModel,
   UseDashboardModelActionType,
-  WidgetsPanelColumnLayout,
 } from '@/domains/dashboarding/dashboard-model';
 import { widgetModelTranslator } from '@/domains/widgets/widget-model';
-import { ClientApplication } from '@/infra/app/types';
-import {
-  SisenseContextPayload,
-  useSisenseContext,
-} from '@/infra/contexts/sisense-context/sisense-context';
+import type { ClientApplication } from '@/infra/app/types';
+import type { SisenseContextPayload } from '@/infra/contexts/sisense-context/sisense-context';
+import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 import { BuiltInWidgetRegistryProvider } from '@/infra/plugins/__test-helpers__/widget-abilities-registry';
 
 import { sampleEcommerceDashboard } from '../__mocks__/sample-ecommerce-dashboard';
@@ -47,7 +45,7 @@ const patchDashboardMock = vi.fn().mockImplementation(() => Promise.resolve());
 const NEW_WIDGET_OID = 'widget-123';
 const addWidgetToDashboardMock = vi.fn().mockImplementation(() =>
   Promise.resolve({
-    ...sampleEcommerceDashboard.widgets![0]!,
+    ...sampleEcommerceDashboard.widgets![0],
     oid: NEW_WIDGET_OID,
   }),
 );
@@ -152,7 +150,7 @@ describe('useGetDashboardModel', () => {
   });
 
   it('should update and persist dashboard widgets', async () => {
-    const newWidget = widgetModelTranslator.fromWidgetDto(sampleEcommerceDashboard.widgets![0]!);
+    const newWidget = widgetModelTranslator.fromWidgetDto(sampleEcommerceDashboard.widgets![0]);
     const { result } = renderHook(
       () =>
         useDashboardModel({

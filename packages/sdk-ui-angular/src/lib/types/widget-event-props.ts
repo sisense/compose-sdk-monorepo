@@ -1,7 +1,7 @@
-import { TextWidgetDataPointEventHandler } from './data-point';
+import type { TextWidgetDataPointEventHandler } from './data-point';
 
 /**
- * Event props for Text widget
+ * Event props for Text widget.
  */
 export interface TextWidgetEventProps {
   /**

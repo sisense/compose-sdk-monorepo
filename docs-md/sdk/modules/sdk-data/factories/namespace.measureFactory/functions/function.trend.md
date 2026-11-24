@@ -20,15 +20,15 @@ Trend requires a Sisense instance version of L2023.6.0 or greater.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `measure` | [`Measure`](../../../interfaces/interface.Measure.md) | Measure to apply the trend logic to |
-| `name`? | `string` | Name for the new measure |
-| `options`? | [`TrendFormulaOptions`](../../../type-aliases/type-alias.TrendFormulaOptions.md) | Trend options |
+| `measure` | [`Measure`](../../../interfaces/interface.Measure.md) | Measure to apply the trend logic to. |
+| `name`? | `string` | Name for the new measure. |
+| `options`? | [`TrendFormulaOptions`](../../../type-aliases/type-alias.TrendFormulaOptions.md) | Trend options. |
 
 ## Returns
 
 [`CalculatedMeasure`](../../../interfaces/interface.CalculatedMeasure.md)
 
-A calculated measure instance
+A calculated measure instance.
 
 ## Example
 

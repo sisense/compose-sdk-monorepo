@@ -4,7 +4,7 @@ title: MemberFilterTileComponent
 
 # Class MemberFilterTileComponent
 
-Member Filter Tile Component
+Member Filter Tile Component.
 
 ## Example
 
@@ -58,8 +58,8 @@ Constructor for the `MemberFilterTileComponent`.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service |
-| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service |
+| `sisenseContextService` | [`SisenseContextService`](../contexts/class.SisenseContextService.md) | Sisense context service. |
+| `themeService` | [`ThemeService`](../contexts/class.ThemeService.md) | Theme service. |
 
 #### Returns
 
@@ -73,7 +73,7 @@ Constructor for the `MemberFilterTileComponent`.
 
 > **sisenseContextService**: [`SisenseContextService`](../contexts/class.SisenseContextService.md)
 
-Sisense context service
+Sisense context service.
 
 ***
 
@@ -81,7 +81,7 @@ Sisense context service
 
 > **themeService**: [`ThemeService`](../contexts/class.ThemeService.md)
 
-Theme service
+Theme service.
 
 ### Other
 
@@ -89,7 +89,7 @@ Theme service
 
 > **attribute**: [`Attribute`](../../sdk-data/interfaces/interface.Attribute.md)
 
-Attribute to filter on. A query will run to fetch all this attribute's members
+Attribute to filter on. A query will run to fetch all this attribute's members.
 
 ***
 
@@ -105,7 +105,7 @@ Configuration for the filter tile.
 
 > **dataSource**: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md) \| `undefined`
 
-Data source the query is run against - e.g. `Sample ECommerce`
+Data source the query is run against - e.g. `Sample ECommerce`.
 
 If not specified, the query will use the `defaultDataSource` specified in the parent Sisense Context.
 
@@ -115,7 +115,7 @@ If not specified, the query will use the `defaultDataSource` specified in the pa
 
 > **filter**: [`Filter`](../../sdk-data/interfaces/interface.Filter.md) \| `null`
 
-Source filter object. Caller is responsible for keeping track of filter state
+Source filter object. Caller is responsible for keeping track of filter state.
 
 ***
 
@@ -123,7 +123,7 @@ Source filter object. Caller is responsible for keeping track of filter state
 
 > **filterChange**: `EventEmitter`\< `ArgumentsAsObject`\< (`filter`) => `void`, [`"filter"`] \> \>
 
-Callback indicating when the source members filter should be updated
+Callback indicating when the source members filter should be updated.
 
 ***
 
@@ -131,4 +131,4 @@ Callback indicating when the source members filter should be updated
 
 > **title**: `string`
 
-Title for the filter tile, which is rendered into the header
+Title for the filter tile, which is rendered into the header.

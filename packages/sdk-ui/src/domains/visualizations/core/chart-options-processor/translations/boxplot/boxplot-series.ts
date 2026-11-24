@@ -1,12 +1,11 @@
 import { getPaletteColor } from '@/domains/visualizations/core/chart-data-options/coloring/utils.js';
 import { applyOpacity, scaleBrightness } from '@/shared/utils/color/color-interpolation.js';
 
-import { Color, SeriesWithAlerts } from '../../../../../../types.js';
-import { BoxplotChartData } from '../../../chart-data/types.js';
-import { SeriesType } from '../../chart-options-service.js';
-import { BoxplotChartDesignOptions } from '../design-options.js';
+import type { Color, SeriesWithAlerts } from '../../../../../../types.js';
+import type { BoxplotChartData } from '../../../chart-data/types.js';
+import type { SeriesType } from '../../chart-options-service.js';
+import type { BoxplotChartDesignOptions } from '../design-options.js';
 
-// eslint-disable-next-line max-lines-per-function
 export const buildBoxplotSeries = (
   data: BoxplotChartData,
   chartDesignOptions: BoxplotChartDesignOptions,

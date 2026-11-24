@@ -1,9 +1,10 @@
-import { ComponentProps } from 'react';
+import type { ComponentProps } from 'react';
 
 import { parseISOWithTimezoneCheck } from '@/shared/utils/parseISOWithTimezoneCheck';
-import { DistributivePick } from '@/shared/utils/utility-types';
+import type { DistributivePick } from '@/shared/utils/utility-types';
 
-import { CalendarSelect, CalendarSelectTypes } from '../../common/select/calendar-select';
+import type { CalendarSelect } from '../../common/select/calendar-select';
+import { CalendarSelectTypes } from '../../common/select/calendar-select';
 import { convertDateToMemberString } from '../../utils';
 
 type DaysCalendarModeProps = DistributivePick<

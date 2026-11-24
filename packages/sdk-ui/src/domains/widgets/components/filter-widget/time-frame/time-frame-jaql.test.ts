@@ -1,6 +1,7 @@
 import {
   DateLevels,
   DateOperators,
+  DimensionalCalculatedLevelAttribute,
   DimensionalLevelAttribute,
   isRelativeDateFilter,
 } from '@sisense/sdk-data';
@@ -229,5 +230,22 @@ describe('withoutClaimedGrains', () => {
   it('returns the same set when nothing is claimed', () => {
     expect(withoutClaimedGrains(CATALOGUE_ORDER, undefined)).toBe(CATALOGUE_ORDER);
     expect(withoutClaimedGrains(CATALOGUE_ORDER, [])).toBe(CATALOGUE_ORDER);
+  });
+});
+
+describe('timeFrameToFilter on a leveled calculated dimension', () => {
+  it('re-levels it in place: its JAQL keeps the formula and context, with no dim', () => {
+    const cd = new DimensionalCalculatedLevelAttribute(
+      'Plus week',
+      'AddDays([A1],7)',
+      { '[A1]': DAY_LEVEL },
+      DateLevels.Days,
+    );
+    const filter = timeFrameToFilter({ tense: 'this', count: 1, grain: 'Month' }, cd);
+    const jaql = filter.attribute.jaql(true) as Record<string, unknown>;
+
+    expect(jaql).toMatchObject({ formula: 'AddDays([A1],7)', level: 'months' });
+    expect(jaql).toHaveProperty('context');
+    expect(jaql).not.toHaveProperty('dim');
   });
 });

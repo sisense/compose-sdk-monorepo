@@ -1,6 +1,6 @@
 /**
  * Quota warning icon - circle with exclamation mark, used for quota warning banner
- * From Figma design; fill #F2B900
+ * From Figma design; fill #F2B900.
  */
 export const WarningIcon = () => {
   return (

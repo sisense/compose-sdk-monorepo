@@ -6,9 +6,9 @@ import { type JaqlRequest } from '@sisense/sdk-pivot-query-client';
 import { isMeasureSentAsDatetime } from '@sisense/sdk-query-client';
 import isEqual from 'lodash-es/isEqual';
 
-import { ExecutePivotQueryParams } from '@/domains/query-execution';
+import type { ExecutePivotQueryParams } from '@/domains/query-execution';
 import { useExecutePivotQueryInternal } from '@/domains/query-execution/hooks/use-execute-pivot-query/use-execute-pivot-query';
-import {
+import type {
   PivotTableDataOptionsInternal,
   StyledColumn,
   StyledMeasureColumn,
@@ -17,7 +17,7 @@ import {
   translateColumnToAttribute,
   translateColumnToMeasure,
 } from '@/domains/visualizations/core/chart-data-options/utils';
-import { RangeDataColorOptions } from '@/domains/visualizations/core/chart-data/data-coloring';
+import type { RangeDataColorOptions } from '@/domains/visualizations/core/chart-data/data-coloring';
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value';
 
 import { normalizePivotSort } from '../sorting-utils';

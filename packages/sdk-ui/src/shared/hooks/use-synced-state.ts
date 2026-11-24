@@ -1,4 +1,5 @@
-import { Dispatch, SetStateAction, useCallback, useEffect, useRef, useState } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import isEqual from 'lodash-es/isEqual';
 import isFunction from 'lodash-es/isFunction';
@@ -60,9 +61,7 @@ export function useSyncedState<T>(
   const setStateAndNotify = useCallback(
     (newState: SetStateAction<T>) => {
       setState((prevState) => {
-        const updatedState = isFunction(newState)
-          ? (newState as (prev: T) => T)(prevState)
-          : newState;
+        const updatedState = isFunction(newState) ? newState(prevState) : newState;
         onLocalStateChange?.(updatedState);
         return updatedState;
       });

@@ -8,10 +8,10 @@ import type { ChatContextDetails, NlqResponseData } from './api/types';
  * Parameters for the useLastNlqResponse hook.
  */
 export interface UseLastNlqResponseParams {
-  /** The title of the data model or perspective */
+  /** The title of the data model or perspective. */
   contextTitle: string;
 
-  /** optional chat context details */
+  /** Optional chat context details. */
   contextDetails?: ChatContextDetails;
 }
 
@@ -19,7 +19,7 @@ export interface UseLastNlqResponseParams {
  * React hook that returns the last NLQ response for the chat that corresponds
  * to the given data model or perspective.
  *
- * @param params - Parameters for the hook
+ * @param params - Parameters for the hook.
  * @internal
  */
 export const useLastNlqResponse = ({

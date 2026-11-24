@@ -12,10 +12,10 @@ Utility type to check if a value is a linear gradient.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `value` | `any` | The value to check |
+| `value` | `any` | The value to check. |
 
 ## Returns
 
 `value is LinearGradientColor`
 
-True if the value is a linear gradient
+True if the value is a linear gradient.

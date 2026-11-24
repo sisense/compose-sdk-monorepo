@@ -6,7 +6,7 @@ title: getDefaultDateFormat
 
 > **getDefaultDateFormat**(`granularity`?): `string`
 
-Returns a default date-format mask for a given granularity level from [`DateLevels`](../../sdk-data/variables/variable.DateLevels.md)
+Returns a default date-format mask for a given granularity level from [`DateLevels`](../../sdk-data/variables/variable.DateLevels.md).
 
 Falls back to default `'fullDate'` for unknown or absent granularities.
 

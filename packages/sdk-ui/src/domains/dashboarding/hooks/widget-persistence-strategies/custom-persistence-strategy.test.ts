@@ -80,6 +80,27 @@ describe('customPersistenceStrategy', () => {
     });
   });
 
+  describe('persistable', () => {
+    it('keeps the whole styleOptions and customOptions bags, opaque plugin keys included', () => {
+      expect(
+        customPersistenceStrategy.persistable({
+          styleOptions: { theme: 'dark', navigator: { mode: 'b' } },
+          customOptions: { page: 2 },
+        }),
+      ).toEqual({
+        styleOptions: { theme: 'dark', navigator: { mode: 'b' } },
+        customOptions: { page: 2 },
+      });
+    });
+
+    it('keeps only the bags the delta carries, and nothing from a delta without them', () => {
+      expect(customPersistenceStrategy.persistable({ customOptions: { page: 2 } })).toEqual({
+        customOptions: { page: 2 },
+      });
+      expect(customPersistenceStrategy.persistable({ title: 'T' })).toBeUndefined();
+    });
+  });
+
   describe('apply', () => {
     it('deep-merges styleOptions, a plugin-owned navigator key included', () => {
       // A plugin's style keys are opaque, so the update is not checked against the chart's

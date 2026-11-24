@@ -12,7 +12,7 @@ Props of the [DateRangeFilterTileComponent](../filter-tiles/class.DateRangeFilte
 
 > **attribute**: [`LevelAttribute`](../../sdk-data/interfaces/interface.LevelAttribute.md)
 
-Date level attribute the filter is based on
+Date level attribute the filter is based on.
 
 ***
 
@@ -28,7 +28,7 @@ Configuration for the filter tile.
 
 > **dataSource**?: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-Data source the query is run against - e.g. `Sample ECommerce`
+Data source the query is run against - e.g. `Sample ECommerce`.
 
 If not specified, the query will use the `defaultDataSource` specified in the parent Sisense Context.
 
@@ -82,7 +82,7 @@ If not specified, the latest date of the target date-level attribute will be use
 
 > **onDelete**?: () => `void`
 
-Filter delete callback
+Filter delete callback.
 
 #### Returns
 
@@ -94,7 +94,7 @@ Filter delete callback
 
 > **onEdit**?: () => `void`
 
-Filter edit callback
+Filter edit callback.
 
 #### Returns
 
@@ -114,4 +114,4 @@ List of filters this filter is dependent on.
 
 > **title**: `string`
 
-Filter tile title
+Filter tile title.

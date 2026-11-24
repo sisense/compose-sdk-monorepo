@@ -1,9 +1,9 @@
 import flow from 'lodash-es/flow';
 
-import { Transformer } from '@/shared/utils/utility-types/transformer';
+import type { Transformer } from '@/shared/utils/utility-types/transformer';
 
-import { CategoricalChartType } from '../../../../../types';
-import { CategoricalChartDataOptions } from '../types';
+import type { CategoricalChartType } from '../../../../../types';
+import type { CategoricalChartDataOptions } from '../types';
 
 export function validateCategoricalChartDataOptions(
   chartType: CategoricalChartType,
@@ -59,8 +59,8 @@ const maxCategoricalDataOptionsLengthsMap: MaxCategoricalDataOptionsLengthsMap =
 /**
  * Creates a transformer that limits the number of categories in chart data options.
  *
- * @param maxCategories - Maximum allowed number of categories
- * @returns Transformer function that limits categories
+ * @param maxCategories - Maximum allowed number of categories.
+ * @returns Transformer function that limits categories.
  */
 export function withCategoryLimitation(maxCategories: number) {
   return (dataOptions: CategoricalChartDataOptions): CategoricalChartDataOptions => {
@@ -80,8 +80,8 @@ export function withCategoryLimitation(maxCategories: number) {
 /**
  * Creates a transformer that limits the number of values in chart data options.
  *
- * @param maxValues - Maximum allowed number of values
- * @returns Transformer function that limits values
+ * @param maxValues - Maximum allowed number of values.
+ * @returns Transformer function that limits values.
  */
 export function withValueLimitation(maxValues: number) {
   return (dataOptions: CategoricalChartDataOptions): CategoricalChartDataOptions => {

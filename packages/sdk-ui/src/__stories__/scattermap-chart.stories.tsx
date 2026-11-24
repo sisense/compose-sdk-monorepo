@@ -1,5 +1,5 @@
 import { Chart } from '../domains/visualizations/components/chart';
-import { ChartStyleOptions } from '../types';
+import type { ChartStyleOptions } from '../types';
 import { templateForComponent } from './template';
 
 const template = templateForComponent(Chart);

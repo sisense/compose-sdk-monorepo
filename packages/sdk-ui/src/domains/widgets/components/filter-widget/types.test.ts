@@ -11,6 +11,7 @@ describe('filterWidgetFilterTypeLabels', () => {
       period: 'Time Frame',
       condition: 'Condition',
       rank: 'Rank',
+      chips: 'Chips',
     });
   });
 });

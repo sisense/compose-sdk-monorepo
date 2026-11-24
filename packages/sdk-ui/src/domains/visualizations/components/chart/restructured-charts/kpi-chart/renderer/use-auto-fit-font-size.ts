@@ -1,4 +1,5 @@
-import { RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 /** Line-height multiplier used to derive the height cap from `maxHeightPx`. */
 const LINE_HEIGHT_FACTOR = 1.2;

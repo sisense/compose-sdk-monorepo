@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import {
+import type {
   Attribute,
   CompleteMembersFilterConfig,
   Filter,
   FilterConfig,
-  filterFactory,
 } from '@sisense/sdk-data';
+import { filterFactory } from '@sisense/sdk-data';
 
 import { MembersListSelect } from '@/domains/filters/components/filter-editor-popover/common/select/members-list-select';
 import { usePrevious } from '@/shared/hooks/use-previous';

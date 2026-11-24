@@ -11,9 +11,9 @@ import type {
 import { getPivotDataOptionByJaqlIndex, getPivotDataOptionIdByJaqlIndex } from './utils';
 
 /**
- * Applies a formatting result to a data cell, mutating the cell object
- * @param cell - The cell to apply formatting to
- * @param result - The formatting result to apply
+ * Applies a formatting result to a data cell, mutating the cell object.
+ * @param cell - The cell to apply formatting to.
+ * @param result - The formatting result to apply.
  */
 export function applyCellFormattingResult(
   cell: PivotDataNode | PivotTreeNode,
@@ -28,10 +28,10 @@ export function applyCellFormattingResult(
 }
 
 /**
- * Creates a unified formatter that handles functional formatters by applying their results
+ * Creates a unified formatter that handles functional formatters by applying their results.
  *
- * @param formatter - A functional formatter that returns formatting information
- * @returns A function that applies the formatter result to the cell
+ * @param formatter - A functional formatter that returns formatting information.
+ * @returns A function that applies the formatter result to the cell.
  */
 export function createUnifiedDataCellFormatter(
   formatter: CustomDataCellFormatter,
@@ -64,10 +64,10 @@ export function createUnifiedDataCellFormatter(
 }
 
 /**
- * Creates a unified header cell formatter that handles functional formatters by applying their results
+ * Creates a unified header cell formatter that handles functional formatters by applying their results.
  *
- * @param formatter - A functional header formatter that returns formatting information
- * @returns A function that applies the formatter result to the header cell
+ * @param formatter - A functional header formatter that returns formatting information.
+ * @returns A function that applies the formatter result to the header cell.
  */
 export function createUnifiedHeaderCellFormatter(
   formatter: CustomHeaderCellFormatter,

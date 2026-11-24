@@ -19,6 +19,7 @@ import type { ChartType } from '@/types';
 
 import type * as Composer from './index';
 import type * as ComposerNode from './index-node';
+import type { AxisValueJSON } from './nlq-v3-translator/shared/data-options/value-shape';
 
 /**
  * Every in-company type that `getWidgetMetadata` and its result reach, by name. An entry that
@@ -128,6 +129,7 @@ type MetadataFromExports<K extends Reached['WidgetKey']> = {
   readonly description?: string;
   readonly widgetType?: Root.WidgetType;
   readonly chartType?: Root.ChartType;
+  readonly customWidgetType?: string;
   readonly fusionType?: Reached['FusionWidgetType'];
   readonly fusionTypeAliases?: readonly Reached['FusionWidgetType'][];
   readonly dataPanel?: { readonly config?: Reached['DataPanelConfig'] };
@@ -142,6 +144,7 @@ type DataPanelConfigFromExports = {
   readonly constraints?: readonly { readonly anyOf: readonly string[] }[];
   readonly settings?: Reached['JsonSchema'];
   readonly selection?: readonly string[];
+  readonly selectionMode?: 'items' | 'hierarchyLevel' | 'identifyingPath';
 };
 
 describe('types reached by getWidgetMetadata', () => {
@@ -169,6 +172,19 @@ describe('types reached by getWidgetMetadata', () => {
       MetadataFromExports<BuiltInWidgetKey>
     >();
     expectTypeOf<DataPanelConfig>().toEqualTypeOf<DataPanelConfigFromExports>();
+  });
+
+  it('export the axis value type of isDimensionAxisType wherever the guard is exported', () => {
+    // The guard's second parameter is this type, so a caller that cannot name it cannot declare
+    // the value it passes.
+    expectTypeOf<Composer.AxisValueJSON>().toEqualTypeOf<AxisValueJSON>();
+    expectTypeOf<ComposerNode.AxisValueJSON>().toEqualTypeOf<AxisValueJSON>();
+    expectTypeOf<
+      Parameters<typeof Composer.isDimensionAxisType>[1]
+    >().toEqualTypeOf<Composer.AxisValueJSON>();
+    expectTypeOf<
+      Parameters<typeof ComposerNode.isDimensionAxisType>[1]
+    >().toEqualTypeOf<ComposerNode.AxisValueJSON>();
   });
 
   it('leave the public types to the root entry', () => {

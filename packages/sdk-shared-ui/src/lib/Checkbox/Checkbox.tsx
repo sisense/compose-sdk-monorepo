@@ -1,6 +1,7 @@
 import React, { forwardRef } from 'react';
 
-import MuiCheckbox, { CheckboxProps as MuiCheckboxProps } from '@mui/material/Checkbox';
+import type { CheckboxProps as MuiCheckboxProps } from '@mui/material/Checkbox';
+import MuiCheckbox from '@mui/material/Checkbox';
 import ThemeProvider from '@mui/material/styles/ThemeProvider';
 
 import { EmotionCacheProvider } from '../common/emotion-cache-provider';

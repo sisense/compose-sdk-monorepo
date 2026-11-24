@@ -1,10 +1,5 @@
-import {
-  AggregationTypes,
-  DataSourceField,
-  DimensionalBaseMeasure,
-  MetadataItem,
-  MetadataItemJaql,
-} from '@sisense/sdk-data';
+import type { DataSourceField, MetadataItem, MetadataItemJaql } from '@sisense/sdk-data';
+import { AggregationTypes, DimensionalBaseMeasure } from '@sisense/sdk-data';
 // .js is required for lodash import
 import cloneDeep from 'lodash-es/cloneDeep';
 import YAML from 'yaml';
@@ -14,13 +9,13 @@ import { normalizeAnyColumn } from '@/domains/visualizations/core/chart-data-opt
 
 import { populatePlaceholders } from '../code/generate-code.js';
 import { capitalizeFirstLetter, sanitizeDimensionId, validateQueryModel } from '../common/utils.js';
-import {
+import type {
   ChartRecommendations,
-  EMPTY_SIMPLE_QUERY_MODEL,
   ExpandedQueryModel,
   SimpleChartRecommendations,
   SimpleQueryModel,
 } from '../types.js';
+import { EMPTY_SIMPLE_QUERY_MODEL } from '../types.js';
 import { QUERY_TEMPLATE } from './query-templates.js';
 
 /**
@@ -41,8 +36,8 @@ export class QueryTranslator {
   /**
    * Constructor for QueryTranslator.
    *
-   * @param contextTitle - The context title
-   * @param fields - The data source fields
+   * @param contextTitle - The context title.
+   * @param fields - The data source fields.
    */
   constructor(contextTitle: string, fields: DataSourceField[]) {
     this.contextTitle = contextTitle;
@@ -50,7 +45,7 @@ export class QueryTranslator {
   }
 
   private indexFields(fields: DataSourceField[]): Record<string, DataSourceField> {
-    return fields.reduce((acc, field) => {
+    return fields.reduce<Record<string, DataSourceField>>((acc, field) => {
       const key = field.id;
       acc[key] = field;
       const sanitizedKey = sanitizeDimensionId(key);
@@ -60,7 +55,7 @@ export class QueryTranslator {
         acc[sanitizedKey] = { ...field, id: sanitizedKey };
       }
       return acc;
-    }, {} as Record<string, DataSourceField>);
+    }, {});
   }
 
   /**
@@ -74,8 +69,8 @@ export class QueryTranslator {
   /**
    * Simplifies Aggregation Formula defined in MetadataItemJaql returned from chat response.
    *
-   * @param aggFormula - The Aggregation Formula to simplify
-   * @returns The equivalent measure
+   * @param aggFormula - The Aggregation Formula to simplify.
+   * @returns The equivalent measure.
    * @privateRemarks
    * See unit tests for examples of aggregation formulas and their equivalent measures.
    */
@@ -114,8 +109,8 @@ export class QueryTranslator {
   /**
    * Simplifies MetadataItemJaql.
    *
-   * @param item - The MetadataItemJaql to simplify
-   * @returns The simplified MetadataItemJaql
+   * @param item - The MetadataItemJaql to simplify.
+   * @returns The simplified MetadataItemJaql.
    */
   simplifyMetadataItemJaql(item: MetadataItemJaql): MetadataItemJaql {
     // if item contains a simple aggregation formula, simplify it
@@ -141,10 +136,10 @@ export class QueryTranslator {
   }
 
   /**
-   * Simplify filter
+   * Simplify filter.
    *
-   * @param item - the MetadataItem
-   * @return the MetadataItem with simplified filter
+   * @param item - The MetadataItem.
+   * @return The MetadataItem with simplified filter.
    */
   simplifyMetadataItemFilter(item: MetadataItem): MetadataItem {
     const simplifiedItem = item;
@@ -162,10 +157,10 @@ export class QueryTranslator {
   }
 
   /**
-   * Simplify date and number format
+   * Simplify date and number format.
    *
-   * @param item - the MetadataItem
-   * @return the MetadataItem with simplified format
+   * @param item - The MetadataItem.
+   * @return The MetadataItem with simplified format.
    */
   simplifyMetadataItemFormat(item: MetadataItem): MetadataItem {
     const {
@@ -182,8 +177,8 @@ export class QueryTranslator {
   /**
    * Simplifies MetadataItem.
    *
-   * @param item - The MetadataItem to simplify
-   * @returns The simplified MetadataItem
+   * @param item - The MetadataItem to simplify.
+   * @returns The simplified MetadataItem.
    */
   simplifyMetadataItem(item: MetadataItem): MetadataItem {
     let simplifiedItem = item;
@@ -210,8 +205,8 @@ export class QueryTranslator {
   /**
    * Simplifies Chart Recommendations.
    *
-   * @param chartRecommendations - The Chart Recommendations to simplify
-   * @returns The simplified chart data options
+   * @param chartRecommendations - The Chart Recommendations to simplify.
+   * @returns The simplified chart data options.
    */
   simplifyChartRecommendations(
     chartRecommendations: ChartRecommendations | {},
@@ -222,10 +217,13 @@ export class QueryTranslator {
 
     const { chartType, axesMapping, styleOptions } = chartRecommendations;
 
-    const dataOptions = Object.entries(axesMapping).reduce((acc, [key, items]) => {
-      acc[key] = items.map((item) => normalizeAnyColumn(item));
-      return acc;
-    }, {} as Record<string, unknown>);
+    const dataOptions = Object.entries(axesMapping).reduce<Record<string, unknown>>(
+      (acc, [key, items]) => {
+        acc[key] = items.map((item) => normalizeAnyColumn(item));
+        return acc;
+      },
+      {},
+    );
 
     // Remove chartFamily from chartRecommendations and rename axesMapping to dataOptions
     return { chartType, dataOptions, styleOptions };
@@ -234,9 +232,9 @@ export class QueryTranslator {
   /**
    * Returns the query title with the chart type.
    *
-   * @param queryTitle - The query title
-   * @param chartRecommendations - The chart recommendations
-   * @returns The query title with the chart type
+   * @param queryTitle - The query title.
+   * @param chartRecommendations - The chart recommendations.
+   * @returns The query title with the chart type.
    */
   getQueryTitleWithChartType(
     queryTitle: string,
@@ -254,8 +252,8 @@ export class QueryTranslator {
   /**
    * Takes a ExpandedQueryModel (e.g., from chat response) and translates it to SimpleQueryModel.
    *
-   * @param expandedQueryModel - The Expanded Query model to simplify
-   * @returns The simplified query model
+   * @param expandedQueryModel - The Expanded Query model to simplify.
+   * @returns The simplified query model.
    */
   translateToSimple(expandedQueryModel: ExpandedQueryModel): SimpleQueryModel {
     try {
@@ -278,8 +276,8 @@ export class QueryTranslator {
   /**
    * Stringifies a simple query model to YAML string.
    *
-   * @param simpleQueryModel - The Simple Query model to convert
-   * @returns The YAML string representing the simple query model
+   * @param simpleQueryModel - The Simple Query model to convert.
+   * @returns The YAML string representing the simple query model.
    */
   stringifySimple(simpleQueryModel: SimpleQueryModel): string {
     const { queryTitle, ...queryBody } = simpleQueryModel;
@@ -301,8 +299,8 @@ export class QueryTranslator {
   /**
    * Parses a YAML string to Simple Query Model.
    *
-   * @param simpleQueryYaml - The YAML string to parse
-   * @returns The Simple Query Model
+   * @param simpleQueryYaml - The YAML string to parse.
+   * @returns The Simple Query Model.
    */
   parseSimple(simpleQueryYaml: string): SimpleQueryModel {
     try {
@@ -322,8 +320,8 @@ export class QueryTranslator {
   /**
    * Expands Chart Recommendations.
    *
-   * @param chartRecommendations - The Chart Recommendations to expand
-   * @returns The expanded chart recommendations
+   * @param chartRecommendations - The Chart Recommendations to expand.
+   * @returns The expanded chart recommendations.
    */
   expandChartRecommendations(
     chartRecommendations: SimpleChartRecommendations | {},
@@ -343,8 +341,8 @@ export class QueryTranslator {
    * Expands MetadataItemJaql by adding table, column, datatype, and title
    * if they are missing from the item.
    *
-   * @param item - The MetadataItemJaql to expand
-   * @returns The expanded MetadataItemJaql
+   * @param item - The MetadataItemJaql to expand.
+   * @returns The expanded MetadataItemJaql.
    */
   expandMetadataItemJaql(item: MetadataItemJaql): MetadataItemJaql {
     const { dim = '', agg, context } = item;
@@ -378,10 +376,10 @@ export class QueryTranslator {
   }
 
   /**
-   * Expands MetadataItem
+   * Expands MetadataItem.
    *
-   * @param item - The MetadataItem to expand
-   * @returns The expanded MetadataItem
+   * @param item - The MetadataItem to expand.
+   * @returns The expanded MetadataItem.
    */
   expandMetadataItem(item: MetadataItem): MetadataItem {
     const { jaql, measure } = item;
@@ -403,8 +401,8 @@ export class QueryTranslator {
   /**
    * Translates a Simple Query Model to Expanded Query Model.
    *
-   * @param simpleQueryModel - The Simple Query model to convert
-   * @returns The Expanded Query Model
+   * @param simpleQueryModel - The Simple Query model to convert.
+   * @returns The Expanded Query Model.
    */
   translateToExpanded(simpleQueryModel: SimpleQueryModel): ExpandedQueryModel {
     // work with a deep copy of the query model to avoid mutation

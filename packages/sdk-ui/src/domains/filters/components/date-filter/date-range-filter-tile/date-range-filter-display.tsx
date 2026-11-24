@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { DateRangeFilter } from '@sisense/sdk-data';
+import type { DateRangeFilter } from '@sisense/sdk-data';
 
 import { FilterContentDisplay } from '@/domains/filters/components/common/filter-content-display';
 

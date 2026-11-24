@@ -1,4 +1,4 @@
-import { sfColors } from '../colors';
+import type { sfColors } from '../colors';
 
 export type SisenseTheme = {
   gray: string;

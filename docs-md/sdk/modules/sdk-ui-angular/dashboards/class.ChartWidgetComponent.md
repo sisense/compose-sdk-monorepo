@@ -71,7 +71,7 @@ export class CodeExample {
 
 > **dataSource**: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md) \| `undefined`
 
-Data source the query is run against - e.g. `Sample ECommerce`
+Data source the query is run against - e.g. `Sample ECommerce`.
 
 If not specified, the query will use the `defaultDataSource` specified in the parent Sisense Context.
 
@@ -81,7 +81,7 @@ If not specified, the query will use the `defaultDataSource` specified in the pa
 
 > **filters**: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[] \| `undefined`
 
-Filters that will slice query results
+Filters that will slice query results.
 
 ***
 
@@ -89,7 +89,7 @@ Filters that will slice query results
 
 > **highlights**: [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[] \| `undefined`
 
-Highlight filters that will highlight results that pass filter criteria
+Highlight filters that will highlight results that pass filter criteria.
 
 ### Chart
 
@@ -97,7 +97,7 @@ Highlight filters that will highlight results that pass filter criteria
 
 > **chartType**: [`ChartType`](../type-aliases/type-alias.ChartType.md)
 
-Default chart type of each series
+Default chart type of each series.
 
 ***
 
@@ -105,7 +105,7 @@ Default chart type of each series
 
 > **dataOptions**: [`ChartDataOptions`](../type-aliases/type-alias.ChartDataOptions.md)
 
-Configurations for how to interpret and present the data passed to the chart
+Configurations for how to interpret and present the data passed to the chart.
 
 ### Widget
 
@@ -113,7 +113,7 @@ Configurations for how to interpret and present the data passed to the chart
 
 > **config**: [`ChartWidgetConfig`](../interfaces/interface.ChartWidgetConfig.md) \| `undefined`
 
-Configuration of the widget
+Configuration of the widget.
 
 ***
 
@@ -121,7 +121,7 @@ Configuration of the widget
 
 > **description**: `string` \| `undefined`
 
-Description of the widget
+Description of the widget.
 
 ***
 
@@ -129,11 +129,11 @@ Description of the widget
 
 > **highlightSelectionDisabled**: `boolean` \| `undefined`
 
-Boolean flag whether selecting data points triggers highlight filter of the selected data
+Boolean flag whether selecting data points triggers highlight filter of the selected data.
 
-Recommended to turn on when the Chart Widget component is enhanced with data drilldown by the Drilldown Widget component
+Recommended to turn on when the Chart Widget component is enhanced with data drilldown by the Drilldown Widget component.
 
-If not specified, the default value is `false`
+If not specified, the default value is `false`.
 
 ***
 
@@ -141,7 +141,7 @@ If not specified, the default value is `false`
 
 > **id**: `string` \| `undefined`
 
-Widget identifier
+Widget identifier.
 
 Used to identify the widget when exporting its data (for example, the "Download as Excel" action).
 
@@ -151,7 +151,7 @@ Used to identify the widget when exporting its data (for example, the "Download 
 
 > **styleOptions**: [`ChartWidgetStyleOptions`](../type-aliases/type-alias.ChartWidgetStyleOptions.md) \| `undefined`
 
-Style options for both the chart and widget including the widget header
+Style options for both the chart and widget including the widget header.
 
 ***
 
@@ -159,7 +159,7 @@ Style options for both the chart and widget including the widget header
 
 > **title**: `string` \| `undefined`
 
-Title of the widget
+Title of the widget.
 
 ### Callbacks
 
@@ -177,7 +177,7 @@ This callback is not supported for Areamap Chart, Scattermap Chart, Table, and P
 
 > **dataPointClick**: `EventEmitter`\< [`ChartDataPointClickEvent`](../type-aliases/type-alias.ChartDataPointClickEvent.md) \>
 
-Click handler callback for a data point
+Click handler callback for a data point.
 
 ***
 
@@ -185,7 +185,7 @@ Click handler callback for a data point
 
 > **dataPointContextMenu**: `EventEmitter`\< [`ChartDataPointContextMenuEvent`](../type-aliases/type-alias.ChartDataPointContextMenuEvent.md) \>
 
-Context menu handler callback for a data point
+Context menu handler callback for a data point.
 
 ***
 
@@ -193,7 +193,7 @@ Context menu handler callback for a data point
 
 > **dataPointsSelect**: `EventEmitter`\< [`ChartDataPointsEvent`](../type-aliases/type-alias.ChartDataPointsEvent.md) \>
 
-Handler callback for selection of multiple data points
+Handler callback for selection of multiple data points.
 
 ***
 

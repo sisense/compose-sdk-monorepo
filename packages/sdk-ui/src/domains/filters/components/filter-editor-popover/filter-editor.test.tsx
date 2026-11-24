@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-import { filterFactory } from '@sisense/sdk-data';
+import { filterFactory, measureFactory } from '@sisense/sdk-data';
 import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 
@@ -11,6 +11,11 @@ import { SisenseContextProvider } from '@/infra/contexts/sisense-context/sisense
 import type { SisenseContextProviderProps } from '@/props';
 
 import { FilterEditor } from './filter-editor.js';
+
+// Add Measure's data browser is tested on its own; here it only has to show up.
+vi.mock('@/domains/data-browser/add-measure-popover/add-measure-data-browser', () => ({
+  AddMeasureDataBrowser: () => <div>The data browser</div>,
+}));
 
 const contextProviderProps: SisenseContextProviderProps = {
   url: mockUrl,
@@ -126,6 +131,42 @@ describe('FilterEditor', () => {
           }),
         ),
       );
+    });
+  });
+
+  describe('Ranked by', () => {
+    const revenue = measureFactory.sum(DM.Commerce.Revenue);
+    const ranking = filterFactory.topRanking(DM.Commerce.AgeRange, revenue, 5);
+
+    it('opens Add Measure from Ranked by when no host picks the measure, as on dashboards', async () => {
+      const { user } = setup(
+        <SisenseContextProvider {...contextProviderProps}>
+          <FilterEditor filter={ranking} defaultDataSource={DM.DataSource} />
+        </SisenseContextProvider>,
+      );
+
+      await user.click(await screen.findByLabelText('Select ranked by measure'));
+
+      expect(await screen.findByTestId('add-measure-popover')).toBeInTheDocument();
+    });
+
+    it('hands Ranked by to the host that picks the measure, with no popover', async () => {
+      const host = { pick: vi.fn() };
+      const { user } = setup(
+        <SisenseContextProvider {...contextProviderProps}>
+          <FilterEditor
+            filter={ranking}
+            defaultDataSource={DM.DataSource}
+            rankingMeasureHost={host}
+          />
+        </SisenseContextProvider>,
+      );
+
+      await user.click(await screen.findByLabelText('Select ranked by measure'));
+
+      expect(host.pick).toHaveBeenCalledTimes(1);
+      expect(host.pick).toHaveBeenCalledWith(expect.objectContaining({ current: revenue }));
+      expect(screen.queryByTestId('add-measure-popover')).toBeNull();
     });
   });
 });

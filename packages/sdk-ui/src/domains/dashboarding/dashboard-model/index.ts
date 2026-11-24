@@ -8,3 +8,4 @@ export * as dashboardModelTranslator from './dashboard-model-translator';
 export * from './use-dashboard-model/use-dashboard-model';
 export * from './use-dashboard-model/dashboard-model-reducer';
 export * from './use-dashboard-model/use-dashboard-persistence';
+export type { DashboardUserAuth } from '@/infra/app/settings/types/role-manifest';

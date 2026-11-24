@@ -1,6 +1,6 @@
 import { mockToken, mockUrl } from '@/__mocks__/msw';
 import { SisenseContextProvider } from '@/infra/contexts/sisense-context/sisense-context-provider';
-import { SisenseContextProviderProps } from '@/props';
+import type { SisenseContextProviderProps } from '@/props';
 
 const contextProviderProps: SisenseContextProviderProps = {
   url: mockUrl,

@@ -21,10 +21,10 @@ const toDataOptionsAxisError = (
 /**
  * Translates a single axis from CSDK to JSON format.
  *
- * @param axisKey - The axis key (for error messages)
- * @param axisValue - The axis value (array or single item)
- * @param axisType - Whether the axis contains dimensions or measures
- * @returns NlqTranslationResult with translated JSON array
+ * @param axisKey - The axis key (for error messages).
+ * @param axisValue - The axis value (array or single item).
+ * @param axisType - Whether the axis contains dimensions or measures.
+ * @returns NlqTranslationResult with translated JSON array.
  */
 export function translateSingleAxisToJSON(
   axisKey: string,

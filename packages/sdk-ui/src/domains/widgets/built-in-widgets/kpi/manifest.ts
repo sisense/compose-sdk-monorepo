@@ -41,6 +41,9 @@ export const kpi = defineBuiltInWidget({
           canFormat: true,
           canColor: true,
           coloringModes: ['single', 'condition'],
+          // Draws the sparkline's missing buckets as zero (`treatNullDataAsZeros`). The headline
+          // and its comparison are unaffected.
+          itemCapabilities: ['nullAsZero'],
         },
         {
           name: 'category',
@@ -76,10 +79,10 @@ export const kpi = defineBuiltInWidget({
       settings: {
         type: 'object',
         properties: {
-          valueMode: { enum: KPI_VALUE_MODES },
+          valueMode: { enum: [...KPI_VALUE_MODES] },
           comparison: {
             type: 'object',
-            properties: { type: { enum: KPI_COMPARISON_TYPES } },
+            properties: { type: { enum: [...KPI_COMPARISON_TYPES] } },
           },
         },
       },

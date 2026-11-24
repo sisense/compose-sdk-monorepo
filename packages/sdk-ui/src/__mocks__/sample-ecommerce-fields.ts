@@ -1,6 +1,6 @@
-import { DataSourceField } from '@sisense/sdk-data';
+import type { DataSourceField } from '@sisense/sdk-data';
 
-import { AnyObject } from '@/shared/utils/utility-types';
+import type { AnyObject } from '@/shared/utils/utility-types';
 
 /**
  * Actual fields from the Sample ECommerce datasource returned by server.

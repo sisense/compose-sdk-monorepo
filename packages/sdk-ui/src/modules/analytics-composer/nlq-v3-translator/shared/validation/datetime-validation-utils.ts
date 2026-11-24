@@ -1,4 +1,5 @@
-import { Attribute, DateLevels } from '@sisense/sdk-data';
+import type { Attribute } from '@sisense/sdk-data';
+import { DateLevels } from '@sisense/sdk-data';
 
 import { DIMENSIONAL_NAME_PREFIX } from '../../types.js';
 
@@ -22,6 +23,9 @@ export const RELATIVE_DATE_LEVELS: readonly string[] = [
 
 /** Sisense default first day of week (system.firstday), used when normalizing week members. */
 export const DEFAULT_WEEK_STARTS_ON = 1; // Monday
+
+/** The member that stands for a missing (null) value. */
+export const NULL_MEMBER = 'N\\A';
 
 const ISO_DATE_PREFIX = /^\d{4}-\d{2}-\d{2}/;
 const COMPACT_YEAR_WEEK = /^\d{6}$/;

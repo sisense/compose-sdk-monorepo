@@ -13,12 +13,16 @@ import { DimensionalCalculatedAttribute } from './attributes.js';
  *
  * Use square brackets (`[]`) within the `formula` to reference attributes. Each unique reference
  * must be defined using a `property:value` pair in the `context` parameter. Supported functions
- * include string functions (for example `Concat`, `Left`, `Right`) and conditional expressions
- * (`IF`, `CASE`).
+ * include string functions (for example `Concat`, `Left`, `Right`, `ReplaceAll`), number
+ * functions (`Length`, `ABS`, `ROUND`, `FLOOR`, `CEILING`), arithmetic (`+`, `-`, `*`, `/` and a
+ * leading minus, as in `-[cost]`) and conditional expressions (`IF`, `CASE`).
  * See full list of supported [dashboard functions](https://docs.sisense.com/main/SisenseLinux/dashboard-functions-reference.htm#String) for calculated attributes.
  *
- * Pass `dataType` when the result type is known, for example a `CASE` that returns numbers, so
- * filters on the attribute compare values correctly.
+ * Pass `dataType` whenever the formula returns numbers (for example `Length`, `ABS`, arithmetic, or
+ * a `CASE` that returns numbers). A query resolves a missing type from the server only for a
+ * filter or highlight on the attribute; the filter editor and value formatting do not: without
+ * `dataType`, the attribute is treated as text, so its filter editor offers text conditions and its
+ * numbers may be shown unformatted.
  *
  * @example
  * Combine two attributes into a single text attribute.
@@ -42,11 +46,21 @@ import { DimensionalCalculatedAttribute } from './attributes.js';
  * );
  * ```
  *
- * @param title - Title of the calculated attribute to be displayed
- * @param formula - Formula used to compute the attribute's values
- * @param context - Formula context as a map of names to attributes (and, in advanced cases, measures or filters)
- * @param dataType - Optional JAQL data type of the formula's result (`text`, `numeric` or `datetime`); when omitted, the query client resolves it at query time
- * @returns A calculated attribute instance
+ * Compute a number per row, with `dataType` so its filter editor offers numeric conditions.
+ * ```ts
+ * const categoryLength = attributeFactory.customFormula(
+ *   'Category Length',
+ *   'Length([category])',
+ *   { category: DM.Category.Category },
+ *   'numeric',
+ * );
+ * ```
+ *
+ * @param title - Title of the calculated attribute to be displayed.
+ * @param formula - Formula used to compute the attribute's values.
+ * @param context - Formula context as a map of names to attributes (and, in advanced cases, measures or filters).
+ * @param dataType - Optional JAQL data type of the formula's result (`text`, `numeric` or `datetime`); when omitted, the query client resolves it at query time.
+ * @returns A calculated attribute instance.
 
  * @group Factories
  */

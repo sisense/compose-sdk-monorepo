@@ -1,7 +1,7 @@
 /* eslint-disable sonarjs/no-duplicate-string */
 import cloneDeep from 'lodash-es/cloneDeep';
 
-import { CompleteThemeSettingsInternal } from '@/types';
+import type { CompleteThemeSettingsInternal } from '@/types';
 
 export const DEFAULT_DIVIDER_COLOR = '#F2F2F2';
 export const DEFAULT_DIVIDER_WIDTH = 4;
@@ -526,8 +526,8 @@ const DEFAULT_THEME_SETTINGS_DARK: CompleteThemeSettingsInternal = {
 /**
  * Returns default theme settings, which can be used as base for custom theme options.
  *
- * @param isDarkMode - Boolean value whether to get theme settings for dark mode
- * @returns Theme settings object
+ * @param isDarkMode - Boolean value whether to get theme settings for dark mode.
+ * @returns Theme settings object.
  * @internal
  */
 export const getDefaultThemeSettings = (isDarkMode = false): CompleteThemeSettingsInternal => {

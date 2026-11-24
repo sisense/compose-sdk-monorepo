@@ -6,7 +6,7 @@ import type {
 } from '@/domains/dashboarding/persistence/update-types';
 import type { Navigator, TableStyleOptions } from '@/types';
 
-import type { WidgetPersistenceStrategy, WidgetPropsOfFamily } from './types';
+import type { LooseWidgetDelta, WidgetPersistenceStrategy, WidgetPropsOfFamily } from './types';
 
 type ChartWidgetProps = WidgetPropsOfFamily<'chart'>;
 
@@ -135,6 +135,26 @@ const withTableColumnWidths =
   };
 
 /**
+ * Picks the fields of a widget delta that chart widgets persist: the navigator scroller location
+ * and the table column widths. Everything else a chart delta carries (the rest of `styleOptions`,
+ * data options, drilldown) is local state.
+ *
+ * @param delta - The widget delta.
+ * @returns The persistable update, or `undefined` when the delta carries neither field.
+ */
+const persistableChartFields = (delta: LooseWidgetDelta): WidgetPropsUpdate | undefined => {
+  const scrollerLocation = delta.styleOptions?.navigator?.scrollerLocation;
+  const widths = delta.styleOptions?.columns?.widths;
+  if (!scrollerLocation && !widths) return undefined;
+  return {
+    styleOptions: {
+      ...(scrollerLocation && { navigator: { scrollerLocation } }),
+      ...(widths && { columns: { widths } }),
+    },
+  };
+};
+
+/**
  * Persistence of chart widgets. Two independent parts, decided by props:
  *
  * - the navigator scroller location, when `styleOptions.navigator` exists;
@@ -146,6 +166,7 @@ const withTableColumnWidths =
 export const chartPersistenceStrategy: WidgetPersistenceStrategy<ChartWidgetProps> = {
   wire: (widget, emit) =>
     flow(withNavigatorScrollerPersistence(emit), withTableColumnWidthsPersistence(emit))(widget),
+  persistable: persistableChartFields,
   apply: (widget, update) =>
     flow(withNavigatorScrollerLocation(update), withTableColumnWidths(update))(widget),
 };

@@ -1,12 +1,12 @@
 import isNumber from 'lodash-es/isNumber';
 
-import { IndicatorChartDataOptions, ThemeSettings } from '../../../../../../../types';
-import { IndicatorChartData } from '../../../../../core/chart-data/types';
-import {
+import type { IndicatorChartDataOptions, ThemeSettings } from '../../../../../../../types';
+import type { IndicatorChartData } from '../../../../../core/chart-data/types';
+import type {
   IndicatorStyleType,
   NumericIndicatorSubType,
 } from '../../../../../core/chart-options-processor/translations/design-options';
-import { LegacyIndicatorChartOptions } from '../types';
+import type { LegacyIndicatorChartOptions } from '../types';
 import {
   defaultGaugeOptions,
   defaultNumericBarOptions,

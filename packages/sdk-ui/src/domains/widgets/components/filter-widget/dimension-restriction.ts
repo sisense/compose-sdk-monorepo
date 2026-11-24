@@ -13,9 +13,9 @@ import { isSameAttribute } from '@/shared/utils/filters';
  * A dimension filter on ANOTHER dimension has no place here: a nested clause is split back out at
  * query time onto its parent's dim, so it cannot name a second one. Those still narrow the dropdown
  * list, but the published filter cannot express them.
- * @param dimensionFilters - The widget's own dimension filters
- * @param attribute - The attribute the widget filters on
- * @returns The same-dimension restriction, or undefined when the widget has none
+ * @param dimensionFilters - The widget's own dimension filters.
+ * @param attribute - The attribute the widget filters on.
+ * @returns The same-dimension restriction, or undefined when the widget has none.
  */
 export function asBackgroundFilter(
   dimensionFilters: readonly Filter[],
@@ -38,8 +38,8 @@ export function asBackgroundFilter(
  *
  * Authoritative rather than additive: anything already on the filter is an echo of an earlier
  * publish, and leaving that echo in place kept a deleted dimension filter applying forever.
- * @param backgroundFilter - Same-dimension restriction, or undefined for none
- * @returns A transformer over the filter about to be published
+ * @param backgroundFilter - Same-dimension restriction, or undefined for none.
+ * @returns A transformer over the filter about to be published.
  */
 export const withBackgroundFilter =
   (backgroundFilter: Filter | undefined) =>
@@ -66,8 +66,8 @@ export const withBackgroundFilter =
  * Reading it off the filter as well would apply it twice, and — because the widget is what wrote it
  * there — would make the list narrow itself: the clause outlives the dimension filter that produced
  * it, comes back in on the next seed, and the list never widens again.
- * @param filter - The filter to query members with
- * @returns A new filter without a background filter; `filter` unchanged when it has none
+ * @param filter - The filter to query members with.
+ * @returns A new filter without a background filter; `filter` unchanged when it has none.
  */
 export function withoutBackgroundFilter(filter: MembersFilter): MembersFilter {
   if (!filter.config.backgroundFilter) {

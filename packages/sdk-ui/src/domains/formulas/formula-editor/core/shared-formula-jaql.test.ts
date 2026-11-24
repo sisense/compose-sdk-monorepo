@@ -41,6 +41,16 @@ describe('humanizeFormulaJaql', () => {
     ]);
   });
 
+  it('renames a generated key where it is a token, not inside a text value', () => {
+    const readable = humanizeFormulaJaql({
+      title: 'Label',
+      formula: "CONCAT('[7BB00-7A4]', [7BB00-7A4])",
+      context: { '[7BB00-7A4]': { ...cost, agg: 'sum', title: 'Total Cost' } },
+    });
+
+    expect(readable.formula).toBe("CONCAT('[7BB00-7A4]', [Total Cost])");
+  });
+
   it('does the same inside a formula the context nests', () => {
     const nested = humanizeFormulaJaql(stored).context?.['[My Formula]'] as FormulaJaql;
 

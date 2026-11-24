@@ -23,8 +23,8 @@ export type UseWidgetCsvDownloadParams = {
  * Widget-level `config.actions.downloadCsv.enabled` takes precedence when defined, so the dashboard-level config acts as a
  * default rather than replacing explicit widget configuration.
  *
- * @param params - Widgets and panel-level CSV toggle
- * @returns Widgets with resolved `config.actions.downloadCsv.enabled`
+ * @param params - Widgets and panel-level CSV toggle.
+ * @returns Widgets with resolved `config.actions.downloadCsv.enabled`.
  */
 export function useWidgetCsvDownload({ widgets, enabled }: UseWidgetCsvDownloadParams): {
   widgets: WidgetProps[];

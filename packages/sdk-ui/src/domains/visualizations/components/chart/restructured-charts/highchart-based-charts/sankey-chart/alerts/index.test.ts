@@ -1,11 +1,10 @@
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 import { describe, expect, it, vi } from 'vitest';
 
-import { SankeyChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
-import { SankeyChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
+import type { SankeyChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
 import { getDefaultThemeSettings } from '@/infra/contexts/theme-provider/default-theme-settings';
 
-import { BuildContext } from '../../types';
+import type { BuildContext } from '../../types';
 import { getSankeyChartAlerts } from './index';
 
 const translate = vi.fn((key: string, opts?: Record<string, string>) => {
@@ -27,7 +26,7 @@ function makeCtx(
     dataOptions: {
       category,
       value: { column: { name: 'V', type: 'numeric' } },
-    } as unknown as SankeyChartDataOptionsInternal,
+    },
     designOptions: {} as SankeyChartDesignOptions,
     extraConfig: {
       translate,

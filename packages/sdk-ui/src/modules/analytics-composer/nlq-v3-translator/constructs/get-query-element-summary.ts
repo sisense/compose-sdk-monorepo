@@ -36,8 +36,8 @@ const isFilterFunctionCall = (call: FunctionCall): boolean =>
 /**
  * Checks whether the call produces an attribute, such as a calculated dimension.
  *
- * @param call - The parsed function call to test
- * @returns True when the call targets `attributeFactory`
+ * @param call - The parsed function call to test.
+ * @returns True when the call targets `attributeFactory`.
  */
 const isAttributeFunctionCall = (call: FunctionCall): boolean =>
   call.function.startsWith(ATTRIBUTE_FUNCTION_PREFIX);
@@ -45,9 +45,9 @@ const isAttributeFunctionCall = (call: FunctionCall): boolean =>
 /**
  * Derives a human-readable name and element kind from a query JSON item.
  *
- * @param item - Dimension, measure, filter, or highlight JSON entry
- * @param options - When `item` is a filter/highlight `FunctionCall`, `role` selects the returned kind
- * @returns Summary with display name and type, or `null` when `item` is not a recognized shape
+ * @param item - Dimension, measure, filter, or highlight JSON entry.
+ * @param options - When `item` is a filter/highlight `FunctionCall`, `role` selects the returned kind.
+ * @returns Summary with display name and type, or `null` when `item` is not a recognized shape.
  *
  * @sisenseInternal
  */

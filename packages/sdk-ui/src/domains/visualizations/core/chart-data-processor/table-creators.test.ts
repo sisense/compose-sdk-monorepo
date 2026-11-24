@@ -1,12 +1,11 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+import type { TableColumn, TableData } from './table-creators.js';
 import {
   createDataTableFromData,
   createSortableFromColumnsRows,
   createSortableTable,
-  TableColumn,
-  TableData,
 } from './table-creators.js';
-import { DataTable, getValue } from './table-processor.js';
+import type { DataTable } from './table-processor.js';
+import { getValue } from './table-processor.js';
 
 const tableData: TableData = {
   columns: [

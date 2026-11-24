@@ -12,6 +12,7 @@ import {
   bindToken,
   canFilterToken,
   definitionOf,
+  detachToken,
   flattenToken,
   generatedTokenName,
   optionFromElement,
@@ -227,6 +228,12 @@ describe('bindToken', () => {
     expect(tokenKindOf(bound)).toBe('column');
   });
 
+  it('binds *All items* on a date to the whole date, as a calculated dimension reads it', () => {
+    const bound = defined(bindToken(dateColumn, ALL_ITEMS));
+    expect(bound.name).toBe('Date');
+    expect(bound.element).toBe(date);
+  });
+
   it('binds a date level to that level’s attribute', () => {
     const years = aggregationsForColumn(dateColumn)[0].options[0];
     const bound = defined(bindToken(dateColumn, years));
@@ -329,6 +336,103 @@ describe('use flattened form', () => {
 
   it('replaces only that token, in place', () => {
     expect(flattenToken('[AOV] * 1.1', 0, 'AOV', 'SUM([Revenue])')).toBe('SUM([Revenue]) * 1.1');
+  });
+
+  it('detaches a definition that reads a column under the token’s own name', () => {
+    const shared = { kind: 'shared' };
+    const column = { kind: 'column' };
+    // The formula's own entry stays, so Undo finds the token as it was: the column reads under a
+    // free name, even with no other token of that name left.
+    expect(
+      detachToken(
+        'ROUND([Total], 2)',
+        6,
+        'Total',
+        'SUM([Total])',
+        { Total: shared },
+        { Total: column },
+      ),
+    ).toEqual({
+      expression: 'ROUND(SUM([Total 1]), 2)',
+      context: { Total: shared, 'Total 1': column },
+    });
+    // Another token still reads the shared formula: the column reads under a free name.
+    expect(
+      detachToken(
+        '[Total] - [Total]',
+        0,
+        'Total',
+        'SUM([Total])',
+        { Total: shared },
+        { Total: column },
+      ),
+    ).toEqual({
+      expression: 'SUM([Total 1]) - [Total]',
+      context: { Total: shared, 'Total 1': column },
+    });
+  });
+
+  it('shares the formula’s own entry for a name both use for the same thing', () => {
+    expect(
+      detachToken('[AOV] + [Cost]', 0, 'AOV', 'SUM([Cost])', { AOV: 1, Cost: 2 }, { Cost: 2 }),
+    ).toEqual({ expression: 'SUM([Cost]) + [Cost]', context: { AOV: 1, Cost: 2 } });
+    // Told apart by the caller's own comparison.
+    expect(
+      detachToken(
+        '[AOV] + [Cost]',
+        0,
+        'AOV',
+        'SUM([Cost])',
+        { AOV: 1, Cost: 2 },
+        { Cost: 3 },
+        {
+          same: () => true,
+        },
+      ),
+    ).toEqual({ expression: 'SUM([Cost]) + [Cost]', context: { AOV: 1, Cost: 2 } });
+  });
+
+  it('reads a name the formula holds for something else under a free one, never replacing its entry', () => {
+    expect(
+      detachToken('[AOV] + [Cost]', 0, 'AOV', 'SUM([Cost])', { AOV: 1, Cost: 2 }, { Cost: 3 }),
+    ).toEqual({
+      expression: 'SUM([Cost 1]) + [Cost]',
+      context: { AOV: 1, Cost: 2, 'Cost 1': 3 },
+    });
+    // A name another token already took is not given again.
+    expect(
+      detachToken(
+        '[AOV]',
+        0,
+        'AOV',
+        'SUM([Cost])',
+        { AOV: 1, Cost: 2 },
+        { Cost: 3 },
+        {
+          taken: ['Cost 1'],
+        },
+      ).expression,
+    ).toBe('SUM([Cost 2])');
+  });
+
+  it('renames tokens only, leaving the same text inside a string as it is', () => {
+    expect(
+      detachToken('[T] + [T]', 0, 'T', 'IF([T] > 0, "[T]", \'[T]\')', { T: 's' }, { T: 'c' }),
+    ).toEqual({
+      expression: 'IF([T 1] > 0, "[T]", \'[T]\') + [T]',
+      context: { T: 's', 'T 1': 'c' },
+    });
+    // A quote the string escapes does not end it.
+    expect(
+      detachToken('[T] + [T]', 0, 'T', 'IF([T] > 0, "say \\"[T]\\"", "")', { T: 's' }, { T: 'c' })
+        .expression,
+    ).toBe('IF([T 1] > 0, "say \\"[T]\\"", "") + [T]');
+  });
+
+  it('renames a closed token only, leaving one the definition never closes as it is', () => {
+    expect(detachToken('[T]', 0, 'T', 'MAX([T], [T', { T: 's' }, { T: 'c' }).expression).toBe(
+      'MAX([T 1], [T',
+    );
   });
 
   it('brackets a definition that would otherwise re-associate', () => {

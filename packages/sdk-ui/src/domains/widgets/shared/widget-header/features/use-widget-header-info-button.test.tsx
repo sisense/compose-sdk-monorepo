@@ -1,16 +1,15 @@
 /** @vitest-environment jsdom */
 import { render } from '@testing-library/react';
-import { describe, expect, it, Mock, vi } from 'vitest';
+import type { Mock } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { HeaderItem } from '@/domains/shared/header';
 
 import { WidgetErrorsAndWarningsProvider } from '../../widget-errors-and-warnings-context';
 import WidgetHeaderInfoButton from '../widget-header-info-button';
 import { WidgetHeaderTargets } from '../widget-header-targets';
-import {
-  useWidgetHeaderInfoButton,
-  UseWidgetHeaderInfoButtonParams,
-} from './use-widget-header-info-button';
+import type { UseWidgetHeaderInfoButtonParams } from './use-widget-header-info-button';
+import { useWidgetHeaderInfoButton } from './use-widget-header-info-button';
 
 vi.mock('../widget-header-info-button', () => ({
   default: vi.fn(() => <div data-testid="widget-header-info-button">Info</div>),

@@ -1,11 +1,11 @@
-import { DataSource } from '@sisense/sdk-data';
-import { Meta } from '@storybook/react-vite';
+import type { DataSource } from '@sisense/sdk-data';
+import type { Meta } from '@storybook/react-vite';
 
 import { ChartWidget } from '@/domains/widgets/components/chart-widget';
-import { SisenseContextProviderProps } from '@/props';
+import type { SisenseContextProviderProps } from '@/props';
 
 import { SisenseContextProvider } from '../infra/contexts/sisense-context/sisense-context-provider';
-import { ChartStyleOptions } from '../types';
+import type { ChartStyleOptions } from '../types';
 import { templateForComponent } from './template';
 
 const sisenseContextProps: SisenseContextProviderProps = {

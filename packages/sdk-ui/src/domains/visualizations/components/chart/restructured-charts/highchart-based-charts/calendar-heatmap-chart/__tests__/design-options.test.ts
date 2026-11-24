@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CalendarHeatmapStyleOptions } from '@/types';
+import type { CalendarHeatmapStyleOptions } from '@/types';
 
 import { CALENDAR_HEATMAP_DEFAULTS } from '../constants.js';
 import { translateCalendarHeatmapStyleOptionsToDesignOptions } from '../design-options.js';

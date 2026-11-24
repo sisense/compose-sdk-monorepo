@@ -11,11 +11,11 @@ React component designed to add drilldown functionality to any type of chart.
 This component acts as a wrapper around a given chart component, enhancing it with drilldown capabilities.
 
 The widget offers several features including:
-- A context menu for initiating drilldown actions (can be provided as a custom component)
+- A context menu for initiating drilldown actions (can be provided as a custom component).
 - Breadcrumbs that not only allow for drilldown selection slicing but also
-provide an option to clear the selection (can be provided as a custom component)
-- Filters specifically created for drilldown operation
-- An option to navigate to the next drilldown dimension
+provide an option to clear the selection (can be provided as a custom component).
+- Filters specifically created for drilldown operation.
+- An option to navigate to the next drilldown dimension.
 
 When an `initialDimension` is specified, the `drilldownDimension` will automatically inherit its
 value, even before any points on the chart are selected.
@@ -25,13 +25,13 @@ This allows for complete control over the chart's dimensions to be handed over t
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `props` | [`DrilldownWidgetProps`](../interfaces/interface.DrilldownWidgetProps.md) | DrilldownWidget properties |
+| `props` | [`DrilldownWidgetProps`](../interfaces/interface.DrilldownWidgetProps.md) | DrilldownWidget properties. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
 
-DrilldownWidget wrapper component
+DrilldownWidget wrapper component.
 
 ## Example
 

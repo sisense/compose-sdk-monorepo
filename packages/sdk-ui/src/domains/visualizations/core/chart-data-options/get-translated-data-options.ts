@@ -1,4 +1,4 @@
-import { ChartDataOptions, ChartType } from '../../../../types';
+import type { ChartDataOptions, ChartType } from '../../../../types';
 import { getAttributes, getMeasures, translateChartDataOptions } from './translate-data-options';
 import { applyDefaultChartDataOptions, validateDataOptions } from './validate-data-options';
 

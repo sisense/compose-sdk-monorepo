@@ -55,7 +55,7 @@ Scatter chart properties
 
 > **`readonly`** **dataOptions**: [`ScatterChartDataOptions`](../interfaces/interface.ScatterChartDataOptions.md)
 
-Configurations for how to interpret and present the data passed to the chart
+Configurations for how to interpret and present the data passed to the chart.
 
 ***
 
@@ -76,7 +76,7 @@ connects to the data source, executes a query, and loads the data as specified i
 To learn more about using data from a Sisense data source, see the
 [Compose SDK Charts Guide](/guides/sdk/guides/charts/guide-compose-sdk-charts.html#sisense-data).
 
-OR
+OR.
 
 (2) Explicit [`Data`](../../sdk-data/interfaces/interface.Data.md), which is made up of an array of
 [`Column`](../../sdk-data/interfaces/interface.Column.md) objects and a two-dimensional array of row data. This approach
@@ -85,7 +85,7 @@ allows the chart component to be used with any data you provide.
 To learn more about using data from an external data source, see the
 [Compose SDK Charts Guide](/guides/sdk/guides/charts/guide-compose-sdk-charts.html#explicit-data).
 
-Example data in the proper format:
+The example below shows data in the proper format.
 
 ```ts
 const sampleData = {
@@ -186,7 +186,7 @@ For an example of how the `onBeforeRender` callback can be used, see the
 
 > **`readonly`** **onDataPointClick**?: [`ScatterDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.ScatterDataPointEventHandler.md)
 
-Click handler callback for a data point
+Click handler callback for a data point.
 
 ***
 
@@ -194,7 +194,7 @@ Click handler callback for a data point
 
 > **`readonly`** **onDataPointContextMenu**?: [`ScatterDataPointEventHandler`](../../sdk-ui/type-aliases/type-alias.ScatterDataPointEventHandler.md)
 
-Context menu handler callback for a data point
+Context menu handler callback for a data point.
 
 ***
 
@@ -202,7 +202,7 @@ Context menu handler callback for a data point
 
 > **`readonly`** **onDataPointsSelected**?: [`ScatterDataPointsEventHandler`](../../sdk-ui/type-aliases/type-alias.ScatterDataPointsEventHandler.md)
 
-Handler callback for selection of multiple data points
+Handler callback for selection of multiple data points.
 
 ***
 

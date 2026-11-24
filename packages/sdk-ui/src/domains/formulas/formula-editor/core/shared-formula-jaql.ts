@@ -4,9 +4,8 @@
  */
 import type { FormulaContext, FormulaJaql } from '@sisense/sdk-data';
 
-import { uniqueName } from './formula-token';
+import { renameTokens, uniqueName } from './formula-token';
 
-const TOKEN = /\[([^\]\n]+)\]/g;
 const HEX = /^[0-9a-f]+$/i;
 
 /**
@@ -65,11 +64,7 @@ export function humanizeFormulaJaql<T extends FormulaJaql>(jaql: T): T {
     }
     nextContext[`[${name}]`] = 'formula' in item ? humanizeFormulaJaql(item) : item;
   }
-  const formula = jaql.formula.replace(TOKEN, (token, name: string) => {
-    const next = renamed.get(name);
-    return next ? `[${next}]` : token;
-  });
-  return { ...jaql, formula, context: nextContext };
+  return { ...jaql, formula: renameTokens(jaql.formula, renamed), context: nextContext };
 }
 
 /**
@@ -87,7 +82,7 @@ const oidOf = (item: unknown): string | undefined =>
  * Turns each shared formula a formula uses into a reference — `{ formulaRef: oid }` — the form the
  * instance stores it in, as Fusion's own editor saves it. The instance resolves the reference when
  * it serves the formula and counts it in the shared formula's usage, so later changes to the shared
- * formula reach this one and it cannot be deleted from under it.
+ * formula reach this one, and a delete of it leaves this one a copy of its definition.
  *
  * @param context - The formula's JAQL context.
  * @returns A copy of the context, with every item that carries an `oid` replaced by its reference.

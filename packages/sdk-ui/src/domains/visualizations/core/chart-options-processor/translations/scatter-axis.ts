@@ -1,18 +1,15 @@
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import { isNumber } from '@sisense/sdk-data';
 
 import { isMeasureColumn } from '@/domains/visualizations/core/chart-data-options/utils';
 
-import { ScatterCategories } from '../../chart-data/types';
+import type { ScatterCategories } from '../../chart-data/types';
 import { fontStyleDefault } from '../defaults/cartesian.js';
-import {
+import type {
   ScatterChartDataOptionsInternal,
   StyledColumn,
   StyledMeasureColumn,
 } from './../../chart-data-options/types';
-import { Axis, AxisSettings } from './axis-section.js';
+import type { Axis, AxisSettings } from './axis-section.js';
 import { applyFormatPlainText, getCompleteNumberFormatConfig } from './number-format-config.js';
 
 export const commonColor = '#d1d1d7';

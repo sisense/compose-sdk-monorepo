@@ -12,7 +12,7 @@ import {
 import { AiTestWrapper } from '../__mocks__/index.js';
 import MOCK_JAQL_RESPONSE from '../__mocks__/jaql-response.js';
 import MOCK_NLQ_RESPONSE from '../__mocks__/nlq-response.js';
-import { GetNlgInsightsResponse } from '../api/types.js';
+import type { GetNlgInsightsResponse } from '../api/types.js';
 import NlqMessageGroup from './nlq-message-group.js';
 
 vi.mock(
@@ -21,7 +21,6 @@ vi.mock(
     const { HighchartsReact } = await importOriginal<typeof import('highcharts-react-official')>();
     const { forwardRef }: typeof import('react') = await import('react');
 
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
     const mockHighchartsReact: typeof HighchartsReact = forwardRef((props, _ref) => (
       <div data-testid="highcharts-react">{JSON.stringify(props.options)}</div>
     ));

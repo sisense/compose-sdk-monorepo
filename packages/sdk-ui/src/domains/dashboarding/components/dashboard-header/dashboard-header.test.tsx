@@ -2,14 +2,14 @@ import { useState } from 'react';
 
 import { render, within } from '@testing-library/react';
 
+import type { HeaderItem } from '@/domains/shared/header';
 import {
   createHeaderSpacerItem,
   getHeaderItemTestId,
   HEADER_ITEM_TESTID_PREFIX,
-  HeaderItem,
 } from '@/domains/shared/header';
 
-import { DashboardHeaderConfig } from './dashboard-header-config.js';
+import type { DashboardHeaderConfig } from './dashboard-header-config.js';
 import { DashboardHeaderTargets } from './dashboard-header-targets.js';
 import { createDashboardTitleItem } from './dashboard-header-title.js';
 import { DashboardHeader } from './dashboard-header.js';

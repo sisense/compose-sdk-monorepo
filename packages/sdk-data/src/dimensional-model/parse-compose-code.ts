@@ -41,9 +41,9 @@ export interface FunctionCall {
  * Splits a string by a delimiter, respecting nested structures and strings.
  * Does not split inside parentheses, brackets, braces, or quoted strings.
  *
- * @param str - The string to split
- * @param delimiter - Character to split on (e.g. ',' or ':')
- * @returns Array of trimmed segments
+ * @param str - The string to split.
+ * @param delimiter - Character to split on (e.g. ',' or ':').
+ * @returns Array of trimmed segments.
  * @internal
  */
 export function splitAtDepthZero(str: string, delimiter: string): string[] {
@@ -103,9 +103,9 @@ export function splitAtDepthZero(str: string, delimiter: string): string[] {
 /**
  * Returns the index of the first occurrence of delimiter at depth 0, or -1.
  *
- * @param str - The string to search
- * @param delimiter - Character to find
- * @returns Index of delimiter, or -1
+ * @param str - The string to search.
+ * @param delimiter - Character to find.
+ * @returns Index of delimiter, or -1.
  * @internal
  */
 function findDelimiterAtDepthZero(str: string, delimiter: string): number {
@@ -148,8 +148,8 @@ function findDelimiterAtDepthZero(str: string, delimiter: string): number {
  * Index of the `)` that closes the `(` at `openParenIndex`, or -1 if unbalanced.
  * Respects strings and nesting of `()`, `[]`, `{}` (same rules as {@link splitAtDepthZero}).
  *
- * @param str - Full source string
- * @param openParenIndex - Index of the opening `(`
+ * @param str - Full source string.
+ * @param openParenIndex - Index of the opening `(`.
  * @internal
  */
 export function findMatchingCloseParen(str: string, openParenIndex: number): number {
@@ -198,8 +198,8 @@ export function findMatchingCloseParen(str: string, openParenIndex: number): num
 /**
  * Removes surrounding single or double quotes from a string if present.
  *
- * @param key - The string to unquote
- * @returns Unquoted string
+ * @param key - The string to unquote.
+ * @returns Unquoted string.
  * @internal
  */
 function unquote(key: string): string {
@@ -213,9 +213,9 @@ function unquote(key: string): string {
  * Unescapes quotes and backslashes inside an already-unwrapped string literal.
  * Both the backslash-escaped (\') and doubled ('') quote forms occur in composeCode.
  *
- * @param content - The string contents, without its surrounding quotes
- * @param quote - The quote character that wrapped the contents
- * @returns The contents with escaped quotes reduced to literal ones
+ * @param content - The string contents, without its surrounding quotes.
+ * @param quote - The quote character that wrapped the contents.
+ * @returns The contents with escaped quotes reduced to literal ones.
  * @internal
  */
 function unescapeQuotes(content: string, quote: string): string {
@@ -231,11 +231,11 @@ function unescapeQuotes(content: string, quote: string): string {
  * Handles function calls like:
  * - "measureFactory.sum(DM.Commerce.Revenue, 'Total Revenue')"
  * - "filterFactory.members(DM.Commerce.Date.Years, ['2024-01-01T00:00:00'], { excludeMembers: true })"
- * - "filterFactory.logic.and(filterFactory.members(...), filterFactory.members(...))"
+ * - "filterFactory.logic.and(filterFactory.members(...), filterFactory.members(...))".
  *
- * @param composeCode - The composeCode string to parse
- * @returns FunctionCall representation
- * @throws Error if composeCode cannot be parsed
+ * @param composeCode - The composeCode string to parse.
+ * @returns FunctionCall representation.
+ * @throws Error if composeCode cannot be parsed.
  * @internal
  */
 export function parseComposeCodeToFunctionCall(composeCode: string): FunctionCall {
@@ -269,8 +269,8 @@ export function parseComposeCodeToFunctionCall(composeCode: string): FunctionCal
 /**
  * Parses function arguments from a string.
  *
- * @param argsString - The arguments string (without outer parentheses)
- * @returns Array of parsed arguments
+ * @param argsString - The arguments string (without outer parentheses).
+ * @returns Array of parsed arguments.
  * @internal
  */
 function parseArguments(argsString: string): Arg[] {
@@ -281,8 +281,8 @@ function parseArguments(argsString: string): Arg[] {
 /**
  * Parses a single argument value.
  *
- * @param value - The argument value string
- * @returns Parsed argument value
+ * @param value - The argument value string.
+ * @returns Parsed argument value.
  * @internal
  */
 function parseArgumentValue(value: string): Arg {
@@ -292,20 +292,20 @@ function parseArgumentValue(value: string): Arg {
 
   // Handle null
   if (value === 'null') {
-    return null as unknown as Arg;
+    return null;
   }
 
   // Handle undefined
   if (value === 'undefined') {
-    return undefined as unknown as Arg;
+    return undefined;
   }
 
   // Handle booleans
   if (value === 'true') {
-    return true as unknown as Arg;
+    return true;
   }
   if (value === 'false') {
-    return false as unknown as Arg;
+    return false;
   }
 
   // Handle numbers
@@ -326,27 +326,27 @@ function parseArgumentValue(value: string): Arg {
   if (value.startsWith('[') && value.endsWith(']')) {
     const arrayContent = value.slice(1, -1).trim();
     if (!arrayContent) {
-      return [] as unknown as Arg;
+      return [];
     }
     // Parse array elements - arrays typically contain strings or numbers
     // Parse as arguments and convert to string[] (most common case)
     const elements = parseArguments(arrayContent);
     // Check if all elements are strings (most common case for member arrays)
     if (elements.every((el) => typeof el === 'string')) {
-      return elements as unknown as Arg; // string[] is valid ArgValue
+      return elements; // string[] is valid ArgValue
     }
     // Otherwise return as Arg[] (for arrays containing function calls, etc.)
-    return elements as unknown as Arg;
+    return elements;
   }
 
   // Handle objects
   if (value.startsWith('{') && value.endsWith('}')) {
     const objectContent = value.slice(1, -1).trim();
     if (!objectContent) {
-      return {} as unknown as Arg;
+      return {};
     }
     // Parse object: key: value pairs
-    return parseObject(objectContent) as unknown as Arg;
+    return parseObject(objectContent);
   }
 
   // Handle composeCode references (DM.*) before the nested-call check below: a column name may
@@ -367,8 +367,8 @@ function parseArgumentValue(value: string): Arg {
 /**
  * Parses a single key:value pair string into [key, value].
  *
- * @param pair - The "key: value" string
- * @returns Tuple of [key, value]
+ * @param pair - The "key: value" string.
+ * @returns Tuple of [key, value].
  * @internal
  */
 function parseKeyValue(pair: string): [string, Arg] {
@@ -384,8 +384,8 @@ function parseKeyValue(pair: string): [string, Arg] {
 /**
  * Parses an object string to a Record.
  *
- * @param objectContent - The object content (without outer braces)
- * @returns Parsed object
+ * @param objectContent - The object content (without outer braces).
+ * @returns Parsed object.
  * @internal
  */
 function parseObject(objectContent: string): Record<string, Arg> {

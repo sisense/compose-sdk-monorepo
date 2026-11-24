@@ -1,12 +1,12 @@
-import { MetadataItemJaql } from '@sisense/sdk-data';
-import { Meta, StoryObj } from '@storybook/react-vite';
+import type { MetadataItemJaql } from '@sisense/sdk-data';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { ThemeProvider } from '@/index';
 import { getDefaultThemeSettings } from '@/infra/contexts/theme-provider/default-theme-settings';
 import { AiContextProvider } from '@/modules/ai';
 
 import { SisenseContextProvider } from '../../../infra/contexts/sisense-context/sisense-context-provider';
-import { SisenseContextProviderProps } from '../../../props';
+import type { SisenseContextProviderProps } from '../../../props';
 import ChartMessage from '../messages/chart-message';
 
 const sisenseContextProps: SisenseContextProviderProps = {

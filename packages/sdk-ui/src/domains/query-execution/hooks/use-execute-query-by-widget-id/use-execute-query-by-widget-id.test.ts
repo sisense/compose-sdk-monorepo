@@ -1,14 +1,13 @@
 /** @vitest-environment jsdom */
-import {
+import type {
   BaseJaql,
-  DimensionalAttribute,
   Filter,
-  filterFactory,
   FilterJaql,
   IncludeMembersFilterJaql,
   PivotQueryResultData,
   QueryResultData,
 } from '@sisense/sdk-data';
+import { DimensionalAttribute, filterFactory } from '@sisense/sdk-data';
 import { trackProductEvent } from '@sisense/sdk-tracking';
 import { renderHook, waitFor } from '@testing-library/react';
 import cloneDeep from 'lodash-es/cloneDeep';
@@ -16,12 +15,10 @@ import type { Mock } from 'vitest';
 
 import { type ClientApplication } from '../../../../infra/app/types.js';
 import { useSisenseContext } from '../../../../infra/contexts/sisense-context/sisense-context.js';
-import {
-  WidgetDashboardFilterMode,
-  WidgetDto,
-} from '../../../widgets/components/widget-by-id/types.js';
+import type { WidgetDto } from '../../../widgets/components/widget-by-id/types.js';
+import { WidgetDashboardFilterMode } from '../../../widgets/components/widget-by-id/types.js';
 import { executePivotQuery, executeQuery } from '../../core/execute-query.js';
-import { ExecuteQueryByWidgetIdParams } from '../../types.js';
+import type { ExecuteQueryByWidgetIdParams } from '../../types.js';
 import { useExecuteQueryByWidgetId, useParamsChanged } from './use-execute-query-by-widget-id.js';
 
 vi.mock('../../core/execute-query');
@@ -448,7 +445,7 @@ describe('useExecuteQueryByWidgetId', () => {
         metadata: {
           panels: 123, // invalid widget object structure
         },
-      } as unknown as WidgetDto);
+      });
       const { result } = renderHook(() => useExecuteQueryByWidgetId(params));
 
       expect(result.current.isLoading).toBe(true);

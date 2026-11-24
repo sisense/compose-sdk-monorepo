@@ -28,6 +28,9 @@ export const treemap = defineBuiltInWidget({
         },
         { name: 'value', type: 'measure', minItems: 1, maxItems: 1, canFormat: true },
       ] as const),
+      // The category slot holds the levels of one hierarchy: the clicked level selects.
+      selection: ['category'],
+      selectionMode: 'hierarchyLevel',
     },
   },
   styleOptions: { defaults: TREEMAP_STYLE_DEFAULTS },

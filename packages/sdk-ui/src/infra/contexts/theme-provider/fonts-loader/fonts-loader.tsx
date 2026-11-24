@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 import { useFontsLoader } from '@/infra/contexts/theme-provider/fonts-loader/use-fonts-loader';
-import { ThemeSettingsFont } from '@/types';
+import type { ThemeSettingsFont } from '@/types';
 
 const FontLoaderContext = createContext<{
   loadedFonts: string[];

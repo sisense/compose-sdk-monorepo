@@ -1,19 +1,19 @@
 import { useCallback } from 'react';
 
-import { Attribute, DataSource } from '@sisense/sdk-data';
+import type { Attribute, DataSource } from '@sisense/sdk-data';
 
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 import { TranslatableError } from '@/infra/translation/translatable-error';
 
-import { Hierarchy, HierarchyId } from '../hierarchy-model';
+import type { Hierarchy, HierarchyId } from '../hierarchy-model';
 import { getHierarchyModels } from '../hierarchy-model/get-hierarchy-models';
 
 export interface GetHierarchiesParams {
-  /** The attribute/dimension for which to load hierarchies */
+  /** The attribute/dimension for which to load hierarchies. */
   attribute: Attribute;
-  /** The data source from which to retrieve hierarchies */
+  /** The data source from which to retrieve hierarchies. */
   dataSource?: DataSource;
-  /** The hierarchy IDs to load */
+  /** The hierarchy IDs to load. */
   ids: HierarchyId[];
 }
 

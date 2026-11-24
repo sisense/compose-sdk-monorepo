@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import { ThemeSettingsFont } from '@/types';
+import type { ThemeSettingsFont } from '@/types';
 
-/** Helper to produce a unique string that identifies a font */
+/** Helper to produce a unique string that identifies a font. */
 function getFontIdentifier(font: ThemeSettingsFont): string {
   return `${font.fontFamily}|${font.fontWeight}|${font.fontStyle}`;
 }

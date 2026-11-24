@@ -1,11 +1,11 @@
-import { HttpClient } from '@sisense/sdk-rest-client';
+import type { HttpClient } from '@sisense/sdk-rest-client';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 
 import { Scattermap } from '@/domains/visualizations/components/chart/components/scattermap/scattermap';
-import { ScattermapChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
-import { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor';
+import type { ScattermapChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
+import type { DataTable } from '@/domains/visualizations/core/chart-data-processor/table-processor';
 import { scattermapData } from '@/domains/visualizations/core/chart-data/scattermap-data';
-import { ScattermapChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
+import type { ScattermapChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
 import { type ClientApplication } from '@/infra/app/types';
 import { SisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 

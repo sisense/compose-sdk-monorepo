@@ -4,12 +4,15 @@ import { DateLevels, type Filter } from '@sisense/sdk-data';
 import { formatDate, getDefaultDateFormat } from '@/infra/formatting/format-date.js';
 import { i18nextInstance } from '@/infra/translation/initialize-i18n';
 
-import { formatChipLabel } from './format-chip-label';
+import { formatChipLabel, type NamedElement } from './format-chip-label';
 
 /**
  * Separator between the chip label and the chip value.
  */
 export const FILTER_CHIP_SEPARATOR = ': ';
+
+/** Names an attribute or a measure in a chip; {@link formatChipLabel} by default. */
+export type LabelOf = (element: NamedElement) => string;
 
 /**
  * Minimal structural view of concrete filter subclasses. Only the fields read here are
@@ -102,11 +105,18 @@ function phrase(t: TFunction, key: string, options: Record<string, unknown> = {}
   return t(key, { ...options, interpolation: { escapeValue: false } });
 }
 
-function resolveAttributeName(filter: Filter, attributeName?: string): string {
+/** The pill's phrase for a filter it cannot state. */
+const CUSTOM_FILTER = 'queryDefinition.filterPill.customFilter';
+
+function resolveAttributeName(
+  filter: Filter,
+  attributeName?: string,
+  label: LabelOf = formatChipLabel,
+): string {
   if (attributeName !== undefined) {
     return attributeName;
   }
-  return filter.attribute ? formatChipLabel(filter.attribute) : '';
+  return filter.attribute ? label(filter.attribute) : '';
 }
 
 function asChip(name: string, value: string | undefined): string {
@@ -117,79 +127,91 @@ function asChip(name: string, value: string | undefined): string {
 }
 
 function customChip(t: TFunction, name: string): string {
-  return asChip(name, phrase(t, 'queryDefinition.filterPill.customFilter'));
+  return asChip(name, phrase(t, CUSTOM_FILTER));
 }
 
-function composeFilterLabel(t: TFunction, filter: Filter, attributeName?: string): string {
+function composeFilterLabel(
+  t: TFunction,
+  filter: Filter,
+  attributeName?: string,
+  label: LabelOf = formatChipLabel,
+): string {
   const view = filter as FilterView;
-  const name = resolveChipName(view, attributeName);
+  return asChip(resolveChipName(view, attributeName, label), composeFilterValue(t, view, label));
+}
 
+/**
+ * The chip's value alone: what a nested filter contributes to its parent's chip, never recovered
+ * from a whole chip, whose name may hold the separator itself (`Sales: Revenue`).
+ *
+ * @param t - Translate function.
+ * @param view - The filter to describe.
+ * @param label - Names the measures the value mentions.
+ * @returns The value, or `undefined` when the filter selects nothing.
+ */
+function composeFilterValue(t: TFunction, view: FilterView, label: LabelOf): string | undefined {
   switch (view.filterType) {
     case 'members':
-      return asChip(
-        name,
-        formatMembersValue(
-          t,
-          view.members ?? [],
-          view.config?.excludeMembers === true,
-          view.attribute?.granularity,
-        ),
+      return formatMembersValue(
+        t,
+        view.members ?? [],
+        view.config?.excludeMembers === true,
+        view.attribute?.granularity,
       );
     case 'exclude':
-      return asChip(name, formatExcludeValue(t, view));
+      return formatExcludeValue(t, view, label);
     case 'text':
-      return asChip(name, formatTextValue(t, view));
+      return formatTextValue(t, view);
     case 'numeric':
-      return asChip(name, formatNumericValue(t, view));
+      return formatNumericValue(t, view);
     case 'dateRange':
-      return asChip(name, formatDateRangeValue(t, view));
+      return formatDateRangeValue(t, view);
     case 'relativeDate':
-      return asChip(name, formatRelativeDateValue(t, view));
+      return formatRelativeDateValue(t, view);
     case 'ranking':
-      return asChip(name, formatRankingValue(t, view));
+      return formatRankingValue(t, view, label);
     case FILTER_TYPE_MEASURE_RANKING:
-      return asChip(name, formatRankingValue(t, view));
+      return formatRankingValue(t, view, label);
     case FILTER_TYPE_MEASURE:
-      return asChip(name, formatNumericValue(t, view));
+      return formatNumericValue(t, view);
     case 'logicalAttribute':
-      return asChip(name, formatLogicalAttributeValue(t, view));
+      return formatLogicalAttributeValue(t, view, label);
     case 'cascading':
-      return asChip(name, formatCascadingValue(t, view));
+      return formatCascadingValue(t, view, label);
     case 'empty':
-      return asChip(
-        name,
-        phrase(
-          t,
-          view.not === true
-            ? 'queryDefinition.filterPill.notEmpty'
-            : 'queryDefinition.filterPill.empty',
-        ),
+      return phrase(
+        t,
+        view.not === true
+          ? 'queryDefinition.filterPill.notEmpty'
+          : 'queryDefinition.filterPill.empty',
       );
-    case 'advanced':
-      return customChip(t, name);
     default:
-      return customChip(t, name);
+      return phrase(t, CUSTOM_FILTER);
   }
 }
 
-function resolveChipName(view: FilterView, attributeName?: string): string {
+function resolveChipName(
+  view: FilterView,
+  attributeName?: string,
+  label: LabelOf = formatChipLabel,
+): string {
   if (view.filterType === FILTER_TYPE_MEASURE || view.filterType === FILTER_TYPE_MEASURE_RANKING) {
-    return view.measure ? formatChipLabel(view.measure) : resolveAttributeName(view, attributeName);
+    return view.measure ? label(view.measure) : resolveAttributeName(view, attributeName, label);
   }
   if (view.filterType === 'exclude') {
     const inner = view.filter;
     if (inner) {
-      return resolveChipName(inner, attributeName);
+      return resolveChipName(inner, attributeName, label);
     }
   }
   if (view.filterType === 'cascading') {
     const levels = view.filters ?? view._filters ?? [];
     const leaf = levels[levels.length - 1];
     if (leaf) {
-      return resolveAttributeName(leaf);
+      return resolveAttributeName(leaf, undefined, label);
     }
   }
-  return resolveAttributeName(view, attributeName);
+  return resolveAttributeName(view, attributeName, label);
 }
 
 function negate(t: TFunction, value: string): string {
@@ -223,13 +245,13 @@ function formatMembersValue(
   return excludeMembers ? negate(t, list) : list;
 }
 
-function formatExcludeValue(t: TFunction, view: FilterView): string | undefined {
+function formatExcludeValue(t: TFunction, view: FilterView, label: LabelOf): string | undefined {
   const inner = view.filter;
   if (inner && inner.filterType === 'members') {
     return formatMembersValue(t, inner.members ?? [], true, inner.attribute?.granularity);
   }
   if (inner) {
-    const innerValue = chipValue(composeFilterLabel(t, inner));
+    const innerValue = composeFilterValue(t, inner, label);
     return innerValue ? negate(t, innerValue) : undefined;
   }
   return undefined;
@@ -446,20 +468,24 @@ function normalizeDate(value: Date | string | undefined): string {
   return s.length > 10 && s[10] === 'T' ? s.slice(0, 10) : s;
 }
 
-function formatRankingValue(t: TFunction, view: FilterView): string | undefined {
+function formatRankingValue(t: TFunction, view: FilterView, label: LabelOf): string | undefined {
   const key =
     view.operator === 'bottom'
       ? 'queryDefinition.filterPill.ranking.bottom'
       : 'queryDefinition.filterPill.ranking.top';
   const rank = phrase(t, key, { count: view.count ?? 0 });
-  const measure = view.measure ? formatChipLabel(view.measure) : undefined;
+  const measure = view.measure ? label(view.measure) : undefined;
   if (!measure || view.filterType === FILTER_TYPE_MEASURE_RANKING) {
     return rank;
   }
   return phrase(t, 'queryDefinition.filterPill.ranking.by', { rank, measure });
 }
 
-function formatLogicalAttributeValue(t: TFunction, view: FilterView): string | undefined {
+function formatLogicalAttributeValue(
+  t: TFunction,
+  view: FilterView,
+  label: LabelOf,
+): string | undefined {
   const children = view.filters ?? [];
   if (children.length === 0) {
     return undefined;
@@ -488,7 +514,9 @@ function formatLogicalAttributeValue(t: TFunction, view: FilterView): string | u
       .filter(Boolean);
     return formatTextOperator(t, sharedOp, joinWith(t, joiner, quoted));
   }
-  const clauses = children.map((child) => chipValue(composeFilterLabel(t, child))).filter(Boolean);
+  const clauses = children
+    .map((child) => composeFilterValue(t, child, label))
+    .filter((clause): clause is string => !!clause);
   if (clauses.length === 0) {
     return undefined;
   }
@@ -503,18 +531,15 @@ function logicalJoiner(operator: string | undefined): keyof typeof JOINER_KEYS {
   return 'and';
 }
 
-function formatCascadingValue(t: TFunction, view: FilterView): string | undefined {
+function formatCascadingValue(t: TFunction, view: FilterView, label: LabelOf): string | undefined {
   const levels = view.filters ?? view._filters ?? [];
   const parents = levels.slice(0, -1);
-  const parentNames = parents.map((level) => resolveAttributeName(level)).filter(Boolean);
+  const parentNames = parents
+    .map((level) => resolveAttributeName(level, undefined, label))
+    .filter(Boolean);
   return parentNames.length > 0
     ? phrase(t, 'queryDefinition.filterPill.dependentOn', { parents: parentNames.join(', ') })
     : phrase(t, 'queryDefinition.filterPill.dependentFilter');
-}
-
-function chipValue(fullChip: string): string {
-  const index = fullChip.indexOf(FILTER_CHIP_SEPARATOR);
-  return index === -1 ? fullChip : fullChip.slice(index + FILTER_CHIP_SEPARATOR.length);
 }
 
 function formatValuesList(t: TFunction, values: string[]): string {
@@ -540,16 +565,42 @@ function formatValuesList(t: TFunction, values: string[]): string {
  * @param filter - Filter instance to describe.
  * @param attributeName - Optional display name override (for example, an i18n date-level label).
  * @param t - Optional translate function for the chip value; defaults to the sdk-ui i18n instance.
+ * @param label - Names the attributes and measures the chip mentions; the chip label rule
+ *   (`formatChipLabel`) by default. A host that shows names as written passes its own.
  * @returns Readable chip text, or an empty string when the filter should render no chip.
  */
 export function toReadableFilterLabel(
   filter: Filter,
   attributeName?: string,
   t: TFunction = i18nextInstance.t,
+  label: LabelOf = formatChipLabel,
 ): string {
   try {
-    return composeFilterLabel(t, filter, attributeName);
+    return composeFilterLabel(t, filter, attributeName, label);
   } catch {
-    return customChip(t, resolveAttributeName(filter, attributeName));
+    return customChip(t, resolveAttributeName(filter, attributeName, label));
+  }
+}
+
+/**
+ * A filter's value alone, as its chip states it after the name: for a host that already names the
+ * column or measure the filter is on, such as a formula token's card. Unlike passing an empty name
+ * to {@link toReadableFilterLabel}, it leaves out the name a measure, measure-ranking or cascading
+ * filter takes from the filter itself.
+ * @param filter - Filter instance to describe.
+ * @param t - Optional translate function; defaults to the sdk-ui i18n instance.
+ * @param label - Names the measures the value mentions; the chip label rule (`formatChipLabel`) by
+ *   default.
+ * @returns The value, or an empty string when the filter selects nothing (include-all).
+ */
+export function toReadableFilterValue(
+  filter: Filter,
+  t: TFunction = i18nextInstance.t,
+  label: LabelOf = formatChipLabel,
+): string {
+  try {
+    return composeFilterValue(t, filter, label) ?? '';
+  } catch {
+    return phrase(t, CUSTOM_FILTER);
   }
 }

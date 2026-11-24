@@ -1,14 +1,5 @@
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnDestroy,
-  Output,
-  ViewChild,
-} from '@angular/core';
+import type { AfterViewInit, ElementRef, OnChanges, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { ContextMenu as ContextMenuPreact, type ContextMenuProps } from '@sisense/sdk-ui-preact';
 import { ComponentAdapter, createWrapperElement } from '@sisense/sdk-ui-preact/internal';
 
@@ -26,7 +17,7 @@ import { ThemeService } from '../services/theme.service';
 import type { ArgumentsAsObject } from '../types/utility-types';
 
 /**
- * Context Menu Component
+ * Context Menu Component.
  *
  * @group Drilldown
  * @public
@@ -75,18 +66,18 @@ export class ContextMenuComponent implements AfterViewInit, OnChanges, OnDestroy
   /**
    * Constructor for the `ContextMenuComponent`.
    *
-   * @param sisenseContextService - Sisense context service
-   * @param themeService - Theme service
+   * @param sisenseContextService - Sisense context service.
+   * @param themeService - Theme service.
    */
   constructor(
     /**
-     * Sisense context service
+     * Sisense context service.
      *
      * @category Constructor
      */
     public sisenseContextService: SisenseContextService,
     /**
-     * Theme service
+     * Theme service.
      *
      * @category Constructor
      */

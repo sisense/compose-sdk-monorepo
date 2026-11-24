@@ -1,19 +1,19 @@
 import { useMemo } from 'react';
 import { useCallback } from 'react';
 
-import { ChartRendererProps } from '@/domains/visualizations/components/chart/types.js';
+import type { ChartRendererProps } from '@/domains/visualizations/components/chart/types.js';
 import { getPaletteColor } from '@/domains/visualizations/core/chart-data-options/coloring/utils.js';
-import {
+import type {
   AreamapChartDataOptionsInternal,
   ChartDataOptionsInternal,
 } from '@/domains/visualizations/core/chart-data-options/types.js';
 import { getDataOptionTitle } from '@/domains/visualizations/core/chart-data-options/utils.js';
-import { ChartData } from '@/domains/visualizations/core/chart-data/types.js';
-import { DesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
+import type { ChartData } from '@/domains/visualizations/core/chart-data/types.js';
+import type { DesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { AreamapDataPointEventHandler } from '@/props.js';
+import type { AreamapDataPointEventHandler } from '@/props.js';
 
-import { AreamapChartDesignOptions, AreamapData, GeoDataElement } from '../types.js';
+import type { AreamapChartDesignOptions, AreamapData, GeoDataElement } from '../types.js';
 import { AreamapMap } from './areamap-map.js';
 import { getAreamapDataPoint } from './areamap-utils.js';
 import { useGeoJson } from './use-geo-json.js';

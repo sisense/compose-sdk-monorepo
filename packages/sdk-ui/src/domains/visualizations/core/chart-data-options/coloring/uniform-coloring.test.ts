@@ -1,4 +1,4 @@
-import { UniformDataColorOptions } from '../../../../../types';
+import type { UniformDataColorOptions } from '../../../../../types';
 import { getUniformColoringFunction, getUniformColorOptionsFromString } from './uniform-coloring';
 
 describe('getUniformColorOptionsFromString', () => {

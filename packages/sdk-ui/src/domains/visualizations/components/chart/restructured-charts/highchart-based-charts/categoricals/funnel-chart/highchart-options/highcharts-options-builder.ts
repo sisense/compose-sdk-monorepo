@@ -4,7 +4,7 @@ import { formatFunnelChartData } from '@/domains/visualizations/core/chart-optio
 import { getLegendSettings } from '@/domains/visualizations/core/chart-options-processor/translations/legend-section.js';
 import { determineHighchartsChartType } from '@/domains/visualizations/core/chart-options-processor/translations/translations-to-highcharts.js';
 
-import { HighchartsOptionsBuilder } from '../../../types.js';
+import type { HighchartsOptionsBuilder } from '../../../types.js';
 
 export const funnelHighchartsOptionsBuilder: HighchartsOptionsBuilder<'funnel'> = {
   getChart: function (ctx) {

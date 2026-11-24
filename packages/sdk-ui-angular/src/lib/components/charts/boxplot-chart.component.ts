@@ -2,11 +2,11 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { type BoxplotChartProps as BoxplotChartPropsPreact } from '@sisense/sdk-ui-preact';
 
 import { type ChartType } from '../../sdk-ui-core-exports';
-import {
+import type {
   BoxplotChartEventProps,
   WithoutPreactChartEventProps,
 } from '../../types/chart-event-props';
-import { BoxplotDataPointEvent, BoxplotDataPointsEvent } from '../../types/data-point';
+import type { BoxplotDataPointEvent, BoxplotDataPointsEvent } from '../../types/data-point';
 
 /**
  * Props of the {@link BoxplotChartComponent}.

@@ -1,4 +1,4 @@
-import { StackableChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
+import type { StackableChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
 
 // Rotation angle thresholds for total label spacing calculations
 const LABEL_ROTATION_THRESHOLD = {

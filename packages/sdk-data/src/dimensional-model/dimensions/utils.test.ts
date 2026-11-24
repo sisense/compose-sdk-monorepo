@@ -1,4 +1,4 @@
-import { DataSourceField } from '../types.js';
+import type { DataSourceField } from '../types.js';
 import { sampleEcommerceFields } from './__mocks__/sample-ecommerce-fields.js';
 import { getDimensionsFromDataSourceFields } from './utils.js';
 

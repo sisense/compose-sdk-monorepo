@@ -14,7 +14,7 @@ Date configurations.
 
 **fiscalMonth**: [`MonthOfYear`](type-alias.MonthOfYear.md)
 
-First month of the fiscal year that is configured
+First month of the fiscal year that is configured.
 
 ***
 
@@ -22,7 +22,7 @@ First month of the fiscal year that is configured
 
 **isFiscalOn**: `boolean`
 
-Boolean flag whether fiscal year is enabled
+Boolean flag whether fiscal year is enabled.
 
 ***
 

@@ -30,8 +30,8 @@ Defines the visual pattern of the line.
 Style of the line end caps.
 
 Controls how the ends of lines are rendered:
-- `'Round'`: Rounded ends for a softer appearance
-- `'Square'`: Sharp, flat ends for a crisp appearance
+- `'Round'`: Rounded ends for a softer appearance.
+- `'Square'`: Sharp, flat ends for a crisp appearance.
 
 ***
 

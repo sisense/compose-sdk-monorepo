@@ -7,7 +7,7 @@ import {
 } from '@/domains/visualizations/core/chart-options-processor/translations/pie-series.js';
 import { determineHighchartsChartType } from '@/domains/visualizations/core/chart-options-processor/translations/translations-to-highcharts.js';
 
-import { HighchartsOptionsBuilder } from '../../../types.js';
+import type { HighchartsOptionsBuilder } from '../../../types.js';
 
 export const pieHighchartsOptionsBuilder: HighchartsOptionsBuilder<'pie'> = {
   getChart: function (ctx) {

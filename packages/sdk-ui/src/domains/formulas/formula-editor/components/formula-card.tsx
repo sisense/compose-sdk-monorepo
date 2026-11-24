@@ -1,11 +1,13 @@
-/* eslint-disable i18next/no-literal-string -- design impl: user-facing strings pending i18n wiring */
 import styled from '@emotion/styled';
 
+import type { ValidateFormulaOptions } from '../core/client-validation';
 import { CodeEditor, type CodeEditorHandle } from '../engine/code-editor';
+import type { FormulaSuggestions } from '../engine/codemirror/autocomplete';
+import { useEditorTranslation } from '../hooks/use-editor-translation';
 import { tokens as T } from '../tokens';
 import type { FormulaColumn, FunctionEntry } from '../types';
 import { sweep } from './common-styles';
-import { CloseIcon, FormatIcon, RedoIcon, SparkleIcon, UndoIcon, WarningIcon } from './icons';
+import { CloseIcon, FormatIcon, RedoIcon, SparkleIcon, UndoIcon } from './icons';
 
 /**
  * State of the read-only "explain" row shown above the validation footer.
@@ -26,15 +28,24 @@ export interface FormulaCardProps {
   editorRef: React.Ref<CodeEditorHandle>;
   value: string;
   onChange: (v: string) => void;
-  onCursorChange: (p: { line: number; column: number }) => void;
   onHistoryChange: (s: { canUndo: boolean; canRedo: boolean }) => void;
+  /** Which formula the editor holds; see `CodeEditorProps.historyKey`. */
+  historyKey?: string;
   editable?: boolean;
   catalog: FunctionEntry[];
   columns: FormulaColumn[];
+  /** Passed to the editor's lint; see `CodeEditorProps.validation`. */
+  validation?: ValidateFormulaOptions;
   columnsWithFilters?: string[];
+  /** Each filter in words, by column name: the tooltip of the chip's funnel. */
+  filterTexts?: Readonly<Record<string, string>>;
   onChipClick: (name: string, el: HTMLElement, from: number) => void;
   onChipHover?: (name: string, el: HTMLElement, from: number) => void;
   onChipHoverEnd?: () => void;
+  /** See `CodeEditorProps.otherCardOpen`. */
+  otherCardOpen?: boolean;
+  /** See `CodeEditorProps.suggestions`. */
+  suggestions?: FormulaSuggestions;
   placeholder?: string;
 
   decide?: boolean;
@@ -48,7 +59,6 @@ export interface FormulaCardProps {
   onReject?: () => void;
 
   statusKind: 'valid' | 'empty' | 'error';
-  cursorText: string;
   errorCount?: number;
   errorMessage?: string | null;
   isValidating?: boolean;
@@ -79,12 +89,12 @@ export function FormulaCard(props: FormulaCardProps) {
     onAccept,
     onReject,
     statusKind,
-    cursorText,
     errorCount,
     errorMessage,
     explainEnabled,
     explain,
   } = props;
+  const { t } = useEditorTranslation();
 
   return (
     <Card $decide={decide}>
@@ -97,34 +107,42 @@ export function FormulaCard(props: FormulaCardProps) {
       {decide ? (
         <DecideHeader>
           <SparkleIcon color={T.brand800} />
-          <AiLabel>AI suggestion</AiLabel>
-          <NotInsertedPill title="Not inserted yet · read-only">
-            Not inserted yet · read-only
+          <AiLabel>{t('formulaEditor.ai.suggestion.title')}</AiLabel>
+          <NotInsertedPill title={t('formulaEditor.ai.suggestion.notInserted')}>
+            {t('formulaEditor.ai.suggestion.notInserted')}
           </NotInsertedPill>
           <Spacer />
           <AcceptButton type="button" onClick={onAccept}>
-            Accept
+            {t('formulaEditor.ai.suggestion.accept')}
           </AcceptButton>
           <RejectButton
             type="button"
-            title="Reject — restore the formula from before the prompt"
+            title={t('formulaEditor.ai.suggestion.rejectHint')}
             onClick={onReject}
           >
-            Reject
+            {t('formulaEditor.ai.suggestion.reject')}
           </RejectButton>
         </DecideHeader>
       ) : (
         <Toolbar>
-          <Overline>Formula</Overline>
+          <Overline>{t('formulaEditor.formulaCard.toolbar.title')}</Overline>
           <Spacer as="div" />
-          <IconBtn title="Undo (Ctrl+Z)" disabled={!canUndo} onClick={onUndo}>
+          <IconBtn
+            title={t('formulaEditor.formulaCard.toolbar.undo')}
+            disabled={!canUndo}
+            onClick={onUndo}
+          >
             <UndoIcon color={T.iconPrimary} />
           </IconBtn>
-          <IconBtn title="Redo (Ctrl+Y)" disabled={!canRedo} onClick={onRedo}>
+          <IconBtn
+            title={t('formulaEditor.formulaCard.toolbar.redo')}
+            disabled={!canRedo}
+            onClick={onRedo}
+          >
             <RedoIcon color={T.iconPrimary} />
           </IconBtn>
           <ToolbarDivider />
-          <IconBtn title="Format formula (Shift+Alt+F)" onClick={onFormat}>
+          <IconBtn title={t('formulaEditor.formulaCard.toolbar.format')} onClick={onFormat}>
             <FormatIcon color={T.iconPrimary} />
           </IconBtn>
         </Toolbar>
@@ -135,15 +153,19 @@ export function FormulaCard(props: FormulaCardProps) {
           ref={editorRef}
           value={props.value}
           onChange={props.onChange}
-          onCursorChange={props.onCursorChange}
           onHistoryChange={props.onHistoryChange}
+          historyKey={props.historyKey}
           editable={props.editable ?? !decide}
           catalog={props.catalog}
           columns={props.columns}
+          validation={props.validation}
           columnsWithFilters={props.columnsWithFilters}
+          filterTexts={props.filterTexts}
           onChipClick={props.onChipClick}
           onChipHover={props.onChipHover}
           onChipHoverEnd={props.onChipHoverEnd}
+          otherCardOpen={props.otherCardOpen}
+          suggestions={props.suggestions}
           placeholder={props.placeholder}
           autoFocus
         />
@@ -153,24 +175,21 @@ export function FormulaCard(props: FormulaCardProps) {
         <ExplainRow>
           <ExplainIcon color={T.brand800} />
           <ExplainText>
-            <ExplainTitle>How this formula works</ExplainTitle>
+            <ExplainTitle>{t('formulaEditor.ai.explain.title')}</ExplainTitle>
             <ExplainBody>
-              {explain.busy && 'Explaining…'}
+              {explain.busy && t('formulaEditor.ai.explain.busy')}
               {!explain.busy && explain.error && <ExplainError>{explain.error}</ExplainError>}
               {!explain.busy && !explain.error && explain.result}
             </ExplainBody>
           </ExplainText>
-          <ExplainClose type="button" title="Close explanation" onClick={explain.onClose}>
+          <ExplainClose
+            type="button"
+            title={t('formulaEditor.ai.explain.close')}
+            onClick={explain.onClose}
+          >
             <CloseIcon size={14} color={T.brand800} />
           </ExplainClose>
         </ExplainRow>
-      )}
-
-      {statusKind === 'error' && errorMessage && (
-        <ErrorRow>
-          <ErrorIcon color={T.negative} />
-          <ErrorText>{errorMessage}</ErrorText>
-        </ErrorRow>
       )}
 
       <Footer>
@@ -178,28 +197,34 @@ export function FormulaCard(props: FormulaCardProps) {
           <>
             <StatusPill $color={T.positiveText}>
               <StatusDot $color={T.positive} />
-              Valid
+              {t('formulaEditor.formulaCard.status.valid')}
             </StatusPill>
-            <CursorText>{cursorText}</CursorText>
           </>
         )}
         {statusKind === 'empty' && (
           <>
             <StatusPill $color={T.textTertiary}>
               <StatusDot $color={T.borderStrong} />
-              Empty formula
+              {t('formulaEditor.formulaCard.status.empty')}
             </StatusPill>
-            <CursorText>{cursorText}</CursorText>
           </>
         )}
         {statusKind === 'error' && (
-          <>
-            <StatusPill $color={T.negative}>
-              <StatusDot $color={T.negative} />
-              {errorCount === 1 ? '1 error' : `${errorCount} errors`}
-            </StatusPill>
-            <CursorText>{cursorText}</CursorText>
-          </>
+          // The message and the count in one line, where a separate band and a second line said
+          // the same thing twice.
+          <ErrorPill $color={T.negative}>
+            <StatusDot $color={T.negative} />
+            <StatusMessage>
+              {errorMessage && errorCount !== undefined && errorCount > 1
+                ? t('formulaEditor.formulaCard.status.errorWithMore', {
+                    message: errorMessage,
+                    count: errorCount - 1,
+                    interpolation: { escapeValue: false },
+                  })
+                : errorMessage ||
+                  t('formulaEditor.formulaCard.status.errorCount', { count: errorCount })}
+            </StatusMessage>
+          </ErrorPill>
         )}
         <Spacer />
 
@@ -209,13 +234,13 @@ export function FormulaCard(props: FormulaCardProps) {
             disabled={decide || statusKind === 'empty'}
             title={
               statusKind === 'empty'
-                ? 'Write a formula to explain it'
-                : 'Explain the current formula'
+                ? t('formulaEditor.ai.explain.hintEmpty')
+                : t('formulaEditor.ai.explain.hint')
             }
             onClick={explain.onToggle}
           >
-            <SparkleIcon size={13} color={explain.active ? T.brand800 : T.iconPrimary} />
-            Explain
+            <SparkleIcon size={16} color={explain.active ? T.brand800 : T.iconPrimary} />
+            {t('formulaEditor.ai.explain.button')}
           </ToggleBtn>
         )}
       </Footer>
@@ -338,29 +363,34 @@ const AcceptButton = styled.button`
   background: ${T.brand};
   border-radius: ${T.radiusS};
   font-family: ${T.fontUi};
-  font-size: 12px;
-  color: ${T.textPrimary};
+  font-size: 13px;
+  color: ${T.brandText};
   cursor: pointer;
 `;
 const RejectButton = styled(AcceptButton)`
   padding: 0 14px;
-  background: ${T.borderSubtle};
+  background: ${T.secondaryFill};
+  color: ${T.secondaryText};
 `;
 const Toolbar = styled.div`
   flex: none;
-  height: 38px;
+  /* 36px, so the line under it meets the line under the panel's tabs beside it (6px of padding, the
+     card's border, this row and its own border make 44). */
+  height: 36px;
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 0 8px 0 16px;
+  /* The 26px buttons sit 5px from the top and the bottom, and 5px from the card's right edge, so the
+     last glyph (5.5px inside its button) is as far from the card's top as from its side. */
+  padding: 0 5px 0 16px;
   border-bottom: 1px solid ${T.borderSubtle};
 `;
 const Overline = styled.div`
+  /* A panel's title in the regular body text style. */
   font-family: ${T.fontUi};
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: ${T.textSecondary};
+  font-size: 13px;
+  font-weight: 400;
+  color: ${T.textPrimary};
 `;
 const ToolbarDivider = styled.div`
   width: 1px;
@@ -380,7 +410,7 @@ const IconButton = styled.button`
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background: rgba(19, 29, 36, 0.04);
+    background: ${T.hover};
   }
   &:disabled {
     opacity: 0.38;
@@ -419,7 +449,7 @@ const ExplainTitle = styled.div`
 const ExplainBody = styled.div`
   margin-top: 6px;
   font-family: ${T.fontUi};
-  font-size: 12px;
+  font-size: 13px;
   line-height: 18px;
   color: ${T.textPrimary};
 `;
@@ -438,25 +468,6 @@ const ExplainClose = styled.button`
   justify-content: center;
   cursor: pointer;
 `;
-const ErrorRow = styled.div`
-  flex: none;
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 8px 14px;
-  background: ${T.negativeBg};
-  border-top: 1px solid ${T.borderSubtle};
-`;
-const ErrorIcon = styled(WarningIcon)`
-  margin-top: 2px;
-  flex: none;
-`;
-const ErrorText = styled.div`
-  font-family: ${T.fontUi};
-  font-size: 12px;
-  line-height: 18px;
-  color: ${T.textPrimary};
-`;
 const Footer = styled.div`
   flex: none;
   display: flex;
@@ -471,7 +482,7 @@ const StatusPill = styled.span<{ $color: string }>`
   align-items: center;
   gap: 6px;
   font-family: ${T.fontUi};
-  font-size: 12px;
+  font-size: 11px;
   color: ${({ $color }) => $color};
 `;
 const StatusDot = styled.span<{ $color: string }>`
@@ -480,10 +491,23 @@ const StatusDot = styled.span<{ $color: string }>`
   border-radius: 50%;
   background: ${({ $color }) => $color};
 `;
-const CursorText = styled.span`
-  font-family: ${T.fontUi};
-  font-size: 12px;
-  color: ${T.textTertiary};
+/** An error's line height; its message stops at three of them. */
+const ERROR_LINE = 15;
+// An error's message (a server's can run long) scrolls past three lines, so the formula keeps its
+// room; the dot stays by the first line.
+const ErrorPill = styled(StatusPill)`
+  align-items: flex-start;
+  min-width: 0;
+  & > :first-child {
+    flex: none;
+    margin-top: ${(ERROR_LINE - 7) / 2}px;
+  }
+`;
+const StatusMessage = styled.span`
+  max-height: ${3 * ERROR_LINE}px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  line-height: ${ERROR_LINE}px;
 `;
 const ToggleButton = styled.button<{ $on: boolean }>`
   display: flex;
@@ -493,7 +517,7 @@ const ToggleButton = styled.button<{ $on: boolean }>`
   padding: 0 10px;
   border-radius: ${T.radiusS};
   font-family: ${T.fontUi};
-  font-size: 12px;
+  font-size: 13px;
   color: ${T.textPrimary};
   border: 1px solid ${({ $on }) => ($on ? T.brand : T.borderDefault)};
   background: ${({ $on }) => ($on ? T.brand50 : T.bgPrimary)};

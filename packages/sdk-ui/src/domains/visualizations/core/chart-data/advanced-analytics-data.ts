@@ -8,14 +8,14 @@ import {
   rangeTitle,
 } from '@/domains/visualizations/core/chart-options-processor/advanced-chart-options';
 
-import {
+import type {
   CartesianChartDataOptionsInternal,
   RangeChartDataOptionsInternal,
   StyledMeasureColumn,
 } from '../chart-data-options/types';
-import { DataTable } from '../chart-data-processor/table-processor';
+import type { DataTable } from '../chart-data-processor/table-processor';
 import { rangeData } from './range-data.js';
-import { CartesianChartData } from './types.js';
+import type { CartesianChartData } from './types.js';
 
 export const isForecastChart = (dataOptions: CartesianChartDataOptionsInternal) => {
   const rangeOptions = dataOptions as unknown as RangeChartDataOptionsInternal;

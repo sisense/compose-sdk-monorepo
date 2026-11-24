@@ -2,26 +2,28 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context.js';
 
-import { TableDesignOptions } from '../../../core/chart-options-processor/translations/design-options.js';
 import { DataTableWrapper } from './data-table-wrapper.js';
 import { formatNumbers } from './helpers/format-numbers.js';
 import styles from './styles/table-chart.module.scss';
-import { TableProps } from './types.js';
+import type { TableProps } from './types.js';
 
 /**
  * PureTable Component. Table without any data fetch or aggregation logic.
  *
- * @returns Pure Table component
+ * @param props - See {@link TableProps}.
+ * @returns Pure Table component.
  */
-export const PureTable = ({
-  dataTable,
-  dataOptions,
-  designOptions = {} as TableDesignOptions,
-  onSortUpdate,
-  themeSettings,
-  width = 400,
-  height = 500,
-}: TableProps) => {
+export const PureTable = (props: TableProps) => {
+  const {
+    dataTable,
+    dataOptions,
+    designOptions = {},
+    onSortUpdate,
+    themeSettings,
+    width = 400,
+    height = 500,
+    onLayoutChange,
+  } = props;
   const { app } = useSisenseContext();
   const defaultNumberFormattingEnabled =
     app?.settings?.chartConfig?.defaultNumberFormatting?.enabled ?? true;
@@ -57,6 +59,7 @@ export const PureTable = ({
         width={width}
         customStyles={customStyles}
         themeSettings={themeSettings}
+        onLayoutChange={onLayoutChange}
       />
     </div>
   );

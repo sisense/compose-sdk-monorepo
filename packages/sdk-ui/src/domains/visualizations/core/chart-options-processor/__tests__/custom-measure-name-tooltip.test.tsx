@@ -3,7 +3,8 @@ import { vi } from 'vitest';
 
 import type { HighchartsOptions } from '@/domains/visualizations/core/chart-options-processor/chart-options-service';
 import type { HighchartsDataPointContext } from '@/domains/visualizations/core/chart-options-processor/translations/tooltip-utils';
-import { CartesianChartDataOptions, LineChart } from '@/index';
+import type { CartesianChartDataOptions } from '@/index';
+import { LineChart } from '@/index';
 
 /**
  * Regression coverage for a custom `name` on a value's styled measure column: the tooltip resolves

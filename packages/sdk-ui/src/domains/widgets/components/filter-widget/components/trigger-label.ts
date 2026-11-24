@@ -42,14 +42,14 @@ export type MembersTriggerLabelInput = {
  * exclusions as selected)
  * - Empty include → placeholder
  * - Include mode → up to three titles, else `"N selected"`, unless the caller supplies
- * its own presentation through `formatIncludedTitles`
+ * its own presentation through `formatIncludedTitles`.
  *
  * This is the single source of truth for *which* label a trigger shows. Only the
  * include-mode presentation is delegated, and only when asked: exclude mode has no
  * names to give, so a caller cannot reword it into something that reports exclusions
  * as selections.
- * @param input - The selection, the localized strings, and the optional include-mode renderer
- * @returns Trigger display string
+ * @param input - The selection, the localized strings, and the optional include-mode renderer.
+ * @returns Trigger display string.
  */
 export function getMembersFilterSelectTriggerLabel({
   selectedMembers,

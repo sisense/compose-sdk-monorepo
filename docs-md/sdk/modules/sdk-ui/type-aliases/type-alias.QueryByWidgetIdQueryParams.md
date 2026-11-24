@@ -35,7 +35,7 @@ export default CodeExample;
 
 **pivotQuery**: [`ExecutePivotQueryParams`](../interfaces/interface.ExecutePivotQueryParams.md) \| `undefined`
 
-Query parameters constructed over the pivot table widget
+Query parameters constructed over the pivot table widget.
 
 ***
 
@@ -43,4 +43,4 @@ Query parameters constructed over the pivot table widget
 
 **query**: [`ExecuteQueryParams`](../interfaces/interface.ExecuteQueryParams.md) \| `undefined`
 
-Query parameters constructed over the chart widget
+Query parameters constructed over the chart widget.

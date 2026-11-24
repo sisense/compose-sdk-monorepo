@@ -1,16 +1,22 @@
-import { measureFactory } from '@sisense/sdk-data';
+import { measureFactory, type PivotRowsSort } from '@sisense/sdk-data';
 
 import { Commerce } from '@/__test-helpers__/sample-ecommerce';
 import type {
+  PivotTableDataOptions,
   SankeyChartDataOptions,
   TableDataOptionsInternal,
 } from '@/domains/visualizations/core/chart-data-options/types.js';
-import { createDataOptionsFromPanels } from '@/domains/widgets/components/widget-by-id/translate-widget-data-options';
+import {
+  createDataOptionsFromPanels,
+  extractDataOptions,
+} from '@/domains/widgets/components/widget-by-id/translate-widget-data-options';
+import type { Panel, PanelItem } from '@/domains/widgets/components/widget-by-id/types';
 import type { GenericDataOptions, KpiChartDataOptions } from '@/types';
 
 import {
   toCustomWidgetPanels,
   toKpiPanels,
+  toPivotTablePanels,
   toSankeyPanels,
   toTablePanels,
 } from './to-widget-dto-panels';
@@ -29,9 +35,7 @@ describe('custom widget panel name round trip', () => {
     const loaded = saveAndLoad(dataOptions);
 
     expect(Object.keys(loaded)).toEqual(['breakBy']);
-    expect(toCustomWidgetPanels(loaded as GenericDataOptions).map((p) => p.name)).toEqual([
-      'breakBy',
-    ]);
+    expect(toCustomWidgetPanels(loaded).map((p) => p.name)).toEqual(['breakBy']);
   });
 
   // Without a saved panels snapshot (a widget created in the SDK). A widget loaded from Fusion
@@ -52,14 +56,14 @@ describe('toCustomWidgetPanels', () => {
   });
 
   it('returns an empty array when dataOptions is an empty object', () => {
-    expect(toCustomWidgetPanels({} as GenericDataOptions)).toEqual([]);
+    expect(toCustomWidgetPanels({})).toEqual([]);
   });
 
   it('emits one panel per dataOptions key, preserving the key as the panel name', () => {
     const dataOptions: GenericDataOptions = {
       category: [{ column: Commerce.AgeRange }],
       breakBy: [{ column: Commerce.Condition }],
-    } as unknown as GenericDataOptions;
+    };
 
     const panels = toCustomWidgetPanels(dataOptions);
 
@@ -71,7 +75,7 @@ describe('toCustomWidgetPanels', () => {
     const dataOptions: GenericDataOptions = {
       category: [{ column: Commerce.AgeRange }],
       filters: [{ column: Commerce.Condition }],
-    } as unknown as GenericDataOptions;
+    };
 
     const panels = toCustomWidgetPanels(dataOptions);
 
@@ -82,7 +86,7 @@ describe('toCustomWidgetPanels', () => {
   it('produces an attribute panel item carrying the attribute JAQL', () => {
     const dataOptions: GenericDataOptions = {
       category: [{ column: Commerce.AgeRange }],
-    } as unknown as GenericDataOptions;
+    };
 
     const [panel] = toCustomWidgetPanels(dataOptions);
 
@@ -96,7 +100,7 @@ describe('toCustomWidgetPanels', () => {
     const sumRevenue = measureFactory.sum(Commerce.Revenue, 'Total Revenue');
     const dataOptions: GenericDataOptions = {
       value: [{ column: sumRevenue }],
-    } as unknown as GenericDataOptions;
+    };
 
     const [panel] = toCustomWidgetPanels(dataOptions);
 
@@ -120,7 +124,7 @@ describe('toCustomWidgetPanels', () => {
   it('emits an empty items array for keys with no columns', () => {
     const dataOptions: GenericDataOptions = {
       category: [],
-    } as unknown as GenericDataOptions;
+    };
 
     const panels = toCustomWidgetPanels(dataOptions);
 
@@ -290,6 +294,21 @@ describe('toKpiPanels', () => {
     expect((panels[0].items[0].jaql as { agg?: string }).agg).toBe('sum');
   });
 
+  it.each([true, false])(
+    "writes the value's treatNullDataAsZeros %s as the value item's format.nullzero",
+    (treatNullDataAsZeros) => {
+      const panels = toKpiPanels({ value: { column: sumRevenue, treatNullDataAsZeros } });
+
+      expect(panels[0].items[0].format?.nullzero).toBe(treatNullDataAsZeros);
+    },
+  );
+
+  it('writes no format.nullzero when the value leaves treatNullDataAsZeros unset', () => {
+    const panels = toKpiPanels({ value: sumRevenue });
+
+    expect(panels[0].items[0].format ?? {}).not.toHaveProperty('nullzero');
+  });
+
   it('leaves category, target and comparisonValue empty when only value is set', () => {
     const panels = toKpiPanels({ value: sumRevenue });
 
@@ -377,5 +396,173 @@ describe('toKpiPanels', () => {
 
     expect(panels[2].items).toEqual([]);
     expect(panels[3].items).toEqual([]);
+  });
+});
+
+describe('toPivotTablePanels sorting', () => {
+  const sumCost = measureFactory.sum(Commerce.Cost, 'Total Cost');
+  const sumQuantity = measureFactory.sum(Commerce.Quantity, 'Total Quantity');
+
+  const itemsOf = (panels: Panel[], name: string): PanelItem[] =>
+    panels.find((panel) => panel.name === name)?.items ?? [];
+  const titleOf = (item: PanelItem) => (item.jaql as { title?: string }).title;
+  const jaqlOf = (item: PanelItem) =>
+    item.jaql as PanelItem['jaql'] & { sort?: unknown; sortDetails?: Record<string, unknown> };
+
+  // Rebuilds the data options the way loading a saved widget does, so a write → read round trip
+  // can be compared with what was written.
+  const readBack = (panels: Panel[]) =>
+    extractDataOptions('pivot2', panels, {}) as PivotTableDataOptions;
+
+  it('numbers field across rows, then columns, then values', () => {
+    const panels = toPivotTablePanels({
+      rows: [Commerce.Gender, Commerce.Condition],
+      columns: [Commerce.AgeRange],
+      values: [sumCost, sumQuantity],
+    });
+
+    expect(
+      panels.flatMap((panel) => panel.items).map((item) => [titleOf(item), item.field]),
+    ).toEqual([
+      ['Gender', { id: '[Commerce.Gender]', index: 0 }],
+      ['Condition', { id: '[Commerce.Condition]', index: 1 }],
+      ['Age Range', { id: '[Commerce.Age Range]', index: 2 }],
+      ['Total Cost', { id: '[Commerce.Cost]_sum', index: 3 }],
+      ['Total Quantity', { id: '[Commerce.Quantity]_sum', index: 4 }],
+    ]);
+  });
+
+  it('points a sort by the second value at that value, in Fusion numbering', () => {
+    const panels = toPivotTablePanels({
+      rows: [
+        { column: Commerce.Gender, sortType: { direction: 'sortDesc', by: { valuesIndex: 1 } } },
+      ],
+      columns: [Commerce.AgeRange],
+      values: [sumCost, sumQuantity],
+    });
+
+    const sortedValue = itemsOf(panels, 'values')[1];
+    expect(sortedValue.field).toEqual({ id: '[Commerce.Quantity]_sum', index: 3 });
+    expect(jaqlOf(sortedValue).sortDetails).toEqual({
+      dir: 'desc',
+      field: 3,
+      initialized: true,
+      sortingLastDimension: true,
+    });
+    // Fusion rebuilds a `sortDetails` whose item's `jaql.sort` is not its own `dir`.
+    expect(jaqlOf(sortedValue).sort).toBe('desc');
+    expect(jaqlOf(itemsOf(panels, 'values')[0]).sortDetails).toBeUndefined();
+  });
+
+  it('writes sortDetails for a sort by the row itself, pointing at the row', () => {
+    const panels = toPivotTablePanels({
+      rows: [{ column: Commerce.Gender, sortType: { direction: 'sortAsc' } }],
+      columns: [],
+      values: [sumCost],
+    });
+
+    const row = itemsOf(panels, 'rows')[0];
+    expect(jaqlOf(row).sort).toBe('asc');
+    expect(jaqlOf(row).sortDetails).toEqual({
+      dir: 'asc',
+      field: 0,
+      initialized: true,
+      sortingLastDimension: true,
+    });
+  });
+
+  it('keeps a non-last row sorted by a value on that row, with an empty measurePath', () => {
+    const panels = toPivotTablePanels({
+      rows: [
+        { column: Commerce.Gender, sortType: { direction: 'sortDesc', by: { valuesIndex: 0 } } },
+        Commerce.Condition,
+      ],
+      columns: [],
+      values: [sumCost],
+    });
+
+    expect(jaqlOf(itemsOf(panels, 'rows')[0]).sortDetails).toEqual({
+      dir: 'desc',
+      field: 2,
+      initialized: true,
+      measurePath: {},
+    });
+    expect(jaqlOf(itemsOf(panels, 'values')[0]).sortDetails).toBeUndefined();
+  });
+
+  it('keys measurePath by the column item field index', () => {
+    const panels = toPivotTablePanels({
+      rows: [
+        {
+          column: Commerce.Gender,
+          sortType: { direction: 'sortAsc', by: { valuesIndex: 0, columnsMembersPath: ['19-24'] } },
+        },
+      ],
+      columns: [Commerce.AgeRange],
+      values: [sumCost],
+    });
+
+    expect(jaqlOf(itemsOf(panels, 'values')[0]).sortDetails).toMatchObject({
+      field: 2,
+      measurePath: { 1: '19-24' },
+    });
+  });
+
+  // The reader always fills `columnsMembersPath`, so a sort written without one reads back with
+  // an empty path; everything else is what was written.
+  it.each<[string, PivotRowsSort, PivotRowsSort]>([
+    [
+      'by the second value',
+      { direction: 'sortDesc', by: { valuesIndex: 1 } },
+      { direction: 'sortDesc', by: { valuesIndex: 1, columnsMembersPath: [] } },
+    ],
+    ['by the row itself', { direction: 'sortAsc' }, { direction: 'sortAsc' }],
+    [
+      'by a value in a column',
+      { direction: 'sortAsc', by: { valuesIndex: 0, columnsMembersPath: ['19-24'] } },
+      { direction: 'sortAsc', by: { valuesIndex: 0, columnsMembersPath: ['19-24'] } },
+    ],
+  ])('reads a sort %s back as written', (_name, sortType, expected) => {
+    const dataOptions: PivotTableDataOptions = {
+      rows: [{ column: Commerce.Gender, sortType }],
+      columns: [Commerce.AgeRange],
+      values: [sumCost, sumQuantity],
+    };
+
+    const read = readBack(toPivotTablePanels(dataOptions));
+
+    expect((read.rows?.[0] as { sortType?: unknown }).sortType).toEqual(expected);
+  });
+
+  // Documents the read path, which this change does not touch: a widget the SDK wrote before it
+  // numbered `field` across the panels still reads its sort back.
+  it('reads back a sort written with the old values-only numbering', () => {
+    const panels = toPivotTablePanels({
+      rows: [Commerce.Gender],
+      columns: [],
+      values: [sumCost, sumQuantity],
+    });
+    const legacy = panels.map((panel) => ({
+      ...panel,
+      items: panel.items.map((item, index) =>
+        panel.name === 'values'
+          ? {
+              ...item,
+              field: { id: `${index}`, index },
+              jaql:
+                index === 1
+                  ? ({ ...item.jaql, sortDetails: { dir: 'desc', field: 1 } } as PanelItem['jaql'])
+                  : item.jaql,
+            }
+          : { ...item, field: undefined },
+      ),
+    }));
+
+    const read = readBack(legacy);
+
+    expect((read.rows?.[0] as { sortType?: unknown }).sortType).toEqual({
+      direction: 'sortDesc',
+      by: { valuesIndex: 1, columnsMembersPath: [] },
+    });
   });
 });

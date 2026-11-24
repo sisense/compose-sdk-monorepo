@@ -1,14 +1,5 @@
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnDestroy,
-  Output,
-  ViewChild,
-} from '@angular/core';
+import type { AfterViewInit, ElementRef, OnChanges, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import {
   DateRangeFilterTile as DateRangeFilterTilePreact,
   type DateRangeFilterTileProps as DateRangeFilterTilePropsPreact,
@@ -37,7 +28,7 @@ export interface DateRangeFilterTileProps extends Omit<DateRangeFilterTilePropsP
 }
 
 /**
- * Date Range Filter Tile Component
+ * Date Range Filter Tile Component.
  *
  * @example
  * ```html
@@ -146,18 +137,18 @@ export class DateRangeFilterTileComponent implements AfterViewInit, OnChanges, O
   /**
    * Constructor for the `DateRangeFilterTileComponent`.
    *
-   * @param sisenseContextService - Sisense context service
-   * @param themeService - Theme service
+   * @param sisenseContextService - Sisense context service.
+   * @param themeService - Theme service.
    */
   constructor(
     /**
-     * Sisense context service
+     * Sisense context service.
      *
      * @category Constructor
      */
     public sisenseContextService: SisenseContextService,
     /**
-     * Theme service
+     * Theme service.
      *
      * @category Constructor
      */

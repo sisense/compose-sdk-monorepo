@@ -41,7 +41,7 @@ The narrative widget resolves `target` to a widget id before asking (a query ind
 
 ### Highlight timeline (`reveal-widget.ts:5-16`, `:95`)
 
-`scrollIntoView({ block: 'center' })` (`behavior: 'auto'` with reduced motion), then a `requestAnimationFrame` wait until half the widget, or half the viewport for a taller widget, is in view, the scroll has not moved for 3 frames, or 2 s pass. Then one 4.8 s timeline on two layers, both from `fadeInAndOut` (`:85`): a 5 px inset ring in the colour on `::after` and a 25 % tint on `::before` (`mix-blend-mode: darken`), transparent → full in 0.35 s ease-out, held to 4.5 s, transparent by 4.8 s. Reduced motion: a still ring, no tint. One highlight at a time: a new call, or the returned function, cancels the previous one.
+`scrollIntoView({ block: 'center' })` (`behavior: 'auto'` with reduced motion), then a `requestAnimationFrame` wait until half the widget, or half the viewport for a taller widget, is in view, the scroll has not moved for 3 frames, or 2 s pass. Then one 2.5 s timeline on two layers, both from `fadeInAndOut` (`:85`): a 5 px inset ring in the colour on `::after` and a 25 % tint on `::before` (`mix-blend-mode: darken`), transparent → full in 0.35 s ease-out, held to 2.2 s, transparent by 2.5 s. Reduced motion: a still ring, no tint. One highlight at a time: a new call, or the returned function, cancels the previous one.
 
 ### Host contract
 
@@ -52,14 +52,14 @@ The narrative widget resolves `target` to a widget id before asking (a query ind
 ## How it connects
 
 - `DashboardContainer` builds the answers and decorates the widgets right before rendering (`dashboard-container.tsx:94-99`), and passes the decorated list to both `EditableLayout` (`:126`) and `ContentPanel` (`:134`); `panelRef` sits on `ContentPanelWrapper` (`:119`). See [Dashboard and DashboardById](./dashboard-components.md).
-- Both layouts mark each widget's cell with `data-widget-id`: `ContentPanel`'s `Subcell` (`content-panel.tsx:179`, positioned at `:75-76` for this) and `EditableLayout`'s `Cell` (`editable-layout.tsx:378`, already `position: relative` at `:130`). See [Editable layout](./editable-layout.md).
-- `CommonWidget` spreads the props into `NarrativeWidget`, so `widgetLinks` reaches it unchanged (`domains/widgets/components/common-widget/common-widget.tsx:32`).
+- Both layouts mark each widget's cell with `data-widget-id`: `ContentPanel`'s `Subcell` (`content-panel.tsx:179`, positioned at `:75-76` for this) and `EditableLayout`'s `Cell` (`editable-layout.tsx:385`, already `position: relative` at `:131`). See [Editable layout](./editable-layout.md).
+- `CommonWidget` picks the host of the widget's family from `FAMILY_HOSTS` and spreads the props into it, so `widgetLinks` reaches `NarrativeWidget` unchanged (`domains/widgets/components/common-widget/common-widget.tsx:33-40`, `:65`).
 
 ## Invariants and traps
 
 1. The decoration happens in the container, after `useComposedDashboardInternal` and module customizations — they never see `widgetLinks`, and it is not persisted.
 2. `withNarrativeWidgetLinks` keeps `widgetLinks` a narrative already carries, so a host's own answers win over the dashboard's.
-3. A cell that draws its own `::before` / `::after` would be restyled for 4.8 s; keep pseudo-elements off the cells that carry `data-widget-id`.
+3. A cell that draws its own `::before` / `::after` would be restyled for 2.5 s; keep pseudo-elements off the cells that carry `data-widget-id`.
 4. `isolation: isolate` makes the revealed element a stacking context only while it is marked; overlays inside a cell that are not portalled stay under its siblings for that time.
 
 ## Related

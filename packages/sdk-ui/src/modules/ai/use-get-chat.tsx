@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
 import { useGetAllChats, useMaybeCreateChat } from '@/modules/ai/api/hooks';
-import { ChatContextDetails } from '@/modules/ai/api/types';
+import type { ChatContextDetails } from '@/modules/ai/api/types';
 import { useChatIdStorage } from '@/modules/ai/chat-id-storage-provider';
 
 export const useGetChat = (

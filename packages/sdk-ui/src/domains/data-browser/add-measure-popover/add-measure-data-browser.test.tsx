@@ -1,4 +1,6 @@
+import { AggregationTypes, measureFactory } from '@sisense/sdk-data';
 import { fireEvent, render } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import type { Mock } from 'vitest';
 
 import { sampleEcommerceFields } from '@/__mocks__/sample-ecommerce-fields';
@@ -6,6 +8,7 @@ import * as DM from '@/__test-helpers__/sample-ecommerce';
 import { AddMeasureDataBrowser } from '@/domains/data-browser/add-measure-popover/add-measure-data-browser';
 import { useGetDataSourceFields } from '@/domains/data-browser/data-source-dimensional-model/hooks/use-get-data-source-fields';
 import { useMenu } from '@/infra/contexts/menu-provider/hooks/use-menu';
+import type { MenuItemSection } from '@/types';
 
 vi.mock(
   '@/domains/data-browser/data-source-dimensional-model/hooks/use-get-data-source-fields',
@@ -57,8 +60,8 @@ describe('AddMeasureDataBrowser component', () => {
     );
 
     expect(container.firstChild).toBeTruthy();
-    expect(container.firstChild!.childNodes.length).toBe(3);
-    expect(container.firstChild!.childNodes[0].textContent).toBe('Sample ECommerce');
+    expect(container.firstChild?.childNodes.length).toBe(3);
+    expect(container.firstChild?.childNodes[0].textContent).toBe('Sample ECommerce');
     sampleEcommerceFields.forEach((field) => {
       expect(container.firstChild).toHaveTextContent(field.title);
     });
@@ -82,13 +85,13 @@ describe('AddMeasureDataBrowser component', () => {
       />,
     );
 
-    const dataBrowser = container.firstChild!;
+    const dataBrowser = container.firstChild;
     expect(dataBrowser).toBeTruthy();
-    expect(dataBrowser.childNodes.length).toBe(3);
-    expect(dataBrowser.childNodes[0].textContent).toBe('Sample ECommerce');
-    const loadingSpinner = dataBrowser.childNodes[2];
-    expect(loadingSpinner.childNodes.length).toBe(1);
-    expect(loadingSpinner.firstChild!.childNodes.length).toBe(4);
+    expect(dataBrowser?.childNodes.length).toBe(3);
+    expect(dataBrowser?.childNodes[0].textContent).toBe('Sample ECommerce');
+    const loadingSpinner = dataBrowser?.childNodes[2];
+    expect(loadingSpinner?.childNodes.length).toBe(1);
+    expect(loadingSpinner?.firstChild?.childNodes.length).toBe(4);
   });
 
   it('should call onMeasureCreated when attribute is clicked', () => {
@@ -152,5 +155,99 @@ describe('AddMeasureDataBrowser component', () => {
         onClose: expect.any(Function),
       }),
     );
+  });
+
+  it('names the aggregation of each item in More…, for a host that draws the menu itself', () => {
+    mockUseGetDataSourceFields.mockReturnValue({
+      dataSourceFields: sampleEcommerceFields,
+      isLoading: false,
+      isError: false,
+      isSuccess: true,
+      error: undefined,
+      status: 'success',
+    });
+    const mockOpenMenu = vi.fn();
+    mockUseMenu.mockReturnValue({ openMenu: mockOpenMenu });
+    const { getByText } = render(
+      <AddMeasureDataBrowser
+        dataSources={allDataSources}
+        initialDataSource={sampleECommerceDataSource}
+        onMeasureCreated={handleMeasureCreated}
+      />,
+    );
+
+    fireEvent.mouseEnter(getByText(DM.Commerce.Quantity.name));
+    fireEvent.click(getByText('dataBrowser.more'));
+
+    const [[{ itemSections }]] = mockOpenMenu.mock.calls as [[{ itemSections: MenuItemSection[] }]];
+    expect(itemSections.flatMap(({ items = [] }) => items.map((item) => item.key))).toEqual([
+      AggregationTypes.Sum,
+      AggregationTypes.CountDistinct,
+      AggregationTypes.Count,
+      AggregationTypes.Min,
+      AggregationTypes.Max,
+      AggregationTypes.Average,
+      AggregationTypes.Median,
+      AggregationTypes.Variance,
+      AggregationTypes.StandardDeviation,
+    ]);
+  });
+
+  describe('for a formula editor', () => {
+    beforeEach(() => {
+      mockUseGetDataSourceFields.mockReturnValue({
+        dataSourceFields: sampleEcommerceFields,
+        isLoading: false,
+        isError: false,
+        isSuccess: true,
+        error: undefined,
+        status: 'success',
+      });
+    });
+
+    it('offers fx left of the search only with formula editor support', async () => {
+      const onCreateFormula = vi.fn();
+      const { queryByRole, getByRole, rerender } = render(
+        <AddMeasureDataBrowser
+          dataSources={allDataSources}
+          initialDataSource={sampleECommerceDataSource}
+          onMeasureCreated={handleMeasureCreated}
+        />,
+      );
+      expect(queryByRole('button', { name: 'dataBrowser.formula' })).toBeNull();
+
+      rerender(
+        <AddMeasureDataBrowser
+          dataSources={allDataSources}
+          initialDataSource={sampleECommerceDataSource}
+          onMeasureCreated={handleMeasureCreated}
+          onCreateFormula={onCreateFormula}
+        />,
+      );
+      const fx = getByRole('button', { name: 'dataBrowser.formula' });
+      // Before the search, as in Fusion's picker.
+      expect(fx.nextElementSibling).toContainElement(getByRole('textbox'));
+      await userEvent.setup().click(fx);
+      expect(onCreateFormula).toHaveBeenCalledTimes(1);
+      expect(handleMeasureCreated).not.toHaveBeenCalled();
+    });
+
+    it('marks the field picked before, with the aggregation it was picked under', () => {
+      const { getByText } = render(
+        <AddMeasureDataBrowser
+          dataSources={allDataSources}
+          initialDataSource={sampleECommerceDataSource}
+          onMeasureCreated={handleMeasureCreated}
+          selectedMeasure={measureFactory.sum(DM.Commerce.Cost)}
+        />,
+      );
+
+      const row = getByText(DM.Commerce.Cost.name).closest('[role="button"]');
+      expect(row).toHaveAttribute('aria-current', 'true');
+      expect(row).toHaveTextContent('measures.sum');
+      expect(getByText(DM.Commerce.Quantity.name).closest('[role="button"]')).not.toHaveAttribute(
+        'aria-current',
+      );
+    });
   });
 });

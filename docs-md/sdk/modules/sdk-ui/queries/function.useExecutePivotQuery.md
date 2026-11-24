@@ -19,7 +19,7 @@ This approach is similar to React Query's `useQuery` hook.
 
 [`PivotQueryState`](../type-aliases/type-alias.PivotQueryState.md)
 
-Query state that contains the status of the query execution, the result data, or the error if any occurred
+Query state that contains the status of the query execution, the result data, or the error if any occurred.
 
 ## Example
 

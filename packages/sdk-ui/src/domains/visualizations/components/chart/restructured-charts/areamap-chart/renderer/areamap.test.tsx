@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import { render } from '@testing-library/react';
 
-import { AreamapChartDesignOptions } from '../types.js';
+import type { AreamapChartDesignOptions } from '../types.js';
 import { countriesGeoData } from './__mocks__/countries-geo-data.js';
 import { countriesGeoJson } from './__mocks__/countries-geo-json.js';
 import { Areamap } from './areamap.js';

@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-
 /* eslint-disable vitest/expect-expect */
 import { describe, vi } from 'vitest';
 
@@ -8,13 +6,13 @@ import {
   DimensionalAttribute,
   DimensionalLevelAttribute,
 } from '../../attributes/attributes.js';
-import { Filter, LevelAttribute } from '../../interfaces.js';
+import type { Filter, LevelAttribute } from '../../interfaces.js';
 import { Sort } from '../../types.js';
 import * as filterFactory from '../factory.js';
+import type { ExcludeFilter } from '../filters.js';
 import {
   createFilter,
   DateRangeFilter,
-  ExcludeFilter,
   MembersFilter,
   NumericFilter,
   RankingFilter,
@@ -28,7 +26,8 @@ import {
 import { createAttributeFilterFromConditionFilterJaql } from './condition-filter-util.js';
 import { createFilterFromJaqlInternal } from './filter-from-jaql-util.js';
 import { createGenericFilter } from './filter-from-jaql-util.js';
-import { ConditionFilterType, DatetimeLevel, FilterJaqlInternal } from './types.js';
+import type { DatetimeLevel, FilterJaqlInternal } from './types.js';
+import { ConditionFilterType } from './types.js';
 
 describe('filter-from-jaql-util', () => {
   describe('createFilterFromJaqlInternal', () => {

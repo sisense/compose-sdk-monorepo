@@ -1,18 +1,18 @@
-import { Stacking } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
+import type { Stacking } from '@/domains/visualizations/core/chart-options-processor/chart-options-service.js';
 import { stackTotalFontStyleDefault } from '@/domains/visualizations/core/chart-options-processor/defaults/cartesian.js';
 import { prepareStackLabels } from '@/domains/visualizations/core/chart-options-processor/stack-labels.js';
-import { AxisSettings } from '@/domains/visualizations/core/chart-options-processor/translations/axis-section.js';
+import type { AxisSettings } from '@/domains/visualizations/core/chart-options-processor/translations/axis-section.js';
 import {
   applyFormatPlainText,
   formatNumberWithFallback,
 } from '@/domains/visualizations/core/chart-options-processor/translations/number-format-config.js';
-import { NumberFormatConfig, TotalLabels } from '@/types';
+import type { NumberFormatConfig, TotalLabels } from '@/types';
 
-import { BuildContext } from '../../../../types.js';
-import { StackableChartTypes } from '../../types.js';
+import type { BuildContext } from '../../../../types.js';
+import type { StackableChartTypes } from '../../types.js';
 
 /**
- * Stacking configuration metadata
+ * Stacking configuration metadata.
  */
 interface StackingMeta {
   stacking?: Stacking;
@@ -24,8 +24,8 @@ interface StackingMeta {
  * This is a simplified version that doesn't depend on chart type since all
  * stackable chart types (bar, column, area) use identical stacking logic.
  *
- * @param stackableOptions - Stackable chart design options
- * @returns Stacking metadata containing stacking type and totalLabels options
+ * @param stackableOptions - Stackable chart design options.
+ * @returns Stacking metadata containing stacking type and totalLabels options.
  */
 const buildStackingMeta = (
   stackableOptions: BuildContext<StackableChartTypes>['designOptions'],
@@ -55,8 +55,8 @@ const buildStackingMeta = (
  *
  * This version is chart-type independent since all stackable chart types use identical stacking logic.
  *
- * @param ctx - Build context containing chart data, options, and configuration
- * @returns A function that transforms basic Y-axis settings to include stacking support
+ * @param ctx - Build context containing chart data, options, and configuration.
+ * @returns A function that transforms basic Y-axis settings to include stacking support.
  *
  * @example
  * ```typescript
@@ -87,7 +87,7 @@ export const withStacking =
     const y2Axis = cartesianDataOptions.y.find(({ showOnRightAxis }) => !!showOnRightAxis);
 
     /**
-     * Creates formatter function for stacking labels with proper number formatting
+     * Creates formatter function for stacking labels with proper number formatting.
      */
     function getStackingLabelsFormatter(
       rawConfig: NumberFormatConfig | undefined,

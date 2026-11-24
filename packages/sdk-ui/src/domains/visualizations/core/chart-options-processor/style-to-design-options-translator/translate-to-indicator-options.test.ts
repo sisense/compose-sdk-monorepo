@@ -1,5 +1,5 @@
-import { IndicatorStyleOptions } from '../../../../../types';
-import { IndicatorChartDesignOptions } from '../translations/design-options';
+import type { IndicatorStyleOptions } from '../../../../../types';
+import type { IndicatorChartDesignOptions } from '../translations/design-options';
 import { getIndicatorChartDesignOptions } from './translate-to-indicator-options';
 
 describe('getIndicatorChartDesignOptions', () => {

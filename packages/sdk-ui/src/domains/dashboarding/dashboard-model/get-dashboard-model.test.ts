@@ -1,7 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
 /** @vitest-environment jsdom */
 import { type HttpClient } from '@sisense/sdk-rest-client';
 import zipObject from 'lodash-es/zipObject';
@@ -13,14 +9,12 @@ import { sampleEcommerceDashboard as dashboardMock } from './__mocks__/sample-ec
 import { getDashboardModel, type GetDashboardModelOptions } from './get-dashboard-model';
 
 const getDashboardMock = vi.fn((): typeof dashboardMock | undefined => {
-  // eslint-disable-next-line no-unused-vars
   const { widgets, ...dashboardWithoutWidgets } = dashboardMock;
   return dashboardWithoutWidgets;
 });
 const getDashboardWidgetsMock = vi.fn(() => dashboardMock.widgets);
 const getWidgetMock = vi.fn((id) => dashboardMock.widgets?.find((w) => w.oid === id));
 const getDashboardLegacyMock = vi.fn((): typeof dashboardMock | undefined => {
-  // eslint-disable-next-line no-unused-vars
   const { widgets, ...dashboardWithoutWidgets } = dashboardMock;
   return dashboardWithoutWidgets;
 });
@@ -320,7 +314,6 @@ describe('getDashboardModel', () => {
 
     it('should fall back to the legacy endpoint when the V1 endpoint omits userAuth', async () => {
       // `userAuth` is optional on DashboardDto, so omitting it yields a valid (V1-style) DTO.
-      // eslint-disable-next-line no-unused-vars
       const { userAuth, widgets, ...dashboardWithoutUserAuth } = dashboardMock;
       getDashboardMock.mockReturnValueOnce(dashboardWithoutUserAuth);
 

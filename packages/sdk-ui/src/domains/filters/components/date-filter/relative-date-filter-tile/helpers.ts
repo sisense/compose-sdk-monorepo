@@ -1,11 +1,11 @@
-import {
+import type {
   DateLevel,
-  DateLevels,
-  DateOperators,
   DimensionalLevelAttribute,
   RelativeDateFilter as RelativeDateFilterType,
 } from '@sisense/sdk-data';
-import dayjs, { ManipulateType } from 'dayjs';
+import { DateLevels, DateOperators } from '@sisense/sdk-data';
+import type { ManipulateType } from 'dayjs';
+import dayjs from 'dayjs';
 import quarterOfYear from 'dayjs/plugin/quarterOfYear';
 
 import { TranslatableError } from '@/infra/translation/translatable-error';

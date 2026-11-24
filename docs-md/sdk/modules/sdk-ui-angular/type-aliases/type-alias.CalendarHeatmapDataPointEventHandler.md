@@ -6,7 +6,7 @@ title: CalendarHeatmapDataPointEventHandler
 
 > **CalendarHeatmapDataPointEventHandler**: (`event`) => `void`
 
-Click handler for when a calendar-heatmap data point is clicked
+Click handler for when a calendar-heatmap data point is clicked.
 
 ## Parameters
 

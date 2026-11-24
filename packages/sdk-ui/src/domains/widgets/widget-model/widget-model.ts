@@ -151,8 +151,36 @@ export interface WidgetModel {
      * widget without one has nothing to rank by, so its control stays disabled.
      */
     rankBy?: Measure;
+    /**
+     * Whether a dashboard fits the widget's height to its filters once — set only on the copy a
+     * host renders right after its editor applied the widget.
+     */
+    fitHeight?: boolean;
+    /**
+     * Every dimension of the widget, in order, each with its own settings — set for a widget
+     * with several dimensions, or one saved with `showTitle`. The top-level fields
+     * above are the first dimension's.
+     */
+    dimensions?: FilterWidgetDimensionData[];
+    /**
+     * Whether the widget's header shows in view mode (`style.showTitle`). `undefined` for a widget
+     * saved before the setting existed, whose header always shows.
+     */
+    showTitle?: boolean;
   };
 }
+
+/**
+ * One dimension of a filter widget model: its attribute and its own filter settings.
+ */
+export type FilterWidgetDimensionData = {
+  attribute: Attribute;
+  filterType: FilterWidgetFilterType;
+  isMultiselect: boolean;
+  timeFrames?: string[];
+  showAsChips?: boolean;
+  rankBy?: Measure;
+};
 
 export const isWidgetModel = (widget: any): widget is WidgetModel => {
   return !!(widget?.oid && widget?.widgetType);

@@ -1,10 +1,11 @@
 /** @vitest-environment jsdom */
 import { fireEvent, render } from '@testing-library/react';
-import { describe, expect, it, Mock, vi } from 'vitest';
+import type { Mock } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { useMenu } from '@/infra/contexts/menu-provider/hooks/use-menu';
 import { useThemeContext } from '@/infra/contexts/theme-provider/theme-context';
-import { MenuItem } from '@/shared/types/menu-item';
+import type { MenuItem } from '@/shared/types/menu-item';
 import { convertMenuItemToLegacySectionItem } from '@/shared/utils/menu-item-converters';
 
 import { WidgetMenuButton } from './widget-menu-button';

@@ -4,7 +4,7 @@ title: GeneralThemeSettings
 
 # Interface GeneralThemeSettings
 
-General theme settings
+General theme settings.
 
 ## Properties
 
@@ -28,7 +28,7 @@ Main color used for various elements like primary buttons, switches, etc.
 
 > **primaryButtonHoverColor**?: `string`
 
-Hover color for primary buttons
+Hover color for primary buttons.
 
 ***
 
@@ -36,4 +36,4 @@ Hover color for primary buttons
 
 > **primaryButtonTextColor**?: `string`
 
-Text color for primary buttons
+Text color for primary buttons.

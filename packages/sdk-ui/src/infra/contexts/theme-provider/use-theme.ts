@@ -1,6 +1,6 @@
 import omit from 'lodash-es/omit';
 
-import { CompleteThemeSettings } from '@/types';
+import type { CompleteThemeSettings } from '@/types';
 
 import { useThemeContext } from './theme-context';
 
@@ -13,7 +13,7 @@ import { useThemeContext } from './theme-context';
  * const { palette, typography, widget } = useTheme();
  * ```
  *
- * @returns Resolved {@link CompleteThemeSettings}
+ * @returns Resolved {@link CompleteThemeSettings}.
  * @group Contexts
  * @public
  */

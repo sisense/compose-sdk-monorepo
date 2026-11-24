@@ -1,18 +1,16 @@
 import { widgetModelTranslator as widgetModelTranslatorPreact } from '@sisense/sdk-ui-preact';
 
-import {
+import type {
   ChartProps,
   ChartWidgetProps,
   PivotTableProps,
   PivotTableWidgetProps,
   TableProps,
-  type TextWidgetProps,
-  type WidgetModel,
-  type WidgetProps,
 } from '../components';
+import { type TextWidgetProps, type WidgetModel, type WidgetProps } from '../components';
 import * as fromPreactChart from '../helpers/chart-props-preact-translator';
 import * as fromPreactWidget from '../helpers/widget-props-preact-translator';
-import { ExecutePivotQueryParams, ExecuteQueryParams } from '../services';
+import type { ExecutePivotQueryParams, ExecuteQueryParams } from '../services';
 
 /**
  * Translates a {@link WidgetModel} to the parameters for executing a query for the widget.

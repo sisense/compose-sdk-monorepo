@@ -1,13 +1,14 @@
-import { CompleteThemeSettingsInternal } from '../../../../../types.js';
-import { TableDataOptionsInternal } from '../../../core/chart-data-options/types.js';
-import { Column, DataTable } from '../../../core/chart-data-processor/table-processor.js';
-import {
+import type { CompleteThemeSettingsInternal } from '../../../../../types.js';
+import type { TableDataOptionsInternal } from '../../../core/chart-data-options/types.js';
+import type { Column, DataTable } from '../../../core/chart-data-processor/table-processor.js';
+import type {
+  TableBordersOptions,
   TableColorOptions,
   TableDesignOptions,
 } from '../../../core/chart-options-processor/translations/design-options.js';
 
 /**
- * Properties needed to setup Table
+ * Properties needed to setup Table.
  */
 export type TableProps = {
   /**
@@ -16,32 +17,46 @@ export type TableProps = {
    */
   dataTable: DataTable;
   /**
-   * Configurations for how to interpret and present the data passed to the chart
+   * Configurations for how to interpret and present the data passed to the chart.
    *
    * @category Chart
    */
   dataOptions: TableDataOptionsInternal;
   /**
-   * Configuration that defines functional style of the various chart elements
+   * Configuration that defines functional style of the various chart elements.
    *
    */
   designOptions?: TableDesignOptions;
   themeSettings: CompleteThemeSettingsInternal;
   /**
-   * Callback that calls when sort of column triggered
+   * Callback that calls when sort of column triggered.
    *
    */
   onSortUpdate: (column: Column) => void;
   /**
-   * Define width of table
+   * Define width of table.
    *
    */
   width?: number;
   /**
-   * Define height of table
+   * Define height of table.
    *
    */
   height?: number;
+  /**
+   * Called with the measured header and row heights whenever they change.
+   */
+  onLayoutChange?: (layout: TableLayout) => void;
+};
+
+/**
+ * Heights the table renders with. They vary only when word wrap is on.
+ */
+export type TableLayout = {
+  /** Height of the header row, in pixels. */
+  headerHeight: number;
+  /** Height of each row, in pixels — `undefined` when rows don't wrap and share one height. */
+  rowHeights?: readonly number[];
 };
 
 export type DataTableWrapperProps = {
@@ -52,6 +67,7 @@ export type DataTableWrapperProps = {
   customStyles?: TableCustomStyles;
   themeSettings: CompleteThemeSettingsInternal;
   onSortUpdate: (column: Column) => void;
+  onLayoutChange?: (layout: TableLayout) => void;
 };
 
 export type TableCustomStyles = {
@@ -63,6 +79,7 @@ export type TableCustomStyles = {
   paddingHorizontal?: number;
   header?: {
     color?: TableColorOptions;
+    wordWrap?: boolean;
   };
   columns?: {
     alternatingColor?: TableColorOptions;
@@ -75,7 +92,9 @@ export type TableCustomStyles = {
   };
   rows?: {
     alternatingColor?: TableColorOptions;
+    wordWrap?: boolean;
   };
+  borders?: TableBordersOptions;
 };
 
 export type TableReducerState = {

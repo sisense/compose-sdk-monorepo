@@ -76,8 +76,46 @@ function isReadableAdoption(
   return isMembersFilter(candidate);
 }
 
-/** Link stored in `widgetsOptions[id].filterWidgetOptions`. */
+/** One dimension's link to its backing filter. */
 type FilterWidgetLink = { filterId: string };
+
+/** Links stored in `widgetsOptions[id].filterWidgetOptions`: the first dimension's, and every one's. */
+export type FilterWidgetLinks = { filterId: string; filterIds?: Array<string | null> };
+
+/**
+ * One dimension's link out of a widget's links. The first dimension's is also the
+ * widget's own `filterId`, which is all a widget saved before several dimensions has.
+ *
+ * @param links - The widget's links, if any.
+ * @param index - The dimension's place.
+ * @returns The dimension's link, or undefined when it has none.
+ */
+export function filterWidgetLinkAt(
+  links: FilterWidgetLinks | undefined,
+  index: number,
+): FilterWidgetLink | undefined {
+  const filterId = links?.filterIds?.[index] ?? (index === 0 ? links?.filterId : undefined);
+  return filterId ? { filterId } : undefined;
+}
+
+/**
+ * A widget's links with one dimension's set.
+ *
+ * @param links - The widget's links, if any.
+ * @param index - The dimension's place.
+ * @param filterId - The dimension's backing filter.
+ * @returns The new links.
+ */
+export function withFilterWidgetLinkAt(
+  links: FilterWidgetLinks | undefined,
+  index: number,
+  filterId: string,
+): FilterWidgetLinks {
+  const filterIds: Array<string | null> = [...(links?.filterIds ?? [links?.filterId ?? null])];
+  while (filterIds.length <= index) filterIds.push(null);
+  filterIds[index] = filterId;
+  return { filterId: filterIds[0] ?? links?.filterId ?? '', filterIds };
+}
 
 type ResolveFilterWidgetFilterOptions = {
   /** Widget render mode — gates which same-attribute filters may be adopted. */
@@ -146,6 +184,29 @@ export function resolveFilterWidgetFilter(
     validLinkGuid,
     ownFilterAtOtherLevel,
   };
+}
+
+/**
+ * The filter backing each dimension of a filter widget, in its order — one per dimension, `null`
+ * where none does. The single resolution rule of {@link resolveFilterWidgetFilter},
+ * applied per dimension with that dimension's link.
+ *
+ * @param filters - The dashboard's filters.
+ * @param dimensions - The widget's dimensions (`getFilterWidgetDimensions`).
+ * @param links - The widget's links.
+ * @returns Each dimension's backing filter.
+ */
+export function resolveFilterWidgetDimensionFilters(
+  filters: readonly Filter[],
+  dimensions: ReadonlyArray<Pick<FilterWidgetProps, 'attribute' | 'filterType'>>,
+  links: FilterWidgetLinks | undefined,
+): Array<Filter | null> {
+  return dimensions.map(
+    (dimension, index) =>
+      resolveFilterWidgetFilter(filters, dimension.attribute, filterWidgetLinkAt(links, index), {
+        filterType: dimension.filterType,
+      }).filter,
+  );
 }
 
 /**

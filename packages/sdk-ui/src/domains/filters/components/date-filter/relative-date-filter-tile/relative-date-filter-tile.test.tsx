@@ -1,5 +1,11 @@
 import type { RelativeDateFilter } from '@sisense/sdk-data';
-import { DateLevels, DimensionalLevelAttribute, filterFactory } from '@sisense/sdk-data';
+import {
+  DateLevels,
+  DimensionalCalculatedLevelAttribute,
+  DimensionalLevelAttribute,
+  filterFactory,
+  MetadataTypes,
+} from '@sisense/sdk-data';
 import { render, screen } from '@testing-library/react';
 import dayjs from 'dayjs';
 
@@ -116,6 +122,33 @@ describe('RelativeDateFilterTile tests', () => {
     await user.click(calendarDay);
     expect(props.onUpdate).toHaveBeenCalled();
     expect(calendarDay).not.toBeInTheDocument();
+  });
+
+  it('keeps a datetime calculated dimension, which has no column, when the filter changes', async () => {
+    const cd = new DimensionalCalculatedLevelAttribute(
+      'Plus month',
+      'AddMonths([A1],[B2])',
+      {},
+      DateLevels.Years,
+    );
+    const onUpdate = vi.fn();
+    const { user } = setup(
+      <MockedSisenseContextProvider>
+        <RelativeDateFilterTile
+          title="Test Title"
+          filter={filterFactory.dateRelativeFrom(cd, 0, 1)}
+          onUpdate={onUpdate}
+        />
+      </MockedSisenseContextProvider>,
+    );
+
+    await user.click(screen.getByText('Next'));
+    await user.click(screen.getByText('Last'));
+
+    const updated = onUpdate.mock.calls[0][0] as RelativeDateFilter;
+    expect(MetadataTypes.isCalculatedAttribute(updated.attribute)).toBe(true);
+    expect(updated.attribute.expression).toBe('AddMonths([A1],[B2])');
+    expect(updated.attribute.name).toBe('Plus month');
   });
 
   it('should give the count input a minimum width', () => {

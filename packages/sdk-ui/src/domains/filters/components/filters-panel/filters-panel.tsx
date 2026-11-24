@@ -78,11 +78,11 @@ const FilterDraggingElement = styled.div<Themable>`
  * @public
  */
 export interface FiltersPanelProps {
-  /** Array of filters to display */
+  /** Array of filters to display. */
   filters: Filter[] | FilterRelations;
-  /** Callback to handle changes in filters */
+  /** Callback to handle changes in filters. */
   onFiltersChange: (filters: Filter[] | FilterRelations) => void;
-  /** Default data source used for filter tiles */
+  /** Default data source used for filter tiles. */
   defaultDataSource?: DataSource;
   /**
    * All data sources available for filter tiles.
@@ -90,7 +90,7 @@ export interface FiltersPanelProps {
    * @internal
    */
   dataSources?: DataSource[];
-  /** The configuration for the filters panel */
+  /** The configuration for the filters panel. */
   config?: FiltersPanelConfig;
   /**
    * Filter guids to hide from the panel tiles. Hidden filters still apply to widgets

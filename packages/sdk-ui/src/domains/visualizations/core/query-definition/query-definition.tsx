@@ -27,7 +27,7 @@ const CONNECTOR_CLASS = 'csdk-select-none';
  * @sisenseInternal
  */
 export interface QueryDefinitionProps {
-  /** Either chart props (uses getTranslatedDataOptions internally) or query params (same shape as {@link useExecuteQuery}) */
+  /** Either chart props (uses getTranslatedDataOptions internally) or query params (same shape as {@link useExecuteQuery}). */
   query: ExecuteQueryParams | ChartProps;
   /**
    * Extra pills appended after chips derived from {@link QueryDefinitionProps.query}.
@@ -46,6 +46,13 @@ export interface QueryDefinitionProps {
    * Pass `0` to show the full label.
    */
   maxPillLength?: number;
+  /**
+   * Pill density. `'compact'` fits pills to a single line of body text, for example a
+   * "+N filters" pill inline with a sentence. Applies to every pill in the row.
+   *
+   * @default 'default'
+   */
+  pillSize?: 'default' | 'compact';
   /**
    * Maximum number of pills shown before “Show N more”.
    * Defaults to {@link DEFAULT_MAX_VISIBLE_PILLS} when omitted.
@@ -85,6 +92,7 @@ export const QueryDefinition: FunctionComponent<QueryDefinitionProps> = ({
   tooltipBoundaryElement,
   maxPillLength = 25,
   maxVisiblePills = DEFAULT_MAX_VISIBLE_PILLS,
+  ...presentation
 }) => {
   const { t } = useTranslation();
   const { themeSettings } = useThemeContext();
@@ -134,6 +142,7 @@ export const QueryDefinition: FunctionComponent<QueryDefinitionProps> = ({
             showTooltip={showTooltip}
             tooltipBoundaryElement={tooltipBoundaryElement}
             maxLength={maxPillLength}
+            size={presentation.pillSize}
           />
         ),
       )}

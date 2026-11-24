@@ -1,11 +1,10 @@
-import {
-  filterFactory,
+import type {
   FilterRelations,
   FilterRelationsJaql,
   FilterRelationsJaqlIdNode,
   FilterRelationsModel,
-  isCascadingFilter,
 } from '@sisense/sdk-data';
+import { filterFactory, isCascadingFilter } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';

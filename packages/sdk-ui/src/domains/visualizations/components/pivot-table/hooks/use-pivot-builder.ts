@@ -1,9 +1,9 @@
 import { useEffect, useMemo } from 'react';
 
-import { PivotBuilder, PivotClient } from '@sisense/sdk-pivot-ui';
+import type { PivotBuilder, PivotClient } from '@sisense/sdk-pivot-ui';
 
 /**
- * Hook that creates a new pivot builder
+ * Hook that creates a new pivot builder.
  */
 export function usePivotBuilder(options: { pivotClient: PivotClient }): PivotBuilder {
   const { pivotClient } = options;

@@ -3,7 +3,7 @@ import {
   createJaqlElement,
   isJaqlElement,
 } from './jaql-element.js';
-import { MetadataItem } from './types.js';
+import type { MetadataItem } from './types.js';
 
 describe('createJaqlElement', () => {
   it('should create JaqlElement with correct Category or Value type', () => {

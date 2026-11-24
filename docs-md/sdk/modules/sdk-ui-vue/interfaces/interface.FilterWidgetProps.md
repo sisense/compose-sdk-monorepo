@@ -42,6 +42,20 @@ in `parentFilters`.
 
 ***
 
+#### dimensions <Badge type="beta" text="Beta" />
+
+> **dimensions**?: [`FilterWidgetDimension`](../../sdk-ui/type-aliases/type-alias.FilterWidgetDimension.md)[]
+
+Several dimensions in one widget, each its own filter, in this order: a row of filters, each
+with a label above it, that wraps to the widget's width.
+
+When set, `attribute`, `filter`, `filterType`, `isMultiselect`, `timeFrames`, `showAsChips`,
+`rankBy` and `excludedDateLevels` are ignored — every dimension carries its own — and the
+widget's title is not taken from a dimension. Change events carry the dimension's `index`.
+`parentFilters`, `dimensionFilters` and `styleOptions` apply to every dimension.
+
+***
+
 #### filter
 
 > **filter**?: [`Filter`](../../sdk-data/interfaces/interface.Filter.md) \| `null`
@@ -77,8 +91,9 @@ How the filter is rendered. Defaults to `'members'` (searchable member-select dr
 `'calendar'` a calendar for datetime attributes, `'range'` a two-field From/To
 date-range picker for datetime attributes, `'period'` a Time Frame dropdown —
 a one-click list of ready-made relative windows (Today, Last 7 days, This month, …)
-for datetime attributes, and `'rank'` a Top / Bottom N control that ranks the
-attribute's members by [FilterWidgetProps.rankBy](interface.FilterWidgetProps.md#rankby).
+for datetime attributes, `'rank'` a Top / Bottom N control that ranks the
+attribute's members by [FilterWidgetProps.rankBy](interface.FilterWidgetProps.md#rankby), and `'chips'` the first 50 values
+of a text or numeric attribute as a row of single-select chips.
 Additional types will be added as they are implemented.
 
 ##### Default Value
@@ -93,7 +108,8 @@ Additional types will be added as they are implemented.
 
 > **isMultiselect**?: `boolean`
 
-If true, the dropdown allows selecting multiple members.
+If true, the dropdown allows selecting multiple members. Ignored by `'chips'`, which is
+always single select.
 
 ##### Default Value
 
@@ -128,7 +144,7 @@ The frames, the selection and the published filter are the same in both presenta
 only the control changes. A click on a chip applies its frame, and a click on the selected
 chip clears the filter. Frames that do not fit the width go behind a `+N` chip.
 
-Ignored for every filter type other than `'period'`.
+Ignored for every filter type other than `'period'` — `'chips'` is always drawn as chips.
 
 ##### Default Value
 
@@ -172,4 +188,5 @@ Ignored for every filter type other than `'period'`.
 
 > **title**?: `string`
 
-Widget title. Auto-populated from `attribute.name` if not set.
+Widget title. Auto-populated from `attribute.name` if not set — unless
+[FilterWidgetProps.dimensions](interface.FilterWidgetProps.md#dimensions) is set, which takes no title from its dimensions.

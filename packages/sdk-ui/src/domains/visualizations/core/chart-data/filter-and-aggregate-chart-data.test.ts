@@ -1,10 +1,7 @@
-import { Column, MeasureColumn } from '@sisense/sdk-data';
+import type { Column, MeasureColumn } from '@sisense/sdk-data';
 
-import {
-  createSortableTable,
-  rownumColumnName,
-  TableData,
-} from '../chart-data-processor/table-creators';
+import type { TableData } from '../chart-data-processor/table-creators';
+import { createSortableTable, rownumColumnName } from '../chart-data-processor/table-creators';
 import { filterAndAggregateChartData } from './filter-and-aggregate-chart-data.js';
 
 const tableData: TableData = {

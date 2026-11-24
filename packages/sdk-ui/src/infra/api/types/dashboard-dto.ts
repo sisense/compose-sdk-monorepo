@@ -1,14 +1,14 @@
-import {
+import type {
   FilterJaql,
   FilterRelationsModel,
   FilterRelationsModelNode,
   JaqlDataSource,
 } from '@sisense/sdk-data';
 
-import { DashboardUserAuth } from '@/infra/app/settings/types/role-manifest';
-import { AnyObject } from '@/shared/utils/utility-types';
+import type { DashboardUserAuth } from '@/infra/app/settings/types/role-manifest';
+import type { AnyObject } from '@/shared/utils/utility-types';
 
-import { WidgetDto } from '../../../domains/widgets/components/widget-by-id/types';
+import type { WidgetDto } from '../../../domains/widgets/components/widget-by-id/types';
 
 /** Dashboard layout as returned by the REST API. */
 export type LayoutDto = {

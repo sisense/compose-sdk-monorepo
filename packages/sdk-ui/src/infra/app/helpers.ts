@@ -1,6 +1,6 @@
 import type { DisplayNameConfig } from '@sisense/sdk-query-client/dispatcher';
 
-import { AppConfig, SystemSettings } from './types';
+import type { AppConfig, SystemSettings } from './types';
 
 /**
  * Raw JSON shape of `GET api/v1/settings/system` (Fusion wire key is `displayName`).
@@ -16,8 +16,8 @@ export type SystemSettingsWire = {
  * Maps Fusion system-settings JSON to {@link SystemSettings}.
  * Wire key `displayName` becomes CSDK `displayNameConfig`.
  *
- * @param wire - Raw API response (or already-normalized settings)
- * @returns Normalized system settings
+ * @param wire - Raw API response (or already-normalized settings).
+ * @returns Normalized system settings.
  */
 export function normalizeSystemSettings(
   wire: SystemSettingsWire | null | undefined,
@@ -34,21 +34,21 @@ export function normalizeSystemSettings(
 }
 
 /**
- * Checks if the API Telemetry feature is enabled
+ * Checks if the API Telemetry feature is enabled.
  *
- * @param systemSettings - System settings from `api/v1/settings/system`
- * @returns True if the API Telemetry feature is enabled, false otherwise
+ * @param systemSettings - System settings from `api/v1/settings/system`.
+ * @returns True if the API Telemetry feature is enabled, false otherwise.
  */
 export function isApiTelemetryEnabled(systemSettings?: Pick<SystemSettings, 'tracking'>) {
   return systemSettings?.tracking?.apiTelemetry ?? false;
 }
 
 /**
- * Prepares the API Telemetry headers
+ * Prepares the API Telemetry headers.
  *
- * @param appConfig - App config
- * @param isFusionAuth - Whether the application is using Fusion authentication
- * @returns The API Telemetry headers
+ * @param appConfig - App config.
+ * @param isFusionAuth - Whether the application is using Fusion authentication.
+ * @returns The API Telemetry headers.
  */
 export function prepareApiTelemetryHeaders(
   packageName: string,

@@ -2,7 +2,7 @@ import { createAttribute } from '@sisense/sdk-data';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 
-import {
+import type {
   ChartWidgetDrilldownSelectionsChangedEvent,
   FilterWidgetDateLevelChangedEvent,
   FilterWidgetFilterChangedEvent,
@@ -210,6 +210,56 @@ describe('widgetChangeEventToDelta', () => {
     const delta = widgetChangeEventToDelta(event, filterWidgetProps);
 
     expect(delta).toEqual({ attribute: newAttribute });
+  });
+
+  describe('dateLevel/changed on a widget with several dimensions', () => {
+    const country = createAttribute({
+      name: 'Country',
+      type: 'text-attribute',
+      expression: '[Country.Country]',
+    });
+    const twoDimensionWidget = {
+      id: 'filter-2',
+      widgetType: 'filter',
+      attribute: country,
+      dimensions: [{ attribute: country }, { attribute: DM.Commerce.Date.Years }],
+    } as unknown as WidgetProps;
+
+    it('re-levels the dimension the event names and leaves the first one as it was', () => {
+      const event: FilterWidgetDateLevelChangedEvent = {
+        type: 'dateLevel/changed',
+        payload: { attribute: DM.Commerce.Date.Months, index: 1 },
+      };
+
+      const delta = widgetChangeEventToDelta(event, twoDimensionWidget) as {
+        attribute: unknown;
+        dimensions: Array<{ attribute: unknown }>;
+      };
+
+      expect(delta.dimensions[1].attribute).toBe(DM.Commerce.Date.Months);
+      expect(delta.dimensions[0].attribute).toBe(country);
+      expect(delta.attribute).toBe(country);
+    });
+
+    it('mirrors a re-levelled first dimension onto the widget attribute', () => {
+      const dateFirst = {
+        ...twoDimensionWidget,
+        attribute: DM.Commerce.Date.Years,
+        dimensions: [{ attribute: DM.Commerce.Date.Years }, { attribute: country }],
+      } as unknown as WidgetProps;
+      const event: FilterWidgetDateLevelChangedEvent = {
+        type: 'dateLevel/changed',
+        payload: { attribute: DM.Commerce.Date.Months, index: 0 },
+      };
+
+      const delta = widgetChangeEventToDelta(event, dateFirst) as {
+        attribute: unknown;
+        dimensions: Array<{ attribute: unknown }>;
+      };
+
+      expect(delta.dimensions[0].attribute).toBe(DM.Commerce.Date.Months);
+      expect(delta.attribute).toBe(DM.Commerce.Date.Months);
+    });
   });
 
   it('should ignore a dateLevel/changed event for a non-filter widget', () => {

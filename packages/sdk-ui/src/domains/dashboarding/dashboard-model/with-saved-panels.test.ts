@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { Panel, PanelItem } from '@/domains/widgets/components/widget-by-id/types';
+import type {
+  DatetimeMask,
+  Panel,
+  PanelItem,
+} from '@/domains/widgets/components/widget-by-id/types';
 
 import { panelItemIdentity, withSavedPanels } from './with-saved-panels.js';
 
@@ -440,6 +444,241 @@ describe('withSavedPanels', () => {
       expect(withSavedPanels(saved)(written)).toEqual([
         { name: 'break by', items: [item(country, { format: { members } })] },
       ]);
+    });
+  });
+
+  describe('date masks', () => {
+    // A saved Fusion date mask holds every level; a partial one stands in for what a writer or a
+    // drill level carries.
+    const mask = (entries: Record<string, unknown>): DatetimeMask => entries as DatetimeMask;
+    const date = { dim: '[Commerce.Date (Calendar)]', level: 'months', datatype: 'datetime' };
+    const savedMask = {
+      isdefault: true,
+      years: 'yyyy',
+      quarters: 'yyyy Q',
+      months: 'MM/yyyy',
+      weeks: 'ww yyyy',
+      days: 'shortDate',
+      type: 'date',
+    };
+    const savedDatePanels = (): Panel[] => [
+      { name: 'categories', items: [item(date, { format: { mask: mask(savedMask) } })] },
+    ];
+
+    it('carries every level of the saved mask when the model writes the same format', () => {
+      const written: Panel[] = [
+        {
+          name: 'categories',
+          items: [item(date, { format: { mask: mask({ months: 'MM/yyyy' }) } })],
+        },
+      ];
+
+      expect(withSavedPanels(savedDatePanels())(written)[0].items[0].format?.mask).toEqual(
+        savedMask,
+      );
+    });
+
+    it('writes a changed format for the current level only, with isdefault false', () => {
+      const written: Panel[] = [
+        {
+          name: 'categories',
+          items: [item(date, { format: { mask: mask({ months: 'MMM yy' }) } })],
+        },
+      ];
+
+      expect(withSavedPanels(savedDatePanels())(written)[0].items[0].format?.mask).toEqual({
+        ...savedMask,
+        months: 'MMM yy',
+        isdefault: false,
+      });
+    });
+
+    it('keeps the saved mask on an item the writer gave none', () => {
+      const written: Panel[] = [{ name: 'categories', items: [item(date)] }];
+
+      expect(withSavedPanels(savedDatePanels())(written)[0].items[0].format?.mask).toEqual(
+        savedMask,
+      );
+    });
+
+    it('keeps the saved mask of a drilled root and the levels above as saved', () => {
+      const drillLevel = { ...date, level: 'years' };
+      const saved: Panel[] = [
+        {
+          name: 'categories',
+          items: [
+            item(drillLevel, {
+              format: { mask: mask({ years: 'yy' }) },
+              parent: item(date, { format: { mask: mask(savedMask) } }),
+            }),
+          ],
+        },
+      ];
+      const written: Panel[] = [
+        {
+          name: 'categories',
+          items: [item(date, { format: { mask: mask({ months: 'MMM yy' }) } })],
+        },
+      ];
+
+      const merged = withSavedPanels(saved)(written)[0].items[0];
+      expect(merged.format?.mask).toEqual({ years: 'yy' });
+      expect(merged.parent?.format?.mask).toEqual({
+        ...savedMask,
+        months: 'MMM yy',
+        isdefault: false,
+      });
+    });
+
+    it('leaves a numeric mask to the writer', () => {
+      const saved: Panel[] = [
+        {
+          name: 'values',
+          items: [item(revenue, { format: { mask: { isdefault: true, decimals: 'auto' } } })],
+        },
+      ];
+      const written: Panel[] = [
+        { name: 'values', items: [item(revenue, { format: { mask: { decimals: 2 } } })] },
+      ];
+
+      expect(withSavedPanels(saved)(written)[0].items[0].format?.mask).toEqual({ decimals: 2 });
+    });
+
+    it('leaves the numeric mask of a formula over a date to the writer', () => {
+      // `count([Date])` takes its level from the single datetime operand, but answers with a
+      // number and carries a numeric mask: the saved mask must not overwrite it.
+      const countOfDate = {
+        title: 'Count of Date',
+        formula: 'count([date])',
+        context: { '[date]': date },
+      };
+      const saved: Panel[] = [
+        {
+          name: 'values',
+          items: [item(countOfDate, { format: { mask: { isdefault: true, decimals: 'auto' } } })],
+        },
+      ];
+      const written: Panel[] = [
+        { name: 'values', items: [item(countOfDate, { format: { mask: { decimals: 2 } } })] },
+      ];
+
+      expect(withSavedPanels(saved)(written)[0].items[0].format?.mask).toEqual({ decimals: 2 });
+    });
+
+    // `count`/`sum`/`avg` over `Date` at `months` carry the level but answer with a number,
+    // exactly as the reader reads them (`isDateMeasure` keeps only `min`/`max`): the mask is the
+    // writer's. Every aggregation but `min`/`max` goes through one branch, so all three are here.
+    it.each(['count', 'sum', 'avg'])(
+      'leaves the numeric mask of a %s over a leveled date to the writer',
+      (agg) => {
+        const aggOfMonths = { ...date, agg, title: `${agg} of Date` };
+        const saved: Panel[] = [
+          {
+            name: 'values',
+            items: [
+              item(aggOfMonths, {
+                format: { mask: { type: 'number', isdefault: true, decimals: 'auto' } },
+              }),
+            ],
+          },
+        ];
+        const written: Panel[] = [
+          { name: 'values', items: [item(aggOfMonths, { format: { mask: { decimals: 5 } } })] },
+        ];
+
+        expect(withSavedPanels(saved)(written)[0].items[0].format?.mask).toEqual({ decimals: 5 });
+      },
+    );
+
+    it('still carries the saved date mask of a min over a date, which answers with a date', () => {
+      const minOfDate = { ...date, agg: 'min', title: 'First Date' };
+      const saved: Panel[] = [
+        { name: 'values', items: [item(minOfDate, { format: { mask: mask(savedMask) } })] },
+      ];
+      const written: Panel[] = [
+        {
+          name: 'values',
+          items: [item(minOfDate, { format: { mask: mask({ months: 'MM/yyyy' }) } })],
+        },
+      ];
+
+      expect(withSavedPanels(saved)(written)[0].items[0].format?.mask).toEqual(savedMask);
+    });
+
+    // An item whose own jaql carries `dateTimeLevel`: Fusion keys and draws its mask under
+    // `dateAndTime`, the SDK reads the granularity key first and falls back to `dateAndTime`.
+    const hours = {
+      dim: '[Commerce.Date (Calendar)]',
+      datatype: 'datetime',
+      dateTimeLevel: 'minutes',
+      bucket: '60',
+    };
+
+    it('leaves a sub-day item whose format reached the model through `dateAndTime` untouched', () => {
+      // The reader falls back to `mask.dateAndTime`, the writer puts that value under the
+      // granularity key as well, and the saved mask has no entry there: comparing by the level
+      // key alone would read that as a user edit and clear `isdefault` on an item nobody edited.
+      const savedHoursMask = { ...savedMask, dateAndTime: 'HH:mm' };
+      const saved: Panel[] = [
+        { name: 'categories', items: [item(hours, { format: { mask: mask(savedHoursMask) } })] },
+      ];
+      const written: Panel[] = [
+        {
+          name: 'categories',
+          items: [
+            item(hours, { format: { mask: mask({ minutes: 'HH:mm', dateAndTime: 'HH:mm' }) } }),
+          ],
+        },
+      ];
+
+      expect(withSavedPanels(saved)(written)[0].items[0].format?.mask).toEqual(savedHoursMask);
+    });
+
+    it('writes a changed sub-day format under `dateAndTime` too, the key Fusion draws it with', () => {
+      // Fusion keys a `dateTimeLevel` item's mask under `dateAndTime`, not under the granularity,
+      // so the writer fills both keys and the merge must overlay both: handing back the saved
+      // `dateAndTime` would draw the format the user replaced.
+      // No Fusion-saved `.dash` fixture in this repo carries `dateTimeLevel`, so this saved item
+      // is built from Fusion's own rule, not from observed data.
+      const savedHoursMask = { ...savedMask, minutes: 'HH:mm', dateAndTime: 'HH:mm' };
+      const saved: Panel[] = [
+        { name: 'categories', items: [item(hours, { format: { mask: mask(savedHoursMask) } })] },
+      ];
+      const written: Panel[] = [
+        {
+          name: 'categories',
+          items: [
+            item(hours, {
+              format: { mask: mask({ minutes: 'HH:mm:ss', dateAndTime: 'HH:mm:ss' }) },
+            }),
+          ],
+        },
+      ];
+
+      expect(withSavedPanels(saved)(written)[0].items[0].format?.mask).toEqual({
+        ...savedHoursMask,
+        minutes: 'HH:mm:ss',
+        dateAndTime: 'HH:mm:ss',
+        isdefault: false,
+      });
+    });
+
+    it('leaves an unmatched date item as written', () => {
+      const written: Panel[] = [
+        {
+          name: 'categories',
+          items: [
+            item(
+              { ...date, dim: '[Commerce.Delivery Date (Calendar)]' },
+              { format: { mask: mask({ months: 'MM/yyyy' }) } },
+            ),
+          ],
+        },
+      ];
+
+      expect(withSavedPanels(savedDatePanels())(written)[0].items[0].format?.mask).toEqual({
+        months: 'MM/yyyy',
+      });
     });
   });
 

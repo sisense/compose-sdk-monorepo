@@ -27,7 +27,7 @@ const idleExcelQueryParams: ExecuteExcelQueryParams = {
  * Hook that runs an Excel JAQL export on demand and triggers a browser file download.
  * Uses {@link useExecuteExcelQueryInternal} for loading and error state (mirrors {@link useCsvQueryFileLoader}).
  *
- * @returns `execute` callback
+ * @returns `execute` callback.
  */
 export function useExcelQueryFileLoader(): UseExcelQueryLoaderResult {
   const [pendingParams, setPendingParams] = useState<

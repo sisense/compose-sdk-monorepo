@@ -1,13 +1,12 @@
-/* eslint-disable sonarjs/no-nested-template-literals */
 import { colorChineseSilver, colorWhite } from '../chart-data-options/coloring/consts';
-import {
+import type {
   CartesianChartDataOptionsInternal,
   ChartDataOptionsInternal,
 } from '../chart-data-options/types';
 import { getDataOptionTitle } from '../chart-data-options/utils.js';
 import { formatNumberWithFallback } from './translations/number-format-config.js';
 import { spanSegment, tooltipSeparator, tooltipWrapper } from './translations/scatter-tooltip.js';
-import {
+import type {
   HighchartsDataPointContext,
   HighchartsDataPointContextNode,
   TooltipSettings,

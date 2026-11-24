@@ -2,6 +2,7 @@ import { BUILT_IN_WIDGETS, TABBER_WIDGET } from '../built-in-widgets';
 import type { FusionWidgetType } from '../components/widget-by-id/types';
 import type { BuiltInWidget } from '../widget-metadata/built-in-widget';
 import type { BuiltInWidgetKey, OfficialPluginWidgetDescriptor } from './types';
+import { customWidgetTypeOfKey } from './widget-key';
 
 /**
  * Fusion plugin widget type of the tabber in {@link OFFICIAL_PLUGIN_WIDGETS}: the tabber's stable
@@ -13,7 +14,7 @@ export const TABBER_FUSION_TYPE = TABBER_WIDGET.fusionType;
  * SDK-shipped widgets that travel as Fusion plugin widget DTOs, projected from their manifests.
  */
 export const OFFICIAL_PLUGIN_WIDGETS = [
-  { csdkType: 'tabber-buttons', fusionType: TABBER_FUSION_TYPE },
+  { csdkType: customWidgetTypeOfKey(TABBER_WIDGET.key), fusionType: TABBER_FUSION_TYPE },
 ] as const satisfies readonly OfficialPluginWidgetDescriptor[];
 
 const ALL_MANIFESTS: readonly BuiltInWidget[] = Object.values<BuiltInWidget>(BUILT_IN_WIDGETS);

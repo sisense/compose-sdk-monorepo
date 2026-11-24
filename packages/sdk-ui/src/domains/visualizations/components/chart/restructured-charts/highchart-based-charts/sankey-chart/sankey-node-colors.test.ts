@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { StyledColumn } from '@/domains/visualizations/core/chart-data-options/types';
+import type { StyledColumn } from '@/domains/visualizations/core/chart-data-options/types';
 
 import { getSankeyNodeColorFromMap } from './sankey-node-colors.js';
 

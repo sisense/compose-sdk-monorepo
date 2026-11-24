@@ -1,9 +1,8 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-import { FilterJaql } from '@sisense/sdk-data';
+import type { FilterJaql } from '@sisense/sdk-data';
 
 import { sampleHealthcareDashboard } from '@/domains/dashboarding/dashboard-model/__mocks__/sample-healthcare-dashboard.js';
 
-import {
+import type {
   CascadingFilterDto,
   DashboardDto,
   FilterDto,
@@ -12,7 +11,8 @@ import {
   extractCombinedFilters,
   extractDashboardFiltersForWidget,
 } from './translate-dashboard-filters.js';
-import { Panel, PanelItem, WidgetDashboardFilterMode, WidgetDto } from './types.js';
+import type { Panel, PanelItem, WidgetDto } from './types.js';
+import { WidgetDashboardFilterMode } from './types.js';
 
 let dummyDashboard: DashboardDto;
 let dummyWidget: WidgetDto;
@@ -86,7 +86,7 @@ describe('extractCombinedFilters', () => {
       items: [
         {
           jaql: widgetFilterJaql,
-        } as PanelItem,
+        },
       ],
     });
 

@@ -12,8 +12,8 @@ import { useThemeContext } from '@/infra/contexts/theme-provider';
 import { TranslatableError } from '@/infra/translation/translatable-error';
 import { widgetComposer } from '@/modules/analytics-composer';
 
-import { WidgetContainerStyleOptions } from '../../../types';
-import { NlqResponseData } from '../api/types';
+import type { WidgetContainerStyleOptions } from '../../../types';
+import type { NlqResponseData } from '../api/types';
 import CloseDialogIcon from '../icons/close-dialog-icon';
 import ChartMessageToolbar from './chart-message-toolbar';
 

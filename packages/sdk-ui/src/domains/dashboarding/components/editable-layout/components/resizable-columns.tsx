@@ -1,6 +1,8 @@
-import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { DndContext, DragMoveEvent } from '@dnd-kit/core';
+import type { DragMoveEvent } from '@dnd-kit/core';
+import { DndContext } from '@dnd-kit/core';
 import { restrictToHorizontalAxis } from '@dnd-kit/modifiers';
 import styled from '@emotion/styled';
 
@@ -45,31 +47,31 @@ const Overlay = styled.div`
 `;
 
 /**
- * Props for the ResizableColumns component
+ * Props for the ResizableColumns component.
  */
 interface ResizableColumnsProps {
   /**
-   * The child elements to render inside the resizable columns
+   * The child elements to render inside the resizable columns.
    */
   children: ReactNode;
   /**
-   * The widths of the columns (in percentage)
+   * The widths of the columns (in percentage).
    */
   widths: number[];
   /**
-   * The minimum width of the columns (in pixels)
+   * The minimum width of the columns (in pixels).
    */
   minColWidths?: number[];
   /**
-   * The maximum width of the columns (in pixels)
+   * The maximum width of the columns (in pixels).
    */
   maxColWidths?: number[];
   /**
-   * The callback function to call when the widths change
+   * The callback function to call when the widths change.
    */
   onWidthsChange: (widths: number[]) => void;
   /**
-   * Boolean flag to disable the resize of the columns
+   * Boolean flag to disable the resize of the columns.
    */
   disableResize?: boolean;
 }

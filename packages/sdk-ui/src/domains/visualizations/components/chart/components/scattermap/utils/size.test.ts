@@ -1,4 +1,4 @@
-import { ScattermapChartLocation } from '../../../../../core/chart-data/types';
+import type { ScattermapChartLocation } from '../../../../../core/chart-data/types';
 import { getLocationsMarkerSizes } from './size';
 
 describe('getLocationsMarkerSizes', () => {

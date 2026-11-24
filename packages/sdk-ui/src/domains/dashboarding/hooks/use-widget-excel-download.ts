@@ -23,8 +23,8 @@ export type UseWidgetExcelDownloadParams = {
  * Widget-level `config.actions.downloadExcel.enabled` takes precedence when defined, so the dashboard-level config acts as a
  * default rather than replacing explicit widget configuration.
  *
- * @param params - Widgets and panel-level Excel toggle
- * @returns Widgets with resolved `config.actions.downloadExcel.enabled`
+ * @param params - Widgets and panel-level Excel toggle.
+ * @returns Widgets with resolved `config.actions.downloadExcel.enabled`.
  */
 export function useWidgetExcelDownload({ widgets, enabled }: UseWidgetExcelDownloadParams): {
   widgets: WidgetProps[];

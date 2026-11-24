@@ -1,4 +1,4 @@
-import { Filter, FilterRelations, FilterRelationsNode } from '@sisense/sdk-data';
+import type { Filter, FilterRelations, FilterRelationsNode } from '@sisense/sdk-data';
 
 function isFilterRelationsNode(node: FilterRelationsNode): node is FilterRelations {
   return (

@@ -1,6 +1,6 @@
-import { ScattermapChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { ScattermapChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
 
-import { ScattermapChartLocation } from '../../../../../core/chart-data/types';
+import type { ScattermapChartLocation } from '../../../../../core/chart-data/types';
 import {
   combineLocationNames,
   getLocationGeoLevel,

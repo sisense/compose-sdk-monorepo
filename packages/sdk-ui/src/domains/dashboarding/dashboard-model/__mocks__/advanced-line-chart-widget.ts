@@ -1,4 +1,4 @@
-import { WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
+import type { WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
 
 /**
  * Line chart widget DTO with advanced analytics (e.g. trend, forecast).

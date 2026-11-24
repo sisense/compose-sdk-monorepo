@@ -1,6 +1,6 @@
-import { AxisSettings } from '@/domains/visualizations/core/chart-options-processor/translations/axis-section.js';
+import type { AxisSettings } from '@/domains/visualizations/core/chart-options-processor/translations/axis-section.js';
 
-import { BuildContext } from '../../../../types.js';
+import type { BuildContext } from '../../../../types.js';
 import { getCartesianXAxis } from '../../../helpers/highchart-options/axis.js';
 import { getBasicYAxisSettings } from '../../../helpers/highchart-options/y-axis.js';
 
@@ -8,8 +8,8 @@ import { getBasicYAxisSettings } from '../../../helpers/highchart-options/y-axis
  * Build X and Y axis configurations for streamgraph charts.
  *
  * Streamgraphs use:
- * - Standard horizontal X-axis (like area/line charts)
- * - Minimal or hidden Y-axis (values are relative, not absolute)
+ * - Standard horizontal X-axis (like area/line charts).
+ * - Minimal or hidden Y-axis (values are relative, not absolute).
  */
 export const getAxes = (
   ctx: BuildContext<'streamgraph'>,

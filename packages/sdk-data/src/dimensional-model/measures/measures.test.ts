@@ -1,13 +1,9 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import { TranslatableError } from '../../translation/translatable-error.js';
 import { DimensionalAttribute, DimensionalLevelAttribute } from '../attributes/attributes.js';
 import * as attributeFactory from '../attributes/factory.js';
 import { createDateDimension, createDimension } from '../dimensions/dimensions.js';
-import { AggregationType, AggregationTypes, DateLevels, Sort } from '../types.js';
+import type { AggregationType } from '../types.js';
+import { AggregationTypes, DateLevels, Sort } from '../types.js';
 import * as measureFactory from './factory.js';
 import {
   createMeasure,

@@ -20,20 +20,20 @@ You can optionally use wildcard characters for pattern matching, as described in
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `attribute` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Text attribute to filter on |
-| `value` | `string` | Value to filter by |
-| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter |
+| `attribute` | [`Attribute`](../../../interfaces/interface.Attribute.md) | Text attribute to filter on. |
+| `value` | `string` | Value to filter by. |
+| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter. |
 
 ## Returns
 
 [`Filter`](../../../interfaces/interface.Filter.md)
 
-A filter instance
+A filter instance.
 
 ## Example
 
 Filter for countries in the Sample ECommerce data model where the country name doesn't start with
-'United'. This filter matches countries not like 'United States' and 'United Kingdom'.
+'United'. This filter excludes countries like 'United States' and 'United Kingdom'.
 ```ts
 filterFactory.doesntStartWith(DM.Country.Country, 'United')
 ```

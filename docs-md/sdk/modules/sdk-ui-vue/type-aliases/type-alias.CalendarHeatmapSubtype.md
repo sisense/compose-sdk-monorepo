@@ -6,4 +6,4 @@ title: CalendarHeatmapSubtype
 
 > **CalendarHeatmapSubtype**: `"calendar-heatmap/continuous"` \| `"calendar-heatmap/split"`
 
-Calendar heatmap chart subtype
+Calendar heatmap chart subtype.

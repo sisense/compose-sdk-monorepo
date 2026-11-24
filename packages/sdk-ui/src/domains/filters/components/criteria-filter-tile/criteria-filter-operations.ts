@@ -1,17 +1,19 @@
-import { TFunction } from '@sisense/sdk-common';
-import {
+import type { TFunction } from '@sisense/sdk-common';
+import type {
   Attribute,
   ExcludeFilter,
   Filter,
+  Measure,
+  NumericFilter,
+  RankingFilter,
+  TextFilter,
+} from '@sisense/sdk-data';
+import {
   filterFactory,
   FilterTypes,
-  Measure,
   MetadataTypes,
-  NumericFilter,
   NumericOperators,
-  RankingFilter,
   RankingOperators,
-  TextFilter,
   TextOperators,
 } from '@sisense/sdk-data';
 

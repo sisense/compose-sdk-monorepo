@@ -20,7 +20,7 @@ This hook includes the same code that fetches the initial suggested questions in
 
 [`UseGetQueryRecommendationsState`](../interfaces/interface.UseGetQueryRecommendationsState.md)
 
-An array of objects, each containing recommended question text and its corresponding `widgetProps`
+An array of objects, each containing recommended question text and its corresponding `widgetProps`.
 
 ## Example
 

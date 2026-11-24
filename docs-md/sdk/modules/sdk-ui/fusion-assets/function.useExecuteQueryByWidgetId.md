@@ -22,7 +22,7 @@ This approach, which offers an alternative to [ExecuteQueryByWidgetId](function.
 
 [`QueryByWidgetIdState`](../type-aliases/type-alias.QueryByWidgetIdState.md)
 
-Query state that contains the status of the query execution, the result data, the constructed query parameters, or the error if any occurred
+Query state that contains the status of the query execution, the result data, the constructed query parameters, or the error if any occurred.
 
 ## Example
 

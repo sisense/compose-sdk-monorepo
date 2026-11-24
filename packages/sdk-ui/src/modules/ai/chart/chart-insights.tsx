@@ -1,8 +1,8 @@
 import styled from '@emotion/styled';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types';
-import { GetNlgInsightsRequest } from '@/modules/ai';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
+import type { GetNlgInsightsRequest } from '@/modules/ai';
 import Collapsible from '@/modules/ai/common/collapsible';
 import AiIcon from '@/modules/ai/icons/ai-icon';
 import FeedbackWrapper from '@/modules/ai/messages/feedback-wrapper';

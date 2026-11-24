@@ -1,5 +1,5 @@
+import type { Filter, MembersFilter, RelativeDateFilter } from '@sisense/sdk-data';
 import {
-  Filter,
   isCustomFilter,
   isMeasureFilter,
   isMembersFilter,
@@ -7,9 +7,7 @@ import {
   isRankingFilter,
   isRelativeDateFilter,
   isTextFilter,
-  MembersFilter,
   NumericOperators,
-  RelativeDateFilter,
 } from '@sisense/sdk-data';
 
 import { parseISOWithTimezoneCheck } from '@/shared/utils/parseISOWithTimezoneCheck';

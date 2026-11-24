@@ -1,4 +1,6 @@
-import {
+import flow from 'lodash-es/flow';
+
+import type {
   KpiChartDataOptionsInternal,
   StyledMeasureColumn,
 } from '@/domains/visualizations/core/chart-data-options/types.js';
@@ -6,19 +8,23 @@ import {
   getDataOptionGranularity,
   getDataOptionTitle,
 } from '@/domains/visualizations/core/chart-data-options/utils.js';
-import {
+import type {
   Column,
   DataTable,
+  Row,
+} from '@/domains/visualizations/core/chart-data-processor/table-processor.js';
+import {
   getColumnByName,
   getValue,
-  Row,
 } from '@/domains/visualizations/core/chart-data-processor/table-processor.js';
 import { formatNumber } from '@/infra/formatting/index.js';
 
 import { isDateCategory } from '../data-options/data-options.js';
-import { KpiChartData, KpiComparisonData } from '../types.js';
+import type { KpiChartData, KpiComparisonData } from '../types.js';
 import { calcDeltaComparison, calcTargetComparison, inferPeriodLabelKey } from './comparison.js';
 import { KPI_ROW_TYPE_COLUMN } from './load-data.js';
+import type { SparklinePoint } from './sparkline-zero-fill.js';
+import { withMissingDateBucketsAsZeros, withNullValuesAsZeros } from './sparkline-zero-fill.js';
 import { resolveValueColor } from './value-colors.js';
 
 /** Reads a cell as a finite number, or `undefined` for a null/blank/NaN/Infinity cell. */
@@ -37,10 +43,10 @@ function readMeasureValue(row: Row, column: Column): number | undefined {
  * value, so the last-bucket headline must be compared against the last bucket's threshold, and
  * a `'total'` headline against the ungrouped total row's.
  *
- * @param row - The row the headline value was read from, or `undefined` when there is none
- * @param dataTable - Table to locate each measure's column in
- * @param colorConditionMeasures - Hidden measures backing the color rules
- * @returns The resolved values, or `undefined` when there is nothing to resolve
+ * @param row - The row the headline value was read from, or `undefined` when there is none.
+ * @param dataTable - Table to locate each measure's column in.
+ * @param colorConditionMeasures - Hidden measures backing the color rules.
+ * @returns The resolved values, or `undefined` when there is nothing to resolve.
  */
 function readColorConditionValues(
   row: Row | undefined,
@@ -60,12 +66,12 @@ function readColorConditionValues(
 
 /**
  * Reads a cell in its unparsed form (`rawValue`, falling back to `displayValue`) — the same
- * `rawValue ?? displayValue` rule the cartesian x-value pipeline uses, so a datetime category
+ * `rawValue ?? DisplayValue` rule the cartesian x-value pipeline uses, so a datetime category
  * yields its query string (`'2013-01-01T00:00:00'`) rather than `getValue`'s parsed epoch.
  *
- * @param row - Row holding the cell
- * @param column - Column selecting the cell within the row
- * @returns The cell's unparsed value, or `undefined` when the row has no such cell
+ * @param row - Row holding the cell.
+ * @param column - Column selecting the cell within the row.
+ * @returns The cell's unparsed value, or `undefined` when the row has no such cell.
  */
 function readRawValue(row: Row, column: Column): string | number | undefined {
   const cell = row[column.index];
@@ -78,9 +84,9 @@ function readRawValue(row: Row, column: Column): string | number | undefined {
  * `undefined` rather than an empty string, so a missing bucket label leaves no empty caption
  * behind.
  *
- * @param row - Row holding the cell
- * @param column - Column selecting the cell within the row
- * @returns The cell's display text, or `undefined` when the cell is absent or blank
+ * @param row - Row holding the cell.
+ * @param column - Column selecting the cell within the row.
+ * @returns The cell's display text, or `undefined` when the cell is absent or blank.
  */
 function readDisplayValue(row: Row, column: Column): string | undefined {
   return row[column.index]?.displayValue || undefined;
@@ -106,8 +112,8 @@ function measureLabel(measure: StyledMeasureColumn): string {
  * whitespace are ignored, so a hand-written `'1,000,000'` reads as numeric too. A renamed item
  * (`'Goal'`) is a real label and is kept.
  *
- * @param label - Display label to test
- * @returns Whether the label is nothing but a number
+ * @param label - Display label to test.
+ * @returns Whether the label is nothing but a number.
  */
 function isNumericLabel(label: string): boolean {
   const bare = label.replace(/[\s,]/g, '');
@@ -124,8 +130,8 @@ function isNumericLabel(label: string): boolean {
  * only the `{{goal}}` interpolation of the percent-of-goal readout, where the number is the
  * informative part (`'82% of 1000000 target'`).
  *
- * @param measure - Comparison measure supplying the label
- * @returns The display label, or an empty string when it would only repeat the number
+ * @param measure - Comparison measure supplying the label.
+ * @returns The display label, or an empty string when it would only repeat the number.
  */
 function displayedComparisonLabel(measure: StyledMeasureColumn): string {
   const label = measureLabel(measure);
@@ -249,6 +255,34 @@ function buildComparison(
 }
 
 /**
+ * Applies the value's `treatNullDataAsZeros` flag to the sparkline: when it is set, a `null`
+ * value is drawn as `0`, and for a date category so is every bucket the query returned no row
+ * for. Only the sparkline is affected: the headline and its comparison keep reading the rows
+ * the query returned, so a missing baseline still means no comparison.
+ *
+ * @param dataOptions - Internal KPI data options.
+ * @param dateCategory - Whether the category holds dates, so `x` is an epoch.
+ * @param points - Sparkline points read from the bucket rows.
+ * @returns The points to draw.
+ */
+function toSparklinePoints(
+  dataOptions: KpiChartDataOptionsInternal,
+  dateCategory: boolean,
+  points: SparklinePoint[],
+): SparklinePoint[] {
+  if (!dataOptions.value.treatNullDataAsZeros) {
+    return points;
+  }
+  if (!dateCategory || !dataOptions.category) {
+    return withNullValuesAsZeros(points);
+  }
+  return flow(
+    withNullValuesAsZeros,
+    withMissingDateBucketsAsZeros(getDataOptionGranularity(dataOptions.category)),
+  )(points);
+}
+
+/**
  * Converts a data table to KPI chart data.
  *
  * Without `category`: a single-row query -- the headline is read straight from the first row.
@@ -315,7 +349,7 @@ export function getKpiChartData(
     // keeps one series on one scale: a category whose cells parse to numbers would otherwise mix
     // real values with the row-index fallback its blank cells take, yielding non-monotonic x.
     const dateCategory = isDateCategory(dataOptions.category);
-    sparklinePoints = bucketRows.map((row, index) => {
+    const points = bucketRows.map((row, index): SparklinePoint => {
       const rawX = dateCategory && categoryColumn ? getValue(row, categoryColumn) : undefined;
       const x = typeof rawX === 'number' && Number.isFinite(rawX) ? rawX : index;
       const y = readMeasureValue(row, valueColumn) ?? null;
@@ -323,6 +357,7 @@ export function getKpiChartData(
         !dateCategory && categoryColumn ? readDisplayValue(row, categoryColumn) : undefined;
       return label !== undefined ? { x, y, categoryDisplayValue: label } : { x, y };
     });
+    sparklinePoints = toSparklinePoints(dataOptions, dateCategory, points);
 
     const lastBucketRow = bucketRows.length > 0 ? bucketRows[bucketRows.length - 1] : undefined;
     const priorBucketRow = bucketRows.length > 1 ? bucketRows[bucketRows.length - 2] : undefined;

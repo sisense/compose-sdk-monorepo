@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { IndicatorChartData } from '@/domains/visualizations/core/chart-data/types';
+import type { IndicatorChartData } from '@/domains/visualizations/core/chart-data/types';
 
 import { IndicatorCanvas } from './indicator-canvas';
 

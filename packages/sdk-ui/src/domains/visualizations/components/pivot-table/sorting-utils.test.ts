@@ -1,6 +1,6 @@
-import { SortingSettingsChangePayload } from '@sisense/sdk-pivot-ui';
+import type { SortingSettingsChangePayload } from '@sisense/sdk-pivot-ui';
 
-import { PivotTableDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
+import type { PivotTableDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
 
 import { preparePivotRowsSortCriteriaList } from './sorting-utils';
 

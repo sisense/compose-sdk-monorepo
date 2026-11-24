@@ -2,13 +2,13 @@ import React, { useMemo } from 'react';
 
 import styled from '@emotion/styled';
 
-import { ChartRendererProps } from '@/domains/visualizations/components/chart/types.js';
+import type { ChartRendererProps } from '@/domains/visualizations/components/chart/types.js';
 import { useThemeContext } from '@/infra/contexts/theme-provider/index.js';
-import { Themable } from '@/infra/contexts/theme-provider/types.js';
+import type { Themable } from '@/infra/contexts/theme-provider/types.js';
 import { useDateFormatter } from '@/shared/hooks/useDateFormatter.js';
-import { CalendarHeatmapSubtype, CalendarHeatmapViewType } from '@/types.js';
+import type { CalendarHeatmapSubtype, CalendarHeatmapViewType } from '@/types.js';
 
-import { HighchartsBasedChartRendererProps } from '../../highcharts-based-chart-renderer/highcharts-based-chart-renderer.js';
+import type { HighchartsBasedChartRendererProps } from '../../highcharts-based-chart-renderer/highcharts-based-chart-renderer.js';
 import { isCalendarHeatmapChartDataOptionsInternal } from '../data-options/index.js';
 import { isCalendarHeatmapChartData } from '../data.js';
 import { CalendarHeatmapChartsGrid } from './calendar-heatmap-charts-grid.js';

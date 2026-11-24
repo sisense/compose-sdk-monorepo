@@ -1,5 +1,5 @@
 import { isRendererDataReady } from '../helpers/readiness.js';
-import { ChartBuilder } from '../types.js';
+import type { ChartBuilder } from '../types.js';
 import { dataOptionsTranslators } from './data-options/index.js';
 import { areamapDataTranslators } from './data/index.js';
 import { areamapDesignOptionsTranslators } from './design-options/index.js';

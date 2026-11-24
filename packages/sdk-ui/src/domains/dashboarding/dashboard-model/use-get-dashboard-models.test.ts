@@ -3,7 +3,8 @@ import { trackProductEvent } from '@sisense/sdk-tracking';
 import { renderHook, waitFor } from '@testing-library/react';
 import type { Mock } from 'vitest';
 
-import { DashboardModel, dashboardModelTranslator } from '@/domains/dashboarding/dashboard-model';
+import type { DashboardModel } from '@/domains/dashboarding/dashboard-model';
+import { dashboardModelTranslator } from '@/domains/dashboarding/dashboard-model';
 import { type AppSettings } from '@/infra/app/settings/settings.js';
 import { type ClientApplication } from '@/infra/app/types.js';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context.js';

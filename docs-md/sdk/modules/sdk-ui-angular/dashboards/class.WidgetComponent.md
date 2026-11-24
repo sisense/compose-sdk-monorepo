@@ -78,7 +78,7 @@ export class ExampleComponent {
 
 > **dataSource**: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md) \| `undefined`
 
-Data source the query is run against - e.g. `Sample ECommerce`
+Data source the query is run against - e.g. `Sample ECommerce`.
 
 If not specified, the query will use the `defaultDataSource` specified in the parent Sisense Context.
 
@@ -88,7 +88,7 @@ If not specified, the query will use the `defaultDataSource` specified in the pa
 
 > **filters**: [`FilterRelations`](../../sdk-data/interfaces/interface.FilterRelations.md) \| [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[] \| `undefined`
 
-Filters that will slice query results
+Filters that will slice query results.
 
 ***
 
@@ -96,7 +96,7 @@ Filters that will slice query results
 
 > **highlights**: [`Filter`](../../sdk-data/interfaces/interface.Filter.md)[] \| `undefined`
 
-Highlight filters that will highlight results that pass filter criteria
+Highlight filters that will highlight results that pass filter criteria.
 
 ### Chart
 
@@ -104,7 +104,7 @@ Highlight filters that will highlight results that pass filter criteria
 
 > **chartType**: [`ChartType`](../type-aliases/type-alias.ChartType.md) \| `undefined`
 
-Default chart type of each series
+Default chart type of each series.
 
 ***
 
@@ -112,7 +112,7 @@ Default chart type of each series
 
 > **dataOptions**: [`ChartDataOptions`](../type-aliases/type-alias.ChartDataOptions.md) \| [`GenericDataOptions`](../type-aliases/type-alias.GenericDataOptions.md) \| [`PivotTableDataOptions`](../interfaces/interface.PivotTableDataOptions.md) \| `undefined`
 
-Configurations for how to interpret and present the data passed to the chart
+Configurations for how to interpret and present the data passed to the chart.
 
 ### Widget
 
@@ -120,7 +120,7 @@ Configurations for how to interpret and present the data passed to the chart
 
 > **config**: [`ChartWidgetConfig`](../interfaces/interface.ChartWidgetConfig.md) \| [`CustomWidgetConfig`](../interfaces/interface.CustomWidgetConfig.md) \| [`FilterWidgetConfig`](../interfaces/interface.FilterWidgetConfig.md) \| [`NarrativeWidgetConfig`](../../sdk-ui/interfaces/interface.NarrativeWidgetConfig.md) \| [`PivotTableWidgetConfig`](../interfaces/interface.PivotTableWidgetConfig.md) \| [`TextWidgetConfig`](../interfaces/interface.TextWidgetConfig.md) \| `undefined`
 
-Configuration of the widget
+Configuration of the widget.
 
 ***
 
@@ -136,7 +136,7 @@ Custom widget type. This is typically the name/ID of the custom widget.
 
 > **description**: `string` \| `undefined`
 
-Description of the widget
+Description of the widget.
 
 ***
 
@@ -144,7 +144,7 @@ Description of the widget
 
 > **drilldownOptions**: [`DrilldownOptions`](../type-aliases/type-alias.DrilldownOptions.md) \| [`PivotTableDrilldownOptions`](../type-aliases/type-alias.PivotTableDrilldownOptions.md) \| `undefined`
 
-List of categories to allow drilldowns on
+List of categories to allow drilldowns on.
 
 ***
 
@@ -152,7 +152,7 @@ List of categories to allow drilldowns on
 
 > **id**: `string`
 
-Unique identifier of the widget
+Unique identifier of the widget.
 
 ***
 
@@ -160,7 +160,7 @@ Unique identifier of the widget
 
 > **styleOptions**: [`ChartWidgetStyleOptions`](../type-aliases/type-alias.ChartWidgetStyleOptions.md) \| [`CustomWidgetStyleOptions`](../../sdk-ui/type-aliases/type-alias.CustomWidgetStyleOptions.md) \| [`FilterWidgetStyleOptions`](../../sdk-ui/type-aliases/type-alias.FilterWidgetStyleOptions.md) \| [`NarrativeWidgetStyleOptions`](../../sdk-ui/type-aliases/type-alias.NarrativeWidgetStyleOptions.md) \| [`PivotTableWidgetStyleOptions`](../type-aliases/type-alias.PivotTableWidgetStyleOptions.md) \| [`TextWidgetStyleOptions`](../../sdk-ui/type-aliases/type-alias.TextWidgetStyleOptions.md) \| `undefined`
 
-Style options for both the chart and widget including the widget header
+Style options for both the chart and widget including the widget header.
 
 ***
 
@@ -168,7 +168,7 @@ Style options for both the chart and widget including the widget header
 
 > **title**: `string` \| `undefined`
 
-Title of the widget
+Title of the widget.
 
 ***
 
@@ -176,7 +176,7 @@ Title of the widget
 
 > **widgetType**: `"chart"` \| `"custom"` \| `"filter"` \| `"narrative"` \| `"pivot"` \| `"text"`
 
-Widget type
+Widget type.
 
 ### Callbacks
 
@@ -194,7 +194,7 @@ This callback is not supported for Areamap Chart, Scattermap Chart, Table, and P
 
 > **dataPointClick**: `EventEmitter`\< [`WidgetDataPointClickEvent`](../type-aliases/type-alias.WidgetDataPointClickEvent.md) \>
 
-Click handler callback for a data point
+Click handler callback for a data point.
 
 ***
 
@@ -202,7 +202,7 @@ Click handler callback for a data point
 
 > **dataPointContextMenu**: `EventEmitter`\< [`WidgetDataPointContextMenuEvent`](../type-aliases/type-alias.WidgetDataPointContextMenuEvent.md) \>
 
-Context menu handler callback for a data point
+Context menu handler callback for a data point.
 
 ***
 
@@ -210,7 +210,7 @@ Context menu handler callback for a data point
 
 > **dataPointsSelect**: `EventEmitter`\< [`ChartDataPointsEvent`](../type-aliases/type-alias.ChartDataPointsEvent.md) \>
 
-Handler callback for selection of multiple data points
+Handler callback for selection of multiple data points.
 
 ***
 

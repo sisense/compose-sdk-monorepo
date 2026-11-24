@@ -1,4 +1,4 @@
-import { CompleteThemeSettingsInternal } from '../../../../../types';
+import type { CompleteThemeSettingsInternal } from '../../../../../types';
 
 export const getCustomPaginationStyles = (themeSettings: CompleteThemeSettingsInternal) => {
   return {

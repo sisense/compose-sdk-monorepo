@@ -1,24 +1,26 @@
-import {
+import type {
   ContextConnector,
+  CustomSisenseContextProviderProps,
+  CustomThemeProviderProps,
+  CustomWidgetsProviderAdapterProps,
+} from '@sisense/sdk-ui-preact/internal';
+import {
   CustomPluginContextProvider,
   type CustomPluginContextProviderProps,
   CustomSisenseContextProvider,
-  CustomSisenseContextProviderProps,
   CustomThemeProvider,
-  CustomThemeProviderProps,
   CustomWidgetsProviderAdapter,
-  CustomWidgetsProviderAdapterProps,
   DataObserver,
 } from '@sisense/sdk-ui-preact/internal';
 
-import { CustomWidgetsService } from '../services/custom-widgets.service';
-import { SisenseContextService } from '../services/sisense-context.service';
-import { ThemeService } from '../services/theme.service';
+import type { CustomWidgetsService } from '../services/custom-widgets.service';
+import type { SisenseContextService } from '../services/sisense-context.service';
+import type { ThemeService } from '../services/theme.service';
 
 /**
- * Creates theme context connector
+ * Creates theme context connector.
  *
- * @param themeService - The theme service
+ * @param themeService - The theme service.
  * @internal
  */
 export const createThemeContextConnector = (
@@ -66,9 +68,9 @@ function getBaseSisenseContext(sisenseContextService: SisenseContextService) {
 }
 
 /**
- * Creates Sisense context connector
+ * Creates Sisense context connector.
  *
- * @param sisenseContextService - The Sisense context service
+ * @param sisenseContextService - The Sisense context service.
  * @internal
  */
 export const createSisenseContextConnector = (
@@ -107,9 +109,9 @@ export const createSisenseContextConnector = (
 };
 
 /**
- * Creates plugin context connector
+ * Creates plugin context connector.
  *
- * @param sisenseContextService - The Sisense context service
+ * @param sisenseContextService - The Sisense context service.
  * @internal
  */
 export const createPluginContextConnector = (
@@ -139,9 +141,9 @@ export const createPluginContextConnector = (
 };
 
 /**
- * Creates custom widgets context connector
+ * Creates custom widgets context connector.
  *
- * @param customWidgetsService - The custom widgets service
+ * @param customWidgetsService - The custom widgets service.
  * @internal
  */
 export const createCustomWidgetsContextConnector = (

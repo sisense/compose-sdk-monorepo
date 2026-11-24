@@ -20,7 +20,7 @@ This approach, which offers an alternative to the [ExecuteQuery](function.Execut
 
 [`ExecuteQueryResult`](../type-aliases/type-alias.ExecuteQueryResult.md)
 
-Query state that contains the status of the query execution, the result data, or the error if any occurred
+Query state that contains the status of the query execution, the result data, or the error if any occurred.
 
 ## Example
 

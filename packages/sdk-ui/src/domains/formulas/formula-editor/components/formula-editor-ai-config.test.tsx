@@ -1,6 +1,9 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { ruleValues } from '../__test-helpers__/style-rules';
+import { tokens as T } from '../tokens';
 import type { FormulaColumn, FormulaEditorConfig } from '../types';
 import { FormulaEditor } from './formula-editor';
 
@@ -35,6 +38,28 @@ const promptBar = () => screen.queryByPlaceholderText(/describe what you want to
 const explainBtn = () => screen.queryByRole('button', { name: 'Explain' });
 
 describe('FormulaEditor AI configuration', () => {
+  it('writes Accept and Reject in the inks of their own fills', async () => {
+    const user = userEvent.setup();
+    render(
+      <FormulaEditor
+        open
+        columns={columns}
+        onRequestAiFormula={vi.fn().mockResolvedValue({ expression: '[Revenue] * 2' })}
+        onExplainFormula={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByPlaceholderText(/describe what you want to calculate/i));
+    await user.paste('twice the revenue');
+    await user.click(screen.getByRole('button', { name: 'Generate' }));
+
+    const accept = await screen.findByRole('button', { name: 'Accept' });
+    expect(ruleValues(accept, 'color')).toContain(T.brandText);
+    const reject = screen.getByRole('button', { name: 'Reject' });
+    expect(ruleValues(reject, 'color')).toContain(T.secondaryText);
+  });
+
   it('disables Explain until there is a formula to explain', () => {
     setup();
     expect(explainBtn()).toBeDisabled();

@@ -2,19 +2,8 @@ import camelCase from 'lodash-es/camelCase';
 import { expectTypeOf } from 'vitest';
 
 import type {
-  AreamapChartDataOptions,
-  BoxplotChartDataOptions,
-  CalendarHeatmapChartDataOptions,
   CartesianChartDataOptions,
-  CategoricalChartDataOptions,
-  IndicatorChartDataOptions,
-  KpiChartDataOptions,
-  PivotTableDataOptions,
   RangeChartDataOptions,
-  SankeyChartDataOptions,
-  ScatterChartDataOptions,
-  ScattermapChartDataOptions,
-  TableDataOptions,
 } from '@/domains/visualizations/core/chart-data-options/types';
 import { extractDataOptions } from '@/domains/widgets/components/widget-by-id/translate-widget-data-options';
 import type { FusionWidgetType, Panel } from '@/domains/widgets/components/widget-by-id/types';
@@ -25,6 +14,11 @@ import {
   checkUniqueName,
   checkVisibleWhen,
 } from '@/infra/plugins/data-slot-checks';
+import type {
+  DataOptionsOf,
+  KeyWithDataOptions,
+} from '@/modules/widget-schemas/data-options-types';
+import { KEYS_WITH_DATA_OPTIONS } from '@/modules/widget-schemas/data-options-types';
 
 import type { BuiltInWidgetKey } from '../widget-identity/types';
 import type { BuiltInWidget } from '../widget-metadata/built-in-widget';
@@ -54,6 +48,22 @@ const KEYS = Object.keys(BUILT_IN_WIDGETS) as BuiltInWidgetKey[];
 const collidingSettingKeys = (config: DataPanelConfig | undefined): readonly string[] => {
   const slotKeys = (config?.inputs ?? []).map((slot) => camelCase(slot.name));
   return settingKeysOf(config?.settings).filter((key) => slotKeys.includes(key));
+};
+
+/**
+ * The names a `selection` holds that no input of the list can hold a dimension in. An input that
+ * can hold one is a dimension input, or a measure input that accepts a dimension too (scatter's
+ * `y`, declared `acceptsBoth`). A measure-only input cannot be named: its items carry a measure
+ * and never select.
+ */
+const namesOutsideSelectableInputs = (
+  inputs: readonly DataPanelInput[],
+  selection: readonly string[],
+): readonly string[] => {
+  const selectableNames = inputs
+    .filter((slot) => slot.type === 'dimension' || !!slot.acceptsBoth)
+    .map((slot) => slot.name);
+  return selection.filter((name) => !selectableNames.includes(name));
 };
 
 describe('built-in widget slot lists', () => {
@@ -112,12 +122,55 @@ describe('built-in widget slot lists', () => {
     ).toEqual(['breakBy']);
   });
 
-  it.each(KEYS)('%s names only existing dimension slots in selection', (key) => {
-    const selection = configOf(key)?.selection ?? [];
-    const dimensionNames = slotsOf(key)
-      .filter((slot) => slot.type === 'dimension')
-      .map((slot) => slot.name);
-    selection.forEach((name) => expect(dimensionNames).toContain(name));
+  it.each(KEYS)("%s declares maxItems 1 on every 'optional-tuple' slot", (key) => {
+    // An `'optional-tuple'` key holds one item at most (`[T]?`), so the slot bounds itself to one.
+    const tupleSlots = slotsOf(key).filter((slot) => slot.cardinality === 'optional-tuple');
+    tupleSlots.forEach((slot) => expect(slot.maxItems).toBe(1));
+  });
+
+  it.each(KEYS)('%s names only existing inputs that can hold a dimension in selection', (key) => {
+    expect(namesOutsideSelectableInputs(slotsOf(key), configOf(key)?.selection ?? [])).toEqual([]);
+  });
+
+  it('rejects a selection naming a measure-only input', () => {
+    const measureOnly: readonly DataPanelInput[] = [{ name: 'value', type: 'measure' }];
+    expect(namesOutsideSelectableInputs(measureOnly, ['value'])).toEqual(['value']);
+    expect(namesOutsideSelectableInputs(measureOnly, [])).toEqual([]);
+  });
+
+  it('pins the declared selection slots and mode of every built-in type', () => {
+    const declared = KEYS.map((key) => {
+      const config = configOf(key);
+      const slots = config?.selection ? `[${config.selection.join(', ')}]` : 'not declared';
+      const mode = config?.selectionMode ?? 'items';
+      return `${key}: ${slots} (${mode})`;
+    }).join('\n');
+    expect(declared).toMatchInlineSnapshot(`
+      "line: [category] (items)
+      area: [category] (items)
+      bar: [category] (items)
+      column: [category] (items)
+      polar: [category] (items)
+      streamgraph: [category] (items)
+      pie: [category] (items)
+      funnel: [category] (items)
+      treemap: [category] (hierarchyLevel)
+      sunburst: [category] (hierarchyLevel)
+      sankey: [category] (items)
+      scatter: [x, y, breakByPoint, breakByColor] (items)
+      indicator: [] (items)
+      kpi: [] (items)
+      boxplot: [category] (items)
+      scattermap: [geo] (items)
+      areamap: [geo] (items)
+      calendar-heatmap: [date] (items)
+      arearange: [category] (items)
+      table: [] (items)
+      pivot: [rows, columns] (identifyingPath)
+      text: not declared (items)
+      narrative: not declared (items)
+      filter: not declared (items)"
+    `);
   });
 });
 
@@ -134,31 +187,6 @@ type SettingKey<K extends BuiltInWidgetKey> = Manifests[K] extends {
 }
   ? keyof P
   : never;
-
-/** The public data options type of each built-in type with slots. */
-type DataOptionsOf = {
-  line: CartesianChartDataOptions;
-  area: CartesianChartDataOptions;
-  bar: CartesianChartDataOptions;
-  column: CartesianChartDataOptions;
-  polar: CartesianChartDataOptions;
-  streamgraph: CartesianChartDataOptions;
-  pie: CategoricalChartDataOptions;
-  funnel: CategoricalChartDataOptions;
-  treemap: CategoricalChartDataOptions;
-  sunburst: CategoricalChartDataOptions;
-  sankey: SankeyChartDataOptions;
-  scatter: ScatterChartDataOptions;
-  indicator: IndicatorChartDataOptions;
-  kpi: KpiChartDataOptions;
-  boxplot: BoxplotChartDataOptions;
-  scattermap: ScattermapChartDataOptions;
-  areamap: AreamapChartDataOptions;
-  'calendar-heatmap': CalendarHeatmapChartDataOptions;
-  arearange: RangeChartDataOptions;
-  table: TableDataOptions;
-  pivot: PivotTableDataOptions;
-};
 
 /** Slots a type's own `dataOptionsMapping` maps elsewhere; they are not data options keys. */
 type MappedSlotName = { kpi: 'target' | 'comparisonValue' };
@@ -183,32 +211,16 @@ describe('built-in widget slot names', () => {
   });
 
   it('covers every type that has slots', () => {
-    const typed: readonly string[] = [
-      'line',
-      'area',
-      'bar',
-      'column',
-      'polar',
-      'streamgraph',
-      'pie',
-      'funnel',
-      'treemap',
-      'sunburst',
-      'sankey',
-      'scatter',
-      'indicator',
-      'kpi',
-      'boxplot',
-      'scattermap',
-      'areamap',
-      'calendar-heatmap',
-      'arearange',
-      'table',
-      'pivot',
-    ] satisfies readonly (keyof DataOptionsOf)[];
+    const typed: readonly string[] = KEYS_WITH_DATA_OPTIONS;
     KEYS.filter((key) => !typed.includes(key)).forEach((key) => {
       expect(slotsOf(key)).toEqual([]);
     });
+  });
+
+  it('lists every key of the data options map, and no other', () => {
+    expectTypeOf<(typeof KEYS_WITH_DATA_OPTIONS)[number]>().toEqualTypeOf<KeyWithDataOptions>();
+    // The list and the map are two declarations; this keeps the pair honest at run time too.
+    expect(KEYS_WITH_DATA_OPTIONS.filter((key) => !KEYS.includes(key))).toEqual([]);
   });
 });
 

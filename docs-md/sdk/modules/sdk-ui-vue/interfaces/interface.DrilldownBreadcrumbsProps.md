@@ -14,7 +14,7 @@ Props of the [`DrilldownBreadcrumbs`](../drilldown/class.DrilldownBreadcrumbs.md
 
 > **clearDrilldownSelections**: () => `void`
 
-Callback function that is evaluated when the close (X) button is clicked
+Callback function that is evaluated when the close (X) button is clicked.
 
 ##### Returns
 
@@ -26,7 +26,7 @@ Callback function that is evaluated when the close (X) button is clicked
 
 > **currentDimension**: [`Attribute`](../../sdk-data/interfaces/interface.Attribute.md)
 
-Currently selected drilldown dimension
+Currently selected drilldown dimension.
 
 ***
 
@@ -34,7 +34,7 @@ Currently selected drilldown dimension
 
 > **filtersDisplayValues**: `string`[][]
 
-List of drilldown filters formatted to be displayed as breadcrumbs
+List of drilldown filters formatted to be displayed as breadcrumbs.
 
 ***
 
@@ -42,7 +42,7 @@ List of drilldown filters formatted to be displayed as breadcrumbs
 
 > **sliceDrilldownSelections**: (`i`) => `void`
 
-Callback function that is evaluated when a breadcrumb is clicked
+Callback function that is evaluated when a breadcrumb is clicked.
 
 ##### Parameters
 

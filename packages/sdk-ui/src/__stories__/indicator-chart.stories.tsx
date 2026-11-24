@@ -1,9 +1,12 @@
-/* eslint-disable sonarjs/no-duplicate-string */
-import { Data } from '@sisense/sdk-data';
+import type { Data } from '@sisense/sdk-data';
 
 import { Chart } from '../domains/visualizations/components/chart';
 import { IndicatorChart } from '../domains/visualizations/components/indicator-chart';
-import { ConditionalDataColorOptions, IndicatorStyleOptions, NumberFormatConfig } from '../types';
+import type {
+  ConditionalDataColorOptions,
+  IndicatorStyleOptions,
+  NumberFormatConfig,
+} from '../types';
 import { templateForComponent } from './template';
 
 const template = templateForComponent(Chart);

@@ -1,6 +1,6 @@
+import type { DataCell } from '@sisense/sdk-data';
 import {
   createAttribute,
-  DataCell,
   DateLevels,
   DimensionalAttribute,
   DimensionalBaseMeasure,

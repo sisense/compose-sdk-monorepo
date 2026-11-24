@@ -1,5 +1,6 @@
 import { expectTypeOf } from 'vitest';
 
+import { RESTRUCTURED_CHART_TYPES } from '@/domains/visualizations/components/chart/restructured-charts/restructured-chart-types';
 import { BUILT_IN_WIDGET_DEFINITIONS } from '@/domains/widgets/widget-definitions/built-in-definitions';
 
 import { BUILT_IN_WIDGETS } from '../built-in-widgets';
@@ -28,6 +29,7 @@ const ABILITY_FIELDS = [
   'duplicable',
   'editableTitle',
   'tableView',
+  'signalsReady',
   'layout',
 ] as const;
 
@@ -40,6 +42,7 @@ const MATRIX_HEADER = [
   'duplicable',
   'editableTitle',
   'tableView',
+  'signalsReady',
   'autoHeight',
   'defaultSize',
 ] as const;
@@ -56,6 +59,7 @@ const toMatrixCells = (name: string, abilities: WidgetAbilities): readonly strin
   flag(abilities.duplicable),
   flag(abilities.editableTitle),
   flag(abilities.tableView),
+  flag(abilities.signalsReady),
   flag(abilities.layout.autoHeight),
   `${abilities.layout.defaultSize.width}x${abilities.layout.defaultSize.height}`,
 ];
@@ -112,6 +116,35 @@ describe('widget abilities', () => {
     expect(Object.isFrozen(PLUGIN_ABILITY_DEFAULTS)).toBe(true);
   });
 
+  it('declares the readiness signal of every built-in chart type from its renderer', () => {
+    // Verbatim from the `onReady` TSDoc (`props.tsx`, `BaseChartEventProps.onReady`):
+    // "Supported by every chart type that has a `ChartBuilder`; `scatter`, `scattermap`,
+    // `boxplot`, `indicator`, `arearange` and `table` ignore this prop for now."
+    const chartTypesIgnoringOnReady = [
+      'scatter',
+      'scattermap',
+      'boxplot',
+      'indicator',
+      'arearange',
+      'table',
+    ] as const;
+    const chartKeys = BUILT_IN_KEYS.filter((key) => BUILT_IN_WIDGETS[key].widgetType === 'chart');
+    const signals = (key: BuiltInWidgetKey) => abilitiesOfKey(key).signalsReady;
+
+    // Every chart type with a `ChartBuilder` signals: that is what the renderers report.
+    RESTRUCTURED_CHART_TYPES.forEach((chartType) => expect(signals(chartType)).toBe(true));
+    // The ones the TSDoc names do not, and neither does any other chart type without a builder.
+    chartTypesIgnoringOnReady.forEach((chartType) => expect(signals(chartType)).toBe(false));
+    expect(chartKeys.filter((key) => !signals(key))).toEqual(
+      chartKeys.filter((key) => !RESTRUCTURED_CHART_TYPES.some((type) => type === key)),
+    );
+    /* And the TSDoc's list is exactly that set, so a chart type that stops (or starts) signalling
+       fails here until the prop's documentation is brought back in step. */
+    expect([...chartKeys.filter((key) => !signals(key))].sort()).toEqual(
+      [...chartTypesIgnoringOnReady].sort(),
+    );
+  });
+
   it('matches the abilities matrix of every built-in key, a plugin, an unregistered one and an unknown type', () => {
     const matrix = toTable([
       MATRIX_HEADER,
@@ -136,35 +169,35 @@ describe('widget abilities', () => {
 
     expect(`\n${matrix}\n`).toMatchInlineSnapshot(`
       "
-      key                   | data    | interactions                                           | highlights | drilldown | duplicable | editableTitle | tableView | autoHeight | defaultSize
-      line                  | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
-      area                  | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
-      bar                   | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
-      column                | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
-      polar                 | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
-      streamgraph           | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
-      pie                   | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
-      funnel                | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
-      treemap               | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
-      sunburst              | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
-      sankey                | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
-      scatter               | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
-      indicator             | query   | dataPointClick                                         | -          | -         | yes        | yes           | -         | -          | 200x200
-      kpi                   | query   | dataPointClick, dataPointContextMenu                   | -          | -         | yes        | yes           | -         | -          | 400x400
-      boxplot               | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
-      scattermap            | query   | dataPointClick                                         | yes        | -         | yes        | yes           | yes       | -          | 400x400
-      areamap               | query   | dataPointClick                                         | yes        | -         | yes        | yes           | yes       | -          | 400x400
-      calendar-heatmap      | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | -         | yes        | yes           | yes       | -          | 400x400
-      arearange             | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -          | 400x400
-      table                 | query   | -                                                      | -          | -         | yes        | yes           | -         | yes        | 400x500
-      pivot                 | query   | dataPointClick, dataPointContextMenu                   | yes        | yes       | yes        | yes           | -         | yes        | 400x500
-      text                  | none    | widgetClick                                            | -          | -         | yes        | -             | -         | -          | 400x400
-      narrative             | none    | -                                                      | -          | -         | -          | yes           | -         | yes        | 400x400
-      filter                | members | -                                                      | -          | -         | -          | yes           | -         | yes        | 400x400
-      custom:tabber-buttons | none    | -                                                      | -          | -         | yes        | yes           | -         | -          | 512x32
-      custom:<plugin>       | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | -         | yes        | yes           | -         | -          | 400x400
-      custom:<unregistered> | query   | -                                                      | -          | -         | -          | -             | -         | -          | 400x400
-      <unknown>             | query   | -                                                      | -          | -         | -          | -             | -         | -          | 400x400
+      key                   | data    | interactions                                           | highlights | drilldown | duplicable | editableTitle | tableView | signalsReady | autoHeight | defaultSize
+      line                  | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | yes          | -          | 400x400
+      area                  | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | yes          | -          | 400x400
+      bar                   | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | yes          | -          | 400x400
+      column                | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | yes          | -          | 400x400
+      polar                 | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | yes          | -          | 400x400
+      streamgraph           | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | yes          | -          | 400x400
+      pie                   | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | yes          | -          | 400x400
+      funnel                | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | yes          | -          | 400x400
+      treemap               | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | yes          | -          | 400x400
+      sunburst              | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | yes          | -          | 400x400
+      sankey                | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | yes          | -          | 400x400
+      scatter               | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -            | -          | 400x400
+      indicator             | query   | dataPointClick                                         | -          | -         | yes        | yes           | -         | -            | -          | 200x200
+      kpi                   | query   | dataPointClick, dataPointContextMenu                   | -          | -         | yes        | yes           | -         | yes          | -          | 400x400
+      boxplot               | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -            | -          | 400x400
+      scattermap            | query   | dataPointClick                                         | yes        | -         | yes        | yes           | yes       | -            | -          | 400x400
+      areamap               | query   | dataPointClick                                         | yes        | -         | yes        | yes           | yes       | yes          | -          | 400x400
+      calendar-heatmap      | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | -         | yes        | yes           | yes       | yes          | -          | 400x400
+      arearange             | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -            | -          | 400x400
+      table                 | query   | -                                                      | -          | -         | yes        | yes           | -         | -            | yes        | 400x500
+      pivot                 | query   | dataPointClick, dataPointContextMenu                   | yes        | yes       | yes        | yes           | -         | -            | yes        | 400x500
+      text                  | none    | widgetClick                                            | -          | -         | yes        | -             | -         | -            | -          | 400x400
+      narrative             | none    | -                                                      | -          | -         | -          | yes           | -         | yes          | yes        | 400x400
+      filter                | members | -                                                      | -          | -         | -          | yes           | -         | yes          | yes        | 400x400
+      custom:tabber-buttons | none    | -                                                      | -          | -         | yes        | yes           | -         | -            | -          | 512x32
+      custom:<plugin>       | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | -         | yes        | yes           | -         | -            | -          | 400x400
+      custom:<unregistered> | query   | -                                                      | -          | -         | -          | -             | -         | -            | -          | 400x400
+      <unknown>             | query   | -                                                      | -          | -         | -          | -             | -         | -            | -          | 400x400
       "
     `);
   });

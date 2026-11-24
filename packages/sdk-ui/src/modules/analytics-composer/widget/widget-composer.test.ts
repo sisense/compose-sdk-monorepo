@@ -1,7 +1,7 @@
 /* eslint-disable vitest/expect-expect */
-import { JaqlDataSourceForDto } from '@sisense/sdk-data';
+import type { JaqlDataSourceForDto } from '@sisense/sdk-data';
 
-import { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
+import type { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
 import type { WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
 import { isChartWidgetProps } from '@/domains/widgets/components/widget-by-id/utils';
 import { widgetModelTranslator } from '@/index';
@@ -34,7 +34,7 @@ import {
   MOCK_WIDGET_DTO_LINE_CHART,
   MOCK_WIDGET_DTO_PIVOT_TABLE,
 } from '../__mocks__/mock-widgets';
-import { ExpandedQueryModel, WidgetCodeParams } from '../types';
+import type { ExpandedQueryModel, WidgetCodeParams } from '../types';
 import * as widgetComposer from './widget-composer';
 
 describe('widgetComposer', () => {

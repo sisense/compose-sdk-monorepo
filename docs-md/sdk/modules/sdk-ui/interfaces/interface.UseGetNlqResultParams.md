@@ -12,7 +12,7 @@ Parameters for [useGetNlqResult](../generative-ai/function.useGetNlqResult.md) h
 
 > **chartTypes**?: (`"bar"` \| `"column"` \| `"indicator"` \| `"line"` \| `"pie"` \| `"table"`)[]
 
-Possible chart types to be used in NLQ results
+Possible chart types to be used in NLQ results.
 
 ***
 
@@ -20,7 +20,7 @@ Possible chart types to be used in NLQ results
 
 > **dataSource**: [`DataSource`](../../sdk-data/type-aliases/type-alias.DataSource.md)
 
-Data source for queries to run against
+Data source for queries to run against.
 
 ***
 
@@ -28,9 +28,9 @@ Data source for queries to run against
 
 > **enabled**?: `boolean`
 
-Boolean flag to control if the hook is executed
+Boolean flag to control if the hook is executed.
 
-If not specified, the default value is `true`
+If not specified, the default value is `true`.
 
 ***
 
@@ -38,4 +38,4 @@ If not specified, the default value is `true`
 
 > **query**: `string`
 
-Text containing the natural language query
+Text containing the natural language query.

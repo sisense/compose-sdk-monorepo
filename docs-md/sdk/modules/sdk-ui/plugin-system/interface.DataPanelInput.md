@@ -119,9 +119,10 @@ into `dataOptions` under `camelCase(name)`. A camelCase name, for which
 `camelCase(name) === name` (for example `breakBy` rather than `break-by`), stays the same after
 a save and load; any other name is replaced by its camelCase form.
 
-Input names are unique within a widget plugin. Because the name is the key under which the
-items are passed in `dataOptions` and stored in a saved widget, two inputs with the same name
-share one key, and their items cannot be told apart.
+Input names are unique within a widget plugin, compared by their camelCase form — the key the
+items are saved under. Two inputs whose names share that form, such as `break by` and
+`break-by`, share one key, and their items cannot be told apart; such a configuration is not
+supported.
 
 Hosts reserve the names `filters` and `color` for their own use, so an input whose name has
 either of them as its camelCase form (for example `Filters`) is not supported.

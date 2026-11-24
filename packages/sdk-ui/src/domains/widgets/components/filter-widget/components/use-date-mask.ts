@@ -27,7 +27,7 @@ export interface ResolvedDateLocale {
 
 /**
  * Resolves the active date mask and locale tag.
- * @returns The mask for the reader's locale, and that locale's tag
+ * @returns The mask for the reader's locale, and that locale's tag.
  */
 export function useDateMask(): ResolvedDateLocale {
   const { i18n } = useTranslation();

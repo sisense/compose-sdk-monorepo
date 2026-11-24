@@ -1,10 +1,10 @@
-import {
+import type {
   CategoricalChartDataOptions,
   CategoricalChartDataOptionsInternal,
 } from '@/domains/visualizations/core/chart-data-options/types';
-import { CategoricalChartData } from '@/domains/visualizations/core/chart-data/types';
-import { SunburstChartDesignOptions as SunburstDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
-import { SunburstStyleOptions } from '@/types';
+import type { CategoricalChartData } from '@/domains/visualizations/core/chart-data/types';
+import type { SunburstChartDesignOptions as SunburstDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
+import type { SunburstStyleOptions } from '@/types';
 
 /**
  * Sunburst chart specific type aliases for better readability.

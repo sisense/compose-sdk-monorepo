@@ -1,6 +1,6 @@
-import { PopoverAnchorPosition } from '@/shared/components/popover';
+import type { PopoverAnchorPosition } from '@/shared/components/popover';
 
-import { SelectItem } from './types.js';
+import type { SelectItem } from './types.js';
 
 export const calculatePopoverPosition = (
   anchorEl: HTMLDivElement | null,

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/require-await */
-import { CacheKey, createCache, CreateCacheKeyFn } from './create-cache';
+import type { CacheKey, CreateCacheKeyFn } from './create-cache';
+import { createCache } from './create-cache';
 
 describe('createCache', () => {
   // Mocked execution counter

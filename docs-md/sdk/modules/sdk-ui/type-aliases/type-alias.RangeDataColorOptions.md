@@ -36,7 +36,7 @@ with 2 more colors in between for a total of 4 colors:
 
 **maxColor**?: `string`
 
-End color of the range
+End color of the range.
 
 ***
 
@@ -44,7 +44,7 @@ End color of the range
 
 **maxValue**?: `number`
 
-Maximum value explicitly set to override the maximum value of the data
+Maximum value explicitly set to override the maximum value of the data.
 
 ***
 
@@ -52,7 +52,7 @@ Maximum value explicitly set to override the maximum value of the data
 
 **midValue**?: `number`
 
-Middle value explicitly set to override the middle value of the data
+Middle value explicitly set to override the middle value of the data.
 
 ***
 
@@ -60,7 +60,7 @@ Middle value explicitly set to override the middle value of the data
 
 **minColor**?: `string`
 
-Start color of the range
+Start color of the range.
 
 ***
 
@@ -68,7 +68,7 @@ Start color of the range
 
 **minValue**?: `number`
 
-Minimum value explicitly set to override the minimum value of the data
+Minimum value explicitly set to override the minimum value of the data.
 
 ***
 
@@ -76,7 +76,7 @@ Minimum value explicitly set to override the minimum value of the data
 
 **steps**?: `number`
 
-Distinct number of colors in the range
+Distinct number of colors in the range.
 
 ***
 
@@ -84,4 +84,4 @@ Distinct number of colors in the range
 
 **type**: `"range"`
 
-Color options type
+Color options type.

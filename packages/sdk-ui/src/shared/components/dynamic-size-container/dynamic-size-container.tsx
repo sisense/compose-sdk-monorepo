@@ -1,4 +1,3 @@
-/* eslint-disable complexity */
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import isEqual from 'lodash-es/isEqual';
@@ -25,8 +24,8 @@ export type DynamicSizeContainerProps = {
  * Calculates the content size based on provided sizes or by container element size.
  *
  * @param container - The container element.
- * @param size - Target size
- * @param defaultSize - Default size
+ * @param size - Target size.
+ * @param defaultSize - Default size.
  * @returns The calculated content size.
  */
 const calculateContentSize = (

@@ -1,22 +1,21 @@
-/* eslint-disable max-params */
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 
-import { CompleteThemeSettingsInternal, OptionsWithAlerts } from '../../../../../types';
-import { CategoricalChartDataOptionsInternal } from '../../chart-data-options/types';
-import { CategoricalChartData } from '../../chart-data/types';
-import { HighchartsOptionsInternal } from '../chart-options-service';
-import { TreemapChartDesignOptions } from '../translations/design-options';
+import type { CompleteThemeSettingsInternal, OptionsWithAlerts } from '../../../../../types';
+import type { CategoricalChartDataOptionsInternal } from '../../chart-data-options/types';
+import type { CategoricalChartData } from '../../chart-data/types';
+import type { HighchartsOptionsInternal } from '../chart-options-service';
+import type { TreemapChartDesignOptions } from '../translations/design-options';
 import { prepareTreemapOptions } from '../translations/treemap/treemap-options';
 
 /**
  * Convert intermediate chart data, data options, and design options
  * into pure highcharts config data for treemap charts.
  *
- * @param chartData - the data for the chart in an intermediate format
- * @param chartDesignOptions - treemap chart specific design options
- * @param dataOptions - chart data options
- * @param translate - translation function
- * @param themeSettings - theme settings
+ * @param chartData - The data for the chart in an intermediate format.
+ * @param chartDesignOptions - Treemap chart specific design options.
+ * @param dataOptions - Chart data options.
+ * @param translate - Translation function.
+ * @param themeSettings - Theme settings.
  */
 export const getTreemapChartOptions = (
   chartData: CategoricalChartData,

@@ -14,7 +14,7 @@ Configuration options that define style of the various elements of the tabbers b
 
 **description**?: `string`
 
-Description text displayed in the tabber widget (when showDescription is true)
+Description text displayed in the tabber widget (when showDescription is true).
 
 ***
 
@@ -22,7 +22,7 @@ Description text displayed in the tabber widget (when showDescription is true)
 
 **descriptionColor**?: `string`
 
-Color of the widget description text
+Color of the widget description text.
 
 ***
 
@@ -30,7 +30,7 @@ Color of the widget description text
 
 **selectedBackgroundColor**?: `string`
 
-Background color of the selected tab
+Background color of the selected tab.
 
 ***
 
@@ -38,7 +38,7 @@ Background color of the selected tab
 
 **selectedColor**?: `string`
 
-Text color of the selected tab
+Text color of the selected tab.
 
 ***
 
@@ -46,7 +46,7 @@ Text color of the selected tab
 
 **showDescription**?: `boolean`
 
-Whether to display the widget description
+Whether to display the widget description.
 
 #### Default Value
 
@@ -60,7 +60,7 @@ true
 
 **showSeparators**?: `boolean`
 
-Whether to show visual separators between tabs
+Whether to show visual separators between tabs.
 
 #### Default Value
 
@@ -74,7 +74,7 @@ true
 
 **tabCornerRadius**?: `"large"` \| `"medium"` \| `"none"` \| `"small"`
 
-Corner radius style for tabs
+Corner radius style for tabs.
 
 ***
 
@@ -82,7 +82,7 @@ Corner radius style for tabs
 
 **tabsAlignment**?: `"center"` \| `"left"` \| `"right"`
 
-Horizontal alignment of tabs within the widget
+Horizontal alignment of tabs within the widget.
 
 ***
 
@@ -134,7 +134,7 @@ tabsSize: 14  // treated as 14px
 
 **unselectedBackgroundColor**?: `string`
 
-Background color of unselected tabs
+Background color of unselected tabs.
 
 ***
 
@@ -142,4 +142,4 @@ Background color of unselected tabs
 
 **unselectedColor**?: `string`
 
-Text color of unselected tabs
+Text color of unselected tabs.

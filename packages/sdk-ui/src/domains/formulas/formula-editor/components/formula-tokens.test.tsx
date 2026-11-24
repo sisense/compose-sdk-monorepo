@@ -20,7 +20,9 @@ import { FieldChipPopover } from './field-chip-popover';
  * @returns Those declarations, merged in document order.
  */
 const hoverStyleOf = (element: Element) => {
-  const style = document.createElement('div').style;
+  // A plain record, not a CSSStyleDeclaration: jsdom's drops values that hold a `var()`, which the
+  // themed tokens are.
+  const declared: Record<string, string> = {};
   Array.from(document.styleSheets)
     .flatMap((sheet) => Array.from(sheet.cssRules))
     .filter(
@@ -30,11 +32,11 @@ const hoverStyleOf = (element: Element) => {
         element.matches(rule.selectorText.replace(/:hover/g, '')),
     )
     .forEach((rule) =>
-      Array.from(rule.style).forEach((name) =>
-        style.setProperty(name, rule.style.getPropertyValue(name)),
-      ),
+      Array.from(rule.style).forEach((name) => {
+        declared[name] = rule.style.getPropertyValue(name);
+      }),
     );
-  return style;
+  return declared;
 };
 
 const dataSource = { title: 'Sample ECommerce', live: false };
@@ -118,12 +120,12 @@ describe('the token card', () => {
 
   it('offers a filter only on an All-items column', () => {
     const { unmount } = setup(bind(costColumn, ALL_ITEMS));
-    expect(screen.getByText('Add filter')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add filter' })).toBeInTheDocument();
     unmount();
 
     // Once it is aggregated there is nothing left to filter, so the row is gone — not disabled.
     setup(summed);
-    expect(screen.queryByText('Add filter')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add filter' })).not.toBeInTheDocument();
     expect(screen.queryByText('Filter')).not.toBeInTheDocument();
   });
 
@@ -149,7 +151,7 @@ describe('the token card', () => {
     expect(await screen.findByRole('menu')).toBeInTheDocument();
 
     // A press on the card underneath used to leave the menu stranded.
-    await user.click(screen.getByText('Table'));
+    await user.click(screen.getByText('Aggregation'));
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
@@ -171,7 +173,7 @@ describe('the token card', () => {
     expect(field).toHaveStyle({ borderColor: 'transparent' });
 
     // jsdom never matches `:hover`, so the border under the pointer is read from the field's rule.
-    expect(hoverStyleOf(field).borderColor.toUpperCase()).toBe(T.borderDefault);
+    expect(hoverStyleOf(field).border).toBe(`1px solid ${T.borderDefault}`);
 
     await user.hover(field);
     await user.unhover(field);
@@ -218,16 +220,60 @@ describe('the token card', () => {
     expect(onRename).not.toHaveBeenCalled();
   });
 
+  it('stays where its chip was when the formula redraws the chip', () => {
+    const chip = anchor();
+    chip.getBoundingClientRect = () => new DOMRect(200, 100, 60, 20);
+    const props = {
+      name: summed.name,
+      column: summed,
+      anchorEl: chip,
+      onRename: vi.fn(),
+      onOpenFilterEditor: vi.fn(),
+      onClearFilter: vi.fn(),
+      onChangeAggregation: vi.fn(),
+      onClose: vi.fn(),
+    };
+    const { rerender } = render(<FieldChipPopover {...props} hasFilter={false} />);
+    const card = screen.getByLabelText('Rename this token').closest<HTMLElement>('[style]');
+    const placed = { top: card?.style.top, left: card?.style.left };
+    expect(placed.top).not.toBe('');
+
+    // The chip is redrawn: the one the card was opened on is out of the page, 0 × 0 at the top.
+    chip.remove();
+    chip.getBoundingClientRect = () => new DOMRect(0, 0, 0, 0);
+    rerender(<FieldChipPopover {...props} hasFilter />);
+
+    expect({ top: card?.style.top, left: card?.style.left }).toEqual(placed);
+  });
+
+  it('gives the focus back to the formula when it closes holding it', async () => {
+    const onReturnFocus = vi.fn();
+    const { unmount } = setup(summed, { onReturnFocus });
+    unmount();
+    // Only hovered, it leaves the focus where it is.
+    expect(onReturnFocus).not.toHaveBeenCalled();
+
+    const { user, unmount: close } = setup(summed, { onReturnFocus });
+    await user.click(screen.getByText('Sum'));
+    await user.click(within(await screen.findByRole('menu')).getByText('Average'));
+    close();
+    expect(onReturnFocus).toHaveBeenCalledOnce();
+  });
+
   it('adds a filter from the footer, and offers removing one that is set', async () => {
     const { user, onOpenFilterEditor } = setup(bind(costColumn, ALL_ITEMS));
-    await user.click(screen.getByText('Add filter'));
+    await user.click(screen.getByRole('button', { name: 'Add filter' }));
     expect(onOpenFilterEditor).toHaveBeenCalled();
   });
 
-  it('removes a filter from the card, not from the formula line', async () => {
-    const { user, onClearFilter } = setup(bind(costColumn, ALL_ITEMS), { hasFilter: true });
+  it('says what the filter is, and removes it from the card, not from the formula line', async () => {
+    const { user, onClearFilter } = setup(bind(costColumn, ALL_ITEMS), {
+      hasFilter: true,
+      filterText: 'Top 10 by Total Cost',
+    });
 
-    expect(screen.getByText('Edit filter')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit filter' })).toBeInTheDocument();
+    expect(screen.getByText('Top 10 by Total Cost')).toBeInTheDocument();
     await user.click(screen.getByLabelText('Remove filter'));
     expect(onClearFilter).toHaveBeenCalled();
   });
@@ -248,8 +294,9 @@ describe('the card on a shared formula', () => {
   it('shows what it is, not where it came from', () => {
     setup(shared, { description: 'Revenue divided by the number of orders.' });
 
-    // The definition reads like a formula: its functions and the tokens it references.
-    expect(screen.getByText('Formula')).toBeInTheDocument();
+    // The definition reads like a formula, with no label over it: its functions and its tokens.
+    expect(screen.queryByText('Formula')).not.toBeInTheDocument();
+    expect(screen.queryByText('Description')).not.toBeInTheDocument();
     expect(screen.getByText('SUM')).toBeInTheDocument();
     expect(screen.getByText('Total Revenue')).toBeInTheDocument();
     expect(screen.getByText('COUNT')).toBeInTheDocument();
@@ -259,23 +306,35 @@ describe('the card on a shared formula', () => {
     expect(screen.queryByText('Table')).not.toBeInTheDocument();
     expect(screen.queryByText('Column')).not.toBeInTheDocument();
     expect(screen.queryByText('Aggregation')).not.toBeInTheDocument();
-    expect(screen.queryByText('Add filter')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add filter' })).not.toBeInTheDocument();
   });
 
   it('offers to bring the definition into the formula', async () => {
     const onFlatten = vi.fn();
     const { user } = setup(shared, { onFlatten });
 
-    await user.click(screen.getByText('Use flattened form'));
+    await user.click(screen.getByText('Detach'));
     expect(onFlatten).toHaveBeenCalled();
   });
 
-  it('offers "where used" only when the library entry can be resolved', () => {
-    const { unmount } = setup(shared, { onShowUsage: vi.fn() });
-    expect(screen.getByText('Where used')).toBeInTheDocument();
+  it('offers Manage only when the library entry can be resolved', () => {
+    const { unmount } = setup(shared, { onManage: vi.fn() });
+    expect(screen.getByText('Manage')).toBeInTheDocument();
     unmount();
 
     setup(shared);
-    expect(screen.queryByText('Where used')).not.toBeInTheDocument();
+    expect(screen.queryByText('Manage')).not.toBeInTheDocument();
+  });
+});
+
+describe('the token card in a calculated dimension', () => {
+  it('offers no aggregation and no filter, since the column is read row by row', () => {
+    setup(bind(costColumn, ALL_ITEMS), { allowAggregation: false, allowFilter: false });
+
+    expect(screen.queryByText('Aggregation')).toBeNull();
+    expect(screen.queryByText('All items')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add filter' })).toBeNull();
+    // Its source still reads as it does in a measure.
+    expect(screen.getByText('Commerce')).toBeInTheDocument();
   });
 });

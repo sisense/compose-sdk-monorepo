@@ -1,12 +1,12 @@
 import trim from 'lodash-es/trim';
 
-import {
+import type {
   ScattermapChartDataOptionsInternal,
   ScattermapLocationLevel,
 } from '@/domains/visualizations/core/chart-data-options/types';
-import { ScattermapChartLocation } from '@/domains/visualizations/core/chart-data/types';
+import type { ScattermapChartLocation } from '@/domains/visualizations/core/chart-data/types';
 import { getDataPointMetadata } from '@/domains/visualizations/core/chart-options-processor/data-points';
-import { DataPointEntry, ScattermapDataPoint } from '@/types';
+import type { DataPointEntry, ScattermapDataPoint } from '@/types';
 
 export const LOCATION_DELIMITER = ',';
 

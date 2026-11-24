@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react';
 
-import { TrackingEventDetails, trackProductEvent } from '@sisense/sdk-tracking';
+import type { TrackingEventDetails } from '@sisense/sdk-tracking';
+import { trackProductEvent } from '@sisense/sdk-tracking';
 
 import { useTracking } from '@/shared/hooks/use-tracking';
 
 import { useSisenseContext } from '../../../infra/contexts/sisense-context/sisense-context';
-import { ClientApplication } from '../../app/types';
+import type { ClientApplication } from '../../app/types';
 
 export type HookDecorator<DecoratorConfig> = (
   decoratorConfig: DecoratorConfig,
@@ -22,10 +23,10 @@ const action = 'sdkHookInit';
 /**
  * Tracks the hook event and sends it to the server.
  *
- * @param hookName - The name of the hook
- * @param packageName - The name of the package
- * @param app - The client application
- * @param onFinally - The function to call after the tracking is done
+ * @param hookName - The name of the hook.
+ * @param packageName - The name of the package.
+ * @param app - The client application.
+ * @param onFinally - The function to call after the tracking is done.
  * @internal
  */
 export const trackHook = (

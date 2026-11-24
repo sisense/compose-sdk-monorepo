@@ -46,7 +46,8 @@ const planDimension = (
 };
 
 // The clause the filter holds after the conversion: its own selection, or include-all when the
-// widget cannot hold it, with the background clause kept either way.
+// widget cannot hold it, with the background clause kept either way. The tile is collapsed, as the
+// tile of a filter created for a new filter widget is.
 const planLinkedFilterJaql = (
   jaql: DashboardFilterJaql,
   resetsToIncludeAll: boolean,
@@ -56,6 +57,7 @@ const planLinkedFilterJaql = (
   const { foreground, background } = splitClause(jaql);
   return {
     ...kept,
+    collapsed: true,
     filter: {
       ...(resetsToIncludeAll ? { all: true } : foreground),
       ...(background ? { filter: background } : {}),

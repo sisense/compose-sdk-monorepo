@@ -16,6 +16,7 @@ import {
 import { Dropdown } from './dropdown';
 import type { DropdownItem, DropdownScrollEvent } from './dropdown';
 import type { FieldOwnProps } from './field';
+import { memberLabel, withMemberLabels } from './member-label';
 import { Selector } from './selector';
 import { useFieldId } from './use-field-id';
 import { useTriggerLabel } from './use-trigger-label';
@@ -66,8 +67,8 @@ const Root = styled.div`
  * and every selection change goes back out through the callbacks, which route through
  * the selection state machine. Immediate-apply, as today — a flat list has nothing to
  * abandon, so it needs no footer.
- * @param props - The member page, the current selection, and the callbacks that mutate it
- * @returns The trigger and its option list
+ * @param props - The member page, the current selection, and the callbacks that mutate it.
+ * @returns The trigger and its option list.
  */
 export function FilterSelect({
   members,
@@ -114,8 +115,8 @@ export function FilterSelect({
   );
 
   const items = useMemo<DropdownItem[]>(
-    () => members.map((member) => ({ id: member.key, label: member.title })),
-    [members],
+    () => members.map((member) => ({ id: member.key, label: memberLabel(member.title, t) })),
+    [members, t],
   );
 
   const visuallySelected = useMemo(
@@ -126,11 +127,17 @@ export function FilterSelect({
     [members, selectedKeys, excludeMembers],
   );
 
+  /* An empty-string value reads `(blank)` in the closed box too, as it does in the list. */
+  const labelledSelectedMembers = useMemo(
+    () => withMemberLabels(selectedMembers, t),
+    [selectedMembers, t],
+  );
+
   const {
     label: triggerLabel,
     names,
     isPlaceholderShown,
-  } = useTriggerLabel(selectedMembers, excludeMembers, totalMembersCount, placeholder);
+  } = useTriggerLabel(labelledSelectedMembers, excludeMembers, totalMembersCount, placeholder);
 
   const selectMember = useCallback(
     (memberKey: string) => {
@@ -195,7 +202,16 @@ export function FilterSelect({
         radius={radius}
         width={width}
         controlStyle={controlStyle}
-        value={isPlaceholderShown ? undefined : triggerLabel}
+        /* An empty trigger paints "Set filter" as its value, in primary ink, as the Condition's
+           does (condition-filter-shell): an HTML placeholder lands on secondary, and only a host's
+           fill-colour override had made the List's and the Time Frame's read primary. */
+        value={
+          isPlaceholderShown
+            ? placeholder ?? t('filterWidget.placeholders.setFilter')
+            : triggerLabel
+        }
+        /* "Set filter" is a value now, so the box would offer to clear an empty selection. */
+        clearable={!isPlaceholderShown}
         names={names}
         placeholder={placeholder ?? t('filterWidget.placeholders.setFilter')}
         searchable={showSearch}

@@ -27,15 +27,15 @@ Forecast requires a Sisense instance version of L2023.6.0 or greater.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `measure` | [`Measure`](../../../interfaces/interface.Measure.md) | Measure to apply the forecast logic to |
-| `name`? | `string` | Name for the new measure |
-| `options`? | [`ForecastFormulaOptions`](../../../type-aliases/type-alias.ForecastFormulaOptions.md) | Forecast options |
+| `measure` | [`Measure`](../../../interfaces/interface.Measure.md) | Measure to apply the forecast logic to. |
+| `name`? | `string` | Name for the new measure. |
+| `options`? | [`ForecastFormulaOptions`](../../../type-aliases/type-alias.ForecastFormulaOptions.md) | Forecast options. |
 
 ## Returns
 
 [`CalculatedMeasure`](../../../interfaces/interface.CalculatedMeasure.md)
 
-A calculated measure instance
+A calculated measure instance.
 
 ## Example
 

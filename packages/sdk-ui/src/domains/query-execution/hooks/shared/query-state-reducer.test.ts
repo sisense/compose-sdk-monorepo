@@ -1,6 +1,6 @@
-import { QueryResultData } from '@sisense/sdk-data';
+import type { QueryResultData } from '@sisense/sdk-data';
 
-import { QueryAction, QueryState } from '../../types.js';
+import type { QueryAction, QueryState } from '../../types.js';
 import { queryStateReducer } from './query-state-reducer.js';
 
 describe('queryStateReducer', () => {

@@ -1,16 +1,5 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-
-/* eslint-disable max-params */
-
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
-/* eslint-disable @typescript-eslint/restrict-plus-operands */
-
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-import { IndicatorLegacyChartDataOptions } from '../indicator-legacy-chart-data-options.js';
-import {
+import type { IndicatorLegacyChartDataOptions } from '../indicator-legacy-chart-data-options.js';
+import type {
   BaseMeasure,
   FitSecondaryMeasure,
   FitTitleMeasure,
@@ -134,10 +123,7 @@ export class NumericBar {
     const measureKeys = numericBarOptions.measureKeys.concat();
     const maxWidth = Math.floor(container.clientWidth);
     const maxHeight = Math.floor(container.clientHeight);
-    const measures: MeasuresObject = getMeasuresObject(
-      measureKeys,
-      relativeSizes as RelativeSize[],
-    );
+    const measures: MeasuresObject = getMeasuresObject(measureKeys, relativeSizes);
 
     return getBiggestPossibleBaseMeasure(measures, allPossibleSizes, {
       maxWidth,

@@ -1,6 +1,7 @@
 import { createCalculatedAttribute } from '../../attributes/attributes.js';
-import { Attribute, Filter, LevelAttribute, MembersFilterConfig } from '../../interfaces.js';
-import { FilterJaql, MetadataTypes } from '../../types.js';
+import type { Attribute, Filter, LevelAttribute, MembersFilterConfig } from '../../interfaces.js';
+import type { FilterJaql } from '../../types.js';
+import { MetadataTypes } from '../../types.js';
 import * as filterFactory from '../factory.js';
 import { getDefaultBaseFilterConfig, simplifyFilterConfig } from '../filter-config-utils.js';
 import {
@@ -12,10 +13,9 @@ import {
   createMeasureFilterFromConditionFilterJaql,
 } from './condition-filter-util.js';
 import { extractFilterTypeFromFilterJaql } from './filter-types-util.js';
-import {
+import type {
   BaseFilterJaql,
   ConditionFilterJaql,
-  FILTER_TYPES,
   FilterJaqlInternal,
   FilterModalType,
   FilterMultiSelectJaql,
@@ -23,12 +23,13 @@ import {
   RangeFilterJaql,
   SpecificItemsFilterJaql,
 } from './types.js';
+import { FILTER_TYPES } from './types.js';
 
 /**
  * Creates a generic filter (aka pass-through JAQL filter) if the JAQL cannot be translated to a specific filter type.
  *
  * @param jaql - The JAQL object.
- * @param guid - Optional GUID for the filter
+ * @param guid - GUID for the filter.
  * @returns A generic Filter object.
  */
 export const createGenericFilter = (
@@ -61,7 +62,7 @@ export const createGenericFilter = (
  * Creates a filter that includes all members of the attribute.
  *
  * @param attribute - The attribute.
- * @param guid - GUID for the filter
+ * @param guid - GUID for the filter.
  * @returns The created Filter object.
  */
 export const createFilterIncludeAll = (attribute: Attribute, guid: string): Filter => {
@@ -72,10 +73,10 @@ export const createFilterIncludeAll = (attribute: Attribute, guid: string): Filt
 /**
  * Creates a filter from a specific items filter JAQL object.
  *
- * @param attribute - attribute
- * @param specificItemsFilterJaql - Specific Items Filter Jaql
- * @param guid - GUID for the filter
- * @returns Filter object
+ * @param attribute - Attribute.
+ * @param specificItemsFilterJaql - Specific Items Filter Jaql.
+ * @param guid - GUID for the filter.
+ * @returns Filter object.
  */
 export const createFilterFromSpecificItemsFilterJaql = (
   attribute: Attribute,
@@ -112,10 +113,10 @@ function getActiveMembersFromFilterJaql(
 /**
  * Creates a filter from a date range filter JAQL object.
  *
- * @param attribute - attribute
- * @param rangeFilterJaql - Range Filter Jaql
- * @param guid - GUID for the filter
- * @returns Filter object
+ * @param attribute - Attribute.
+ * @param rangeFilterJaql - Range Filter Jaql.
+ * @param guid - GUID for the filter.
+ * @returns Filter object.
  */
 export const createFilterFromDateRangeFilterJaql = (
   attribute: LevelAttribute,
@@ -146,10 +147,10 @@ export const createFilterFromDateRangeFilterJaql = (
 /**
  * Creates a filter from a numeric range filter JAQL object.
  *
- * @param attribute - attribute
- * @param rangeFilterJaql - Range Filter Jaql
- * @param guid - GUID for the filter
- * @returns Filter object
+ * @param attribute - Attribute.
+ * @param rangeFilterJaql - Range Filter Jaql.
+ * @param guid - GUID for the filter.
+ * @returns Filter object.
  */
 export const createFilterFromNumericRangeJaql = (
   attribute: Attribute,
@@ -167,10 +168,10 @@ export const createFilterFromNumericRangeJaql = (
 /**
  * Creates a filter from a period filter JAQL object.
  *
- * @param attribute - attribute
- * @param periodFilterJaql - Period Filter Jaql
- * @param guid - GUID for the filter
- * @returns Filter object
+ * @param attribute - Attribute.
+ * @param periodFilterJaql - Period Filter Jaql.
+ * @param guid - GUID for the filter.
+ * @returns Filter object.
  */
 export const createFilterFromPeriodFilterJaql = (
   attribute: LevelAttribute,
@@ -199,10 +200,10 @@ export const createFilterFromPeriodFilterJaql = (
 /**
  * Creates a filter from a custom filter JAQL object.
  *
- * @param attribute - attribute
- * @param customFilterJaql - Custom Filter Jaql
- * @param guid - GUID for the filter
- * @returns Filter object
+ * @param attribute - Attribute.
+ * @param customFilterJaql - Custom Filter Jaql.
+ * @param guid - GUID for the filter.
+ * @returns Filter object.
  */
 export const createFilterFromCustomFilterJaql = (
   attribute: Attribute,
@@ -218,7 +219,7 @@ export const createFilterFromCustomFilterJaql = (
  * Creates a filter from a filter JAQL object.
  *
  * @param jaql - The filter JAQL object.
- * @param guid - GUID for the filter
+ * @param guid - GUID for the filter.
  * @returns Filter object.
  */
 export const createFilterFromJaqlInternal = (jaql: FilterJaqlInternal, guid: string): Filter => {
@@ -269,7 +270,7 @@ export const createFilterFromJaqlInternal = (jaql: FilterJaqlInternal, guid: str
       case FILTER_TYPES.DATE_RANGE:
         return createFilterFromDateRangeFilterJaql(
           attribute as LevelAttribute,
-          filterJaqlWithType as RangeFilterJaql,
+          filterJaqlWithType,
           guid,
         );
       case FILTER_TYPES.PERIOD:
@@ -279,11 +280,7 @@ export const createFilterFromJaqlInternal = (jaql: FilterJaqlInternal, guid: str
           guid,
         );
       case FILTER_TYPES.NUMERIC_RANGE:
-        return createFilterFromNumericRangeJaql(
-          attribute,
-          filterJaqlWithType as RangeFilterJaql,
-          guid,
-        );
+        return createFilterFromNumericRangeJaql(attribute, filterJaqlWithType, guid);
       case FILTER_TYPES.ADVANCED:
         return createFilterFromCustomFilterJaql(attribute, filterJaqlWithType, guid);
       case FILTER_TYPES.INVALID:

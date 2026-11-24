@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
 
-import { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import type { NarrativeRequest } from '@/infra/api/narrative/narrative-api-types.js';
 import { getNarrative } from '@/infra/api/narrative/narrative-endpoints.js';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
@@ -42,7 +42,7 @@ export type UseWidgetNarrativeStateResult = WidgetNarrativeQueryState & {
   /**
    * Effective value after applying {@link HookEnableParam} defaults (always `true` or `false`).
    * When `false`, narrative is opted out: `data` is cleared (no cached fallback), `narrativeRequest`
-   * is undefined, and loading/error flags reflect a disabled query rather than "no insights."
+   * is undefined, and loading/error flags reflect a disabled query rather than "no insights.".
    */
   enabled: boolean;
   /** Present when `supported` and `enabled`; used by {@link WidgetNarrative} for feedback payload only. */

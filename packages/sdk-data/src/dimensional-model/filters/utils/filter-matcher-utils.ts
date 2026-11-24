@@ -1,12 +1,8 @@
-import { FilterJaql } from '../../types.js';
+import type { FilterJaql } from '../../types.js';
 import { getSelectedConditionOption } from './condition-filter-util.js';
 import { isConditionFilter, isSpecificItemsFilter } from './filter-types-util.js';
-import {
-  ConditionFilterJaql,
-  ConditionFilterType,
-  FilterJaqlInternal,
-  SpecificItemsFilterJaql,
-} from './types.js';
+import type { ConditionFilterJaql, FilterJaqlInternal, SpecificItemsFilterJaql } from './types.js';
+import { ConditionFilterType } from './types.js';
 
 type FilterMatcher = (value?: string | number) => boolean;
 type Formatter = (value?: string | number) => string | undefined;

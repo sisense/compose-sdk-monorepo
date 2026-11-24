@@ -1,8 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ChartData } from '@/domains/visualizations/core/chart-data/types';
-import { ChartType } from '@/types';
+import type { ChartData } from '@/domains/visualizations/core/chart-data/types';
+import type { ChartType } from '@/types';
 
 import { useChartOnReady } from './use-chart-on-ready.js';
 

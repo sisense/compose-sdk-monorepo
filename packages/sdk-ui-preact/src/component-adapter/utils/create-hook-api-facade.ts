@@ -1,5 +1,5 @@
 import type { HookAdapter } from '../hook-adapter';
-import { AnyHookFunction } from '../types';
+import type { AnyHookFunction } from '../types';
 
 /**
  * Extracts the keys of an object `T` whose values are functions.
@@ -90,7 +90,6 @@ export function createHookApiFacade<Hook extends AnyHookFunction, Name extends H
       });
     });
 
-    // eslint-disable-next-line promise/catch-or-return
     resultPromise.finally(() => {
       subscription?.unsubscribe();
     });

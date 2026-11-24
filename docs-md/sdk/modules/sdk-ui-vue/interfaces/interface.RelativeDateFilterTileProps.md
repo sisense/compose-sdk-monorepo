@@ -12,7 +12,7 @@ Props of the [`RelativeDateFilterTile`](../filter-tiles/class.RelativeDateFilter
 
 > **arrangement**?: [`FilterVariant`](../type-aliases/type-alias.FilterVariant.md)
 
-Arrangement of the filter inputs. Use vertical for standard filter tiles and horizontal for toolbars
+Arrangement of the filter inputs. Use vertical for standard filter tiles and horizontal for toolbars.
 
 ***
 
@@ -60,7 +60,7 @@ Limit of the date range that can be selected.
 
 > **onDelete**?: () => `void`
 
-Filter delete callback
+Filter delete callback.
 
 #### Returns
 
@@ -72,7 +72,7 @@ Filter delete callback
 
 > **onEdit**?: () => `void`
 
-Filter edit callback
+Filter edit callback.
 
 #### Returns
 
@@ -90,7 +90,7 @@ Callback function that is called when the relative date filter object should be 
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `filter` | [`Filter`](../../sdk-data/interfaces/interface.Filter.md) | Relative date filter |
+| `filter` | [`Filter`](../../sdk-data/interfaces/interface.Filter.md) | Relative date filter. |
 
 #### Returns
 

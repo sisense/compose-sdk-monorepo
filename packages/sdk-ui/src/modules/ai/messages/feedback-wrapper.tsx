@@ -1,10 +1,11 @@
-import { ReactNode, useCallback, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import styled from '@emotion/styled';
 import debounce from 'lodash-es/debounce';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider/theme-context';
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 import { useChatApi } from '@/modules/ai/api/chat-api-provider';
 import ThumbsDownButton from '@/modules/ai/buttons/thumbs-down-button';
 import ThumbsUpButton from '@/modules/ai/buttons/thumbs-up-button';

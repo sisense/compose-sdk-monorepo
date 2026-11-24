@@ -72,8 +72,21 @@ export const DATA_POINT_INTERACTIONS = Object.freeze([
 
 /**
  * Family default of the built-in chart types: a query, the data-point events of the shared chart
- * renderers, highlights, duplicable, an editable title, the chart-table toggle, and the default
- * chart size.
+ * renderers, highlights, duplicable, an editable title, the chart-table toggle, the readiness
+ * signal of the shared chart renderers, and the default chart size.
+ *
+ * A chart type whose renderer does not report its paint overrides `signalsReady` to `false`.
+ *
+ * `signalsReady` covers a failed query too, which is why the signal is terminal rather than
+ * exclusive: the chart draws nothing for a failure, so instead of `onReady` it is re-thrown into
+ * the chart's own error boundary and reaches the host as `onError`.
+ *
+ * One path is outside this: a chart widget whose narrative is configured with
+ * `displayLocation: 'alone'` draws the narrative instead of the chart body, and the narrative
+ * takes no `onReady` of any kind, so the chart renderer that would report the paint never runs and
+ * neither callback reaches the host. The ability is declared per chart type, which cannot see a
+ * per-widget narrative setting, so it keeps saying `true`; a host that waits on such a widget
+ * needs its own timeout.
  */
 export const CHART_ABILITIES: WidgetAbilities = freezeAbilities({
   data: 'query',
@@ -83,6 +96,7 @@ export const CHART_ABILITIES: WidgetAbilities = freezeAbilities({
   duplicable: true,
   editableTitle: true,
   tableView: true,
+  signalsReady: true,
   layout: { autoHeight: false, defaultSize: DEFAULT_CHART_SIZE },
 });
 
@@ -112,6 +126,8 @@ export const NO_QUERY_ABILITIES: WidgetAbilities = withAbilityOverrides(CHART_AB
   highlights: false,
   // No query result to show as a table.
   tableView: false,
+  // No shared chart renderer behind it; a type that reports its own readiness overrides this.
+  signalsReady: false,
 });
 
 /**
@@ -130,6 +146,7 @@ export const UNKNOWN_WIDGET_ABILITIES: WidgetAbilities = freezeAbilities({
   duplicable: false,
   editableTitle: false,
   tableView: false,
+  signalsReady: false,
   layout: { autoHeight: false, defaultSize: DEFAULT_CHART_SIZE },
 });
 
@@ -144,5 +161,7 @@ export const PLUGIN_ABILITY_DEFAULTS: WidgetAbilities = freezeAbilities({
   duplicable: true,
   editableTitle: true,
   tableView: false,
+  // A plugin reports readiness only when it declares that it does.
+  signalsReady: false,
   layout: { autoHeight: false, defaultSize: DEFAULT_CHART_SIZE },
 });

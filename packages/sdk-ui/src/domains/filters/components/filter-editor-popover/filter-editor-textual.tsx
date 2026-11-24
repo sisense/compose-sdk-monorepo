@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import Stack from '@mui/material/Stack';
-import { Filter } from '@sisense/sdk-data';
+import type { Filter } from '@sisense/sdk-data';
 
 import { NotSupportedSection } from '@/domains/filters/components/filter-editor-popover/sections/not-supported-section';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
@@ -86,6 +86,7 @@ export const FilterEditorTextual = ({
         <NotSupportedSection selected={selectedSection === FilterSections.NOT_SUPPORTED} />
       )}
       <Stack
+        data-row="include-all"
         direction="row"
         spacing={2}
         sx={{

@@ -6,7 +6,7 @@ title: AppConfig
 
 > **AppConfig**: `object`
 
-Application configuration
+Application configuration.
 
 ## Type declaration
 
@@ -26,9 +26,9 @@ This feature is in alpha.
 >
 > **enabled**?: `boolean`
 >
-> Whether to enable accessibility features
+> Whether to enable accessibility features.
 >
-> If not specified, the default value is `false`
+> If not specified, the default value is `false`.
 >
 >
 
@@ -44,13 +44,13 @@ Global configuration for some specific aspects of data visualizations.
 >
 > **tabular**?: `object`
 >
-> `Table` and `PivotTable` configuration
+> `Table` and `PivotTable` configuration.
 >
 > > ##### `tabular.alwaysShowResultsPerPage`
 > >
 > > **alwaysShowResultsPerPage**?: `boolean`
 > >
-> > Boolean flag whether to always show the results per page select
+> > Boolean flag whether to always show the results per page select.
 > >
 > > If `true`, the results per page select will be shown even if there is only one page of results.
 > > Currently only supported for `PivotTable`.
@@ -65,7 +65,7 @@ Global configuration for some specific aspects of data visualizations.
 > >
 > > **htmlContent**?: `object`
 > >
-> > Configuration for HTML content in `Table` and `PivotTable`
+> > Configuration for HTML content in `Table` and `PivotTable`.
 > >
 > > > ###### `htmlContent.enabled`
 > > >
@@ -105,7 +105,7 @@ Global configuration for some specific aspects of data visualizations.
 
 **dateConfig**?: [`DateConfig`](type-alias.DateConfig.md)
 
-Date Configurations
+Date Configurations.
 
 ***
 
@@ -113,15 +113,15 @@ Date Configurations
 
 **errorBoundaryConfig**?: `object`
 
-Configuration of the component that is rendered in case of an error
+Configuration of the component that is rendered in case of an error.
 
 > #### `errorBoundaryConfig.alwaysShowErrorText`
 >
 > **alwaysShowErrorText**?: `boolean`
 >
-> Whether to show error text without hovering over the error icon
+> Whether to show error text without hovering over the error icon.
 >
-> If not specified, the default value is `false`
+> If not specified, the default value is `false`.
 >
 >
 
@@ -131,7 +131,7 @@ Configuration of the component that is rendered in case of an error
 
 **jumpToDashboardConfig**?: `object`
 
-Configuration of the Jump To Dashboard feature
+Configuration of the Jump To Dashboard feature.
 
 This feature is currently in Beta.
 
@@ -147,21 +147,21 @@ Known limitations:
 - 'Reset filters after JTD' is not supported, since changes are never saved to the target dashboard using Compose SDK.
 
 The following Jump To Dashboard configuration is supported:
-  - Target dashboard set by Id, with configurable display title
-  - 'Popup window' display type ('Allow Resize' not supported)
-  - Display filter panel on the target dashboard (true/false)
-  - Navigation setting (Click / Right click)
+  - Target dashboard set by Id, with configurable display title.
+  - 'Popup window' display type ('Allow Resize' not supported).
+  - Display filter panel on the target dashboard (true/false).
+  - Navigation setting (Click / Right click).
     - Note: 'Keep changes made by user' is not supported, since changes are never saved to the target dashboard using Compose SDK.
-  - Apply filters to the target dashboard (select)
-  - Merge target dashboard filters (true/false)
+  - Apply filters to the target dashboard (select).
+  - Merge target dashboard filters (true/false).
 
 > #### `jumpToDashboardConfig.enabled`
 >
 > **enabled**?: `boolean`
 >
-> Whether to enable or disable the Jump To Dashboard feature
+> Whether to enable or disable the Jump To Dashboard feature.
 >
-> If not specified, the default value is `true`
+> If not specified, the default value is `true`.
 >
 >
 
@@ -171,7 +171,7 @@ The following Jump To Dashboard configuration is supported:
 
 **loadingIndicatorConfig**?: [`LoadingIndicatorConfig`](../../sdk-ui/type-aliases/type-alias.LoadingIndicatorConfig.md)
 
-Loading Indicator Configurations
+Loading Indicator Configurations.
 
 ***
 
@@ -179,7 +179,7 @@ Loading Indicator Configurations
 
 **locale**?: `Locale`
 
-A [date-fns Locale](https://date-fns.org/v2.30.0/docs/Locale)
+A [date-fns Locale](https://date-fns.org/v2.30.0/docs/Locale).
 
 ***
 
@@ -187,13 +187,13 @@ A [date-fns Locale](https://date-fns.org/v2.30.0/docs/Locale)
 
 **narrativeConfig**?: `object`
 
-Configuration of the Narrative feature for widgets
+Configuration of the Narrative feature for widgets.
 
 > #### `narrativeConfig.enabled`
 >
 > **enabled**?: `boolean`
 >
-> Whether to enable or disable the Widget Narrative feature
+> Whether to enable or disable the Widget Narrative feature.
 >
 > When `true`, the Widget Narrative feature is enabled if the Fusion server supports it.
 >
@@ -225,7 +225,7 @@ See [Client query caching guide](/guides/sdk/guides/client-query-caching.html) f
 >
 > Whether to enable client-side query caching.
 >
-> If not specified, the default value is `false`
+> If not specified, the default value is `false`.
 >
 >
 
@@ -235,7 +235,7 @@ See [Client query caching guide](/guides/sdk/guides/client-query-caching.html) f
 
 **queryLimit**?: `number`
 
-Query limit (max rows count that will be fetched in query)
+Query limit (max rows count that will be fetched in query).
 
 #### Default
 
@@ -249,7 +249,7 @@ Query limit (max rows count that will be fetched in query)
 
 **tabberConfig**?: `object`
 
-Configuration of the tabber widgets feature
+Configuration of the tabber widgets feature.
 
 Only tabber widgets that are configured using the Fusion UI as documented [here](https://docs.sisense.com/main/SisenseLinux/tabber.htm#Creating) are supported.
 
@@ -257,9 +257,9 @@ Only tabber widgets that are configured using the Fusion UI as documented [here]
 >
 > **enabled**?: `boolean`
 >
-> Whether to enable tabber widget support
+> Whether to enable tabber widget support.
 >
-> If not specified, the default value is `true`
+> If not specified, the default value is `true`.
 >
 > ::: warning Deprecated
 > Tabber widgets are now supported by default and this property is no longer needed.
@@ -273,13 +273,13 @@ Only tabber widgets that are configured using the Fusion UI as documented [here]
 
 **trackingConfig**?: `object`
 
-Tracking configuration
+Tracking configuration.
 
 > #### `trackingConfig.onTrackingEvent`
 >
 > **onTrackingEvent**?: (`payload`) => `void`
 >
-> Callback to be invoked when tracking event occurs
+> Callback to be invoked when tracking event occurs.
 >
 > ##### Parameters
 >
@@ -303,4 +303,4 @@ Tracking configuration
 
 **translationConfig**?: [`TranslationConfig`](type-alias.TranslationConfig.md)
 
-Translation Configuration
+Translation Configuration.

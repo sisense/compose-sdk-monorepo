@@ -12,7 +12,7 @@ Configuration that limits the series or categories that are charted.
 
 > **categoriesCapacity**?: `number`
 
-Maximum number of categories to chart
+Maximum number of categories to chart.
 
 ***
 
@@ -20,4 +20,4 @@ Maximum number of categories to chart
 
 > **seriesCapacity**?: `number`
 
-Maximum number of series to chart
+Maximum number of series to chart.

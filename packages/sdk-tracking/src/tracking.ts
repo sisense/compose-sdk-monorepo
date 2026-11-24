@@ -1,7 +1,6 @@
-/* eslint-disable max-params */
-import { HttpClient } from '@sisense/sdk-rest-client';
+import type { HttpClient } from '@sisense/sdk-rest-client';
 
-import { TrackingEventType } from './registry.js';
+import type { TrackingEventType } from './registry.js';
 
 const TRACKING_CATEGORY = 'composesdk';
 

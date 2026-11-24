@@ -4,7 +4,7 @@ import {
   DimensionalLevelAttribute,
   getDefaultDateMeasureFormat,
   hasDateMeasureLevel,
-  isDimensionalLevelAttribute,
+  isLevelAttribute,
   type Measure,
   type MeasureColumn,
 } from '@sisense/sdk-data';
@@ -25,17 +25,18 @@ export type MeasureWithExcelExportFormat = Measure & {
 type MeasureColumnInput = MeasureColumn | CalculatedMeasureColumn | StyledMeasureColumn;
 
 /**
- * Returns attributes prepared for Excel JAQL export: dimensional level attributes without an
+ * Returns attributes prepared for Excel JAQL export: level attributes (a date column or a datetime
+ * calculated dimension at a date level) without an
  * explicit display format receive a level-appropriate default so the backend renders human-readable
  * date strings (e.g. "2009" for Years) instead of raw datetime values.
  * Attributes that already carry a display format are returned unchanged.
  *
- * @param attributes - Raw attributes from chart or pivot translation
- * @returns New array of attributes safe to pass as export dimensions
+ * @param attributes - Raw attributes from chart or pivot translation.
+ * @returns New array of attributes safe to pass as export dimensions.
  */
 export function mapAttributesForExcelExport(attributes: readonly Attribute[]): Attribute[] {
   return attributes.map((attribute) => {
-    if (!isDimensionalLevelAttribute(attribute) || typeof attribute.format !== 'function') {
+    if (!isLevelAttribute(attribute) || typeof attribute.format !== 'function') {
       return attribute;
     }
     if (attribute.getFormat()) {
@@ -51,8 +52,8 @@ export function mapAttributesForExcelExport(attributes: readonly Attribute[]): A
 /**
  * Returns measures prepared for Excel JAQL export: applies a default number format when none is set.
  *
- * @param measures - Raw measures from chart or pivot translation
- * @returns New array of measures safe to pass as export measures
+ * @param measures - Raw measures from chart or pivot translation.
+ * @returns New array of measures safe to pass as export measures.
  */
 export function mapMeasuresForExcelExport(
   measures: readonly Measure[],
@@ -80,8 +81,8 @@ export function mapMeasuresForExcelExport(
  *
  * Every other measure is returned unchanged, so a CSV with no date measure is unaffected.
  *
- * @param measures - Raw measures from chart, pivot or custom widget translation
- * @returns New array, with only the date measures replaced
+ * @param measures - Raw measures from chart, pivot or custom widget translation.
+ * @returns New array, with only the date measures replaced.
  */
 export function mapMeasuresForCsvExport(measures: readonly Measure[]): Measure[] {
   return measures.map((measure) => {

@@ -1,6 +1,4 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-
-/* eslint-disable @typescript-eslint/restrict-plus-operands */
 import {
   createRef,
   type FunctionComponent,

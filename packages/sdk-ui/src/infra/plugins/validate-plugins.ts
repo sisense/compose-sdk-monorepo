@@ -1,7 +1,8 @@
 import semverSatisfies from 'semver/functions/satisfies';
 
+import { asPlainData } from './as-plain-data.js';
 import { findDataSlotProblems } from './data-slot-checks.js';
-import { Plugin, PluginValidationResult } from './types.js';
+import type { Plugin, PluginValidationResult } from './types.js';
 
 /**
  * Normalizes SDK version for range comparison: strips prerelease suffix so only x.y.z is used.
@@ -21,7 +22,7 @@ const normalizeSdkVersion = (sdkVersion: string): string => {
  *
  * @param sdkVersion - Current SDK version.
  * @param requiredRange - Semver range string (e.g. ">1.2.3 <=2.3.1 || ^3.0.0").
- * @returns true if SDK version satisfies the range.
+ * @returns `true` if the SDK version satisfies the range.
  */
 const isVersionCompatible = (sdkVersion: string, requiredRange: string): boolean => {
   const trimmed = requiredRange.trim();
@@ -37,8 +38,8 @@ const isVersionCompatible = (sdkVersion: string, requiredRange: string): boolean
  * 2. Plugin requiredApiVersion must match the current SDK version.
  *
  * @param plugins - Array of plugins to validate.
- * @param sdkVersion - Current SDK version
- * @returns Array of validation results
+ * @param sdkVersion - Current SDK version.
+ * @returns Array of validation results.
  */
 const validatePlugins = (
   plugins: readonly Plugin[],
@@ -113,7 +114,48 @@ const warnAboutDataSlotProblems = (plugins: readonly Plugin[]): void => {
 };
 
 /**
+ * Makes a plugin's data panel configuration plain data, the boundary where a manifest written in
+ * host code enters the SDK. A data panel configuration is declarative — inputs, limits,
+ * `visibleWhen` conditions, settings — so nothing the SDK does could use a function, a `Date` or a
+ * `Map` in it, while such a value breaks the `structuredClone` the widget metadata promises a
+ * host. Each dropped leaf is warned about once, by its path; the plugin stays valid and registers
+ * with the rest of its panel. A slot declared as a class instance is not a loss and not a warning:
+ * it is recast into the plain object every serializer would give, in its place.
+ *
+ * Making the data plain here, and not in the metadata projection, keeps one place that answers for
+ * it: everything downstream — the registry, the editor, `toFrozenPlainData` — reads a panel that is
+ * already plain.
+ *
+ * @param plugin - A plugin that passed validation.
+ * @returns The plugin, with a plain data panel configuration.
+ */
+const withPlainDataPanel = (plugin: Plugin): Plugin => {
+  const { customWidget } = plugin;
+  if (!customWidget?.dataPanel) {
+    return plugin;
+  }
+  const { value, droppedPaths } = asPlainData(customWidget.dataPanel, 'dataPanel');
+  // Identity, not an empty `droppedPaths`: recasting a class instance drops nothing and still
+  // returns a different panel, and keeping the original here would throw that work away.
+  if (value === customWidget.dataPanel) {
+    return plugin;
+  }
+  droppedPaths.forEach((path) => {
+    console.warn(
+      `[Plugin] "${plugin.name}": the value at "${path}" is not plain data and was dropped. A data panel configuration must survive structuredClone.`,
+    );
+  });
+  return { ...plugin, customWidget: { ...customWidget, dataPanel: value } };
+};
+
+/**
  * Validates and returns only valid plugins.
+ *
+ * A valid plugin's `customWidget.dataPanel` is kept only as what `JSON.stringify`,
+ * `structuredClone` and `postMessage` all agree on: primitives and arrays as they are, any object
+ * recast into the plain object each of them would give, and every other value — a function, a
+ * `Date`, a `Map`, a `Set` — dropped with a console warning naming its path. So the plugin that
+ * comes back may differ from the one that went in, with or without a warning.
  *
  * @param plugins - Array of plugins to validate.
  * @param sdkVersion - Current SDK version.
@@ -132,7 +174,11 @@ export const getValidPlugins = (plugins: readonly Plugin[], sdkVersion: string):
     .filter((result) => result.isValid)
     .map((result) => result.plugin);
 
-  warnAboutDataSlotProblems(validPlugins);
+  // The checks read the panel a widget will actually get: a `visibleWhen` whose `equals` is not
+  // plain data loses it here, and the condition that is left is what the checks must judge.
+  const plainPlugins = validPlugins.map(withPlainDataPanel);
 
-  return validPlugins;
+  warnAboutDataSlotProblems(plainPlugins);
+
+  return plainPlugins;
 };

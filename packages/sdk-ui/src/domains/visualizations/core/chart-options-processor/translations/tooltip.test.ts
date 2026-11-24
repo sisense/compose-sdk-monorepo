@@ -1,14 +1,14 @@
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 import { FORECAST_PREFIX, TREND_PREFIX } from '@sisense/sdk-data';
 import { describe, expect, it, vi } from 'vitest';
 
-import { NumberFormatConfig } from '@/types';
+import type { NumberFormatConfig } from '@/types';
 
 import { translation } from '../../../../../infra/translation/resources/en';
 import { colorChineseSilver, colorWhite } from '../../chart-data-options/coloring/consts';
-import { CartesianChartDataOptionsInternal } from '../../chart-data-options/types';
+import type { CartesianChartDataOptionsInternal } from '../../chart-data-options/types';
 import { cartesianDataFormatter, getCartesianTooltipSettings } from './tooltip';
-import { HighchartsDataPointContext } from './tooltip-utils';
+import type { HighchartsDataPointContext } from './tooltip-utils';
 
 const mockTranslate = vi.fn((key: string) => {
   const keys = key.split('.');
@@ -115,7 +115,7 @@ describe('tooltip utils', () => {
           {
             ...baseMeasureColumn('Beta'),
             name: 'Custom Beta',
-            numberFormatConfig: { name: 'Numbers', decimalScale: 2 } as NumberFormatConfig,
+            numberFormatConfig: { name: 'Numbers', decimalScale: 2 },
           },
         ],
       });

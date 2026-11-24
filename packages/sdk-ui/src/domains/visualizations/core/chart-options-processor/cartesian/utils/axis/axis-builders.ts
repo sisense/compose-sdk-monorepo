@@ -1,31 +1,30 @@
 import { isDatetime } from '@sisense/sdk-data';
 
-import { ChartType, CompleteThemeSettingsInternal, TotalLabels } from '../../../../../../../types';
-import { CartesianChartDataOptionsInternal } from '../../../../chart-data-options/types';
-import { CartesianChartData } from '../../../../chart-data/types';
-import { Stacking } from '../../../chart-options-service';
+import type {
+  ChartType,
+  CompleteThemeSettingsInternal,
+  TotalLabels,
+} from '../../../../../../../types';
+import type { CartesianChartDataOptionsInternal } from '../../../../chart-data-options/types';
+import type { CartesianChartData } from '../../../../chart-data/types';
+import type { Stacking } from '../../../chart-options-service';
 import {
   applyNumberFormatToPlotBands,
   getCategoriesIndexMapAndPlotBands,
 } from '../../../plot-bands';
-import {
-  Axis,
-  AxisMinMax,
-  AxisSettings,
-  getCategoricalCompareValue,
-  PlotBand,
-} from '../../../translations/axis-section';
-import {
+import type { Axis, AxisMinMax, AxisSettings, PlotBand } from '../../../translations/axis-section';
+import { getCategoricalCompareValue } from '../../../translations/axis-section';
+import type {
   PolarChartDesignOptions,
   StackableChartDesignOptions,
 } from '../../../translations/design-options';
+import type { AxisClipped } from '../../../translations/translations-to-highcharts';
 import {
   addStackingIfSpecified,
   autoCalculateYAxisMinMax,
-  AxisClipped,
   determineYAxisOptions,
 } from '../../../translations/translations-to-highcharts';
-import { ChartDesignOptions } from '../../../translations/types';
+import type { ChartDesignOptions } from '../../../translations/types';
 import {
   getXAxisDatetimeSettings,
   getXAxisSettings,
@@ -44,12 +43,12 @@ export { withChartSpecificAxisSettings, withPolarSpecificAxisSettings, withStack
 // ============================================================================
 
 /**
- * X-axis orientation type
+ * X-axis orientation type.
  */
 export type XAxisOrientation = 'horizontal' | 'vertical';
 
 /**
- * Y-axis metadata containing all Y-axis related configuration
+ * Y-axis metadata containing all Y-axis related configuration.
  */
 export interface YAxisMeta {
   side: number[];
@@ -59,7 +58,7 @@ export interface YAxisMeta {
 }
 
 /**
- * Categories metadata containing categories, index mapping, and plot bands
+ * Categories metadata containing categories, index mapping, and plot bands.
  */
 export interface CategoriesMeta {
   categories: string[];
@@ -68,7 +67,7 @@ export interface CategoriesMeta {
 }
 
 /**
- * Parameters for building X-axis settings
+ * Parameters for building X-axis settings.
  */
 export interface BuildXAxisSettingsParams {
   designOptions: ChartDesignOptions;
@@ -81,7 +80,7 @@ export interface BuildXAxisSettingsParams {
 }
 
 /**
- * Stacking configuration metadata
+ * Stacking configuration metadata.
  */
 export interface StackingMeta {
   stacking?: Stacking;
@@ -89,7 +88,7 @@ export interface StackingMeta {
 }
 
 /**
- * Y-axis settings result containing both settings and clipping information
+ * Y-axis settings result containing both settings and clipping information.
  */
 export interface YAxisSettingsResult {
   settings: AxisSettings[];
@@ -101,10 +100,10 @@ export interface YAxisSettingsResult {
 // ============================================================================
 
 /**
- * Determines if the X-axis should use continuous datetime scale
+ * Determines if the X-axis should use continuous datetime scale.
  *
- * @param xDataOptions - X-axis data options
- * @returns true if continuous datetime X-axis should be used
+ * @param xDataOptions - X-axis data options.
+ * @returns True if continuous datetime X-axis should be used.
  */
 export const isContinuousDatetimeXAxis = (
   xDataOptions: CartesianChartDataOptionsInternal['x'],
@@ -122,11 +121,11 @@ export const areAllDatetimeXAxes = (
 ): boolean => xDataOptions.every((x) => isDatetime(x.column.type));
 
 /**
- * Builds Y-axis metadata from chart data and options
+ * Builds Y-axis metadata from chart data and options.
  *
- * @param chartData - Cartesian chart data
- * @param dataOptions - Chart data options
- * @returns Y-axis metadata object
+ * @param chartData - Cartesian chart data.
+ * @param dataOptions - Chart data options.
+ * @returns Y-axis metadata object.
  */
 export const buildYAxisMeta = (
   chartData: CartesianChartData,
@@ -145,11 +144,11 @@ export const buildYAxisMeta = (
 };
 
 /**
- * Determines X-axis orientation based on chart type and Y-axis chart types
+ * Determines X-axis orientation based on chart type and Y-axis chart types.
  *
- * @param chartType - Main chart type
- * @param yAxisChartTypes - Array of Y-axis chart types
- * @returns X-axis orientation
+ * @param chartType - Main chart type.
+ * @param yAxisChartTypes - Array of Y-axis chart types.
+ * @returns X-axis orientation.
  */
 export const getXAxisOrientation = (
   chartType: ChartType,
@@ -158,13 +157,13 @@ export const getXAxisOrientation = (
   chartType === 'bar' || yAxisChartTypes.includes('bar') ? 'vertical' : 'horizontal';
 
 /**
- * Builds categories metadata including categories, index map, and plot bands
+ * Builds categories metadata including categories, index map, and plot bands.
  *
- * @param chartData - Chart data
- * @param dataOptions - Chart data options
- * @param designOptions - Chart design options
- * @param isContinuous - Whether X-axis is continuous
- * @returns Categories metadata object
+ * @param chartData - Chart data.
+ * @param dataOptions - Chart data options.
+ * @param designOptions - Chart design options.
+ * @param isContinuous - Whether X-axis is continuous.
+ * @returns Categories metadata object.
  */
 export const buildCategoriesMeta = (
   chartData: CartesianChartData,
@@ -194,17 +193,17 @@ export const buildCategoriesMeta = (
 };
 
 /**
- * Builds X-axis settings based on whether it's continuous datetime or categorical
+ * Builds X-axis settings based on whether it's continuous datetime or categorical.
  *
- * @param params - Parameters object containing all required data
- * @param params.designOptions - Chart design options
- * @param params.dataOptions - Chart data options
- * @param params.chartData - Chart data
- * @param params.categoriesMeta - Categories metadata
- * @param params.orientation - X-axis orientation
- * @param params.isContinuous - Whether X-axis is continuous
- * @param params.dateFormatter - Optional date formatter function
- * @returns X-axis settings array
+ * @param params - Parameters object containing all required data.
+ * @param params.designOptions - Chart design options.
+ * @param params.dataOptions - Chart data options.
+ * @param params.chartData - Chart data.
+ * @param params.categoriesMeta - Categories metadata.
+ * @param params.orientation - X-axis orientation.
+ * @param params.isContinuous - Whether X-axis is continuous.
+ * @param params.dateFormatter - Optional date formatter function.
+ * @returns X-axis settings array.
  */
 export const buildXAxisSettings = ({
   designOptions,
@@ -235,15 +234,15 @@ export const buildXAxisSettings = ({
 };
 
 /**
- * Calculates Y-axis min/max values for a specific axis side
+ * Calculates Y-axis min/max values for a specific axis side.
  *
- * @param axisIndex - Axis index (0 for left/primary, 1 for right/secondary)
- * @param chartType - Chart type
- * @param chartData - Chart data
- * @param designOptions - Chart design options
- * @param yAxisSide - Array indicating which side each series belongs to
- * @param treatNullAsZero - Array indicating null treatment for each series
- * @returns Axis min/max values
+ * @param axisIndex - Axis index (0 for left/primary, 1 for right/secondary).
+ * @param chartType - Chart type.
+ * @param chartData - Chart data.
+ * @param designOptions - Chart design options.
+ * @param yAxisSide - Array indicating which side each series belongs to.
+ * @param treatNullAsZero - Array indicating null treatment for each series.
+ * @returns Axis min/max values.
  */
 export const buildYAxisMinMax = (
   axisIndex: 0 | 1,
@@ -263,11 +262,11 @@ export const buildYAxisMinMax = (
   );
 
 /**
- * Builds stacking configuration metadata
+ * Builds stacking configuration metadata.
  *
- * @param chartType - Chart type
- * @param designOptions - Stackable chart design options
- * @returns Stacking metadata
+ * @param chartType - Chart type.
+ * @param designOptions - Stackable chart design options.
+ * @returns Stacking metadata.
  */
 export const buildStackingMeta = (
   chartType: ChartType,
@@ -278,8 +277,8 @@ export const buildStackingMeta = (
  * Contextless transformer that normalizes Y-axis configuration for polar charts.
  * Disables Y-axis titles which are not meaningful in polar coordinate system.
  *
- * @param designOptions - Polar chart design options to normalize
- * @returns Normalized polar chart design options with Y-axis title disabled
+ * @param designOptions - Polar chart design options to normalize.
+ * @returns Normalized polar chart design options with Y-axis title disabled.
  * @example
  * const normalizedOptions = withYAxisNormalizationForPolar(polarDesignOptions);
  */
@@ -297,17 +296,17 @@ export const withYAxisNormalizationForPolar = (
 };
 
 /**
- * Builds Y-axis settings and clipping information
+ * Builds Y-axis settings and clipping information.
  *
- * @param yAxis - Primary Y-axis configuration
- * @param y2Axis - Secondary Y-axis configuration
- * @param primaryMinMax - Primary axis min/max values
- * @param secondaryMinMax - Secondary axis min/max values (optional)
- * @param stackingMeta - Stacking configuration
- * @param totalLabelRotation - Total label rotation angle
- * @param dataOptions - Chart data options
- * @param themeSettings - Theme settings (optional)
- * @returns Y-axis settings and clipping information
+ * @param yAxis - Primary Y-axis configuration.
+ * @param y2Axis - Secondary Y-axis configuration.
+ * @param primaryMinMax - Primary axis min/max values.
+ * @param secondaryMinMax - Secondary axis min/max values (optional).
+ * @param stackingMeta - Stacking configuration.
+ * @param totalLabelRotation - Total label rotation angle.
+ * @param dataOptions - Chart data options.
+ * @param themeSettings - Theme settings (optional).
+ * @returns Y-axis settings and clipping information.
  */
 export const buildYAxisSettings = (
   yAxis: Axis,
@@ -339,10 +338,10 @@ export const buildYAxisSettings = (
 };
 
 /**
- * Determines if a secondary Y-axis is needed based on Y-axis side configuration
+ * Determines if a secondary Y-axis is needed based on Y-axis side configuration.
  *
- * @param yAxisSide - Array indicating which side each series belongs to
- * @returns true if secondary Y-axis is needed
+ * @param yAxisSide - Array indicating which side each series belongs to.
+ * @returns True if secondary Y-axis is needed.
  */
 export const hasSecondaryYAxis = (yAxisSide: number[]): boolean =>
   yAxisSide.some((side) => side === 1);

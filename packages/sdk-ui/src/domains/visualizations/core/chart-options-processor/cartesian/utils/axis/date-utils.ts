@@ -4,9 +4,10 @@ import merge from 'deepmerge';
 import { getDataOptionGranularity } from '@/domains/visualizations/core/chart-data-options/utils';
 import { TranslatableError } from '@/infra/translation/translatable-error';
 
-import { StyledColumn } from '../../../../chart-data-options/types';
+import type { StyledColumn } from '../../../../chart-data-options/types';
 import { fontStyleDefault, lineColorDefault, xAxisDefaults } from '../../../defaults/cartesian.js';
-import { Axis, AxisSettings, getDefaultDateFormat } from '../../../translations/axis-section.js';
+import type { Axis, AxisSettings } from '../../../translations/axis-section.js';
+import { getDefaultDateFormat } from '../../../translations/axis-section.js';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -32,17 +33,17 @@ const CALENDAR_GRANULARITIES = new Set<string>([
  * Checks whether a granularity has periods of varying length and therefore has to be
  * advanced by calendar arithmetic rather than by a fixed number of milliseconds.
  *
- * @param granularity - The date granularity level
- * @returns True for month, quarter, and year granularities
+ * @param granularity - The date granularity level.
+ * @returns True for month, quarter, and year granularities.
  */
 export const isCalendarContinuousGranularity = (granularity: string): boolean =>
   CALENDAR_GRANULARITIES.has(granularity);
 
 /**
- * Maps date granularity levels to their corresponding intervals in milliseconds
+ * Maps date granularity levels to their corresponding intervals in milliseconds.
  *
- * @param granularity - The date granularity level
- * @returns Interval in milliseconds for the given granularity
+ * @param granularity - The date granularity level.
+ * @returns Interval in milliseconds for the given granularity.
  */
 export const getInterval = (granularity: string): number => {
   switch (granularity) {
@@ -75,9 +76,9 @@ export const getInterval = (granularity: string): number => {
 /**
  * Truncates a timestamp to the UTC start of the calendar period that contains it.
  *
- * @param timestamp - Timestamp in milliseconds
- * @param granularity - The date granularity level
- * @returns Timestamp of the first millisecond of the containing period
+ * @param timestamp - Timestamp in milliseconds.
+ * @param granularity - The date granularity level.
+ * @returns Timestamp of the first millisecond of the containing period.
  */
 const getPeriodStartUtc = (timestamp: number, granularity: string): number => {
   const date = new Date(timestamp);
@@ -104,9 +105,9 @@ const getPeriodStartUtc = (timestamp: number, granularity: string): number => {
  *
  * All other granularities have a constant length and advance by their fixed interval.
  *
- * @param tickValue - Timestamp in milliseconds to advance from
- * @param granularity - The date granularity level
- * @returns Timestamp of the next period, in milliseconds
+ * @param tickValue - Timestamp in milliseconds to advance from.
+ * @param granularity - The date granularity level.
+ * @returns Timestamp of the next period, in milliseconds.
  */
 export const getNextContinuousDate = (tickValue: number, granularity: string): number => {
   const date = new Date(tickValue);
@@ -150,11 +151,11 @@ export const getNextContinuousDate = (tickValue: number, granularity: string): n
  * the timestamps of the plotted data points instead of drifting away from them as a fixed
  * millisecond interval would.
  *
- * @param min - Timestamp of the earliest data point, in milliseconds
- * @param max - Timestamp of the latest data point, in milliseconds
- * @param granularity - The date granularity level
+ * @param min - Timestamp of the earliest data point, in milliseconds.
+ * @param max - Timestamp of the latest data point, in milliseconds.
+ * @param granularity - The date granularity level.
  * @returns Tick timestamps in ascending order, or undefined when the granularity has
- * fixed-length periods or the bounds are not finite
+ * fixed-length periods or the bounds are not finite.
  */
 export const getCalendarTickPositions = (
   min: number,
@@ -187,11 +188,11 @@ export const getCalendarTickPositions = (
 };
 
 /**
- * Creates a date formatter function for chart axis labels
+ * Creates a date formatter function for chart axis labels.
  *
- * @param category - The styled column containing date formatting information
- * @param dateFormatter - Optional external date formatter function
- * @returns A function that formats timestamps as strings
+ * @param category - The styled column containing date formatting information.
+ * @param dateFormatter - Optional external date formatter function.
+ * @returns A function that formats timestamps as strings.
  */
 export const getDateFormatter = (
   category: StyledColumn,
@@ -207,13 +208,13 @@ export const getDateFormatter = (
 };
 
 /**
- * Builds X-axis settings for datetime axes with continuous data
+ * Builds X-axis settings for datetime axes with continuous data.
  *
- * @param axis - Primary axis configuration
- * @param category - The styled column for date formatting
- * @param values - Array of numeric timestamp values
- * @param dateFormatter - Optional date formatter function
- * @returns Array of axis settings for datetime X-axis
+ * @param axis - Primary axis configuration.
+ * @param category - The styled column for date formatting.
+ * @param values - Array of numeric timestamp values.
+ * @param dateFormatter - Optional date formatter function.
+ * @returns Array of axis settings for datetime X-axis.
  */
 export const getXAxisDatetimeSettings = (
   axis: Axis,

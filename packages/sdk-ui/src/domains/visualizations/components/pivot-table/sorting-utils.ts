@@ -1,9 +1,10 @@
-import { getSortType, JaqlSortDirection } from '@sisense/sdk-data';
+import type { JaqlSortDirection } from '@sisense/sdk-data';
+import { getSortType } from '@sisense/sdk-data';
 import { type SortingSettingsChangePayload } from '@sisense/sdk-pivot-ui';
 import isEqual from 'lodash-es/isEqual';
 import isString from 'lodash-es/isString';
 
-import { PivotTableDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
+import type { PivotTableDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
 import type { PivotRowsSort, SortDirection } from '@/types';
 
 export type PivotRowsSortCriteria = {

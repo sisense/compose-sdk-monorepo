@@ -1,4 +1,5 @@
-import { filterFactory, RelativeDateFilter as RelativeDateFilterType } from '@sisense/sdk-data';
+import type { RelativeDateFilter as RelativeDateFilterType } from '@sisense/sdk-data';
+import { filterFactory } from '@sisense/sdk-data';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 

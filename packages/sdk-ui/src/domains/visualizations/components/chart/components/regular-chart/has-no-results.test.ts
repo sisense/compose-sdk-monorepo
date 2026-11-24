@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ChartData } from '@/domains/visualizations/core/chart-data/types';
+import type { ChartData } from '@/domains/visualizations/core/chart-data/types';
 
 import { hasNoResults } from './has-no-results.js';
 

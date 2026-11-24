@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-
-/* eslint-disable @typescript-eslint/no-unnecessary-type-assertion */
-import { createAttribute, filterFactory, measureFactory, QueryResultData } from '@sisense/sdk-data';
+import type { QueryResultData } from '@sisense/sdk-data';
+import { createAttribute, filterFactory, measureFactory } from '@sisense/sdk-data';
 import { renderHook, waitFor } from '@testing-library/react';
 
 import {
@@ -10,7 +9,7 @@ import {
 } from '@/domains/query-execution/core/__mocks__/execute-query';
 import { type ClientApplication } from '@/infra/app/types';
 import { useSisenseContextMock } from '@/infra/contexts/sisense-context/__mocks__/sisense-context';
-import { SisenseContextPayload } from '@/infra/contexts/sisense-context/sisense-context';
+import type { SisenseContextPayload } from '@/infra/contexts/sisense-context/sisense-context';
 import { useSetErrorMock } from '@/infra/error-boundary/__mocks__/use-set-error';
 
 import { useTableData } from './use-table-data';

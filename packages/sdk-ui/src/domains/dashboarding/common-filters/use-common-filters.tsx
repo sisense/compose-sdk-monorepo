@@ -2,46 +2,53 @@ import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { Filter, FilterRelations } from '@sisense/sdk-data';
-import cloneDeep from 'lodash-es/cloneDeep';
 
 import type { FilterWidgetChangeEvent } from '@/domains/widgets/change-events.js';
 import {
-  isFilterWidgetProps,
-  mergeFilters,
-  registerDataPointClickHandler,
-  registerDataPointContextMenuHandler,
-  registerDataPointsSelectedHandler,
-} from '@/domains/widgets/components/widget-by-id/utils.js';
+  getFilterWidgetDimensions,
+  isMultiDimensionFilterWidget,
+} from '@/domains/widgets/components/filter-widget/filter-widget-dimensions.js';
+import { isFilterWidgetProps } from '@/domains/widgets/components/widget-by-id/utils.js';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
-import { withHeaderItems } from '@/domains/widgets/helpers/header-items-utils.js';
 import { useWidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
-import { abilitiesOf, widgetKeyOf } from '@/domains/widgets/widget-identity';
+import { abilitiesOf } from '@/domains/widgets/widget-identity';
 import type { BeforeMenuOpenHandler, OpenMenuFn } from '@/infra/contexts/menu-provider/types.js';
 import { isSameAttribute } from '@/shared/utils/filters.js';
 
-import { createClearSelectionButtonItem } from './clear-selection-button.js';
-import { prepareCommonFiltersConnectionProps } from './common-filters-connector.js';
-import { connectFilterWidgetToProps } from './filter-widget-connector.js';
+import { connectWidgetToCommonFilters } from './connect-widget-to-common-filters.js';
+import {
+  connectFilterWidgetToProps,
+  filterWidgetLinkAt,
+  type FilterWidgetLinks,
+  withFilterWidgetLinkAt,
+} from './filter-widget-connector.js';
 import type { CommonFiltersOptions } from './types.js';
 import { useConvertFilterRelations } from './use-convert-filter-relations.js';
-import { getWidgetDataOptionsWithDrilldown } from './utils.js';
 
 type ConnectToWidgetPropsOptions = CommonFiltersOptions & {
-  filterWidgetOptions?: { filterId: string };
-  setFilterWidgetOptions?: (opts: { filterId: string }) => void;
+  filterWidgetOptions?: FilterWidgetLinks;
+  setFilterWidgetOptions?: (opts: FilterWidgetLinks) => void;
 };
 
-/** Manages the common filters and filter relations state of a dashboard. */
+const NO_FILTERS: Filter[] = [];
+
+/**
+ * Connects widgets to dashboard (common) filters: highlights and slice filters, cross-filtering
+ * handlers, the clear-selection header item and FilterWidget write-back. Controlled: the filters
+ * come from the caller and every change is reported through `setFilters`.
+ */
 export const useCommonFilters = ({
-  initialFilters: initialCommonFiltersOrFilterRelations = [],
+  filters: commonFiltersOrFilterRelationsInput = NO_FILTERS,
+  setFilters: onFiltersChange,
   openMenu,
   onBeforeMenuOpen,
-  onFiltersChange,
 }: {
-  initialFilters?: Filter[] | FilterRelations;
+  /** The current dashboard filters or filter relations. */
+  filters?: Filter[] | FilterRelations;
+  /** Receives the next filters on every change; omit for read-only use. */
+  setFilters?: (filters: Filter[] | FilterRelations) => void;
   openMenu?: OpenMenuFn;
   onBeforeMenuOpen?: BeforeMenuOpenHandler;
-  onFiltersChange?: (filters: Filter[] | FilterRelations) => void;
 } = {}) => {
   const { t: translate } = useTranslation();
   const widgetRegistry = useWidgetDefinitionRegistry();
@@ -52,8 +59,8 @@ export const useCommonFilters = ({
     addFilter: addCommonFilter,
     setFiltersOrFilterRelations: setCommonFiltersOrFilterRelations,
     setFilters: setCommonFilters,
-    connectWidgetFilters,
-  } = useConvertFilterRelations(initialCommonFiltersOrFilterRelations, onFiltersChange);
+    relations: commonFilterRelations,
+  } = useConvertFilterRelations(commonFiltersOrFilterRelationsInput, onFiltersChange);
 
   const connectToWidgetProps = useCallback(
     (widgetProps: WidgetProps, options: ConnectToWidgetPropsOptions = {}): WidgetProps => {
@@ -74,24 +81,45 @@ export const useCommonFilters = ({
       // self-filtering would collapse the dropdown to the current selection.
       // A plugin declaring `data: 'members'` has no filter-widget protocol: it takes the query path.
       if (abilities.data === 'members' && isFilterWidgetProps(widgetProps)) {
-        const { filter, onChange: updateCommonFilter } = connectFilterWidgetToProps({
-          filters: regularCommonFilters,
-          setFilters: setCommonFilters,
-          link: options.filterWidgetOptions,
-          setLink: options.setFilterWidgetOptions ?? (() => {}),
-        })(widgetProps);
+        /* Each dimension is connected on its own, with its own link; a widget with
+           one dimension keeps the single link it always had. */
+        const isMultiDimension = isMultiDimensionFilterWidget(widgetProps);
+        const dimensions = getFilterWidgetDimensions(widgetProps);
+        const connections = dimensions.map((dimension, index) =>
+          connectFilterWidgetToProps({
+            filters: regularCommonFilters,
+            setFilters: setCommonFilters,
+            link: filterWidgetLinkAt(options.filterWidgetOptions, index),
+            setLink: (link) =>
+              options.setFilterWidgetOptions?.(
+                isMultiDimension
+                  ? withFilterWidgetLinkAt(options.filterWidgetOptions, index, link.filterId)
+                  : link,
+              ),
+          })({ attribute: dimension.attribute, filterType: dimension.filterType }),
+        );
         const originalOnChange = widgetProps.onChange;
         const dashboardParentFilters =
           options.ignoreFilters?.all === false
             ? regularCommonFilters.filter(
                 (commonFilter) =>
                   !options.ignoreFilters?.ids?.includes(commonFilter.config.guid) &&
-                  !isSameAttribute(commonFilter.attribute, widgetProps.attribute),
+                  !dimensions.some((dimension) =>
+                    isSameAttribute(commonFilter.attribute, dimension.attribute),
+                  ),
               )
             : [];
         return {
           ...widgetProps,
-          filter,
+          filter: connections[0]?.filter ?? null,
+          ...(isMultiDimension
+            ? {
+                dimensions: dimensions.map((dimension, index) => ({
+                  ...dimension,
+                  filter: connections[index].filter,
+                })),
+              }
+            : {}),
           // Dashboard canvas: compact "Set up filter" unless the host already chose.
           // The editor mounts FilterWidget directly, so it keeps the illustration.
           emptyState:
@@ -110,7 +138,7 @@ export const useCommonFilters = ({
             : {}),
           onChange: (event: FilterWidgetChangeEvent) => {
             if (event.type === 'filter/changed') {
-              updateCommonFilter(event.payload.filter);
+              connections[event.payload.index ?? 0]?.onChange(event.payload.filter);
             }
             originalOnChange?.(event);
           },
@@ -118,63 +146,16 @@ export const useCommonFilters = ({
         };
       }
 
-      // Props, not a type check: only props with data options (chart, pivot, custom) can be
-      // connected. Every widget type with query data has them; the check narrows the union and
-      // leaves untyped props without data options untouched.
-      if (!('dataOptions' in widgetProps)) {
-        return widgetProps;
-      }
-
-      const widgetKey = widgetKeyOf(widgetProps);
-
-      const initialWidgetProps = widgetProps;
-      const connectedWidgetProps = cloneDeep(widgetProps);
-      const dataOptions = getWidgetDataOptionsWithDrilldown(widgetProps);
-
-      const commonFiltersConnectionProps = prepareCommonFiltersConnectionProps(
-        regularCommonFilters,
-        setCommonFilters,
-        { key: widgetKey, abilities },
-        dataOptions,
+      return connectWidgetToCommonFilters(widgetProps, {
+        filters: regularCommonFilters,
+        relations: commonFilterRelations,
+        setFilters: setCommonFilters,
         options,
         translate,
         openMenu,
-      );
-
-      connectedWidgetProps.highlights = mergeFilters(
-        commonFiltersConnectionProps.highlights,
-        initialWidgetProps.highlights,
-      );
-
-      connectedWidgetProps.onBeforeMenuOpen = onBeforeMenuOpen;
-
-      connectedWidgetProps.filters = connectWidgetFilters(
-        commonFiltersConnectionProps.filters,
-        initialWidgetProps.filters,
-      );
-
-      if (commonFiltersConnectionProps.onDataPointClick) {
-        registerDataPointClickHandler(
-          connectedWidgetProps,
-          commonFiltersConnectionProps.onDataPointClick,
-        );
-      }
-      if (commonFiltersConnectionProps.onDataPointsSelected) {
-        registerDataPointsSelectedHandler(
-          connectedWidgetProps,
-          commonFiltersConnectionProps.onDataPointsSelected,
-        );
-      }
-      if (commonFiltersConnectionProps.onDataPointContextMenu) {
-        registerDataPointContextMenuHandler(
-          connectedWidgetProps,
-          commonFiltersConnectionProps.onDataPointContextMenu,
-        );
-      }
-      const { clearSelection } = commonFiltersConnectionProps;
-      return clearSelection
-        ? withHeaderItems([createClearSelectionButtonItem(clearSelection)])(connectedWidgetProps)
-        : connectedWidgetProps;
+        onBeforeMenuOpen,
+        widgetRegistry,
+      });
     },
     [
       widgetRegistry,
@@ -183,7 +164,7 @@ export const useCommonFilters = ({
       translate,
       openMenu,
       onBeforeMenuOpen,
-      connectWidgetFilters,
+      commonFilterRelations,
     ],
   );
 

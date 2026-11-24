@@ -20,7 +20,7 @@ React hook that retrieves an existing widget model from a Fusion instance.
 
 [`WidgetModelState`](../type-aliases/type-alias.WidgetModelState.md)
 
-Widget load state that contains the status of the execution, the result widget model, or the error if one has occurred
+Widget load state that contains the status of the execution, the result widget model, or the error if one has occurred.
 
 ## Example
 

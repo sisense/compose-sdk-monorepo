@@ -1,4 +1,5 @@
-import { isSortDirection, JaqlDataSourceForDto, Measure } from '@sisense/sdk-data';
+import type { JaqlDataSourceForDto, Measure } from '@sisense/sdk-data';
+import { isSortDirection } from '@sisense/sdk-data';
 import omit from 'lodash-es/omit';
 
 import type {
@@ -6,7 +7,7 @@ import type {
   ValueStyle,
 } from '@/domains/visualizations/core/chart-data-options/types.js';
 
-import {
+import type {
   NlqTranslationError,
   NlqTranslationErrorContext,
   NlqTranslationResult,
@@ -14,16 +15,14 @@ import {
 import { processNode } from '../../shared/expression/process-node.js';
 import { isConditionalColor } from '../../shared/utils/conditional-color.js';
 import type { SchemaIndex } from '../../shared/utils/schema-index.js';
-import {
+import type {
   FunctionCall,
   InternalDataSchemaContext,
-  isFunctionCall,
-  isMeasureElement,
-  isStyledMeasureColumnJSON,
   MeasuresInput,
   MeasureTranslationItem,
   StyledMeasureColumnJSON,
 } from '../../types.js';
+import { isFunctionCall, isMeasureElement, isStyledMeasureColumnJSON } from '../../types.js';
 
 const UNKNOWN_ERROR_MESSAGE = 'Unknown error';
 
@@ -115,11 +114,11 @@ const translateColorConditionMeasuresFromJSON = (
  * Processes a single styled measure column JSON item into a measure and style.
  * Does not apply sort to the measure.
  *
- * @param styledMeasure - The styled measure column JSON object
- * @param dataSource - Data source
- * @param schemaIndex - Schema index
- * @param context - Error context
- * @returns Object with the measure, style, and any validation errors
+ * @param styledMeasure - The styled measure column JSON object.
+ * @param dataSource - Data source.
+ * @param schemaIndex - Schema index.
+ * @param context - Error context.
+ * @returns Object with the measure, style, and any validation errors.
  */
 const processStyledMeasureColumn = (
   styledMeasure: StyledMeasureColumnJSON,
@@ -134,7 +133,7 @@ const processStyledMeasureColumn = (
 
   if (!isMeasureElement(measureElement)) {
     return {
-      style: {} as ValueStyle & SeriesStyle,
+      style: {},
       error: { ...context, message: 'Invalid measure JSON' },
     };
   }
@@ -165,11 +164,11 @@ const processStyledMeasureColumn = (
 /**
  * Processes a single measure JSON item into a measure and optional style.
  *
- * @param measureJSON - The measure JSON item (FunctionCall or StyledMeasureColumnJSON)
- * @param dataSource - Data source
- * @param schemaIndex - Schema index
- * @param context - Error context
- * @returns Object with the measure, optional style, and any validation errors
+ * @param measureJSON - The measure JSON item (FunctionCall or StyledMeasureColumnJSON).
+ * @param dataSource - Data source.
+ * @param schemaIndex - Schema index.
+ * @param context - Error context.
+ * @returns Object with the measure, optional style, and any validation errors.
  */
 const processMeasureItem = (
   measureJSON: FunctionCall | StyledMeasureColumnJSON | unknown,
@@ -205,7 +204,7 @@ const processMeasureItem = (
 /**
  * Translates an array of JSON measure items (FunctionCall or StyledMeasureColumnJSON) to enriched format.
  *
- * Direction: JSON → CSDK
+ * Direction: JSON → CSDK.
  *
  * @example
  * [

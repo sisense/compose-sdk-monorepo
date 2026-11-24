@@ -1,4 +1,4 @@
-import { CustomWidgetProps } from '@/domains/widgets/components/custom-widget/types';
+import type { CustomWidgetProps } from '@/domains/widgets/components/custom-widget/types';
 
 /**
  * Configuration options that define style of the various elements of the tabbers buttons widget.
@@ -7,46 +7,46 @@ import { CustomWidgetProps } from '@/domains/widgets/components/custom-widget/ty
  */
 export type TabberButtonsWidgetStyleOptions = {
   /**
-   * Background color of the selected tab
+   * Background color of the selected tab.
    */
   selectedBackgroundColor?: string;
 
   /**
-   * Text color of the selected tab
+   * Text color of the selected tab.
    */
   selectedColor?: string;
 
   /**
-   * Whether to display the widget description
+   * Whether to display the widget description.
    *
    * @defaultValue true
    */
   showDescription?: boolean;
 
   /**
-   * Description text displayed in the tabber widget (when showDescription is true)
+   * Description text displayed in the tabber widget (when showDescription is true).
    */
   description?: string;
 
   /**
-   * Color of the widget description text
+   * Color of the widget description text.
    */
   descriptionColor?: string;
 
   /**
-   * Whether to show visual separators between tabs
+   * Whether to show visual separators between tabs.
    *
    * @defaultValue true
    */
   showSeparators?: boolean;
 
   /**
-   * Corner radius style for tabs
+   * Corner radius style for tabs.
    */
   tabCornerRadius?: 'small' | 'medium' | 'large' | 'none';
 
   /**
-   * Horizontal alignment of tabs within the widget
+   * Horizontal alignment of tabs within the widget.
    */
   tabsAlignment?: 'left' | 'center' | 'right';
 
@@ -78,38 +78,38 @@ export type TabberButtonsWidgetStyleOptions = {
   tabsSize?: 'small' | 'medium' | 'large' | number;
 
   /**
-   * Background color of unselected tabs
+   * Background color of unselected tabs.
    */
   unselectedBackgroundColor?: string;
 
   /**
-   * Text color of unselected tabs
+   * Text color of unselected tabs.
    */
   unselectedColor?: string;
 };
 
 /**
- * Custom options for the tabber buttons widget
+ * Custom options for the tabber buttons widget.
  *
  * @public
  */
 export type TabberButtonsWidgetCustomOptions = {
   /**
-   * Index of the currently active tab (zero-based)
+   * Index of the currently active tab (zero-based).
    *
    * @defaultValue 0
    */
   activeTab?: number;
 
   /**
-   * Array of tab names to display in the tabber buttons widget
+   * Array of tab names to display in the tabber buttons widget.
    */
   tabNames: string[];
 
   /**
-   * Callback function invoked when a tab is selected
+   * Callback function invoked when a tab is selected.
    *
-   * @param tab - Index of the selected tab
+   * @param tab - Index of the selected tab.
    * @internal
    */
   onTabSelected?: (tab: number) => void;
@@ -122,32 +122,32 @@ export type TabberButtonsWidgetCustomOptions = {
  */
 export interface TabberButtonsWidgetProps extends CustomWidgetProps {
   /**
-   * Unique identifier for the widget
+   * Unique identifier for the widget.
    */
   id: string;
 
   /**
-   * Widget type identifier, always 'custom' for tabber widget
+   * Widget type identifier, always 'custom' for tabber widget.
    */
   widgetType: 'custom';
 
   /**
-   * Custom widget type identifier, always 'tabber-buttons' for tabber widget
+   * Custom widget type identifier, always 'tabber-buttons' for tabber widget.
    */
   customWidgetType: 'tabber-buttons';
 
   /**
-   * Style configuration options for the tabber buttons widget
+   * Style configuration options for the tabber buttons widget.
    */
   styleOptions?: TabberButtonsWidgetStyleOptions;
 
   /**
-   * Data options configuration (empty object for tabber widget as it doesn't require data)
+   * Data options configuration (empty object for tabber widget as it doesn't require data).
    */
   dataOptions: Record<string, never>;
 
   /**
-   * Configuration for tabs including names and active tab index
+   * Configuration for tabs including names and active tab index.
    */
   customOptions: TabberButtonsWidgetCustomOptions;
 }

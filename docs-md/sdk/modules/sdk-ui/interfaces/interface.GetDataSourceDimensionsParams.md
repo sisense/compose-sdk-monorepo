@@ -12,7 +12,7 @@ Parameters for [useGetDataSourceDimensions](../fusion-assets/function.useGetData
 
 > **count**?: `number`
 
-The number of items to return
+The number of items to return.
 
 ***
 
@@ -36,7 +36,7 @@ Whether the query should be enabled.
 
 > **offset**?: `number`
 
-The offset for pagination
+The offset for pagination.
 
 ***
 
@@ -44,4 +44,4 @@ The offset for pagination
 
 > **searchValue**?: `string`
 
-The search value to filter by
+The search value to filter by.

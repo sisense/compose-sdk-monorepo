@@ -4,7 +4,7 @@ title: WidgetsPanelColumn
 
 # Interface WidgetsPanelColumn
 
-Part of Dashboard layout, which describes how widgets are arranged in a column
+Part of Dashboard layout, which describes how widgets are arranged in a column.
 
 ## Properties
 

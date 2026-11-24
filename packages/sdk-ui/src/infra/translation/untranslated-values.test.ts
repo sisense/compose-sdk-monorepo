@@ -26,12 +26,12 @@ const flatten = (obj: Record<string, unknown>, prefix = ''): Flat => {
   return out;
 };
 
-/** Values that legitimately match English everywhere: placeholders, numbers, punctuation, i18next references. */
+/**
+ * Values that legitimately match English everywhere: placeholders, numbers and punctuation, alone or
+ * together (`{{from}}–{{to}}`), and i18next references.
+ */
 const isNeutral = (v: string): boolean =>
-  v.trim() === '' ||
-  /^[{}\s%\d.,:;\-–—()[\]/+*|]*$/.test(v) ||
-  /^\{\{[^}]+\}\}$/.test(v) ||
-  /^\$t\(/.test(v);
+  /^[{}\s%\d.,:;\-–—()[\]/+*|]*$/.test(v.replace(/\{\{[^}]+\}\}/g, '')) || /^\$t\(/.test(v);
 
 const enFlat = flatten(en);
 // The locales directory contains only locale modules.

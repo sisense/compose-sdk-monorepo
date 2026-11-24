@@ -1,12 +1,8 @@
-import {
-  CALCULATED_DIMENSION_JAQL_TYPE,
-  DataSource,
-  MetadataItem,
-  MetadataItemJaql,
-} from '@sisense/sdk-data';
+import type { DataSource, MetadataItem, MetadataItemJaql } from '@sisense/sdk-data';
+import { CALCULATED_DIMENSION_JAQL_TYPE } from '@sisense/sdk-data';
 
 import { TranslatableError } from '../translation/translatable-error.js';
-import { CalculatedDimensionParseResponse, JaqlQueryPayload } from '../types.js';
+import type { CalculatedDimensionParseResponse, JaqlQueryPayload } from '../types.js';
 
 /**
  * Data type applied to a calculated-dimension filter when the server validates the formula but
@@ -17,8 +13,8 @@ const DEFAULT_CALCULATED_DIMENSION_DATATYPE = 'text';
 /**
  * Resolves a calculated-dimension formula's result data type against the server.
  *
- * Takes the filter's `dataSource`, `formula` and formula `context`, and returns the parse response
- * carrying the resolved `dataType` (or `error`/`message` for an invalid formula), or `undefined`
+ * Takes the `dataSource`, the calculated dimension's `formula` and formula `context`, and returns
+ * the parse response carrying the resolved `dataType` (or `error`/`message` for an invalid formula), or `undefined`
  * when the server returns no body.
  */
 export type ParseCalculatedDimensionFn = (
@@ -28,9 +24,10 @@ export type ParseCalculatedDimensionFn = (
 ) => Promise<CalculatedDimensionParseResponse | undefined>;
 
 /**
- * Stamps the top-level `datatype` on calculated-dimension FILTER metadata items that lack one.
+ * Stamps the top-level `datatype` on calculated-dimension FILTER and HIGHLIGHT metadata items that
+ * lack one.
  *
- * A calculated-dimension formula element has no `dim`, so the analytical engine resolves the
+ * A calculated-dimension formula element has no `dim`, so the analytical engine resolves a
  * filter's value type from the element's own `datatype`; without it the query fails. The result
  * type cannot be inferred locally, so it is resolved from the server's formula parse endpoint,
  * mirroring Fusion:
@@ -45,16 +42,18 @@ export type ParseCalculatedDimensionFn = (
  *   the engine reads the datatype off the DIMENSION element itself, so the dimension element is
  *   stamped as well as the embedded selection.
  *
- * Calculated dimensions used purely as dimensions (no `filter`, no highlight) and filters that
- * already carry a `datatype` (for example, those created in Fusion) are left untouched. The payload
- * metadata is stamped in place — it is freshly built per query (by `getJaqlQueryPayload` and
- * `filter.jaql()`), so this is not observable by callers.
+ * A calculated dimension used purely as a dimension (no `filter`, no highlight) is left untouched
+ * and sent without a type, as the query does not need one: the parse endpoint requires a
+ * data-designer permission, so resolving it would fail the query for a viewer. Elements that
+ * already carry a `datatype` (for example, those created in Fusion or built with a `dataType`) are
+ * left untouched too. The payload metadata is stamped in place — it is freshly built
+ * per query (by `getJaqlQueryPayload` and `filter.jaql()`), so this is not observable by callers.
  *
- * @param jaqlPayload - The JAQL payload whose filter metadata is enriched (only `metadata` is read).
+ * @param jaqlPayload - The JAQL payload whose metadata is enriched (only `metadata` is read).
  * @param dataSource - The data source the formulas are evaluated against.
  * @param parseCalculatedDimension - Resolver for a formula's result data type.
- * @returns A promise that resolves once every calculated-dimension filter has had its `datatype`
- * stamped, or rejects when a formula fails validation.
+ * @returns A promise that resolves once every calculated-dimension filter and highlight has had
+ * its `datatype` stamped, or rejects when a formula fails validation.
  */
 export async function enrichCalculatedDimensionDatatypes(
   jaqlPayload: Pick<JaqlQueryPayload, 'metadata'>,
@@ -110,13 +109,14 @@ function collectUnresolvedCalculatedDimensionJaqls(metadataItem: MetadataItem): 
 
   // The element drives a filter/highlight when it either owns a top-level filter or carries an
   // embedded highlight. A calculated dimension has no `dim`, so it must carry its own `datatype`.
+  // A plain dimension is skipped: it needs no type, and the parse call is refused for viewers.
   const drivesFilterOrHighlight = Boolean(jaql?.filter) || Boolean(highlightJaql?.filter);
   if (drivesFilterOrHighlight && needsCalculatedDimensionDatatype(jaql)) {
     cdJaqls.push(jaql);
   }
 
-  if (Boolean(highlightJaql?.filter) && needsCalculatedDimensionDatatype(highlightJaql)) {
-    cdJaqls.push(highlightJaql!);
+  if (highlightJaql?.filter && needsCalculatedDimensionDatatype(highlightJaql)) {
+    cdJaqls.push(highlightJaql);
   }
 
   return cdJaqls;

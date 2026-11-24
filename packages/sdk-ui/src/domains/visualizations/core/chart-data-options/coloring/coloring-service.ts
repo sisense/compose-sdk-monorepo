@@ -1,4 +1,4 @@
-import { DataColorOptions } from '../../../../../types.js';
+import type { DataColorOptions } from '../../../../../types.js';
 import { getConditionalColoringFunction } from './conditional-coloring.js';
 import { getRangeColoringFunction } from './range-coloring.js';
 import {

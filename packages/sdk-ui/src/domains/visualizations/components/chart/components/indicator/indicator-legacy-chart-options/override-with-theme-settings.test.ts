@@ -1,4 +1,4 @@
-import { ThemeSettings } from '../../../../../../../types';
+import type { ThemeSettings } from '../../../../../../../types';
 import { numericSimpleLegacyChartOptionsWithDarkTheme } from './__mocks__/legacy-chart-options';
 import { darkThemeSettings } from './__mocks__/theme-settings';
 import { defaultNumericSimpleOptions } from './default-options';

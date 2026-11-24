@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next';
 
 import styled from '@emotion/styled';
 
-import { asBuiltInHeaderItem, HeaderItem } from '@/domains/shared/header';
+import type { HeaderItem } from '@/domains/shared/header';
+import { asBuiltInHeaderItem } from '@/domains/shared/header';
 import { WidgetHeaderTargets } from '@/domains/widgets/shared/widget-header/widget-header-targets';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types';
+import type { Themable } from '@/infra/contexts/theme-provider/types';
 
 const StyledClearSelectionButton = styled.button<Themable>`
   color: ${({ theme }) => theme.chart?.textColor};

@@ -1,12 +1,5 @@
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  Input,
-  OnChanges,
-  OnDestroy,
-  ViewChild,
-} from '@angular/core';
+import type { AfterViewInit, ElementRef, OnChanges, OnDestroy } from '@angular/core';
+import { Component, Input, ViewChild } from '@angular/core';
 import { Table as TablePreact, type TableProps as TablePropsPreact } from '@sisense/sdk-ui-preact';
 import { ComponentAdapter } from '@sisense/sdk-ui-preact/internal';
 
@@ -20,7 +13,7 @@ import {
 } from '../../component-wrapper-helpers';
 import { SisenseContextService } from '../../services/sisense-context.service';
 import { ThemeService } from '../../services/theme.service';
-import { BaseChartEventProps, WithoutPreactChartEventProps } from '../../types';
+import type { BaseChartEventProps, WithoutPreactChartEventProps } from '../../types';
 
 /**
  * Props of the {@link TableComponent}.

@@ -36,6 +36,7 @@ export const calendarHeatmap = defineBuiltInWidget({
           coloringModes: ['range', 'condition'],
         },
       ] as const),
+      selection: ['date'],
     },
   },
   loadingSkeleton: 'calendar',

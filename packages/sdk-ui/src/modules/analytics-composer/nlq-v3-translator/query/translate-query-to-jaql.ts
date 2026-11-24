@@ -9,10 +9,10 @@ import {
 import type { ExecuteQueryParams } from '@/domains/query-execution/types.js';
 
 /**
- * Converts ExecuteQueryParams to QueryDescription format
+ * Converts ExecuteQueryParams to QueryDescription format.
  *
- * @param queryParams - The query parameters to convert
- * @returns QueryDescription
+ * @param queryParams - The query parameters to convert.
+ * @returns QueryDescription.
  */
 function executeQueryParamsToQueryDescription(queryParams: ExecuteQueryParams): QueryDescription {
   // Extract filters and filter relations from query params
@@ -33,17 +33,17 @@ function executeQueryParamsToQueryDescription(queryParams: ExecuteQueryParams): 
 }
 
 /**
- * Converts ExecuteQueryParams to JAQL payload
+ * Converts ExecuteQueryParams to JAQL payload.
  *
  * This is a pure TypeScript function that works in Node.js environments
  * and converts query parameters to JAQL without requiring React hooks or browser APIs.
  *
  * Reuses the existing query preparation logic from executeQuery to avoid duplication.
  *
- * @param queryParams - Query parameters (execution-only fields are not reflected in JAQL beyond prepareQueryParams)
- * @param defaultDataSource - Default data source if not specified in queryParams
- * @param shouldSkipHighlightsWithoutAttributes - Whether to skip highlights without corresponding attributes
- * @returns The JAQL query payload
+ * @param queryParams - Query parameters (execution-only fields are not reflected in JAQL beyond prepareQueryParams).
+ * @param defaultDataSource - Default data source if not specified in queryParams.
+ * @param shouldSkipHighlightsWithoutAttributes - Whether to skip highlights without corresponding attributes.
+ * @returns The JAQL query payload.
  * @sisenseInternal
  */
 export function translateQueryToJaql(

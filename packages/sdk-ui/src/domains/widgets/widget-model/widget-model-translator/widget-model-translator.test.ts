@@ -28,11 +28,7 @@ import type {
 } from '@/domains/widgets/components/widget-by-id/types';
 import type { WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
 import type { AppSettings } from '@/infra/app/settings/settings';
-import type {
-  CalendarHeatmapStyleOptions,
-  CompleteThemeSettingsInternal,
-  PivotTableWidgetStyleOptions,
-} from '@/types';
+import type { CompleteThemeSettingsInternal, PivotTableWidgetStyleOptions } from '@/types';
 
 import type { WidgetModel } from '../widget-model.js';
 import {
@@ -128,7 +124,7 @@ describe('WidgetModelTranslator', () => {
         ...cloneDeep(mockLineWidgetDto),
         type: 'chart/area',
         subtype: 'area/basic',
-      } as WidgetDto;
+      };
 
       const { widgetFromChart } = getWidgetTransformChain(mockAreaWidgetDto);
       expect(widgetFromChart.chartType).toBe('area');
@@ -625,7 +621,6 @@ describe('WidgetModelTranslator', () => {
       const makeScattermapWidgetDto = (
         overrides: Partial<WidgetDto['metadata']['panels'][number]>[] = [],
       ): WidgetDto =>
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- tsc needs this cast; lint's type info disagrees
         ({
           oid: 'scattermap-oid',
           title: 'scattermap',
@@ -1343,7 +1338,7 @@ describe('WidgetModelTranslator', () => {
           styleOptions: {
             ...widget.styleOptions,
             subtype: 'calendar-heatmap/continuous',
-          } as CalendarHeatmapStyleOptions,
+          },
         } as typeof widget;
 
         resWidgetDto = toWidgetDto(widgetContinuous);
@@ -1454,7 +1449,7 @@ describe('WidgetModelTranslator', () => {
   });
 
   describe('fromPivotTableWidgetProps + toWidgetDto', () => {
-    const mockPivotWidgetDto = samplePivotDashboard.widgets![0] as unknown as WidgetDto;
+    const mockPivotWidgetDto = samplePivotDashboard.widgets![0];
 
     const getPivotWidgetTransformChain = (widgetDto: WidgetDto) => {
       const widget = fromWidgetDto(widgetDto);
@@ -1771,7 +1766,6 @@ describe('WidgetModelTranslator', () => {
 
         const widgetModel = fromWidgetDto(
           lineChartDto,
-          // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- tsc needs this cast; lint's type info disagrees
           themeSettings as unknown as CompleteThemeSettingsInternal,
         );
 
@@ -2161,8 +2155,8 @@ describe('WidgetModelTranslator', () => {
         category: [{ column: Commerce.AgeRange }],
         value: [{ column: measureFactory.sum(Commerce.Revenue, 'Total Revenue') }],
         breakBy: [{ column: Commerce.Condition }],
-      } as unknown as CustomWidgetProps['dataOptions'],
-      styleOptions: { plugin: 'specific' } as unknown as CustomWidgetProps['styleOptions'],
+      },
+      styleOptions: { plugin: 'specific' },
       title: 'Demo Plugin',
       description: 'A demo plugin widget',
       filters: [],
@@ -2243,7 +2237,6 @@ describe('WidgetModelTranslator', () => {
         filtersPanelItems?: Record<string, unknown>[];
       } = {},
     ): WidgetDto =>
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- tsc needs this cast; lint's type info disagrees
       ({
         oid: 'fw-oid',
         title: opts.title ?? 'My Filter',
@@ -2841,19 +2834,17 @@ describe('WidgetModelTranslator', () => {
         expect((toWidgetProps(fromWidgetDto(dto)) as FilterWidgetProps).showAsChips).toBe(true);
       });
 
-      it('turns auto height on for Time Frame chips only, so wrapped chips grow the widget', () => {
+      it('leaves auto height off for Time Frame chips, which are fitted once instead (SNS-134058)', () => {
         const chipsDto = toWidgetDto(
           fromWidgetProps(timeFrameProps({ showAsChips: true })),
           datasourceForDto,
         );
-        const dropdownDto = toWidgetDto(fromWidgetProps(timeFrameProps()), datasourceForDto);
-        const styleOf = (dto: typeof chipsDto) =>
-          (toWidgetProps(fromWidgetDto(dto)) as FilterWidgetProps).styleOptions;
-        expect(styleOf(chipsDto)?.isAutoHeight).toBe(true);
-        expect(styleOf(dropdownDto)?.isAutoHeight).toBeUndefined();
+        expect(
+          (toWidgetProps(fromWidgetDto(chipsDto)) as FilterWidgetProps).styleOptions?.isAutoHeight,
+        ).toBeUndefined();
       });
 
-      it('drops an isAutoHeight already on the model unless the widget is Time Frame chips', () => {
+      it('drops an isAutoHeight already on the model, chips or not', () => {
         const dropdown = fromWidgetProps(timeFrameProps({ styleOptions: { isAutoHeight: true } }));
         expect(
           (toWidgetProps(dropdown) as FilterWidgetProps).styleOptions?.isAutoHeight,
@@ -2861,7 +2852,22 @@ describe('WidgetModelTranslator', () => {
         const chips = fromWidgetProps(
           timeFrameProps({ showAsChips: true, styleOptions: { isAutoHeight: true } }),
         );
-        expect((toWidgetProps(chips) as FilterWidgetProps).styleOptions?.isAutoHeight).toBe(true);
+        expect(
+          (toWidgetProps(chips) as FilterWidgetProps).styleOptions?.isAutoHeight,
+        ).toBeUndefined();
+      });
+
+      it('passes a host fitHeight on for Time Frame chips and the dropdown alike', () => {
+        const fitOf = (props: ReturnType<typeof timeFrameProps>) => {
+          const dto = toWidgetDto(fromWidgetProps(props), datasourceForDto);
+          return (
+            toWidgetProps(
+              fromWidgetDto({ ...dto, style: { ...dto.style, fitHeight: true } }),
+            ) as FilterWidgetProps
+          ).fitHeight;
+        };
+        expect(fitOf(timeFrameProps({ showAsChips: true }))).toBe(true);
+        expect(fitOf(timeFrameProps())).toBe(true);
       });
 
       it('leaves auto height off when chips are stored on a non-date dimension', () => {
@@ -2900,6 +2906,75 @@ describe('WidgetModelTranslator', () => {
         const stale = { ...dto, style: { ...dto.style, showAsChips: true } };
         expect(
           (toWidgetProps(fromWidgetDto(stale)) as FilterWidgetProps).showAsChips,
+        ).toBeUndefined();
+      });
+    });
+
+    describe('filter-widget-chips.int:persistence', () => {
+      const chipsProps = (overrides: Partial<FilterWidgetProps> = {}) =>
+        makeFilterWidgetProps({
+          filterType: 'chips',
+          styleOptions: undefined,
+          parentFilters: undefined,
+          dimensionFilters: undefined,
+          ...overrides,
+        });
+
+      it('writes filterType chips and reads it back as chips, never members (AC-3)', () => {
+        const dto = toWidgetDto(fromWidgetProps(chipsProps()), datasourceForDto);
+        expect(dto.style).toMatchObject({ filterType: 'chips' });
+        expect((toWidgetProps(fromWidgetDto(dto)) as FilterWidgetProps).filterType).toBe('chips');
+      });
+
+      it('reads chips on a numeric dimension as chips (AC-3)', () => {
+        const dto = toWidgetDto(
+          fromWidgetProps(chipsProps({ attribute: Commerce.Revenue })),
+          datasourceForDto,
+        );
+        expect((toWidgetProps(fromWidgetDto(dto)) as FilterWidgetProps).filterType).toBe('chips');
+      });
+
+      it('falls back to members for chips stored on a date dimension', () => {
+        const dto = toWidgetDto(
+          fromWidgetProps(chipsProps({ attribute: Commerce.Date.Months })),
+          datasourceForDto,
+        );
+        expect((toWidgetProps(fromWidgetDto(dto)) as FilterWidgetProps).filterType).toBe('members');
+      });
+
+      it('leaves auto height off for chips, which are fitted once instead (AC-13)', () => {
+        const dto = toWidgetDto(fromWidgetProps(chipsProps()), datasourceForDto);
+        expect(
+          (toWidgetProps(fromWidgetDto(dto)) as FilterWidgetProps).styleOptions?.isAutoHeight,
+        ).toBeUndefined();
+      });
+
+      it('passes a host fitHeight on for chips and never writes it back (AC-13)', () => {
+        const dto = toWidgetDto(fromWidgetProps(chipsProps()), datasourceForDto);
+        const model = fromWidgetDto({ ...dto, style: { ...dto.style, fitHeight: true } });
+
+        expect((toWidgetProps(model) as FilterWidgetProps).fitHeight).toBe(true);
+        expect(toWidgetDto(model, datasourceForDto).style).not.toHaveProperty('fitHeight');
+      });
+
+      it('passes a fitHeight on for the List too', () => {
+        const dto = toWidgetDto(
+          fromWidgetProps(chipsProps({ filterType: 'members' })),
+          datasourceForDto,
+        );
+        const props = toWidgetProps(
+          fromWidgetDto({ ...dto, style: { ...dto.style, fitHeight: true } }),
+        ) as FilterWidgetProps;
+        expect(props.fitHeight).toBe(true);
+      });
+
+      it('keeps auto height off for the List', () => {
+        const dto = toWidgetDto(
+          fromWidgetProps(chipsProps({ filterType: 'members' })),
+          datasourceForDto,
+        );
+        expect(
+          (toWidgetProps(fromWidgetDto(dto)) as FilterWidgetProps).styleOptions?.isAutoHeight,
         ).toBeUndefined();
       });
     });

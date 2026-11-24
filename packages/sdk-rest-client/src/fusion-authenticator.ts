@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 import { BaseAuthenticator } from './base-authenticator.js';
 import { appendHeaders } from './helpers.js';
-import { Authenticator } from './interfaces.js';
+import type { Authenticator } from './interfaces.js';
 
 export interface FusionComponent {
   getParentEventTarget: () => {
@@ -74,9 +74,9 @@ export class FusionAuthenticator extends BaseAuthenticator {
 }
 
 /**
- * Checks if the authenticator is SSO authenticator
+ * Checks if the authenticator is Fusion authenticator.
  *
- * @param authenticator - authenticator to check
+ * @param authenticator - Authenticator to check.
  * @internal
  */
 export function isFusionAuthenticator(

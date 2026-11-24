@@ -16,3 +16,9 @@ export {
   type TranslatedAxis,
 } from './translate-axis-from-json.js';
 export { translateSingleAxisToJSON } from './translate-axis-to-json.js';
+export {
+  type AxisValueJSON,
+  fillsItsSlot,
+  holdsDimensionContent,
+  isDimensionAxisContent,
+} from './value-shape.js';

@@ -1,8 +1,8 @@
 import { measureFactory } from '@sisense/sdk-data';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
-import { DataColorOptions } from '@/domains/visualizations/core/chart-data/data-coloring';
-import { ChartStyleOptions } from '@/types';
+import type { DataColorOptions } from '@/domains/visualizations/core/chart-data/data-coloring';
+import type { ChartStyleOptions } from '@/types';
 
 import { translateKpiChartDataOptions } from '../data-options/data-options.js';
 import {
@@ -425,10 +425,8 @@ describe('kpi - design options', () => {
     });
 
     it('accepts plain KPI style options, including an empty object', () => {
-      expect(
-        isKpiStyleOptions({ card: { backgroundColor: '#fff' } } as unknown as ChartStyleOptions),
-      ).toBe(true);
-      expect(isKpiStyleOptions({} as ChartStyleOptions)).toBe(true);
+      expect(isKpiStyleOptions({ card: { backgroundColor: '#fff' } })).toBe(true);
+      expect(isKpiStyleOptions({})).toBe(true);
     });
   });
 });

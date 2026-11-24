@@ -1,4 +1,5 @@
-import { TrackingEventType, trackProductEvent } from '@sisense/sdk-tracking';
+import type { TrackingEventType } from '@sisense/sdk-tracking';
+import { trackProductEvent } from '@sisense/sdk-tracking';
 
 import packageVersion from '../../version';
 import { DecoratorsModule } from './decorators.module';
@@ -29,10 +30,8 @@ type MethodsArray<T> = T extends infer C ? (keyof MethodsOnly<C>)[] : [];
 export function TrackableService<T>(trackableMethods: MethodsArray<T>) {
   return function (ServiceClass: ConstructorOf<T>): void | ConstructorOf<T> {
     trackableMethods.forEach((methodName) => {
-      // eslint-disable-next-line security/detect-object-injection
       const original = ServiceClass.prototype[methodName];
 
-      // eslint-disable-next-line security/detect-object-injection
       ServiceClass.prototype[methodName] = function (...params: unknown[]) {
         track('sdkAngularServiceMethodExecuted', `${ServiceClass.name}.${methodName}`);
         return original.apply(this, params);

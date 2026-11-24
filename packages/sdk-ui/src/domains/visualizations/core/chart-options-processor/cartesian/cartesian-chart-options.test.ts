@@ -1,10 +1,10 @@
-import { TFunction } from '@sisense/sdk-common';
+import type { TFunction } from '@sisense/sdk-common';
 import { describe, expect, it, vi } from 'vitest';
 
-import { CartesianChartDataOptionsInternal } from '../../chart-data-options/types';
-import { CartesianChartData } from '../../chart-data/types';
+import type { CartesianChartDataOptionsInternal } from '../../chart-data-options/types';
+import type { CartesianChartData } from '../../chart-data/types';
 import { BaseDesignOptions } from '../translations/base-design-options';
-import { LineChartDesignOptions } from '../translations/design-options';
+import type { LineChartDesignOptions } from '../translations/design-options';
 import { getCartesianChartOptions } from './cartesian-chart-options.js';
 
 const minimalChartData: CartesianChartData = {
@@ -25,7 +25,7 @@ const translate = ((key: string) => key) as unknown as TFunction;
 const makeDataOptions = (types: string[]): CartesianChartDataOptionsInternal => ({
   x: types.map((type) => ({
     column: { type, name: 'Dim' },
-  })) as CartesianChartDataOptionsInternal['x'],
+  })),
   y: [],
   breakBy: [],
 });

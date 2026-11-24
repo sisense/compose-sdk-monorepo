@@ -6,4 +6,4 @@ title: CalendarHeatmapChartType
 
 > **CalendarHeatmapChartType**: `"calendar-heatmap"`
 
-Calendar heatmap chart types
+Calendar heatmap chart types.

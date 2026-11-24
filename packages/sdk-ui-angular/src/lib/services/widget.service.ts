@@ -22,7 +22,7 @@ import { SisenseContextService } from './sisense-context.service';
 import { ThemeService } from './theme.service';
 
 /**
- * Parameters for retrieving an existing widget model from the Sisense instance
+ * Parameters for retrieving an existing widget model from the Sisense instance.
  *
  * @public
  */
@@ -46,7 +46,7 @@ export interface JumpToDashboardConfig
 
 /**
  * Configuration for Jump To Dashboard functionality for pivot widgets.
- * Used for pivot widgets, allowing to configure jumping to different dashboard from different dimensions
+ * Used for pivot widgets, allowing to configure jumping to different dashboard from different dimensions.
  *
  * @see {@link JumpToDashboardConfig}
  * @public
@@ -81,8 +81,8 @@ export class WidgetService {
   /**
    * Retrieves an existing widget model from the Sisense instance.
    *
-   * @param params - Parameters to identify the target widget
-   * @returns Widget model
+   * @param params - Parameters to identify the target widget.
+   * @returns Widget model.
    */
   async getWidgetModel(params: GetWidgetModelParams): Promise<WidgetModel> {
     const { dashboardOid, widgetOid } = params;
@@ -105,7 +105,7 @@ export class WidgetService {
    * This method enhances the provided widget props with JTD navigation capabilities, including:
    * - Click and right-click event handlers for navigation
    * - Hyperlink styling for actionable pivot cells (when applicable)
-   * - JTD icon display in widget headers
+   * - JTD icon display in widget headers.
    * @example
    * ```TypeScript
    * import { Component, OnDestroy } from '@angular/core';
@@ -173,8 +173,8 @@ export class WidgetService {
    * }
    * ```
    *
-   * @param widgetProps - Base widget props to enhance with JTD functionality
-   * @param jtdConfig - JTD configuration defining navigation targets and behavior
+   * @param widgetProps - Base widget props to enhance with JTD functionality.
+   * @param jtdConfig - JTD configuration defining navigation targets and behavior.
    * @returns Object containing:
    *         - `widget$`: The observable that emits enhanced widget props with JTD handlers.
    *         - `destroy`: Function to clean up resources. Call this when the component is destroyed.

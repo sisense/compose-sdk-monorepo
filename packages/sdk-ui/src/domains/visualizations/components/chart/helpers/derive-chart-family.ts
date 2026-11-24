@@ -11,13 +11,13 @@ import {
   isScatter,
   isScattermap,
 } from '@/domains/visualizations/core/chart-options-processor/translations/types';
-import { ChartType } from '@/types';
+import type { ChartType } from '@/types';
 
 /**
  * Derives chart family from chart type.
  *
- * @param chartType - chart type
- * @returns chart family
+ * @param chartType - Chart type.
+ * @returns Chart family.
  */
 export const deriveChartFamily = (chartType: string): string => {
   if (isCartesian(chartType as ChartType)) {

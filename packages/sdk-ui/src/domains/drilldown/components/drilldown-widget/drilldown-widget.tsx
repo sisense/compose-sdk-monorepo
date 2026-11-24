@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Attribute } from '@sisense/sdk-data';
+import type { Attribute } from '@sisense/sdk-data';
 
 import { useMenu } from '@/infra/contexts/menu-provider/hooks/use-menu';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
-import { DrilldownWidgetProps } from '@/props';
+import type { DrilldownWidgetProps } from '@/props';
 import { useHasChanged } from '@/shared/hooks/use-has-changed';
-import { DataPoint, DrilldownSelection, MenuItemSection, MenuPosition } from '@/types';
+import type { DataPoint, DrilldownSelection, MenuItemSection, MenuPosition } from '@/types';
 
-import { Hierarchy } from '../../hierarchy-model/index';
+import type { Hierarchy } from '../../hierarchy-model/index';
 import { useDrilldownCore } from '../../hooks/use-drilldown-core';
 import { getDrilldownMenuItems, getSelectionTitleMenuItem } from '../../hooks/use-drilldown.js';
 import { DrilldownBreadcrumbs } from '../drilldown-breadcrumbs/index';
@@ -20,11 +20,11 @@ import { DrilldownBreadcrumbs } from '../drilldown-breadcrumbs/index';
  * This component acts as a wrapper around a given chart component, enhancing it with drilldown capabilities.
  *
  * The widget offers several features including:
- * - A context menu for initiating drilldown actions (can be provided as a custom component)
+ * - A context menu for initiating drilldown actions (can be provided as a custom component).
  * - Breadcrumbs that not only allow for drilldown selection slicing but also
- * provide an option to clear the selection (can be provided as a custom component)
- * - Filters specifically created for drilldown operation
- * - An option to navigate to the next drilldown dimension
+ * provide an option to clear the selection (can be provided as a custom component).
+ * - Filters specifically created for drilldown operation.
+ * - An option to navigate to the next drilldown dimension.
  *
  * When an `initialDimension` is specified, the `drilldownDimension` will automatically inherit its
  * value, even before any points on the chart are selected.
@@ -133,8 +133,8 @@ import { DrilldownBreadcrumbs } from '../drilldown-breadcrumbs/index';
  *
  * <img src="media://drilldown-widget-example-2.png" width="700px" />
  *
- * @param props - DrilldownWidget properties
- * @returns DrilldownWidget wrapper component
+ * @param props - DrilldownWidget properties.
+ * @returns DrilldownWidget wrapper component.
  * @group Drilldown
  * @public
  */

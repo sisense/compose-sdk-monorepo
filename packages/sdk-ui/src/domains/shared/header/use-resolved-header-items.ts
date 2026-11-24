@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 
-import { resolveHeaderItems, ResolveHeaderItemsOptions } from './resolve-header-items.js';
-import { HeaderConfig, HeaderItem, ResolvedHeaderItem } from './types.js';
+import type { ResolveHeaderItemsOptions } from './resolve-header-items.js';
+import { resolveHeaderItems } from './resolve-header-items.js';
+import type { HeaderConfig, HeaderItem, ResolvedHeaderItem } from './types.js';
 
 /**
  * Memoized React hook wrapper around {@link resolveHeaderItems}.

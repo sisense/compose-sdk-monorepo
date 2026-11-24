@@ -1,13 +1,9 @@
 import { levenshtein } from '@sisense/sdk-common';
-import {
-  DataModel,
-  DataSourceField,
-  DataSourceMetadata,
-  MetadataTypes,
-  parseExpression,
-} from '@sisense/sdk-data';
+import type { DataModel, DataSourceField, DataSourceMetadata } from '@sisense/sdk-data';
+import { MetadataTypes, parseExpression } from '@sisense/sdk-data';
 import { writeJavascript, writeTypescript } from '@sisense/sdk-modeling';
-import { DimensionalQueryClient, QueryClient } from '@sisense/sdk-query-client';
+import type { QueryClient } from '@sisense/sdk-query-client';
+import { DimensionalQueryClient } from '@sisense/sdk-query-client';
 import {
   getAuthenticator,
   HttpClient,
@@ -18,7 +14,7 @@ import { trackCliError } from '@sisense/sdk-tracking';
 import path from 'path';
 
 import { PKG_VERSION } from '../package-version.js';
-import { DataSourceSchemaDataset } from '../types.js';
+import type { DataSourceSchemaDataset } from '../types.js';
 
 type HttpClientConfig = {
   url: string;
@@ -176,7 +172,7 @@ function combineDataSourceAndDataFields(
 }
 
 /**
- * Create a data model for a Sisense data source
+ * Create a data model for a Sisense data source.
  */
 async function createDataModel(
   httpClient: HttpClient,
@@ -345,7 +341,7 @@ function isSupportedOutputFile(
 }
 
 /**
- * Add 'description' property from datasource schema columns to datasource fields
+ * Add 'description' property from datasource schema columns to datasource fields.
  */
 export function addDescriptionToFields(
   fields: DataSourceField[],

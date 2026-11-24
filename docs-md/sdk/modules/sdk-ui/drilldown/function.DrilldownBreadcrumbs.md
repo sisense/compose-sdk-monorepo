@@ -6,7 +6,7 @@ title: DrilldownBreadcrumbs
 
 > **DrilldownBreadcrumbs**(`props`): `Promise`\< `ReactNode` \> \| `ReactNode`
 
-Drilldown breadcrumbs component
+Drilldown breadcrumbs component.
 
 ## Parameters
 

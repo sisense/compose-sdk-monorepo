@@ -1,7 +1,5 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 
-/* eslint-disable max-params */
-
 /*
  * Relatively simple helper functions that create a new date format to replace
  * an old date format. For any more complicated helper functions related to

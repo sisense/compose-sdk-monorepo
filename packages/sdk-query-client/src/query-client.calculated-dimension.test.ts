@@ -1,20 +1,17 @@
-/* eslint-disable @typescript-eslint/no-floating-promises */
-
-/* eslint-disable @typescript-eslint/unbound-method */
+import type { Filter } from '@sisense/sdk-data';
 import {
   attributeFactory,
   createAttribute,
   DimensionalAttribute,
   EMPTY_PIVOT_QUERY_RESULT_DATA,
-  Filter,
   filterFactory,
 } from '@sisense/sdk-data';
-import { PivotQueryClient } from '@sisense/sdk-pivot-query-client';
-import { HttpClient } from '@sisense/sdk-rest-client';
+import type { PivotQueryClient } from '@sisense/sdk-pivot-query-client';
+import type { HttpClient } from '@sisense/sdk-rest-client';
 import type { Mocked } from 'vitest';
 
 import { DimensionalQueryClient } from './query-client.js';
-import {
+import type {
   CalculatedDimensionParseResponse,
   JaqlQueryPayload,
   PivotQueryDescription,
@@ -62,7 +59,7 @@ const query = (filters: Filter[], extra: Partial<QueryDescription> = {}): QueryD
 const findCalculatedDimensionItems = (payload: JaqlQueryPayload) =>
   payload.metadata.filter((item) => item.jaql?.type === 'calculated_dimension');
 
-describe('DimensionalQueryClient — calculated-dimension filter enrichment', () => {
+describe('DimensionalQueryClient — calculated-dimension datatype enrichment', () => {
   let httpClientMock: Mocked<HttpClient>;
   let pivotClientMock: Mocked<PivotQueryClient>;
   let queryClient: DimensionalQueryClient;
@@ -150,6 +147,22 @@ describe('DimensionalQueryClient — calculated-dimension filter enrichment', ()
       expect(jaqlCalls()).toHaveLength(0);
     });
 
+    it('sends a calculated dimension used as a dimension (no filter) untyped, with no parse call', async () => {
+      parseResponse = { dataType: 'numeric' };
+      const cdAsDimension = attributeFactory.customFormula(
+        'Length([Age Range])',
+        'Length([ageRange])',
+        { ageRange: ageRange() },
+      );
+
+      await runQuery(query([], { attributes: [baseAttribute(), cdAsDimension] }));
+
+      expect(parseCalls()).toHaveLength(0);
+      const [cdItem] = findCalculatedDimensionItems(executedJaqlPayload());
+      expect(cdItem.jaql.type).toBe('calculated_dimension');
+      expect(cdItem.jaql.datatype).toBeUndefined();
+    });
+
     it('resolves two distinct CD filters independently in one query', async () => {
       httpClientMock.post.mockImplementation((url: string, body: unknown) => {
         if (url.includes(PARSE_URL_PART)) {
@@ -178,18 +191,19 @@ describe('DimensionalQueryClient — calculated-dimension filter enrichment', ()
       expect(parseCalls()).toHaveLength(0);
     });
 
-    it('makes no parse call for a calculated dimension used as a dimension (no filter)', async () => {
-      const cdAsDimension = attributeFactory.customFormula(
-        'right([Age Range], 1)',
-        'right([ageRange], 1)',
-        {
-          ageRange: ageRange(),
-        },
+    it('makes no parse call for a calculated dimension used as a dimension with a dataType', async () => {
+      const typedCdAsDimension = attributeFactory.customFormula(
+        'Length([Age Range])',
+        'Length([ageRange])',
+        { ageRange: ageRange() },
+        'numeric',
       );
 
-      await runQuery(query([], { attributes: [baseAttribute(), cdAsDimension] }));
+      await runQuery(query([], { attributes: [baseAttribute(), typedCdAsDimension] }));
 
       expect(parseCalls()).toHaveLength(0);
+      const [cdItem] = findCalculatedDimensionItems(executedJaqlPayload());
+      expect(cdItem.jaql.datatype).toBe('numeric');
     });
 
     it('leaves a CD filter that already carries a datatype untouched (Fusion-created)', async () => {
@@ -235,6 +249,36 @@ describe('DimensionalQueryClient — calculated-dimension filter enrichment', ()
         .calls[0][0] as unknown as JaqlQueryPayload;
       const [cdItem] = findCalculatedDimensionItems(pivotPayload);
       expect(cdItem.jaql.datatype).toBe('text');
+    });
+
+    it('sends a calculated dimension used as a pivot row (no filter) untyped, with no parse call', async () => {
+      parseResponse = { dataType: 'numeric' };
+      const negativeAgeRangeLength = attributeFactory.customFormula(
+        '-Length([Age Range])',
+        '-Length([ageRange])',
+        { ageRange: ageRange() },
+      );
+      const pivotDescription: PivotQueryDescription = {
+        dataSource: DATA_SOURCE,
+        rowsAttributes: [negativeAgeRangeLength],
+        columnsAttributes: [],
+        measures: [],
+        grandTotals: {},
+        filters: [],
+        highlights: [],
+      };
+
+      await queryClient.executePivotQuery(pivotDescription).resultPromise;
+
+      expect(parseCalls()).toHaveLength(0);
+      const pivotPayload = pivotClientMock.queryData.mock.calls[0][0] as {
+        metadata: { jaql: { type?: string; datatype?: string } }[];
+      };
+      const cdItems = pivotPayload.metadata.filter(
+        (item) => item.jaql.type === 'calculated_dimension',
+      );
+      expect(cdItems).toHaveLength(1);
+      expect(cdItems[0].jaql.datatype).toBeUndefined();
     });
 
     it('enriches the count-rows query path', async () => {

@@ -2,13 +2,14 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import styled from '@emotion/styled';
-import { Attribute, DateDimension, Dimension, MetadataTypes } from '@sisense/sdk-data';
+import type { Attribute, DateDimension, Dimension } from '@sisense/sdk-data';
+import { MetadataTypes } from '@sisense/sdk-data';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
-import { Themable } from '@/infra/contexts/theme-provider/types.js';
+import type { Themable } from '@/infra/contexts/theme-provider/types.js';
 import { TranslatableError } from '@/infra/translation/translatable-error.js';
 import { GroupedItemsBrowser } from '@/shared/components/grouped-items-browser/grouped-items-browser.js';
-import {
+import type {
   GroupedItemsBrowserProps,
   GroupSecondaryActionConfig,
   Item,
@@ -22,12 +23,13 @@ import { NumericAttributeIcon } from '@/shared/icons/numeric-attribute-icon.js';
 import { TableIcon } from '@/shared/icons/table-icon.js';
 import { TextAttributeIcon } from '@/shared/icons/text-attribute-icon.js';
 
-import {
+import type {
   AttributeActionConfig,
   AttributeSecondaryActionConfig,
   AttributiveElement,
   DimensionsBrowserProps,
   DimensionSecondaryActionConfig,
+  SelectedAttributeConfig,
 } from './types.js';
 
 const attributeIconMapping: { [key: string]: React.ComponentType | undefined } = {
@@ -38,17 +40,22 @@ const attributeIconMapping: { [key: string]: React.ComponentType | undefined } =
 
 /**
  * A component that displays a list of dimensions and their attributes.
+ *
+ * @param props - The dimensions, the actions on them and the list's state.
+ * @returns The grouped list, or what shows while it loads or finds nothing.
  */
-export const DimensionsBrowser: React.FC<DimensionsBrowserProps> = ({
-  dimensions,
-  attributeActionConfig,
-  attributeSecondaryActionConfig,
-  dimensionSecondaryActionConfig,
-  onScrolledToBottom,
-  isLoading,
-  disabledAttributesConfig,
-  collapseAll,
-}) => {
+export const DimensionsBrowser: React.FC<DimensionsBrowserProps> = (props) => {
+  const {
+    dimensions,
+    attributeActionConfig,
+    attributeSecondaryActionConfig,
+    dimensionSecondaryActionConfig,
+    onScrolledToBottom,
+    isLoading,
+    disabledAttributesConfig,
+    collapseAll,
+    selectedAttributeConfig,
+  } = props;
   const hasDimensions = dimensions.length > 0;
   const groupedItemsBrowserProps = useMemo(() => {
     return convertDimensionsBrowserProps({
@@ -59,6 +66,7 @@ export const DimensionsBrowser: React.FC<DimensionsBrowserProps> = ({
       onScrolledToBottom,
       disabledAttributesConfig,
       collapseAll,
+      selectedAttributeConfig,
     });
   }, [
     dimensions,
@@ -68,6 +76,7 @@ export const DimensionsBrowser: React.FC<DimensionsBrowserProps> = ({
     onScrolledToBottom,
     disabledAttributesConfig,
     collapseAll,
+    selectedAttributeConfig,
   ]);
   return (
     <>
@@ -84,21 +93,30 @@ export const DimensionsBrowser: React.FC<DimensionsBrowserProps> = ({
 
 /**
  * Converts the props for the DimensionsBrowser component to the props for the generic GroupedItemsBrowser component.
+ *
+ * @param props - The DimensionsBrowser's props.
+ * @returns The GroupedItemsBrowser's props.
  */
-const convertDimensionsBrowserProps = ({
-  dimensions,
-  attributeActionConfig,
-  attributeSecondaryActionConfig,
-  dimensionSecondaryActionConfig,
-  onScrolledToBottom,
-  disabledAttributesConfig,
-  collapseAll,
-}: DimensionsBrowserProps): GroupedItemsBrowserProps => {
+const convertDimensionsBrowserProps = (props: DimensionsBrowserProps): GroupedItemsBrowserProps => {
+  const {
+    dimensions,
+    attributeActionConfig,
+    attributeSecondaryActionConfig,
+    dimensionSecondaryActionConfig,
+    onScrolledToBottom,
+    disabledAttributesConfig,
+    collapseAll,
+    selectedAttributeConfig,
+  } = props;
   const findDimension = getDimensionFinder(dimensions);
   const findAttribute = getAttributeFinder(dimensions);
 
   return {
-    groupedItems: convertDimensionsToGroupedItems(dimensions, disabledAttributesConfig),
+    groupedItems: convertDimensionsToGroupedItems(
+      dimensions,
+      disabledAttributesConfig,
+      selectedAttributeConfig,
+    ),
     itemActionConfig:
       attributeActionConfig && convertAttributeActionConfig(attributeActionConfig, findAttribute),
     itemSecondaryActionConfig:
@@ -118,7 +136,10 @@ function isDateDimension(dimension: Dimension): dimension is DateDimension {
 
 /**
  * If you creat a dimension with the only DateTimeDimensions inside - it will add dummy TextDimension to the attributes list
- * TODO: understand why we need this logic in `sdk-data`
+ * TODO: understand why we need this logic in `sdk-data`.
+ *
+ * @param attribute - An attribute or a dimension of a dimension's attributes.
+ * @returns Whether it is a real attribute.
  */
 function isRealAttribute(attribute: Attribute | Dimension): attribute is Attribute {
   return MetadataTypes.isAttribute(attribute);
@@ -127,6 +148,7 @@ function isRealAttribute(attribute: Attribute | Dimension): attribute is Attribu
 function convertDimensionsToGroupedItems(
   dimensions: Dimension[],
   disabledAttributesConfig?: DimensionsBrowserProps['disabledAttributesConfig'],
+  selectedAttributeConfig?: SelectedAttributeConfig,
 ): ItemsGroup[] {
   return dimensions.map((dimension) => {
     const attributiveElements = getAttributiveElements(dimension);
@@ -141,6 +163,7 @@ function convertDimensionsToGroupedItems(
           (disabledAttribute) =>
             attribute.id.toLocaleLowerCase() === disabledAttribute.id.toLocaleLowerCase(),
         );
+        const isSelected = selectedAttributeConfig?.isSelected(attribute) ?? false;
         return {
           id: attribute.id,
           title: attribute.title,
@@ -149,6 +172,7 @@ function convertDimensionsToGroupedItems(
           hoverTooltip: isDisabled
             ? disabledAttributesConfig?.getTooltip?.(attribute)
             : attribute.description,
+          ...(isSelected && { isSelected, selectedLabel: selectedAttributeConfig?.label }),
         };
       }),
       Icon: TableIcon,
@@ -211,6 +235,9 @@ function getAttributiveElements(dimension: Dimension): AttributiveElement[] {
 
 /**
  * Returns a function that finds a dimension by its id.
+ *
+ * @param dimensions - The dimensions to search.
+ * @returns The finder, which throws for a group no dimension has.
  */
 function getDimensionFinder(dimensions: Dimension[]): (group: ItemsGroup) => Dimension {
   const dimensionMap = new Map(dimensions.map((dimension) => [dimension.name, dimension]));
@@ -227,6 +254,9 @@ function getDimensionFinder(dimensions: Dimension[]): (group: ItemsGroup) => Dim
 
 /**
  * Returns a function that finds an attribute by its id.
+ *
+ * @param dimensions - The dimensions whose attributes to search.
+ * @returns The finder, which throws for an item no attribute has.
  */
 function getAttributeFinder(dimensions: Dimension[]): (item: Item) => AttributiveElement {
   const attributeMap = new Map(

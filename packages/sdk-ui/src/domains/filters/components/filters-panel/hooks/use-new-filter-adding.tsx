@@ -1,12 +1,12 @@
 import { useCallback, useState } from 'react';
 
-import { DataSource, Filter } from '@sisense/sdk-data';
+import type { DataSource, Filter } from '@sisense/sdk-data';
 
 import { AddFilterPopover } from '@/domains/data-browser/add-filter-popover';
-import { AttributiveElement } from '@/domains/data-browser/dimensions-browser/types';
+import type { AttributiveElement } from '@/domains/data-browser/dimensions-browser/types';
 
 import { FilterEditorPopover } from '../../filter-editor-popover/filter-editor-popover.js';
-import { UseNewFilterCreationConfig } from '../types.js';
+import type { UseNewFilterCreationConfig } from '../types.js';
 
 type UseNewFilterCreationParams = {
   defaultDataSource?: DataSource;

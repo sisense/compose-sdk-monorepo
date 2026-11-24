@@ -12,14 +12,14 @@ Creates a filter to isolate items with a date dimension value of the current dat
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `dimension` | [`DateDimension`](../../../interfaces/interface.DateDimension.md) | date dimension to filter |
-| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter |
+| `dimension` | [`DateDimension`](../../../interfaces/interface.DateDimension.md) | Date dimension to filter. |
+| `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter. |
 
 ## Returns
 
 [`Filter`](../../../interfaces/interface.Filter.md)
 
-A filter instance
+A filter instance.
 
 ## Example
 

@@ -1,4 +1,5 @@
 import type {
+  Attribute,
   BackgroundFilterJaql,
   BaseFilterJaql,
   CascadingFilter,
@@ -18,6 +19,7 @@ import {
   isCascadingFilter,
   isMembersFilter,
   isRankingFilter,
+  MetadataTypes,
 } from '@sisense/sdk-data';
 
 import {
@@ -64,6 +66,23 @@ function cascadingFilterToFilterDto(filter: CascadingFilter): CascadingFilterDto
   };
 }
 
+/**
+ * Gets the `table` and `column` a filter JAQL refers to. A calculated dimension has a formula, not
+ * a column, and a pass-through filter may have no expression: both get none, as Fusion stores them.
+ *
+ * @param attribute - The filter attribute.
+ * @returns The `table` and `column`, or an empty object.
+ */
+function getColumnReference(attribute: Attribute): { table?: string; column?: string } {
+  if (MetadataTypes.isCalculatedAttribute(attribute) || typeof attribute.expression !== 'string') {
+    return {};
+  }
+  return {
+    table: getTableNameFromAttribute(attribute),
+    column: getColumnNameFromAttribute(attribute),
+  };
+}
+
 function getFilterBaseDto(filter: Filter): FilterDto {
   const {
     config: { disabled, collapsed },
@@ -75,8 +94,7 @@ function getFilterBaseDto(filter: Filter): FilterDto {
   return {
     jaql: {
       ...filterJaql,
-      table: getTableNameFromAttribute(filter.attribute),
-      column: getColumnNameFromAttribute(filter.attribute),
+      ...getColumnReference(filter.attribute),
       // Fusion keeps the filter tile expand state in the JAQL
       ...(collapsed !== undefined && { collapsed }),
     },
@@ -86,6 +104,19 @@ function getFilterBaseDto(filter: Filter): FilterDto {
     isCascading: false,
   };
 }
+
+const isExcludeMembersJaql = (clause: unknown): clause is ExcludeMembersFilterJaql =>
+  typeof clause === 'object' && clause !== null && 'exclude' in clause;
+
+// The query form of an exclude filter with a background filter is an `and` that opens with the
+// selection; without one the selection is the clause itself.
+const findExcludeSelection = (clause: unknown): ExcludeMembersFilterJaql | undefined => {
+  const [first] =
+    typeof clause === 'object' && clause !== null && 'and' in clause && Array.isArray(clause.and)
+      ? clause.and
+      : [clause];
+  return isExcludeMembersJaql(first) ? first : undefined;
+};
 
 function membersFilterToDto(filter: MembersFilter) {
   const filterDto = getFilterBaseDto(filter);
@@ -124,10 +155,10 @@ function membersFilterToDto(filter: MembersFilter) {
   // Current implementation of MembersFilter missing original order of members
   if (filter.config.deactivatedMembers.length > 0) {
     if (filter.config.excludeMembers) {
-      (filterDto.jaql.filter as ExcludeMembersFilterJaql).exclude.members = [
-        ...filter.members,
-        ...filter.config.deactivatedMembers,
-      ];
+      const selection = findExcludeSelection(filterDto.jaql.filter);
+      if (selection) {
+        selection.exclude.members = [...filter.members, ...filter.config.deactivatedMembers];
+      }
     } else {
       (filterDto.jaql.filter as IncludeMembersFilterJaql).members = [
         ...filter.members,

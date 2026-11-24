@@ -1,6 +1,6 @@
-import { Filter, FilterRelations } from '@sisense/sdk-data';
+import type { Filter, FilterRelations } from '@sisense/sdk-data';
 
-import { WidgetsOptions } from '@/domains/dashboarding/dashboard-model/types';
+import type { WidgetsOptions } from '@/domains/dashboarding/dashboard-model/types';
 import {
   withAddedFilter,
   withAddedFilters,
@@ -9,9 +9,9 @@ import {
   withReplacedFilter,
 } from '@/domains/filters/helpers';
 
-import { DashboardHeaderItem } from './components/dashboard-header/dashboard-header-config.js';
+import type { DashboardHeaderItem } from './components/dashboard-header/dashboard-header-config.js';
 import type { JumpToDashboardConfig } from './hooks/jtd/jtd-types.js';
-import { DashboardProps } from './types.js';
+import type { DashboardProps } from './types.js';
 
 /**
  * Creates a new dashboard instance with its filters replaced by a new set of filters.

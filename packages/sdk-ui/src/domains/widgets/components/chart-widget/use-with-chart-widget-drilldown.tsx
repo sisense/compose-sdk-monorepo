@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-use-before-define */
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { createAttribute } from '@sisense/sdk-data';
@@ -6,7 +5,7 @@ import { createAttribute } from '@sisense/sdk-data';
 import { useMenu } from '@/infra/contexts/menu-provider/hooks/use-menu.js';
 import { combineHandlers } from '@/shared/utils/combine-handlers.js';
 import { mergeFiltersOrFilterRelations } from '@/shared/utils/filter-relations.js';
-import { DataPoint, DrilldownSelection, ScatterDataPoint } from '@/types.js';
+import type { DataPoint, DrilldownSelection, ScatterDataPoint } from '@/types.js';
 
 import {
   applyDrilldownDimension,
@@ -18,7 +17,7 @@ import {
 } from '../../../drilldown/drilldown-utils.js';
 import { useDrilldown } from '../../../drilldown/hooks/use-drilldown.js';
 import { useSyncedDrilldownPaths } from '../../../drilldown/hooks/use-synced-drilldown-paths.js';
-import { ChartWidgetProps } from './types';
+import type { ChartWidgetProps } from './types';
 
 type UseWithChartWidgetDrilldownParams = {
   propsToExtend: ChartWidgetProps;
@@ -157,7 +156,7 @@ export const useWithChartWidgetDrilldown = ({
     [drilldownOnDataPointContextMenu, propsToExtend.onDataPointContextMenu],
   );
 
-  const propsWithDrilldown = {
+  const propsWithDrilldown: ChartWidgetProps = {
     ...propsToExtend,
     ...{
       dataOptions: dataOptionsWithDrilldown,
@@ -165,7 +164,7 @@ export const useWithChartWidgetDrilldown = ({
       onDataPointsSelected: onDataPointsSelectedWithDrilldown,
       onDataPointContextMenu: onDataPointContextMenuWithDrilldown,
     },
-  } as ChartWidgetProps;
+  };
 
   return {
     propsWithDrilldown,
