@@ -81,17 +81,31 @@ it takes as a peer, and no package here depends on it.
     [sdk-ui-preact](../../packages/sdk-ui-preact/vite.config.ts)) and declare it as an exact-version
     dependency, so an app's attributes, measures and filters are the same classes sdk-ui checks.
     Import sdk-data from its root only: it has no subpath exports.
-11. `sdk-assistant` stays `"private": true` on `master` while it pins a prerelease of
-    `@sisense/sdk-assistant-internal`, so no core release path versions or publishes it (they all
-    pass `--no-private`). Once the plain version it needs is public, the change that pins that
-    version also removes `private`, and the ordinary Compose SDK release publishes it with the other
-    packages; there is no release path of its own. It depends on that package at an exact version
+11. `sdk-assistant` has a release stage of its own, because the `@sisense/sdk-assistant-internal`
+    version it pins is released outside this repository, against the Compose SDK release it needs.
+    `release-official-version` leaves the facade at its last published version
+    (`ci/release/version-and-publish.sh` excludes it from the bump), so it is not published again.
+    Once the new `-internal` version is on npm and pinned, `release-official-sdk-assistant-version`
+    (`ci/release/release-official-sdk-assistant-version.sh`) bumps the facade to the release's
+    version and pushes the mirror, whose publish workflow then publishes only the facade to npm.
+    That job stops while the pinned version, or one of its direct `@sisense` dependencies from
+    outside this repository, is missing from npm; it does not check transitive dependencies. The internal
+    release paths (`release-fusion-version`, the alpha prereleases) publish the facade with the
+    other packages. It depends on that package at an exact version
     and on Zod 4 (`^4.1.8`, a dependency, not a peer: no public API of the facade takes or returns
     a Zod schema, so an app on another Zod major installs a second copy instead of failing to
     resolve). Its React and React DOM peers are `^18.0.0 || ^19.0.0`. [src/index.ts](../../packages/sdk-assistant/src/index.ts) lists every public name (no
     `export *`): the types are re-exported by name and the two runtime exports, `Assistant` and
     `useBindDashboardByIdWithAssistant`, are declared there with
-    their TSDoc and `@beta` tags, typed by the re-exported types. `src/index.test.ts` holds the expected name lists and
+    their TSDoc and `@beta` tags, typed by the re-exported types. `Assistant` is typed as
+    `FunctionComponent<AssistantProps>`, as `sdk-ui` types its components, not as `ComponentType`: the
+    package is in the PUBLIC `entryPoints` of the root [typedoc.config.cjs](../../typedoc.config.cjs),
+    and TypeDoc documents a `FunctionComponent` constant as a function with its parameters and return
+    value, a `ComponentType` constant as a variable without them. Not
+    `(props: AssistantProps) => ReactNode` either: a customer app on `@types/react` older than 18.2.8
+    rejects that type in JSX (TS2786), while `FunctionComponent` type-checks with every `@types/react`
+    18 and 19.
+    `src/index.test.ts` holds the expected name lists and
     `yarn workspace @sisense/sdk-assistant public-api-check` checks the tags.
     The facade holds exactly two pieces of logic, usage tracking and the Fusion compatibility gate.
     Usage tracking

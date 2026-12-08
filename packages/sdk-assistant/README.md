@@ -33,7 +33,7 @@ package needs a minimum Fusion version:
 
 | `@sisense/sdk-assistant` | `@sisense/sdk-assistant-internal` | Minimum Fusion |
 | ------------------------ | --------------------------------- | -------------- |
-| not published yet        | `0.45.0-rc.0`                     | `2026.4.2`     |
+| `2.42.0`                 | `0.58.3`                          | `2026.4.2`     |
 
 The package checks the Fusion version when it loads the app settings. On an older Fusion version,
 `Assistant` shows that the AI Assistant is not available, with the version it needs and the current
@@ -92,14 +92,24 @@ current user's rights.
 
 Render one `Assistant` per page: its state is shared by the whole page.
 
-## Example
+## Look and errors
 
-[`examples/assistant-demo`](../../examples/assistant-demo) is a runnable application that binds the
-Assistant to a `DashboardById` with this hook.
+The Assistant takes its colours and font from the Look and Feel of your Sisense instance, and
+draws its charts and dashboards with the same theme. A Compose SDK `ThemeProvider` on your page
+does not reach inside the Assistant, and the component has no theme property: to change how the
+Assistant looks, change the instance's Look and Feel.
+
+An error while the Assistant renders is shown inside the Assistant, in the Compose SDK error box;
+it does not reach the error boundaries of your application.
 
 ## Global styles
 
-Importing the package adds the Assistant's stylesheet to the page. It is built with Tailwind CSS
-(its utilities are `!important`), includes a base style reset, and loads the Poppins and DM Sans
-fonts from Google Fonts. These styles apply to the whole page, so check your application's own
-styling with the Assistant on the page.
+Importing the package adds the Assistant's stylesheet to the page. It is built with Tailwind CSS,
+and its rules apply only inside the Assistant and the pop-ups it opens: its base style reset and its
+utilities (which are `!important`) do not reach the rest of your page, and it loads no web fonts,
+since the Assistant uses the font of your Sisense instance. Outside the Assistant, the stylesheet
+only defines CSS custom properties, such as Tailwind's theme variables (`--primary`, `--text-base`)
+on `:root`, so check your application if it uses variables with the same names.
+
+Your page's element rules, such as a rule for `button`, do not restyle the Assistant either,
+unless they are `!important` or use a selector with three ids or more.

@@ -3,6 +3,7 @@
 ## [2.42.0] - 2026-12-08
 
 ### Added
+- Add package `@sisense/sdk-assistant` with the `Assistant` component and `useBindDashboardByIdWithAssistant` hook to embed the AI Assistant (beta)
 - Add "Update on Every Change" support to the dashboard filters panel (beta):
   - Add `filtersPanel.updateOnEveryChange` option to `DashboardConfig` to hold filter changes until the user applies them
   - Add `filtersPanel.actions.toggleUpdateOnEveryChange` option to show the "Update on Every Change" switch in the panel

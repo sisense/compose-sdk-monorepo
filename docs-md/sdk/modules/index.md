@@ -13,6 +13,9 @@ indexTopics:
   - title: SDK-DATA
     description: Composable queries
     link: ./sdk-data
+  - title: SDK-ASSISTANT
+    description: AI Assistant component and hooks
+    link: ./sdk-assistant
 ---
 
 # Compose SDK Modules

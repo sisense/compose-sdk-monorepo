@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import type { FunctionComponent } from 'react';
 
 import type {
   AssistantProps,
@@ -56,6 +56,10 @@ export type {
  *
  * Render one `Assistant` per page: its state is shared by the whole page.
  *
+ * The Assistant takes its look from the instance's Look and Feel: a Compose SDK `ThemeProvider`
+ * on the host page does not reach inside it. An error while it renders is shown inside the
+ * Assistant and does not reach the host's error boundaries.
+ *
  * Each version of this package needs a minimum Sisense version (see the compatibility table in the
  * package README). On an older Sisense, the component shows that the AI Assistant is not available
  * instead of the chat.
@@ -76,7 +80,7 @@ export type {
  * @group Generative AI
  * @beta
  */
-export const Assistant: ComponentType<AssistantProps> =
+export const Assistant: FunctionComponent<AssistantProps> =
   // Usage tracking wraps the Fusion gate, so a mount on a Sisense that is too old is counted too.
   withAssistantTracking(AssistantWithFusionGate);
 

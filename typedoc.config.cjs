@@ -82,6 +82,7 @@ if (process.env.TYPEDOC_MODE === 'PUBLIC') {
     ...baseConfig,
     name: 'Compose SDK',
     entryPoints: [
+      'packages/sdk-assistant',
       'packages/sdk-data',
       'packages/sdk-ui',
       'packages/sdk-ui-preact',
