@@ -43,6 +43,7 @@ export type FunnelDataLabelsSettings = DataLabelsSettings & {
   funnelMinimumFontSizeToTextLabel: number;
 };
 
+/** Highcharts `plotOptions.funnel` section built for a funnel chart. */
 export type FunnelOptions = {
   allowPointSelect: boolean;
   cursor: 'pointer';
@@ -54,6 +55,12 @@ export type FunnelOptions = {
   width: string | number;
 };
 
+/**
+ * Tells whether the funnel is drawn reversed in Highcharts terms.
+ *
+ * @param direction - The funnel direction from the style options.
+ * @returns `true` for any direction other than `'regular'`.
+ */
 export const isFunnelReversed = (direction: FunnelDirection): boolean => direction !== 'regular';
 
 const defaultFunnelOptions = (): FunnelOptions => ({
@@ -117,6 +124,7 @@ const getPercent = (ctx: HighchartsDataPointContext, labels: FunnelSeriesLabels)
   return ` <b>${withPercentSign(percentString)}</b>`;
 };
 
+/** Size, in pixels, of the element the funnel chart is rendered into. */
 export type RenderTo = { clientWidth: number; clientHeight: number };
 
 export const MAX_FUNNEL_WIDTH = 66.6; // percentage
@@ -127,6 +135,13 @@ export const DEFAULT_SHIFT = 50; // percentage
 const noMeasurableClientWidth = (renderTo: RenderTo | null): renderTo is null =>
   renderTo === null || renderTo.clientWidth === 0;
 
+/**
+ * Computes the funnel width as a percentage of the container width, so that the funnel keeps a
+ * width-to-height ratio of `HEIGHT_TO_WIDTH_COEFFICIENT` without exceeding `MAX_FUNNEL_WIDTH`.
+ *
+ * @param renderTo - The container size, or `null` when it is not known.
+ * @returns The width percentage; `MAX_FUNNEL_WIDTH` when the container is `null` or has no width.
+ */
 export const funnelWidthPercentage = (renderTo: RenderTo | null): number => {
   if (noMeasurableClientWidth(renderTo)) return MAX_FUNNEL_WIDTH;
 
@@ -143,11 +158,36 @@ const funnelNeck: Record<FunnelSize, number> = {
   narrow: 15,
 };
 
+/**
+ * Computes the width of the funnel neck (its lowest slice) for the given funnel size.
+ *
+ * @param widthPercentage - The funnel width, as a percentage of the container width.
+ * @param funnelSize - The funnel size; a wider size gives a wider neck.
+ * @returns The neck width, as a rounded percentage of the container width.
+ */
 export const funnelNeckWidth = (widthPercentage: number, funnelSize: FunnelSize): number =>
   Math.round(fraction(widthPercentage, funnelNeck[funnelSize]));
 
+/**
+ * Computes the height of the funnel neck for the given funnel type.
+ *
+ * @param type - The funnel type.
+ * @returns The neck height in percent: `30` for a `'pinched'` funnel, otherwise `0`.
+ */
 export const funnelNeckHeight = (type: FunnelType): number => (type === 'pinched' ? 30 : 0);
 
+/**
+ * Builds the Highcharts `plotOptions.funnel` section from the funnel design options: data label
+ * content and formatting, direction, neck size and funnel width. The width is always the
+ * maximum, because no container size is known at this point.
+ *
+ * @param funnelDesignOptions - The funnel style: type, size, direction and series labels.
+ * @param chartDataOptions - The chart data options; the number format of the first value
+ *   formats the label values.
+ * @param defaultNumberFormattingEnabled - Whether values with no number format get the default
+ *   number formatting.
+ * @returns The plot options, with the `funnel` section set and an empty `series` section.
+ */
 export const getFunnelPlotOptions = (
   funnelDesignOptions: FunnelChartDesignOptions,
   chartDataOptions: ChartDataOptionsInternal,

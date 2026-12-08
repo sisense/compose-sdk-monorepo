@@ -30,7 +30,19 @@ type SystemSettings = {
   };
 };
 
-async function getHttpClient({ url, username, password, token, wat }: HttpClientConfig) {
+/**
+ * Creates an HTTP client for a Sisense instance and logs in with it.
+ *
+ * When the instance has API telemetry enabled in its system settings, the client is recreated with
+ * the `sdk-cli` origin headers and logged in again.
+ *
+ * @param config - The instance URL plus one set of credentials: username and password, an API
+ *   token, or a web access token (WAT).
+ * @returns A promise of the logged-in HTTP client. It rejects when no authentication method can be
+ *   derived from the credentials, or when the login request fails.
+ */
+async function getHttpClient(config: HttpClientConfig) {
+  const { url, username, password, token, wat } = config;
   const auth = getAuthenticator({ url, username, password, token, wat });
   if (!auth) {
     throw new Error('Invalid authentication method');
@@ -51,6 +63,13 @@ async function getHttpClient({ url, username, password, token, wat }: HttpClient
   return httpClient;
 }
 
+/**
+ * Logs in with the given HTTP client and reports the progress to the console.
+ *
+ * @param httpClient - The HTTP client to log in with.
+ * @returns A promise that resolves once the login attempt finishes. Rejected credentials are only
+ *   logged as a failure and still resolve; the promise rejects only when the request itself fails.
+ */
 export const handleHttpClientLogin = async (httpClient: HttpClient) => {
   console.log('Logging in... ');
 
@@ -173,6 +192,12 @@ function combineDataSourceAndDataFields(
 
 /**
  * Create a data model for a Sisense data source.
+ *
+ * @param httpClient - The logged-in HTTP client used to query the instance.
+ * @param dataSourceTitle - The title or full name of the data source; it must match exactly.
+ * @returns A promise of the data model: one dimension per table, holding its attributes and date
+ *   dimensions. On any failure the cause is logged and reported to tracking, and the promise rejects
+ *   with no reason.
  */
 async function createDataModel(
   httpClient: HttpClient,
@@ -202,6 +227,15 @@ async function createDataModel(
   }
 }
 
+/**
+ * Turns the raw data source fields into the data model shape that the code writers expect.
+ *
+ * Fields of dimension tables are dropped. Every other field becomes a text, numeric or date
+ * attribute, and the fields are grouped by table into dimensions. Mutates the given object.
+ *
+ * @param dataModel - The raw data model: a name, the data source, and its fields as `metadata`.
+ * @returns The same object, with `metadata` replaced by the per-table dimensions.
+ */
 function rewriteDataModel(dataModel: any): DataModel {
   console.log(`Cleaning metadata... `);
   dataModel.metadata = (dataModel.metadata as any[])
@@ -275,6 +309,14 @@ function rewriteDataModel(dataModel: any): DataModel {
   return dataModel;
 }
 
+/**
+ * Writes the data model to a TypeScript or JavaScript module that declares its dimensions and
+ * attributes.
+ *
+ * @param dataModel - The data model to write.
+ * @param outputFilePathInfo - The output directory, base name and extension (`.ts` or `.js`).
+ * @returns A promise that resolves once the file is written; it rejects with the writer's error.
+ */
 async function writeFile(dataModel: DataModel, outputFilePathInfo: SupportedOutputFilePathInfo) {
   const { dir, baseName, extension } = outputFilePathInfo;
   try {
@@ -295,21 +337,28 @@ async function writeFile(dataModel: DataModel, outputFilePathInfo: SupportedOutp
   }
 }
 
+/**
+ * A file path split into its directory, base name (without extension) and extension.
+ */
 export type FilePathInfo = { dir: string; baseName: string; extension: string };
+
+type FilePathOptions = {
+  filePath?: string;
+  defaultFileExtension: SupportedOutputFileExtension;
+  defaultBaseName: string;
+};
 
 /**
  * Gets the directory, base name, and extension of a file path.
  * If the file path is not provided, the default values are used.
+ *
+ * @param options - The file path to split, if any (`filePath`), the base name to use without one
+ *   (`defaultBaseName`), and the extension to use when the path has none (`defaultFileExtension`).
+ * @returns The path parts. The directory is `.` when no file path is given. The extension is taken
+ *   from the path as is, so it can be one the CLI does not support.
  */
-function getFilePathInfo({
-  filePath,
-  defaultBaseName,
-  defaultFileExtension,
-}: {
-  filePath?: string;
-  defaultFileExtension: SupportedOutputFileExtension;
-  defaultBaseName: string;
-}): FilePathInfo {
+function getFilePathInfo(options: FilePathOptions): FilePathInfo {
+  const { filePath, defaultBaseName, defaultFileExtension } = options;
   const dir = filePath ? path.dirname(filePath) : '.';
   const extension = filePath ? getExtension(filePath, defaultFileExtension) : defaultFileExtension;
   const baseName = filePath ? path.basename(filePath, extension) : defaultBaseName;
@@ -329,11 +378,23 @@ function getFullFilePath(filePathInfo: FilePathInfo) {
   return path.join(filePathInfo.dir, filePathInfo.baseName + filePathInfo.extension);
 }
 
+/**
+ * The output file extensions the CLI can write a data model to.
+ */
 export type SupportedOutputFileExtension = '.ts' | '.js';
+/**
+ * A file path whose extension is one the CLI can write a data model to.
+ */
 export type SupportedOutputFilePathInfo = FilePathInfo & {
   extension: SupportedOutputFileExtension;
 };
 
+/**
+ * Checks whether the data model can be written to a file path.
+ *
+ * @param filePathInfo - The output file path parts.
+ * @returns `true` when the extension is `.ts` or `.js`.
+ */
 function isSupportedOutputFile(
   filePathInfo: FilePathInfo,
 ): filePathInfo is SupportedOutputFilePathInfo {
@@ -342,6 +403,11 @@ function isSupportedOutputFile(
 
 /**
  * Add 'description' property from datasource schema columns to datasource fields.
+ *
+ * @param fields - The data source fields.
+ * @param datasets - The data source schema datasets that hold the column descriptions.
+ * @returns Copies of the fields, each with the description of its table column, or an empty string
+ *   when the column has none.
  */
 export function addDescriptionToFields(
   fields: DataSourceField[],

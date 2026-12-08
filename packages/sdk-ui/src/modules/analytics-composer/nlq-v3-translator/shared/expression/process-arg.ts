@@ -19,6 +19,9 @@ import { processNode } from './process-node.js';
 
 /**
  * Checks if a string is a valid ISO date time string.
+ *
+ * @param value - The string to check.
+ * @returns True if the string is a valid ISO date time string.
  */
 function isValidIsoDateString(value: string): boolean {
   if (typeof value !== 'string') {
@@ -49,6 +52,13 @@ function isValidIsoDateString(value: string): boolean {
 
 /**
  * Processes an attribute string with validation and helpful error messages.
+ *
+ * @param attrStr - The attribute name, such as `DM.Commerce.Revenue`.
+ * @param dataSource - The data source of the attribute.
+ * @param schemaIndex - The schema index to resolve the name against.
+ * @param errorPrefix - The argument path that starts each error message.
+ * @param options - Options for resolving the name.
+ * @returns The attribute.
  */
 function processAttributeString(
   attrStr: string,
@@ -70,6 +80,44 @@ function processAttributeString(
   throw new Error(
     `${errorPrefix}: Invalid attribute '${attrStr}'. Expected format: '${DIMENSIONAL_NAME_PREFIX}TableName.ColumnName[.Level]'`,
   );
+}
+
+/**
+ * Processes a date level given by its name, such as `DM.Commerce.Date.Years`.
+ *
+ * @param rawArg - The argument as given.
+ * @param dataSource - The data source of the attribute.
+ * @param schemaIndex - The schema index to resolve the name against.
+ * @param errorPrefix - The argument path that starts each error message.
+ * @returns The date level.
+ */
+function processLevelAttribute(
+  rawArg: unknown,
+  dataSource: JaqlDataSourceForDto,
+  schemaIndex: SchemaIndex,
+  errorPrefix: string,
+): LevelAttribute {
+  if (typeof rawArg !== 'string') {
+    throw new Error(
+      `${errorPrefix}: Expected date attribute string, got ${typeof rawArg}. Example: 'DM.Commerce.Date.Years'`,
+    );
+  }
+  const levelAttribute = processAttributeString(
+    rawArg,
+    dataSource,
+    schemaIndex,
+    errorPrefix,
+    REQUIRE_EXPLICIT_DATE_LEVEL,
+  ) as LevelAttribute;
+  // Validate that the attribute is actually a date level attribute
+  if (!isDateLevelAttribute(levelAttribute)) {
+    throw new Error(
+      `${errorPrefix}: Attribute must be date/datetime type, got ${getAttributeTypeDisplayString(
+        levelAttribute,
+      )} attribute`,
+    );
+  }
+  return levelAttribute;
 }
 
 function processDateDimensionString(
@@ -298,28 +346,24 @@ export function processArg(input: ArgInput): ProcessedArg {
       }
       return processDateDimensionString(rawArg, dataSource, schemaIndex, errorPrefix);
 
-    case 'LevelAttribute': {
-      if (typeof rawArg !== 'string') {
+    case 'LevelAttribute':
+      return processLevelAttribute(rawArg, dataSource, schemaIndex, errorPrefix);
+
+    case 'LevelAttribute | CalculatedLevelAttribute': {
+      // A calculated dimension has no name to resolve; it arrives as its factory call.
+      if (!isFunctionCall(rawArg) || rawArg.function !== 'attributeFactory.customFormula') {
+        return processLevelAttribute(rawArg, dataSource, schemaIndex, errorPrefix);
+      }
+      const element = processNode({
+        data: rawArg,
+        context: { dataSource, schemaIndex, pathPrefix: errorPrefix },
+      });
+      if (!isAttributeElement(element) || !isDateLevelAttribute(element)) {
         throw new Error(
-          `${errorPrefix}: Expected date attribute string, got ${typeof rawArg}. Example: 'DM.Commerce.Date.Years'`,
+          `${errorPrefix}: A date filter on a calculated dimension needs a date level. Pass 'datetime' and a level, such as 'Days', as its 4th and 5th arguments`,
         );
       }
-      const levelAttribute = processAttributeString(
-        rawArg,
-        dataSource,
-        schemaIndex,
-        errorPrefix,
-        REQUIRE_EXPLICIT_DATE_LEVEL,
-      ) as LevelAttribute;
-      // Validate that the attribute is actually a date level attribute
-      if (!isDateLevelAttribute(levelAttribute)) {
-        throw new Error(
-          `${errorPrefix}: Attribute must be date/datetime type, got ${getAttributeTypeDisplayString(
-            levelAttribute,
-          )} attribute`,
-        );
-      }
-      return levelAttribute;
+      return element;
     }
 
     case 'Measure | number':
@@ -361,8 +405,29 @@ export function processArg(input: ArgInput): ProcessedArg {
         throw new Error(`${errorPrefix}: Expected string or number, got ${typeof rawArg}`);
       }
 
+    case 'MembersFilterConfig': {
+      if (rawArg == null && argSchema.required) {
+        throw new Error(`${errorPrefix}: Required argument is null/undefined`);
+      }
+      // A members filter's background filter is written as a nested filter call, so it is read
+      // back into a filter; any other value would break the filter's JAQL later.
+      const config = rawArg as { backgroundFilter?: unknown } | null | undefined;
+      if (config == null || config.backgroundFilter === undefined) return rawArg;
+      if (!isFunctionCall(config.backgroundFilter)) {
+        throw new Error(
+          `${errorPrefix}.backgroundFilter: Expected filter function call, got ${typeof config.backgroundFilter}`,
+        );
+      }
+      return {
+        ...config,
+        backgroundFilter: processNode({
+          data: config.backgroundFilter,
+          context: { dataSource, schemaIndex, pathPrefix: `${errorPrefix}.backgroundFilter` },
+        }),
+      };
+    }
+
     case 'BaseFilterConfig':
-    case 'MembersFilterConfig':
     case 'CustomFormulaContext':
     case 'any':
       // For complex config objects, perform basic null check and return as-is

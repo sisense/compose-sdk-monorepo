@@ -272,4 +272,56 @@ describe('DashboardController lifecycle (Dashboard)', () => {
     expect(handOver).toBeNull();
     expect(live?.isDisposed).toBe(false);
   });
+
+  it('CT-13 a new onControllerReady on a live dashboard receives the same controller, once', () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    const props = simpleDashboardProps();
+    const withProviders = (onControllerReady: DashboardProps['onControllerReady']) => (
+      <MockedSisenseContextProvider>
+        <Dashboard {...props} onControllerReady={onControllerReady} />
+      </MockedSisenseContextProvider>
+    );
+    const { rerender, unmount } = render(withProviders(first));
+    const [[controller]] = first.mock.calls as [[DashboardController]];
+
+    rerender(withProviders(second));
+    rerender(withProviders(second));
+
+    expect(second.mock.calls).toEqual([[controller]]);
+    expect(first.mock.calls).toEqual([[controller]]);
+    expect(controller.isDisposed).toBe(false);
+
+    unmount();
+    expect(second.mock.calls).toEqual([[controller], [null]]);
+    expect(first.mock.calls).toEqual([[controller]]);
+  });
+
+  it('CT-14 a callback removed and given back receives the controller again; a new identity announces once', () => {
+    const onControllerReady = vi.fn();
+    const next = vi.fn();
+    const props = { ...simpleDashboardProps(), id: 'd-1' };
+    const withProviders = (
+      dashboardProps: DashboardProps,
+      callback: DashboardProps['onControllerReady'],
+    ) => (
+      <MockedSisenseContextProvider>
+        <Dashboard {...dashboardProps} onControllerReady={callback} />
+      </MockedSisenseContextProvider>
+    );
+    const { rerender } = render(withProviders(props, onControllerReady));
+    const [[controller]] = onControllerReady.mock.calls as [[DashboardController]];
+
+    rerender(withProviders(props, undefined));
+    rerender(withProviders(props, onControllerReady));
+    expect(onControllerReady.mock.calls).toEqual([[controller], [controller]]);
+
+    // A new identity with a new callback: the old callback gets the hand-over, the new one the new
+    // controller, once.
+    rerender(withProviders({ ...props, id: 'd-2' }, next));
+    const [[second]] = next.mock.calls as [[DashboardController]];
+    expect(second).not.toBe(controller);
+    expect(next.mock.calls).toEqual([[second]]);
+    expect(onControllerReady.mock.calls).toEqual([[controller], [controller], [null]]);
+  });
 });

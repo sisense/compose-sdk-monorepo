@@ -32,16 +32,22 @@ global.ResizeObserver = vi.fn().mockImplementation(() => ({
 function makeContextMock({
   canGenerateNarrativeViaAI = true,
   globalNarrativeEnabled = true,
+  serverNarrationEnabled = true,
+  hasUserAccess = true,
 }: {
   /** Whether the connected instance can generate narratives via AI. */
   canGenerateNarrativeViaAI?: boolean;
   /** Global `appConfig.narrativeConfig.enabled` flag. */
   globalNarrativeEnabled?: boolean;
+  /** `api/v2/settings/ai` narration.enabled. */
+  serverNarrationEnabled?: boolean;
+  /** `api/globals` props.aiNarrativeAccess. */
+  hasUserAccess?: boolean;
 } = {}): SisenseContextPayload {
   return {
     app: {
       settings: {
-        narrative: { canGenerateNarrativeViaAI },
+        narrative: { canGenerateNarrativeViaAI, isEnabled: serverNarrationEnabled, hasUserAccess },
         narrativeConfig: { enabled: globalNarrativeEnabled },
       },
     },
@@ -100,6 +106,34 @@ describe('useChartWidgetNarrative', () => {
       expect(result.current.narrativeTopSlot).toBeNull();
       expect(result.current.narrativeBottomSlot).toBeNull();
       expect(result.current.narrativeAloneContent).toBeNull();
+    });
+  });
+
+  describe('server Narrative gates', () => {
+    it.each([
+      ['narration is off in the server AI settings', { serverNarrationEnabled: false }],
+      ['the user is denied the Narrative feature', { hasUserAccess: false }],
+    ])('renders no narrative and no toggle when %s', (_, gate) => {
+      useSisenseContextMock.mockReturnValue(makeContextMock(gate));
+      const autoShown = renderHook(() =>
+        useChartWidgetNarrative({
+          propsWithDrilldown: makeProps({
+            enabled: true,
+            autoShow: true,
+            displayLocation: 'above',
+          }),
+          styleOptions: undefined,
+        }),
+      );
+      expect(autoShown.result.current.narrativeTopSlot).toBeNull();
+
+      const onClick = renderHook(() =>
+        useChartWidgetNarrative({
+          propsWithDrilldown: makeProps({ enabled: true, autoShow: false }),
+          styleOptions: undefined,
+        }),
+      );
+      expect(onClick.result.current.narrativeToggleItem).toBeUndefined();
     });
   });
 

@@ -1,5 +1,6 @@
 import { act } from 'react';
 
+import * as DM from '@/__test-helpers__/sample-ecommerce';
 import {
   createFakePersistenceManager,
   FAKE_PERSISTENCE_ERROR,
@@ -10,6 +11,7 @@ import type { DashboardPersistenceManager } from '@/domains/dashboarding/persist
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 
 import {
+  createFilterWidgetState,
   createTestState,
   newPieWidget,
   singleColumnLayout,
@@ -264,6 +266,132 @@ describe('createPersistenceManagerPort', () => {
     vi.advanceTimersByTime(1000);
 
     expect(manager.addWidget).not.toHaveBeenCalled();
+    expect(manager.updateWidget).not.toHaveBeenCalled();
+  });
+
+  it('PP-09 writes a filter widget update immediately, after flushing the pending update of that widget', () => {
+    vi.useFakeTimers();
+    const manager = createFakePersistenceManager();
+    const port = createPersistenceManagerPort(() => manager);
+    const { state } = createFilterWidgetState();
+    const dimensions = [
+      { attribute: DM.Commerce.Gender, filterType: 'members' as const },
+      { attribute: DM.Commerce.AgeRange, filterType: 'members' as const },
+    ];
+
+    void persistAction(
+      port,
+      { type: 'widget/update', payload: { widgetId: 'w-filter', delta: { dimensions } } },
+      state,
+    );
+
+    // The widget's settings as the store holds them after the change, the delta included.
+    expect(manager.calls.updateWidget).toEqual([
+      { widgetOid: 'w-filter', update: { filterWidget: { dimensions, filterType: 'members' } } },
+    ]);
+    // Written as given, not deep-merged into plain objects.
+    expect(manager.calls.updateWidget[0].update.filterWidget?.dimensions?.[1].attribute).toBe(
+      DM.Commerce.AgeRange,
+    );
+    vi.advanceTimersByTime(1000);
+    expect(manager.calls.updateWidget).toHaveLength(1);
+  });
+
+  it('PP-12 sends a filter widget write after its previous one, with every change so far', async () => {
+    const manager = createFakePersistenceManager();
+    let finishFirst = () => {};
+    vi.mocked(manager.updateWidget).mockImplementationOnce((widgetOid, update) => {
+      manager.calls.updateWidget.push({ widgetOid, update });
+      return new Promise<void>((resolve) => {
+        finishFirst = resolve;
+      });
+    });
+    const port = createPersistenceManagerPort(() => manager);
+    const { state } = createFilterWidgetState();
+    const toCondition: DashboardInternalAction = {
+      type: 'widget/update',
+      payload: { widgetId: 'w-filter', delta: { filterType: 'condition' } },
+    };
+    const afterFirst = reduceDashboard(state, toCondition);
+    const rankBy = { attribute: DM.Commerce.Revenue } as never;
+
+    void persistAction(port, toCondition, state);
+    void persistAction(
+      port,
+      { type: 'widget/update', payload: { widgetId: 'w-filter', delta: { rankBy } } },
+      afterFirst,
+    );
+
+    // The second waits for the first, which is still being saved.
+    expect(manager.calls.updateWidget).toHaveLength(1);
+    finishFirst();
+    await vi.waitFor(() => expect(manager.calls.updateWidget).toHaveLength(2));
+    // It carries the first change too, so landing last cannot undo it.
+    expect(manager.calls.updateWidget[1].update.filterWidget).toMatchObject({
+      filterType: 'condition',
+      rankBy,
+    });
+  });
+
+  it('PP-10 persists the widget updates of a batch as it would alone', () => {
+    vi.useFakeTimers();
+    const manager = createFakePersistenceManager();
+    const port = createPersistenceManagerPort(() => manager);
+    const { state, linkedFilter } = createFilterWidgetState();
+
+    void persistAction(
+      port,
+      {
+        type: 'batch',
+        payload: {
+          actions: [
+            { type: 'filters/set', payload: { filters: [linkedFilter] } },
+            {
+              type: 'widget/update',
+              payload: { widgetId: 'w-filter', delta: { filterType: 'condition' } },
+            },
+            {
+              type: 'widget/update',
+              payload: { widgetId: 'w-chart', delta: { title: 'Renamed' } },
+            },
+          ],
+        },
+      },
+      state,
+    );
+
+    expect(manager.calls.updateWidget).toEqual([
+      { widgetOid: 'w-filter', update: { filterWidget: { filterType: 'condition' } } },
+      { widgetOid: 'w-chart', update: { title: 'Renamed' } },
+    ]);
+  });
+
+  it('PP-11 persists nothing for a batch without a persistable widget update', async () => {
+    vi.useFakeTimers();
+    const manager = createFakePersistenceManager();
+    const port = createPersistenceManagerPort(() => manager);
+    const { state, linkedFilter } = createFilterWidgetState();
+
+    await expect(
+      persistAction(
+        port,
+        {
+          type: 'batch',
+          payload: {
+            actions: [
+              { type: 'filters/set', payload: { filters: [linkedFilter] } },
+              {
+                type: 'widget/update',
+                payload: { widgetId: 'w-chart', delta: { drilldownOptions: {} } },
+              },
+            ],
+          },
+        },
+        state,
+      ),
+    ).resolves.toBeUndefined();
+    vi.advanceTimersByTime(1000);
+
     expect(manager.updateWidget).not.toHaveBeenCalled();
   });
 });

@@ -34,6 +34,9 @@ const TITLE_ALIGNMENT_FILLS: Record<
  * `titleAlignment` reaches the header from user style options, where the pre-existing behavior
  * (`type.toLowerCase()`) accepted a differently-cased value; keeping that tolerance means a
  * `'center'` style option still centers the title instead of silently falling back.
+ *
+ * @param alignment - The title alignment from the style options.
+ * @returns The matching known alignment, or `Left` when none matches.
  */
 const resolveAlignment = (alignment: AlignmentTypes): AlignmentTypes =>
   (Object.keys(TITLE_ALIGNMENT_FILLS) as AlignmentTypes[]).find(

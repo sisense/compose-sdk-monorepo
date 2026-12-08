@@ -4,6 +4,7 @@ import { DimensionalBaseMeasure } from '../measures/measures.js';
 import { DateLevels } from '../types.js';
 import {
   CascadingFilter,
+  CustomFilter,
   DateOperators,
   DateRangeFilter,
   ExcludeFilter,
@@ -646,5 +647,85 @@ describe('Multiple Data Sources', () => {
     const jaql = filter.jaql();
 
     expect(jaql).toStrictEqual(result);
+  });
+});
+
+describe('MeasureFilter id', () => {
+  it('separates each operator from its value with ":", like DoubleOperatorFilter', () => {
+    const attribute = new DimensionalAttribute('Gender', '[Commerce.Gender]');
+    const measure = new DimensionalBaseMeasure(
+      'Cost',
+      new DimensionalAttribute('Cost', '[Commerce.Cost]', 'numeric-attribute'),
+      'sum',
+    );
+    const filter = new MeasureFilter(
+      attribute,
+      measure,
+      NumericOperators.From,
+      10,
+      NumericOperators.To,
+      100,
+    );
+
+    expect(filter.id).toBe(`${attribute.id}_${measure.id}_from:10_to:100`);
+  });
+});
+
+describe('CascadingFilter filters', () => {
+  const createLevelFilters = () => [
+    new MembersFilter(new DimensionalAttribute('Category', '[Category.Category]'), ['Calculators']),
+    new MembersFilter(new DimensionalAttribute('Gender', '[Commerce.Gender]'), ['Female']),
+  ];
+
+  it('applies the root disabled and locked state without changing the given level filters', () => {
+    const levelFilters = createLevelFilters();
+    const filter = new CascadingFilter(levelFilters, { disabled: true, locked: true });
+
+    const [category, gender] = filter.filters;
+
+    expect(category.config).toMatchObject({ disabled: true, locked: true });
+    expect(gender.config).toMatchObject({ disabled: true, locked: true });
+    expect(isMembersFilter(category)).toBe(true);
+    expect(category.id).toBe(levelFilters[0].id);
+    expect(levelFilters[0].config).toMatchObject({ disabled: false, locked: false });
+    expect(levelFilters[1].config).toMatchObject({ disabled: false, locked: false });
+  });
+
+  it('applies a root that differs from the levels in locked only', () => {
+    const levelFilters = createLevelFilters();
+    const filter = new CascadingFilter(levelFilters, { locked: true });
+
+    expect(filter.filters.map((level) => level.config.locked)).toStrictEqual([true, true]);
+    expect(levelFilters.map((level) => level.config.locked)).toStrictEqual([false, false]);
+  });
+
+  it('builds the JAQL of every level as a scope filter without changing the given levels', () => {
+    const levelFilters = createLevelFilters();
+    levelFilters[0].isScope = false;
+    const filter = new CascadingFilter(levelFilters);
+
+    const jaql = filter.jaql() as { panel?: string }[];
+
+    expect(jaql.map((item) => item.panel)).toStrictEqual(['scope', 'scope']);
+    expect(levelFilters[0].isScope).toBe(false);
+  });
+
+  it('returns the level filters as they are when their config already matches the root', () => {
+    const levelFilters = createLevelFilters();
+    const filter = new CascadingFilter(levelFilters);
+
+    expect(filter.filters[0]).toBe(levelFilters[0]);
+    expect(filter.filters[1]).toBe(levelFilters[1]);
+  });
+});
+
+describe('CustomFilter', () => {
+  it('drops filterType from its JAQL without changing the given object', () => {
+    const jaql = { filterType: 'advanced', members: ['Female'] };
+
+    const filter = new CustomFilter(new DimensionalAttribute('Gender', '[Commerce.Gender]'), jaql);
+
+    expect(filter.jaqlExpression).toStrictEqual({ members: ['Female'] });
+    expect(jaql).toStrictEqual({ filterType: 'advanced', members: ['Female'] });
   });
 });

@@ -84,6 +84,7 @@ export const FACTORY_FUNCTION_SCHEMAS: Record<string, ArgSchema[]> = {
     { type: 'string', required: true }, // formula
     { type: 'CustomFormulaContext', required: true }, // context
     { type: 'string', required: false }, // dataType
+    { type: 'string', required: false }, // level, for a datetime formula
   ],
 
   // Arithmetic operations
@@ -348,6 +349,13 @@ export const FACTORY_FUNCTION_SCHEMAS: Record<string, ArgSchema[]> = {
     { type: 'BaseFilterConfig', required: false },
   ],
 
+  // Custom JAQL filters (Fusion advanced filters)
+  'filterFactory.customFilter': [
+    { type: 'Attribute', required: true },
+    { type: 'any', required: true }, // filter JAQL
+    { type: 'BaseFilterConfig', required: false },
+  ],
+
   // Member filters
   'filterFactory.members': [
     { type: 'Attribute', required: true },
@@ -357,37 +365,37 @@ export const FACTORY_FUNCTION_SCHEMAS: Record<string, ArgSchema[]> = {
 
   // Date filters
   'filterFactory.dateFrom': [
-    { type: 'LevelAttribute', required: true },
+    { type: 'LevelAttribute | CalculatedLevelAttribute', required: true },
     { type: 'Date | string', required: true },
     { type: 'BaseFilterConfig', required: false },
   ],
   'filterFactory.dateTo': [
-    { type: 'LevelAttribute', required: true },
+    { type: 'LevelAttribute | CalculatedLevelAttribute', required: true },
     { type: 'Date | string', required: true },
     { type: 'BaseFilterConfig', required: false },
   ],
   'filterFactory.dateRange': [
-    { type: 'LevelAttribute', required: true },
+    { type: 'LevelAttribute | CalculatedLevelAttribute', required: true },
     { type: 'Date | string', required: false }, // from
     { type: 'Date | string', required: false }, // to
     { type: 'BaseFilterConfig', required: false },
   ],
   'filterFactory.dateRelative': [
-    { type: 'LevelAttribute', required: true },
+    { type: 'LevelAttribute | CalculatedLevelAttribute', required: true },
     { type: 'number', required: true }, // offset
     { type: 'number', required: true }, // count
     { type: 'Date | string', required: false }, // anchor
     { type: 'BaseFilterConfig', required: false },
   ],
   'filterFactory.dateRelativeFrom': [
-    { type: 'LevelAttribute', required: true },
+    { type: 'LevelAttribute | CalculatedLevelAttribute', required: true },
     { type: 'number', required: true }, // offset
     { type: 'number', required: true }, // count
     { type: 'Date | string', required: false }, // anchor
     { type: 'BaseFilterConfig', required: false },
   ],
   'filterFactory.dateRelativeTo': [
-    { type: 'LevelAttribute', required: true },
+    { type: 'LevelAttribute | CalculatedLevelAttribute', required: true },
     { type: 'number', required: true }, // offset
     { type: 'number', required: true }, // count
     { type: 'Date | string', required: false }, // anchor
@@ -538,4 +546,26 @@ export function getRequiredArgCount(functionPath: string): number {
 export function getMaxArgCount(functionPath: string): number {
   const schema = getFunctionSchema(functionPath);
   return schema ? schema.length : 0;
+}
+
+/**
+ * The `filterFactory` / `measureFactory` functions the JSON translators accept, each with its
+ * positional argument schemas. A consumer that describes these functions to an LLM can check its
+ * description against this list, so it offers no function the translators reject.
+ *
+ * @returns A read-only copy of the function registry, keyed by function path
+ *   (e.g. `filterFactory.members`).
+ * @sisenseInternal
+ */
+export function getFactoryFunctionSchemas(): Readonly<
+  Record<string, readonly Readonly<ArgSchema>[]>
+> {
+  return Object.freeze(
+    Object.fromEntries(
+      Object.entries(FACTORY_FUNCTION_SCHEMAS).map(([path, schema]) => [
+        path,
+        Object.freeze(schema.map((arg) => Object.freeze({ ...arg }))),
+      ]),
+    ),
+  );
 }

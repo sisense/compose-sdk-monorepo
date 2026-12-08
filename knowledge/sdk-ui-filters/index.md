@@ -20,7 +20,7 @@ member-query and filter-sync hooks. One concept doc per subsystem; start with th
 ## Panel and editor
 
 - [FiltersPanel and filter relations tile](filters-panel.md) - Props and config, add, edit, reorder and delete, the relations tile.
-- [Filter editor popover](filter-editor-popover.md) - Textual, numerical and datetime editors, condition sections, editor context.
+- [Filter editor popover](filter-editor-popover.md) - Textual, numerical and datetime editors, condition sections, editor context, footer description.
 
 ## Hooks
 

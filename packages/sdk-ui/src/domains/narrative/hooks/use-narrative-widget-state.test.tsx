@@ -1,3 +1,5 @@
+import { type ReactNode, StrictMode } from 'react';
+
 import { measureFactory } from '@sisense/sdk-data';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { delay, http, HttpResponse } from 'msw';
@@ -102,13 +104,21 @@ const status = (code: number) => () => HttpResponse.json({ error: { code } }, { 
 const cacheMiss = () => HttpResponse.json(cacheMissBody);
 const cacheHit = () => HttpResponse.json({ ...narrativeBody, cached: true });
 
-async function renderNarrative(params: UseNarrativeWidgetStateParams) {
+function StrictNarrativeTestWrapper({ children }: { children: ReactNode }) {
+  return (
+    <StrictMode>
+      <NarrativeTestWrapper>{children}</NarrativeTestWrapper>
+    </StrictMode>
+  );
+}
+
+async function renderNarrative(params: UseNarrativeWidgetStateParams, { strict = false } = {}) {
   const rendered = renderHook(
     (p: UseNarrativeWidgetStateParams) => ({
       ...useNarrativeWidgetState(p),
       isInitialized: useSisenseContext().isInitialized,
     }),
-    { wrapper: NarrativeTestWrapper, initialProps: params },
+    { wrapper: strict ? StrictNarrativeTestWrapper : NarrativeTestWrapper, initialProps: params },
   );
   await waitFor(() => expect(rendered.result.current.isInitialized).toBe(true));
   return rendered;
@@ -198,7 +208,7 @@ describe('useNarrativeWidgetState', () => {
 
     act(() => result.current.generate());
 
-    await waitFor(() => expect(result.current.state.status).toBe('ready'), { timeout: 4000 });
+    await waitFor(() => expect(result.current.state.status).toBe('ready'));
     expect(requests).toHaveLength(2);
   });
 
@@ -208,9 +218,7 @@ describe('useNarrativeWidgetState', () => {
 
     act(() => result.current.generate());
 
-    await waitFor(() => expect(result.current.state).toEqual({ status: 'error', kind: 'failed' }), {
-      timeout: 4000,
-    });
+    await waitFor(() => expect(result.current.state).toEqual({ status: 'error', kind: 'failed' }));
     expect(requests).toHaveLength(2);
   });
 
@@ -243,6 +251,33 @@ describe('useNarrativeWidgetState', () => {
     rerender({ widgets: [chart('c1')], generateOnMount: true });
 
     expect(requests).toHaveLength(1);
+  });
+
+  describe('in StrictMode', () => {
+    it('settles idle after a cache miss on mount', async () => {
+      respondWith(ok);
+      const { result } = await renderNarrative({ widgets: [chart('c1')] }, { strict: true });
+
+      await waitFor(() => expect(result.current.state).toEqual({ status: 'idle' }));
+    });
+
+    it('shows a cached narrative on mount', async () => {
+      lookupResponse = cacheHit;
+      respondWith(ok);
+      const { result } = await renderNarrative({ widgets: [chart('c1')] }, { strict: true });
+
+      await waitFor(() => expect(result.current.state.status).toBe('ready'));
+    });
+
+    it('settles ready with generateOnMount', async () => {
+      respondWith(ok);
+      const { result } = await renderNarrative(
+        { widgets: [chart('c1')], generateOnMount: true },
+        { strict: true },
+      );
+
+      await waitFor(() => expect(result.current.state.status).toBe('ready'));
+    });
   });
 
   describe('cache lookup on mount', () => {
@@ -557,11 +592,8 @@ describe('useNarrativeWidgetState', () => {
 
       act(() => result.current.generate());
 
-      await waitFor(
-        () => expect(result.current.state).toEqual({ status: 'error', kind: 'failed' }),
-        {
-          timeout: 4000,
-        },
+      await waitFor(() =>
+        expect(result.current.state).toEqual({ status: 'error', kind: 'failed' }),
       );
       expect(dashboardRequests).toHaveLength(2);
     });

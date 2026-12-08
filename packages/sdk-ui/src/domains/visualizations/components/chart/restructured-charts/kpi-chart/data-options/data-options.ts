@@ -24,6 +24,9 @@ import { isAttributeColumn } from '../../highchart-based-charts/cartesians/helpe
  * Translates the public comparison union into its internal, normalized shape.
  * Each variant carries its own baseline, so there is nothing to validate/fall back on here —
  * invalid combinations are unrepresentable at the type level (see {@link KpiComparison}).
+ *
+ * @param comparison - The public comparison options.
+ * @returns The internal comparison, with its measure columns normalized to styled columns.
  */
 function translateKpiComparison(comparison: KpiComparison): KpiComparisonInternal {
   switch (comparison.type) {
@@ -46,6 +49,10 @@ function translateKpiComparison(comparison: KpiComparison): KpiComparisonInterna
 
 /**
  * Translates the public KPI data options into their internal, normalized shape.
+ *
+ * @param dataOptions - The public KPI data options.
+ * @returns The internal data options: normalized columns, `valueMode` defaulting to `last`, the
+ *   translated comparison, and the hidden measures of formula-driven color rules.
  */
 export function translateKpiChartDataOptions(
   dataOptions: KpiChartDataOptions,
@@ -85,7 +92,7 @@ export function getKpiAttributes(dataOptions: KpiChartDataOptionsInternal): Attr
  *
  * The card's public `category` accepts any column, not just a date dimension, so none of those
  * may be assumed: a numeric attribute's values are finite numbers that would silently read as
- * epochs (`7` -> January 1970), and a text attribute's would fall back to the row index (`0` ->
+ * epochs (`7` → January 1970), and a text attribute's would fall back to the row index (`0` →
  * January 1970) just as silently.
  *
  * Typed as a predicate so a `true` branch also narrows away the `undefined` case, letting callers
@@ -102,6 +109,9 @@ export function isDateCategory(category: StyledColumn | undefined): category is 
  * Extracts every measure a KPI chart's query needs: the headline `value`, the hidden measures
  * backing its formula-driven conditional color rules, and whichever comparison measure
  * (`delta`/`target`/`value`) is configured.
+ *
+ * @param dataOptions - The internal KPI data options.
+ * @returns The measures to query, headline value first. A numeric `target` adds no measure.
  */
 export function getKpiMeasures(dataOptions: KpiChartDataOptionsInternal): Measure[] {
   const styledMeasures: StyledMeasureColumn[] = [
@@ -125,6 +135,10 @@ export function getKpiMeasures(dataOptions: KpiChartDataOptionsInternal): Measur
 
 /**
  * Checks whether the given chart data options are shaped as {@link KpiChartDataOptions}.
+ *
+ * @param dataOptions - The data options of any chart type.
+ * @returns `true` when `value` is a single column, `category` is not an array, and none of the
+ *   other chart types' keys (`x`, `y`, `geo`, `locations`, `min`, `max`) is present.
  */
 export function isKpiChartDataOptions(
   dataOptions: ChartDataOptions,
@@ -149,6 +163,9 @@ export function isKpiChartDataOptions(
 /**
  * Checks whether the given internal chart data options are shaped as
  * {@link KpiChartDataOptionsInternal}.
+ *
+ * @param dataOptions - The internal data options of any chart type.
+ * @returns `true` when `value` is a single column object and `valueMode` is present.
  */
 export function isKpiChartDataOptionsInternal(
   dataOptions: ChartDataOptionsInternal,

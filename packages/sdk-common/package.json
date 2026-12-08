@@ -11,7 +11,7 @@
     "Sisense",
     "Compose SDK"
   ],
-  "version": "2.41.0",
+  "version": "2.42.0",
   "type": "module",
   "exports": {
     ".": "./dist/index.js"
@@ -41,7 +41,7 @@
   },
   "devDependencies": {
     "typescript": "5.5.4",
-    "vitest": "^3.2.4"
+    "vitest": "^4.1.12"
   },
   "packageManager": "yarn@3.2.3",
   "volta": {

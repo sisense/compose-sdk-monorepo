@@ -22,3 +22,21 @@ export const eventRegistry = {
  * Ensures new events are registered and configured correctly.
  */
 export type TrackingEventType = keyof typeof eventRegistry;
+
+/**
+ * Type of an action the Assistant sends for its own product events.
+ *
+ * Such actions need no entry in {@link eventRegistry}, so the Assistant can add events without a
+ * release of this package.
+ */
+export type AssistantTrackingEventType = `assistant${string}`;
+
+/**
+ * Checks whether an action is one the Assistant may send without a registry entry.
+ *
+ * @param action - The action to check.
+ * @returns `true` when the action name starts with `assistant`.
+ */
+export const isAssistantTrackingEventType = (
+  action: string,
+): action is AssistantTrackingEventType => action.startsWith('assistant');

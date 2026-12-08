@@ -18,6 +18,10 @@ import type { NumberFormatConfig } from '@/types';
 
 const DEFAULT_MEASURE_NUMBER_FORMAT = '0,0';
 
+/**
+ * A measure for Excel export, carrying the column's number format so the export can write it as
+ * the cell format.
+ */
 export type MeasureWithExcelExportFormat = Measure & {
   readonly excelNumberFormatConfig?: NumberFormatConfig;
 };
@@ -98,6 +102,10 @@ export function mapMeasuresForCsvExport(measures: readonly Measure[]): Measure[]
 
 /**
  * Maps a styled measure column to a measure for Excel export, preserving `numberFormatConfig`.
+ *
+ * @param column - A measure column, possibly styled with a `numberFormatConfig`.
+ * @returns The measure, with a default date format when it is a date-level measure without one,
+ *   and `excelNumberFormatConfig` set when the column has a number format.
  */
 export function mapMeasureColumnForExcelExport(
   column: MeasureColumnInput,
@@ -115,6 +123,9 @@ export function mapMeasureColumnForExcelExport(
 
 /**
  * Maps measure columns to measures for Excel export, preserving per-column `numberFormatConfig`.
+ *
+ * @param columns - The measure columns, in export order.
+ * @returns The export measures, in the same order.
  */
 export function mapMeasureColumnsForExcelExport(
   columns: readonly MeasureColumnInput[],

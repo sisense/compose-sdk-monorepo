@@ -430,6 +430,8 @@ describe('widget links', () => {
     expect(figure).not.toHaveAttribute('aria-disabled');
 
     await user.hover(figure);
+    // MUI opens the tooltip after a delay, which it skips only right after another tooltip closed.
+    await screen.findByRole('tooltip');
     expect(figure).toHaveAccessibleDescription(mockWidgetLinkTitles['chart-length-of-stay']);
   });
 

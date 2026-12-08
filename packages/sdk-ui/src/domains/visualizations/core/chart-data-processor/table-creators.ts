@@ -11,17 +11,26 @@ import type { ComparableData, DataTable } from './table-processor.js';
 // in a column, and it is not changed by filtering or sorting
 export const itemIndexColumnName = '$itemIndex';
 
+/** A column of {@link TableData}: its name and data type. */
 export type TableColumn = {
   readonly name: string;
   readonly type: string;
 };
 
-// DataTable corresponds to the generated JAQLQueryResult
+/**
+ * Raw tabular data with every cell given as text, in the shape of a generated JAQL query result.
+ */
 export type TableData = {
   columns: readonly TableColumn[];
   rows: readonly (readonly string[])[];
 };
 
+/**
+ * Turns raw tabular data into a sortable {@link DataTable}, with no row number column.
+ *
+ * @param tableData - The columns and text rows to convert.
+ * @returns The data table; every column starts unsorted.
+ */
 export const createSortableTable = (tableData: TableData) => {
   const columns = tableData.columns.map((c) => {
     return { name: c.name, type: c.type };
@@ -30,6 +39,16 @@ export const createSortableTable = (tableData: TableData) => {
   return createSortableFromColumnsRows(columns, rows);
 };
 
+/**
+ * Turns raw columns and text rows into a sortable {@link DataTable}. A missing or empty cell
+ * becomes an empty display value, and compare values are left to be computed on first use.
+ *
+ * @param columns - The columns of the data.
+ * @param rows - The rows, each holding one text per column.
+ * @param rownumColumn - Name of an extra number column to append, which holds the zero-based
+ *   original position of each row. No such column is added when omitted.
+ * @returns The data table; every column starts unsorted.
+ */
 export const createSortableFromColumnsRows = (
   columns: TableData['columns'],
   rows: TableData['rows'],
@@ -72,23 +91,45 @@ export const createSortableFromColumnsRows = (
 };
 
 type RowValue = Data['rows'][number][number];
+/**
+ * Checks whether a value of a query result row is a {@link Cell} object rather than a bare value.
+ *
+ * @param rowValue - The row value to check.
+ * @returns `true` when the value is an object with a `data` property.
+ */
 export const isCell = (rowValue: RowValue): rowValue is Cell => {
   return rowValue instanceof Object && 'data' in rowValue;
 };
 
+/**
+ * Checks whether a data table has no rows.
+ *
+ * @param dataTable - The table to check.
+ * @returns `true` when the table has no rows, whatever its columns.
+ */
 export const isDataTableEmpty = (dataTable: DataTable): boolean => {
   return dataTable.rows.length === 0;
 };
 
 export const rownumColumnName = '$rownum';
 
+/**
+ * Turns query result data into a sortable {@link DataTable}, computing each cell's compare value
+ * up front. A {@link Cell} keeps its raw value, text, blur and color; a bare datetime value gets
+ * an ISO raw value. A {@link rownumColumnName} number column holding the one-based original
+ * position of each row is always appended, so that the original order can be restored later.
+ *
+ * @param data - The query result data.
+ * @returns The data table; every column starts unsorted.
+ */
 export const createDataTableFromData = (data: Data): DataTable => {
   let rownum = 0;
   const sortableRows = data.rows.map((row) => {
     const sortableRow = data.columns.map((column, index): ComparableData => {
       const rowValue = row[index];
       if (isCell(rowValue)) {
-        let convertableValue = rowValue.data.toString();
+        // a live source returns a NULL as `{ data: null }`
+        let convertableValue = `${rowValue.data ?? ''}`;
         // when date uses time aggregate (e.g. 15min), then ignore the date
         if (isDatetime(column.type)) {
           const aggDatePrefix = '1111-11-11T';

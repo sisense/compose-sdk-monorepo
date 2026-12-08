@@ -1,8 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { SdkUiModule } from '@sisense/sdk-ui-angular';
+import type { SisenseContextConfig } from '@sisense/sdk-ui-angular';
 
 import { ChatbotComponent, GetNlgInsightsComponent } from './components';
+import type { AiContextConfig } from './services/ai.service';
 
 /**
  * SDK AI Module, which is a container for generative AI components and services.

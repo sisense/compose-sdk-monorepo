@@ -206,7 +206,17 @@ function createNumericFilterMatcher(filterJaql: FilterJaqlInternal): FilterMatch
   return defaultMatcher;
 }
 
-/** @internal */
+/**
+ * Creates a predicate that tells whether a raw data value passes the given filter JAQL.
+ *
+ * Supports specific-items and excluded-members filters on any data type, and condition filters
+ * on text and numeric data. A condition with no matcher of its own, such as "not between" on
+ * numeric data, rejects every value, as does any other filter.
+ *
+ * @param filterJaql - The filter JAQL to match values against; its `filter` part must be set.
+ * @returns A predicate that returns `true` when a value passes the filter.
+ * @internal
+ */
 export function createFilterMatcher(filterJaql: FilterJaql): FilterMatcher {
   const filterJaqlInternal = filterJaql as FilterJaqlInternal;
   const { datatype } = filterJaqlInternal;

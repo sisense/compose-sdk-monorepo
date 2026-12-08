@@ -1,5 +1,11 @@
 import type { Authenticator } from './interfaces.js';
 
+/**
+ * Shared state for the authenticators: validity, the in-progress flag, and a single
+ * authentication result promise that subclasses settle through `_resolve`.
+ *
+ * On its own it adds no headers, and `authenticate()` only returns the pending result.
+ */
 export class BaseAuthenticator implements Authenticator {
   readonly type: Authenticator['type'];
 

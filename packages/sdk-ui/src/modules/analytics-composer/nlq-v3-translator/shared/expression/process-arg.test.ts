@@ -23,9 +23,7 @@ vi.mock('../utils/schema-index.js', async (importOriginal) => {
       }
       return { __serializable: 'DimensionalAttribute' };
     }),
-    createDateDimensionFromName: vi
-      .fn()
-      .mockReturnValue({ __serializable: 'DimensionalDateDimension' }),
+    createDateDimensionFromName: vi.fn(() => ({ __serializable: 'DimensionalDateDimension' })),
   };
 });
 
@@ -48,7 +46,7 @@ vi.mock('../utils/attribute-helpers.js', async (importOriginal) => {
 });
 
 vi.mock('./process-node.js', () => ({
-  processNode: vi.fn().mockReturnValue({ __serializable: 'ProcessedNode' }),
+  processNode: vi.fn(() => ({ __serializable: 'ProcessedNode' })),
 }));
 
 // Mock context for testing
@@ -59,8 +57,9 @@ const createMockContext = (pathPrefix = 'test'): FunctionContext => ({
 });
 
 describe('processArg', () => {
+  // Back to the implementations given to `vi.fn` above, which some tests replace.
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
   });
 
   describe('Basic types', () => {
@@ -291,7 +290,7 @@ describe('processArg', () => {
     it('should accept Date objects', () => {
       const date = new Date('2024-01-01T10:30:00Z');
       const input: ArgInput = {
-        data: date as any,
+        data: date as never,
         context: {
           argSchema: { type: 'Date | string', required: true },
           ...createMockContext(),
@@ -497,8 +496,8 @@ describe('processArg', () => {
       const input: ArgInput = {
         data: [
           { function: 'measureFactory.sum', args: ['DM.Commerce.Revenue'] },
-          'not a function call' as any,
-        ] as any,
+          'not a function call' as never,
+        ] as never,
         context: {
           argSchema: { type: 'Measure[]', required: true },
           ...createMockContext('testArg'),
@@ -725,11 +724,6 @@ describe('processArg', () => {
     });
 
     it('should handle DateDimension and LevelAttribute differently', () => {
-      // Reset mock to default implementation (return mock DateDimension)
-      vi.mocked(createDateDimensionFromName).mockReturnValue({
-        __serializable: 'DimensionalDateDimension',
-      } as any);
-
       const dateDimInput: ArgInput = {
         data: 'DM.Commerce.Date',
         context: {
@@ -763,7 +757,7 @@ describe('processArg', () => {
       vi.mocked(createAttributeFromName).mockReturnValue({
         __serializable: 'DimensionalAttribute',
         type: 'datelevel',
-      } as any);
+      } as never);
 
       const input: ArgInput = {
         data: 'DM.Commerce.Date.Years',
@@ -788,7 +782,7 @@ describe('processArg', () => {
       vi.mocked(createAttributeFromName).mockReturnValue({
         __serializable: 'DimensionalAttribute',
         type: 'text-attribute',
-      } as any);
+      } as never);
 
       const input: ArgInput = {
         data: 'DM.Commerce.Category',
@@ -808,7 +802,7 @@ describe('processArg', () => {
       vi.mocked(createAttributeFromName).mockReturnValue({
         __serializable: 'DimensionalAttribute',
         type: 'numeric-attribute',
-      } as any);
+      } as never);
 
       const input: ArgInput = {
         data: 'DM.Commerce.Revenue',
@@ -973,7 +967,7 @@ describe('processArg', () => {
       const input: ArgInput = {
         data: 'some value',
         context: {
-          argSchema: { type: 'UnknownType' as any, required: true },
+          argSchema: { type: 'UnknownType' as never, required: true },
           ...createMockContext(),
         },
       };

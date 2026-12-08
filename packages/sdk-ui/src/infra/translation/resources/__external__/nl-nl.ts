@@ -673,6 +673,15 @@ const translation: TranslationDictionary = {
       before: 'Voor',
       after: 'Na',
     },
+    description: {
+      selectedCount_one: '{{count}} geselecteerd',
+      selectedCount_few: '{{count}} geselecteerd',
+      selectedCount_many: '{{count}} geselecteerd',
+      selectedCount_other: '{{count}} geselecteerd',
+      accordingToCondition: 'Volgens de voorwaarde',
+      range: 'Van {{from}} tot {{to}}',
+      showing: 'Weergave:',
+    },
   },
   dataBrowser: {
     addFilter: 'Filter toevoegen',
@@ -709,6 +718,12 @@ const translation: TranslationDictionary = {
       hideFilters: 'Filters verbergen',
       columns: 'Kolommen',
       column: 'Kolom',
+    },
+    filtersPanel: {
+      updateOnEveryChange: 'Updaten bij elke verandering',
+    },
+    updateBall: {
+      caption: 'UPDATE',
     },
   },
   jumpToDashboard: {
@@ -909,6 +924,690 @@ const translation: TranslationDictionary = {
     stdev: 'Standaardafwijking van',
   },
   formulaEditor: {
+    functions: {
+      groups: {
+        statistical: 'Statistisch',
+        text: 'Tekst',
+        math: 'Wiskunde',
+        datetime: 'Datum & tijd',
+        other: 'Overig',
+      },
+      args: {
+        rExpression: 'R-expressie',
+        aggregation: 'aggregatie',
+        condition: 'voorwaarde',
+        continuous: 'doorlopend',
+        cumulative: 'cumulatief',
+        dateField: 'datumveld',
+        decimalPlaces: 'decimalen',
+        degreesOfFreedom: 'vrijheidsgraden',
+        divisor: 'deler',
+        endDate: 'einddatum',
+        expression: 'expressie',
+        field: 'veld',
+        groupByField: 'groep per veld',
+        lambda: 'lambda',
+        length: 'lengte',
+        mean: 'gemiddelde',
+        newString: 'nieuwe tekenreeks',
+        numberOfDays: 'aantal dagen',
+        numberOfHours: 'aantal uren',
+        numberOfMinutes: 'aantal minuten',
+        numberOfMonths: 'aantal maanden',
+        numberOfPeriods: 'aantal periodes',
+        numberOfQuarters: 'aantal kwartalen',
+        numberOfSeconds: 'aantal seconden',
+        numberOfYears: 'aantal jaren',
+        numericField: 'numeriek veld',
+        oldString: 'oude tekenreeks',
+        ordering: 'sorteren',
+        power: 'macht',
+        rankType: 'rangschikkingstype',
+        recycle: 'hergebruiken',
+        result: 'resultaat',
+        standardDeviation: 'standaarddeviatie',
+        startDate: 'begindatum',
+        startPosition: 'beginpositie',
+        text: 'tekst',
+        valueIfFalse: 'waarde als onwaar',
+        valueIfTrue: 'waarde als waar',
+      },
+      AVG: {
+        name: 'Gemiddelde',
+        description: 'Berekent het rekenkundig gemiddelde van de opgegeven waarden.',
+        forms: {
+          '1': 'Geeft als resultaat het gemiddelde van de aggregatiewaarden van alle geaggregeerde leden van "groep per veld".',
+        },
+      },
+      CONTRIBUTION: {
+        name: 'Bijdrage',
+        description: 'Berekent het percentage van het totaal.',
+      },
+      CORREL: {
+        name: 'Correlatie',
+        description: 'Geeft als resultaat de correlatiecoëfficiënt van twee numerieke velden.',
+        forms: {
+          '1': 'Geeft als resultaat de correlatiecoëfficiënt van twee numerieke velden gegroepeerd door een ander veld.',
+        },
+      },
+      COUNT: {
+        name: 'Aantal',
+        description: 'Telt het aantal unieke waarden binnen de opgegeven waarden.',
+        forms: {
+          '1': 'Geeft als resultaat het aantal unieke aggregatiewaarden van alle geaggregeerde leden van "groep per veld".',
+        },
+      },
+      DUPCOUNT: {
+        name: 'Alles tellen',
+        description:
+          'Geeft als resultaat het feitelijke aantal items van de opgegeven itemlijst, met inbegrip van duplicaten.',
+      },
+      COVARP: {
+        name: 'Covariantie (populatie)',
+        description:
+          'Geeft als resultaat de populatie-covariantie van numeriek veld A en numeriek veld B.',
+        forms: {
+          '1': 'Geeft als resultaat de populatie-covariantie van de twee aggregaties, gegroepeerd op "groep per veld".',
+        },
+      },
+      COVAR: {
+        name: 'Covariantie (steekproef)',
+        description:
+          'Geeft als resultaat de steekproef-covariantie van numeriek veld A en numeriek veld B.',
+        forms: {
+          '1': 'Geeft als resultaat de steekproef-covariantie van de twee opgegeven aggregaties, gegroepeerd op "groep per veld".',
+        },
+      },
+      EXPONDIST: {
+        name: 'Exponentiële verdeling',
+        description:
+          'Geeft als resultaat de exponentiële verdeling voor een opgegeven waarde en een verstrekte parameterlambda voor verdeling. Cumulatief: TRUE = Functie cumulatieve verdeling, FALSE = Functie waarschijnlijkheidsverdeling.',
+      },
+      INTERCEPT: {
+        name: 'Snijpunt',
+        description:
+          'Geeft als resultaat het snijpunt van de lineaire regressielijn door een verstrekte reeks van x- en y-waarden.',
+      },
+      LARGEST: {
+        name: 'Grootste',
+        description: 'Geeft als resultaat de grootste k-de waarde in een veld.',
+      },
+      MAX: {
+        name: 'Maximum',
+        description: 'Geeft als resultaat de maximumwaarde van de opgegeven waarden.',
+        forms: {
+          '1': 'Retourneert de laatste datum van de opgegeven datums.',
+          '2': 'Geeft als resultaat de maximale aggregatiewaarde van alle geaggregeerde leden van "groep per veld".',
+        },
+      },
+      MEDIAN: {
+        name: 'Mediaan',
+        description: 'Berekent de mediaan van de opgegeven waarden.',
+      },
+      MIN: {
+        name: 'Minimum',
+        description: 'Geeft als resultaat de minimumwaarde van de opgegeven waarden.',
+        forms: {
+          '1': 'Retourneert de vroegste datum van de opgegeven datums.',
+          '2': 'Geeft als resultaat de minimale aggregatiewaarde van alle geaggregeerde leden van "groep per veld".',
+        },
+      },
+      MODE: {
+        name: 'Modus',
+        description: 'Geeft als resultaat de waarde die het vaakst voorkomt in een veld.',
+      },
+      NORMDIST: {
+        name: 'Normale verdeling',
+        description:
+          'Geeft als resultaat de normale verdeling voor een opgegeven waarde, een verstrekt gemiddelde en een verstrekte standaarddeviatie van de verdeling. Cumulatief: TRUE = Functie cumulatieve normale verdeling, FALSE = Functie normale waarschijnlijkheidsverdeling.',
+      },
+      PERCENTILE: {
+        name: 'Percentiel',
+        description:
+          'Geeft als resultaat het k-de percentiel van waarden in het opgegeven veld. k is een willekeurig getal tussen 0 en 1 (inbegrepen).',
+        forms: {
+          '1': 'Geeft als resultaat het k-de percentiel van de aggregatiewaarden over de leden van "groep per veld". k is een willekeurig getal tussen 0 en 1 (inbegrepen).',
+        },
+      },
+      POISSONDIST: {
+        name: 'Poisson-verdeling',
+        description:
+          'Geeft als resultaat de Poisson-verdeling voor een opgegeven waarde en een verstrekt gemiddelde van de verdeling. Cumulatief: TRUE = Functie cumulatieve verdeling, FALSE = Functie waarschijnlijkheidsgroepering.',
+      },
+      QUARTILE: {
+        name: 'Kwartiel',
+        description:
+          'Geeft als resultaat het k-de kwartiel voor het opgegeven veld.\nk = 0 geeft als resultaat de minimale waarde.\nk = 1 geeft als resultaat het eerste kwartiel (25e percentiel).\nk = 2 geeft als resultaat de mediaanwaarde (50e percentiel).\nk = 3 geeft als resultaat het derde kwartiel (75e percentiel).\nk = 4 geeft als resultaat de maximale waarde.',
+        forms: {
+          '1': 'Geeft als resultaat het k-de kwartiel voor de opgegeven numerieke expressie per "groep per veld".',
+        },
+      },
+      RANK: {
+        name: 'Rangschikking',
+        description:
+          'Geeft als resultaat de rangschikking van een waarde in een lijst met waarden.\n"ASC/DESC" - Optioneel. De standaard sorteervolgorde is oplopend.\n"rangschikkingstype" - Optioneel. Het standaardtype is de standaard concurrentierangschikking ("1224" rangschikking). Ondersteunt ook aangepaste concurrentierangschikking ("1334" rangschikking), dichte rangschikking ("1223" rangschikking) en ordinale rangschikking ("1234" rangschikking).',
+        forms: {
+          '1': 'Geeft als resultaat de rangschikking van een waarde in een lijst met waarden.\n"ASC/DESC" - Optioneel. De standaard sorteervolgorde is oplopend.\n"rangschikkingstype" - Optioneel. Het standaardtype is de standaard concurrentierangschikking ("1224" rangschikking). Ondersteunt ook aangepaste concurrentierangschikking ("1334" rangschikking), dichte rangschikking ("1223" rangschikking) en ordinale rangschikking ("1234" rangschikking).\ngroep per veld 1, groep per veld 2, … - Partitievelden voor de rangschikking; elk veld moet ook een dimensie van de widget zijn.',
+        },
+      },
+      SKEWP: {
+        name: 'Scheefheid (populatie)',
+        description:
+          'Geeft als resultaat de mate van asymmetrie van de verdeling van een opgegeven waarde in de populatie. Met "groep per veld": de mate van asymmetrie van de aggregatie over de leden van dat veld.',
+        forms: {
+          '1': 'Retourneert de mate van asymmetrie van de verdeling van de aggregatiewaarden over de leden van "groep per veld", in de populatie.',
+        },
+      },
+      SKEW: {
+        name: 'Scheefheid (steekproef)',
+        description:
+          'Geeft als resultaat de mate van asymmetrie van de verdeling van een opgegeven waarde (steekproef). Met "groep per veld": de mate van asymmetrie van de aggregatie over de leden van dat veld.',
+        forms: {
+          '1': 'Retourneert de mate van asymmetrie van de verdeling van de aggregatiewaarden over de leden van "groep per veld".',
+        },
+      },
+      SLOPE: {
+        name: 'Richting',
+        description:
+          'Geeft als resultaat een richting van een lineaire regressielijn door een verstrekte reeks van x- en y-waarden.\nOpmerking: gegevenstypes voor datum en tijd worden niet ondersteund. Converteer deze typen naar aangepaste numerieke velden.',
+      },
+      STDEVP: {
+        name: 'Standaarddeviatie (populatie)',
+        description:
+          'Geeft als resultaat de standaarddeviatie van de opgegeven waarden (populatie).',
+      },
+      STDEV: {
+        name: 'Standaarddeviatie (steekproef)',
+        description:
+          'Geeft als resultaat de standaarddeviatie van de opgegeven waarden (steekproef).',
+      },
+      TDIST: {
+        name: 'T-verdeling',
+        description:
+          'Geeft als resultaat de Student T-verdeling voor een opgegeven waarde en een verstrekt aantal vrijheidsgraden (moet ≥ 1 zijn). Cumulatief: TRUE = Functie cumulatieve verdeling, FALSE = Functie waarschijnlijkheidsverdeling.',
+      },
+      VARP: {
+        name: 'Variantie (populatie)',
+        description: 'Geeft als resultaat de variantie van de opgegeven waarden (populatie).',
+      },
+      VAR: {
+        name: 'Variantie (steekproef)',
+        description: 'Geeft als resultaat de variantie van de opgegeven waarden (steekproef).',
+      },
+      CONCAT: {
+        name: 'Samenvoegen',
+        description: 'Voegt twee of meer afzonderlijke expressies samen tot één expressie.',
+      },
+      CONTAINS: {
+        name: 'Bevat',
+        description:
+          'Retourneert waar als de expressie de tekst bevat. Kan alleen als voorwaarde in IF of CASE WHEN worden gebruikt.',
+      },
+      ENDSWITH: {
+        name: 'Eindigt op',
+        description:
+          'Retourneert waar als de expressie eindigt op de tekst. Kan alleen als voorwaarde in IF of CASE WHEN worden gebruikt.',
+      },
+      LEFT: {
+        name: 'Links',
+        description:
+          'Retourneert de meest linkse tekens van een expressie, zoveel als de lengte aangeeft.',
+      },
+      LENGTH: {
+        name: 'Lengte',
+        description: 'Retourneert de lengte van de expressie.',
+      },
+      LIKE: {
+        name: 'Komt overeen met patroon',
+        description:
+          'Retourneert waar als de expressie overeenkomt met het patroon in de tekst. Gebruik % voor een willekeurig aantal tekens en _ voor één teken. Kan alleen als voorwaarde in IF of CASE WHEN worden gebruikt.',
+      },
+      REPLACEALL: {
+        name: 'Alles vervangen',
+        description:
+          'Retourneert de expressie waarin elk voorkomen van de oude tekenreeks is vervangen door de nieuwe tekenreeks.',
+      },
+      RIGHT: {
+        name: 'Rechts',
+        description:
+          'Retourneert de meest rechtse tekens van een expressie, zoveel als de lengte aangeeft.',
+      },
+      STARTSWITH: {
+        name: 'Begint met',
+        description:
+          'Retourneert waar als de expressie begint met de tekst. Kan alleen als voorwaarde in IF of CASE WHEN worden gebruikt.',
+      },
+      SUBSTRING: {
+        name: 'Deeltekenreeks',
+        description:
+          'Retourneert de tekens van een expressie vanaf de beginpositie. Als de lengte wordt weggelaten, worden alle tekens tot het einde geretourneerd. Het eerste teken staat op positie 1.',
+      },
+      TOSTRING: {
+        name: 'Naar tekenreeks',
+        description:
+          'Converteert de invoerwaarde naar een tekenreeksnotatie. Tekstvelden worden ongewijzigd geretourneerd.',
+      },
+      ABS: {
+        name: 'Absolute waarde',
+        description: 'Berekent de absolute waarde van de opgegeven waarde.',
+      },
+      ACOS: {
+        name: 'Acos',
+        description:
+          'Geeft als resultaat de hoek, in radialen, waarvan de cosinus de opgegeven numerieke expressie is. Ook aangeduid als arccosinus.',
+        note: 'ACOS accepteert alleen waarden van -1 tot en met 1, daarom gebruikt het voorbeeld de verhouding tussen kosten en inkomsten in plaats van een som.',
+      },
+      ASIN: {
+        name: 'Asin',
+        description:
+          'Geeft als resultaat de hoek, in radialen, waarvan de sinus de opgegeven numerieke expressie is. Ook aangeduid als arcsinus.',
+        note: 'ASIN accepteert alleen waarden van -1 tot en met 1, daarom gebruikt het voorbeeld de verhouding tussen kosten en inkomsten in plaats van een som.',
+      },
+      ATAN: {
+        name: 'Atan',
+        description:
+          'Geeft als resultaat de hoek, in radialen, waarvan de tangens de opgegeven numerieke expressie is. Ook aangeduid als arctangens.',
+      },
+      CEILING: {
+        name: 'Afronden.naar.boven',
+        description:
+          'Geeft als resultaat een getal dat naar boven is afgerond tot het dichtstbijzijnde veelvoud van "1".',
+      },
+      COS: {
+        name: 'Cos',
+        description:
+          'Geeft als resultaat de goniometrische cosinus van de opgegeven hoek (in radialen).',
+      },
+      COSH: {
+        name: 'Cosh',
+        description: 'Geeft als resultaat de hyperbolische cosinus van de opgegeven waarde.',
+      },
+      COT: {
+        name: 'Cot',
+        description:
+          'Geeft als resultaat de goniometrische cotangens van de opgegeven hoek (in radialen).',
+      },
+      EXP: {
+        name: 'Exponentieel',
+        description: 'Berekent de exponentiële waarde van de opgegeven waarde.',
+      },
+      FLOOR: {
+        name: 'Afronden.naar.beneden',
+        description:
+          'Geeft als resultaat een getal dat naar beneden is afgerond tot het dichtstbijzijnde veelvoud van "1".',
+      },
+      LN: {
+        name: 'Ln',
+        description: 'Geeft als resultaat de logaritme met grondtal e van de gegeven waarde.',
+      },
+      LOG10: {
+        name: 'Log10',
+        description: 'Geeft als resultaat de logaritme met grondtal 10 van de gegeven waarde.',
+      },
+      MOD: {
+        name: 'Rest',
+        description: 'Geeft als resultaat het restgetal na deling van een getal door een deler.',
+      },
+      POWER: {
+        name: 'Macht',
+        description: 'Geeft als resultaat de opgegeven waarde, verheven tot een verstrekte macht.',
+      },
+      QUOTIENT: {
+        name: 'Quotiënt',
+        description: 'Geeft als resultaat de uitkomst van een deling als geheel getal.',
+      },
+      ROUND: {
+        name: 'Afronden',
+        description: 'Geeft als resultaat een getal afgerond op een bepaald aantal cijfers.',
+      },
+      SIN: {
+        name: 'Sin',
+        description:
+          'Geeft als resultaat de goniometrische sinus van de opgegeven hoek (in radialen).',
+      },
+      SINH: {
+        name: 'Sinh',
+        description: 'Geeft als resultaat de hyperbolische sinus van de opgegeven waarde.',
+      },
+      SQRT: {
+        name: 'Vierkantswortel',
+        description: 'Geeft als resultaat de vierkantswortel van de opgegeven waarde.',
+      },
+      SUM: {
+        name: 'Som',
+        description: 'Berekent het totaal van de opgegeven waarden.',
+        forms: {
+          '1': 'Geeft als resultaat het totaal van de aggregatiewaarden van alle geaggregeerde leden van "groep per veld".',
+        },
+      },
+      TAN: {
+        name: 'Tan',
+        description:
+          'Geeft als resultaat de goniometrische tangens van de opgegeven hoek (in radialen).',
+      },
+      TANH: {
+        name: 'Tanh',
+        description: 'Geeft als resultaat de hyperbolische tangens van de opgegeven waarde.',
+      },
+      ADDDAYS: {
+        name: 'Dagen optellen',
+        description: 'Retourneert de opgegeven datum/tijd plus het aantal dagen.',
+      },
+      ADDHOURS: {
+        name: 'Uren optellen',
+        description: 'Retourneert de opgegeven datum/tijd plus het aantal uren.',
+      },
+      ADDMINUTES: {
+        name: 'Minuten optellen',
+        description: 'Retourneert de opgegeven datum/tijd plus het aantal minuten.',
+      },
+      ADDMONTHS: {
+        name: 'Maanden optellen',
+        description: 'Retourneert de opgegeven datum/tijd plus het aantal maanden.',
+      },
+      ADDQUARTERS: {
+        name: 'Kwartalen optellen',
+        description: 'Retourneert de opgegeven datum/tijd plus het aantal kwartalen.',
+      },
+      ADDSECONDS: {
+        name: 'Seconden optellen',
+        description: 'Retourneert de opgegeven datum/tijd plus het aantal seconden.',
+      },
+      ADDYEARS: {
+        name: 'Jaren optellen',
+        description: 'Retourneert de opgegeven datum/tijd plus het aantal jaren.',
+      },
+      CURRENTDATE: {
+        name: 'Huidige datum',
+        description:
+          'Retourneert de datum van vandaag, met de tijd ingesteld op 00:00:00. Heeft geen argumenten.',
+      },
+      DDIFF: {
+        name: 'Aantal dagen verschil',
+        description:
+          'Geeft als resultaat het verschil tussen begindatum en einddatum in dagen.\nIn een meting plaatst u de functie binnen een aggregatie, zoals AVG.',
+        calculatedDimension: {
+          description: 'Geeft als resultaat het verschil tussen begindatum en einddatum in dagen.',
+        },
+      },
+      DIFFPASTMONTH: {
+        name: 'DiffPastMonth (From Previous Month)',
+        description:
+          'Berekent het verschil tussen de gegevens van deze maand en de gegevens van de vorige maand. De tijdsdimensie die moet worden gebruikt, wordt bepaald door de tijdsresolutie in de widget/het dashboard.',
+      },
+      DIFFPASTPERIOD: {
+        name: 'DiffPastPeriod (From Previous Period)',
+        description: 'Berekent het verschil tussen de huidige periode en een vorige periode.',
+      },
+      DIFFPASTQUARTER: {
+        name: 'DiffPastQuarter (From Previous Quarter)',
+        description:
+          'Berekent het verschil tussen de gegevens van dit kwartaal en de gegevens van het vorige kwartaal. De tijdsdimensie die moet worden gebruikt, wordt bepaald door de tijdsresolutie in de widget/het dashboard.',
+      },
+      DIFFPASTWEEK: {
+        name: 'DiffPastWeek (From Previous Week)',
+        description:
+          'Berekent het verschil tussen de gegevens van deze week en de gegevens van de vorige week. De tijdsdimensie die moet worden gebruikt, wordt bepaald door de tijdsresolutie in de widget/het dashboard.',
+      },
+      DIFFPASTYEAR: {
+        name: 'DiffPastYear (From Previous Year)',
+        description:
+          'Berekent het verschil tussen de gegevens van dit jaar en de gegevens van het vorige jaar. De tijdsdimensie die moet worden gebruikt, wordt bepaald door de tijdsresolutie in de widget/het dashboard.',
+      },
+      GETDAY: {
+        name: 'Dag ophalen',
+        description:
+          'Retourneert een geheel getal dat de dag van de opgegeven datum/tijd aangeeft.',
+      },
+      GETHOUR: {
+        name: 'Uur ophalen',
+        description:
+          'Retourneert een geheel getal dat het uur van de opgegeven datum/tijd aangeeft.',
+      },
+      GETMINUTE: {
+        name: 'Minuut ophalen',
+        description:
+          'Retourneert een geheel getal dat de minuut van de opgegeven datum/tijd aangeeft.',
+      },
+      GETMONTH: {
+        name: 'Maand ophalen',
+        description:
+          'Retourneert een geheel getal dat de maand van de opgegeven datum/tijd aangeeft.',
+      },
+      GETQUARTER: {
+        name: 'Kwartaal ophalen',
+        description:
+          'Retourneert een geheel getal dat het kwartaal van de opgegeven datum/tijd aangeeft.',
+      },
+      GETSECOND: {
+        name: 'Seconde ophalen',
+        description:
+          'Retourneert een geheel getal dat de seconde van de opgegeven datum/tijd aangeeft.',
+      },
+      GETYEAR: {
+        name: 'Jaar ophalen',
+        description:
+          'Retourneert een geheel getal dat het jaar van de opgegeven datum/tijd aangeeft.',
+      },
+      GROWTH: {
+        name: 'Groei',
+        description:
+          'Berekent groei op termijn. De tijdsdimensie die moet worden gebruikt, wordt bepaald door de tijdsresolutie in de widget/het dashboard.\nBijvoorbeeld:\nAls uw waarde deze maand 12 is en de vorige maand 10 was, is uw groei voor deze maand 20% (0,2).\nBerekening: (12 - 10)/10 = 0,2.\nAls uw waarde dit jaar 80 is en vorig jaar 100 was, is uw groei voor dit jaar -20% (-0,2).\nBerekening: (80 - 100)/100 = -0,2.',
+      },
+      GROWTHPASTMONTH: {
+        name: 'GrowthPastMonth',
+        description:
+          'Berekent de groei van de afgelopen maand tot de huidige maand. De tijdsdimensie die moet worden gebruikt, wordt bepaald door de tijdsresolutie in de widget/het dashboard.',
+      },
+      GROWTHPASTQUARTER: {
+        name: 'GrowthPastQuarter',
+        description:
+          'Berekent de groei van het afgelopen kwartaal tot het huidige kwartaal. De tijdsdimensie die moet worden gebruikt, wordt bepaald door de tijdsresolutie in de widget/het dashboard.',
+      },
+      GROWTHPASTWEEK: {
+        name: 'GrowthPastWeek',
+        description:
+          'Berekent de groei van de afgelopen week tot de huidige week. De tijdsdimensie die moet worden gebruikt, wordt bepaald door de tijdsresolutie in de widget/het dashboard.',
+      },
+      GROWTHPASTYEAR: {
+        name: 'GrowthPastYear',
+        description:
+          'Berekent de groei van het afgelopen jaar tot het huidige jaar. De tijdsdimensie die moet worden gebruikt, wordt bepaald door de tijdsresolutie in de widget/het dashboard.',
+      },
+      GROWTHRATE: {
+        name: 'Groeicijfer',
+        description:
+          'Berekent het groeicijfer op termijn. De tijdsdimensie die moet worden gebruikt, wordt bepaald door de tijdsresolutie in de widget/het dashboard.\nBijvoorbeeld:\nAls uw waarde deze maand 12 is en de vorige maand 10 was, is uw groeicijfer voor deze maand 12/10 = 120% (1,2).\nBerekening: 12/10 = 1,2.\nAls uw waarde dit jaar 80 is en vorig jaar 100 was, is uw groei voor dit jaar 80/100 = 80% (0,8).\nBerekening: 80/100 = 0,8.',
+      },
+      HDIFF: {
+        name: 'Aantal uren verschil',
+        description:
+          'Geeft als resultaat het verschil tussen begindatum en einddatum in uren.\nIn een meting plaatst u de functie binnen een aggregatie, zoals AVG.',
+        calculatedDimension: {
+          description: 'Geeft als resultaat het verschil tussen begindatum en einddatum in uren.',
+        },
+      },
+      MNDIFF: {
+        name: 'Aantal minuten verschil',
+        description:
+          'Geeft als resultaat het verschil tussen begindatum en einddatum in minuten.\nIn een meting plaatst u de functie binnen een aggregatie, zoals AVG.',
+      },
+      MDIFF: {
+        name: 'Aantal maanden verschil',
+        description:
+          'Geeft als resultaat het verschil tussen begindatum en einddatum in maanden.\nIn een meting plaatst u de functie binnen een aggregatie, zoals AVG.',
+        calculatedDimension: {
+          description:
+            'Geeft als resultaat het verschil tussen begindatum en einddatum in maanden.',
+        },
+      },
+      MTDAVG: {
+        name: 'Gemiddelde maand tot dag',
+        description:
+          'Geeft als resultaat het lopende gemiddelde vanaf het begin van de maand tot het huidige periodedeel.\nDe tijdsdimensie die moet worden gebruikt, wordt bepaald door de tijdsresolutie in de widget/het dashboard.\nGeeft 0 als resultaat als de actieve tijdsresolutie jaren is.',
+      },
+      MTDSUM: {
+        name: 'Som maand tot dag',
+        description:
+          'Geeft als resultaat het lopende totaal vanaf het begin van de maand tot het huidige periodedeel.\nDe tijdsdimensie die moet worden gebruikt, wordt bepaald door de tijdsresolutie in de widget/het dashboard.\nGeeft 0 als resultaat als de actieve tijdsresolutie jaren is.',
+      },
+      NEXT: {
+        name: 'Volgende',
+        description:
+          'Geeft als resultaat het periodedeel in het datumveld dat het aantal periodes na het huidige deel ligt.\nDeze functie werkt alleen als een scope-functie en niet op zichzelf.\nHet voorbeeld geeft als resultaat de waarde 2 maanden na het huidige deel.',
+      },
+      NOW: {
+        name: 'Nu',
+        description:
+          'Geeft als resultaat de waarde voor de huidige periode. Ondersteunt dag, maand, kwartaal of jaar. De Nu-functie ontvangt een datumdimensie en het overeenkomstige niveau en geeft als resultaat alle leden in deze dimensie die passen bij de uitvoeringstijd van de huidige query.\nOpmerking: deze functie werkt alleen als een scope-functie en niet op zichzelf.\nHet voorbeeld geeft als resultaat de waarde voor de huidige dag.',
+      },
+      PASTDAY: {
+        name: 'Afgelopen dag',
+        description: 'Berekent de waarde voor de afgelopen (vorige) dag.',
+        forms: {
+          '1': 'Retourneert de datumwaarde voor de afgelopen (vorige) dag.',
+        },
+      },
+      PASTMONTH: {
+        name: 'Afgelopen maand',
+        description:
+          'Berekent de waarde voor dezelfde periode in de afgelopen (vorige) maand.\nBijvoorbeeld:\nAls u een bepaalde dag bekijkt, zult u de waarde van dezelfde dag een maand geleden zien.',
+        forms: {
+          '1': 'Retourneert de datumwaarde voor dezelfde periode in de afgelopen (vorige) maand.',
+        },
+      },
+      PASTQUARTER: {
+        name: 'Afgelopen kwartaal',
+        description:
+          'Berekent de waarde voor dezelfde periode in het afgelopen (vorige) kwartaal.\nBijvoorbeeld:\nAls u een bepaalde dag bekijkt, zult u de waarde van dezelfde dag een kwartaal geleden zien.\nAls u een bepaalde maand bekijkt, zult u de waarde van dezelfde maand een kwartaal geleden zien.',
+        forms: {
+          '1': 'Retourneert de datumwaarde voor dezelfde periode in het afgelopen (vorige) kwartaal.',
+        },
+      },
+      PASTWEEK: {
+        name: 'Afgelopen week',
+        description: 'Berekent de waarde voor dezelfde periode in de afgelopen (vorige) week.',
+        forms: {
+          '1': 'Retourneert de datumwaarde voor dezelfde periode in de afgelopen (vorige) week.',
+        },
+      },
+      PASTYEAR: {
+        name: 'Afgelopen jaar',
+        description:
+          'Berekent de waarde voor dezelfde periode in het afgelopen (vorige) jaar.\nBijvoorbeeld:\nAls u een bepaalde dag bekijkt, zult u de waarde van dezelfde dag een jaar geleden zien.\nAls u een bepaalde maand bekijkt, zult u de waarde van dezelfde maand een jaar geleden zien.',
+        forms: {
+          '1': 'Retourneert de datumwaarde voor dezelfde periode in het afgelopen (vorige) jaar.',
+        },
+      },
+      PREV: {
+        name: 'Vorige',
+        description:
+          'Geeft als resultaat het periodedeel in het datumveld dat het aantal periodes vóór het huidige deel ligt. Deze functie werkt alleen als een scope-functie en niet op zichzelf.\nHet voorbeeld geeft als resultaat de waarde van 2 maanden geleden.',
+      },
+      QDIFF: {
+        name: 'Aantal kwartalen verschil',
+        description:
+          'Geeft als resultaat het verschil tussen begindatum en einddatum in kwartalen.\nIn een meting plaatst u de functie binnen een aggregatie, zoals AVG.',
+      },
+      QTDAVG: {
+        name: 'Gemiddelde kwartaal tot dag',
+        description:
+          'Geeft als resultaat het lopende gemiddelde vanaf het begin van het kwartaal tot het huidige periodedeel.\nDe tijdsdimensie die moet worden gebruikt, wordt bepaald door de tijdsresolutie in de widget/het dashboard.\nGeeft 0 als resultaat als de actieve tijdsresolutie jaren is.',
+      },
+      QTDSUM: {
+        name: 'Som kwartaal tot dag',
+        description:
+          'Geeft als resultaat het lopende totaal vanaf het begin van het kwartaal tot het huidige periodedeel.\nDe tijdsdimensie die moet worden gebruikt, wordt bepaald door de tijdsresolutie in de widget/het dashboard.\nGeeft 0 als resultaat als de actieve tijdsresolutie jaren is.',
+      },
+      SDIFF: {
+        name: 'Aantal seconden verschil',
+        description:
+          'Geeft als resultaat het verschil tussen begindatum en einddatum in seconden.\nIn een meting plaatst u de functie binnen een aggregatie, zoals AVG.',
+      },
+      TODATETIME: {
+        name: 'Naar datum/tijd',
+        description:
+          'Converteert een tekstwaarde naar een datum/tijd.\nGeaccepteerde formaten zijn:\nYYYY-MM-DD HH:mm:ss\nYYYY-MM-DD HH:mm:ss:ms\nAls de tijd wordt weggelaten, wordt deze ingesteld op 00:00:00.',
+      },
+      WTDAVG: {
+        name: 'Gemiddelde week tot dag',
+        description:
+          'Geeft als resultaat het lopende gemiddelde vanaf het begin van de week tot het huidige periodedeel.\nDe tijdsdimensie die moet worden gebruikt, wordt bepaald door de tijdsresolutie in de widget/het dashboard.\nGeeft 0 als resultaat als de actieve tijdsresolutie jaren, kwartalen of maanden is.',
+      },
+      WTDSUM: {
+        name: 'Som week tot dag',
+        description:
+          'Geeft als resultaat het lopende totaal vanaf het begin van de week tot het huidige periodedeel.\nDe tijdsdimensie die moet worden gebruikt, wordt bepaald door de tijdsresolutie in de widget/het dashboard.\nGeeft 0 als resultaat als de actieve tijdsresolutie jaren, kwartalen of maanden is.',
+      },
+      YDIFF: {
+        name: 'Aantal jaren verschil',
+        description:
+          'Geeft als resultaat het verschil tussen begindatum en einddatum in jaren.\nIn een meting plaatst u de functie binnen een aggregatie, zoals AVG.',
+        calculatedDimension: {
+          description: 'Geeft als resultaat het verschil tussen begindatum en einddatum in jaren.',
+        },
+      },
+      YTDAVG: {
+        name: 'Gemiddelde jaar tot dag',
+        description:
+          'Geeft als resultaat het lopende gemiddelde vanaf het begin van het jaar tot het huidige periodedeel.\nDe tijdsdimensie die moet worden gebruikt, wordt bepaald door de tijdsresolutie in de widget/het dashboard.',
+      },
+      YTDSUM: {
+        name: 'Som jaar tot dag',
+        description:
+          'Geeft als resultaat het lopende totaal vanaf het begin van het jaar tot het huidige periodedeel.\nDe tijdsdimensie die moet worden gebruikt, wordt bepaald door de tijdsresolutie in de widget/het dashboard.',
+      },
+      ALL: {
+        name: 'Alle',
+        description: 'Negeert de scope-instelling op de dimensie.',
+        note: 'Het voorbeeld leest de verkoop over alle landen, ongeacht wat het Country-filter bevat.',
+      },
+      CASE: {
+        name: 'CASE',
+        description:
+          'Retourneert het resultaat van de eerste voorwaarde die als waar wordt geëvalueerd.\nAls geen enkele voorwaarde waar is, wordt het ELSE-resultaat geretourneerd, als er een is gedefinieerd.',
+      },
+      IF: {
+        name: 'If',
+        description:
+          'Retourneert "waarde als waar" wanneer de voorwaarde waar is en "waarde als onwaar" wanneer de voorwaarde onwaar is. Geneste voorwaarde-stellingen worden ondersteund.',
+      },
+      ISNULL: {
+        name: 'IsNull',
+        description:
+          'Geeft waar als resultaat als de expressie geen gegevens bevat (Null). Kan worden gebruikt als voorwaarde wanneer u voorwaarde-stellingen schrijft.',
+      },
+      ORDERING: {
+        name: 'Sorteren',
+        description:
+          'Geeft als resultaat de positie van elke rij (1, 2, 3…), alsof de rijen in oplopende volgorde waren gesorteerd op de opgegeven expressies.',
+        note: 'Vermenigvuldig met -1 om aflopend te sorteren; elke volgende expressie beslist bij gelijke waarden. Alle expressies moeten geaggregeerd zijn. Wordt meestal gebruikt als het argument sorteren van RDOUBLE en RINT.',
+      },
+      RDOUBLE: {
+        name: 'R-Double',
+        description:
+          'Stuurt de aggregaties naar R, voert de R-expressie daarop uit en geeft voor elke rij een decimaal getal als resultaat.\nIn de R-expressie is args[[1]] de eerste aggregatie, args[[2]] de tweede, enzovoort; de code moet één waarde per rij retourneren. Het argument sorteren, gemaakt met ORDERING(…), sorteert de rijen voordat ze naar R gaan; het kan worden weggelaten.',
+        forms: {
+          '1': 'hergebruiken: TRUE hergebruikt het gebufferde resultaat, FALSE voert de R-expressie opnieuw uit; standaard TRUE. Gebruik FALSE als de R-expressie willekeurige elementen bevat.',
+        },
+      },
+      RINT: {
+        name: 'R-Int',
+        description:
+          'Stuurt de aggregaties naar R, voert de R-expressie daarop uit en geeft voor elke rij een geheel getal als resultaat.\nIn de R-expressie is args[[1]] de eerste aggregatie, args[[2]] de tweede, enzovoort; de code moet één waarde per rij retourneren. Het argument sorteren, gemaakt met ORDERING(…), sorteert de rijen voordat ze naar R gaan; het kan worden weggelaten.',
+        forms: {
+          '1': 'hergebruiken: TRUE hergebruikt het gebufferde resultaat, FALSE voert de R-expressie opnieuw uit; standaard TRUE. Gebruik FALSE als de R-expressie willekeurige elementen bevat.',
+        },
+      },
+      RSUM: {
+        name: 'Lopende som',
+        description:
+          'Lopend totaal van de meting: elke rij telt zijn waarde op bij de rijen ervoor, in de huidige sorteervolgorde van de widget.\nMet twee of meer dimensies in "Rijen" begint het totaal opnieuw voor elke waarde van de buitenste dimensie, bijvoorbeeld elk jaar.',
+        forms: {
+          '1': 'doorlopend: TRUE blijft optellen over alle dimensies in "Rijen" in plaats van opnieuw te beginnen; standaard FALSE.',
+        },
+      },
+    },
     common: {
       cancel: 'Annuleren',
       close: 'Sluiten',
@@ -929,7 +1628,7 @@ const translation: TranslationDictionary = {
       showLess: 'Minder weergeven',
       notSet: 'Niet ingesteld',
       noDescription: 'Geen beschrijving',
-      untitled: 'Naamloos',
+      untitled: '(Geen titel)',
       customFormula: 'Aangepaste formule',
     },
     editor: {
@@ -974,7 +1673,7 @@ const translation: TranslationDictionary = {
         title: 'Formule',
         undo: 'Ongedaan maken (Ctrl+Z)',
         redo: 'Opnieuw doen (Ctrl+Y)',
-        format: 'Formule opmaken (Shift+Alt+F)',
+        format: 'Formule opmaken',
       },
       status: {
         valid: 'Geldig',
@@ -1020,15 +1719,12 @@ const translation: TranslationDictionary = {
       nextForm: 'Volgende variant',
       formOf: '{{current}} van {{total}}',
       example: 'Voorbeeld',
-      valueKind: {
-        number: 'getal',
-        boolean: 'waar of onwaar',
-      },
     },
     preview: {
       title: 'Voorvertoning van resultaten',
       placeholder: 'Voer een formule in om het resultaat te zien',
       queryError: 'Kan de formule niet uitvoeren (controleer de gegevensverbinding)',
+      queryErrorReason: 'Kan de formule niet uitvoeren: {{reason}}',
       noValues: 'De formule retourneert geen waarden',
       valueCount_one: '{{count}} waarde',
       valueCount_few: '{{count}} waarden',
@@ -1225,7 +1921,19 @@ const translation: TranslationDictionary = {
         loading: 'Verwijzingen worden geladen',
         loadFailed: 'Kan niet laden wat naar deze formule verwijst.',
         notUsed: 'Nog niet gebruikt.',
-        showAll: 'Alle {{total}} weergeven',
+        alerts: 'Waarschuwingen',
+        hiddenFormulas_one: '{{count}} andere zonder toegang',
+        hiddenFormulas_few: '{{count}} andere zonder toegang',
+        hiddenFormulas_many: '{{count}} andere zonder toegang',
+        hiddenFormulas_other: '{{count}} andere zonder toegang',
+        hiddenDashboards_one: '{{count}} ander dashboard zonder toegang',
+        hiddenDashboards_few: '{{count}} andere dashboards zonder toegang',
+        hiddenDashboards_many: '{{count}} andere dashboards zonder toegang',
+        hiddenDashboards_other: '{{count}} andere dashboards zonder toegang',
+        hiddenAlerts_one: '{{count}} andere waarschuwing zonder toegang',
+        hiddenAlerts_few: '{{count}} andere waarschuwingen zonder toegang',
+        hiddenAlerts_many: '{{count}} andere waarschuwingen zonder toegang',
+        hiddenAlerts_other: '{{count}} andere waarschuwingen zonder toegang',
       },
       delete: {
         title: 'Gedeelde formule verwijderen',

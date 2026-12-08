@@ -931,6 +931,41 @@ describe('selection-utils', () => {
           [DM.Commerce.Condition.expression, ['New']],
         ]);
       });
+
+      describe('with a calculated dimension', () => {
+        const values = [{ measure: revenue, dataOption: revenue, value: 100 }];
+        const calcDimRows = [entry(calcDim, 'A'), entry(DM.Commerce.Gender, 'Male')];
+
+        it('selects nothing for a cell with a measure entry whose rows hold one', () => {
+          expect(selectionsOf(cell({ entries: { rows: calcDimRows, columns, values } }))).toEqual(
+            [],
+          );
+        });
+
+        it('selects nothing for a cell with a measure entry whose columns hold one', () => {
+          expect(
+            selectionsOf(cell({ entries: { rows, columns: [entry(calcDim, 'A')], values } })),
+          ).toEqual([]);
+        });
+
+        it('selects nothing for a header cell whose deepest entry is one', () => {
+          expect(
+            selectionsOf(
+              cell({
+                entries: { rows: [entry(DM.Commerce.AgeRange, '0-18'), entry(calcDim, 'A')] },
+              }),
+            ),
+          ).toEqual([]);
+        });
+
+        it('selects a header cell whose calculated dimension is only an outer level', () => {
+          // A header cell is identified by its deepest entry, so an outer calculated dimension is
+          // not part of the selection.
+          expect(selectionsOf(cell({ entries: { rows: calcDimRows } }))).toEqual([
+            [DM.Commerce.Gender.expression, ['Male']],
+          ]);
+        });
+      });
     });
 
     describe('plugins', () => {

@@ -58,7 +58,9 @@ describe('PivotClient', () => {
   describe('prepareDataService', () => {
     it('should create SisenseDataLoadService with socket from socketBuilder', () => {
       const mockDataLoadService = {} as SisenseDataLoadService;
-      vi.mocked(SisenseDataLoadService).mockReturnValue(mockDataLoadService);
+      vi.mocked(SisenseDataLoadService).mockImplementation(function () {
+        return mockDataLoadService;
+      });
 
       const client = new PivotClient(mockPivotQueryClient);
       client.prepareDataService();
@@ -71,8 +73,12 @@ describe('PivotClient', () => {
       const mockDataLoadService = {} as SisenseDataLoadService;
       const mockDataService = {} as DataService;
 
-      vi.mocked(SisenseDataLoadService).mockReturnValue(mockDataLoadService);
-      vi.mocked(DataService).mockReturnValue(mockDataService);
+      vi.mocked(SisenseDataLoadService).mockImplementation(function () {
+        return mockDataLoadService;
+      });
+      vi.mocked(DataService).mockImplementation(function () {
+        return mockDataService;
+      });
 
       const client = new PivotClient(mockPivotQueryClient);
       const result = client.prepareDataService();
@@ -89,9 +95,15 @@ describe('PivotClient', () => {
       const mockDataService = {} as DataService;
       const mockPivotBuilder = {} as PivotBuilder;
 
-      vi.mocked(SisenseDataLoadService).mockReturnValue(mockDataLoadService);
-      vi.mocked(DataService).mockReturnValue(mockDataService);
-      vi.mocked(PivotBuilder).mockReturnValue(mockPivotBuilder);
+      vi.mocked(SisenseDataLoadService).mockImplementation(function () {
+        return mockDataLoadService;
+      });
+      vi.mocked(DataService).mockImplementation(function () {
+        return mockDataService;
+      });
+      vi.mocked(PivotBuilder).mockImplementation(function () {
+        return mockPivotBuilder;
+      });
 
       const client = new PivotClient(mockPivotQueryClient);
       const result = client.preparePivotBuilder();

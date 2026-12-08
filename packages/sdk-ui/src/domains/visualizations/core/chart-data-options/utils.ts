@@ -14,6 +14,7 @@ import {
   getDefaultDateMeasureFormat,
   isDateMeasure,
   isDatetime,
+  isSortDirection,
   MetadataTypes,
 } from '@sisense/sdk-data';
 import isUndefined from 'lodash-es/isUndefined';
@@ -67,6 +68,14 @@ export const safeCombine = <T extends AnyObject>(
   ) as T;
 };
 
+/**
+ * Separates a column from its style: a styled column `{ column, ...style }` gives its inner column
+ * and the rest; a plain column gives itself and an empty style.
+ *
+ * @typeParam C - The column type.
+ * @param targetColumn - A plain or styled column.
+ * @returns The inner column and its style.
+ */
 export const splitColumn = <C extends AnyColumn>(targetColumn: C) => {
   if (isStyledColumn(targetColumn)) {
     const { column, ...style } = targetColumn;
@@ -84,9 +93,11 @@ export const splitColumn = <C extends AnyColumn>(targetColumn: C) => {
 };
 
 /**
- * Checks if the given argument is a measure column.
+ * Checks if the given argument is a measure column: it has an aggregation, a context or a formula,
+ * or it has no `type` (attribute columns always have one). Calculated attributes are not measures.
  *
- * @param arg
+ * @param arg - A plain or styled column.
+ * @returns `true` for a measure column.
  */
 export function isMeasureColumn(
   arg: AnyColumn,
@@ -129,9 +140,9 @@ export function isDerivedResultColumn(
 /**
  * Returns the title of a column (data option).
  *
- * @param column - The column to get the title of.
- * @param name - The name of the column.
- * @returns The title of the column.
+ * @param styledColumn - The column to get the title of.
+ * @returns Its `name` when set, else the inner column's `title`, else its name; for a derived
+ *   result column, its `title` or `name`; `''` for no column.
  */
 export const getDataOptionTitle = (
   styledColumn: StyledColumn | StyledMeasureColumn | DerivedResultColumn,
@@ -159,16 +170,35 @@ export const getDataOptionTitle = (
   return column.name;
 };
 
-export const getDataOptionGranularity = ({ column, granularity }: StyledColumn) => {
+/**
+ * Gives the date granularity of a styled column.
+ *
+ * @param styledColumn - A styled date column.
+ * @returns The column's `granularity` style, else the attribute's own granularity, else years.
+ */
+export const getDataOptionGranularity = (styledColumn: StyledColumn) => {
+  const { column, granularity } = styledColumn;
   return granularity || (column as DimensionalLevelAttribute).granularity || DateLevels.Years;
 };
 
-/** @internal */
+/**
+ * Gives the attribute of a plain or styled dimension column.
+ *
+ * @param c - A plain or styled dimension column.
+ * @returns The inner column, as an attribute.
+ * @internal
+ */
 export const translateColumnToAttribute = (c: Column | CalculatedColumn | StyledColumn) => {
   const { column: attribute } = splitColumn(c);
   return attribute as Attribute;
 };
 
+/**
+ * Gives the measure of a plain or styled measure column.
+ *
+ * @param c - A plain or styled measure column.
+ * @returns The inner column, as a measure.
+ */
 export const translateColumnToMeasure = (
   c: MeasureColumn | CalculatedMeasureColumn | StyledMeasureColumn,
 ) => {
@@ -177,9 +207,10 @@ export const translateColumnToMeasure = (
 };
 
 /**
- * Checks if column is a StyledColumns.
+ * Checks if a column is a styled column (`{ column, ...style }`) with its inner column set.
  *
- * @param category - The target column to check.
+ * @param targetColumn - The column to check.
+ * @returns `true` for a styled column.
  */
 export function isStyledColumn(
   targetColumn: AnyColumn,
@@ -188,18 +219,53 @@ export function isStyledColumn(
 }
 
 /**
- * Checks if an category is a StyledCategory.
+ * Checks if a category is a bare category style rather than a column.
  *
  * @param category - The category to check.
+ * @returns `true` when the object has no `column` key.
  */
 export function isCategoryStyle(category: Column | CategoryStyle): category is CategoryStyle {
   return !('column' in category);
 }
 
+const columnsWarnedForPlainSortType = new Set<string>();
+
+/**
+ * Warns, once per column name, that a `sortType` set directly on a plain column is ignored:
+ * style properties apply only in the wrapped `{ column, ... }` form.
+ *
+ * @param column - The plain (unwrapped) column.
+ */
+const warnIfPlainColumnHasSortType = (column: Column | CalculatedColumn) => {
+  const sortType = 'sortType' in column ? column.sortType : undefined;
+  if (!isSortDirection(sortType) || columnsWarnedForPlainSortType.has(column.name)) {
+    return;
+  }
+  columnsWarnedForPlainSortType.add(column.name);
+  console.warn(
+    `Column "${column.name}" has "sortType" set directly on it, so it is ignored. ` +
+      `Style properties apply only to a wrapped column: { column: <column>, sortType: ${JSON.stringify(
+        sortType,
+      )} }.`,
+  );
+};
+
+/**
+ * Brings a dimension column to the styled form used internally: `{ column, ...style }`, with the
+ * default style under the column's own style. A date column without a `dateFormat` gets its level's
+ * format. Warns once when a plain column carries a `sortType`, which is ignored.
+ *
+ * @param targetColumn - A plain or styled dimension column.
+ * @param defaultStyle - Style to apply where the column sets none.
+ * @returns The styled column.
+ */
 export function normalizeColumn(
   targetColumn: Column | CalculatedColumn | StyledColumn,
   defaultStyle?: CategoryStyle,
 ): StyledColumn {
+  if (!isStyledColumn(targetColumn)) {
+    warnIfPlainColumnHasSortType(targetColumn);
+  }
   const { column, style } = splitColumn(targetColumn) as {
     column: Column | CalculatedColumn;
     style: CategoryStyle;
@@ -219,6 +285,15 @@ export function normalizeColumn(
   return nColumn;
 }
 
+/**
+ * Brings a measure column to the styled form used internally: the default style under the
+ * column's own style, a title (its name when missing), a `sum` aggregation when none is set, and
+ * `enabled: true`. A date measure without a `dateFormat` gets the default date format.
+ *
+ * @param targetColumn - A plain or styled measure column.
+ * @param defaultStyle - Style to apply where the column sets none.
+ * @returns The styled measure column.
+ */
 export function normalizeMeasureColumn(
   targetColumn: MeasureColumn | CalculatedMeasureColumn | StyledMeasureColumn,
   defaultStyle?: ValueStyle,
@@ -245,6 +320,14 @@ export function normalizeMeasureColumn(
   return nMeasureColumn;
 }
 
+/**
+ * Normalizes a column with {@link normalizeMeasureColumn} or {@link normalizeColumn}, depending on
+ * whether it is a measure column.
+ *
+ * @param targetColumn - A plain or styled column of either kind.
+ * @param defaultStyle - Style to apply where the column sets none.
+ * @returns The styled column.
+ */
 export function normalizeAnyColumn(
   targetColumn: AnyColumn,
   defaultStyle?: CategoryStyle | ValueStyle,

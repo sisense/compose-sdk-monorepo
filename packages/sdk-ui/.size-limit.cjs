@@ -15,10 +15,12 @@
  */
 module.exports = [
   {
-    // Query module: hooks + ExecuteQuery only. Measured 87 KB on introduction;
+    // Query module: hooks + ExecuteQuery only. Measured 87 KB on introduction. Measured 106.64 KB
+    // once sdk-ui's English dictionary, which the entry carries, held the formula editor's function
+    // texts (about 4.3 KB, in every entry that carries the dictionary).
     name: 'query',
     path: 'dist/query.js',
-    limit: '105 KB',
+    limit: '110 KB',
     ignore: ['react', 'react-dom'],
   },
   {
@@ -43,10 +45,15 @@ module.exports = [
     // built-in widget metadata, which brings the React-free widget manifests into the entry.
     // Measured 85.06 KB once the translator projected its slot tables from the widget metadata.
     // Measured 88.68 KB once sdk-ui's English dictionary, which the entry carries, held the formula
-    // editor's texts (about 3 KB, in every entry that carries the dictionary).
+    // editor's texts (about 3 KB, in every entry that carries the dictionary). Measured 92.92 KB
+    // once the NLQ translator carried filter widgets (their translator and JSON shape checks).
+    // Measured 99.15 KB once it carried drilldown options, Jump to Dashboard configs and
+    // pass-through filters, with their JSON shape checks. Measured 101.03 KB once filter JSON
+    // normalization combined one-column AND groups inside logic.or. Measured 105.24 KB once the
+    // English dictionary held the formula editor's function texts (about 4.2 KB).
     name: 'analytics-composer/node',
     path: 'dist/analytics-composer/node.js',
-    limit: '92 KB',
+    limit: '107 KB',
     ignore: ['react', 'react-dom'],
   },
   {

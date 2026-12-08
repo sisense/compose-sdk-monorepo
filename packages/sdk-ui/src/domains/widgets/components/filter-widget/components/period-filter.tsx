@@ -97,38 +97,39 @@ const LIST_HEIGHT = 168;
  * @param props - The level and its options, the member page, and the commit callbacks.
  * @returns The trigger and its drill-in panel.
  */
-export function PeriodFilter({
-  levelItems,
-  level,
-  levelLabel,
-  onLevelChange,
-  members,
-  selectedMembers,
-  excludeMembers,
-  enableMultiSelection,
-  isMembersLoading = false,
-  searchValue = '',
-  onSearchValueChange,
-  onSelectMember,
-  onSelectAll,
-  onClearAll,
-  onClearFilter,
-  onListScroll,
-  totalMembersCount,
-  onApply,
-  onCancel,
-  placeholder,
-  id,
-  label,
-  error,
-  disabled,
-  state,
-  size,
-  radius,
-  width,
-  controlStyle,
-  className,
-}: PeriodFilterProps) {
+export function PeriodFilter(props: PeriodFilterProps) {
+  const {
+    levelItems,
+    level,
+    levelLabel,
+    onLevelChange,
+    members,
+    selectedMembers,
+    excludeMembers,
+    enableMultiSelection,
+    isMembersLoading = false,
+    searchValue = '',
+    onSearchValueChange,
+    onSelectMember,
+    onSelectAll,
+    onClearAll,
+    onClearFilter,
+    onListScroll,
+    totalMembersCount,
+    onApply,
+    onCancel,
+    placeholder,
+    id,
+    label,
+    error,
+    disabled,
+    state,
+    size,
+    radius,
+    width,
+    controlStyle,
+    className,
+  } = props;
   const { t } = useTranslation();
   const fieldId = useFieldId(id);
   const [isOpen, setOpen] = useState(false);
@@ -226,7 +227,13 @@ export function PeriodFilter({
     </Foot>
   );
 
-  /** Head, body, footer — the frame every drill-in screen shares. */
+  /**
+   * Head, body, footer — the frame every drill-in screen shares.
+   *
+   * @param title - The heading shown beside the back arrow; clicking it returns to the fields.
+   * @param body - The screen's content, placed between the heading and the shared footer.
+   * @returns The screen's content, ready to render inside the panel.
+   */
   const screenShell = (title: ReactNode, body: ReactNode) => (
     <>
       <Head type="button" data-testid="filter-widget-panel-back" onClick={back}>
@@ -244,6 +251,11 @@ export function PeriodFilter({
    * No label over it: the level field's own value *is* its label — it reads `Quarter` —
    * and a heading saying `Quarter` over it would say the same word twice. What each
    * field is for is answered by the screen it opens.
+   *
+   * @param value - The text the field shows, or `undefined` to show the "Select" placeholder.
+   * @param to - The screen that opening the field navigates to.
+   * @param dataTestId - The test id put on the field.
+   * @returns A panel-sized, non-searchable, non-clearable field that drills into `to`.
    */
   const drillField = (value: string | undefined, to: Screen, dataTestId: string) => (
     <Selector

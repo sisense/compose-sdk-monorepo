@@ -59,8 +59,22 @@ export function haveSameAttribute(filterA: Filter, filterB: Filter) {
  * Compare filters with ignoring randomly generated things.
  */
 export function areFiltersEqual(filterA: Filter, filterB: Filter): boolean {
-  const withCleaning = flow(withoutName, withoutGuid, withoutTileCollapsed);
+  const withCleaning = flow(withEffectiveLevels, withoutName, withoutGuid, withoutTileCollapsed);
   return isEqual(withCleaning(filterA), withCleaning(filterB));
+}
+
+/**
+ * Replaces a cascading filter's stored levels with its effective ones, which carry the root
+ * `disabled` and `locked`. Two cascading filters with the same effective levels then compare equal
+ * whether or not those values were also written into the levels they were built with. Must run
+ * first: the later steps spread the filter into a plain object, which has no `filters` getter.
+ *
+ * @param filter - Filter to normalize.
+ * @returns The filter, with a cascading filter's `_filters` replaced by its `filters`.
+ */
+function withEffectiveLevels(filter: Filter): Filter {
+  const levels = isCascadingFilter(filter) ? filter.filters : undefined;
+  return levels ? Object.assign({ ...filter }, { _filters: levels }) : filter;
 }
 
 /** Removes the randomly generated name from the filter. */

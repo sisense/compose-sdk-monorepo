@@ -9,11 +9,12 @@ import { withLazyLoading } from './with-lazy-loading.js';
 const allAvailableNumbers = [1, 2, 3, 4, 5, 6];
 
 const getNumbersFromApi = vi.fn(
-  async (slice: { count: number; offset: number }, multiplier: number): Promise<number[]> => {
-    return allAvailableNumbers
-      .slice(slice.offset, slice.offset + slice.count)
-      .map((n) => n * (multiplier || 1));
-  },
+  (slice: { count: number; offset: number }, multiplier: number): Promise<number[]> =>
+    Promise.resolve(
+      allAvailableNumbers
+        .slice(slice.offset, slice.offset + slice.count)
+        .map((n) => n * (multiplier || 1)),
+    ),
 );
 
 /**
@@ -86,6 +87,10 @@ describe('withLazyLoading', () => {
     chunkSize: 2,
     dataKey: 'numbers',
   })(useGetNumbersFromApi);
+
+  beforeEach(() => {
+    getNumbersFromApi.mockClear();
+  });
 
   it('should return initial data', async () => {
     const { result } = renderHook(() => useLazyGetNumbersFromApi({}));

@@ -20,6 +20,11 @@ export type PivotMetadataStats = {
 
 /**
  * Calculates statistics about the pivot table metadata.
+ *
+ * @param rowsAttributes - The attributes placed on the pivot rows.
+ * @param columnsAttributes - The attributes placed on the pivot columns.
+ * @param measures - The measures placed on the pivot values.
+ * @returns The number of rows, columns and measures, used to compute JAQL field indexes.
  */
 export function getPivotMetadataStats(
   rowsAttributes: (Attribute | PivotAttribute)[],
@@ -35,6 +40,9 @@ export function getPivotMetadataStats(
 
 /**
  * Converts sort direction to JAQL sort direction.
+ *
+ * @param direction - The SDK sort direction.
+ * @returns `'asc'` for `sortAsc`, `'desc'` for `sortDesc`, and `'none'` for any other value.
  */
 export function convertSortDirectionToJaqlSort(direction: SortDirection) {
   switch (direction) {
@@ -49,6 +57,13 @@ export function convertSortDirectionToJaqlSort(direction: SortDirection) {
 
 /**
  * Prepares JAQL sort options for pivot table row.
+ *
+ * @param sort - The sort configuration of the row, optionally sorting by a measure (`valuesIndex`)
+ * and a columns members path.
+ * @param rowIndex - The zero-based index of the row attribute in the pivot rows.
+ * @param metadataStats - The pivot rows, columns and measures counts, used to compute field
+ * indexes.
+ * @returns The JAQL `sort` direction and the `sortDetails` object for the row metadata item.
  */
 export function preparePivotRowJaqlSortOptions(
   sort: PivotRowsSort,
@@ -107,6 +122,11 @@ export function preparePivotRowJaqlSortOptions(
  * should be located inside the target measure metadata in some cases.
  * This function moves the sorting configuration from the last row metadata to the target measure metadata
  * if it actually related to that measure.
+ *
+ * Mutates the `metadata` items in place and returns nothing.
+ *
+ * @param metadata - The pivot query metadata items, rows first, then columns, then measures.
+ * @param metadataStats - The pivot rows, columns and measures counts.
  */
 export function normalizeLastRowSorting(
   metadata: MetadataItem[],

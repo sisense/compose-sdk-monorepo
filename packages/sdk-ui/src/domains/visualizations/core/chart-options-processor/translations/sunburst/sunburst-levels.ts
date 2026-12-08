@@ -17,6 +17,21 @@ const ROOT_LEVEL_SIZE_PER_CATEGORIES = Object.freeze({
   4: 50,
 });
 
+/**
+ * Builds the Highcharts `levels` of the sunburst series. Level 1 is the center circle, which shows
+ * the measure title and the formatted total; each next level is one category ring, with data
+ * labels built from that category's series labels design options.
+ *
+ * @param chartData - The categorical chart data; its x-axis count sets the number of rings.
+ * @param dataOptions - The categorical data options. The first y column's number format formats
+ *   the center total; the number of categories sets the center size.
+ * @param designOptions - The sunburst design options. `seriesLabels` is either one setting for
+ *   all rings or an array with one setting per ring.
+ * @param themeSettings - The theme, for the center background and text colors. Optional.
+ * @param defaultNumberFormattingEnabled - Whether the center total is number-formatted when the
+ *   y column has no explicit number format. Defaults to `true`.
+ * @returns The level options: the center level followed by one level per category ring.
+ */
 export function prepareSunburstLevels(
   chartData: CategoricalChartData,
   dataOptions: CategoricalChartDataOptionsInternal,

@@ -5,7 +5,6 @@ import styled from '@emotion/styled';
 import type { DataSource, Filter, FilterRelations } from '@sisense/sdk-data';
 import { isCascadingFilter, mergeFilters } from '@sisense/sdk-data';
 
-import { DASHBOARD_HEADER_HEIGHT } from '@/domains/dashboarding/components/dashboard-header/constants';
 import { getDividerStyle } from '@/domains/dashboarding/utils';
 import { FilterTile, type FilterTileConfig } from '@/domains/filters/components/filter-tile';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
@@ -29,6 +28,7 @@ import {
 } from './hooks/use-existing-filter-editing';
 import { useNewFilterCreation } from './hooks/use-new-filter-adding';
 import type { FiltersPanelConfig } from './types';
+import { UpdateOnEveryChange } from './update-on-every-change';
 
 const PanelWrapper = styled.div<Themable>`
   background-color: ${({ theme }) => theme.filter.panel.backgroundColor};
@@ -53,7 +53,8 @@ const PanelWrapper = styled.div<Themable>`
 
 const PanelBody = styled.div`
   background-color: transparent;
-  max-height: calc(100% - ${DASHBOARD_HEADER_HEIGHT}px);
+  /* The header and the Update on Every Change block keep their height; the tiles scroll in what is left. */
+  min-height: 0;
   overflow-y: auto;
   flex-grow: 1;
 `;
@@ -116,6 +117,19 @@ export interface FiltersPanelProps {
    * @internal
    */
   filterTilePropsMap?: Record<string, { config?: Pick<FilterTileConfig, 'header'> }>;
+  /**
+   * Whether filter changes are applied as soon as they are made, and what to do when the user
+   * switches it. The switch block shows when `config.actions.toggleUpdateOnEveryChange.enabled`
+   * is on and this is given. Computed by the dashboarding layer.
+   *
+   * @internal
+   */
+  updateOnEveryChange?: {
+    /** Are filter changes applied as soon as they are made? */
+    value: boolean;
+    /** Called with the new value when the user flips the switch. */
+    onChange: (updateOnEveryChange: boolean) => void;
+  };
 }
 
 /**
@@ -163,6 +177,7 @@ export const FiltersPanel = asSisenseComponent({
     hiddenFilterIds,
     filterWidgetLinkedIds,
     filterTilePropsMap,
+    updateOnEveryChange,
   }: FiltersPanelProps) => {
     const filtersPanelRef = useRef<HTMLDivElement>(null);
     const filterTilesRef = useRef<HTMLElement[]>([]);
@@ -347,6 +362,12 @@ export const FiltersPanel = asSisenseComponent({
             />
           </PanelBodyInner>
         </PanelBody>
+        {updateOnEveryChange && config?.actions?.toggleUpdateOnEveryChange?.enabled && (
+          <UpdateOnEveryChange
+            updateOnEveryChange={updateOnEveryChange.value}
+            onUpdateOnEveryChangeChange={updateOnEveryChange.onChange}
+          />
+        )}
       </PanelWrapper>
     );
   },

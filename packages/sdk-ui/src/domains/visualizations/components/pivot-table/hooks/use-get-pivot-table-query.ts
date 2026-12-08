@@ -98,6 +98,15 @@ const getPivotMeasure = (dataOption: StyledMeasureColumn) => {
   };
 };
 
+/**
+ * Translates the internal pivot data options into the rows, columns, values and grand totals of a
+ * pivot query. Rows and columns carry their subtotals flag, sort and name; values carry their
+ * totals calculation and whether to request data bars and the min/max for range coloring (both
+ * off for a date measure).
+ *
+ * @param dataOptions - The internal pivot data options.
+ * @returns The query's `rows`, `columns`, `values` and `grandTotals`.
+ */
 export const getPivotQueryOptions = (
   dataOptions: PivotTableDataOptionsInternal,
 ): Pick<ExecutePivotQueryParams, 'rows' | 'columns' | 'values' | 'grandTotals'> => {
@@ -115,20 +124,23 @@ export const getPivotQueryOptions = (
   return { rows, columns, values, grandTotals };
 };
 
-/**
- * A hook that returns the JAQL request object from pivot table props.
- */
-export const usePivotTableQuery = ({
-  dataSet,
-  dataOptionsInternal,
-  filters,
-  highlights,
-}: {
+type UsePivotTableQueryProps = {
   dataSet?: DataSource;
   dataOptionsInternal: PivotTableDataOptionsInternal;
   filters?: Filter[] | FilterRelations;
   highlights?: Filter[];
-}) => {
+};
+
+/**
+ * A hook that returns the JAQL request object from pivot table props.
+ *
+ * @param props - The data source, internal data options, filters and highlights of the pivot
+ *   table. Changes are debounced (200 ms) before the query is rebuilt.
+ * @returns The JAQL request captured before the query runs (`undefined` until the first one; the
+ *   same object while the request is unchanged), and the query's error, if it failed.
+ */
+export const usePivotTableQuery = (props: UsePivotTableQueryProps) => {
+  const { dataSet, dataOptionsInternal, filters, highlights } = props;
   const [jaql, setJaql] = useState<JaqlRequest | undefined>();
   const { rows, columns, values, grandTotals } = useMemo(
     () => getPivotQueryOptions(dataOptionsInternal),

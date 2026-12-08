@@ -1,6 +1,8 @@
 import type { Type } from '@angular/core';
 import { type PreactNode } from '@sisense/sdk-ui-preact/internal';
 
+import type { DynamicRenderer } from './dynamic-renderer.service';
+
 /**
  * A Preact component. Its render output matches the Preact-facing component interfaces, so a
  * component produced by `ComponentTranslator.toPreactComponent` can be handed to any of them
@@ -37,6 +39,10 @@ type PreactBackedComponentType<Props> = Type<Props> & {
  * {@link DynamicRenderer}, which recognizes it through {@link getPreactComponent} and renders the
  * Preact component behind it. Translating one back with `ComponentTranslator.toPreactComponent`
  * unwraps it to that Preact component instead of wrapping it a second time.
+ *
+ * @param preactComponent - The Preact component to wrap.
+ * @returns A new wrapper class on every call, named `PreactBacked(<component name>)`; callers that
+ *   need a stable identity cache it (as `ComponentTranslator` does).
  */
 export function wrapInAngularComponent<Props>(
   preactComponent: PreactComponent<Props>,
@@ -59,6 +65,9 @@ export function wrapInAngularComponent<Props>(
  * Preact-backed wrapper produced by {@link wrapInAngularComponent}.
  *
  * Checks for an own property, so a class extending a wrapper is not mistaken for one.
+ *
+ * @param component - The Angular component type to inspect.
+ * @returns The wrapped Preact component, or `undefined` for any other component type.
  */
 export function getPreactComponent<Props>(
   component: Type<Props>,

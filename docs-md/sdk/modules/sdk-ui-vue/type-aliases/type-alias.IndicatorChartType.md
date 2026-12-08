@@ -6,4 +6,4 @@ title: IndicatorChartType
 
 > **IndicatorChartType**: `"indicator"`
 
-Indicator chart types
+Indicator chart types.

@@ -10,6 +10,9 @@ import { useEffect, useRef } from 'react';
  * The latest `callback` identity is captured via a ref, so re-creating the
  * callback between renders never itself refires — only a rising edge of
  * `isReady` does.
+ *
+ * @param isReady - The widget's readiness signal.
+ * @param callback - Called on each rising edge; nothing happens while it is `undefined`.
  */
 export function useFireOnReady(isReady: boolean, callback: (() => void) | undefined): void {
   const callbackRef = useRef(callback);

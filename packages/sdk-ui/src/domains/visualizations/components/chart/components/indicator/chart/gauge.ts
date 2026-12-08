@@ -12,12 +12,15 @@ import { IndicatorHelper } from './indicator-helper.js';
 const $indicatorHelper = new IndicatorHelper();
 
 /**
- * Returns rounded downwards number with specified number of decimals.
+ * Returns a base size scaled by a relative size entry, rounded to the entry's decimals.
+ *
+ * @param value - The base size in px (the gauge height) that the ratio is applied to.
+ * @param measure - The relative size entry: `value` is the ratio of the base size and `decimals`
+ *   the number of decimals to keep.
+ * @returns The scaled size in px. `IndicatorHelper.floor` rounds to the nearest value with
+ *   `measure.decimals` decimals, it does not round down.
  */
-const getFloorValue = function (
-  value: number,
-  measure: { value: number; decimals: number },
-): number {
+const getFloorValue = function (value: number, measure: Omit<RelativeSize, 'key'>): number {
   return $indicatorHelper.floor(value * measure.value, measure.decimals);
 };
 
@@ -28,8 +31,21 @@ type RelativeSize = {
 };
 type MeasuresObject = Record<string, RelativeSize>;
 
+/** The space available for a gauge, and the optional sections that take part of its height. */
+type AvailableSpace = {
+  maxWidth: number;
+  maxHeight: number;
+  showTitle: boolean;
+  showSecondary: boolean;
+};
+
 /**
  * Returns measures object.
+ *
+ * @param measureKeys - The relative size keys the gauge layout fit check needs.
+ * @param relativeSizes - The relative size entries of the gauge options.
+ * @returns The first relative size entry for each key, indexed by key; a key with no entry is
+ *   left out.
  */
 function getMeasuresObject(measureKeys: string[], relativeSizes: RelativeSize[]): MeasuresObject {
   const measures: MeasuresObject = {};
@@ -49,11 +65,18 @@ function getMeasuresObject(measureKeys: string[], relativeSizes: RelativeSize[])
 
 /**
  * Returns the biggest possible base measure.
+ *
+ * @param measures - The relative size entries the layout fit check needs, indexed by key.
+ * @param gaugeHeights - The candidate gauge heights in px, biggest first.
+ * @param options - The space available in the container: `maxWidth` and `maxHeight` in px, and
+ *   `showTitle` / `showSecondary`, which add the title and secondary sections to the height.
+ * @returns The first candidate whose gauge, sections and margins fit the available space, with
+ *   `maxWidth` / `maxHeight` set to that space minus the margins, or `null` when none fits.
  */
 function getBiggestPossibleBaseMeasure(
   measures: MeasuresObject,
   gaugeHeights: BaseMeasure[],
-  options: { maxWidth: number; maxHeight: number; showTitle: boolean; showSecondary: boolean },
+  options: AvailableSpace,
 ): BaseMeasure | null {
   const { maxWidth, maxHeight, showTitle, showSecondary } = options;
   for (let index = 0; index < gaugeHeights.length; index++) {
@@ -94,9 +117,21 @@ function getBiggestPossibleBaseMeasure(
   return null;
 }
 
+/**
+ * Canvas renderer of the gauge indicator: a half-circle dial with a needle, between brackets,
+ * with an optional title above and an optional secondary value below.
+ */
 export class Gauge {
   /**
    * Returns base measure data.
+   *
+   * @param data - The indicator data; its `showTitle` / `showSecondary` flags decide which
+   *   sections need room.
+   * @param options - The gauge chart options with the candidate gauge heights and relative sizes.
+   * @param container - The element the indicator is rendered in; its client size is the space
+   *   available.
+   * @returns The biggest gauge height that fits the container, or `null` when the options have no
+   *   gauge heights or none fits; the caller then falls back to the ticker view.
    */
   getBaseMeasure(
     data: IndicatorLegacyChartDataOptions,
@@ -127,10 +162,13 @@ export class Gauge {
   /**
    * Renders indicator gauge widget.
    *
-   * @param {HTMLElement} canvas
-   * @param {object} data
-   * @param {object} options
-   * @param {object} baseMeasure
+   * Mutates `options`: it stores the resolved layout (gauge height, size, fit text measures, canvas
+   * width and height) on it before drawing.
+   *
+   * @param canvas - The canvas to size and draw on.
+   * @param data - The indicator data: texts, values, min / max and section flags.
+   * @param options - The gauge chart options, with the relative sizes already resolved to px.
+   * @param baseMeasure - The gauge height and size name chosen by `getBaseMeasure`.
    */
   render(
     canvas: HTMLCanvasElement,
@@ -174,9 +212,11 @@ export class Gauge {
   /**
    * Returns fit title measure data.
    *
-   * @param ctx
-   * @param data
-   * @param options
+   * @param ctx - The canvas context used to measure the text.
+   * @param data - The indicator data with the title text.
+   * @param options - The gauge chart options with the title font, margins and available width.
+   * @returns The title string, cut with an ellipsis when it does not fit, and its width in px
+   *   including the brackets and horizontal margins.
    */
   getFitTitleMeasure(
     ctx: CanvasRenderingContext2D,
@@ -201,9 +241,11 @@ export class Gauge {
   /**
    * Returns fit value measure data.
    *
-   * @param ctx
-   * @param data
-   * @param options
+   * @param ctx - The canvas context used to measure the text.
+   * @param data - The indicator data with the formatted value text.
+   * @param options - The gauge chart options with the value font and available width.
+   * @returns The value string, cut with an ellipsis when it does not fit, and its width in px
+   *   including the bracket lines.
    */
   getFitValueMeasure(
     ctx: CanvasRenderingContext2D,
@@ -226,11 +268,13 @@ export class Gauge {
   }
 
   /**
-   * Returns fit value measure data.
+   * Returns fit secondary measure data.
    *
-   * @param ctx
-   * @param data
-   * @param options
+   * @param ctx - The canvas context used to measure the text.
+   * @param data - The indicator data with the secondary title and value texts.
+   * @param options - The gauge chart options with the secondary fonts, divider and available width.
+   * @returns The secondary title and value strings, each cut with an ellipsis when it does not fit
+   *   (the value is fitted first), and their combined width in px including brackets and divider.
    */
   getFitSecondaryMeasure(
     ctx: CanvasRenderingContext2D,
@@ -265,8 +309,10 @@ export class Gauge {
   /**
    * Returns canvas width.
    *
-   * @param data
-   * @param options
+   * @param data - The indicator data, used to tell whether a fit text measure was cut.
+   * @param options - The gauge chart options with the fit text measures already set.
+   * @returns The canvas width in px: the widest of the gauge and the fit texts, or the whole
+   *   available width when the widest text had to be cut.
    */
   getCanvasWidth(
     data: IndicatorLegacyChartDataOptions,
@@ -304,11 +350,11 @@ export class Gauge {
   }
 
   /**
-   * Draws indicator numeric bar widget.
+   * Draws the gauge indicator.
    *
-   * @param ctx
-   * @param data
-   * @param options
+   * @param ctx - The canvas context to draw on.
+   * @param data - The indicator data: texts, values, min / max and section flags.
+   * @param options - The gauge chart options with the resolved layout set by `render`.
    */
   draw(
     ctx: CanvasRenderingContext2D,
@@ -334,8 +380,8 @@ export class Gauge {
   /**
    * Clears the canvas.
    *
-   * @param ctx
-   * @param options
+   * @param ctx - The canvas context to clear.
+   * @param options - The gauge chart options with the background color and canvas size in px.
    */
   clearCanvas(ctx: CanvasRenderingContext2D, options: LegacyIndicatorChartOptions | any) {
     ctx.fillStyle = options.backgroundColor;
@@ -345,8 +391,10 @@ export class Gauge {
   /**
    * Draws the title section.
    *
-   * @param ctx
-   * @param options
+   * Moves `options.offsetY` down by the title section height.
+   *
+   * @param ctx - The canvas context to draw on.
+   * @param options - The gauge chart options with the title font, color and fit title measure.
    */
   drawTitle(ctx: CanvasRenderingContext2D, options: LegacyIndicatorChartOptions | any) {
     ctx.font = options.titleFont;
@@ -365,9 +413,12 @@ export class Gauge {
   /**
    * Draws the gauge section.
    *
-   * @param ctx
-   * @param data
-   * @param options
+   * Sets the gauge center and needle angle on `options`, then moves `options.offsetY` down by the
+   * gauge height.
+   *
+   * @param ctx - The canvas context to draw on.
+   * @param data - The indicator data: value, min / max, skin, conditions and tick / label flags.
+   * @param options - The gauge chart options with the resolved layout.
    */
   drawGauge(
     ctx: CanvasRenderingContext2D,
@@ -400,9 +451,9 @@ export class Gauge {
   /**
    * Draws the value section.
    *
-   * @param ctx
-   * @param data
-   * @param options
+   * @param ctx - The canvas context to draw on.
+   * @param data - The indicator data.
+   * @param options - The gauge chart options with the value font, color and fit value measure.
    */
   drawValue(
     ctx: CanvasRenderingContext2D,
@@ -430,8 +481,8 @@ export class Gauge {
   /**
    * Draws the secondary section.
    *
-   * @param ctx
-   * @param options
+   * @param ctx - The canvas context to draw on.
+   * @param options - The gauge chart options with the secondary fonts, colors and fit measure.
    */
   drawSecondary(ctx: CanvasRenderingContext2D, options: LegacyIndicatorChartOptions | any) {
     const y = options.height - options.secBottomMargin;
@@ -452,9 +503,9 @@ export class Gauge {
   /**
    * Draws the left and right brackets.
    *
-   * @param ctx
-   * @param data
-   * @param options
+   * @param ctx - The canvas context to draw on.
+   * @param data - The indicator data; its section flags set where the brackets start and end.
+   * @param options - The gauge chart options with the bracket color, width and canvas size in px.
    */
   drawBrackets(
     ctx: CanvasRenderingContext2D,
@@ -489,8 +540,10 @@ export class Gauge {
   /**
    * Returns the gauge needle angle.
    *
-   * @param data
-   * @param options
+   * @param data - The indicator data with the value, min and max.
+   * @param options - The gauge chart options with the start / end angles and overshoot.
+   * @returns The needle angle in degrees, clockwise from the left horizontal; a value outside
+   *   min / max points `overDegrees` past the start or end angle.
    */
   getNeedleAngle(
     data: IndicatorLegacyChartDataOptions,
@@ -512,10 +565,12 @@ export class Gauge {
   /**
    * Returns the angle according to the passed value, min and max arguments.
    *
-   * @param options
-   * @param value
-   * @param min
-   * @param max
+   * @param options - The gauge chart options with the start and end angles in degrees.
+   * @param value - The value to place on the dial.
+   * @param min - The value at the start angle.
+   * @param max - The value at the end angle.
+   * @returns The angle in degrees, interpolated linearly between the start and end angles; not
+   *   clamped, so a value outside min / max lands outside the dial.
    */
   getAngle(
     options: LegacyIndicatorChartOptions | any,
@@ -531,9 +586,13 @@ export class Gauge {
   /**
    * Draws conditional dial section.
    *
-   * @param ctx
-   * @param data
-   * @param options
+   * Paints the whole dial in the default dial color, then paints each condition's range in its
+   * color, last condition first, so the first condition wins where ranges overlap.
+   *
+   * @param ctx - The canvas context to draw on.
+   * @param data - The indicator data with min / max and the color conditions (operator, threshold
+   *   and color).
+   * @param options - The gauge chart options with the angles, gauge center and default dial color.
    */
   drawConditionalDial(
     ctx: CanvasRenderingContext2D,
@@ -652,9 +711,11 @@ export class Gauge {
   /**
    * Draws simple dial section.
    *
-   * @param ctx
-   * @param data
-   * @param options
+   * The arc up to the needle is opaque and the rest uses `gaugeOpacity`.
+   *
+   * @param ctx - The canvas context to draw on.
+   * @param data - The indicator data.
+   * @param options - The gauge chart options with the angles, needle angle and value color.
    */
   drawSimpleDial(
     ctx: CanvasRenderingContext2D,
@@ -685,11 +746,11 @@ export class Gauge {
   /**
    * Draws the gauge arc section.
    *
-   * @param ctx
-   * @param options
-   * @param startAngleRad
-   * @param endAngleRad
-   * @param color
+   * @param ctx - The canvas context to draw on.
+   * @param options - The gauge chart options with the gauge center and inner / outer radii in px.
+   * @param startAngleRad - The start angle of the band in radians, in canvas arc coordinates.
+   * @param endAngleRad - The end angle of the band in radians, in canvas arc coordinates.
+   * @param color - The CSS color that fills the band.
    */
   drawArc(
     ctx: CanvasRenderingContext2D,
@@ -721,9 +782,12 @@ export class Gauge {
   /**
    * Draws the gauge ticks.
    *
-   * @param ctx
-   * @param data
-   * @param options
+   * The tick under the needle, or the last tick when the needle is past it, is painted in the
+   * value color; the others use the tick color.
+   *
+   * @param ctx - The canvas context to draw on.
+   * @param data - The indicator data with the value color.
+   * @param options - The gauge chart options with the angles, tick increment, radius and color.
    */
   drawTicks(
     ctx: CanvasRenderingContext2D,
@@ -755,8 +819,8 @@ export class Gauge {
   /**
    * Draws the gauge needle.
    *
-   * @param {object} ctx
-   * @param {object} options
+   * @param ctx - The canvas context to draw on.
+   * @param options - The gauge chart options with the needle angle, size, color and gauge center.
    */
   drawNeedle(ctx: CanvasRenderingContext2D, options: LegacyIndicatorChartOptions | any) {
     const needleAngleRad = $indicatorHelper.degToRad(options.needleAngle);
@@ -783,9 +847,9 @@ export class Gauge {
   /**
    * Draws the gauge labels.
    *
-   * @param ctx
-   * @param data
-   * @param options
+   * @param ctx - The canvas context to draw on.
+   * @param data - The indicator data with the formatted min and max texts.
+   * @param options - The gauge chart options with the label font, color and margin.
    */
   drawLabels(
     ctx: CanvasRenderingContext2D,

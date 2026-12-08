@@ -9,6 +9,11 @@ import MuiTypography, {
 import { EmotionCacheProvider } from '../common/emotion-cache-provider';
 import { type TypographyTheme, typographyTheme } from './themes';
 
+/**
+ * Props of `Typography`: MUI `Typography` props and `span` attributes, a `dataTestId`, and an
+ * optional full MUI theme that replaces (is not merged with) the default `typographyTheme`, which
+ * defines the styleguide variants such as `bodyUI`.
+ */
 export type TypographyProps = MuiTypographyProps & {
   theme?: TypographyTheme;
   dataTestId?: string;

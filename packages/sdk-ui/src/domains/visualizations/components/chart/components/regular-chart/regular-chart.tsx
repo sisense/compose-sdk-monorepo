@@ -52,15 +52,26 @@ Roughly speaking, there are 10 steps to transform chart props to highcharts opti
   10. Apply themeSettings to highcharts options
 */
 
-/** Function to check if chart type is rerendered on resize. */
+/**
+ * Checks whether a chart type is drawn again on every container resize.
+ *
+ * @param chartType - The chart type.
+ * @returns `true` for the indicator, which draws on a fixed-size canvas.
+ */
 const shouldRerenderOnResize = (chartType: ChartType) => {
   return chartType === 'indicator';
 };
 
 /**
+ * Renders a chart of any type that does not need trend or forecast retries.
  *
- * @param props
- * @returns
+ * It translates the data options, loads the data (from a data source or from `Data`), prepares the
+ * chart data, then draws it with the chart type's renderer inside a container that tracks its size.
+ * It shows a loading indicator, a "no results" overlay when there is no data or no data options,
+ * and fires `onDataReady` and `onReady`.
+ *
+ * @param props - The chart props.
+ * @returns The chart, or `null` when there is nothing to render yet.
  */
 export const RegularChart = (props: RegularChartProps) => {
   const {
@@ -266,7 +277,12 @@ export const RegularChart = (props: RegularChartProps) => {
   );
 };
 
-/** Type guard for Data. */
+/**
+ * Checks whether a value is explicit `Data`: an object with `columns` and `rows` arrays.
+ *
+ * @param data - The value to check, usually a chart's `dataSet`.
+ * @returns `true` when the value is `Data` rather than a data source.
+ */
 export function isData(data: any): data is Data {
   return (
     data &&

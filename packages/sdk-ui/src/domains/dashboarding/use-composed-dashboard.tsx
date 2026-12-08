@@ -1,14 +1,22 @@
-import { useCallback, useMemo, useReducer } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
 
 import type { Filter, FilterRelations } from '@sisense/sdk-data';
+import isEqual from 'lodash-es/isEqual';
+import { v4 as uuid } from 'uuid';
 
 import {
+  claimFilterWidgetFilters,
   type FilterWidgetLinks,
+  type FilterWidgetPeer,
+  isClaimedElsewhereBy,
   resolveFilterWidgetDimensionFilters,
 } from '@/domains/dashboarding/common-filters/filter-widget-connector.js';
 import { withExcludedDateLevels } from '@/domains/dashboarding/common-filters/filter-widget-date-levels.js';
+import { followedFilterWidgetUpdates } from '@/domains/dashboarding/common-filters/followed-filter-widget-updates.js';
+import { planSelectionFilterWidgets } from '@/domains/dashboarding/common-filters/selection-filter-widgets.js';
 import { useCommonFilters } from '@/domains/dashboarding/common-filters/use-common-filters.js';
 import {
+  FILTER_WIDGET_CELL_SIZE,
   useConvertFilterToWidget,
   type UseConvertFilterToWidgetParams,
   type UseConvertFilterToWidgetResult,
@@ -20,6 +28,10 @@ import {
   useDuplicateWidgetMenuItem,
 } from '@/domains/dashboarding/hooks/duplicate-widget/use-duplicate-widget-menu-item.js';
 import { useWidgetRenaming } from '@/domains/dashboarding/hooks/rename-widget/use-widget-renaming.js';
+import {
+  useDeferredFilters,
+  type UseDeferredFiltersResult,
+} from '@/domains/dashboarding/hooks/use-deferred-filters.js';
 import { useJtdInternal } from '@/domains/dashboarding/hooks/use-jtd.js';
 import { useTabber } from '@/domains/dashboarding/hooks/use-tabber.js';
 import { useWidgetCsvDownload } from '@/domains/dashboarding/hooks/use-widget-csv-download.js';
@@ -37,6 +49,7 @@ import { useDashboardStoreSelector } from '@/domains/dashboarding/state/use-dash
 import {
   withResolvedWidgetDataSource,
   withWidgetAppendedToPanelLayout,
+  withWidgetPrependedToPanelLayout,
 } from '@/domains/dashboarding/utils.js';
 import { withNarrativeSiblings } from '@/domains/narrative/core/with-narrative-siblings.js';
 import type { WidgetChangeEvent } from '@/domains/widgets/change-events';
@@ -57,6 +70,7 @@ import { getFiltersArray } from '@/shared/utils/filter-relations.js';
 
 import { DashboardModule } from './dashboard-module/dashboard-module.js';
 import type { DashboardPersistenceManager } from './persistence/types.js';
+import { useSelectionAddsFilterWidgets } from './selection-adds-filter-widgets.js';
 import type { DashboardChangeEvent, DashboardConfig, DashboardProps } from './types.js';
 
 function widgetExistsInLayout(layout: WidgetsPanelLayout, widgetId: string): boolean {
@@ -165,6 +179,9 @@ export type UseComposedDashboardOptions = {
   /**
    * Receives the dashboard's controller when it is ready, and `null` when it is disposed (on
    * unmount or when the dashboard identity changes).
+   * A new callback on a live dashboard receives the same controller, once; the callback it replaces
+   * receives nothing more, not even the later `null`. Pass a stable callback (from `useCallback`):
+   * an inline function is a new callback on each render and receives the controller after each one.
    *
    * @sisenseInternal
    */
@@ -189,6 +206,27 @@ export type UseComposedDashboardOptions = {
    * @internal
    */
   layoutOverride?: WidgetsPanelLayout;
+  /**
+   * Receives whether filter changes are waiting to be applied, whenever that changes — possible
+   * while `config.filtersPanel.updateOnEveryChange` is off.
+   *
+   * @internal
+   */
+  onPendingFiltersChange?: (hasPendingChanges: boolean) => void;
+  /**
+   * Hold filter changes back while `config.filtersPanel.updateOnEveryChange` is off. Only a caller
+   * that shows the way to apply them — `Dashboard`, with its update ball — can ask for it; for any
+   * other, a change applies at once whatever the dashboard's setting says.
+   *
+   * @internal
+   */
+  deferFilterChanges?: boolean;
+  /**
+   * Receives the value the user switched "update on every change" to.
+   *
+   * @internal
+   */
+  onUpdateOnEveryChangeChange?: (updateOnEveryChange: boolean) => void;
 };
 
 /**
@@ -228,9 +266,21 @@ export type ComposedDashboardResult<D extends ComposableDashboardProps | Dashboa
    * @internal
    */
   convertFilterToWidget: UseConvertFilterToWidgetResult;
+
+  /**
+   * The filters as the user sees them, and the controls over the changes the dashboard holds back
+   * until the user applies them (`config.filtersPanel.updateOnEveryChange` off). While nothing is
+   * held back, `filters` are the dashboard's own and `setFilters` applies at once.
+   *
+   * @internal
+   */
+  deferredFilters: UseDeferredFiltersResult;
 };
 
 const selectDocument = (state: DashboardStoreState) => state.document;
+
+/** The action that changes one widget's props. */
+const WIDGET_UPDATE = 'widget/update';
 
 const logDispatchError = (error: unknown) => {
   console.error('[useComposedDashboard] Dashboard change failed:', error);
@@ -258,6 +308,9 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
     userAuth,
     controller: externalController,
     layoutOverride,
+    onPendingFiltersChange,
+    onUpdateOnEveryChangeChange,
+    deferFilterChanges = false,
   } = options;
   // The dashboard state lives in a per-instance store; props are synced into it ("props win").
   const { store, controller } = useDashboardRuntime(initialDashboard, {
@@ -278,6 +331,7 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
     [dispatchInternal],
   );
   const { app } = useSisenseContext();
+  const selectionAddsFilterWidgets = useSelectionAddsFilterWidgets();
   const widgetRegistry = useWidgetDefinitionRegistry();
 
   const widgets = useMemo(() => [...document.widgets], [document.widgets]);
@@ -309,14 +363,93 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
     [openMenu],
   );
   // Common filters logic, controlled by the document
+  // A filter widget dimension whose filter something else changed — a selection in a chart, a
+  // restored default — takes the type that shows it in the same change, so the type is the widget's
+  // own from then on and stays when the filter is cleared.
+  // The filters a selection wrote, from the selection until they are applied, and what to do then.
+  const writtenBySelectionRef = useRef<Map<string, unknown>>(new Map());
+  const onSelectionAppliedRef = useRef<
+    ((written: ReadonlyMap<string, unknown>, applied: readonly Filter[]) => void) | null
+  >(null);
   const setDocumentFilters = useCallback(
-    (filters: Filter[] | FilterRelations) =>
-      dispatch({ type: 'filters/set', payload: { filters } }),
-    [dispatch],
+    (filters: Filter[] | FilterRelations) => {
+      const {
+        widgets: documentWidgets,
+        widgetsOptions: documentWidgetsOptions,
+        layout: documentLayout,
+      } = store.getState().document;
+      // The widgets the dashboard shows, as the render resolves them: one left out of the layout
+      // claims nothing.
+      const shownLayout = layoutOverride ?? documentLayout;
+      // The filters as applied and what a selection wrote, both taken before the dispatch below: a
+      // host notified inside it may write the filters back in its own form, even through this
+      // function, and the selection is checked against these, not against the host's form.
+      const appliedFilters = getFiltersArray(filters);
+      const written = writtenBySelectionRef.current;
+      writtenBySelectionRef.current = new Map();
+      const updates = followedFilterWidgetUpdates(
+        documentWidgets.filter((widget) => widgetExistsInLayout(shownLayout, widget.id)),
+        documentWidgetsOptions,
+        appliedFilters,
+      );
+      const setFilters = { type: 'filters/set', payload: { filters } } as const;
+      dispatch(
+        updates.length
+          ? {
+              type: 'batch',
+              payload: {
+                actions: [
+                  setFilters,
+                  ...updates.map((payload) => ({ type: WIDGET_UPDATE, payload } as const)),
+                ],
+              },
+            }
+          : setFilters,
+      );
+      // What a selection wrote is applied now: let it add its filter widgets.
+      onSelectionAppliedRef.current?.(written, appliedFilters);
+    },
+    [store, dispatch, layoutOverride],
+  );
+  // Changes the panel and the filter widgets make are held back from the widgets while the dashboard
+  // does not update on every change; the widgets keep the filters last applied.
+  const deferredFilters = useDeferredFilters({
+    appliedFilters: document.filters,
+    applyFilters: setDocumentFilters,
+    updateOnEveryChange: deferFilterChanges
+      ? config?.filtersPanel?.updateOnEveryChange ?? true
+      : true,
+    onPendingChange: onPendingFiltersChange,
+    onUpdateOnEveryChangeChange,
+  });
+  // A selection's filters are the ones it adds or changes, as it writes them; they get filter
+  // widgets once applied. A selection made while changes wait is ignored, so nothing is recorded.
+  const { viewFilters, setFiltersFromSelection, hasPendingChanges } = deferredFilters;
+  const setFiltersFromSelectionTracked = useCallback(
+    (next: Filter[] | FilterRelations) => {
+      if (!hasPendingChanges) {
+        const before = new Map(
+          getFiltersArray(viewFilters).map((filter) => [filter.config.guid, filter.jaql()]),
+        );
+        getFiltersArray(next).forEach((filter) => {
+          const jaql = filter.jaql();
+          if (!isEqual(before.get(filter.config.guid), jaql)) {
+            writtenBySelectionRef.current.set(filter.config.guid, jaql);
+          }
+        });
+      }
+      setFiltersFromSelection(next);
+    },
+    [viewFilters, setFiltersFromSelection, hasPendingChanges],
   );
   const { filters: commonFilters, connectToWidgetProps } = useCommonFilters({
     filters: document.filters,
     setFilters: setDocumentFilters,
+    filterWidgets: {
+      filters: deferredFilters.viewFilters,
+      setFilters: deferredFilters.setFilters,
+    },
+    setFiltersFromSelection: setFiltersFromSelectionTracked,
     openMenu,
     onBeforeMenuOpen: onBeforeInnerWidgetMenuOpen,
   });
@@ -348,7 +481,7 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
         }
         const currentWidget = currentWidgets[index];
         dispatch({
-          type: 'widget/update',
+          type: WIDGET_UPDATE,
           payload: {
             widgetId: currentWidget.id,
             delta: widgetChangeEventToDelta(event, currentWidget),
@@ -428,12 +561,33 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
     [widgetsWithDownloadExcel, isEditing],
   );
 
+  // The dashboard's filter widgets with their stored types: a dimension follows only a filter
+  // none of the others holds.
+  const filterWidgetPeers = useMemo<FilterWidgetPeer[]>(
+    () =>
+      widgetsWithTitleBar
+        .filter(isFilterWidgetProps)
+        .filter((w) => widgetExistsInLayout(widgetsLayout, w.id))
+        .map((w) => ({
+          widgetId: w.id,
+          dimensions: getFilterWidgetDimensions(w),
+          links: widgetsOptions[w.id]?.filterWidgetOptions,
+        })),
+    [widgetsWithTitleBar, widgetsLayout, widgetsOptions],
+  );
+  // The filters those dimensions hold before any follows — what the filter widgets show.
+  const filterWidgetClaims = useMemo(
+    () => claimFilterWidgetFilters(getFiltersArray(deferredFilters.viewFilters), filterWidgetPeers),
+    [deferredFilters.viewFilters, filterWidgetPeers],
+  );
+
   // Connect common filters to widgets
   const widgetsWithCommonFilters = useMemo(() => {
     // Pass 1: connect all widgets (resolves linked filters into FilterWidget props)
     const connected = widgetsWithTitleBar.map((widget) =>
       connectToWidgetProps(widget, {
         ...widgetsOptions[widget.id]?.filtersOptions,
+        filterWidgetClaims: { widgetId: widget.id, claims: filterWidgetClaims },
         filterWidgetOptions: widgetsOptions[widget.id]?.filterWidgetOptions,
         setFilterWidgetOptions: (opts: FilterWidgetLinks) =>
           dispatch({
@@ -445,8 +599,17 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
 
     // Pass 2: hide date granularities already claimed by other dashboard filters or other
     // FilterWidgets (an empty FilterWidget has no filter, but its level is still taken)
-    return connected.map(withExcludedDateLevels(getFiltersArray(commonFilters), connected));
-  }, [widgetsWithTitleBar, widgetsOptions, connectToWidgetProps, dispatch, commonFilters]);
+    return connected.map(
+      withExcludedDateLevels(getFiltersArray(deferredFilters.viewFilters), connected),
+    );
+  }, [
+    widgetsWithTitleBar,
+    widgetsOptions,
+    filterWidgetClaims,
+    connectToWidgetProps,
+    dispatch,
+    deferredFilters.viewFilters,
+  ]);
 
   const widgetsWithFilterAndJtd = useMemo(() => {
     return widgetsWithCommonFilters.map((widget: WidgetProps) => connectToWidgetPropsJtd(widget));
@@ -487,22 +650,19 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
 
   // Guids of filters claimed by FilterWidgets in the layout; the panel renders them read-only.
   const filterWidgetLinkedIds = useMemo<string[]>(() => {
-    const allFilters = getFiltersArray(commonFilters);
-    return finalWidgets
-      .filter(isFilterWidgetProps)
-      .filter((w) => widgetExistsInLayout(finalWidgetsLayout, w.id))
-      .flatMap((w) => {
-        // Same resolution rule as the FilterWidget connector: attribute identity is
-        // authoritative, the guid link only a re-validated hint — covers externally
-        // created filters and stale links after an attribute edit.
-        // Every dimension's filter.
-        return resolveFilterWidgetDimensionFilters(
-          allFilters,
-          getFilterWidgetDimensions(w),
-          widgetsOptions[w.id]?.filterWidgetOptions,
-        ).flatMap((filter) => (filter ? [filter.config.guid] : []));
-      });
-  }, [finalWidgets, finalWidgetsLayout, widgetsOptions, commonFilters]);
+    const allFilters = getFiltersArray(deferredFilters.viewFilters);
+    // Same resolution rule as the FilterWidget connector: attribute identity is authoritative,
+    // the guid link only a re-validated hint, and a filter a dimension follows is its own —
+    // covers externally created filters and stale links after an attribute edit.
+    // Every dimension's filter.
+    return filterWidgetPeers
+      .filter((peer) => widgetExistsInLayout(finalWidgetsLayout, peer.widgetId))
+      .flatMap((peer) =>
+        resolveFilterWidgetDimensionFilters(allFilters, peer.dimensions, peer.links, (index) =>
+          isClaimedElsewhereBy(filterWidgetClaims, peer.widgetId, index),
+        ).flatMap((filter) => (filter ? [filter.config.guid] : [])),
+      );
+  }, [filterWidgetPeers, filterWidgetClaims, finalWidgetsLayout, deferredFilters.viewFilters]);
 
   // Hook-API facades (Angular, Vue) settle a call on the hook's next render. A call that changes
   // nothing or is rejected commits no state, so it asks for a render itself.
@@ -557,12 +717,102 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
     [addDuplicatedWidget, dashboardDefaultDataSource, app, widgetRegistry, widgetsLayout],
   );
   const editModeConfig = initialDashboard.config?.widgetsPanel?.editMode;
+
+  // A selection adds filter widgets for the filters it wrote, for any user and outside edit mode,
+  // but not while changes are applied as a batch: the add would save the unapplied layout and
+  // clear its history. One selection at a time, so two quick ones cannot create two widgets.
+  // Only while the instance allows it (off without an app) and no provider above turned it off.
+  const addsFilterWidgets = Boolean(
+    app?.settings.filterWidgetCreateOnSelectionEnabled === true &&
+      selectionAddsFilterWidgets &&
+      !(isEditing && editModeConfig?.applyChangesAsBatch?.enabled),
+  );
+  const selectionQueueRef = useRef<Promise<void>>(Promise.resolve());
+  // What queued work reads when its turn comes, not when it was queued: whether additions are still
+  // allowed (batch editing may have started meanwhile) and the layout the dashboard shows.
+  const addsFilterWidgetsRef = useRef(addsFilterWidgets);
+  const layoutOverrideRef = useRef(layoutOverride);
+  useEffect(() => {
+    addsFilterWidgetsRef.current = addsFilterWidgets;
+    layoutOverrideRef.current = layoutOverride;
+    // Plans from the dashboard as it is once the previous selection's widgets are saved.
+    const addFilterWidgets = async (written: ReadonlySet<string>) => {
+      if (!addsFilterWidgetsRef.current) return;
+      const { document: current } = store.getState();
+      // A filter removed while an earlier selection's widgets were saved adds nothing; one a host
+      // wrote back in its own form still does (the planner skips one cleared to include-all).
+      const present = new Set(getFiltersArray(current.filters).map((filter) => filter.config.guid));
+      const writtenGuids = new Set([...written].filter((guid) => present.has(guid)));
+      if (!writtenGuids.size) return;
+      const changes = planSelectionFilterWidgets({
+        widgets: current.widgets,
+        widgetsOptions: current.widgetsOptions,
+        // The layout the dashboard shows: a filter widget a pending draft removed shows nothing.
+        layout: layoutOverrideRef.current ?? current.layout,
+        filters: getFiltersArray(current.filters),
+        writtenGuids,
+        defaultDataSource: dashboardDefaultDataSource ?? app?.defaultDataSource,
+        createId: uuid,
+      });
+      for (const change of changes) {
+        // Checked before every write: one that waited for the previous may find additions off.
+        if (!addsFilterWidgetsRef.current) return;
+        if (change.kind === 'update') {
+          await dispatchInternal({
+            type: WIDGET_UPDATE,
+            payload: { widgetId: change.widgetId, delta: change.delta },
+          });
+        } else {
+          const widget = withResolvedWidgetDataSource({
+            fallbackDataSources: [dashboardDefaultDataSource, app?.defaultDataSource],
+            registry: widgetRegistry,
+          })(change.widget);
+          // Into the saved layout, never a pending draft's: the add saves the layout it is given.
+          await addDuplicatedWidget(widget, {
+            widgetsPanelLayout: withWidgetPrependedToPanelLayout(
+              widget.id,
+              FILTER_WIDGET_CELL_SIZE,
+            )(store.getState().document.layout),
+            widgetOptions: change.widgetOptions,
+          });
+        }
+      }
+    };
+    onSelectionAppliedRef.current = (written, appliedFilters) => {
+      if (!written.size || !addsFilterWidgets) return;
+      // Only what the selection wrote is applied now: a held selection the dashboard dropped, or a
+      // filter changed since by another route, adds nothing. Checked against the filters as they
+      // were applied, so a host that writes them back in its own form — even from inside the
+      // dispatch — does not drop the selection.
+      const applied = new Map(appliedFilters.map((filter) => [filter.config.guid, filter.jaql()]));
+      const writtenGuids = new Set(
+        [...written]
+          .filter(([guid, jaql]) => isEqual(applied.get(guid), jaql))
+          .map(([guid]) => guid),
+      );
+      if (!writtenGuids.size) return;
+      selectionQueueRef.current = selectionQueueRef.current
+        .then(() => addFilterWidgets(writtenGuids))
+        .catch(logDispatchError);
+    };
+  }, [
+    addsFilterWidgets,
+    layoutOverride,
+    store,
+    dispatchInternal,
+    addDuplicatedWidget,
+    dashboardDefaultDataSource,
+    app,
+    widgetRegistry,
+  ]);
   const convertFilterToWidget = useConvertFilterToWidget({
     enabled: Boolean(
       initialDashboard.config?.filtersPanel?.actions?.convertToWidget?.enabled &&
         editModeConfig?.enabled &&
         isEditing &&
-        !editModeConfig.applyChangesAsBatch?.enabled,
+        !editModeConfig.applyChangesAsBatch?.enabled &&
+        // It writes the applied filters, which unapplied changes would be lost under.
+        !deferredFilters.hasPendingChanges,
     ),
     filters: commonFilters,
     linkedFilterIds: filterWidgetLinkedIds,
@@ -598,6 +848,7 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
     filterWidgetLinkedIds,
     controller,
     convertFilterToWidget,
+    deferredFilters,
   };
 }
 
@@ -638,9 +889,9 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
  *   export default CodeExample;
  * ```
  * @template {D extends ComposableDashboardProps | DashboardProps} D - The type parameter for a dashboard properties, restricted to ComposableDashboardProps or DashboardProps.
- * @param {D} initialDashboard - Set of properties for the Dashboard component.
- * @param {UseComposedDashboardOptions} [options] - Options for the composable.
- * @return {ComposedDashboardResult} An object containing the composed dashboard and APIs to interact with it.
+ * @param initialDashboard - Set of properties for the Dashboard component.
+ * @param options - Options for the composable.
+ * @return An object containing the composed dashboard and APIs to interact with it.
  * @group Dashboards
  * @public
  */

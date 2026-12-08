@@ -17,7 +17,12 @@ const column = (name: string): FormulaColumn => ({
     dataSource: { title: 'Sample ECommerce', live: false },
   }),
 });
-const columns = [column('Cost'), column('My Formula (new name)'), column('Cost (USD')];
+const columns = [
+  column('Cost'),
+  column('My Formula (new name)'),
+  column('Cost (USD'),
+  column('Sales [EU]'),
+];
 
 const errors = (text: string) =>
   validateFormula(text, catalog, columns)
@@ -28,6 +33,11 @@ describe('validateFormula', () => {
   it('reads a token as a name, whatever it holds', () => {
     expect(errors('[My Formula (new name)] * 2')).toEqual([]);
     expect(errors('Sum([Cost (USD])')).toEqual([]);
+  });
+
+  it('reads square brackets that nest inside a token as part of its name', () => {
+    expect(errors('Sum([Sales [EU]]) * 2')).toEqual([]);
+    expect(errors('Sum([Sales [EU]) * 2')).toEqual(['Unclosed bracket']);
   });
 
   it('reads a keyword before a parenthesis as a group, not a call', () => {

@@ -1,4 +1,4 @@
-import { CALCULATED_DIMENSION_JAQL_TYPE, type Column, type DateLevelJaql } from '@sisense/sdk-data';
+import { type Column } from '@sisense/sdk-data';
 import { type JaqlPanel, UserType } from '@sisense/sdk-pivot-query-client';
 import { type PivotTreeNode } from '@sisense/sdk-pivot-ui';
 
@@ -16,8 +16,27 @@ import { formatDatetimeString } from '@/shared/formatters/format-datetime-string
 import { parseCalculatedDimensionDateText } from '@/shared/formatters/parse-calculated-dimension-date-text';
 
 import type { HeaderCellFormatter } from '../types.js';
-import { getDateFormatConfig, getPivotDataOptionByJaqlIndex } from '../utils.js';
+import {
+  getDateFormatConfig,
+  getPivotDataOptionByJaqlIndex,
+  isLeveledCalculatedDimensionJaql,
+} from '../utils.js';
 
+/**
+ * Creates the pivot header-cell formatter that writes each header's display text.
+ *
+ * The returned formatter mutates the cell's `content`: a numeric header is number-formatted with
+ * the dimension's `numberFormatConfig`, a datetime header is masked with the dimension's date
+ * format, and anything else is shown as is. Measure, corner and unmatched headers keep their raw
+ * value. An empty result is replaced by the "not available" placeholder, and a dimension marked
+ * `isHtml` gets `contentType = 'html'`.
+ *
+ * @param dataOptions - The pivot data options, used to find the dimension behind each header.
+ * @param dateFormatter - Formats datetime header values.
+ * @param defaultNumberFormattingEnabled - Whether a numeric header with no number format of its
+ *   own still gets the default number formatting.
+ * @returns A header-cell formatter, run on the data service's cell-format event.
+ */
 export const createHeaderCellValueFormatter = (
   dataOptions: PivotTableDataOptions,
   dateFormatter: DateFormatter,
@@ -58,12 +77,9 @@ export const createHeaderCellValueFormatter = (
       case 'datetime': {
         // A datetime calculated dimension at a date level comes back as the engine's day-first
         // text, not ISO. One with no stored level is left as it was: it has no level to format at.
-        const panelJaql: (DateLevelJaql & { type?: string }) | undefined = jaqlPanelItem?.jaql;
-        const isLeveledCalculatedDimension =
-          panelJaql?.type === CALCULATED_DIMENSION_JAQL_TYPE &&
-          Boolean(panelJaql.level || panelJaql.dateTimeLevel || panelJaql.dateTimePart);
         const value =
-          (isLeveledCalculatedDimension && parseCalculatedDimensionDateText(cell.value)) ||
+          (isLeveledCalculatedDimensionJaql(jaqlPanelItem?.jaql) &&
+            parseCalculatedDimensionDateText(cell.value)) ||
           (cell.value ?? '');
         cell.content = formatDatetimeString(value, dateFormatter, dateFormat);
         break;

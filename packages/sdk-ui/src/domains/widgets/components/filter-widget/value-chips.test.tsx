@@ -428,3 +428,46 @@ describe('ValueChips — tooltip (AC-12)', () => {
     expect(screen.getByTestId('filter-widget-value-chip-tooltip')).toHaveTextContent('Books');
   });
 });
+
+describe('ValueChips — natural width', () => {
+  it('lets the out-of-sight measure row carry the width of every chip, but not of the +N chip', () => {
+    const { container } = setup();
+
+    const measureRow = container.querySelector('[data-chip-id]')?.parentElement as HTMLElement;
+    expect(measureRow).toHaveStyle({ position: 'relative', height: '0px', overflow: 'hidden' });
+    expect(measureRow).toHaveStyle({ width: 'max-content', maxWidth: '100%' });
+
+    // The +N chip is read for its own width, from outside the row's flow.
+    const moreSlot = container.querySelector('[data-chip-more]')?.parentElement as HTMLElement;
+    expect(moreSlot.parentElement).toBe(measureRow);
+    expect(moreSlot).toHaveStyle({ position: 'absolute' });
+  });
+
+  it('shows every chip in a row sized to exactly them, though clientWidth rounds its width down', () => {
+    // Eight 40.4px chips and their gaps are 351.2px: the row's box is that wide, its clientWidth 351.
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(351);
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const isRoot = this.dataset.testid === 'filter-widget-value-chips';
+      const width = isRoot ? 351.2 : this.dataset.chipMore !== undefined ? 30 : 40.4;
+      return { width } as DOMRect;
+    });
+    try {
+      setup({ members: members(...'ABCDEFGH'.split('')) });
+
+      expect(chipKeys()).toHaveLength(8);
+      expect(screen.queryByTestId('filter-widget-value-chips-more')).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    }
+  });
+});

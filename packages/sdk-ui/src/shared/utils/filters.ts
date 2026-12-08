@@ -4,7 +4,12 @@ import type {
   Filter,
   MembersFilter,
 } from '@sisense/sdk-data';
-import { filterFactory, isMembersFilter } from '@sisense/sdk-data';
+import {
+  filterFactory,
+  getAttributeCompareId,
+  isMembersFilter,
+  MetadataTypes,
+} from '@sisense/sdk-data';
 import cloneDeep from 'lodash-es/cloneDeep.js';
 
 import { TranslatableError } from '@/infra/translation/translatable-error';
@@ -55,11 +60,41 @@ export function isIncludeAllFilter(filter: Filter) {
   return 'members' in filter && (filter as MembersFilter).members.length === 0;
 }
 
-/** @internal */
-export function isSameAttribute(attributeA: Attribute, attributeB: Attribute) {
+/**
+ * Whether two attributes have the same expression and granularity. Two calculated dimensions are
+ * the same only when their raw formulas are equal, context keys included.
+ *
+ * @param attributeA - The first attribute.
+ * @param attributeB - The second attribute.
+ * @returns `true` when the expressions and granularities are equal.
+ */
+export function hasSameExpressionAndGranularity(attributeA: Attribute, attributeB: Attribute) {
   return (
     attributeA.expression === attributeB?.expression &&
     (attributeA as DimensionalLevelAttribute).granularity ===
       (attributeB as DimensionalLevelAttribute).granularity
   );
+}
+
+/**
+ * Whether two attributes are the same element.
+ *
+ * Two calculated dimensions are compared by their compare id (formula with resolved context keys,
+ * plus granularity): Fusion gives each copy of one calculated dimension its own random context
+ * keys, so a dashboard filter and a widget's own copy have different raw formulas. Any other
+ * attribute is compared by expression and granularity.
+ *
+ * @param attributeA - The first attribute.
+ * @param attributeB - The second attribute.
+ * @returns `true` when both attributes are the same element.
+ * @internal
+ */
+export function isSameAttribute(attributeA: Attribute, attributeB: Attribute) {
+  if (
+    MetadataTypes.isCalculatedAttribute(attributeA) &&
+    MetadataTypes.isCalculatedAttribute(attributeB)
+  ) {
+    return getAttributeCompareId(attributeA) === getAttributeCompareId(attributeB);
+  }
+  return hasSameExpressionAndGranularity(attributeA, attributeB);
 }

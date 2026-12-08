@@ -16,8 +16,6 @@ import {
 interface FormulaTextProps {
   /** The formula to show. */
   text: string;
-  /** Reads the catalogue's notation (`<…>` placeholders, `[…]` optional parts) instead of a formula. */
-  notation?: boolean;
 }
 
 /**
@@ -25,11 +23,11 @@ interface FormulaTextProps {
  * and commas blue, numbers and strings green, fields as chips with their brackets. Static text, for
  * hover cards, tooltips and previews.
  *
- * @param props - The formula and how to read it.
+ * @param props - The formula.
  * @returns The formula as inline runs.
  */
 export function FormulaText(props: FormulaTextProps) {
-  const { text, notation } = props;
+  const { text } = props;
   // A run with a chip in it — `SUM([Cost])` — stays whole, where the browser would otherwise break
   // between the bracket and the chip. A line breaks between runs: at a space, and after a comma, an
   // operator or a `(` no field follows, so a formula written without spaces still wraps.
@@ -50,7 +48,7 @@ export function FormulaText(props: FormulaTextProps) {
     }
     group = { nodes: [], chip: false };
   };
-  const runs = tokenizeFormula(text, notation);
+  const runs = tokenizeFormula(text);
   runs.forEach(({ kind, text: run, from }, index) => {
     if (kind === 'field') {
       const { open, name, close } = fieldParts(run);

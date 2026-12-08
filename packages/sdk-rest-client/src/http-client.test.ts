@@ -247,6 +247,24 @@ describe('HttpClient', () => {
     });
   });
 
+  describe('put', () => {
+    it('should call the call method with the correct parameters', async () => {
+      const mockBody = { data: 'request data' };
+      const callSpy = vi.spyOn(httpClient, 'call').mockResolvedValue({});
+      await httpClient.put('/endpoint', mockBody, undefined);
+      // Sent as a JSON body, as `post` and `patch` send theirs.
+      expect(callSpy).toHaveBeenCalledWith(
+        httpClient.url + '/endpoint',
+        expect.objectContaining({
+          method: 'PUT',
+          headers: expect.objectContaining({ 'Content-Type': expect.stringMatching(/json/) }),
+          body: JSON.stringify(mockBody),
+        }),
+        undefined,
+      );
+    });
+  });
+
   describe('get', () => {
     it('should call the call method with the correct parameters', async () => {
       const callSpy = vi.spyOn(httpClient, 'call').mockResolvedValue({});

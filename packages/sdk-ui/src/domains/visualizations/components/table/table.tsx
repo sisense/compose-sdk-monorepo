@@ -6,7 +6,12 @@ import { asSisenseComponent } from '../../../../infra/decorators/component-decor
 import type { TableProps } from '../../../../props';
 import { TableComponent } from './table-component';
 
-/** Function to check if we should wait for sisense context for rendering the table. */
+/**
+ * Function to check if we should wait for sisense context for rendering the table.
+ *
+ * @param props - The table props.
+ * @returns `true` when `dataSet` is static data (columns and rows), which needs no Sisense context.
+ */
 function shouldSkipSisenseContextWaiting(props: TableProps) {
   return isCompleteDataSet(props.dataSet);
 }

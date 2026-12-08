@@ -252,7 +252,8 @@ export const MemberFilterTile: FunctionComponent<MemberFilterTileProps> = asSise
                     }
               }
               excludeMembers={excludeMembers}
-              disabled={tileDisabled}
+              // A linked tile is read-only, not disabled: its pills still show which members apply.
+              disabled={linked ? !!filter.config.disabled : tileDisabled}
             />
           );
         }

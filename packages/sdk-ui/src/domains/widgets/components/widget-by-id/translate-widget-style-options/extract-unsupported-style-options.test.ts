@@ -456,4 +456,38 @@ describe('extractUnsupportedStyleOptions', () => {
       });
     });
   });
+
+  describe('filter', () => {
+    it('keeps the mark of a filter widget created by cross-filtering', () => {
+      const style = {
+        createdByCrossFiltering: true,
+        filterType: 'members',
+        showTitle: false,
+      } as unknown as WidgetStyle;
+      expect(extractUnsupportedStyleOptions('filter', style)).toEqual({
+        createdByCrossFiltering: true,
+      });
+    });
+
+    it.each([
+      ['absent', {}],
+      ['false', { createdByCrossFiltering: false }],
+      ['not a boolean', { createdByCrossFiltering: 'true' }],
+    ])('keeps nothing when the mark is %s', (_, style) => {
+      expect(
+        extractUnsupportedStyleOptions('filter', {
+          filterType: 'members',
+          ...style,
+        }),
+      ).toEqual({});
+    });
+
+    it('keeps the mark of a filter widget only', () => {
+      expect(
+        extractUnsupportedStyleOptions('chart/pie', {
+          createdByCrossFiltering: true,
+        } as unknown as WidgetStyle),
+      ).toEqual({});
+    });
+  });
 });

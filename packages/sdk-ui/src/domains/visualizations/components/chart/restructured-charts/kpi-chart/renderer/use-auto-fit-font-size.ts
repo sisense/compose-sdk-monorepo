@@ -36,7 +36,12 @@ function toCssFont(font: AutoFitFont, sizePx: number): string {
   return `${stylePrefix}${font.weight} ${sizePx}px ${font.family}`;
 }
 
-/** Extracts the first family of a CSS font-family list, unquoted and lowercased, for comparison. */
+/**
+ * Extracts the first family of a CSS font-family list, unquoted and lowercased, for comparison.
+ *
+ * @param family - A CSS `font-family` value.
+ * @returns The first family in it, without quotes, in lower case.
+ */
 function normalizeFontFamily(family: string): string {
   return family
     .split(',')[0]
@@ -49,6 +54,11 @@ function normalizeFontFamily(family: string): string {
  * Checks whether any font face registered in `fonts` matches `family`'s first-choice family
  * (compared case-insensitively, quotes stripped), or `undefined` when the set cannot be
  * enumerated in this environment.
+ *
+ * @param fonts - The document's font face set.
+ * @param family - A CSS `font-family` value; only its first family is compared.
+ * @returns Whether the family has a registered face, or `undefined` when the set can't be
+ *   enumerated.
  */
 function isFamilyRegistered(fonts: FontFaceSet, family: string): boolean | undefined {
   if (typeof fonts.forEach !== 'function') return undefined;
@@ -90,6 +100,10 @@ function isFamilyRegistered(fonts: FontFaceSet, family: string): boolean | undef
  *   This listener-only watch stays armed until cleanup; since the `add()` itself fires no
  *   event, the arrival is only noticed when some other font activity fires `loadingdone` --
  *   an accepted trade-off versus polling indefinitely for system-font users.
+ *
+ * @param cssFont - The CSS `font` shorthand the text renders in, checked with `fonts.check()`.
+ * @param family - The CSS `font-family` whose first family is watched for in the set's entries.
+ * @param onAvailable - Called once when the font becomes renderable.
  * @returns A cleanup function to stop watching, or `null` when there's nothing to watch.
  */
 function watchFontAvailability(
@@ -165,7 +179,13 @@ function watchFontAvailability(
 // (cached too, so a known-unsupported environment isn't re-probed on each call).
 let sharedMeasureContext: CanvasRenderingContext2D | null | undefined;
 
-/** Default `measure`: renders the probe font on a shared offscreen canvas and measures it. */
+/**
+ * Default `measure`: renders the probe font on a shared offscreen canvas and measures it.
+ *
+ * @param text - The text to measure.
+ * @param cssFont - The CSS `font` shorthand to measure it in.
+ * @returns The text width in px, or 0 when no 2D canvas context is available.
+ */
 function measureWithCanvas(text: string, cssFont: string): number {
   if (sharedMeasureContext === undefined) {
     sharedMeasureContext = document.createElement('canvas').getContext('2d');
@@ -200,7 +220,15 @@ export type AutoFitAffix =
       gapPx: number;
     };
 
-/** Sums the widths of `affixes` at `fontSizePx` of the HOST text (measured or fixed per shape). */
+/**
+ * Sums the widths of `affixes` at `fontSizePx` of the HOST text (measured or fixed per shape).
+ *
+ * @param affixes - The affixes to measure.
+ * @param font - The fitted text's font; text affixes are measured in it at their em scale.
+ * @param fontSizePx - The fitted text's font size, in px.
+ * @param measure - Measures a text's width for a CSS font shorthand.
+ * @returns The affixes' total width in px, without their fixed gaps.
+ */
 function measureAffixesWidth(
   affixes: readonly AutoFitAffix[],
   font: AutoFitFont,
@@ -217,6 +245,29 @@ function measureAffixesWidth(
   );
 }
 
+/** Fit parameters of {@link computeAutoFitFontSize}. */
+type AutoFitFontSizeOptions = {
+  /** The text to fit. */
+  text: string;
+  /** Font family, weight and optional style used to build the probe CSS font string. */
+  font: AutoFitFont;
+  /** Available width, in CSS pixels. */
+  maxWidthPx: number;
+  /** Available height, in CSS pixels. */
+  maxHeightPx: number;
+  /** Lower bound for the returned font size. */
+  minPx: number;
+  /** Upper bound for the returned font size. */
+  maxPx: number;
+  /**
+   * Measures a string's rendered width (px) for a given CSS font shorthand string. Defaults to
+   * canvas `measureText`; injectable for tests.
+   */
+  measure?: (text: string, cssFont: string) => number;
+  /** Inline decorations sharing the text's box, budgeted into the fit. */
+  affixes?: readonly AutoFitAffix[];
+};
+
 /**
  * Computes the font size (px) that fits `text` (plus any {@link AutoFitAffix}es sharing its
  * box) into a `maxWidthPx` x `maxHeightPx` box.
@@ -228,31 +279,14 @@ function measureAffixesWidth(
  * line-height. The tighter of the two bounds is clamped to `[minPx, maxPx]`, floored to a
  * whole pixel, and then VERIFIED: the composite is re-measured at the candidate size itself
  * and stepped down proportionally if it turns out wider than `maxWidthPx` (extrapolation from
- * the probe is near-linear but not exact -- hinting differs per size -- and `text-overflow:
- * ellipsis` clips on ANY overflow, sub-pixel included). The whole-px floor doubles as a
+ * the probe is near-linear but not exact -- hinting differs per size -- and
+ * `text-overflow: ellipsis` clips on ANY overflow, sub-pixel included). The whole-px floor doubles as a
  * fractional-pixel safety margin against that same sub-pixel clipping.
- * @param opts - Fit parameters.
- * @param opts.text - The text to fit.
- * @param opts.font - Font family, weight and optional style used to build the probe CSS font string.
- * @param opts.maxWidthPx - Available width, in CSS pixels.
- * @param opts.maxHeightPx - Available height, in CSS pixels.
- * @param opts.minPx - Lower bound for the returned font size.
- * @param opts.maxPx - Upper bound for the returned font size.
- * @param opts.measure - Measures a string's rendered width (px) for a given CSS font
- * shorthand string. Defaults to canvas `measureText`; injectable for tests.
- * @param opts.affixes - Inline decorations sharing the text's box, budgeted into the fit.
+ *
+ * @param opts - Fit parameters; see {@link AutoFitFontSizeOptions}.
  * @returns The fitted font size, in CSS pixels, clamped to `[minPx, maxPx]`.
  */
-export function computeAutoFitFontSize(opts: {
-  text: string;
-  font: AutoFitFont;
-  maxWidthPx: number;
-  maxHeightPx: number;
-  minPx: number;
-  maxPx: number;
-  measure?: (text: string, cssFont: string) => number;
-  affixes?: readonly AutoFitAffix[];
-}): number {
+export function computeAutoFitFontSize(opts: AutoFitFontSizeOptions): number {
   const {
     text,
     font,
@@ -334,6 +368,9 @@ type FitInputs = {
  * delimiters: a text affix carries arbitrary consumer text, so any in-band separator could be
  * reproduced inside `text` and make two structurally different affix lists share one key --
  * which {@link areSameFitInputs} would read as "nothing changed", keeping a stale font size.
+ *
+ * @param affixes - The affixes, or `undefined` for none.
+ * @returns A JSON key that is equal for two affix lists exactly when their contents are equal.
  */
 function affixesKeyOf(affixes: readonly AutoFitAffix[] | undefined): string {
   return JSON.stringify(
@@ -360,43 +397,53 @@ function areSameFitInputs(a: FitInputs, b: FitInputs): boolean {
   );
 }
 
+/** Fit parameters of {@link useAutoFitFontSize}. */
+type UseAutoFitFontSizeParams = {
+  /** Ref to the element whose box the text must fit inside. */
+  containerRef: RefObject<HTMLElement | null>;
+  /** The text to fit. */
+  text: string;
+  /** Font family, weight and optional style used for measurement. */
+  font: AutoFitFont;
+  /** Lower bound for the returned font size. */
+  minPx: number;
+  /** Upper bound for the returned font size. */
+  maxPx: number;
+  /** Forwarded to {@link computeAutoFitFontSize}; injectable for tests. */
+  measure?: (text: string, cssFont: string) => number;
+  /**
+   * When provided, used as the height bound instead of `containerRef.current.clientHeight`.
+   * Needed whenever the container's own box is NOT a safe (non-circular) height reference --
+   * e.g. a flex row that grows to fill its sibling's leftover space, whose rendered height would
+   * otherwise track the very font size being computed here, oscillating toward `minPx` instead
+   * of the true available height. Width is always measured from
+   * `containerRef.current.clientWidth`, which has no such circularity.
+   */
+  maxHeightPxOverride?: number;
+  /**
+   * Pass `false` when the caller doesn't currently consume the result (e.g. a KPI subcomponent
+   * rendered at its fixed 'compact' scale) to skip the ResizeObserver, canvas measurement, and
+   * font-availability watch entirely. Defaults to `true`. The hook still runs (rules of hooks);
+   * it just returns `minPx` and performs no work.
+   */
+  enabled?: boolean;
+  /**
+   * Forwarded to {@link computeAutoFitFontSize}: inline decorations (icons, arrows) sharing the
+   * text's box, budgeted into the fit. Compared by value across renders -- fresh array literals
+   * are fine.
+   */
+  affixes?: readonly AutoFitAffix[];
+};
+
 /**
  * Computes a KPI headline's auto-fit font size, re-measuring the `containerRef` element's
  * box on resize, and once more whenever `text`/`font`/`minPx`/`maxPx` change (even without
  * a resize).
- * @param params - Fit parameters.
- * @param params.containerRef - Ref to the element whose box the text must fit inside.
- * @param params.text - The text to fit.
- * @param params.font - Font family, weight and optional style used for measurement.
- * @param params.minPx - Lower bound for the returned font size.
- * @param params.maxPx - Upper bound for the returned font size.
- * @param params.measure - Forwarded to {@link computeAutoFitFontSize}; injectable for tests.
- * @param params.maxHeightPxOverride - When provided, used as the height bound instead of
- * `containerRef.current.clientHeight`. Needed whenever the container's own box is NOT a safe
- * (non-circular) height reference -- e.g. a flex row that grows to fill its sibling's leftover
- * space, whose rendered height would otherwise track the very font size being computed here,
- * oscillating toward `minPx` instead of the true available height. Width is always measured
- * from `containerRef.current.clientWidth`, which has no such circularity.
- * @param params.enabled - Pass `false` when the caller doesn't currently consume the result
- * (e.g. a KPI subcomponent rendered at its fixed 'compact' scale) to skip the ResizeObserver,
- * canvas measurement, and font-availability watch entirely. Defaults to `true`. The hook still
- * runs (rules of hooks); it just returns `minPx` and performs no work.
- * @param params.affixes - Forwarded to {@link computeAutoFitFontSize}: inline decorations
- * (icons, arrows) sharing the text's box, budgeted into the fit. Compared by value across
- * renders -- fresh array literals are fine.
+ *
+ * @param params - Fit parameters; see {@link UseAutoFitFontSizeParams}.
  * @returns The fitted font size, in CSS pixels. `minPx` until the container is measured.
  */
-export function useAutoFitFontSize(params: {
-  containerRef: RefObject<HTMLElement | null>;
-  text: string;
-  font: AutoFitFont;
-  minPx: number;
-  maxPx: number;
-  measure?: (text: string, cssFont: string) => number;
-  maxHeightPxOverride?: number;
-  enabled?: boolean;
-  affixes?: readonly AutoFitAffix[];
-}): number {
+export function useAutoFitFontSize(params: UseAutoFitFontSizeParams): number {
   const { containerRef, text, font, minPx, maxPx, measure, maxHeightPxOverride, enabled, affixes } =
     params;
   const [fontSizePx, setFontSizePx] = useState<number>(minPx);

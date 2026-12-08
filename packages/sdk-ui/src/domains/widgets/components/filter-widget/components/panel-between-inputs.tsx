@@ -64,21 +64,31 @@ export type PanelBetweenInputsProps = {
   maxDataTestId?: string;
 };
 
-/** Renders the pair of "between" inputs shown in the filter panel. */
-export function PanelBetweenInputs({
-  min,
-  max,
-  onMinChange,
-  onMaxChange,
-  minError,
-  maxError,
-  rangeError,
-  placeholder,
-  radius,
-  controlStyle,
-  minDataTestId = 'filter-widget-condition-between-min',
-  maxDataTestId = 'filter-widget-condition-between-max',
-}: PanelBetweenInputsProps) {
+/**
+ * Renders the pair of "between" inputs shown in the filter panel.
+ *
+ * Used by the numeric Condition when its primary operator is Between. A `rangeError` paints
+ * both halves red unless a half has its own error, and shows the message below the row.
+ *
+ * @param props - Controlled lower and upper bounds with their change handlers, per-bound and
+ *   range errors, the placeholder shared by both halves, field chrome, and test ids.
+ * @returns The min – max row, followed by the range error message when there is one.
+ */
+export function PanelBetweenInputs(props: PanelBetweenInputsProps) {
+  const {
+    min,
+    max,
+    onMinChange,
+    onMaxChange,
+    minError,
+    maxError,
+    rangeError,
+    placeholder,
+    radius,
+    controlStyle,
+    minDataTestId = 'filter-widget-condition-between-min',
+    maxDataTestId = 'filter-widget-condition-between-max',
+  } = props;
   const { t } = useTranslation();
   const rangeBorder = rangeError ? true : undefined;
   const minLabel = t('filterWidget.controls.betweenMin', 'Minimum');

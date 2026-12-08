@@ -671,6 +671,15 @@ const translation: TranslationDictionary = {
       before: '이전',
       after: '이후',
     },
+    description: {
+      selectedCount_one: '{{count}}개 선택됨',
+      selectedCount_few: '{{count}}개 선택됨',
+      selectedCount_many: '{{count}}개 선택됨',
+      selectedCount_other: '{{count}}개 선택됨',
+      accordingToCondition: '조건에 따름',
+      range: '{{from}}부터 {{to}}까지',
+      showing: '표시:',
+    },
   },
   dataBrowser: {
     addFilter: '필터 추가',
@@ -707,6 +716,12 @@ const translation: TranslationDictionary = {
       hideFilters: '필터 숨기기',
       columns: '열',
       column: '열',
+    },
+    filtersPanel: {
+      updateOnEveryChange: '변경시마다 업데이트',
+    },
+    updateBall: {
+      caption: '업데이트',
     },
   },
   jumpToDashboard: {
@@ -906,6 +921,666 @@ const translation: TranslationDictionary = {
     stdev: '표준 편차',
   },
   formulaEditor: {
+    functions: {
+      groups: {
+        statistical: '통계',
+        text: '텍스트',
+        math: '수학',
+        datetime: '날짜 및 시간',
+        other: '기타',
+      },
+      args: {
+        rExpression: 'R 식',
+        aggregation: '집계',
+        condition: '조건',
+        continuous: '연속',
+        cumulative: '누적',
+        dateField: '날짜 필드',
+        decimalPlaces: '소수 자릿수',
+        degreesOfFreedom: '자유도',
+        divisor: '제수',
+        endDate: '종료 날짜',
+        expression: '식',
+        field: '필드',
+        groupByField: '필드별로 그룹화',
+        lambda: '람다',
+        length: '길이',
+        mean: '평균',
+        newString: '새 문자열',
+        numberOfDays: '일 수',
+        numberOfHours: '시간 수',
+        numberOfMinutes: '분 수',
+        numberOfMonths: '개월 수',
+        numberOfPeriods: '기간 수',
+        numberOfQuarters: '분기 수',
+        numberOfSeconds: '초 수',
+        numberOfYears: '연 수',
+        numericField: '숫자 필드',
+        oldString: '이전 문자열',
+        ordering: '순서 지정',
+        power: '거듭제곱',
+        rankType: '순위 유형',
+        recycle: '재활용',
+        result: '결과',
+        standardDeviation: '표준 편차',
+        startDate: '시작 날짜',
+        startPosition: '시작 위치',
+        text: '텍스트',
+        valueIfFalse: '거짓인 경우 값',
+        valueIfTrue: '참인 경우 값',
+      },
+      AVG: {
+        name: '평균',
+        description: '주어진 값의 평균을 계산합니다.',
+        forms: {
+          '1': '집계된 모든 "필드별로 그룹화" 구성원에서 집계 값의 평균을 반환합니다.',
+        },
+      },
+      CONTRIBUTION: {
+        name: '기여',
+        description: '총계의 백분율을 계산합니다.',
+      },
+      CORREL: {
+        name: '상관 관계',
+        description: '두 숫자 필드의 상관 계수를 반환합니다.',
+        forms: {
+          '1': '다른 필드별로 그룹화된 두 숫자 필드의 상관 계수를 반환합니다.',
+        },
+      },
+      COUNT: {
+        name: '카운트',
+        description: '주어진 값 내에서 고유한 값의 수를 계산합니다.',
+        forms: {
+          '1': '집계된 모든 "필드별로 그룹화" 구성원에서 고유한 집계 값의 수를 반환합니다.',
+        },
+      },
+      DUPCOUNT: {
+        name: '모두 카운트',
+        description: '중복 항목을 포함하여 주어진 항목 목록의 실제 항목 카운트를 반환합니다.',
+      },
+      COVARP: {
+        name: '공분산(모집단)',
+        description: '숫자 필드 A 및 숫자 필드 B의 모집단 공분산을 반환합니다.',
+        forms: {
+          '1': '"필드별로 그룹화"에 따라 그룹화된, 두 집계의 모집단 공분산을 반환합니다.',
+        },
+      },
+      COVAR: {
+        name: '공분산(표본)',
+        description: '숫자 필드 A 및 숫자 필드 B의 표본 공분산을 반환합니다.',
+        forms: {
+          '1': '"필드별로 그룹화"에 따라 그룹화된, 제공된 두 집계의 표본 공분산을 반환합니다.',
+        },
+      },
+      EXPONDIST: {
+        name: '지수 분포',
+        description:
+          '주어진 값 및 제공된 분포 매개변수 람다에 대한 지수 분포를 반환합니다. 누적: TRUE = 누적 분포 함수, FALSE = 확률 밀도 함수.',
+      },
+      INTERCEPT: {
+        name: '절편',
+        description: '제공된 일련의 x 및 y 값을 통해 선형 회귀선의 절편을 반환합니다.',
+      },
+      LARGEST: {
+        name: '가장 큰 값',
+        description: '필드에서 k번째로 큰 값을 반환합니다.',
+      },
+      MAX: {
+        name: '최대값',
+        description: '주어진 값 중 최대값을 반환합니다.',
+        forms: {
+          '1': '주어진 날짜 중 가장 늦은 날짜를 반환합니다.',
+          '2': '집계된 모든 "필드별로 그룹화" 구성원에서 최대 집계 값을 반환합니다.',
+        },
+      },
+      MEDIAN: {
+        name: '중앙값',
+        description: '주어진 값의 중앙값을 계산합니다.',
+      },
+      MIN: {
+        name: '최소값',
+        description: '주어진 값 중 최소값을 반환합니다.',
+        forms: {
+          '1': '주어진 날짜 중 가장 이른 날짜를 반환합니다.',
+          '2': '집계된 모든 "필드별로 그룹화" 구성원에서 최소 집계 값을 반환합니다.',
+        },
+      },
+      MODE: {
+        name: '최빈값',
+        description: '필드에서 가장 자주 발생하는 값을 반환합니다.',
+      },
+      NORMDIST: {
+        name: '정규 분포',
+        description:
+          '주어진 값, 제공된 분포 평균 및 표준 편차에 대한 정규 분포를 반환합니다. 누적: TRUE = 누적 정규 분포 함수, FALSE = 정규 확률 밀도 함수.',
+      },
+      PERCENTILE: {
+        name: '백분위수',
+        description:
+          '주어진 필드에서 k번째 백분위수 값을 반환합니다. k는 0~1(포함) 사이의 임의의 숫자입니다.',
+        forms: {
+          '1': '"필드별로 그룹화" 구성원에 대한 집계 값의 k번째 백분위수를 반환합니다. k는 0~1(포함) 사이의 임의의 숫자입니다.',
+        },
+      },
+      POISSONDIST: {
+        name: '포아송 분포',
+        description:
+          '주어진 값 및 제공된 분포 평균에 대한 포아송 분포를 반환합니다. 누적: TRUE = 누적 분포 함수, FALSE = 확률 질량 함수.',
+      },
+      QUARTILE: {
+        name: '사분위수',
+        description:
+          '주어진 필드의 k번째 사분위수 값을 반환합니다.\nk = 0: 최소값을 반환합니다.\nk = 1: 제1사분위수(25번째 백분위수)를 반환합니다.\nk = 2: 중앙값(50번째 백분위수)을 반환합니다.\nk = 3: 제3사분위수(75번째 백분위수)를 반환합니다.\nk = 4: 최대값을 반환합니다.',
+        forms: {
+          '1': '주어진 숫자 식에서 "필드별로 그룹화" 구성원별로 k번째 사분위수 값을 반환합니다.',
+        },
+      },
+      RANK: {
+        name: '순위',
+        description:
+          '값의 목록에서 값의 순위를 반환합니다.\n"ASC/DESC" - 선택 사항. 기본적으로 정렬 순서는 오름차순입니다.\n"순위 유형" - 선택 사항. 기본적으로 유형은 표준 경쟁 순위("1224" 순위)입니다. 수정된 경쟁 순위("1334" 순위), 밀집된 순위("1223" 순위) 및 서수적 순위("1234" 순위)도 지원합니다.',
+        forms: {
+          '1': '값의 목록에서 값의 순위를 반환합니다.\n"ASC/DESC" - 선택 사항. 기본적으로 정렬 순서는 오름차순입니다.\n"순위 유형" - 선택 사항. 기본적으로 유형은 표준 경쟁 순위("1224" 순위)입니다. 수정된 경쟁 순위("1334" 순위), 밀집된 순위("1223" 순위) 및 서수적 순위("1234" 순위)도 지원합니다.\n"필드별로 그룹화 1", "필드별로 그룹화 2", … - 순위 파티션 필드입니다. 각 필드는 위젯의 차원이기도 해야 합니다.',
+        },
+      },
+      SKEWP: {
+        name: '왜도(모집단)',
+        description:
+          '모집단에서 주어진 값의 분포의 왜도를 반환합니다. "필드별로 그룹화"를 지정하면 그 구성원에 대한 집계 분포의 왜도를 반환합니다.',
+        forms: {
+          '1': '"필드별로 그룹화" 구성원에 대한 모집단의 집계 값 분포의 왜도를 반환합니다.',
+        },
+      },
+      SKEW: {
+        name: '왜도(표본)',
+        description:
+          '주어진 값(표본)의 분포의 왜도를 반환합니다. "필드별로 그룹화"를 지정하면 그 구성원에 대한 집계 분포의 왜도를 반환합니다.',
+        forms: {
+          '1': '"필드별로 그룹화" 구성원에 대한 집계 값 분포의 왜도를 반환합니다.',
+        },
+      },
+      SLOPE: {
+        name: '기울기',
+        description:
+          '제공된 일련의 x 및 y 값을 통해 선형 회귀선의 기울기를 반환합니다.\n참고: 날짜 및 시간 데이터 유형은 지원되지 않습니다. 이 유형을 사용자 정의 숫자 필드로 변환하세요.',
+      },
+      STDEVP: {
+        name: '표준 편차(모집단)',
+        description: '주어진 값(모집단)의 표준 편차를 반환합니다.',
+      },
+      STDEV: {
+        name: '표준 편차(표본)',
+        description: '주어진 값(표본)의 표준 편차를 반환합니다.',
+      },
+      TDIST: {
+        name: 'T 분포',
+        description:
+          '주어진 값 및 제공된 자유도(≥ 1여야 함)에 대한 스튜던트 T-분포를 반환합니다. 누적: TRUE = 누적 분포 함수, FALSE = 확률 밀도 함수.',
+      },
+      VARP: {
+        name: '분산(모집단)',
+        description: '주어진 값(모집단)의 분산을 반환합니다.',
+      },
+      VAR: {
+        name: '분산(표본)',
+        description: '주어진 값(표본)의 분산을 반환합니다.',
+      },
+      CONCAT: {
+        name: '연결',
+        description: '두 개 이상의 개별 식을 하나의 통합된 식으로 병합합니다.',
+      },
+      CONTAINS: {
+        name: '포함',
+        description:
+          '식에 텍스트가 포함되어 있으면 true를 반환합니다. IF 또는 CASE WHEN의 조건으로만 사용할 수 있습니다.',
+      },
+      ENDSWITH: {
+        name: '끝 문자',
+        description:
+          '식이 텍스트로 끝나면 true를 반환합니다. IF 또는 CASE WHEN의 조건으로만 사용할 수 있습니다.',
+      },
+      LEFT: {
+        name: '왼쪽',
+        description: '식의 가장 왼쪽 문자를 길이만큼 반환합니다.',
+      },
+      LENGTH: {
+        name: '길이',
+        description: '식의 길이를 반환합니다.',
+      },
+      LIKE: {
+        name: '패턴 일치',
+        description:
+          '식이 텍스트의 패턴과 일치하면 true를 반환합니다. 임의 개수의 문자에는 %를, 한 문자에는 _를 사용합니다. IF 또는 CASE WHEN의 조건으로만 사용할 수 있습니다.',
+      },
+      REPLACEALL: {
+        name: '모두 바꾸기',
+        description: '식에서 모든 이전 문자열을 새 문자열로 바꾼 결과를 반환합니다.',
+      },
+      RIGHT: {
+        name: '오른쪽',
+        description: '식의 가장 오른쪽 문자를 길이만큼 반환합니다.',
+      },
+      STARTSWITH: {
+        name: '시작 문자',
+        description:
+          '식이 텍스트로 시작하면 true를 반환합니다. IF 또는 CASE WHEN의 조건으로만 사용할 수 있습니다.',
+      },
+      SUBSTRING: {
+        name: '부분 문자열',
+        description:
+          '시작 위치에서 시작하는 식의 문자를 반환합니다. 길이를 생략하면 끝까지 모든 문자를 반환합니다. 첫 번째 문자의 위치는 1입니다.',
+      },
+      TOSTRING: {
+        name: '문자열로 변환',
+        description:
+          '입력 값을 문자열 형식으로 변환합니다. 텍스트 필드는 변경되지 않고 반환됩니다.',
+      },
+      ABS: {
+        name: '절대값',
+        description: '주어진 값의 절대값을 계산합니다.',
+      },
+      ACOS: {
+        name: 'Acos',
+        description:
+          '코사인이 주어진 숫자 식인 각도를 라디안 단위로 반환합니다. 아크코사인이라고도 합니다.',
+        note: 'ACOS는 -1에서 1까지의 값만 받으므로 예에서는 합계 대신 수익 대비 비용의 비율을 사용합니다.',
+      },
+      ASIN: {
+        name: 'Asin',
+        description:
+          '사인이 주어진 숫자 식인 각도를 라디안 단위로 반환합니다. 아크사인이라고도 합니다.',
+        note: 'ASIN은 -1에서 1까지의 값만 받으므로 예에서는 합계 대신 수익 대비 비용의 비율을 사용합니다.',
+      },
+      ATAN: {
+        name: 'Atan',
+        description:
+          '탄젠트가 주어진 숫자 식인 각도를 라디안 단위로 반환합니다. 아크탄젠트라고도 합니다.',
+      },
+      CEILING: {
+        name: 'Ceiling',
+        description: '가장 가까운 "1"의 배수로 올림한 숫자를 반환합니다.',
+      },
+      COS: {
+        name: 'Cos',
+        description: '주어진 각도의 삼각 코사인을 (라디안 단위로) 반환합니다.',
+      },
+      COSH: {
+        name: 'Cosh',
+        description: '주어진 값의 쌍곡선 코사인을 계산합니다.',
+      },
+      COT: {
+        name: 'Cot',
+        description: '주어진 각도의 삼각 코탄젠트를 (라디안 단위로) 반환합니다.',
+      },
+      EXP: {
+        name: '지수',
+        description: '주어진 값의 지수 값을 계산합니다.',
+      },
+      FLOOR: {
+        name: '배수 내림',
+        description: '가장 가까운 "1"의 배수로 내림한 숫자를 반환합니다.',
+      },
+      LN: {
+        name: 'Ln',
+        description: '주어진 값의 밑이 e인 로그를 반환합니다.',
+      },
+      LOG10: {
+        name: 'Log10',
+        description: '주어진 값의 밑이 10인 로그를 반환합니다.',
+      },
+      MOD: {
+        name: 'Mod',
+        description: '숫자를 제수로 나눈 후 나머지를 반환합니다.',
+      },
+      POWER: {
+        name: '거듭제곱',
+        description: '주어진 값을 거듭제곱한 값을 반환합니다.',
+      },
+      QUOTIENT: {
+        name: '몫',
+        description: '나눗셈의 정수 부분을 반환합니다.',
+      },
+      ROUND: {
+        name: '반올림',
+        description: '지정된 자릿수로 반올림한 숫자를 반환합니다.',
+      },
+      SIN: {
+        name: 'Sin',
+        description: '주어진 각도의 삼각 사인을 (라디안 단위로) 반환합니다.',
+      },
+      SINH: {
+        name: 'Sinh',
+        description: '주어진 값의 쌍곡선 사인을 계산합니다.',
+      },
+      SQRT: {
+        name: '제곱근',
+        description: '주어진 값의 제곱근을 반환합니다.',
+      },
+      SUM: {
+        name: '합',
+        description: '주어진 값의 총계를 계산합니다.',
+        forms: {
+          '1': '집계된 모든 "필드별로 그룹화" 구성원에서 집계 값의 총계를 반환합니다.',
+        },
+      },
+      TAN: {
+        name: 'Tan',
+        description: '주어진 각도의 삼각 탄젠트를 (라디안 단위로) 반환합니다.',
+      },
+      TANH: {
+        name: 'Tanh',
+        description: '주어진 값의 쌍곡선 탄젠트를 계산합니다.',
+      },
+      ADDDAYS: {
+        name: '일 더하기',
+        description: '지정한 날짜/시간에 일 수를 더한 값을 반환합니다.',
+      },
+      ADDHOURS: {
+        name: '시간 더하기',
+        description: '지정한 날짜/시간에 시간 수를 더한 값을 반환합니다.',
+      },
+      ADDMINUTES: {
+        name: '분 더하기',
+        description: '지정한 날짜/시간에 분 수를 더한 값을 반환합니다.',
+      },
+      ADDMONTHS: {
+        name: '월 더하기',
+        description: '지정한 날짜/시간에 개월 수를 더한 값을 반환합니다.',
+      },
+      ADDQUARTERS: {
+        name: '분기 더하기',
+        description: '지정한 날짜/시간에 분기 수를 더한 값을 반환합니다.',
+      },
+      ADDSECONDS: {
+        name: '초 더하기',
+        description: '지정한 날짜/시간에 초 수를 더한 값을 반환합니다.',
+      },
+      ADDYEARS: {
+        name: '연 더하기',
+        description: '지정한 날짜/시간에 연 수를 더한 값을 반환합니다.',
+      },
+      CURRENTDATE: {
+        name: '현재 날짜',
+        description: '시간이 00:00:00으로 설정된 오늘 날짜를 반환합니다. 인수를 사용하지 않습니다.',
+      },
+      DDIFF: {
+        name: '일 차이',
+        description:
+          '시작 날짜 및 종료 날짜의 차이를 일 단위로 반환합니다.\n측정값에서는 AVG 등의 집계로 감싸세요.',
+        calculatedDimension: {
+          description: '시작 날짜 및 종료 날짜의 차이를 일 단위로 반환합니다.',
+        },
+      },
+      DIFFPASTMONTH: {
+        name: 'DiffPastMonth (From Previous Month)',
+        description:
+          '이번 달의 데이터와 지난달의 데이터의 차이를 계산합니다. 사용될 시간 차원은 위젯/대시보드의 시간 분해도에 의해 결정됩니다.',
+      },
+      DIFFPASTPERIOD: {
+        name: 'DiffPastPeriod (From Previous Period)',
+        description: '현재 기간과 이전 기간 사이의 차이를 계산합니다.',
+      },
+      DIFFPASTQUARTER: {
+        name: 'DiffPastQuarter (From Previous Quarter)',
+        description:
+          '이번 분기의 데이터와 지난 분기의 데이터의 차이를 계산합니다. 사용될 시간 차원은 위젯/대시보드의 시간 분해도에 의해 결정됩니다.',
+      },
+      DIFFPASTWEEK: {
+        name: 'DiffPastWeek (From Previous Week)',
+        description:
+          '이번 주의 데이터와 지난주의 데이터의 차이를 계산합니다. 사용될 시간 차원은 위젯/대시보드의 시간 분해도에 의해 결정됩니다.',
+      },
+      DIFFPASTYEAR: {
+        name: 'DiffPastYear (From Previous Year)',
+        description:
+          '올해의 데이터와 지난해의 데이터의 차이를 계산합니다. 사용될 시간 차원은 위젯/대시보드의 시간 분해도에 의해 결정됩니다.',
+      },
+      GETDAY: {
+        name: '일 가져오기',
+        description: '지정한 날짜/시간의 일을 나타내는 정수를 반환합니다.',
+      },
+      GETHOUR: {
+        name: '시간 가져오기',
+        description: '지정한 날짜/시간의 시를 나타내는 정수를 반환합니다.',
+      },
+      GETMINUTE: {
+        name: '분 가져오기',
+        description: '지정한 날짜/시간의 분을 나타내는 정수를 반환합니다.',
+      },
+      GETMONTH: {
+        name: '월 가져오기',
+        description: '지정한 날짜/시간의 월을 나타내는 정수를 반환합니다.',
+      },
+      GETQUARTER: {
+        name: '분기 가져오기',
+        description: '지정한 날짜/시간의 분기를 나타내는 정수를 반환합니다.',
+      },
+      GETSECOND: {
+        name: '초 가져오기',
+        description: '지정한 날짜/시간의 초를 나타내는 정수를 반환합니다.',
+      },
+      GETYEAR: {
+        name: '연 가져오기',
+        description: '지정한 날짜/시간의 연도를 나타내는 정수를 반환합니다.',
+      },
+      GROWTH: {
+        name: '성장',
+        description:
+          '시간 경과에 따른 성장 값을 계산합니다. 사용될 시간 차원은 위젯/대시보드의 시간 분해도에 의해 결정됩니다.\n예:\n이번 달의 값이 12이고 지난 달에 값이 10이었던 경우 이번 달의 성장 값은 20%(0.2)입니다.\n계산: (12-10)/10 = 0.2.\n올해의 값이 80이고 지난해에 값이 100이었던 경우 올해의 성장 값은 -20%(-0.2)입니다.\n계산: (80 - 100)/100 = -0.2.',
+      },
+      GROWTHPASTMONTH: {
+        name: 'GrowthPastMonth',
+        description:
+          '지난달로부터 이번 달까지의 성장 값을 계산합니다. 사용될 시간 차원은 위젯/대시보드의 시간 분해도에 의해 결정됩니다.',
+      },
+      GROWTHPASTQUARTER: {
+        name: 'GrowthPastQuarter',
+        description:
+          '지난 분기로부터 이번 분기까지의 성장 값을 계산합니다. 사용될 시간 차원은 위젯/대시보드의 시간 분해도에 의해 결정됩니다.',
+      },
+      GROWTHPASTWEEK: {
+        name: 'GrowthPastWeek',
+        description:
+          '지난주로부터 이번 주까지의 성장 값을 계산합니다. 사용될 시간 차원은 위젯/대시보드의 시간 분해도에 의해 결정됩니다.',
+      },
+      GROWTHPASTYEAR: {
+        name: 'GrowthPastYear',
+        description:
+          '지난해로부터 올해까지의 성장 값을 계산합니다. 사용될 시간 차원은 위젯/대시보드의 시간 분해도에 의해 결정됩니다.',
+      },
+      GROWTHRATE: {
+        name: '성장률',
+        description:
+          '시간 경과에 따른 성장률을 계산합니다. 사용될 시간 차원은 위젯/대시보드의 시간 분해도에 의해 결정됩니다.\n예:\n이번 달의 값이 12이고 지난 달에 값이 10이었던 경우 이번 달의 성장률은 12/10 = 120%(1.2)입니다.\n계산: 12/10 = 1.2.\n올해의 값이 80이고 지난해에 값이 100이었던 경우 올해의 성장률은 80/100 = 80%(0.8)입니다.\n계산: 80/100 = 0.8.',
+      },
+      HDIFF: {
+        name: '시간 차이',
+        description:
+          '시작 날짜 및 종료 날짜의 차이를 시간 단위로 반환합니다.\n측정값에서는 AVG 등의 집계로 감싸세요.',
+        calculatedDimension: {
+          description: '시작 날짜 및 종료 날짜의 차이를 시간 단위로 반환합니다.',
+        },
+      },
+      MNDIFF: {
+        name: '분 차이',
+        description:
+          '시작 날짜 및 종료 날짜의 차이를 분 단위로 반환합니다.\n측정값에서는 AVG 등의 집계로 감싸세요.',
+      },
+      MDIFF: {
+        name: '개월 차이',
+        description:
+          '시작 날짜 및 종료 날짜의 차이를 개월 단위로 반환합니다.\n측정값에서는 AVG 등의 집계로 감싸세요.',
+        calculatedDimension: {
+          description: '시작 날짜 및 종료 날짜의 차이를 개월 단위로 반환합니다.',
+        },
+      },
+      MTDAVG: {
+        name: '월간 누적 평균',
+        description:
+          '월초부터 현재 기간 구성원까지의 누적 평균을 반환합니다.\n사용될 시간 차원은 위젯/대시보드의 시간 분해도에 의해 결정됩니다.\n활성 시간 분해도가 연도이면 0을 반환합니다.',
+      },
+      MTDSUM: {
+        name: '월간 누적 합계',
+        description:
+          '월초부터 현재 기간 구성원까지의 누적 합계를 반환합니다.\n사용될 시간 차원은 위젯/대시보드의 시간 분해도에 의해 결정됩니다.\n활성 시간 분해도가 연도이면 0을 반환합니다.',
+      },
+      NEXT: {
+        name: '다음',
+        description:
+          '현재 구성원으로부터 기간 수만큼 후인 날짜 필드의 기간 구성원을 반환합니다.\n이 함수는 범위 함수로만 작동하며 단독으로는 작동하지 않습니다.\n예에서는 현재 구성원으로부터 2개월 후의 값을 반환합니다.',
+      },
+      NOW: {
+        name: '지금',
+        description:
+          '현재 기간의 값을 반환합니다. 일, 월, 분기 또는 연도를 지원합니다. Now 함수는 날짜 차원과 해당 수준을 받고 현재 쿼리 실행 시간과 일치하는 해당 차원의 모든 구성원을 반환합니다.\n참고: 이 함수는 범위 함수로만 작동하며 단독으로는 작동하지 않습니다.\n예에서는 현재 날짜의 값을 반환합니다.',
+      },
+      PASTDAY: {
+        name: '전날',
+        description: '어제의 값을 계산합니다.',
+        forms: {
+          '1': '전날의 날짜 값을 반환합니다.',
+        },
+      },
+      PASTMONTH: {
+        name: '지난달',
+        description:
+          '지난달 같은 기간의 값을 계산합니다.\n예:\n특정 날짜의 값을 확인하는 경우 지난달 같은 날의 값이 표시됩니다.',
+        forms: {
+          '1': '지난달 같은 기간의 날짜 값을 반환합니다.',
+        },
+      },
+      PASTQUARTER: {
+        name: '지난 분기',
+        description:
+          '지난 분기 같은 기간의 값을 계산합니다.\n예:\n특정 날짜의 값을 확인하는 경우 지난 분기 같은 날의 값이 표시됩니다.\n특정 달의 값을 확인하는 경우 지난 분기 같은 달의 값이 표시됩니다.',
+        forms: {
+          '1': '지난 분기 같은 기간의 날짜 값을 반환합니다.',
+        },
+      },
+      PASTWEEK: {
+        name: '지난주',
+        description: '지난주 같은 기간의 값을 계산합니다.',
+        forms: {
+          '1': '지난주 같은 기간의 날짜 값을 반환합니다.',
+        },
+      },
+      PASTYEAR: {
+        name: '지난해',
+        description:
+          '지난해 같은 기간의 값을 계산합니다.\n예:\n특정 날짜의 값을 확인하는 경우 지난해 같은 날의 값이 표시됩니다.\n특정 달의 값을 확인하는 경우 지난해 같은 달의 값이 표시됩니다.',
+        forms: {
+          '1': '지난해 같은 기간의 날짜 값을 반환합니다.',
+        },
+      },
+      PREV: {
+        name: '이전',
+        description:
+          '현재 구성원으로부터 기간 수만큼 전인 날짜 필드의 기간 구성원을 반환합니다. 이 함수는 범위 함수로만 작동하며 단독으로는 작동하지 않습니다.\n예에서는 2개월 전의 값을 반환합니다.',
+      },
+      QDIFF: {
+        name: '분기 차이',
+        description:
+          '시작 날짜 및 종료 날짜의 차이를 분기 단위로 반환합니다.\n측정값에서는 AVG 등의 집계로 감싸세요.',
+      },
+      QTDAVG: {
+        name: '분기 누적 평균',
+        description:
+          '분기초부터 현재 기간 구성원까지의 누적 평균을 반환합니다.\n사용될 시간 차원은 위젯/대시보드의 시간 분해도에 의해 결정됩니다.\n활성 시간 분해도가 연도이면 0을 반환합니다.',
+      },
+      QTDSUM: {
+        name: '분기 누적 합계',
+        description:
+          '분기초부터 현재 기간 구성원까지의 누적 합계를 반환합니다.\n사용될 시간 차원은 위젯/대시보드의 시간 분해도에 의해 결정됩니다.\n활성 시간 분해도가 연도이면 0을 반환합니다.',
+      },
+      SDIFF: {
+        name: '초 차이',
+        description:
+          '시작 날짜 및 종료 날짜의 차이를 초 단위로 반환합니다.\n측정값에서는 AVG 등의 집계로 감싸세요.',
+      },
+      TODATETIME: {
+        name: '날짜/시간으로 변환',
+        description:
+          '텍스트 값을 날짜/시간으로 변환합니다.\n허용되는 형식:\nYYYY-MM-DD HH:mm:ss\nYYYY-MM-DD HH:mm:ss:ms\n시간을 생략하면 00:00:00으로 설정됩니다.',
+      },
+      WTDAVG: {
+        name: '주간 누적 평균',
+        description:
+          '주초부터 현재 기간 구성원까지의 누적 평균을 반환합니다.\n사용될 시간 차원은 위젯/대시보드의 시간 분해도에 의해 결정됩니다.\n활성 시간 분해도가 연도, 분기, 월이면 0을 반환합니다.',
+      },
+      WTDSUM: {
+        name: '주간 누적 합계',
+        description:
+          '주초부터 현재 기간 구성원까지의 누적 합계를 반환합니다.\n사용될 시간 차원은 위젯/대시보드의 시간 분해도에 의해 결정됩니다.\n활성 시간 분해도가 연도, 분기, 월이면 0을 반환합니다.',
+      },
+      YDIFF: {
+        name: '연 차이',
+        description:
+          '시작 날짜 및 종료 날짜의 차이를 연 단위로 반환합니다.\n측정값에서는 AVG 등의 집계로 감싸세요.',
+        calculatedDimension: {
+          description: '시작 날짜 및 종료 날짜의 차이를 연 단위로 반환합니다.',
+        },
+      },
+      YTDAVG: {
+        name: '연간 누적 평균',
+        description:
+          '연초부터 현재 기간 구성원까지의 누적 평균을 반환합니다.\n사용될 시간 차원은 위젯/대시보드의 시간 분해도에 의해 결정됩니다.',
+      },
+      YTDSUM: {
+        name: '연간 누적 합계',
+        description:
+          '연초부터 현재 기간 구성원까지의 누적 합계를 반환합니다.\n사용될 시간 차원은 위젯/대시보드의 시간 분해도에 의해 결정됩니다.',
+      },
+      ALL: {
+        name: '모두',
+        description: '차원에 설정된 범위를 무시합니다.',
+        note: '이 예에서는 Country 필터의 값과 관계없이 모든 국가의 매출을 읽습니다.',
+      },
+      CASE: {
+        name: 'CASE',
+        description:
+          '참으로 평가된 첫 번째 조건의 결과를 반환합니다.\n참인 조건이 없으면 ELSE 결과가 정의된 경우 그 결과를 반환합니다.',
+      },
+      IF: {
+        name: 'If',
+        description:
+          '조건이 참이면 "참인 경우 값"을, 조건이 거짓이면 "거짓인 경우 값"을 반환합니다. 중첩된 조건문이 지원됩니다.',
+      },
+      ISNULL: {
+        name: 'IsNull',
+        description:
+          '식에 데이터가 포함되지 않은(Null) 경우 true를 반환합니다. 조건문을 작성할 때 조건으로 사용할 수 있습니다.',
+      },
+      ORDERING: {
+        name: '순서 지정',
+        description:
+          '행이 주어진 식에 따라 오름차순으로 정렬된 것처럼 각 행의 위치(1, 2, 3…)를 반환합니다.',
+        note: '내림차순으로 정렬하려면 -1을 곱하세요. 값이 같으면 다음 식으로 순서를 정합니다. 모든 식이 집계되어야 합니다. 주로 RDOUBLE 및 RINT의 "순서 지정"으로 사용됩니다.',
+      },
+      RDOUBLE: {
+        name: 'Rdouble',
+        description:
+          '집계를 R로 보내고, 집계에 대해 R 식을 실행한 다음, 각 행에 대해 실수 값을 반환합니다.\nR 식에서 args[[1]]은 첫 번째 집계, args[[2]]는 두 번째 집계이며, 이후도 마찬가지입니다. 코드는 행마다 하나의 값을 반환해야 합니다. ORDERING(…)으로 만든 "순서 지정"은 행이 R에 전달되기 전에 행을 정렬하며, 생략할 수 있습니다.',
+        forms: {
+          '1': '재활용: TRUE는 캐시된 결과를 재사용하고, FALSE는 R 식을 다시 실행합니다. 기본값은 TRUE입니다. R 식에 임의성이 포함된 경우 FALSE를 사용하세요.',
+        },
+      },
+      RINT: {
+        name: 'Rint',
+        description:
+          '집계를 R로 보내고, 집계에 대해 R 식을 실행한 다음, 각 행에 대해 정수 값을 반환합니다.\nR 식에서 args[[1]]은 첫 번째 집계, args[[2]]는 두 번째 집계이며, 이후도 마찬가지입니다. 코드는 행마다 하나의 값을 반환해야 합니다. ORDERING(…)으로 만든 "순서 지정"은 행이 R에 전달되기 전에 행을 정렬하며, 생략할 수 있습니다.',
+        forms: {
+          '1': '재활용: TRUE는 캐시된 결과를 재사용하고, FALSE는 R 식을 다시 실행합니다. 기본값은 TRUE입니다. R 식에 임의성이 포함된 경우 FALSE를 사용하세요.',
+        },
+      },
+      RSUM: {
+        name: '누적 합계',
+        description:
+          '측정값의 누적 합계: 위젯의 현재 정렬 순서에 따라 각 행의 값이 이전 행들의 값에 더해집니다.\n"행"에 차원이 두 개 이상 있으면 바깥쪽 차원의 값마다(예: 매년) 합계가 다시 시작됩니다.',
+        forms: {
+          '1': '연속: TRUE는 다시 시작하지 않고 "행"의 모든 차원에 걸쳐 합계를 계속 누적합니다. 기본값은 FALSE입니다.',
+        },
+      },
+    },
     common: {
       cancel: '취소',
       close: '닫기',
@@ -926,7 +1601,7 @@ const translation: TranslationDictionary = {
       showLess: '간단히 표시',
       notSet: '설정 안 됨',
       noDescription: '설명 없음',
-      untitled: '제목 없음',
+      untitled: '(제목 없음)',
       customFormula: '사용자 지정 수식',
     },
     editor: {
@@ -971,7 +1646,7 @@ const translation: TranslationDictionary = {
         title: '수식',
         undo: '실행 취소(Ctrl+Z)',
         redo: '다시 실행(Ctrl+Y)',
-        format: '수식 서식 지정(Shift+Alt+F)',
+        format: '수식 서식 지정',
       },
       status: {
         valid: '유효함',
@@ -1017,15 +1692,12 @@ const translation: TranslationDictionary = {
       nextForm: '다음 구문',
       formOf: '{{current}}/{{total}}',
       example: '예시',
-      valueKind: {
-        number: '숫자',
-        boolean: '참 또는 거짓',
-      },
     },
     preview: {
       title: '결과 미리 보기',
       placeholder: '결과를 보려면 수식을 입력하세요',
       queryError: '수식을 실행할 수 없습니다(데이터 연결을 확인하세요)',
+      queryErrorReason: '수식을 실행할 수 없습니다: {{reason}}',
       noValues: '수식이 값을 반환하지 않습니다',
       valueCount_one: '값 {{count}}개',
       valueCount_few: '값 {{count}}개',
@@ -1221,7 +1893,19 @@ const translation: TranslationDictionary = {
         loading: '참조 로드 중',
         loadFailed: '이 수식을 참조하는 항목을 로드할 수 없습니다.',
         notUsed: '아직 사용되지 않습니다.',
-        showAll: '{{total}}개 모두 표시',
+        alerts: '알림',
+        hiddenFormulas_one: '액세스할 수 없는 수식 {{count}}개',
+        hiddenFormulas_few: '액세스할 수 없는 수식 {{count}}개',
+        hiddenFormulas_many: '액세스할 수 없는 수식 {{count}}개',
+        hiddenFormulas_other: '액세스할 수 없는 수식 {{count}}개',
+        hiddenDashboards_one: '액세스할 수 없는 대시보드 {{count}}개',
+        hiddenDashboards_few: '액세스할 수 없는 대시보드 {{count}}개',
+        hiddenDashboards_many: '액세스할 수 없는 대시보드 {{count}}개',
+        hiddenDashboards_other: '액세스할 수 없는 대시보드 {{count}}개',
+        hiddenAlerts_one: '액세스할 수 없는 알림 {{count}}개',
+        hiddenAlerts_few: '액세스할 수 없는 알림 {{count}}개',
+        hiddenAlerts_many: '액세스할 수 없는 알림 {{count}}개',
+        hiddenAlerts_other: '액세스할 수 없는 알림 {{count}}개',
       },
       delete: {
         title: '공유 수식 삭제',

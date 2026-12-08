@@ -12,6 +12,7 @@ import type {
   DimensionalAttribute,
   DimensionalCalculatedMeasure,
   JaqlDataSource,
+  MetadataItemJaql,
   PivotJaql,
   SortDirection,
 } from '@sisense/sdk-data';
@@ -20,6 +21,7 @@ import findKey from 'lodash-es/findKey';
 import isEqual from 'lodash-es/isEqual';
 
 import type { BoxWhiskerType } from '@/domains/visualizations/core/chart-data-options/types.js';
+import { getCompleteNumberFormatConfig } from '@/domains/visualizations/core/chart-options-processor/translations/number-format-config.js';
 import type { WidgetDataOptions } from '@/domains/widgets/widget-model';
 
 import type {
@@ -43,6 +45,7 @@ import type {
   ScatterChartDataOptions,
   StyledColumn,
   StyledMeasureColumn,
+  ValueToColorMap,
 } from '../../../../types.js';
 import { kpiComparisonTypeOfSubtype } from './kpi-subtypes.js';
 import {
@@ -57,7 +60,6 @@ import type {
   BoxplotWidgetStyle,
   CartesianWidgetType,
   CategoricalWidgetType,
-  DatetimeMask,
   FusionWidgetType,
   KpiWidgetStyle,
   NumericMask,
@@ -117,26 +119,52 @@ function extractNumberFormat(item: PanelItem): NumberFormatConfig | null {
   return null;
 }
 
+/**
+ * Converts a number format to the mask a saved widget carries.
+ *
+ * Every key the format leaves out is completed first with the default a chart is drawn with (every
+ * abbreviation and the thousand separator on), so the saved widget shows what was drawn. A key
+ * present as `undefined` stays undefined, so a measure loaded with no abbreviations saves none.
+ *
+ * A mask names one kind of format. A widget reads a `number` mask before a currency one, so a
+ * currency mask carries no `number`, and a mask with none of `number`, `currency` or `percent` is
+ * drawn as the raw value, so a plain number always carries `number`. A currency or a percent is
+ * always drawn with a thousand separator (`applyFormat` turns it off for plain numbers only), so
+ * their masks carry no separator setting.
+ *
+ * @param config - The number format of a measure, possibly partial.
+ * @returns The mask to save with the measure's panel item.
+ */
 function numberFormatConfigToNumericMask(config: NumberFormatConfig): NumericMask {
-  return {
+  const complete = getCompleteNumberFormatConfig(config);
+  const common: NumericMask = {
     abbreviations: {
-      k: config.kilo ?? false,
-      m: config.million ?? false,
-      b: config.billion ?? false,
-      t: config.trillion ?? false,
+      k: complete.kilo,
+      m: complete.million,
+      b: complete.billion,
+      t: complete.trillion,
     },
-    decimals: config.decimalScale ?? 'auto',
-    ...(config.thousandSeparator !== undefined && {
-      number: { separated: config.thousandSeparator },
-      separated: config.thousandSeparator,
-    }),
-    ...(config.name === 'Currency' && {
+    decimals: complete.decimalScale,
+  };
+
+  if (complete.name === 'Currency') {
+    return {
+      ...common,
       currency: {
-        symbol: config.symbol ?? '',
-        position: config.prefix ? CurrencyPosition.PRE : CurrencyPosition.POST,
+        symbol: complete.symbol,
+        position: complete.prefix ? CurrencyPosition.PRE : CurrencyPosition.POST,
       },
-    }),
-    ...(config.name === 'Percent' && { percent: true, type: 'percent' }),
+    };
+  }
+
+  if (complete.name === 'Percent') {
+    return { ...common, percent: true, type: 'percent' };
+  }
+
+  return {
+    ...common,
+    number: { separated: complete.thousandSeparator },
+    separated: complete.thousandSeparator,
   };
 }
 
@@ -153,6 +181,9 @@ function sortDirectionToJaqlSort(sortType: SortDirection): 'asc' | 'desc' | unde
 
 type LeveledJaql = { level?: string; dateTimeLevel?: string; datatype?: string };
 
+/** A widget panel item's jaql, or the metadata jaql the analytics composer reads a mask with. */
+type MaskedItemJaql = PanelItem['jaql'] | MetadataItemJaql;
+
 /**
  * Returns the mask key an item's dates are stored under. A formula has no level of its own, so it
  * takes the level of its single datetime operand, the same one the date measure helpers read.
@@ -160,7 +191,7 @@ type LeveledJaql = { level?: string; dateTimeLevel?: string; datatype?: string }
  * @param jaql - The panel item's jaql.
  * @returns The level the mask is keyed by, or `undefined` when the item carries none.
  */
-export const datetimeLevelKey = (jaql: PanelItem['jaql']): string | undefined => {
+export const datetimeLevelKey = (jaql: MaskedItemJaql): string | undefined => {
   const direct = jaql as LeveledJaql;
   if (direct.dateTimeLevel || direct.level) {
     return direct.dateTimeLevel || direct.level;
@@ -187,15 +218,33 @@ export const datetimeLevelKey = (jaql: PanelItem['jaql']): string | undefined =>
 export const hasOwnDatetimeLevel = (jaql: PanelItem['jaql']): boolean =>
   !!(jaql as LeveledJaql).dateTimeLevel;
 
-const extractDatetimeFormat = (item: PanelItem) => {
-  const mask = item.format?.mask as DatetimeMask | undefined;
-  // Mirror the write path in `createPanelItem`: prefer `dateTimeLevel` over `level`
-  // so masks stored under either key round-trip cleanly.
-  const levelKey = datetimeLevelKey(item.jaql);
-  return (
-    (levelKey && (mask as Record<string, string> | undefined)?.[levelKey]) || mask?.dateAndTime
-  );
+const isMaskRecord = (mask: unknown): mask is Record<string, unknown> =>
+  !!mask && typeof mask === 'object';
+
+/**
+ * Returns the date format a saved mask holds for an item. An item whose own jaql carries
+ * `dateTimeLevel: 'minutes'` (Hours, 30 minutes, 15 minutes, Minutes) reads `dateAndTime` first,
+ * because that is the key Fusion draws it with, while the `minutes` key of the same mask holds the
+ * hour-of-day format (`HH:mm`). Every other item reads its level key first. The other key is the
+ * fallback either way, so a mask written under one key only still resolves.
+ *
+ * @param jaql - The panel item's jaql.
+ * @param mask - The item's saved mask (`format.mask`).
+ * @returns The date format, or `undefined` when the mask holds none for the item.
+ */
+export const readDatetimeMaskFormat = (jaql: MaskedItemJaql, mask: unknown): string | undefined => {
+  if (!isMaskRecord(mask)) return undefined;
+  const keys =
+    (jaql as LeveledJaql).dateTimeLevel === 'minutes'
+      ? ['dateAndTime', 'minutes']
+      : [datetimeLevelKey(jaql), 'dateAndTime'];
+  return keys
+    .map((key) => (key ? mask[key] : undefined))
+    .find((format): format is string => typeof format === 'string' && format !== '');
 };
+
+const extractDatetimeFormat = (item: PanelItem) =>
+  readDatetimeMaskFormat(item.jaql, item.format?.mask);
 
 /**
  * Creates a styled data column from a Fusion panel item.
@@ -336,12 +385,12 @@ export function createPanelItem(column: StyledColumn | StyledMeasureColumn): Pan
   //
   // An item whose own jaql carries `dateTimeLevel` (every sub-day granularity) is written under
   // `dateAndTime` as well, because Fusion keys such an item's mask under `dateAndTime` and not
-  // under the granularity — `dateTimeLevel` present selects `dateAndTime`, otherwise the level —
+  // under the granularity (`dateTimeLevel` present selects `dateAndTime`, otherwise the level),
   // and that key is what the widget draws with. The granularity key stays because it is where
   // `DimensionalLevelAttribute.jaql()` and every widget the SDK has already written put the
-  // format, and where the reader looks first (`extractDatetimeFormat`); writing both keys is what
-  // lets Fusion render the format without making those widgets unreadable. The duplicated entry
-  // is the deliberate cost.
+  // format, and where the reader (`readDatetimeMaskFormat`) falls back when a mask has no
+  // `dateAndTime`; writing both keys is what lets Fusion render the format without making those
+  // widgets unreadable. The duplicated entry is the deliberate cost.
   const levelKey = datetimeLevelKey(baseItem.jaql);
   if (column.dateFormat && levelKey) {
     const maskKeys = hasOwnDatetimeLevel(baseItem.jaql) ? [levelKey, 'dateAndTime'] : [levelKey];
@@ -362,7 +411,15 @@ function narrowGeoLevel(level: unknown): 'country' | 'state' | 'city' | undefine
   return level === 'country' || level === 'state' || level === 'city' ? level : undefined;
 }
 
-/** @sisenseInternal */
+/**
+ * Creates generic data options from Fusion widget panels: one entry per panel except `filters`,
+ * keyed by the camel-cased panel name, holding the columns of its enabled items.
+ *
+ * @param panels - The Fusion widget panels.
+ * @param variantColors - The palette used to color the columns.
+ * @returns The data options, keyed by camel-cased panel name.
+ * @sisenseInternal
+ */
 export const createDataOptionsFromPanels = (panels: Panel[], variantColors: Color[]) => {
   const dataOptions: { [key: string]: any[] } = {};
   panels.forEach((panel) => {
@@ -928,7 +985,12 @@ function extractCaledarHeatmapChartDataOptions(
 }
 
 /**
- * Recursive helper function for attachDataSourceToPanels.
+ * Recursive helper function for attachDataSourceToPanels. Sets the data source on the item's JAQL
+ * when it is a dimension (`dim`), then on its `parent` and `through` items.
+ *
+ * @param item - The panel item to update. It is not mutated.
+ * @param dataSource - The data source to attach.
+ * @returns A copy of the item with the data source attached.
  */
 function attachDataSourceToPanelItem(item: PanelItem, dataSource: JaqlDataSource): PanelItem {
   const updatedItem =
@@ -960,6 +1022,10 @@ function attachDataSourceToPanelItem(item: PanelItem, dataSource: JaqlDataSource
 /**
  * Attach a data source to all dimensions in the panels.
  * This is to support multi-source dashboards.
+ *
+ * @param panels - The Fusion widget panels. They are not mutated.
+ * @param dataSource - The data source to attach to every dimension item.
+ * @returns Copies of the panels whose dimension items carry the data source.
  */
 export function attachDataSourceToPanels(panels: Panel[], dataSource: JaqlDataSource): Panel[] {
   return panels.map((panel) => {

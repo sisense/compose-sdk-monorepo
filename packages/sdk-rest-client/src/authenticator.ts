@@ -21,19 +21,31 @@ type AuthenticatorConfig = {
   ssoRedirectAttemptsTtlMs?: number;
 };
 
-export function getAuthenticator({
-  url: rawUrl,
-  username,
-  password,
-  token,
-  wat,
-  ssoEnabled = false,
-  enableSilentPreAuth = false,
-  useFusionAuth = false,
-  alternativeSsoHost = '',
-  ssoMaxAuthRedirectAttempts,
-  ssoRedirectAttemptsTtlMs,
-}: AuthenticatorConfig): Authenticator | null {
+/**
+ * Picks the authenticator that matches the given connection settings.
+ *
+ * SSO wins over every other method. Otherwise the first one configured is used, in this order:
+ * username and password, bearer token, web access token (WAT), then Fusion's own session.
+ *
+ * @param config - The connection settings: the instance `url` and the credentials of each
+ *   supported method, plus the SSO options (`ssoEnabled`, `enableSilentPreAuth`,
+ *   `alternativeSsoHost` and the redirect-attempt limits) and `useFusionAuth`.
+ * @returns The authenticator for the first configured method, or `null` when none is configured.
+ */
+export function getAuthenticator(config: AuthenticatorConfig): Authenticator | null {
+  const {
+    url: rawUrl,
+    username,
+    password,
+    token,
+    wat,
+    ssoEnabled = false,
+    enableSilentPreAuth = false,
+    useFusionAuth = false,
+    alternativeSsoHost = '',
+    ssoMaxAuthRedirectAttempts,
+    ssoRedirectAttemptsTtlMs,
+  } = config;
   const url = normalizeUrl(rawUrl);
 
   // sso overrides all other auth methods

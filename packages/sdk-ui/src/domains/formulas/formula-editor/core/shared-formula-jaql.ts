@@ -4,7 +4,7 @@
  */
 import type { FormulaContext, FormulaJaql } from '@sisense/sdk-data';
 
-import { renameTokens, uniqueName } from './formula-token';
+import { asTokenName, renameTokens, uniqueName } from './formula-token';
 
 const HEX = /^[0-9a-f]+$/i;
 
@@ -20,7 +20,8 @@ const isGeneratedKey = (key: string): boolean => {
   return parts.length > 1 && parts.every((part) => HEX.test(part));
 };
 
-const unbracket = (key: string): string => key.replace(/^\[|\]$/g, '');
+const unbracket = (key: string): string =>
+  key.startsWith('[') && key.endsWith(']') ? key.slice(1, -1) : key;
 
 /**
  * What a context item reads as once its generated key is gone: its title, and a filter says so,
@@ -58,7 +59,7 @@ export function humanizeFormulaJaql<T extends FormulaJaql>(jaql: T): T {
     const raw = unbracket(key);
     let name = raw;
     if (isGeneratedKey(raw)) {
-      name = uniqueName(readableName(item) ?? raw, used);
+      name = uniqueName(asTokenName(readableName(item) ?? raw), used);
       used.add(name);
       renamed.set(raw, name);
     }

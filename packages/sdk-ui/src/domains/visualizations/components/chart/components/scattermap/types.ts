@@ -4,6 +4,9 @@ export type Coordinates = {
   lng: number;
 };
 
+/**
+ * A location as returned by the geocoding service: its lookup key, resolved name and coordinates.
+ */
 export type Location = {
   _id: string;
   lookupKey: string;

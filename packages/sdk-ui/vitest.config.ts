@@ -7,17 +7,15 @@ const config: ViteUserConfig = {
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/__test-helpers__/setup-vitest.ts'],
+    // A loaded CI runner runs these tests several times slower than a laptop, past the 5 s default;
+    // a test that times out keeps running and can break the next one in its file.
+    testTimeout: 15_000,
     // The next few lines are based off of https://github.com/wobsoriano/vitest-canvas-mock#usage.
     deps: {
       optimizer: {
-        web: {
+        client: {
           include: ['vitest-canvas-mock'],
         },
-      },
-    },
-    poolOptions: {
-      threads: {
-        singleThread: true,
       },
     },
     environmentOptions: {

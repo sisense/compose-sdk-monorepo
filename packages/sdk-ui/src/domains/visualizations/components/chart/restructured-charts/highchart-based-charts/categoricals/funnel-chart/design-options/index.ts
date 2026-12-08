@@ -16,6 +16,9 @@ import type { FunnelChartDesignOptions, FunnelChartStyleOptions } from '../types
 
 /**
  * Gets data limits for funnel charts.
+ *
+ * @param styleOptions - Funnel chart style options.
+ * @returns The categories and series capacities, 50000 each unless set in `dataLimits`.
  */
 const getDataLimits = (styleOptions: FunnelChartStyleOptions) => {
   const { dataLimits } = styleOptions;
@@ -27,6 +30,10 @@ const getDataLimits = (styleOptions: FunnelChartStyleOptions) => {
 
 /**
  * Translates style options to design options for funnel charts.
+ *
+ * @param styleOptions - Funnel chart style options, already merged with the defaults.
+ * @returns The base design options extended with the funnel type, size, direction, legend,
+ *   data limits and series labels; every unset option falls back to its funnel default.
  */
 export function translateStyleOptionsToDesignOptions(
   styleOptions: FunnelChartStyleOptions,
@@ -62,6 +69,9 @@ export function translateStyleOptionsToDesignOptions(
 
 /**
  * Checks if the style options are correct for funnel charts.
+ *
+ * @param styleOptions - Chart style options to check.
+ * @returns `true` for any object, and for missing style options.
  */
 export function isCorrectStyleOptions(
   styleOptions: ChartStyleOptions,
@@ -72,6 +82,8 @@ export function isCorrectStyleOptions(
 
 /**
  * Gets default style options for funnel charts.
+ *
+ * @returns A copy of the funnel widget style defaults.
  */
 export function getDefaultStyleOptions(): FunnelChartStyleOptions {
   return cloneDeep(FUNNEL_STYLE_DEFAULTS);

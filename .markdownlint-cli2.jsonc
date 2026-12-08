@@ -1,6 +1,7 @@
 {
   // Markdown rules checked on staged files by lint-staged (see package.json).
-  // Generated documentation is excluded; Prettier owns line length.
+  // Generated documentation and legal texts (LICENSE.md, copied verbatim) are excluded;
+  // Prettier owns line length.
   "config": {
     "default": true,
     "MD013": false,
@@ -13,6 +14,7 @@
     "docs-md/**",
     "docs-mdx/**",
     "**/CHANGELOG.md",
+    "**/LICENSE.md",
     "**/storybook-static/**"
   ]
 }

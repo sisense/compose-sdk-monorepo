@@ -68,6 +68,8 @@ export const createMeasureFromFilterJaql = (jaql: FilterJaqlInternal): BaseMeasu
  * Creates a measure from the provided ranking filter JAQL object.
  *
  * @param jaql - Ranking filter Jaql object.
+ * @param rankingMessage - The title for the created base measure; ignored when `jaql` is a
+ *   custom formula, which builds a calculated measure.
  * @returns Measure.
  */
 export const createMeasureFromRankingFilterJaql = (

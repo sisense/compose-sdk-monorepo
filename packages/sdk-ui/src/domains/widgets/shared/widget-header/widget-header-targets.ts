@@ -1,3 +1,5 @@
+import type { WidgetHeaderItem } from './widget-header-config.js';
+
 /**
  * Ids of the built-in widget header items, in the order they appear in the header row.
  *

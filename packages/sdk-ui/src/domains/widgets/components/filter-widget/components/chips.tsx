@@ -166,9 +166,14 @@ export function Chips(props: ChipsProps) {
     if (!root || typeof ResizeObserver === 'undefined') {
       return;
     }
-    const observer = new ResizeObserver(() => setAvailable(root.clientWidth));
+    /* A row sized to its chips has a fractional width that `clientWidth` rounds down, and every
+       chip would then miss the fit by the fraction. The box's width, as the chips' own widths are
+       read, rounded up, never leaves a row with less than the chips it was sized to. */
+    const readAvailable = () =>
+      Math.max(root.clientWidth, Math.ceil(root.getBoundingClientRect().width));
+    const observer = new ResizeObserver(() => setAvailable(readAvailable()));
     observer.observe(root);
-    setAvailable(root.clientWidth);
+    setAvailable(readAvailable());
     return () => observer.disconnect();
   }, []);
 
@@ -532,18 +537,20 @@ export function Chips(props: ChipsProps) {
             <ChipLabel>{item.label}</ChipLabel>
           </Chip>
         ))}
-        <Chip
-          type="button"
-          tabIndex={-1}
-          $size={size}
-          $radius={radius}
-          $selected={false}
-          $fill={false}
-          $secondary
-          data-chip-more
-        >
-          {`+${items.length}`}
-        </Chip>
+        <MeasureMoreSlot>
+          <Chip
+            type="button"
+            tabIndex={-1}
+            $size={size}
+            $radius={radius}
+            $selected={false}
+            $fill={false}
+            $secondary
+            data-chip-more
+          >
+            {`+${items.length}`}
+          </Chip>
+        </MeasureMoreSlot>
       </MeasureRow>
 
       {tip && tipItem?.title && !menuOpen && (
@@ -675,13 +682,15 @@ const Row = styled.div<{ $mode: ChipsLayoutMode; $align: FilterWidgetControlAlig
   max-width: 100%;
 `;
 
-/* Out of sight but laid out, so each chip has its natural width to read. Zero-sized and
-   clipping, so the row it holds never adds to a scrolling ancestor's overflow. */
+/* Out of sight but laid out, so each chip has its natural width to read. Zero-high and clipping,
+   so the row it holds never adds to a scrolling ancestor's overflow. It is as wide as all the
+   chips side by side (the `+N` chip is out of flow), so a control sized by its content — a chips
+   filter beside others in a row — takes the room its whole set needs, not the room of the chips
+   it shows now. */
 const MeasureRow = styled.div`
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0;
+  position: relative;
+  width: max-content;
+  max-width: 100%;
   height: 0;
   overflow: hidden;
   display: flex;
@@ -689,6 +698,13 @@ const MeasureRow = styled.div`
   visibility: hidden;
   pointer-events: none;
   white-space: nowrap;
+`;
+
+/* The `+N` chip's measure: laid out to be read, but out of the row's width. */
+const MeasureMoreSlot = styled.span`
+  position: absolute;
+  top: 0;
+  left: 0;
 `;
 
 type ChipStyleProps = {

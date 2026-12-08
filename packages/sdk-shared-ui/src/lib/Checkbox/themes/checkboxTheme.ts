@@ -39,4 +39,8 @@ export const checkboxTheme = createTheme({
   },
 });
 
+/**
+ * Type of the full MUI theme that `Checkbox` accepts in its `theme` prop, in place of
+ * `checkboxTheme`.
+ */
 export type CheckboxTheme = typeof checkboxTheme;

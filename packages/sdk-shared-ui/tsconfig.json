@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "composite": true,
-    "types": ["vite/client", "vitest", "./src/types"]
+    "types": ["vite/client", "vitest", "node", "./src/types"]
   },
   "files": [],
   "include": [],

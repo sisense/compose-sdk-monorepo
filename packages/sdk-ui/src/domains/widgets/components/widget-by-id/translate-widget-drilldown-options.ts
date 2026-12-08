@@ -9,7 +9,7 @@ import { sliceFromMatched } from '@/shared/utils/array-utils';
 
 import type { Hierarchy, HierarchyId } from '../../../../domains/drilldown/hierarchy-model/index';
 import type { DataPoint, DrilldownOptions, PivotTableDrilldownOptions } from '../../../../types.js';
-import { createDataColumn, datetimeLevelKey } from './translate-widget-data-options.js';
+import { createDataColumn, readDatetimeMaskFormat } from './translate-widget-data-options.js';
 import type { FusionWidgetType, Panel, PanelItem } from './types.js';
 import {
   getEnabledPanelItems,
@@ -26,8 +26,8 @@ const getAvailableDrilldowns = (item: PanelItem): Attribute[] =>
 /**
  * Checks if the item has a drilldown selection.
  *
- * @param {PanelItem} item - The item to check.
- * @returns {boolean} True if the item has a drilldown selection, false otherwise.
+ * @param item - The item to check.
+ * @returns True if the item has a drilldown selection, false otherwise.
  */
 const hasDrilldownSelection = (item?: PanelItem): boolean => {
   if (item?.parent && item.through && 'filter' in item.through.jaql) {
@@ -46,12 +46,9 @@ const getDrilldownSelections = (
   if (item?.parent && item.through && 'filter' in item.through.jaql) {
     const nextDimension = createDataColumn(item).column as Attribute;
     const { jaql, format: { mask } = {} } = item.parent;
-    // the same resolution the data reader applies (`extractDatetimeFormat`): the shared level key,
-    // then `dateAndTime` as the fallback, since a sub-day item's saved mask is keyed there and may
-    // carry no entry under the granularity at all
-    const levelKey = datetimeLevelKey(jaql);
-    const maskByKey = mask as Record<string, string> | undefined;
-    const dateFormat = (levelKey && maskByKey?.[levelKey]) || maskByKey?.dateAndTime;
+    // the same resolution the data reader applies, so a drilled Days & Time member is labelled
+    // with the format its column shows
+    const dateFormat = readDatetimeMaskFormat(jaql, mask);
 
     const points =
       (item.through.jaql.filter as IncludeMembersFilterJaql)?.members?.map(
@@ -71,8 +68,8 @@ const getDrilldownSelections = (
 /**
  * Gets the panel names allowed for drilling based on the widget type.
  *
- * @param {FusionWidgetType} widgetType - The type of the widget.
- * @returns {string[]} An array of panel names allowed for drilling.
+ * @param widgetType - The type of the widget.
+ * @returns An array of panel names allowed for drilling.
  */
 function getDrilldownAllowedPanelNames(widgetType: FusionWidgetType) {
   switch (widgetType) {
@@ -195,6 +192,20 @@ const extractDrilldownHierarchies = (
   return rawHierarchies;
 };
 
+/**
+ * Extracts the drilldown options of a widget from its panels. The drilldown paths combine the
+ * dimensions available from the drilled item (plus those from the drill history when drill to
+ * anywhere is on) with the item's hierarchies. Only one drillable item carries the current
+ * drilldown selections.
+ *
+ * @param widgetType - The Fusion widget type; a pivot gets pivot-shaped options.
+ * @param panels - The Fusion widget panels.
+ * @param drillHistory - The `metadata.drillHistory` of the widget: items drilled through before.
+ * @param enableDrillToAnywhere - Whether the widget allows drilling to any dimension
+ *   (`options.drillToAnywhere`).
+ * @returns The drilldown paths and selections; for a pivot, also the drilldown target, set only
+ *   when there are selections.
+ */
 export const extractDrilldownOptions = (
   widgetType: FusionWidgetType,
   panels: Panel[],

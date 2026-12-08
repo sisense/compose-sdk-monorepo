@@ -24,6 +24,10 @@ import type { CartesianChartDataOptions } from '@/types';
 
 /**
  * Translates the data options for cartesian charts to internal format.
+ *
+ * @param dataOptions - The cartesian data options a user passes to the chart.
+ * @returns The internal data options: `category` becomes `x` and `value` becomes `y`, each column
+ *   normalized to a styled column, and a missing `breakBy` becomes an empty array.
  */
 export const translateCartesianChartDataOptions = (
   dataOptions: CartesianChartDataOptions,
@@ -39,6 +43,9 @@ export const translateCartesianChartDataOptions = (
 
 /**
  * Returns the attributes from the internal data options for cartesian charts.
+ *
+ * @param internalDataOptions - The internal cartesian data options.
+ * @returns The attributes of the x-axis and break-by columns, in that order.
  */
 export function getCartesianAttributes(
   internalDataOptions: CartesianChartDataOptionsInternal,
@@ -51,6 +58,9 @@ export function getCartesianAttributes(
 
 /**
  * Returns the measures from the internal data options for cartesian charts.
+ *
+ * @param internalDataOptions - The internal cartesian data options.
+ * @returns The measures of the y-axis columns.
  */
 export function getCartesianMeasures(
   internalDataOptions: CartesianChartDataOptionsInternal,
@@ -60,6 +70,9 @@ export function getCartesianMeasures(
 
 /**
  * Checks if the data options are correct for cartesian charts.
+ *
+ * @param dataOptions - The data options of any chart type.
+ * @returns `true` when `category`, `value` and `breakBy` are all arrays.
  */
 export function isCartesianChartDataOptions(
   dataOptions: ChartDataOptions,
@@ -76,6 +89,9 @@ export function isCartesianChartDataOptions(
 
 /**
  * Checks if the internal data options are correct for cartesian charts.
+ *
+ * @param dataOptions - The internal data options of any chart type.
+ * @returns `true` when `x`, `y` and `breakBy` are all arrays of styled columns.
  */
 export function isCartesianChartDataOptionsInternal(
   dataOptions: ChartDataOptionsInternal,
@@ -95,6 +111,9 @@ export function isCartesianChartDataOptionsInternal(
 
 /**
  * Returns the column from the styled column.
+ *
+ * @param styledColumn - A styled column or styled measure column.
+ * @returns The column it wraps.
  */
 function getColumn(
   styledColumn: StyledColumn | StyledMeasureColumn,
@@ -104,6 +123,9 @@ function getColumn(
 
 /**
  * Checks if the column is an attribute column.
+ *
+ * @param column - A column from the data options.
+ * @returns `true` when the column is not a measure.
  */
 export function isAttributeColumn(
   column: MeasureColumn | CalculatedMeasureColumn | Column,
@@ -113,6 +135,9 @@ export function isAttributeColumn(
 
 /**
  * Checks if the chart should have Y2 axis.
+ *
+ * @param dataOptions - The internal cartesian data options.
+ * @returns `true` when at least one value is set to show on the right axis.
  */
 export function shouldHaveY2Axis(dataOptions: CartesianChartDataOptionsInternal): boolean {
   return dataOptions.y.some((y) => y.showOnRightAxis);

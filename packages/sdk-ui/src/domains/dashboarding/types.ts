@@ -46,6 +46,31 @@ export interface DashboardFiltersUpdatedEvent {
 }
 
 /**
+ * Event triggered when the user switches "Update on Every Change" in the filters panel.
+ *
+ * @beta
+ */
+export interface DashboardFiltersPanelUpdateOnEveryChangeChangedEvent {
+  /** Event type. */
+  type: 'filtersPanel/updateOnEveryChange/changed';
+  /** Are filter changes applied as soon as they are made? */
+  payload: boolean;
+}
+
+/**
+ * Event triggered when filter changes start or stop waiting for the user to apply them, which
+ * can only happen while "Update on Every Change" is off.
+ *
+ * @beta
+ */
+export interface DashboardFiltersPanelPendingChangesChangedEvent {
+  /** Event type. */
+  type: 'filtersPanel/pendingChanges/changed';
+  /** Is there a filter change the user has not applied yet? */
+  payload: boolean;
+}
+
+/**
  * Event triggered when the filters panel collapsed state changes.
  *
  * @public
@@ -197,6 +222,8 @@ export interface DashboardWidgetUpdatedEvent {
 export type DashboardChangeEvent =
   | DashboardFiltersUpdatedEvent
   | DashboardFiltersPanelCollapseChangedEvent
+  | DashboardFiltersPanelUpdateOnEveryChangeChangedEvent
+  | DashboardFiltersPanelPendingChangesChangedEvent
   | DashboardWidgetsPanelLayoutUpdatedEvent
   | DashboardWidgetsPanelIsEditingChangedEvent
   | DashboardWidgetsDeletedEvent
@@ -223,6 +250,9 @@ export interface DashboardByIdProps {
   /**
    * Receives the dashboard's controller when it is ready, and `null` when it is disposed (on
    * unmount or when another dashboard is loaded).
+   * A new callback on a live dashboard receives the same controller, once; the callback it replaces
+   * receives nothing more, not even the later `null`. Pass a stable callback (from `useCallback`):
+   * an inline function is a new callback on each render and receives the controller after each one.
    *
    * @sisenseInternal
    */
@@ -263,6 +293,15 @@ export interface DashboardContainerProps {
    * Extra props for individual filters panel tiles, keyed by filter guid.
    */
   filterTilePropsMap?: FiltersPanelProps['filterTilePropsMap'];
+  /**
+   * Whether filter changes are applied as they are made, and what to do when the user switches it.
+   */
+  updateOnEveryChange?: FiltersPanelProps['updateOnEveryChange'];
+  /**
+   * Applies the filter changes the dashboard is holding back. Given only while there are such
+   * changes: it shows the update ball and blocks the widgets until they are applied.
+   */
+  onApplyPendingFilters?: () => void;
 }
 
 /**
@@ -297,6 +336,35 @@ export interface DashboardFiltersPanelConfig extends FiltersPanelConfig {
    * If not specified, the default value is `false`.
    */
   showFilterIconInToolbar?: boolean;
+  /**
+   * Determines whether a filter change is applied to the dashboard as soon as it is made.
+   *
+   * When `false`, changes made in the filters panel and in filter widgets are held until the user
+   * confirms them, and the widgets keep showing the filters last applied. When
+   * `actions.toggleUpdateOnEveryChange.enabled` is on, the user can switch this in the panel footer.
+   *
+   * When using `DashboardById` or a dashboard model translated by
+   * `dashboardModelTranslator.toDashboardProps()`, the default is taken from the dashboard's
+   * "Update on Every Change" setting.
+   *
+   * @example
+   * Hold filter changes until the user applies them, and let the user switch this in the filters panel:
+   * ```ts
+   * const dashboardConfig: DashboardConfig = {
+   *   filtersPanel: {
+   *     updateOnEveryChange: false,
+   *     actions: {
+   *       toggleUpdateOnEveryChange: {
+   *         enabled: true,
+   *       },
+   *     },
+   *   },
+   * };
+   * ```
+   * @beta
+   * @default `true`
+   */
+  updateOnEveryChange?: boolean;
 }
 
 /**
@@ -616,7 +684,7 @@ export interface DashboardProps {
    * A host that owns `widgets` must apply `widgets/added`, or pass server-backed props
    * (`DashboardById`).
    *
-   * @param event The event that occurred.
+   * @param event - The event that occurred.
    */
   onChange?: (event: DashboardChangeEvent) => void;
 
@@ -624,6 +692,9 @@ export interface DashboardProps {
    * Receives the dashboard's controller when it is ready, and `null` when it is disposed (on
    * unmount or when the dashboard identity changes). A host that owns `widgets` must apply the
    * `widgets/added` change event, or pass server-backed props as `DashboardById` does.
+   * A new callback on a live dashboard receives the same controller, once; the callback it replaces
+   * receives nothing more, not even the later `null`. Pass a stable callback (from `useCallback`):
+   * an inline function is a new callback on each render and receives the controller after each one.
    *
    * @sisenseInternal
    */

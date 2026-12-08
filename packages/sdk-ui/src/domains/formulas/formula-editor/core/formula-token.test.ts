@@ -9,6 +9,7 @@ import {
   withMergedFlag,
 } from './column-aggregations';
 import {
+  asTokenName,
   bindToken,
   canFilterToken,
   definitionOf,
@@ -446,5 +447,18 @@ describe('use flattened form', () => {
 
   it('does nothing when the token is not where it was said to be', () => {
     expect(flattenToken('SUM([Cost])', 0, 'AOV', '[a]')).toBe('SUM([Cost])');
+  });
+});
+
+describe('asTokenName', () => {
+  it('keeps square brackets that nest, as Fusion’s own editor shows the name', () => {
+    expect(asTokenName('Sales [EU]')).toBe('Sales [EU]');
+    expect(asTokenName('[EU] Sales')).toBe('[EU] Sales');
+  });
+
+  it('reads brackets that do not nest as parentheses, since no token could hold them', () => {
+    expect(asTokenName('Sales [EU')).toBe('Sales (EU');
+    expect(asTokenName('Sales EU]')).toBe('Sales EU)');
+    expect(asTokenName('a][b')).toBe('a)(b');
   });
 });

@@ -60,16 +60,30 @@ interface CalendarHeatmapChartsGridProps {
   onReady?: () => void;
 }
 
-export const CalendarHeatmapChartsGrid: React.FC<CalendarHeatmapChartsGridProps> = ({
-  monthCharts,
-  availableMonths,
-  currentMonth,
-  subtype,
-  viewType,
-  monthLabels,
-  size,
-  onReady,
-}) => {
+/**
+ * Renders the months in view of a calendar heatmap as a grid of Highcharts charts, one per entry
+ * of `monthCharts`. The split subtype has one chart per month in view, with a month title above
+ * each chart when month labels are enabled (never in the single-month view); the continuous
+ * subtype merges the months into fewer charts (one for the month, quarter and half-year views,
+ * two for the year view). Used by `CalendarHeatmap` for every view type.
+ *
+ * @param props - The per-month Highcharts options, the available months and the month in view
+ *   (which pick the months shown), the chart subtype and view type, the container size (which
+ *   sets the grid columns and rows), the month label settings, and an optional `onReady` callback
+ *   fired by the first rendered month chart.
+ * @returns The grid of month charts, or `null` when there are no available months.
+ */
+export const CalendarHeatmapChartsGrid: React.FC<CalendarHeatmapChartsGridProps> = (props) => {
+  const {
+    monthCharts,
+    availableMonths,
+    currentMonth,
+    subtype,
+    viewType,
+    monthLabels,
+    size,
+    onReady,
+  } = props;
   const { themeSettings } = useThemeContext();
 
   // Calculate responsive grid layout

@@ -19,6 +19,13 @@ type DataLabelsOptions = {
   y?: number;
 };
 
+/**
+ * Translates the series labels style options into Highcharts data label options. Labels are off
+ * unless `enabled` is set, gradient colors are converted, and unset fields are left out.
+ *
+ * @param seriesLabels - The series labels options. Optional.
+ * @returns The Highcharts data label options.
+ */
 export const prepareDataLabelsOptions = (seriesLabels?: SeriesLabels): DataLabelsOptions => {
   const {
     rotation,

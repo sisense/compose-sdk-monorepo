@@ -47,11 +47,22 @@ export type PlannedDimensionJaql = {
   table?: string;
   column?: string;
   datatype: string;
-  /** The filter's own title, so the widget is titled like its tile. */
+  /** The filter's own title: the label of the dimension in the widget, which has no title of its own. */
   title: string;
   datasource: JaqlDataSource;
   level?: string;
   bucket?: string;
+};
+
+/**
+ * The filter type a filter widget dimension takes so that it can show its linked filter.
+ *
+ * @sisenseInternal
+ */
+export type FollowedFilterType = {
+  filterType: ConversionWidgetType;
+  /** The raw ranking measure, set only for a Rank. */
+  rankBy?: AnyObject;
 };
 
 /**

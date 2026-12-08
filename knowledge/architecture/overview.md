@@ -27,6 +27,10 @@ sdk-ui → sdk-ui-preact → { sdk-ui-angular, sdk-ui-vue }
 
 Internal dependencies use the `workspace:*` protocol in each `package.json`.
 
+`sdk-assistant` (`@sisense/sdk-assistant`, the AI Assistant) is a facade over an implementation
+package outside this repository, `@sisense/sdk-assistant-internal`. It sits beside `sdk-ui`, which
+it takes as a peer, and no package here depends on it.
+
 # Invariants
 
 1. A package must not import "upward" in the layer model above (enforced by workspace
@@ -41,7 +45,7 @@ Internal dependencies use the `workspace:*` protocol in each `package.json`.
    from `@sisense/sdk-ui-preact/internal`.
 4. Imports of `lodash`, `lodash-es`, `@mui/material`, and `@mui/icons-material` must use
    direct subpaths (`lodash-es/debounce`, `@mui/material/Button`) — enforced by the
-   `no-restricted-imports` ESLint rule, whose paths are `BARREL_IMPORT_PATHS` at [eslint.config.mjs:284](../../eslint.config.mjs#L284).
+   `no-restricted-imports` ESLint rule, whose paths are the `BARREL_IMPORT_PATHS` constant in the root [eslint.config.mjs](../../eslint.config.mjs).
 5. Source code must not reference Sisense-internal systems; the repo is mirrored to public
    GitHub. Jira tickets belong in commit messages only ([CLAUDE.md](../../CLAUDE.md);
    enforced by review intent).
@@ -77,6 +81,54 @@ Internal dependencies use the `workspace:*` protocol in each `package.json`.
     [sdk-ui-preact](../../packages/sdk-ui-preact/vite.config.ts)) and declare it as an exact-version
     dependency, so an app's attributes, measures and filters are the same classes sdk-ui checks.
     Import sdk-data from its root only: it has no subpath exports.
+11. `sdk-assistant` stays `"private": true` on `master` while it pins a prerelease of
+    `@sisense/sdk-assistant-internal`, so no core release path versions or publishes it (they all
+    pass `--no-private`). Once the plain version it needs is public, the change that pins that
+    version also removes `private`, and the ordinary Compose SDK release publishes it with the other
+    packages; there is no release path of its own. It depends on that package at an exact version
+    and on Zod 4 (`^4.1.8`, a dependency, not a peer: no public API of the facade takes or returns
+    a Zod schema, so an app on another Zod major installs a second copy instead of failing to
+    resolve). Its React and React DOM peers are `^18.0.0 || ^19.0.0`. [src/index.ts](../../packages/sdk-assistant/src/index.ts) lists every public name (no
+    `export *`): the types are re-exported by name and the two runtime exports, `Assistant` and
+    `useBindDashboardByIdWithAssistant`, are declared there with
+    their TSDoc and `@beta` tags, typed by the re-exported types. `src/index.test.ts` holds the expected name lists and
+    `yarn workspace @sisense/sdk-assistant public-api-check` checks the tags.
+    The facade holds exactly two pieces of logic, usage tracking and the Fusion compatibility gate.
+    Usage tracking
+    ([usage-tracking.ts](../../packages/sdk-assistant/src/usage-tracking/usage-tracking.ts)) is the
+    outermost wrapper of both runtime exports: `sdk-ui`'s component `withTracking` on `Assistant`
+    and `withHookTracking` on `useBindDashboardByIdWithAssistant` report the package name
+    `sdk-assistant-embedded` and the facade's `version` (`buildInfo.version`), so the Assistant
+    embedded in an application is counted apart from the implementation's own `sdk-assistant`,
+    which Fusion keeps sending. The hook reports the keys of its `assistantProps` argument whose
+    values are truthy as `attributesUsed`. Being outside the gate, both events are sent on an older
+    Fusion too, and the component decorator's tracking context suppresses the implementation's
+    nested `sdkComponentInit`, so one mount sends one event. The decorator also adds sdk-ui's
+    `ErrorTracker`, so an error that escapes the implementation is reported as `sdkError`
+    (`sdk-ui`, `Assistant`) by the implementation's tracker and again by the facade's, as with any
+    nested sdk-ui component. The gate: both runtime exports
+    are thin wrappers
+    ([with-fusion-gate.tsx](../../packages/sdk-assistant/src/fusion-compatibility/with-fusion-gate.tsx))
+    that read `serverVersion` and `aiAssistantAccess` from `useAppSettings()` and compare the
+    version's `year.quarter.release` line with `sisense.minFusionVersion` of the facade's
+    `package.json`, which the build inlines. On an older Fusion, `Assistant` renders the facade's
+    own unavailable state (its translations in the `sdkAssistant` namespace of `sdk-common`'s
+    i18next, in the language of `useAppSettings().translationConfig.language`, because a built
+    `sdk-ui` switches only its own bundled i18next copy; its colors from `useThemeContext()`) and
+    never mounts the implementation, and the
+    binding reports `status: 'unavailable'`; settings not loaded render nothing; no AI access, a
+    compatible or an unreadable version render the implementation. A develop or custom-develop
+    build (`serverVersion` contains the word `develop`, any case, e.g. `0.0.23207-develop`) is
+    always compatible, whatever line it shows. Every other Assistant feature
+    goes to `@sisense/sdk-assistant-internal`. The change that moves the pin also moves the minimum
+    and the README compatibility row: `src/build-info.test.ts` fails when they disagree.
+12. The root [package.json](../../package.json) declares `react` and `react-dom` 19.1.0 as dev
+    dependencies, so React 19 and the packages installed beside it (`@mui/material`,
+    `@emotion/react`, ...) stay at the root of `node_modules`. Without them the React 18.3.1 that
+    `sdk-assistant` installs for its implementation package takes the root, and a package that
+    imports a dependency it does not declare (`sdk-pivot-ui` imports `@mui/material`) fails to
+    build. `sdk-assistant` keeps React 18.3.1 in its own `node_modules`, and its tests resolve React
+    from there ([use-facade-react.ts](../../packages/sdk-assistant/src/__test-helpers__/use-facade-react.ts)).
 
 # Related
 

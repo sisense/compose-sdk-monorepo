@@ -17,6 +17,13 @@ import type {
 import { getChartBuilder } from '../restructured-charts/chart-builder-factory';
 import { isRestructuredChartType } from '../restructured-charts/utils';
 
+/**
+ * Loads a chart's data from a data source.
+ *
+ * @param options - The app, the query to run, its execution config and the chart's internal data
+ *   options.
+ * @returns The query result.
+ */
 export type LoadDataFunction = (options: {
   app: ClientApplication;
   chartDataOptionsInternal?: ChartDataOptionsInternal;
@@ -26,10 +33,15 @@ export type LoadDataFunction = (options: {
 
 /**
  * Get the load data function based on the chart type.
+ *
+ * @param chartType - The chart type.
+ * @param isForecastOrTrendChart - Whether the chart has trend or forecast measures; those charts
+ *   always take the legacy path, even when their type has a chart builder.
+ * @returns The chart builder's own loader for a restructured chart type, the boxplot query for a
+ *   boxplot, else a plain query (cached when the app's query cache is on).
  */
 export function getLoadDataFunction(
   chartType: ChartType,
-  /** Indicates if the chart is a forecast or trend chart for temporal routing between legacy and restructured charts processing. */
   isForecastOrTrendChart: boolean,
 ): LoadDataFunction {
   if (isRestructuredChartType(chartType) && !isForecastOrTrendChart) {

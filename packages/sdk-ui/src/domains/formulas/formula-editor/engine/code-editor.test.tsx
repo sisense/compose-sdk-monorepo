@@ -1,45 +1,38 @@
-import { useState } from 'react';
+import { createRef, startTransition, Suspense, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import { startCompletion } from '@codemirror/autocomplete';
 import { type Diagnostic, forEachDiagnostic } from '@codemirror/lint';
 import { StateEffect } from '@codemirror/state';
 import { EditorView, ViewPlugin } from '@codemirror/view';
-import { createAttribute } from '@sisense/sdk-data';
+import { createAttribute, filterFactory } from '@sisense/sdk-data';
 import { act, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { i18nextInstance } from '@/infra/translation/initialize-i18n';
 import { registerAllTranslations } from '@/infra/translation/register-all-translations';
 
 import { boundsOf, PopupFrameContext } from '../hooks/use-popup-frame';
 import type { FormulaColumn, FunctionEntry } from '../types';
-import { CodeEditor } from './code-editor';
+import { CodeEditor, type CodeEditorHandle } from './code-editor';
 import { COMPLETION_ROOM } from './codemirror/autocomplete';
 
-const revenue: FormulaColumn = {
+const revenueAttribute = createAttribute({
   name: 'Revenue',
-  type: 'numeric',
-  element: createAttribute({
-    name: 'Revenue',
-    type: 'numeric-attribute',
-    expression: '[Commerce.Revenue]',
-    dataSource: { title: 'Sample ECommerce', live: false },
-  }),
-};
+  type: 'numeric-attribute',
+  expression: '[Commerce.Revenue]',
+  dataSource: { title: 'Sample ECommerce', live: false },
+});
+const revenue: FormulaColumn = { name: 'Revenue', type: 'numeric', element: revenueAttribute };
 
 const min: FunctionEntry = {
   name: 'MIN',
   displayName: 'Minimum',
   group: 'statistical',
-  signatures: [{ params: '( <numeric field> )' }],
+  signatures: [{ params: '([numeric field])' }],
   description: 'Returns the minimum.',
 };
 
-// jsdom lays nothing out: CodeMirror measures where to draw the typing card, and logs without it.
-beforeAll(() => {
-  Range.prototype.getClientRects = () => document.body.getClientRects();
-});
 afterEach(() => {
   vi.restoreAllMocks();
 });
@@ -57,6 +50,129 @@ describe('CodeEditor', () => {
     rerender(<CodeEditor {...props} columns={[revenue]} />);
 
     await waitFor(() => expect(chips(container)).toEqual(['[Revenue]']));
+  });
+
+  it('puts token filters in the undo history only with a change of the text', () => {
+    const ref = createRef<CodeEditorHandle>();
+    const onHistoryChange = vi.fn();
+    const onTokenFiltersChange = vi.fn();
+    const overOne = filterFactory.greaterThan(revenueAttribute, 1);
+    const props = {
+      ref,
+      onChange: () => {},
+      catalog: [],
+      columns: [revenue],
+      onHistoryChange,
+      onTokenFiltersChange,
+    };
+    const { rerender } = render(<CodeEditor {...props} value="[Revenue]" tokenFilters={{}} />);
+
+    // The host's own change, as a token bound to another aggregation under the same name.
+    rerender(<CodeEditor {...props} value="[Revenue]" tokenFilters={{ Revenue: overOne }} />);
+
+    expect(onHistoryChange).toHaveBeenLastCalledWith({ canUndo: false, canRedo: false });
+
+    // A token renamed with its filter: one step, which Undo takes back whole.
+    rerender(<CodeEditor {...props} value="[Income]" tokenFilters={{ Income: overOne }} />);
+
+    expect(onHistoryChange).toHaveBeenLastCalledWith({ canUndo: true, canRedo: false });
+    // The host has both changes already: neither comes back to it.
+    expect(onTokenFiltersChange).not.toHaveBeenCalled();
+
+    act(() => ref.current?.undo());
+
+    expect(onTokenFiltersChange).toHaveBeenLastCalledWith({ Revenue: overOne });
+    expect(onHistoryChange).toHaveBeenLastCalledWith({ canUndo: false, canRedo: true });
+  });
+
+  describe('the token filters Undo and Redo give back', () => {
+    const cost = filterFactory.greaterThan(revenueAttribute, 2);
+    const overOne = filterFactory.greaterThan(revenueAttribute, 1);
+    const overThree = filterFactory.greaterThan(revenueAttribute, 3);
+    const setup = () => {
+      const ref = createRef<CodeEditorHandle>();
+      const onChange = vi.fn();
+      const onTokenFiltersChange = vi.fn();
+      const props = { ref, onChange, catalog: [], columns: [revenue], onTokenFiltersChange };
+      return { ref, onChange, onTokenFiltersChange, props };
+    };
+
+    it('are only those of the tokens the step changed, not a change the host made to another', () => {
+      const { ref, onTokenFiltersChange, props } = setup();
+      const value = '[Revenue] + [Cost]';
+      const { rerender } = render(
+        <CodeEditor {...props} value={value} tokenFilters={{ Revenue: overOne }} />,
+      );
+
+      act(() => ref.current?.updateTokenFilters((filters) => ({ ...filters, Cost: cost })));
+      // The host's own change to another token, outside the history.
+      rerender(
+        <CodeEditor {...props} value={value} tokenFilters={{ Revenue: overThree, Cost: cost }} />,
+      );
+      act(() => ref.current?.undo());
+
+      expect(onTokenFiltersChange).toHaveBeenLastCalledWith({ Revenue: overThree });
+    });
+
+    it('end on the last name of a token renamed twice in one step', () => {
+      const { ref, onChange, onTokenFiltersChange, props } = setup();
+      const { rerender } = render(
+        <CodeEditor {...props} value="[Revenue]" tokenFilters={{ Revenue: overOne }} />,
+      );
+      // Two renames in quick succession, which CodeMirror's history groups into one step.
+      rerender(<CodeEditor {...props} value="[Income]" tokenFilters={{ Income: overOne }} />);
+      rerender(<CodeEditor {...props} value="[Sales]" tokenFilters={{ Sales: overOne }} />);
+
+      act(() => ref.current?.undo());
+
+      expect(onChange).toHaveBeenLastCalledWith('[Revenue]');
+      expect(onTokenFiltersChange).toHaveBeenLastCalledWith({ Revenue: overOne });
+
+      act(() => ref.current?.redo());
+
+      expect(onChange).toHaveBeenLastCalledWith('[Sales]');
+      expect(onTokenFiltersChange).toHaveBeenLastCalledWith({ Sales: overOne });
+    });
+
+    it('hold no filter a token named like an object method would inherit', () => {
+      const { ref, onTokenFiltersChange, props } = setup();
+      render(<CodeEditor {...props} value="[toString]" tokenFilters={{}} />);
+
+      act(() => ref.current?.updateTokenFilters((filters) => ({ ...filters, toString: overOne })));
+      act(() => ref.current?.undo());
+
+      expect(onTokenFiltersChange).toHaveBeenLastCalledWith({});
+
+      act(() => ref.current?.redo());
+
+      expect(onTokenFiltersChange).toHaveBeenLastCalledWith({ toString: overOne });
+    });
+
+    it('reach the host even after a render of the host that never committed', () => {
+      const { ref, onTokenFiltersChange, props } = setup();
+      const before = { Revenue: overOne };
+      const blocked = new Promise<never>(() => {});
+      function Block({ on }: { on: boolean }) {
+        if (on) throw blocked;
+        return null;
+      }
+      const host = (tokenFilters: Record<string, typeof overOne>, block = false) => (
+        <Suspense fallback={null}>
+          <CodeEditor {...props} value="[Revenue]" tokenFilters={tokenFilters} />
+          <Block on={block} />
+        </Suspense>
+      );
+      const { rerender } = render(host(before));
+      act(() => ref.current?.updateTokenFilters(() => ({})));
+      rerender(host({}));
+
+      // A transition renders the editor with the old filters, then suspends: React drops it.
+      act(() => startTransition(() => rerender(host(before, true))));
+      onTokenFiltersChange.mockClear();
+      act(() => ref.current?.undo());
+
+      expect(onTokenFiltersChange).toHaveBeenLastCalledWith(before);
+    });
   });
 
   it('takes columns its host renders in the middle of an editor update', async () => {

@@ -1,5 +1,7 @@
 /** @vitest-environment jsdom */
-import { act, renderHook } from '@testing-library/react';
+import { createElement, StrictMode, useRef } from 'react';
+
+import { act, render, renderHook, screen } from '@testing-library/react';
 
 import { useElementHeight } from './use-element-height.js';
 
@@ -151,5 +153,34 @@ describe('useElementHeight', () => {
 
     expect(result.current.height).toBe(0);
     expect(observedNodes).toEqual([]);
+  });
+
+  it('keeps observing after StrictMode re-runs the effects on mount', () => {
+    // StrictMode runs every effect cleanup and the effects again on mount. React 18 attaches the
+    // ref only once around that (React 19, which these tests run on, attaches it again), so the
+    // probe passes the element on once: an observer the cleanup disconnected must come back.
+    function Probe() {
+      const { ref, height } = useElementHeight<HTMLDivElement>();
+      const attached = useRef(false);
+      const attachOnce = (node: HTMLDivElement | null) => {
+        if (!node || attached.current) return;
+        attached.current = true;
+        ref(node);
+      };
+      return createElement('div', { ref: attachOnce, 'data-testid': 'probe' }, String(height));
+    }
+    render(createElement(StrictMode, null, createElement(Probe)));
+
+    act(() => {
+      observerCallback?.([
+        {
+          borderBoxSize: [{ blockSize: 92, inlineSize: 200 }],
+          contentRect: { height: 92 } as DOMRectReadOnly,
+        },
+      ]);
+    });
+
+    expect(screen.getByTestId('probe').textContent).toBe('92');
+    expect(observedNodes).toEqual([screen.getByTestId('probe')]);
   });
 });

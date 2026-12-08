@@ -18,11 +18,22 @@ interface HookWrapperComponentProps<Hook extends AnyHookFunction> {
   onResult: (result: ReturnType<Hook>) => void;
 }
 
-export function HookWrapperComponent<Hook extends AnyHookFunction>({
-  hook,
-  params,
-  onResult,
-}: HookWrapperComponentProps<Hook>) {
+/**
+ * Preact component that runs a hook outside of a component tree of its own, so a framework
+ * wrapper can call an `sdk-ui` hook. It renders nothing.
+ *
+ * The hook is called with the given parameters on every render. Its result is reported after each
+ * render in which it differs (by reference) from the previous one.
+ *
+ * @typeParam Hook - The hook to run.
+ * @param props - The hook to call (`hook`), the parameters passed to it (`params`) and the
+ *   callback that receives each new result (`onResult`).
+ * @returns Nothing (`null`).
+ */
+export function HookWrapperComponent<Hook extends AnyHookFunction>(
+  props: HookWrapperComponentProps<Hook>,
+) {
+  const { hook, params, onResult } = props;
   const prevResult = useRef<ReturnType<Hook> | null>(null);
   const result = hook(...params);
 

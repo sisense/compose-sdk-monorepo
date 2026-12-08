@@ -14,12 +14,12 @@ the layer model — no UI, no HTTP; its only workspace dependency is `@sisense/s
 
 # Entry point
 
-| What        | Where                                                                                                       |
-| ----------- | ----------------------------------------------------------------------------------------------------------- |
-| Barrel      | `packages/sdk-data/src/index.ts` — re-exports everything below                                              |
-| Factories   | `filterFactory`, `measureFactory`, `attributeFactory`, `analyticsFactory` — namespace exports in the barrel |
-| Side effect | `import './translation/initialize-i18n.js'` — `packages/sdk-data/src/index.ts:1`, must stay first           |
-| Build       | `tsc --build tsconfig.build.json` (not Vite) — `packages/sdk-data/package.json`                             |
+| What        | Where                                                                                                                                                                              |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Barrel      | `packages/sdk-data/src/index.ts` — re-exports everything below                                                                                                                     |
+| Factories   | `filterFactory`, `measureFactory`, `attributeFactory`, `analyticsFactory` — namespace exports in the barrel                                                                        |
+| Side effect | `import './translation/initialize-i18n.js'` — `packages/sdk-data/src/index.ts` (initializer: packages/sdk-data/src/translation/initialize-i18n.ts#initializeI18n), must stay first |
+| Build       | `tsc --build tsconfig.build.json` (not Vite) — `packages/sdk-data/package.json`                                                                                                    |
 
 # Module map
 

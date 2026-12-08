@@ -17,26 +17,7 @@
       "count": 1
     }
   },
-  "src/component-adapter/custom-element.tsx": {
-    "jsdoc/require-param": {
-      "count": 3
-    },
-    "jsdoc/require-returns": {
-      "count": 1
-    }
-  },
-  "src/component-adapter/external-component-adapter-element.tsx": {
-    "jsdoc/require-param": {
-      "count": 3
-    },
-    "jsdoc/require-returns": {
-      "count": 1
-    }
-  },
   "src/component-adapter/hook-wrapper-component.tsx": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    },
     "react-hooks/immutability": {
       "count": 2
     }
@@ -44,9 +25,6 @@
   "src/component-adapter/types.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 5
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 4
     }
   },
   "src/component-adapter/utils/create-hook-api-facade.ts": {
@@ -57,33 +35,16 @@
   "src/component-adapter/utils/data-observer.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/component-adapter/utils/observable.ts": {
-    "jsdoc/require-jsdoc": {
-      "count": 3
     }
   },
   "src/preact-compat.ts": {
     "react/no-deprecated": {
       "count": 3
-    },
-    "tsdoc/syntax": {
-      "count": 1
     }
   },
   "src/render.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
-    },
-    "jsdoc/require-param": {
-      "count": 10
-    },
-    "jsdoc/require-returns": {
-      "count": 4
     }
   }
 }

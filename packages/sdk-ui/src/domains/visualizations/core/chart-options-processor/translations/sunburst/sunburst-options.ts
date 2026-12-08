@@ -54,6 +54,15 @@ const DEFAULT_SUNBURST_OPTIONS: HighchartsOptionsInternal = {
 
 /**
  * Prepares the series configuration for sunburst chart.
+ *
+ * @param chartData - The categorical chart data.
+ * @param dataOptions - The categorical data options.
+ * @param designOptions - The sunburst design options, for the level data labels.
+ * @param themeSettings - The theme, for the palette and the center colors. Optional.
+ * @param defaultNumberFormattingEnabled - Whether the center total is number-formatted when the
+ *   y column has no explicit number format. Defaults to `true`.
+ * @returns The Highcharts `series`: the sunburst series with its points and levels, followed by
+ *   one empty series per category that exists only to show that category in the legend.
  */
 export function prepareSunburstSeries(
   chartData: CategoricalChartData,
@@ -100,6 +109,12 @@ export function prepareSunburstSeries(
 
 /**
  * Prepares the tooltip configuration for sunburst chart.
+ *
+ * @param dataOptions - The categorical data options.
+ * @param designOptions - The sunburst design options.
+ * @param translate - Translation function for the tooltip labels.
+ * @returns The treemap tooltip settings with the total contribution and color circles shown, and
+ *   no tooltip for the center point.
  */
 export function prepareSunburstTooltip(
   dataOptions: CategoricalChartDataOptionsInternal,
@@ -114,6 +129,17 @@ export function prepareSunburstTooltip(
   });
 }
 
+/**
+ * Builds the Highcharts options of a sunburst chart: series, tooltip and legend over the sunburst
+ * defaults, where clicking a legend item does nothing.
+ *
+ * @param chartData - The categorical chart data.
+ * @param dataOptions - The categorical data options.
+ * @param designOptions - The sunburst design options.
+ * @param translate - Translation function for the tooltip labels.
+ * @param themeSettings - The theme, for colors. Optional.
+ * @returns The Highcharts options of the chart.
+ */
 export function prepareSunburstOptions(
   chartData: CategoricalChartData,
   dataOptions: CategoricalChartDataOptionsInternal,

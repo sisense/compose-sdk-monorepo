@@ -57,6 +57,9 @@ const CALENDAR_DAY_OF_WEEK_INDEX_TO_STRING_MAP: Record<number, CalendarDayOfWeek
 
 /**
  * Get day of week index from day of week string.
+ *
+ * @param dayOfWeek - Day of the week.
+ * @returns The `Date.getDay()` index of the day: `0` for Sunday through `6` for Saturday.
  */
 export function getDayOfWeekIndex(dayOfWeek: CalendarDayOfWeek): number {
   return CALENDAR_DAY_OF_WEEK_TO_INDEX_MAP[dayOfWeek];
@@ -64,6 +67,10 @@ export function getDayOfWeekIndex(dayOfWeek: CalendarDayOfWeek): number {
 
 /**
  * Get day of week string from day of week index.
+ *
+ * @param index - `Date.getDay()` index: `0` for Sunday through `6` for Saturday.
+ * @returns The day of the week, or `undefined` (despite the return type) for an index outside
+ *   `0`–`6`.
  */
 export function getDayOfWeek(index: number): CalendarDayOfWeek {
   return CALENDAR_DAY_OF_WEEK_INDEX_TO_STRING_MAP[index];
@@ -71,8 +78,10 @@ export function getDayOfWeek(index: number): CalendarDayOfWeek {
 
 /**
  * Get localized weekday labels based on week start preference.
+ *
  * @param startOfWeek - Week start preference.
  * @param dateFormatter - Date formatter function for consistent formatting.
+ * @param format - Date format of each label; defaults to the single-letter day format.
  * @returns Array of localized weekday abbreviations.
  */
 export function getWeekdayLabels(

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
 import type { Plugin } from './types.js';
 import { getValidPlugins } from './validate-plugins.js';
@@ -272,7 +272,7 @@ describe('getValidPlugins', () => {
   });
 
   describe('console warnings for invalid plugins', () => {
-    let consoleWarnSpy: ReturnType<typeof vi.spyOn>;
+    let consoleWarnSpy: MockInstance<typeof console.warn>;
 
     beforeEach(() => {
       consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -326,7 +326,7 @@ describe('getValidPlugins', () => {
     });
   });
   describe('data slot rules', () => {
-    let consoleWarnSpy: ReturnType<typeof vi.spyOn>;
+    let consoleWarnSpy: MockInstance<typeof console.warn>;
 
     beforeEach(() => {
       consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -405,7 +405,7 @@ describe('getValidPlugins', () => {
   });
 
   describe('plain data panel', () => {
-    let consoleWarnSpy: ReturnType<typeof vi.spyOn>;
+    let consoleWarnSpy: MockInstance<typeof console.warn>;
 
     beforeEach(() => {
       consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});

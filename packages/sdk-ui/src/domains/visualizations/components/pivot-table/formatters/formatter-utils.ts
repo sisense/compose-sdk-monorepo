@@ -31,6 +31,8 @@ export function applyCellFormattingResult(
  * Creates a unified formatter that handles functional formatters by applying their results.
  *
  * @param formatter - A functional formatter that returns formatting information.
+ * @param dataOptions - The pivot data options, used to resolve the data option and its id
+ *   (such as `values.0`) behind each cell; cells with no matching data option are skipped.
  * @returns A function that applies the formatter result to the cell.
  */
 export function createUnifiedDataCellFormatter(
@@ -67,6 +69,8 @@ export function createUnifiedDataCellFormatter(
  * Creates a unified header cell formatter that handles functional formatters by applying their results.
  *
  * @param formatter - A functional header formatter that returns formatting information.
+ * @param dataOptions - The pivot data options, used to resolve the data option and its id behind
+ *   each header cell; both are `undefined` when the header has no matching data option.
  * @returns A function that applies the formatter result to the header cell.
  */
 export function createUnifiedHeaderCellFormatter(

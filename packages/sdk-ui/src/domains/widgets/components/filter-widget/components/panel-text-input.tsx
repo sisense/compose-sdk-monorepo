@@ -33,21 +33,32 @@ export type PanelTextInputProps = {
   activeOptionId?: string;
 };
 
-/** Renders the text input shown in the filter panel. */
-export function PanelTextInput({
-  value,
-  onChange,
-  placeholder,
-  error,
-  radius,
-  controlStyle,
-  dataTestId = 'filter-widget-condition-value',
-  id,
-  onFocusChange,
-  onKeyDown,
-  listboxId,
-  activeOptionId,
-}: PanelTextInputProps) {
+/**
+ * Renders the text input shown in the filter panel.
+ *
+ * Used for the text Condition's primary and chained operands. While `listboxId` is set the
+ * input announces itself as a combobox that controls the member-hint list.
+ *
+ * @param props - Controlled value and change handler, placeholder, error state, field chrome,
+ *   test id (defaults to `filter-widget-condition-value`), and the focus, key and ARIA hooks
+ *   that wire the field to its member-hint list.
+ * @returns The small, full-width panel field with its text input.
+ */
+export function PanelTextInput(props: PanelTextInputProps) {
+  const {
+    value,
+    onChange,
+    placeholder,
+    error,
+    radius,
+    controlStyle,
+    dataTestId = 'filter-widget-condition-value',
+    id,
+    onFocusChange,
+    onKeyDown,
+    listboxId,
+    activeOptionId,
+  } = props;
   const fieldId = useFieldId(id);
   const inputId = `${fieldId}-input`;
   const errorId = `${fieldId}-error`;

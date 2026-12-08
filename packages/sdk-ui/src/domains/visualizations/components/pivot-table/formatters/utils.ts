@@ -1,5 +1,7 @@
 import {
+  CALCULATED_DIMENSION_JAQL_TYPE,
   type Column,
+  type DateLevelJaql,
   DateLevels,
   DimensionalLevelAttribute,
   isDateMeasure,
@@ -20,6 +22,14 @@ import {
 import { getDefaultDateFormat } from '@/domains/visualizations/core/chart-options-processor/translations/axis-section';
 import { getCompleteNumberFormatConfig } from '@/domains/visualizations/core/chart-options-processor/translations/number-format-config';
 
+/**
+ * Finds the data option behind a pivot JAQL panel item. The pivot query lays out its panels as all
+ * rows, then all columns, then all values, so the JAQL field index maps into that combined list.
+ *
+ * @param dataOptions - The pivot data options.
+ * @param dataOptionIndex - The panel item's `field.index`; defaults to `-1` (no item).
+ * @returns The matching data option, or `undefined` when the index is out of range.
+ */
 export const getPivotDataOptionByJaqlIndex = (
   dataOptions: PivotTableDataOptions,
   dataOptionIndex = -1,
@@ -32,6 +42,15 @@ export const getPivotDataOptionByJaqlIndex = (
   return alignedDataOptionsArray[dataOptionIndex];
 };
 
+/**
+ * Builds the id of the data option behind a pivot JAQL panel item, as a path into the data
+ * options: `rows.<i>`, `columns.<i>` or `values.<i>`. Uses the same rows-columns-values index
+ * layout as {@link getPivotDataOptionByJaqlIndex}.
+ *
+ * @param dataOptions - The pivot data options.
+ * @param dataOptionIndex - The panel item's `field.index`; defaults to `-1` (no item).
+ * @returns The data option id, or `undefined` when the index is `-1` or out of range.
+ */
 export const getPivotDataOptionIdByJaqlIndex = (
   dataOptions: PivotTableDataOptions,
   dataOptionIndex = -1,
@@ -56,6 +75,13 @@ export const getPivotDataOptionIdByJaqlIndex = (
   return undefined;
 };
 
+/**
+ * Resolves the full number format of a data option, filling every setting the option leaves out
+ * with its default.
+ *
+ * @param dataOption - The data option; one without a `numberFormatConfig` gets the defaults.
+ * @returns The complete number format config.
+ */
 export const getNumberFormatConfig = (dataOption?: AnyColumn) => {
   const numberFormatConfig =
     dataOption && 'numberFormatConfig' in dataOption ? dataOption.numberFormatConfig : undefined;
@@ -63,6 +89,13 @@ export const getNumberFormatConfig = (dataOption?: AnyColumn) => {
   return getCompleteNumberFormatConfig(numberFormatConfig);
 };
 
+/**
+ * Resolves the date mask of a date dimension data option: its own `dateFormat`, or else the
+ * default mask for its granularity.
+ *
+ * @param dataOption - The date column or styled date column.
+ * @returns The date format mask.
+ */
 export const getDateFormatConfig = (dataOption: Column | StyledColumn) => {
   // Note: need to normalize column in order to get `dateFormat` with default value
   const column = normalizeColumn(dataOption);
@@ -110,3 +143,17 @@ export const resolvePivotDateMeasureFormat = (
 
   return DimensionalLevelAttribute.getDefaultFormatForGranularity(granularity) || daysFormat;
 };
+
+/**
+ * Whether a pivot item is a datetime calculated dimension at a date level. Its header values come
+ * back as the engine's day-first text, not ISO (see `parseCalculatedDimensionDateText`). One with no
+ * stored level has no level to read its values at.
+ *
+ * @param jaql - The JAQL of the pivot item.
+ * @returns `true` for a calculated dimension with a stored date level.
+ */
+export const isLeveledCalculatedDimensionJaql = (
+  jaql: (DateLevelJaql & { type?: string }) | undefined,
+): boolean =>
+  jaql?.type === CALCULATED_DIMENSION_JAQL_TYPE &&
+  Boolean(jaql.level || jaql.dateTimeLevel || jaql.dateTimePart);

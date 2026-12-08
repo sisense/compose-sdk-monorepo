@@ -157,7 +157,7 @@ export const styleOptionsSchema: JsonSchema = {
             }
           },
           "additionalProperties": false,
-          "description": "The secondary title of the indicator chart to be shown when `secondary` is specified in  {@link  IndicatorChartDataOptions  } ."
+          "description": "The secondary title of the indicator chart to be shown when `secondary` is specified in  {@link  IndicatorChartDataOptions } ."
         },
         "ticks": {
           "type": "object",

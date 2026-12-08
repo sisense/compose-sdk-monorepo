@@ -5,14 +5,23 @@ import { IndicatorHelper } from './indicator-helper.js';
 
 const $indicatorHelper = new IndicatorHelper();
 
+/**
+ * Canvas renderer of the ticker indicator: a single row of title, value and secondary text, with a
+ * progress bar in front for a gauge. Used when the other indicator types do not fit the container
+ * or when the ticker view is forced.
+ */
 export class Ticker {
   /**
    * Renders indicator ticker widget.
    *
-   * @param {HTMLElement} canvas
-   * @param {object} data
-   * @param {object} options
-   * @param {HTMLElement} container
+   * Mutates its inputs: it appends `:` to `data.title.text` and `data.secondaryTitle.text`, and
+   * stores the fit text measures, offset and canvas width on `options`.
+   *
+   * @param canvas - The canvas to size and draw on.
+   * @param data - The indicator data: texts, values, min / max and section flags.
+   * @param options - The ticker chart options with the fonts, paddings and bar sizes in px.
+   * @param container - The element the indicator is rendered in; its client width, minus the
+   *   horizontal margins, is the space available.
    */
   render(
     canvas: HTMLCanvasElement,
@@ -166,9 +175,9 @@ export class Ticker {
   /**
    * Draws indicator ticker widget.
    *
-   * @param ctx
-   * @param data
-   * @param options
+   * @param ctx - The canvas context to draw on.
+   * @param data - The indicator data: type, value, min / max and section flags.
+   * @param options - The ticker chart options with the fit text measures set by `render`.
    */
   draw(
     ctx: CanvasRenderingContext2D,
@@ -199,8 +208,8 @@ export class Ticker {
   /**
    * Clears the canvas.
    *
-   * @param ctx
-   * @param options
+   * @param ctx - The canvas context to clear.
+   * @param options - The ticker chart options with the background color and canvas size in px.
    */
   clearCanvas(ctx: CanvasRenderingContext2D, options: LegacyIndicatorChartOptions | any) {
     ctx.fillStyle = options.backgroundColor;
@@ -210,9 +219,12 @@ export class Ticker {
   /**
    * Draws the ticker bar section.
    *
-   * @param {object} ctx
-   * @param {object} data
-   * @param {object} options
+   * The filled part of the bar is opaque and the rest uses `barOpacity`; a handle marks the value.
+   * Moves `options.offsetX` right by the bar width.
+   *
+   * @param ctx - The canvas context to draw on.
+   * @param data - The indicator data with the value, min and max.
+   * @param options - The ticker chart options with the bar and handle sizes in px and colors.
    */
   drawTickerBar(
     ctx: CanvasRenderingContext2D,
@@ -273,8 +285,10 @@ export class Ticker {
   /**
    * Draws the divider.
    *
-   * @param ctx
-   * @param options
+   * Moves `options.offsetX` right by the divider width and its padding on both sides.
+   *
+   * @param ctx - The canvas context to draw on.
+   * @param options - The ticker chart options with the divider color, size and padding in px.
    */
   drawDivider(ctx: CanvasRenderingContext2D, options: LegacyIndicatorChartOptions | any) {
     ctx.fillStyle = options.dividerColor;
@@ -291,8 +305,10 @@ export class Ticker {
   /**
    * Draws the title section.
    *
-   * @param ctx
-   * @param options
+   * Moves `options.offsetX` right by the title width and the text padding.
+   *
+   * @param ctx - The canvas context to draw on.
+   * @param options - The ticker chart options with the title font, color and fit title measure.
    */
   drawTitle(ctx: CanvasRenderingContext2D, options: LegacyIndicatorChartOptions | any) {
     ctx.font = options.titleFont;
@@ -305,9 +321,11 @@ export class Ticker {
   /**
    * Draws the value section.
    *
-   * @param ctx
-   * @param data
-   * @param options
+   * Moves `options.offsetX` right by the value width.
+   *
+   * @param ctx - The canvas context to draw on.
+   * @param data - The indicator data; its value color is used when the options set none.
+   * @param options - The ticker chart options with the value font, color and fit value measure.
    */
   drawValue(
     ctx: CanvasRenderingContext2D,
@@ -324,8 +342,8 @@ export class Ticker {
   /**
    * Draws the secondary section.
    *
-   * @param ctx
-   * @param options
+   * @param ctx - The canvas context to draw on.
+   * @param options - The ticker chart options with the secondary fonts, colors and fit measures.
    */
   drawSecondary(ctx: CanvasRenderingContext2D, options: LegacyIndicatorChartOptions | any) {
     ctx.font = options.secondaryTitleFont;

@@ -77,6 +77,10 @@ const legacyChartOptionsToRenderOptionsDictionary = {
 
 /**
  * Builds the render options from the legacy data and chart options.
+ *
+ * @param legacyDataOptions - The legacy renderer's data object.
+ * @param legacyChartOptions - The legacy renderer's drawing options.
+ * @returns The render options, holding the values, texts and colors read from both.
  */
 export function buildRenderOptionsFromLegacyOptions(
   legacyDataOptions: IndicatorLegacyChartDataOptions,
@@ -92,6 +96,11 @@ export function buildRenderOptionsFromLegacyOptions(
 
 /**
  * Applies the legacy data or chart options to the render options.
+ *
+ * @param legacyOptions - The legacy data or drawing options to read from.
+ * @param legacyOptionsToRenderOptionsDictionary - Maps each legacy option path to a render option
+ *   path.
+ * @returns A function that copies the mapped values into a copy of the render options it gets.
  */
 function withLegacyOptions<
   LO extends LegacyIndicatorChartOptions | IndicatorLegacyChartDataOptions,
@@ -111,6 +120,14 @@ function withLegacyOptions<
 
 /**
  * Applies the indicator render options to the legacy data and chart options.
+ *
+ * A render option that is missing or falsy (such as `0` or an empty string) leaves the legacy
+ * option as it is.
+ *
+ * @param indicatorRenderOptions - The render options to apply.
+ * @param legacyDataOptions - The legacy renderer's data object; it is not mutated.
+ * @param legacyChartOptions - The legacy renderer's drawing options; they are not mutated.
+ * @returns Copies of both with the render options applied.
  */
 export const applyIndicatorRenderOptions = (
   indicatorRenderOptions: IndicatorRenderOptions,

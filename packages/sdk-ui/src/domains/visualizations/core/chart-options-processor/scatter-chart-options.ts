@@ -26,7 +26,11 @@ const SPACING = 20;
 const MARGIN_TOP = 30;
 
 /**
- * @param position
+ * Builds the legend settings of a scatter chart: the common legend settings with 12px symbols and
+ * no item margins.
+ *
+ * @param legend - The legend options from the design options. Optional.
+ * @returns The Highcharts legend settings.
  */
 export const getScatterLegendSettings = (legend?: LegendOptions): LegendSettings => ({
   symbolHeight: 12,
@@ -41,10 +45,11 @@ export const getScatterLegendSettings = (legend?: LegendOptions): LegendSettings
  * into pure highcharts config data.
  *
  * @param chartData - The data for the chart in an intermediate format.
- * @param chartType -.
- * @param globalDesignOptions -.
- * @param dataOptions -.
- * @param themeSettings -.
+ * @param chartType - The chart type.
+ * @param designOptions - The resolved design options of the chart.
+ * @param dataOptions - The internal data options of the chart.
+ * @param themeSettings - The theme, for colors and fonts. Optional.
+ * @returns The Highcharts options, with alerts for sliced categories and series problems.
  */
 export const getScatterChartOptions = (
   chartData: ScatterChartData,

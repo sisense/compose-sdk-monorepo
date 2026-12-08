@@ -3,6 +3,7 @@ import get from 'lodash-es/get';
 import { DEFAULT_WIDGET_HEADER_HEIGHT } from '@/domains/widgets/constants';
 import type { CompleteThemeSettingsInternal, WidgetContainerStyleOptions } from '@/types';
 
+/** CSS corner radius for each widget `cornerRadius` style option. */
 export enum WidgetCornerRadius {
   'None' = '',
   'Large' = '30px',
@@ -24,6 +25,7 @@ enum WidgetShadowSize {
   'Small' = '1px 4px',
 }
 
+/** CSS padding on each side of the widget for each `spaceAround` style option. */
 export enum WidgetSpaceAround {
   'None' = '',
   'Large' = '15px',
@@ -31,6 +33,15 @@ export enum WidgetSpaceAround {
   'Small' = '5px',
 }
 
+/**
+ * Resolves the widget's CSS `box-shadow` from its `shadow` and `spaceAround` style options,
+ * falling back to the theme's widget settings.
+ *
+ * @param styleOptions - The widget container style options.
+ * @param themeSettings - The complete theme settings.
+ * @returns The `box-shadow` value: its size follows `spaceAround` and its opacity `shadow`, and it
+ *   is `none` when either is `None` or unknown.
+ */
 export const getShadowValue = (
   styleOptions: WidgetContainerStyleOptions | undefined,
   themeSettings: CompleteThemeSettingsInternal,
@@ -69,6 +80,13 @@ export const getSpaceAroundPx = (
   return parseInt(WidgetSpaceAround[`${spaceAround}`] || '0', 10) || 0;
 };
 
+/** Options of {@link getWidgetOverheadHeight}. */
+type WidgetOverheadHeightOptions = {
+  styleOptions: WidgetContainerStyleOptions | undefined;
+  themeSettings: CompleteThemeSettingsInternal;
+  hasHeader: boolean;
+};
+
 /**
  * Calculates the total non-content vertical space, in pixels, that the widget container reserves —
  * the header (when visible) plus the top and bottom "space around" padding.
@@ -78,18 +96,12 @@ export const getSpaceAroundPx = (
  * content's intended height. Without it, the bottom of the content is clipped by the container's
  * `overflow: hidden`.
  *
- * @param options - The overhead height options.
+ * @param options - The widget container style options, the complete theme settings, and whether
+ *   the widget shows a header.
  * @returns The total overhead height in pixels.
  */
-export const getWidgetOverheadHeight = ({
-  styleOptions,
-  themeSettings,
-  hasHeader,
-}: {
-  styleOptions: WidgetContainerStyleOptions | undefined;
-  themeSettings: CompleteThemeSettingsInternal;
-  hasHeader: boolean;
-}): number => {
+export const getWidgetOverheadHeight = (options: WidgetOverheadHeightOptions): number => {
+  const { styleOptions, themeSettings, hasHeader } = options;
   const headerHeight = hasHeader ? DEFAULT_WIDGET_HEADER_HEIGHT : 0;
   return headerHeight + 2 * getSpaceAroundPx(styleOptions, themeSettings);
 };

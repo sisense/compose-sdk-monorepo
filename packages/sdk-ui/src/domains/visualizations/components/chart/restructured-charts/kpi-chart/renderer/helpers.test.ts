@@ -20,6 +20,7 @@ import {
   formatPercentOfTarget,
   interpolateTemplate,
   isMeaningfulPercentDiff,
+  isReportableSparklinePoint,
   metricFor,
   resolveConditionalIcon,
   summarizeComparisonForAria,
@@ -27,6 +28,7 @@ import {
   toKpiComparisonInfo,
   toKpiDataPoint,
   toKpiRenderOptions,
+  toKpiSparklineDataPoint,
 } from './helpers.js';
 
 /** Builds a `t` stub over the given mini-dictionary: interpolates known keys, echoes unknown ones. */
@@ -421,6 +423,7 @@ describe('toKpiRenderOptions / toKpiDataPoint', () => {
     });
 
     expect(toKpiDataPoint(renderOptions, dataOptionsWithDate, '2013-01-01T00:00:00')).toEqual({
+      origin: 'card',
       comparison: renderOptions.comparison,
       entries: {
         value: {
@@ -927,5 +930,110 @@ describe('applyTextTransform', () => {
     expect(applyTextTransform('year-to-date', 'capitalize')).toBe('Year-To-Date');
     expect(applyTextTransform("it's fine", 'capitalize')).toBe("It's Fine");
     expect(applyTextTransform('1.2k', 'capitalize')).toBe('1.2k');
+  });
+});
+
+describe('toKpiSparklineDataPoint', () => {
+  const dataOptionsWithGender = translateKpiChartDataOptions({
+    value: measureFactory.sum(DM.Commerce.Revenue),
+    category: DM.Commerce.Gender,
+  });
+
+  it("reports a date bucket's own value and category, marked as a sparkline point", () => {
+    const point = toKpiSparklineDataPoint(
+      { x: Date.UTC(2013, 0, 1), y: 120, categoryValue: '2013-01-01T00:00:00' },
+      dataOptionsWithDate,
+    );
+
+    expect(point.origin).toBe('sparkline');
+    expect(point.entries?.value).toMatchObject({ value: 120 });
+    expect(point.entries?.category).toMatchObject({
+      dataOption: dataOptionsWithDate.category,
+      attribute: dataOptionsWithDate.category?.column,
+      value: '2013-01-01T00:00:00',
+    });
+  });
+
+  it('never carries a comparison: a comparison describes the headline, not a bucket', () => {
+    const point = toKpiSparklineDataPoint(
+      { x: 0, y: 5, categoryValue: '2013-01-01T00:00:00' },
+      dataOptionsWithDate,
+    );
+
+    expect(point).not.toHaveProperty('comparison');
+    expect(point.entries).not.toHaveProperty('comparison');
+  });
+
+  it('reports a non-date bucket by its category value', () => {
+    const point = toKpiSparklineDataPoint(
+      { x: 1, y: 80, categoryDisplayValue: 'Male', categoryValue: 'Male' },
+      dataOptionsWithGender,
+    );
+
+    expect(point.entries?.category).toMatchObject({ value: 'Male', displayValue: 'Male' });
+  });
+
+  it('formats a numeric date category value as an epoch instead of throwing', () => {
+    const epoch = Date.UTC(2013, 7, 1);
+    const point = toKpiSparklineDataPoint(
+      { x: epoch, y: 10, categoryValue: epoch },
+      dataOptionsWithDate,
+    );
+
+    const fromString = toKpiSparklineDataPoint(
+      { x: epoch, y: 10, categoryValue: '2013-08-01T00:00:00Z' },
+      dataOptionsWithDate,
+    );
+
+    expect(point.entries?.category).toMatchObject({
+      value: epoch,
+      displayValue: fromString.entries?.category?.displayValue,
+    });
+    expect(point.entries?.category?.displayValue).toBe('2013-08');
+  });
+
+  it('omits the category entry for a point without a category value', () => {
+    const point = toKpiSparklineDataPoint({ x: Date.UTC(2013, 1, 1), y: 0 }, dataOptionsWithDate);
+
+    expect(point.entries?.value).toMatchObject({ value: 0 });
+    expect(point.entries).not.toHaveProperty('category');
+  });
+
+  it('omits the value entry for a gap (null y)', () => {
+    const point = toKpiSparklineDataPoint(
+      { x: 0, y: null, categoryValue: '2013-01-01T00:00:00' },
+      dataOptionsWithDate,
+    );
+
+    expect(point.entries).not.toHaveProperty('value');
+  });
+});
+
+describe('isReportableSparklinePoint', () => {
+  it('reports a point that carries its category value', () => {
+    expect(
+      isReportableSparklinePoint(
+        { x: Date.UTC(2013, 0, 1), y: 1, categoryValue: '2013-01-01T00:00:00' },
+        dataOptionsWithDate,
+      ),
+    ).toBe(true);
+  });
+
+  it('withholds a point that names no bucket of the configured category', () => {
+    // A filter builder (cross-filtering, Jump to Dashboard) would read such a point as one with
+    // no category at all, i.e. unfiltered.
+    expect(isReportableSparklinePoint({ x: Date.UTC(2013, 1, 1), y: 0 }, dataOptionsWithDate)).toBe(
+      false,
+    );
+  });
+
+  it('reports any point when no category is configured', () => {
+    expect(isReportableSparklinePoint({ x: 0, y: 1 }, dataOptionsPlain)).toBe(true);
+  });
+});
+
+describe('toKpiDataPoint origin', () => {
+  it("marks the card's own data point as coming from the card", () => {
+    expect(toKpiDataPoint({ valueTitle: 'Total Revenue' }, dataOptionsPlain).origin).toBe('card');
   });
 });

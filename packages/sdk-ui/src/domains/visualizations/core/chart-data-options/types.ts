@@ -25,6 +25,14 @@ import type {
   DataColorOptions,
   UniformDataColorOptions,
 } from '../chart-data/data-coloring';
+import type {
+  CartesianChartType,
+  CategoricalChartType,
+  IndicatorChartType,
+  KpiChartType,
+  SankeyChartType,
+  ScatterChartType,
+} from '../chart-options-processor/translations/types';
 
 /**
  * Styles for a category/column when visualized in a chart.
@@ -56,7 +64,21 @@ export interface CategoryStyle {
    */
   enabled?: boolean;
   /**
-   * Sorting configuration that represents either {@link SortDirection} or {@link PivotRowsSort} for the pivot table.
+   * Sorting of this category's values: a {@link SortDirection} in charts, or a {@link PivotRowsSort}
+   * for the rows of a pivot table.
+   *
+   * In charts, when it is not set, the sort of the category attribute applies, as set with
+   * `attribute.sort()`. A category with neither is sorted ascending on the client, after the query
+   * runs. To keep the order of the query result, or of the data `onDataReady` returns, set
+   * `'sortNone'`, for example to order day names by a day-number column. `'sortNone'` turns off
+   * only the sorting by this category's values: a value with a `sortType`, and the outer category
+   * of a chart with two categories, still order the categories first.
+   *
+   * A continuous date axis (`continuous: true`) always runs in ascending time order, whatever the
+   * sort.
+   *
+   * It applies only in the wrapped form `{ column, sortType }`. A `sortType` set directly on a
+   * column is ignored.
    */
   sortType?: SortDirection | PivotRowsSort;
   isColored?: boolean;
@@ -442,7 +464,7 @@ export interface ScatterChartDataOptions {
   size?: MeasureColumn | CalculatedMeasureColumn | StyledMeasureColumn;
 
   /**
-   * Optional mapping of each of the series created by {@link breakByColor} to colors.
+   * Optional mapping of each of the series created by {@link ScatterChartDataOptions.breakByColor | breakByColor} to colors.
    */
   seriesToColorMap?: ValueToColorMap;
 }

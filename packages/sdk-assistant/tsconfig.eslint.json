@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "composite": false
+  },
+  "include": ["src/**/*", "build-info.ts", "vite.config.ts", "vitest.config.ts"],
+  "exclude": []
+}

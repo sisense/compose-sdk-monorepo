@@ -5,6 +5,7 @@ import type {
   CartesianChartDataOptions,
   PivotTableSelectableDrilldownOptions,
 } from '../../../../types.js';
+import { daysAndTimeItems } from './__mocks__/days-and-time-mock.js';
 import { jaqlMock } from './__mocks__/jaql-mock.js';
 import { extractDataOptions } from './translate-widget-data-options.js';
 import { verifyColumn } from './translate-widget-data-options.test.js';
@@ -80,8 +81,8 @@ describe('translate widget drilldown options', () => {
 
     it('formats a drilled sub-day selection from a mask that only carries `dateAndTime`', () => {
       // Fusion keys a `dateTimeLevel` item's mask under `dateAndTime`, so a saved mask can carry
-      // no entry under the granularity at all; the reader falls back to it, as the data reader
-      // does, instead of leaving the selection with raw member values.
+      // no entry under the granularity at all; the selection reads it, as the data reader does,
+      // instead of leaving the selection with raw member values.
       // the jaql type declares no date level fields, as for the other sub-day cases
       const hours = {
         dim: '[Commerce.Date (Calendar)]',
@@ -113,6 +114,33 @@ describe('translate widget drilldown options', () => {
 
       expect(selections?.[0].points).toEqual([
         { categoryValue: '2010-01-01T13:00:00', categoryDisplayValue: '13:00' },
+      ]);
+    });
+
+    it('formats a drilled Hours selection with the date, as its column shows it', () => {
+      // a full mask as the Fusion UI saves it: `minutes` is the hour-of-day format, `dateAndTime`
+      // the one Fusion draws an Hours item with
+      const hours = daysAndTimeItems.hoursDefault;
+      const panels: Panel[] = [
+        {
+          name: 'categories',
+          items: [
+            {
+              jaql: jaqlMock.category,
+              parent: hours,
+              through: {
+                jaql: { ...hours.jaql, filter: { members: ['2010-01-01T13:00:00'] } },
+              } as unknown as PanelItem['through'],
+            },
+          ],
+        },
+        { name: 'values', items: [{ jaql: jaqlMock.costAggregated }] },
+      ];
+
+      const selections = extractDrilldownOptions('chart/column', panels)?.drilldownSelections;
+
+      expect(selections?.[0].points).toEqual([
+        { categoryValue: '2010-01-01T13:00:00', categoryDisplayValue: '01/01/2010 13:00' },
       ]);
     });
 

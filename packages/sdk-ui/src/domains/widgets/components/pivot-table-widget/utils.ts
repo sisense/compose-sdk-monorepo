@@ -37,7 +37,14 @@ export function getInitialDimensionLocation(
 
 /**
  * Applies a drilldown dimension to pivot table data options.
- * Replaces the target dimension (first row or column that doesn't match the drilldown dimension).
+ *
+ * @param dataOptions - The pivot table data options.
+ * @param drilldownDimensionLocation - Where the drilled data option sits (rows or columns, and its
+ *   index).
+ * @param drilldownDimension - The current drilldown dimension.
+ * @returns New data options with the data option at that location replaced by the drilldown
+ *   dimension, or the same `dataOptions` when the location is empty or already holds that
+ *   dimension.
  */
 export function applyDrilldownDimensionToPivot(
   dataOptions: PivotTableDataOptions,

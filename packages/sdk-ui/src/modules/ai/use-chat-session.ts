@@ -46,8 +46,8 @@ export const isTextMessage = (message: ChatMessage | null | undefined): message 
  *
  * If a chat session does not already exist, then one is created.
  *
- * @param {string} contextTitle - The title of the data model or perspective.
- * @param {ChatContextDetails} [contextDetails] - Optional chat context details.
+ * @param contextTitle - The title of the data model or perspective.
+ * @param contextDetails - Optional chat context details.
  * @internal
  */
 export const useChatSession = (

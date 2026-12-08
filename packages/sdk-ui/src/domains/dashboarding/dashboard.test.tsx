@@ -17,9 +17,26 @@ const convertFilterToWidgetOff = {
   dialogProps: { open: false, reasons: [], onConfirm: vi.fn(), onCancel: vi.fn() },
 };
 
+const deferredFiltersOff = {
+  updateOnEveryChange: true,
+  setUpdateOnEveryChange: vi.fn(),
+  viewFilters: [],
+  hasPendingChanges: false,
+  setFilters: vi.fn(),
+  apply: vi.fn(),
+};
+
 vi.mock('./use-composed-dashboard', () => ({
   useComposedDashboardInternal: vi.fn(() => ({
     dashboard: { filters: [], widgets: [] },
+    deferredFilters: {
+      updateOnEveryChange: true,
+      setUpdateOnEveryChange: vi.fn(),
+      viewFilters: [],
+      hasPendingChanges: false,
+      setFilters: vi.fn(),
+      apply: vi.fn(),
+    },
     convertFilterToWidget: {
       filterTilePropsMap: undefined,
       dialogProps: { open: false, reasons: [], onConfirm: vi.fn(), onCancel: vi.fn() },
@@ -89,6 +106,7 @@ describe('Dashboard', () => {
         dashboard: { filters: [], widgets: [] },
         setFilters: (next: Filter[]) => void controller.setFilters(next),
         convertFilterToWidget: convertFilterToWidgetOff,
+        deferredFilters: deferredFiltersOff,
       }),
     );
 
@@ -109,6 +127,7 @@ describe('Dashboard', () => {
     const composed = (convertFilterToWidget: unknown) => ({
       dashboard: { filters: [], widgets: [] },
       convertFilterToWidget,
+      deferredFilters: deferredFiltersOff,
     });
 
     it('hands the tile entries of the action to the container', () => {
@@ -166,6 +185,7 @@ describe('Dashboard', () => {
       useComposedDashboardInternalMock.mockImplementation(() => ({
         dashboard: { filters: [], widgets: [] },
         convertFilterToWidget: convertFilterToWidgetOff,
+        deferredFilters: deferredFiltersOff,
       }));
       DashboardContainerMock.mockReturnValue(<div />);
       const onChange = vi.fn();
@@ -214,6 +234,90 @@ describe('Dashboard', () => {
       expect(onChange).toHaveBeenCalledWith({
         type: 'widget/dateLevelChanged',
         payload: { widgetId: 'fw-1', levelJaql: DM.Commerce.Date.Months.jaql(true) },
+      });
+    });
+  });
+  describe('filter changes held back until applied', () => {
+    const pendingFilters = [filterFactory.members(DM.Commerce.Gender, ['Male'])];
+
+    const renderWith = (deferredFilters: Record<string, unknown>, onChange = vi.fn()) => {
+      useComposedDashboardInternalMock.mockImplementation(() => ({
+        dashboard: { filters: [], widgets: [] },
+        convertFilterToWidget: convertFilterToWidgetOff,
+        setFilters: vi.fn(),
+        deferredFilters: { ...deferredFiltersOff, ...deferredFilters },
+      }));
+      DashboardContainerMock.mockReturnValue(<div />);
+      render(
+        <MockedSisenseContextProvider>
+          <Dashboard widgets={[]} onChange={onChange} />
+        </MockedSisenseContextProvider>,
+      );
+      return DashboardContainerMock.mock.calls[0][0];
+    };
+
+    it('shows the unapplied filters and an apply action while changes are pending', () => {
+      const apply = vi.fn();
+      const props = renderWith({
+        updateOnEveryChange: false,
+        hasPendingChanges: true,
+        viewFilters: pendingFilters,
+        apply,
+      });
+
+      expect(props.filters).toBe(pendingFilters);
+      expect(props.onApplyPendingFilters).toBe(apply);
+    });
+
+    it('offers no apply action when nothing is pending', () => {
+      const props = renderWith({ updateOnEveryChange: false, hasPendingChanges: false });
+
+      expect(props.onApplyPendingFilters).toBeUndefined();
+    });
+
+    it('routes panel changes to the held-back changes while not updating on every change', () => {
+      const setFilters = vi.fn();
+      const props = renderWith({ updateOnEveryChange: false, setFilters });
+
+      props.onFiltersChange(pendingFilters);
+
+      expect(setFilters).toHaveBeenCalledWith(pendingFilters);
+    });
+
+    it('hands the container the switch value and its setter', () => {
+      const setUpdateOnEveryChange = vi.fn();
+      const props = renderWith({ updateOnEveryChange: false, setUpdateOnEveryChange });
+
+      expect(props.updateOnEveryChange).toEqual({ value: false, onChange: setUpdateOnEveryChange });
+    });
+
+    it('opts in to holding filter changes back, as the only consumer with an apply control', () => {
+      renderWith({});
+      const { calls } = useComposedDashboardInternalMock.mock;
+      const options = calls[calls.length - 1][1] as { deferFilterChanges?: boolean };
+
+      expect(options.deferFilterChanges).toBe(true);
+    });
+
+    it('reports pending changes and the switch to the host through onChange', () => {
+      const onChange = vi.fn();
+      renderWith({}, onChange);
+      const { calls } = useComposedDashboardInternalMock.mock;
+      const options = calls[calls.length - 1][1] as {
+        onPendingFiltersChange: (hasPendingChanges: boolean) => void;
+        onUpdateOnEveryChangeChange: (updateOnEveryChange: boolean) => void;
+      };
+
+      options.onPendingFiltersChange(true);
+      options.onUpdateOnEveryChangeChange(false);
+
+      expect(onChange).toHaveBeenCalledWith({
+        type: 'filtersPanel/pendingChanges/changed',
+        payload: true,
+      });
+      expect(onChange).toHaveBeenCalledWith({
+        type: 'filtersPanel/updateOnEveryChange/changed',
+        payload: false,
       });
     });
   });

@@ -1,8 +1,8 @@
 import { normalizeUrl } from '@sisense/sdk-common';
-import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { BearerAuthenticator } from './bearer-authenticator.js';
-import type { HttpErrorEvent, HttpRequestContext } from './http-error-event.js';
+import type { HttpErrorEvent, HttpErrorListener, HttpRequestContext } from './http-error-event.js';
 import { getErrorInterceptor, getResponseInterceptor } from './interceptors.js';
 import { PasswordAuthenticator } from './password-authenticator.js';
 import { SsoAuthenticator } from './sso-authenticator.js';
@@ -12,14 +12,14 @@ import { WatAuthenticator } from './wat-authenticator.js';
 const fakeDeploymentUrl = 'https://10.0.0.1';
 const requestUrl = `${fakeDeploymentUrl}/api/v1/things`;
 
-const createContext = (): HttpRequestContext & { onError: ReturnType<typeof vi.fn> } => ({
+const createContext = (): HttpRequestContext & { onError: Mock<HttpErrorListener> } => ({
   url: requestUrl,
   method: 'POST',
-  onError: vi.fn(),
+  onError: vi.fn<HttpErrorListener>(),
 });
 
-const lastEvent = (context: { onError: ReturnType<typeof vi.fn> }): HttpErrorEvent =>
-  context.onError.mock.calls[0][0] as HttpErrorEvent;
+const lastEvent = (context: { onError: Mock<HttpErrorListener> }): HttpErrorEvent =>
+  context.onError.mock.calls[0][0];
 
 describe('interceptors', () => {
   afterAll(() => {

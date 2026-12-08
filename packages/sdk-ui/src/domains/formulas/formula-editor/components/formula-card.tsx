@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 
 import type { ValidateFormulaOptions } from '../core/client-validation';
-import { CodeEditor, type CodeEditorHandle } from '../engine/code-editor';
+import { CodeEditor, type CodeEditorHandle, type CodeEditorProps } from '../engine/code-editor';
 import type { FormulaSuggestions } from '../engine/codemirror/autocomplete';
 import { useEditorTranslation } from '../hooks/use-editor-translation';
 import { tokens as T } from '../tokens';
@@ -31,6 +31,10 @@ export interface FormulaCardProps {
   onHistoryChange: (s: { canUndo: boolean; canRedo: boolean }) => void;
   /** Which formula the editor holds; see `CodeEditorProps.historyKey`. */
   historyKey?: string;
+  /** See `CodeEditorProps.tokenFilters`. */
+  tokenFilters?: CodeEditorProps['tokenFilters'];
+  /** See `CodeEditorProps.onTokenFiltersChange`. */
+  onTokenFiltersChange?: CodeEditorProps['onTokenFiltersChange'];
   editable?: boolean;
   catalog: FunctionEntry[];
   columns: FormulaColumn[];
@@ -46,6 +50,8 @@ export interface FormulaCardProps {
   otherCardOpen?: boolean;
   /** See `CodeEditorProps.suggestions`. */
   suggestions?: FormulaSuggestions;
+  /** See `CodeEditorProps.onPaste`. */
+  onPaste?: (names: string[]) => void;
   placeholder?: string;
 
   decide?: boolean;
@@ -155,6 +161,8 @@ export function FormulaCard(props: FormulaCardProps) {
           onChange={props.onChange}
           onHistoryChange={props.onHistoryChange}
           historyKey={props.historyKey}
+          tokenFilters={props.tokenFilters}
+          onTokenFiltersChange={props.onTokenFiltersChange}
           editable={props.editable ?? !decide}
           catalog={props.catalog}
           columns={props.columns}
@@ -166,6 +174,7 @@ export function FormulaCard(props: FormulaCardProps) {
           onChipHoverEnd={props.onChipHoverEnd}
           otherCardOpen={props.otherCardOpen}
           suggestions={props.suggestions}
+          onPaste={props.onPaste}
           placeholder={props.placeholder}
           autoFocus
         />

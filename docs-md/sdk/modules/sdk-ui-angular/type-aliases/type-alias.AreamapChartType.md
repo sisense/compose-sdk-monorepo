@@ -6,4 +6,4 @@ title: AreamapChartType
 
 > **AreamapChartType**: `"areamap"`
 
-Areamap chart types
+Areamap chart types.

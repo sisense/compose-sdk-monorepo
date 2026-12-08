@@ -1,10 +1,10 @@
 import { type Extension } from '@codemirror/state';
-import { type EditorView, hoverTooltip, type Tooltip } from '@codemirror/view';
+import { closeHoverTooltips, type EditorView, hoverTooltip, type Tooltip } from '@codemirror/view';
 
 import { callArguments, callForm } from '../../core/function-catalog';
 import type { FormulaColumn, FunctionEntry } from '../../types';
-import { type FunctionCardHost, functionCardView } from './function-card-host';
-import { typedCallAt } from './signature-hint';
+import { type CardHold, type FunctionCardHost, functionCardView } from './function-card-host';
+import { dismissCard, typedCallAt } from './signature-hint';
 
 /**
  * Identifier boundaries around `pos`.
@@ -33,12 +33,14 @@ function wordAt(text: string, pos: number): { from: number; to: number; word: st
  * @param getColumns - Returns the formula's columns: a call's first argument that is a date column
  *   is in a date form.
  * @param host - Renders the card into the box CodeMirror places.
+ * @param hold - What a card does while the user selects its text, for the editor it shows in.
  * @returns The hover source: the card's tooltip at a position, or `null`.
  */
 export function functionHoverSource(
   getCatalog: () => FunctionEntry[],
   getColumns: () => FormulaColumn[],
   host: FunctionCardHost,
+  hold?: (view: EditorView) => CardHold,
 ): (view: EditorView, pos: number) => Tooltip | null {
   return (view, pos) => {
     const text = view.state.doc.toString();
@@ -51,14 +53,16 @@ export function functionHoverSource(
     return {
       pos: w.from,
       end: w.to,
-      create: () => functionCardView(host, { entry, form }),
+      create: () => functionCardView(host, { entry, form }, undefined, hold?.(view)),
     };
   };
 }
 
 /**
  * CodeMirror 6 hover tooltip for function names: {@link functionHoverSource} after a short rest. An
- * edit or a move of the caret closes it, for the card of the call being typed.
+ * edit or a move of the caret closes it, for the card of the call being typed. After a press on its
+ * text the card closes once the pointer leaves it, even back onto its name, and Escape closes it with
+ * the typing card under it.
  *
  * @param getCatalog - Returns the current function catalogue.
  * @param getColumns - Returns the formula's columns.
@@ -70,8 +74,14 @@ export function functionHover(
   getColumns: () => FormulaColumn[],
   host: FunctionCardHost,
 ): Extension {
-  return hoverTooltip(functionHoverSource(getCatalog, getColumns, host), {
-    hoverTime: 100,
-    hideOnChange: true,
-  });
+  return hoverTooltip(
+    functionHoverSource(getCatalog, getColumns, host, (view) => ({
+      // Escape keeps the typing card under it closed too, as the formula's own Escape does.
+      release: (escape) =>
+        view.dispatch({
+          effects: escape ? [closeHoverTooltips, dismissCard.of(null)] : closeHoverTooltips,
+        }),
+    })),
+    { hoverTime: 100, hideOnChange: true },
+  );
 }

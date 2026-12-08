@@ -1,4 +1,3 @@
-import { type SortDirection } from '../../../../types.js';
 import type { BoxplotChartDataOptionsInternal } from '../chart-data-options/types.js';
 import { rownumColumnName } from '../chart-data-processor/table-creators.js';
 import type { Column, DataTable } from '../chart-data-processor/table-processor.js';
@@ -8,7 +7,7 @@ import {
   getValue,
   isBlurred,
 } from '../chart-data-processor/table-processor.js';
-import { getOrderedXValues, sortDirection } from './cartesian-data.js';
+import { getCategorySortType, getOrderedXValues, sortDirection } from './cartesian-data.js';
 import type {
   BoxplotChartData,
   BoxplotOutliersSeriesValueData,
@@ -31,7 +30,7 @@ const emptyBoxplotChartData = (valueTitle: string): BoxplotChartData => ({
 /**
  * Creates data for box plot charts given chart data table and data options.
  *
- * @param chartDataOptions - Data options for box plot chart.
+ * @param dataOptions - Data options for box plot chart.
  * @param dataTable - Chart data table.
  * @returns Box plot chart data.
  */
@@ -62,12 +61,13 @@ export const boxplotData = (
     return emptyBoxplotChartData(valueTitle);
   }
 
+  const { category } = dataOptions;
+  const categoryColumn: Column | undefined =
+    category && getColumnByName(dataTable, category.column.name);
   const xColumn: Column | undefined =
-    dataOptions.category && getColumnByName(dataTable, dataOptions.category.column.name);
-
-  if (xColumn) {
-    xColumn.direction = sortDirection(dataOptions.category!.sortType as SortDirection);
-  }
+    categoryColumn && category
+      ? { ...categoryColumn, direction: sortDirection(getCategorySortType(category)) }
+      : undefined;
 
   const xValuesOrdered = getOrderedXValues(
     dataTable,
@@ -134,6 +134,12 @@ export const boxplotData = (
   };
 };
 
+/**
+ * Checks whether chart data is box plot data.
+ *
+ * @param chartData - The chart data to check.
+ * @returns `true` when the data is of type `boxplot`.
+ */
 export function isBoxplotChartData(chartData: ChartData): chartData is BoxplotChartData {
   return chartData.type === 'boxplot';
 }

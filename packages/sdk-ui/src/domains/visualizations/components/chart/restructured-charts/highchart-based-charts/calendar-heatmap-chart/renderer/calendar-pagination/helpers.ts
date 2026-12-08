@@ -3,7 +3,16 @@ import type { CalendarHeatmapViewType } from '@/types.js';
 import type { MonthData, MonthInfo } from '../helpers/view-helpers.js';
 import { getDisplayMonths } from '../helpers/view-helpers.js';
 
-// Helper function to format the title based on viewType and current months
+/**
+ * Formats the title of the calendar heatmap pagination bar for the months in view.
+ *
+ * @param availableMonths - Available months in chronological order.
+ * @param currentMonth - Month in view (see `getDisplayMonths` for how it picks the months).
+ * @param viewType - View type, which sets how many months are in view.
+ * @returns The full month name and year in the single-month view (e.g. `January 2024`), the year
+ *   or the `startYear - endYear` range in multi-month views, or an empty string when no month is
+ *   in view.
+ */
 export function formatViewTitle(
   availableMonths: MonthInfo[],
   currentMonth: MonthData,

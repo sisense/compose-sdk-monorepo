@@ -13,13 +13,6 @@ vi.mock('../hooks/use-server-validation', () => ({
 }));
 vi.mock('./results-preview', () => ({ ResultsPreview: () => null }));
 
-/*
- * Each test drives a large, heavily styled tree through several user interactions, a few hundred
- * ms locally but several times that on a busy CI runner. The tests are kept cheap; this is the
- * backstop against the default 5s limit.
- */
-vi.setConfig({ testTimeout: 15_000 });
-
 const columns: FormulaColumn[] = [
   { name: 'Revenue', table: 'Commerce', type: 'numeric', element: {} as FormulaColumn['element'] },
 ];

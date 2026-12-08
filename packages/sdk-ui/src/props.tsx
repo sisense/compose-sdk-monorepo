@@ -10,13 +10,41 @@ import type {
   QueryResultData,
 } from '@sisense/sdk-data';
 
+import type { DrilldownBreadcrumbs } from './domains/drilldown/components/drilldown-breadcrumbs/drilldown-breadcrumbs';
+import type { DrilldownWidget } from './domains/drilldown/components/drilldown-widget/drilldown-widget';
 import type { Hierarchy } from './domains/drilldown/hierarchy-model';
 import type { ExecuteQueryParams, QueryByWidgetIdState } from './domains/query-execution';
+import type { ExecuteQuery } from './domains/query-execution/components/execute-query';
+import type { ExecuteQueryByWidgetId } from './domains/query-execution/components/execute-query-by-widget-id';
 import type { ExecuteQueryResult } from './domains/query-execution/types';
+import type { AreaChart } from './domains/visualizations/components/area-chart';
+import type { AreaRangeChart } from './domains/visualizations/components/area-range-chart';
+import type { AreamapChart } from './domains/visualizations/components/areamap-chart';
+import type { BarChart } from './domains/visualizations/components/bar-chart';
+import type { BoxplotChart } from './domains/visualizations/components/boxplot-chart/boxplot-chart';
+import type { CalendarHeatmapChart } from './domains/visualizations/components/calendar-heatmap-chart';
+import type { Chart } from './domains/visualizations/components/chart/chart';
+import type { RegularChart } from './domains/visualizations/components/chart/components/regular-chart/regular-chart';
+import type { ColumnChart } from './domains/visualizations/components/column-chart';
+import type { FunnelChart } from './domains/visualizations/components/funnel-chart';
+import type { IndicatorChart } from './domains/visualizations/components/indicator-chart';
+import type { KpiChart } from './domains/visualizations/components/kpi-chart';
+import type { LineChart } from './domains/visualizations/components/line-chart';
+import type { PieChart } from './domains/visualizations/components/pie-chart/pie-chart';
 import {
   type CustomDataCellFormatter,
   type CustomHeaderCellFormatter,
 } from './domains/visualizations/components/pivot-table/formatters/types';
+import type { PivotTable } from './domains/visualizations/components/pivot-table/pivot-table';
+import type { PolarChart } from './domains/visualizations/components/polar-chart';
+import type { SankeyChart } from './domains/visualizations/components/sankey-chart';
+import type { ScatterChart } from './domains/visualizations/components/scatter-chart';
+import type { ScattermapChart } from './domains/visualizations/components/scattermap-chart';
+import type { StreamgraphChart } from './domains/visualizations/components/streamgraph-chart';
+import type { SunburstChart } from './domains/visualizations/components/sunburst-chart/sunburst-chart';
+import type { Table } from './domains/visualizations/components/table/table';
+import type { TableComponent } from './domains/visualizations/components/table/table-component';
+import type { TreemapChart } from './domains/visualizations/components/treemap-chart/treemap-chart';
 import type {
   AreamapChartDataOptions,
   BoxplotChartCustomDataOptions,
@@ -36,10 +64,12 @@ import type {
 import type { HighchartsOptions } from './domains/visualizations/core/chart-options-processor/chart-options-service';
 import type { ChartWidgetProps } from './domains/widgets/components/chart-widget/types';
 import type { FiltersMergeStrategy } from './domains/widgets/components/widget-by-id/types';
+import type { WidgetById } from './domains/widgets/components/widget-by-id/widget-by-id';
 import type { WidgetConfig } from './domains/widgets/components/widget/widget-config';
 import { type AppConfig } from './infra/app/types';
 import type { Module } from './infra/modules';
 import type { Plugin } from './infra/plugins/types';
+import type { ContextMenu } from './shared/components/menu/context-menu/context-menu';
 import type {
   AreamapDataPoint,
   AreamapStyleOptions,
@@ -108,9 +138,9 @@ export type { MenuItemSection, HighchartsOptions };
  *
  * Use one of the following to authenticate:
  *
- * - {@link ssoEnabled}.
- * - {@link token}.
- * - {@link wat}.
+ * - {@link SisenseContextProviderProps.ssoEnabled | ssoEnabled}.
+ * - {@link SisenseContextProviderProps.token | token}.
+ * - {@link SisenseContextProviderProps.wat | wat}.
  *
  * @public
  */
@@ -177,7 +207,8 @@ export interface SisenseContextProviderProps {
    * Boolean flag to show or hide run-time errors that involve Sisense context in the UI.
    * Example errors include incorrect Sisense URL or invalid authentication.
    * Note that this flag does not hide run-time errors in the console.
-   * If disabled - it's recommended to specify an {@link onError} callback to handle errors.
+   * If disabled - it's recommended to specify an
+   * {@link SisenseContextProviderProps.onError | onError} callback to handle errors.
    *
    * If not specified, the default value is `true`.
    *
@@ -350,7 +381,7 @@ export interface ExecuteQueryProps {
  *
  * OR.
  *
- * (2) `ThemeOid` -- Theme identifier as defined in a Fusion instance (**Admin > App Configuration > Look and Feel**).
+ * (2) `ThemeOid` -- Theme identifier as defined in a Fusion instance (**Admin \> App Configuration \> Look and Feel**).
  * See [Customizing the Sisense User Interface](https://docs.sisense.com/main/SisenseLinux/customizing-the-sisense-user-interface.htm) for more details.
  *
  * @public
@@ -1942,13 +1973,19 @@ export interface CalendarHeatmapChartProps extends BaseChartProps, CalendarHeatm
  */
 export interface KpiChartEventProps extends BaseChartEventProps {
   /**
-   * Click handler callback for the KPI card.
+   * Click handler callback for the KPI card and its sparkline points.
+   *
+   * A click on the sparkline reports the point it lands on (`origin: 'sparkline'`) instead of the
+   * card (`origin: 'card'`); see `KpiDataPoint`.
    *
    * @category Callbacks
    */
   onDataPointClick?: KpiDataPointEventHandler;
   /**
-   * Context menu handler callback for the KPI card.
+   * Context menu handler callback for the KPI card and its sparkline points.
+   *
+   * A right-click on the sparkline reports the point it lands on (`origin: 'sparkline'`) instead
+   * of the card (`origin: 'card'`); see `KpiDataPoint`.
    *
    * @category Callbacks
    */

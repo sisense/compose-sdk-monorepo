@@ -677,6 +677,15 @@ const translation: TranslationDictionary = {
       before: 'Antes',
       after: 'Después',
     },
+    description: {
+      selectedCount_one: '{{count}} seleccionado',
+      selectedCount_few: '{{count}} seleccionados',
+      selectedCount_many: '{{count}} seleccionados',
+      selectedCount_other: '{{count}} seleccionados',
+      accordingToCondition: 'Según la condición',
+      range: 'De {{from}} a {{to}}',
+      showing: 'Mostrando:',
+    },
   },
   dataBrowser: {
     addFilter: 'Agregar filtro',
@@ -713,6 +722,12 @@ const translation: TranslationDictionary = {
       hideFilters: 'Ocultar filtros',
       columns: 'Columnas',
       column: 'Columna',
+    },
+    filtersPanel: {
+      updateOnEveryChange: 'Actualizar con cada cambio',
+    },
+    updateBall: {
+      caption: 'ACTUALIZAR',
     },
   },
   jumpToDashboard: {
@@ -913,6 +928,686 @@ const translation: TranslationDictionary = {
     stdev: 'Desviación estándar de',
   },
   formulaEditor: {
+    functions: {
+      groups: {
+        statistical: 'Estadístico',
+        text: 'Texto',
+        math: 'Matemáticas',
+        datetime: 'Fecha y hora',
+        other: 'Otros',
+      },
+      args: {
+        rExpression: 'expresión R',
+        aggregation: 'agregación',
+        condition: 'condición',
+        continuous: 'continuo',
+        cumulative: 'acumulativo',
+        dateField: 'campo de fecha',
+        decimalPlaces: 'decimales',
+        degreesOfFreedom: 'grados de libertad',
+        divisor: 'divisor',
+        endDate: 'fecha de fin',
+        expression: 'expresión',
+        field: 'campo',
+        groupByField: 'grupo por campo',
+        lambda: 'lambda',
+        length: 'longitud',
+        mean: 'media',
+        newString: 'cadena nueva',
+        numberOfDays: 'número de días',
+        numberOfHours: 'número de horas',
+        numberOfMinutes: 'número de minutos',
+        numberOfMonths: 'número de meses',
+        numberOfPeriods: 'número de periodos',
+        numberOfQuarters: 'número de trimestres',
+        numberOfSeconds: 'número de segundos',
+        numberOfYears: 'número de años',
+        numericField: 'campo numérico',
+        oldString: 'cadena antigua',
+        ordering: 'ordenación',
+        power: 'potencia',
+        rankType: 'tipo de clasificación',
+        recycle: 'reciclar',
+        result: 'resultado',
+        standardDeviation: 'desviación estándar',
+        startDate: 'fecha de inicio',
+        startPosition: 'posición inicial',
+        text: 'texto',
+        valueIfFalse: 'valor si falso',
+        valueIfTrue: 'valor si verdadero',
+      },
+      AVG: {
+        name: 'Promedio',
+        description: 'Calcula el promedio de los valores dados.',
+        forms: {
+          '1': 'Devuelve el promedio de los valores de agregación de todos los miembros agregados de grupo por campo.',
+        },
+      },
+      CONTRIBUTION: {
+        name: 'Contribución',
+        description: 'Calcula el porcentaje del total.',
+      },
+      CORREL: {
+        name: 'Correlación',
+        description: 'Devuelve el coeficiente de correlación de dos campos numéricos.',
+        forms: {
+          '1': 'Devuelve el coeficiente de correlación de dos campos numéricos agrupados por otro campo.',
+        },
+      },
+      COUNT: {
+        name: 'Recuento',
+        description: 'Cuenta el número de valores únicos dentro de los valores dados.',
+        forms: {
+          '1': 'Devuelve el número de valores de agregación únicos de todos los miembros agregados de grupo por campo.',
+        },
+      },
+      DUPCOUNT: {
+        name: 'Recuento total',
+        description:
+          'Devuelve el recuento real de elementos de la lista de elementos dada, incluidos los duplicados.',
+      },
+      COVARP: {
+        name: 'Covarianza (Población)',
+        description:
+          'Devuelve la covarianza de la población del campo numérico A y el campo numérico B.',
+        forms: {
+          '1': 'Devuelve la covarianza de la población de las dos agregaciones, agrupada según grupo por campo.',
+        },
+      },
+      COVAR: {
+        name: 'Covarianza (Muestra)',
+        description:
+          'Devuelve la covarianza de la muestra del campo numérico A y el campo numérico B.',
+        forms: {
+          '1': 'Devuelve la covarianza de la muestra de las dos agregaciones proporcionadas, agrupada según grupo por campo.',
+        },
+      },
+      EXPONDIST: {
+        name: 'Distribución exponencial',
+        description:
+          'Devuelve la distribución exponencial para un valor dado y un parámetro lambda de distribución proporcionado. Acumulativo: TRUE = Función de distribución acumulativa, FALSE = Función de densidad de probabilidad.',
+      },
+      INTERCEPT: {
+        name: 'Intersección',
+        description:
+          'Devuelve la ordenada de la línea de regresión lineal a través de una serie de valores x- e y- proporcionados.',
+      },
+      LARGEST: {
+        name: 'Más grande',
+        description: 'Devuelve el valor k-ésimo mayor de un campo.',
+      },
+      MAX: {
+        name: 'Máximo',
+        description: 'Devuelve el valor máximo de los valores dados.',
+        forms: {
+          '1': 'Devuelve la fecha más reciente de las fechas dadas.',
+          '2': 'Devuelve el valor de agregación máximo de todos los miembros agregados de grupo por campo.',
+        },
+      },
+      MEDIAN: {
+        name: 'Mediana',
+        description: 'Calcula la mediana de los valores dados.',
+      },
+      MIN: {
+        name: 'Mínimo',
+        description: 'Devuelve el valor mínimo de los valores dados.',
+        forms: {
+          '1': 'Devuelve la fecha más antigua de las fechas dadas.',
+          '2': 'Devuelve el valor de agregación mínimo de todos los miembros agregados de grupo por campo.',
+        },
+      },
+      MODE: {
+        name: 'Moda',
+        description: 'Devuelve el valor más frecuente de un campo.',
+      },
+      NORMDIST: {
+        name: 'Distribución normal',
+        description:
+          'Devuelve la distribución normal para un valor dado, una media de distribución proporcionada y una desviación estándar. Acumulativo: TRUE = Función de distribución acumulativa normal, FALSE = Función de densidad de probabilidad normal.',
+      },
+      PERCENTILE: {
+        name: 'Percentil',
+        description:
+          'Devuelve el valor percentil k-ésimo del campo dado. k es cualquier número entre 0 y 1, ambos incluidos.',
+        forms: {
+          '1': 'Devuelve el percentil k-ésimo de los valores de agregación sobre los miembros de grupo por campo. k es cualquier número entre 0 y 1, ambos incluidos.',
+        },
+      },
+      POISSONDIST: {
+        name: 'Distribución Poisson',
+        description:
+          'Devuelve la distribución de Poisson para un valor dado y una media de distribución proporcionada. Acumulativo: TRUE = Función de distribución acumulativa, FALSE = Función de masa de probabilidad.',
+      },
+      QUARTILE: {
+        name: 'Cuartil',
+        description:
+          'Devuelve el cuartil k-ésimo para el campo dado.\nk = 0 devuelve el valor Mínimo.\nk = 1 devuelve el primer cuartil (percentil 25.º).\nk = 2 devuelve el valor de la Mediana (percentil 50.º).\nk = 3 devuelve el tercer cuartil (percentil 75.º).\nk = 4 devuelve el valor Máximo.',
+        forms: {
+          '1': 'Devuelve el cuartil k-ésimo para la expresión numérica dada según grupo por campo.',
+        },
+      },
+      RANK: {
+        name: 'Clasificación',
+        description:
+          'Devuelve el rango de un valor en una lista de valores.\n"ASC/DESC" - Opcional. El orden predeterminado es ascendente.\n"tipo de clasificación" - Opcional. El tipo predeterminado es clasificación de competición estándar (clasificación "1224"). También admite clasificación de competición modificada (clasificación "1334"), clasificación densa (clasificación "1223") y clasificación ordinal (clasificación "1234").',
+        forms: {
+          '1': 'Devuelve el rango de un valor en una lista de valores.\n"ASC/DESC" - Opcional. El orden predeterminado es ascendente.\n"tipo de clasificación" - Opcional. El tipo predeterminado es clasificación de competición estándar (clasificación "1224"). También admite clasificación de competición modificada (clasificación "1334"), clasificación densa (clasificación "1223") y clasificación ordinal (clasificación "1234").\ngrupo por campo 1, grupo por campo 2, … - Campos de particiones de clasificación; cada uno debe ser también una dimensión del widget.',
+        },
+      },
+      SKEWP: {
+        name: 'Asimetría (Población)',
+        description:
+          'Devuelve la asimetría de la distribución de un valor dado de la población. Si se indica grupo por campo, devuelve la de la agregación sobre sus miembros.',
+        forms: {
+          '1': 'Devuelve la asimetría de la distribución de los valores de agregación sobre los miembros de grupo por campo, en la población.',
+        },
+      },
+      SKEW: {
+        name: 'Asimetría (Muestra)',
+        description:
+          'Devuelve la asimetría de la distribución de un valor dado (muestra). Si se indica grupo por campo, devuelve la de la agregación sobre sus miembros.',
+        forms: {
+          '1': 'Devuelve la asimetría de la distribución de los valores de agregación sobre los miembros de grupo por campo.',
+        },
+      },
+      SLOPE: {
+        name: 'Pendiente',
+        description:
+          'Devuelve la pendiente de una línea de regresión lineal a través de las series proporcionadas de valores x- e y-.\nNota: los tipos de datos de fecha y hora no son compatibles. Convertir estos tipos a campos numéricos personalizados.',
+      },
+      STDEVP: {
+        name: 'Desviación estándar (Población)',
+        description: 'Devuelve la desviación estándar de los valores dados (población).',
+      },
+      STDEV: {
+        name: 'Desviación estándar (Muestra)',
+        description: 'Devuelve la desviación estándar de los valores dados (muestra).',
+      },
+      TDIST: {
+        name: 'Distribución T',
+        description:
+          'Devuelve la distribución T de Student para un valor dado y un número de grados de libertad proporcionado (debe ser ≥ 1). Acumulativo: TRUE = Función de distribución acumulativa, FALSE = Función de densidad de probabilidad.',
+      },
+      VARP: {
+        name: 'Varianza (Población)',
+        description: 'Devuelve la varianza de los valores dados (población).',
+      },
+      VAR: {
+        name: 'Varianza (Muestra)',
+        description: 'Devuelve la varianza de los valores dados (muestra).',
+      },
+      CONCAT: {
+        name: 'Concatenar',
+        description: 'Combina dos o más expresiones independientes en una única expresión.',
+      },
+      CONTAINS: {
+        name: 'Contiene',
+        description:
+          'Devuelve verdadero si la expresión contiene el texto. Solo se puede usar como condición en IF o CASE WHEN.',
+      },
+      ENDSWITH: {
+        name: 'Termina en',
+        description:
+          'Devuelve verdadero si la expresión termina en el texto. Solo se puede usar como condición en IF o CASE WHEN.',
+      },
+      LEFT: {
+        name: 'Izquierda',
+        description:
+          'Devuelve los caracteres situados más a la izquierda de una expresión; longitud indica cuántos.',
+      },
+      LENGTH: {
+        name: 'Longitud',
+        description: 'Devuelve la longitud de la expresión.',
+      },
+      LIKE: {
+        name: 'Coincide con patrón',
+        description:
+          'Devuelve verdadero si la expresión coincide con el patrón del texto. Utilice % para cualquier número de caracteres y _ para un solo carácter. Solo se puede usar como condición en IF o CASE WHEN.',
+      },
+      REPLACEALL: {
+        name: 'Sustituir todo',
+        description:
+          'Devuelve la expresión con todas las apariciones de la cadena antigua sustituidas por la cadena nueva.',
+      },
+      RIGHT: {
+        name: 'Derecha',
+        description:
+          'Devuelve los caracteres situados más a la derecha de una expresión; longitud indica cuántos.',
+      },
+      STARTSWITH: {
+        name: 'Empieza por',
+        description:
+          'Devuelve verdadero si la expresión empieza por el texto. Solo se puede usar como condición en IF o CASE WHEN.',
+      },
+      SUBSTRING: {
+        name: 'Subcadena',
+        description:
+          'Devuelve los caracteres de una expresión a partir de la posición inicial. Si se omite longitud, devuelve todos los caracteres hasta el final. El primer carácter está en la posición 1.',
+      },
+      TOSTRING: {
+        name: 'Convertir a cadena',
+        description:
+          'Convierte el valor de entrada a formato de cadena. Los campos de texto se devuelven sin cambios.',
+      },
+      ABS: {
+        name: 'Valor absoluto',
+        description: 'Devuelve el valor absoluto del valor dado.',
+      },
+      ACOS: {
+        name: 'Acos',
+        description:
+          'Devuelve el ángulo, en radianes, cuyo coseno es la expresión numérica dada. También conocido como arco coseno.',
+        note: 'ACOS solo admite valores de -1 a 1, por lo que el ejemplo usa el cociente entre el coste y los ingresos en lugar de una suma.',
+      },
+      ASIN: {
+        name: 'Asen',
+        description:
+          'Devuelve el ángulo, en radianes, cuyo seno es la expresión numérica dada. También conocido como arco seno.',
+        note: 'ASIN solo admite valores de -1 a 1, por lo que el ejemplo usa el cociente entre el coste y los ingresos en lugar de una suma.',
+      },
+      ATAN: {
+        name: 'Atan',
+        description:
+          'Devuelve el ángulo, en radianes, cuya tangente es la expresión numérica dada. También conocida como la arcotangente.',
+      },
+      CEILING: {
+        name: 'Techo',
+        description:
+          'Devuelve el número redondeado por exceso hasta el múltiplo de "1" más cercano.',
+      },
+      COS: {
+        name: 'Cos',
+        description: 'Devuelve el coseno trigonométrico del ángulo dado (en radianes).',
+      },
+      COSH: {
+        name: 'Cosh',
+        description: 'Devuelve el coseno hiperbólico del valor dado.',
+      },
+      COT: {
+        name: 'Cot',
+        description: 'Devuelve la cotangente trigonométrica del ángulo dado (en radianes).',
+      },
+      EXP: {
+        name: 'Exponencial',
+        description: 'Devuelve el valor exponencial del valor dado.',
+      },
+      FLOOR: {
+        name: 'Suelo',
+        description:
+          'Devuelve el número redondeado por defecto hasta el múltiplo de "1" más cercano.',
+      },
+      LN: {
+        name: 'Ln',
+        description: 'Devuelve el logaritmo en base e del valor dado.',
+      },
+      LOG10: {
+        name: 'Log10',
+        description: 'Devuelve el logaritmo en base 10 de un valor dado.',
+      },
+      MOD: {
+        name: 'Mod',
+        description: 'Devuelve el resto tras dividir un número por un divisor.',
+      },
+      POWER: {
+        name: 'Potencia',
+        description: 'Devuelve los resultados del valor dado elevado a una potencia indicada.',
+      },
+      QUOTIENT: {
+        name: 'Cociente',
+        description: 'Devuelve la parte entera de una división.',
+      },
+      ROUND: {
+        name: 'Redondear',
+        description: 'Devuelve el número redondeado a un número especificado de cifras.',
+      },
+      SIN: {
+        name: 'Sen',
+        description: 'Devuelve el seno trigonométrico del ángulo dado (en radianes).',
+      },
+      SINH: {
+        name: 'Sinh',
+        description: 'Devuelve el seno hiperbólico del valor dado.',
+      },
+      SQRT: {
+        name: 'Raíz cuadrada',
+        description: 'Devuelve la raíz cuadrada del valor dado.',
+      },
+      SUM: {
+        name: 'Suma',
+        description: 'Calcula el total de los valores dados.',
+        forms: {
+          '1': 'Devuelve el total de los valores de agregación de todos los miembros agregados de grupo por campo.',
+        },
+      },
+      TAN: {
+        name: 'Tan',
+        description: 'Devuelve la tangente trigonométrica del ángulo dado (en radianes).',
+      },
+      TANH: {
+        name: 'Tanh',
+        description: 'Devuelve la tangente hiperbólica del valor dado.',
+      },
+      ADDDAYS: {
+        name: 'Sumar días',
+        description: 'Devuelve la fecha y hora especificada más el número de días.',
+      },
+      ADDHOURS: {
+        name: 'Sumar horas',
+        description: 'Devuelve la fecha y hora especificada más el número de horas.',
+      },
+      ADDMINUTES: {
+        name: 'Sumar minutos',
+        description: 'Devuelve la fecha y hora especificada más el número de minutos.',
+      },
+      ADDMONTHS: {
+        name: 'Sumar meses',
+        description: 'Devuelve la fecha y hora especificada más el número de meses.',
+      },
+      ADDQUARTERS: {
+        name: 'Sumar trimestres',
+        description: 'Devuelve la fecha y hora especificada más el número de trimestres.',
+      },
+      ADDSECONDS: {
+        name: 'Sumar segundos',
+        description: 'Devuelve la fecha y hora especificada más el número de segundos.',
+      },
+      ADDYEARS: {
+        name: 'Sumar años',
+        description: 'Devuelve la fecha y hora especificada más el número de años.',
+      },
+      CURRENTDATE: {
+        name: 'Fecha actual',
+        description:
+          'Devuelve la fecha de hoy, con la hora establecida en 00:00:00. No admite argumentos.',
+      },
+      DDIFF: {
+        name: 'Diferencia de día',
+        description:
+          'Devuelve la diferencia entre la fecha de inicio y la fecha de fin en días.\nEn una medida, úsela dentro de una agregación, como AVG.',
+        calculatedDimension: {
+          description: 'Devuelve la diferencia entre la fecha de inicio y la fecha de fin en días.',
+        },
+      },
+      DIFFPASTMONTH: {
+        name: 'DiffPastMonth (From Previous Month)',
+        description:
+          'Calcula la diferencia entre los datos de este mes y los datos del mes anterior. La dimensión de tiempo a utilizar queda determinada por la resolución de tiempo del widget o panel.',
+      },
+      DIFFPASTPERIOD: {
+        name: 'DiffPastPeriod (From Previous Period)',
+        description:
+          'Calcula la diferencia entre el periodo de tiempo actual y un periodo anterior.',
+      },
+      DIFFPASTQUARTER: {
+        name: 'DiffPastQuarter (From Previous Quarter)',
+        description:
+          'Calcula la diferencia entre los datos de este trimestre y los datos del trimestre anterior. La dimensión de tiempo a utilizar queda determinada por la resolución de tiempo del widget o panel.',
+      },
+      DIFFPASTWEEK: {
+        name: 'DiffPastWeek (From Previous Week)',
+        description:
+          'Calcula la diferencia entre los datos de esta semana y los datos de la semana anterior. La dimensión de tiempo a utilizar queda determinada por la resolución de tiempo del widget o panel.',
+      },
+      DIFFPASTYEAR: {
+        name: 'DiffPastYear (From Previous Year)',
+        description:
+          'Calcula la diferencia entre los datos de este año y los datos del año anterior. La dimensión de tiempo a utilizar queda determinada por la resolución de tiempo del widget o panel.',
+      },
+      GETDAY: {
+        name: 'Obtener día',
+        description:
+          'Devuelve un número entero que representa el día de la fecha y hora especificada.',
+      },
+      GETHOUR: {
+        name: 'Obtener hora',
+        description:
+          'Devuelve un número entero que representa la hora de la fecha y hora especificada.',
+      },
+      GETMINUTE: {
+        name: 'Obtener minuto',
+        description:
+          'Devuelve un número entero que representa el minuto de la fecha y hora especificada.',
+      },
+      GETMONTH: {
+        name: 'Obtener mes',
+        description:
+          'Devuelve un número entero que representa el mes de la fecha y hora especificada.',
+      },
+      GETQUARTER: {
+        name: 'Obtener trimestre',
+        description:
+          'Devuelve un número entero que representa el trimestre de la fecha y hora especificada.',
+      },
+      GETSECOND: {
+        name: 'Obtener segundo',
+        description:
+          'Devuelve un número entero que representa el segundo de la fecha y hora especificada.',
+      },
+      GETYEAR: {
+        name: 'Obtener año',
+        description:
+          'Devuelve un número entero que representa el año de la fecha y hora especificada.',
+      },
+      GROWTH: {
+        name: 'Crecimiento',
+        description:
+          'Calcula el crecimiento a lo largo del tiempo. La dimensión de tiempo a utilizar queda determinada por la resolución de tiempo del widget/panel.\nPor ejemplo:\nSi este mes su valor es 12 y el mes pasado era 10, su Crecimiento para este mes es del 20 % (0,2).\nCálculo: (12 - 10) / 10 = 0,2.\nSi este año su valor es 80 y el año pasado era 100, su Crecimiento para este año es del -20 % (-0,2).\nCálculo: (80 - 100) / 100 = -0,2.',
+      },
+      GROWTHPASTMONTH: {
+        name: 'GrowthPastMonth',
+        description:
+          'Calcula el crecimiento desde el mes pasado hasta el mes actual. La dimensión de tiempo a utilizar queda determinada por la resolución de tiempo del widget/panel.',
+      },
+      GROWTHPASTQUARTER: {
+        name: 'GrowthPastQuarter',
+        description:
+          'Calcula el crecimiento desde el trimestre pasado hasta el trimestre actual. La dimensión de tiempo a utilizar queda determinada por la resolución de tiempo del widget/panel.',
+      },
+      GROWTHPASTWEEK: {
+        name: 'GrowthPastWeek',
+        description:
+          'Calcula el crecimiento desde la semana pasada hasta la semana actual. La dimensión de tiempo a utilizar queda determinada por la resolución de tiempo del widget/panel.',
+      },
+      GROWTHPASTYEAR: {
+        name: 'GrowthPastYear',
+        description:
+          'Calcula el crecimiento desde el año pasado hasta el año actual. La dimensión de tiempo a utilizar queda determinada por la resolución de tiempo del widget/panel.',
+      },
+      GROWTHRATE: {
+        name: 'Tasa de crecimiento',
+        description:
+          'Calcula la tasa de crecimiento a lo largo del tiempo. La dimensión de tiempo a utilizar queda determinada por la resolución de tiempo del widget/panel.\nPor ejemplo:\nSi este mes su valor es 12 y el mes pasado era 10, su Tasa de crecimiento para este mes es 12/10 = 120 % (1,2).\nCálculo: 12 / 10 = 1,2.\nSi este año su valor es 80 y el año pasado era 100, su Crecimiento para este año es de 80/100 = 80 % (0,8).\nCálculo: 80 / 100 = 0,8.',
+      },
+      HDIFF: {
+        name: 'Diferencia de hora',
+        description:
+          'Devuelve la diferencia entre la fecha de inicio y la fecha de fin en horas.\nEn una medida, úsela dentro de una agregación, como AVG.',
+        calculatedDimension: {
+          description:
+            'Devuelve la diferencia entre la fecha de inicio y la fecha de fin en horas.',
+        },
+      },
+      MNDIFF: {
+        name: 'Diferencia de minuto',
+        description:
+          'Devuelve la diferencia entre la fecha de inicio y la fecha de fin en minutos.\nEn una medida, úsela dentro de una agregación, como AVG.',
+      },
+      MDIFF: {
+        name: 'Diferencia de mes',
+        description:
+          'Devuelve la diferencia entre la fecha de inicio y la fecha de fin en meses.\nEn una medida, úsela dentro de una agregación, como AVG.',
+        calculatedDimension: {
+          description:
+            'Devuelve la diferencia entre la fecha de inicio y la fecha de fin en meses.',
+        },
+      },
+      MTDAVG: {
+        name: 'Promedio mes hasta fecha',
+        description:
+          'Devuelve el promedio móvil comenzando por el principio del mes y hasta el miembro del periodo de tiempo actual.\nLa dimensión de tiempo a utilizar queda determinada por la resolución de tiempo del widget/panel.\nDevuelve 0 si la resolución de tiempo activa es años.',
+      },
+      MTDSUM: {
+        name: 'Suma mes hasta fecha',
+        description:
+          'Devuelve el total actualizado comenzando por el principio del mes y hasta el miembro del periodo de tiempo actual.\nLa dimensión de tiempo a utilizar queda determinada por la resolución de tiempo del widget/panel.\nDevuelve 0 si la resolución de tiempo activa es años.',
+      },
+      NEXT: {
+        name: 'Siguiente',
+        description:
+          'Devuelve el miembro del periodo de tiempo en el campo de fecha situado el número de periodos indicado después del miembro actual.\nEsta función solo funciona como función de indicación y no por sí sola.\nEl ejemplo devuelve el valor de 2 meses después del miembro actual.',
+      },
+      NOW: {
+        name: 'Ahora',
+        description:
+          'Devuelve el valor para el período temporal actual. Es compatible con días, meses, trimestres o años. La función Ahora recibe una dimensión de fecha y su nivel, y devuelve todos los miembros de esa dimensión que coinciden con la hora de ejecución de la consulta actual.\nNota: esta función solo funciona como función de indicación y no por sí sola.\nEl ejemplo devuelve el valor para el día actual.',
+      },
+      PASTDAY: {
+        name: 'Último día',
+        description: 'Calcula el valor del día anterior.',
+        forms: {
+          '1': 'Devuelve el valor de fecha del día anterior.',
+        },
+      },
+      PASTMONTH: {
+        name: 'Último mes',
+        description:
+          'Calcula el valor para el mismo periodo del mes anterior.\nPor ejemplo:\nSi está buscando un día específico, verá el valor del mismo día un mes atrás.',
+        forms: {
+          '1': 'Devuelve el valor de fecha del mismo periodo del mes anterior.',
+        },
+      },
+      PASTQUARTER: {
+        name: 'Último trimestre',
+        description:
+          'Calcula el valor para el mismo periodo del trimestre anterior.\nPor ejemplo:\nSi está buscando un día específico, verá el valor del mismo día un trimestre atrás.\nSi está buscando un mes específico, verá el valor del mismo mes un trimestre atrás.',
+        forms: {
+          '1': 'Devuelve el valor de fecha del mismo periodo del trimestre anterior.',
+        },
+      },
+      PASTWEEK: {
+        name: 'Última semana',
+        description: 'Calcula el valor para el mismo periodo de la semana anterior.',
+        forms: {
+          '1': 'Devuelve el valor de fecha del mismo periodo de la semana anterior.',
+        },
+      },
+      PASTYEAR: {
+        name: 'Último año',
+        description:
+          'Calcula el valor para el mismo periodo del año anterior.\nPor ejemplo:\nSi está buscando un día específico, verá el valor del mismo día un año atrás.\nSi está buscando un mes específico, verá el valor del mismo mes un año atrás.',
+        forms: {
+          '1': 'Devuelve el valor de fecha del mismo periodo del año anterior.',
+        },
+      },
+      PREV: {
+        name: 'Anterior',
+        description:
+          'Devuelve el miembro del periodo de tiempo en el campo de fecha situado el número de periodos indicado antes del miembro actual. Esta función solamente funciona como función de indicación y no por sí sola.\nEl ejemplo devuelve el valor de hace 2 meses.',
+      },
+      QDIFF: {
+        name: 'Diferencia de trimestre',
+        description:
+          'Devuelve la diferencia entre la fecha de inicio y la fecha de fin en trimestres.\nEn una medida, úsela dentro de una agregación, como AVG.',
+      },
+      QTDAVG: {
+        name: 'Promedio trimestre hasta fecha',
+        description:
+          'Devuelve el promedio móvil comenzando por el principio del trimestre y hasta el miembro del periodo de tiempo actual.\nLa dimensión de tiempo a utilizar queda determinada por la resolución de tiempo del widget/panel.\nDevuelve 0 si la resolución de tiempo activa es años.',
+      },
+      QTDSUM: {
+        name: 'Suma trimestre hasta fecha',
+        description:
+          'Devuelve el total actualizado comenzando por el principio del trimestre y hasta el miembro del periodo de tiempo actual.\nLa dimensión de tiempo a utilizar queda determinada por la resolución de tiempo del widget/panel.\nDevuelve 0 si la resolución de tiempo activa es años.',
+      },
+      SDIFF: {
+        name: 'Diferencia de segundo',
+        description:
+          'Devuelve la diferencia entre la fecha de inicio y la fecha de fin en segundos.\nEn una medida, úsela dentro de una agregación, como AVG.',
+      },
+      TODATETIME: {
+        name: 'Convertir a fecha y hora',
+        description:
+          'Convierte un valor de texto en una fecha y hora.\nLos formatos admitidos son:\nYYYY-MM-DD HH:mm:ss\nYYYY-MM-DD HH:mm:ss:ms\nSi se omite la hora, se establece en 00:00:00.',
+      },
+      WTDAVG: {
+        name: 'Promedio semana hasta fecha',
+        description:
+          'Devuelve el promedio móvil comenzando por el principio de la semana y hasta el miembro del periodo de tiempo actual.\nLa dimensión de tiempo a utilizar queda determinada por la resolución de tiempo del widget/panel.\nDevuelve 0 si la resolución de tiempo activa es años, trimestres o meses.',
+      },
+      WTDSUM: {
+        name: 'Suma semana hasta fecha',
+        description:
+          'Devuelve el total actualizado comenzando por el principio de la semana y hasta el miembro del periodo de tiempo actual.\nLa dimensión de tiempo a utilizar queda determinada por la resolución de tiempo del widget/panel.\nDevuelve 0 si la resolución de tiempo activa es años, trimestres o meses.',
+      },
+      YDIFF: {
+        name: 'Diferencia de año',
+        description:
+          'Devuelve la diferencia entre la fecha de inicio y la fecha de fin en años.\nEn una medida, úsela dentro de una agregación, como AVG.',
+        calculatedDimension: {
+          description: 'Devuelve la diferencia entre la fecha de inicio y la fecha de fin en años.',
+        },
+      },
+      YTDAVG: {
+        name: 'Promedio año hasta fecha',
+        description:
+          'Devuelve el promedio móvil comenzando por el principio del año y hasta el miembro del periodo de tiempo actual.\nLa dimensión de tiempo a utilizar queda determinada por la resolución de tiempo del widget/panel.',
+      },
+      YTDSUM: {
+        name: 'Suma año hasta fecha',
+        description:
+          'Devuelve el total actualizado comenzando por el principio del año y hasta el miembro del periodo de tiempo actual.\nLa dimensión de tiempo a utilizar queda determinada por la resolución de tiempo del widget/panel.',
+      },
+      ALL: {
+        name: 'Todo',
+        description: 'Ignora el alcance definido en la dimensión.',
+        note: 'El ejemplo obtiene las ventas de todos los países, independientemente de lo que contenga el filtro Country.',
+      },
+      CASE: {
+        name: 'CASE',
+        description:
+          'Devuelve el resultado de la primera condición que se evalúa como verdadera.\nSi ninguna condición es verdadera, se devuelve el resultado de ELSE, si está definido.',
+      },
+      IF: {
+        name: 'If',
+        description:
+          'Devuelve "valor si verdadero" cuando la condición es verdadera y "valor si falso" cuando la condición es falsa. Admite afirmaciones condicionales anidadas.',
+      },
+      ISNULL: {
+        name: 'IsNull',
+        description:
+          'Devuelve verdadero si la expresión no contiene datos (nula). Se puede utilizar como condición para escribir afirmaciones condicionales.',
+      },
+      ORDERING: {
+        name: 'Ordenación',
+        description:
+          'Devuelve la posición de cada fila, 1, 2, 3…, como si las filas se hubieran ordenado según las expresiones dadas en orden ascendente.',
+        note: 'Multiplique por -1 para ordenar de forma descendente; cada expresión siguiente deshace los empates. Todas las expresiones deben estar agregadas. Se usa sobre todo como argumento ordenación de RDOUBLE y RINT.',
+      },
+      RDOUBLE: {
+        name: 'Rdouble',
+        description:
+          'Envía las agregaciones a R, ejecuta la expresión R sobre ellas y devuelve un número decimal para cada fila.\nEn la expresión R, args[[1]] es la primera agregación, args[[2]] la segunda, y así sucesivamente; el código debe devolver un valor por fila. El argumento ordenación, creado con ORDERING(…), ordena las filas antes de que se envíen a R; se puede omitir.',
+        forms: {
+          '1': 'reciclar: TRUE reutiliza el resultado almacenado en caché, FALSE vuelve a ejecutar la expresión R; TRUE de forma predeterminada. Utilice FALSE cuando la expresión R sea aleatoria.',
+        },
+      },
+      RINT: {
+        name: 'Rint',
+        description:
+          'Envía las agregaciones a R, ejecuta la expresión R sobre ellas y devuelve un número entero para cada fila.\nEn la expresión R, args[[1]] es la primera agregación, args[[2]] la segunda, y así sucesivamente; el código debe devolver un valor por fila. El argumento ordenación, creado con ORDERING(…), ordena las filas antes de que se envíen a R; se puede omitir.',
+        forms: {
+          '1': 'reciclar: TRUE reutiliza el resultado almacenado en caché, FALSE vuelve a ejecutar la expresión R; TRUE de forma predeterminada. Utilice FALSE cuando la expresión R sea aleatoria.',
+        },
+      },
+      RSUM: {
+        name: 'Suma actualizada',
+        description:
+          'Total actualizado de la medida: cada fila suma su valor al de las filas anteriores, conforme al orden de clasificación actual del widget.\nCon dos o más dimensiones en Filas, el total vuelve a empezar con cada valor de la dimensión exterior, por ejemplo, cada año.',
+        forms: {
+          '1': 'continuo: TRUE sigue acumulando la suma en todas las dimensiones de Filas en lugar de volver a empezar; FALSE de forma predeterminada.',
+        },
+      },
+    },
     common: {
       cancel: 'Cancelar',
       close: 'Cerrar',
@@ -933,7 +1628,7 @@ const translation: TranslationDictionary = {
       showLess: 'Mostrar menos',
       notSet: 'Sin definir',
       noDescription: 'Sin descripción',
-      untitled: 'Sin título',
+      untitled: '(Sin título)',
       customFormula: 'Fórmula personalizada',
     },
     editor: {
@@ -978,7 +1673,7 @@ const translation: TranslationDictionary = {
         title: 'Fórmula',
         undo: 'Deshacer (Ctrl+Z)',
         redo: 'Rehacer (Ctrl+Y)',
-        format: 'Dar formato a la fórmula (Shift+Alt+F)',
+        format: 'Dar formato a la fórmula',
       },
       status: {
         valid: 'Válida',
@@ -1024,15 +1719,12 @@ const translation: TranslationDictionary = {
       nextForm: 'Variante siguiente',
       formOf: '{{current}} de {{total}}',
       example: 'Ejemplo',
-      valueKind: {
-        number: 'número',
-        boolean: 'verdadero o falso',
-      },
     },
     preview: {
       title: 'Vista previa de resultados',
       placeholder: 'Introduzca una fórmula para ver su resultado',
       queryError: 'No se pudo ejecutar la fórmula (compruebe la conexión de datos)',
+      queryErrorReason: 'No se pudo ejecutar la fórmula: {{reason}}',
       noValues: 'La fórmula no devuelve valores',
       valueCount_one: '{{count}} valor',
       valueCount_few: '{{count}} valores',
@@ -1228,7 +1920,19 @@ const translation: TranslationDictionary = {
         loading: 'Cargando referencias',
         loadFailed: 'No se pudieron cargar las referencias a esta fórmula.',
         notUsed: 'Aún no se usa.',
-        showAll: 'Mostrar los {{total}}',
+        alerts: 'Alertas',
+        hiddenFormulas_one: '{{count}} más sin acceso',
+        hiddenFormulas_few: '{{count}} más sin acceso',
+        hiddenFormulas_many: '{{count}} más sin acceso',
+        hiddenFormulas_other: '{{count}} más sin acceso',
+        hiddenDashboards_one: '{{count}} panel más sin acceso',
+        hiddenDashboards_few: '{{count}} paneles más sin acceso',
+        hiddenDashboards_many: '{{count}} paneles más sin acceso',
+        hiddenDashboards_other: '{{count}} paneles más sin acceso',
+        hiddenAlerts_one: '{{count}} alerta más sin acceso',
+        hiddenAlerts_few: '{{count}} alertas más sin acceso',
+        hiddenAlerts_many: '{{count}} alertas más sin acceso',
+        hiddenAlerts_other: '{{count}} alertas más sin acceso',
       },
       delete: {
         title: 'Eliminar fórmula compartida',

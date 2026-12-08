@@ -4,6 +4,10 @@ import type { CompleteThemeSettingsInternal, PivotTableStyleOptions } from '@/ty
 const PIVOT_DEFAULT_BORDER_COLOR = '#cbced7';
 const PIVOT_DEFAULT_HIGHLIGHT_COLOR = '#ffff9c';
 
+/**
+ * The styling settings the pivot renderer takes: theme colors and font, which fill options are on,
+ * row height, and the highlight (selection) color.
+ */
 export type PivotStylingProps = {
   fontFamily?: string;
   textColor?: string;
@@ -25,6 +29,19 @@ export type PivotStylingProps = {
   selectionColor: string;
 };
 
+/**
+ * Builds the pivot renderer's styling settings from the pivot style options and the theme.
+ *
+ * Font, text and background colors come from the theme. The two alternating fill colors are
+ * derived from the theme's chart background, lightened on a dark background and darkened on a
+ * light one; they stay `undefined` when the theme has no chart background. The border color is a
+ * fixed default, and the selection color falls back to a light yellow when `highlightColor` is not
+ * set.
+ *
+ * @param styleOptions - The pivot table style options.
+ * @param themeSettings - The theme settings.
+ * @returns The styling settings for the pivot renderer.
+ */
 export function preparePivotStylingProps(
   styleOptions?: PivotTableStyleOptions,
   themeSettings?: CompleteThemeSettingsInternal,

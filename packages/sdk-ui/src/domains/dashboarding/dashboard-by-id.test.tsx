@@ -174,6 +174,34 @@ describe('DashboardById', () => {
     });
   });
 
+  it('should dispatch the "update on every change" switch as a model action', () => {
+    const dispatchChangesMock = vi.fn();
+
+    useDashboardModelInternalMock.mockReturnValue({
+      dashboard: { oid: 'test-oid', widgets: [], filters: [], config: { tabbers: [] } },
+      isLoading: false,
+      isError: false,
+      error: undefined,
+      dispatchChanges: dispatchChangesMock,
+    });
+
+    DashboardMock.mockImplementation(({ onChange }) => {
+      onChange?.({ type: 'filtersPanel/updateOnEveryChange/changed', payload: false });
+      return <div data-testid="dashboard" />;
+    });
+
+    render(
+      <MockedSisenseContextProvider>
+        <DashboardById dashboardOid="test-oid" />
+      </MockedSisenseContextProvider>,
+    );
+
+    expect(dispatchChangesMock).toHaveBeenCalledWith({
+      type: UseDashboardModelActionType.UPDATE_ON_EVERY_CHANGE_UPDATE,
+      payload: false,
+    });
+  });
+
   it('BY-01 forwards onControllerReady and hands the user rights to Dashboard', () => {
     const userAuth = { dashboards: { toggle_edit_mode: true } };
     const onControllerReady = vi.fn();

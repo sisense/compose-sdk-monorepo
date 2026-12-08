@@ -14,6 +14,20 @@ import { prepareTreemapDataItems } from '../treemap/treemap-series';
 
 export const SUNBURST_ROOT_PARENT_ID = 'SUNBURST_ROOT_PARENT_ID';
 
+/**
+ * Builds the Highcharts points of the sunburst series: a center point with the measure title,
+ * then one point per category member, sorted by value within each parent and colored per ring.
+ *
+ * A member's color comes from the category's `seriesToColorMap` entry when it has one; otherwise
+ * the ring's color (the category color or the palette color) is spread over light-to-dark shades,
+ * with larger members getting darker shades.
+ *
+ * @param chartData - The categorical chart data.
+ * @param dataOptions - The categorical data options.
+ * @param themeSettings - The theme, whose palette supplies the ring colors. Optional.
+ * @returns The points. With no categories, only the center point carrying the total `value`, or
+ *   an empty array when that total is not a number.
+ */
 export function prepareSunburstDataItems(
   chartData: CategoricalChartData,
   dataOptions: CategoricalChartDataOptionsInternal,

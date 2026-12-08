@@ -30,18 +30,28 @@ export type PanelNumberInputProps = {
   id?: string;
 };
 
-/** Renders the number input shown in the filter panel. */
-export function PanelNumberInput({
-  value,
-  onChange,
-  placeholder,
-  ariaLabel,
-  error,
-  radius,
-  controlStyle,
-  dataTestId = 'filter-widget-condition-value',
-  id,
-}: PanelNumberInputProps) {
+/**
+ * Renders the number input shown in the filter panel.
+ *
+ * Used for the numeric Condition's single operand, chained operands and Between bounds. The
+ * value stays a raw string; parsing and validation happen on Apply.
+ *
+ * @param props - Controlled string value and change handler, placeholder, accessible name,
+ *   error state, field chrome, and test id (defaults to `filter-widget-condition-value`).
+ * @returns The small, full-width panel field with its decimal-keyboard text input.
+ */
+export function PanelNumberInput(props: PanelNumberInputProps) {
+  const {
+    value,
+    onChange,
+    placeholder,
+    ariaLabel,
+    error,
+    radius,
+    controlStyle,
+    dataTestId = 'filter-widget-condition-value',
+    id,
+  } = props;
   const fieldId = useFieldId(id);
   const inputId = `${fieldId}-input`;
   const errorId = `${fieldId}-error`;

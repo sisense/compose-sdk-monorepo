@@ -21,6 +21,10 @@ import type { FunnelChartDataOptions, FunnelChartDataOptionsInternal } from '../
 export const dataOptionsTranslators = {
   /**
    * Translates funnel chart data options to internal format.
+   *
+   * @param dataOptions - Public funnel chart data options. When there is a category, only the
+   *   first category and the first value are kept; without one, every value is kept.
+   * @returns The internal categorical data options.
    */
   translateDataOptionsToInternal: (
     dataOptions: FunnelChartDataOptions,
@@ -38,6 +42,9 @@ export const dataOptionsTranslators = {
 
   /**
    * Gets attributes from funnel chart data options.
+   *
+   * @param internalDataOptions - Internal funnel chart data options.
+   * @returns The attributes of the category columns, used to build the query.
    */
   getAttributes: (internalDataOptions: FunnelChartDataOptionsInternal): Attribute[] => {
     return getCategoricalAttributes(internalDataOptions);
@@ -45,6 +52,9 @@ export const dataOptionsTranslators = {
 
   /**
    * Gets measures from funnel chart data options.
+   *
+   * @param internalDataOptions - Internal funnel chart data options.
+   * @returns The measures of the value columns, used to build the query.
    */
   getMeasures: (internalDataOptions: FunnelChartDataOptionsInternal): Measure[] => {
     return getCategoricalMeasures(internalDataOptions);
@@ -52,6 +62,10 @@ export const dataOptionsTranslators = {
 
   /**
    * Type guard to check if data options are funnel chart data options.
+   *
+   * @param dataOptions - Public chart data options of any chart type.
+   * @returns `true` when the data options have the categorical shape (`category` and `value`
+   *   arrays).
    */
   isCorrectDataOptions: (dataOptions: ChartDataOptions): dataOptions is FunnelChartDataOptions => {
     return isCategoricalChartDataOptions(dataOptions);
@@ -59,6 +73,10 @@ export const dataOptionsTranslators = {
 
   /**
    * Type guard to check if internal data options are funnel chart data options.
+   *
+   * @param dataOptions - Internal chart data options of any chart type.
+   * @returns `true` when the internal data options have the categorical shape (`y` measure
+   *   columns and `breakBy` columns).
    */
   isCorrectDataOptionsInternal: (
     dataOptions: ChartDataOptionsInternal,

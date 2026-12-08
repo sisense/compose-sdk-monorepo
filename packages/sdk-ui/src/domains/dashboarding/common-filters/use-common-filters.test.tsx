@@ -42,11 +42,18 @@ function useControlledCommonFilters({
   initialFilters = [],
   openMenu,
   onBeforeMenuOpen,
+  setFiltersFromSelection,
 }: {
   initialFilters?: Filter[] | FilterRelations;
 } & Omit<Parameters<typeof useCommonFilters>[0] & object, 'filters' | 'setFilters'> = {}) {
   const [filters, setFilters] = useState(initialFilters);
-  return useCommonFilters({ filters, setFilters, openMenu, onBeforeMenuOpen });
+  return useCommonFilters({
+    filters,
+    setFilters,
+    openMenu,
+    onBeforeMenuOpen,
+    setFiltersFromSelection,
+  });
 }
 
 const renderUseCommonFilters = (props?: Parameters<typeof useControlledCommonFilters>[0]) =>
@@ -348,6 +355,34 @@ describe('useCommonFilters', () => {
       expect(getProperty(connectedWidget, 'filters')).toEqual(
         getProperty(widgetPropsMock, 'filters'),
       );
+    });
+
+    it('hands the filters a selection gives to the selection setter, not to the common setter', () => {
+      const initialFilters = [
+        filterFactory.members(DM.Commerce.AgeRange, ['0-18'], { guid: '123' }),
+      ];
+      const setFiltersFromSelection = vi.fn();
+      const { result } = renderUseCommonFilters({ initialFilters, setFiltersFromSelection });
+      const connectedWidget = result.current.connectToWidgetProps(widgetPropsMock, {
+        shouldAffectFilters: true,
+      });
+      const onDataPointClickHandler: DataPointEventHandler = getChartDataPointHandler(
+        connectedWidget,
+        'onDataPointClick',
+      );
+
+      act(() => {
+        onDataPointClickHandler?.(
+          {
+            entries: { category: [{ attribute: DM.Commerce.AgeRange, value: '65+' }] },
+          } as DataPoint,
+          {} as PointerEvent,
+        );
+      });
+
+      expect(setFiltersFromSelection).toHaveBeenCalledOnce();
+      // Nothing was applied: the dashboard decides what to do with it.
+      expect(result.current.filters).toEqual(initialFilters);
     });
 
     it('creates a calculated-dimension cross-filter via connected onDataPointClick handler', () => {

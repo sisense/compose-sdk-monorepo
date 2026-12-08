@@ -28,6 +28,9 @@ import { fitMapToBounds, prepareFitBoundsAnimationOptions } from './utils/map.js
 import { createMarker, removeMarkers } from './utils/markers.js';
 import { getLocationsMarkerSizes } from './utils/size.js';
 
+/**
+ * Props of {@link Scattermap}.
+ */
 export type ScattermapProps = {
   chartData: ScattermapChartData;
   dataOptions: ScattermapChartDataOptionsInternal;
@@ -37,14 +40,27 @@ export type ScattermapProps = {
   onDataPointClick?: ScattermapDataPointEventHandler;
 };
 
-export const Scattermap = ({
-  chartData,
-  dataOptions,
-  dataSource,
-  filters = [],
-  designOptions,
-  onDataPointClick,
-}: ScattermapProps) => {
+/**
+ * Renders a scattermap: a Leaflet map with a circle marker per location, sized by `size` and
+ * colored by `colorBy`.
+ *
+ * Locations without coordinates are geocoded first, and those still without coordinates are
+ * skipped. The tiles come from the instance's geo settings, and the map fits itself to the markers
+ * whenever they change.
+ *
+ * @param props - The chart data, data and design options, the data source and filters for the
+ *   `details` tooltip query, and the click handler.
+ * @returns The map container.
+ */
+export const Scattermap = (props: ScattermapProps) => {
+  const {
+    chartData,
+    dataOptions,
+    dataSource,
+    filters = [],
+    designOptions,
+    onDataPointClick,
+  } = props;
   const { locations } = chartData;
   const geoSettings = useGeoSettings();
   const { themeSettings } = useThemeContext();
@@ -190,6 +206,12 @@ export const Scattermap = ({
   );
 };
 
+/**
+ * Checks whether chart data is scattermap data.
+ *
+ * @param chartData - The chart data.
+ * @returns `true` for scattermap data with locations.
+ */
 export const isScattermapData = (chartData: ChartData): chartData is ScattermapChartData => {
   return chartData.type === 'scattermap' && 'locations' in chartData;
 };
@@ -204,6 +226,13 @@ const isScattermapChartDesignOptions = (
   return 'markers' in designOptions;
 };
 
+/**
+ * Checks whether chart renderer props are scattermap props: scattermap data, data options with
+ * locations and design options with markers.
+ *
+ * @param props - The chart renderer props.
+ * @returns `true` when the props can render a {@link Scattermap}.
+ */
 export const isScattermapProps = (props: ChartRendererProps): props is ScattermapProps =>
   !!props.chartData &&
   isScattermapData(props.chartData) &&

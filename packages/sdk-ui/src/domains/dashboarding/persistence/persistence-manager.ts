@@ -51,10 +51,12 @@ export function createDashboardPersistenceManager(
       };
     },
     updateWidget: async (widgetOid, update) => {
-      await dispatchDashboardModelChanges({
+      const processedAction = await dispatchDashboardModelChanges({
         type: UseDashboardModelActionType.UPDATE_WIDGET,
         payload: { widgetOid, update },
       });
+      const { widgetDto } = processedAction.payload as { widgetDto?: WidgetDto };
+      return widgetDto ? { widgetDto } : undefined;
     },
   };
 }

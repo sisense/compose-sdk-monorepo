@@ -11,7 +11,8 @@ import { createAttribute } from '@sisense/sdk-data';
 import { waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { defaultFunctionCatalog, filterCatalogForOutputType } from '../../core/function-catalog';
+import { filterCatalogForOutputType } from '../../core/function-catalog';
+import { englishCatalog } from '../../core/function-catalog-translation';
 import type { FormulaColumn, FunctionEntry, SharedFormula } from '../../types';
 import { COMPLETION_ROOM, type FormulaSuggestions, jaqlAutocomplete } from './autocomplete';
 
@@ -63,17 +64,19 @@ afterEach(() => {
 
 /**
  * An editor holding `doc`, with the suggestions open for the word before the caret; `getSpace` is
- * the rectangle the list stays inside, the window when not given.
+ * the rectangle the list stays inside, the window when not given; the caret is at `anchor`, the
+ * end of `doc` when not given.
  */
 async function suggest(
   doc: string,
   suggestions: FormulaSuggestions = offer(columns),
   getSpace?: () => Rect,
+  anchor = doc.length,
 ) {
   view = new EditorView({
     state: EditorState.create({
       doc,
-      selection: { anchor: doc.length },
+      selection: { anchor },
       extensions: [
         jaqlAutocomplete(
           () => catalog,
@@ -371,6 +374,80 @@ describe('formula autocomplete', () => {
     expect(picked).toEqual([margin]);
   });
 
+  it('offers a name that holds square brackets while its own bracket is typed', async () => {
+    const salesEu: SharedFormula = { name: 'Sales [EU]', expression: 'SUM([Revenue])' };
+    const items = await suggest('[Sales [E', {
+      ...offer([], [salesEu]),
+      tokenForSharedFormula: () => 'Sales [EU]',
+    });
+
+    expect(items.map((item) => item.querySelector('.cm-completionLabel')?.textContent)).toEqual([
+      'Sales [EU]',
+    ]);
+    pick(items[0]);
+    await waitFor(() => expect(view?.state.doc.toString()).toBe('[Sales [EU]]'));
+  });
+
+  it('reads a token on past a bracket its name closes', async () => {
+    const salesEuRevenue: SharedFormula = {
+      name: 'Sales [EU] Revenue',
+      expression: 'SUM([Revenue])',
+    };
+    const items = await suggest('[Sales [EU] R', offer([], [salesEuRevenue]));
+
+    // The token's name so far, not a word after it: no functions, and the pick replaces the token.
+    expect(items.map((item) => item.querySelector('.cm-completionLabel')?.textContent)).toEqual([
+      'Sales [EU] Revenue',
+    ]);
+    pick(items[0]);
+    await waitFor(() => expect(view?.state.doc.toString()).toBe('[Sales [EU] Revenue]'));
+  });
+
+  it('replaces the whole token a pick is made in, its part past the caret too', async () => {
+    const salesEuRevenue: SharedFormula = {
+      name: 'Sales [EU] Revenue',
+      expression: 'SUM([Revenue])',
+    };
+    const items = await suggest(
+      '[Sales [EU] Rev] + 1',
+      offer([], [salesEuRevenue]),
+      undefined,
+      '[Sales [EU] R'.length,
+    );
+
+    pick(items[0]);
+    await waitFor(() => expect(view?.state.doc.toString()).toBe('[Sales [EU] Revenue] + 1'));
+  });
+
+  it('offers nothing inside a text value, a bracket typed there included', async () => {
+    const salesEu: SharedFormula = { name: 'Sales [EU]', expression: 'SUM([Revenue])' };
+    const offered = async (doc: string) => {
+      const editor = new EditorView({
+        state: EditorState.create({
+          doc,
+          selection: { anchor: doc.length },
+          extensions: [
+            jaqlAutocomplete(
+              () => catalog,
+              () => offer(columns, [salesEu]),
+            ),
+          ],
+        }),
+        parent: document.body,
+      });
+      view?.destroy();
+      view = editor;
+      startCompletion(editor);
+      await waitFor(() => expect(completionStatus(editor.state)).not.toBe('pending'));
+      return currentCompletions(editor.state).map((option) => option.label);
+    };
+
+    expect(await offered("LEN('[Sa")).toEqual([]);
+    expect(await offered("LEN('Sa")).toEqual([]);
+    // Past the text value, the names are back.
+    expect(await offered("LEN('x') + Sa")).toContain('Sales [EU]');
+  });
+
   it.each([
     ['[Bogdan_test', ['Bogdan_test', 'Bogdan_test 2', 'bogdan_test']],
     ['[bogdan_test', ['bogdan_test', 'Bogdan_test', 'Bogdan_test 2']],
@@ -395,11 +472,105 @@ describe('formula autocomplete', () => {
     },
   );
 
-  it('leaves END as typed in a calculated dimension, where EndsWith and CASE are offered', async () => {
-    const calculatedDimension = filterCatalogForOutputType(
-      defaultFunctionCatalog,
-      'calculatedDimension',
-    );
+  describe('in an argument that takes TRUE or FALSE', () => {
+    const measures = filterCatalogForOutputType(englishCatalog(), 'measure');
+    /** An editor holding `marked` with the caret at its `|` (at its end without one), suggesting. */
+    const open = async (marked: string) => {
+      view?.destroy();
+      const caret = marked.includes('|') ? marked.indexOf('|') : marked.length;
+      const doc = marked.replace('|', '');
+      const editor = new EditorView({
+        state: EditorState.create({
+          doc,
+          selection: { anchor: caret },
+          extensions: [
+            jaqlAutocomplete(
+              () => measures,
+              // Names that hold the letters typed below, which the list used to offer instead.
+              () => offer([column('Total Cost', 'numeric'), column('Fees', 'numeric')]),
+            ),
+          ],
+        }),
+        parent: document.body,
+      });
+      view = editor;
+      startCompletion(editor);
+      await waitFor(() => expect(completionStatus(editor.state)).not.toBe('pending'));
+      return editor;
+    };
+    const offered = async (doc: string) =>
+      currentCompletions((await open(doc)).state).map((option) => option.label);
+
+    it.each([
+      ['EXPONDIST(AVG([Quantity]), 2, t', ['TRUE']],
+      ['EXPONDIST(AVG([Quantity]), 2, F', ['FALSE']],
+      ['NORMDIST(SUM([Revenue]), 1, 2, fa', ['FALSE']],
+      // Asked for with nothing typed yet: both.
+      ['RSUM(SUM([Revenue]), ', ['TRUE', 'FALSE']],
+      // RDOUBLE's first argument is recycle in its second form.
+      ['RDOUBLE(t', ['TRUE']],
+      // A parenthesis in a string opens no call: the caret is in RSUM's continuous.
+      [`RSUM(RDOUBLE("nchar('(')", SUM([Revenue])), t`, ['TRUE']],
+      // Nor does one past a quote a backslash escapes.
+      [`RSUM(RDOUBLE("x <- \\"a),b\\"; 1", SUM([Revenue])), t`, ['TRUE']],
+    ])('offers only TRUE and FALSE in %s', async (doc, labels) => {
+      expect(await offered(doc)).toEqual(labels);
+    });
+
+    it('offers the usual list when what is typed is neither, or the argument takes no boolean', async () => {
+      // An expression in the boolean argument.
+      expect(await offered('EXPONDIST(AVG([Quantity]), 2, Su')).toEqual(
+        expect.arrayContaining(['SUM']),
+      );
+      // The argument before it takes a number: the columns are back, TRUE is not offered.
+      const first = await offered('EXPONDIST(t');
+      expect(first).toEqual(expect.arrayContaining(['Total Cost']));
+      expect(first).not.toContain('TRUE');
+      // Not the whole argument: inside RDOUBLE's R code, or after an operator.
+      expect(await offered('RDOUBLE("t')).not.toContain('TRUE');
+      expect(await offered('EXPONDIST(AVG([Quantity]), 2, 1 - t')).not.toContain('TRUE');
+    });
+
+    it('takes TRUE as typed, so Enter after it has nothing to put in', async () => {
+      expect(await offered('EXPONDIST(AVG([Quantity]), 2, TRUE')).toEqual([]);
+      // With the caret inside it too: picking TRUE there used to write TRUEUE.
+      expect(await offered('RSUM(SUM([Revenue]), TR|UE)')).toEqual([]);
+    });
+
+    it('reads the whole word and argument around the caret', async () => {
+      // The rest of the word goes with the pick.
+      const editor = await open('RSUM(SUM([Revenue]), TR|U)');
+      await waitFor(() =>
+        expect(document.querySelector('.cm-tooltip-autocomplete li')).not.toBeNull(),
+      );
+      // CodeMirror ignores an accept within its 75 ms interaction delay after the list opens.
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      acceptCompletion(editor);
+      expect(editor.state.doc.toString()).toBe('RSUM(SUM([Revenue]), TRUE)');
+      // More than the word in the argument: an expression, not a value.
+      expect(await offered('RSUM(SUM([Revenue]), t| + 1)')).not.toContain('TRUE');
+    });
+
+    it('puts in the value picked in place of what was typed, with a blank mark', async () => {
+      const editor = await open('RSUM(SUM([Revenue]), tr');
+      await waitFor(() =>
+        expect(document.querySelector('.cm-tooltip-autocomplete li')).not.toBeNull(),
+      );
+      const item = document.querySelector('.cm-tooltip-autocomplete li');
+      // A value has no mark in the right panel: the box only keeps the name in line.
+      expect(item?.querySelector('.cm-suggestion-mark')).not.toBeNull();
+      expect(item?.querySelector('.cm-suggestion-mark svg')).toBeNull();
+      // CodeMirror ignores an accept within its 75 ms interaction delay after the list opens.
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
+      acceptCompletion(editor);
+
+      expect(editor.state.doc.toString()).toBe('RSUM(SUM([Revenue]), TRUE');
+    });
+  });
+
+  it('leaves END as typed in a calculated dimension, where ENDSWITH and CASE are offered', async () => {
+    const calculatedDimension = filterCatalogForOutputType(englishCatalog(), 'calculatedDimension');
     const doc = "CASE WHEN [Quantity] < 2 THEN 'a' ELSE 'b' END";
     const editor = new EditorView({
       state: EditorState.create({
@@ -416,7 +587,7 @@ describe('formula autocomplete', () => {
     });
     view = editor;
     expect(calculatedDimension.map((entry) => entry.name)).toEqual(
-      expect.arrayContaining(['CASE', 'EndsWith']),
+      expect.arrayContaining(['CASE', 'ENDSWITH']),
     );
 
     startCompletion(editor);

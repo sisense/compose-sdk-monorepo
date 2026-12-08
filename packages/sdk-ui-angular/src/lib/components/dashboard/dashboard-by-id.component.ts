@@ -128,7 +128,7 @@ export class DashboardByIdComponent implements AfterViewInit, OnChanges, OnDestr
      */
     public customWidgetsService: CustomWidgetsService,
     /**
-     * Angular <-> preact component translator.
+     * Translator between Angular and preact components.
      *
      * @internal
      * @category Constructor

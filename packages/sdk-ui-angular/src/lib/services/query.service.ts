@@ -101,7 +101,7 @@ export class QueryService {
    * [External Charts Guide](/guides/sdk/guides/charts/guide-external-charts.html#query).
    *
    * @param params - Query parameters.
-   * @return Query result containing the data and, when `includeRowCount` is enabled,
+   * @returns Query result containing the data and, when `includeRowCount` is enabled,
    * the total row count of the query ignoring the `count` and `offset` paging.
    */
   async executeQuery(
@@ -167,7 +167,7 @@ export class QueryService {
    * Executes a data query for a pivot table.
    *
    * @param params - Pivot query parameters.
-   * @return Pivot query result.
+   * @returns Pivot query result.
    */
   async executePivotQuery(params: ExecutePivotQueryParams) {
     const {
@@ -211,7 +211,7 @@ export class QueryService {
    * Similar to {@link QueryService.executeQuery}, but returns the data in CSV format as text or as a stream.
    *
    * @param params - CSV query parameters.
-   * @return CSV query result.
+   * @returns CSV query result.
    */
   async executeCsvQuery(params: ExecuteCsvQueryParams) {
     const hookAdapter = new HookAdapter(useExecuteCsvQueryInternal, [

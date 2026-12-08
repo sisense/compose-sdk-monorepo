@@ -6,7 +6,7 @@
     "url": "https://github.com/sisense/compose-sdk-monorepo",
     "directory": "packages/sdk-shared-ui"
   },
-  "version": "2.41.0",
+  "version": "2.42.0",
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",
@@ -197,7 +197,7 @@
     "@types/react": "19.1.9",
     "@types/react-dom": "19.1.7",
     "@vitejs/plugin-react": "^4.3.3",
-    "@vitest/coverage-v8": "^3.2.4",
+    "@vitest/coverage-v8": "^4.1.12",
     "classnames": "^2.3.1",
     "eslint": "^8.40.0",
     "prettier": "3.3.3",
@@ -210,7 +210,7 @@
     "vite": "^5.4.11",
     "vite-plugin-css-injected-by-js": "^3.5.1",
     "vite-plugin-dts": "^4.3.0",
-    "vitest": "^3.2.4"
+    "vitest": "^4.1.12"
   },
   "peerDependencies": {
     "classnames": "^2.3.1",

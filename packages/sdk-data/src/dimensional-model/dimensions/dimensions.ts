@@ -1,5 +1,6 @@
 /* eslint-disable sonarjs/no-duplicate-string */
 import { parseExpression } from '../../utils.js';
+import type { createAttribute } from '../attributes/attributes.js';
 import {
   DimensionalAttribute,
   DimensionalLevelAttribute,
@@ -167,6 +168,8 @@ export class DimensionalDimension extends DimensionalElement implements Dimensio
 
   /**
    * Gets the element's ID.
+   *
+   * @returns The dimension's expression, e.g. `[Commerce.Category]`.
    */
   get id(): string {
     return this._expression;
@@ -174,6 +177,8 @@ export class DimensionalDimension extends DimensionalElement implements Dimensio
 
   /**
    * Gets the child attributes.
+   *
+   * @returns The attributes of this dimension, each also attached as a property of the instance.
    */
   get attributes(): Attribute[] {
     return this._attributes;
@@ -181,6 +186,9 @@ export class DimensionalDimension extends DimensionalElement implements Dimensio
 
   /**
    * Gets the child dimensions.
+   *
+   * @returns The nested dimensions of this dimension, each also attached as a property of the
+   *   instance.
    */
   get dimensions(): Dimension[] {
     return this._dimensions;
@@ -223,6 +231,9 @@ export class DimensionalDimension extends DimensionalElement implements Dimensio
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns The base element JSON plus `expression`, `sort`, the serialized `attributes` and
+   *   `dimensions`, and `defaultAttribute` when set.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -247,6 +258,9 @@ export class DimensionalDimension extends DimensionalElement implements Dimensio
    * Gets the JAQL representation of this instance.
    *
    * @param nested - Defines whether the JAQL is nested within parent JAQL statement or a root JAQL element.
+   * @returns The JAQL of the default attribute when set, else of the first child dimension; otherwise
+   *   the dimension's own JAQL (`dim`, `datatype`, `title`, `sort`), as the inner object when
+   *   `nested` is `true` or wrapped in `{ jaql }` otherwise.
    */
   jaql(nested?: boolean): any {
     if (this.defaultAttribute) {
@@ -274,6 +288,11 @@ export class DimensionalDimension extends DimensionalElement implements Dimensio
 }
 
 /**
+ * Checks whether the given value is a {@link DimensionalDimension}.
+ *
+ * @param v - The value to check.
+ * @returns `true` when the value's `__serializable` marker is `'DimensionalDimension'` (`false` for
+ *   a {@link DimensionalDateDimension}); a falsy `v` is returned as is.
  * @internal
  */
 export const isDimensionalDimension = (v: AnyObject): v is DimensionalDimension => {
@@ -290,6 +309,10 @@ export class DimensionalDateDimension extends DimensionalDimension implements Da
    * @internal
    */
   readonly __serializable: string = 'DimensionalDateDimension';
+
+  /** `indexed` and `merged` of the date column, passed to every level and kept by `sort()`. */
+  private readonly _indexed?: boolean;
+  private readonly _merged?: boolean;
 
   constructor(
     name: string,
@@ -316,6 +339,8 @@ export class DimensionalDateDimension extends DimensionalDimension implements Da
       defaultAttribute,
       title,
     );
+    this._indexed = indexed;
+    this._merged = merged;
     const commonProps = [desc, sort, dataSource, undefined, undefined, indexed, merged] as const;
 
     this.defaultLevel = DateLevels.Years;
@@ -366,9 +391,7 @@ export class DimensionalDateDimension extends DimensionalDimension implements Da
       expression,
       DateLevels.MinutesRoundTo30,
       'yyyy-MM-dd HH:mm',
-      desc,
-      sort,
-      dataSource,
+      ...commonProps,
     );
     this.MinutesRoundTo15 = new DimensionalLevelAttribute(
       DateLevels.MinutesRoundTo15,
@@ -389,9 +412,7 @@ export class DimensionalDateDimension extends DimensionalDimension implements Da
       expression,
       DateLevels.Seconds,
       'yyyy-MM-dd HH:mm:ss',
-      desc,
-      sort,
-      dataSource,
+      ...commonProps,
     );
 
     this.AggHours = new DimensionalLevelAttribute(
@@ -406,9 +427,7 @@ export class DimensionalDateDimension extends DimensionalDimension implements Da
       expression,
       DateLevels.AggMinutesRoundTo30,
       'HH:mm',
-      desc,
-      sort,
-      dataSource,
+      ...commonProps,
     );
     this.AggMinutesRoundTo15 = new DimensionalLevelAttribute(
       DateLevels.AggMinutesRoundTo15,
@@ -517,6 +536,8 @@ export class DimensionalDateDimension extends DimensionalDimension implements Da
 
   /**
    * Gets the element's ID.
+   *
+   * @returns The date dimension's expression, e.g. `[Commerce.Date]`.
    */
   get id(): string {
     return this.expression;
@@ -553,23 +574,35 @@ export class DimensionalDateDimension extends DimensionalDimension implements Da
       sort,
       this.dataSource,
       this.composeCode,
-      this.indexed,
-      this.merged,
+      this._indexed,
+      this._merged,
       this.title,
     );
   }
 
   /**
-   * Gets a serializable representation of the element.
+   * Gets a serializable representation of the element, with the `indexed` and `merged` given to
+   * the constructor, so a dimension rebuilt from it passes them to its levels again.
+   *
+   * @returns The serialized dimension.
    */
   serialize(): JSONObject {
-    return super.serialize();
+    const result = super.serialize();
+    if (this._indexed !== undefined) {
+      result.indexed = this._indexed;
+    }
+    if (this._merged !== undefined) {
+      result.merged = this._merged;
+    }
+    return result;
   }
 
   /**
    * Gets the JAQL representation of this instance.
    *
    * @param nested - Defines whether the JAQL is nested within parent JAQL statement or a root JAQL element.
+   * @returns The JAQL of the default level (years unless changed), titled with this dimension's
+   *   title: the inner JAQL object when `nested` is truthy, otherwise wrapped in `{ jaql }`.
    */
   jaql(nested?: boolean): any {
     const result = this[this.defaultLevel].jaql();
@@ -579,6 +612,11 @@ export class DimensionalDateDimension extends DimensionalDimension implements Da
 }
 
 /**
+ * Checks whether the given value is a {@link DimensionalDateDimension}.
+ *
+ * @param v - The value to check.
+ * @returns `true` when the value's `__serializable` marker is `'DimensionalDateDimension'`; a falsy
+ *   `v` is returned as is.
  * @internal
  */
 export const isDimensionalDateDimension = (v: AnyObject): v is DimensionalDateDimension => {

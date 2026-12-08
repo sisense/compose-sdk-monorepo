@@ -10,13 +10,15 @@ Translates [WidgetModel](../../interface.WidgetModel.md) to [WidgetProps](../../
 
 ## Parameters
 
-| Parameter | Type |
-| :------ | :------ |
-| `widgetModel` | [`WidgetModel`](../../interface.WidgetModel.md) |
+| Parameter | Type | Description |
+| :------ | :------ | :------ |
+| `widgetModel` | [`WidgetModel`](../../interface.WidgetModel.md) | The widget model to translate, for example one loaded with<br />  [WidgetService.getWidgetModel](../../class.WidgetService.md#getwidgetmodel). |
 
 ## Returns
 
 [`WidgetProps`](../../../type-aliases/type-alias.WidgetProps.md)
+
+The props for the generic widget component, `csdk-widget`.
 
 ## Example
 

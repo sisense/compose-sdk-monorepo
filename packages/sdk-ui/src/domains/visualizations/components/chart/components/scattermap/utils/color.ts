@@ -14,6 +14,14 @@ const seriesColoringFunction = createDataColoringFunction({
   applyColorToDataStructure: (obj: LocationColor, color?: string) => ({ ...obj, color }),
 });
 
+/**
+ * Picks a marker color for each location from its color value.
+ *
+ * @param locations - The locations to color, in order.
+ * @param colorOptions - The color options of the `colorBy` data option; without them every marker
+ *   gets the default color.
+ * @returns One CSS color per location, in the same order.
+ */
 export function getLocationsMarkerColors(
   locations: ScattermapChartLocation[],
   colorOptions?: DataColorOptions,

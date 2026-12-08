@@ -316,6 +316,36 @@ describe('DatetimeExcludeConditionForm', () => {
     expect(multiSelect).toBeInTheDocument();
   });
 
+  it('should list the excluded members formatted by their granularity', async () => {
+    const { user } = setup(
+      <SisenseContextProvider {...contextProviderProps}>
+        <FilterEditorContextProvider
+          value={{
+            defaultDataSource: null,
+            dataSources: [],
+            parentFilters: [],
+            membersOnlyMode: false,
+            rankingVisible: true,
+          }}
+        >
+          <DatetimeExcludeConditionForm
+            filter={excludeFilter}
+            selected={true}
+            multiSelectEnabled={true}
+            onChange={filterChangeHandlerMock}
+            onSilentChange={silentChangeHandlerMock}
+          />
+        </FilterEditorContextProvider>
+      </SisenseContextProvider>,
+    );
+
+    await user.click(await screen.findByLabelText('Searchable multi-select'));
+    const content = await screen.findByLabelText('Searchable multi-select content');
+    // An excluded member shows formatted by its granularity even before the query lists it
+    expect(await within(content).findByText('2023')).toBeInTheDocument();
+    expect(within(content).queryByText('2023-01-01T00:00:00')).not.toBeInTheDocument();
+  });
+
   it('should render with single-select when multi-select is disabled', async () => {
     setup(
       <SisenseContextProvider {...contextProviderProps}>

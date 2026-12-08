@@ -68,13 +68,23 @@ describe('RankingConditionControls with a ranking host', () => {
     expect(host.onWaitingChange).toHaveBeenLastCalledWith(false);
   });
 
-  it('shows a formula it ranks by as fx and the formula', () => {
+  it('shows a formula it ranks by as the formula mark and the formula', () => {
     const formula = measureFactory.customFormula('SUM([Cost]) / 2', 'SUM([Cost]) / 2', {
       Cost: DM.Commerce.Cost,
     });
     renderControls({ measure: formula });
 
-    expect(screen.getByText('fx')).toBeInTheDocument();
+    // The 16px variant, as in the editor's lists.
+    expect(screen.getByTestId('formula-mark').querySelector('svg')).toHaveAttribute(
+      'viewBox',
+      '0 0 16 16',
+    );
     expect(screen.getByText('SUM([Cost]) / 2')).toBeInTheDocument();
+  });
+
+  it('shows no formula mark for a field it ranks by', () => {
+    renderControls({ measure: measureFactory.sum(DM.Commerce.Cost) });
+
+    expect(screen.queryByTestId('formula-mark')).toBeNull();
   });
 });

@@ -1,11 +1,13 @@
 import { colorWhite } from '../../chart-data-options/coloring/consts';
 
+/** Data point marker style of a line or area series, as set in design options. */
 export type Marker = {
   enabled: boolean;
   size: 'small' | 'large';
   fill: 'full' | 'hollow';
 };
 
+/** Highcharts `marker` options of a series, as produced from the marker style. */
 export type MarkerSettings = {
   enabled: boolean;
   radius?: number;
@@ -20,6 +22,14 @@ export type MarkerSettings = {
   };
 };
 
+/**
+ * Builds the Highcharts `marker` section of a series from the marker style. A large marker has a
+ * radius of 7 px and a small one 4 px; a hollow marker is filled white. A disabled marker still
+ * gets the hover state, so a point shows a marker when hovered.
+ *
+ * @param marker - The marker style: whether markers are shown, their size and fill.
+ * @returns The marker settings.
+ */
 export const getMarkerSettings = (marker: Marker): MarkerSettings => {
   const smallRadius = 4;
   const largeRadius = 7;

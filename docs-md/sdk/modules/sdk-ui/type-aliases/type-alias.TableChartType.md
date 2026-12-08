@@ -6,4 +6,4 @@ title: TableChartType
 
 > **TableChartType**: `"table"`
 
-Table chart types
+Table chart types.

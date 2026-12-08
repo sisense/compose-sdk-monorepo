@@ -20,8 +20,6 @@ vi.mock('../hooks/use-formula-usage', () => ({
   }),
 }));
 
-vi.setConfig({ testTimeout: 15_000 });
-
 const cost = createAttribute({
   name: 'Cost',
   type: 'numeric-attribute',
@@ -50,7 +48,7 @@ describe('FormulaEditor: a shared formula’s card', () => {
 
     await user.hover(screen.getByRole('button', { name: 'Cost per unit' }));
     // The card opens once the pointer has rested on the row.
-    const card = await screen.findByRole('dialog', { name: 'Cost per unit' }, { timeout: 2000 });
+    const card = await screen.findByRole('dialog', { name: 'Cost per unit' });
     await user.click(within(card).getByRole('button', { name: 'Manage' }));
 
     expect(screen.getByRole('region', { name: 'Manage Cost per unit' })).toBeInTheDocument();
@@ -76,9 +74,7 @@ describe('FormulaEditor: a shared formula’s card', () => {
 
     // The icon, not the name: the row's edge was dead before.
     await user.hover(icon);
-    expect(
-      await screen.findByRole('dialog', { name: 'Cost per unit' }, { timeout: 2000 }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Cost per unit' })).toBeInTheDocument();
 
     await user.click(icon);
     expect(document.querySelector('[data-chip="Cost per unit"]')).not.toBeNull();

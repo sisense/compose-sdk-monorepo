@@ -4,6 +4,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  FACTORY_FUNCTION_SCHEMAS,
+  getFactoryFunctionSchemas,
   getFunctionSchema,
   getMaxArgCount,
   getRequiredArgCount,
@@ -92,7 +94,10 @@ describe('factory-function-schemas', () => {
       const schema = getFunctionSchema('filterFactory.dateRelative');
       expect(schema).toBeDefined();
       expect(schema!.length).toBe(5);
-      expect(schema![0]).toEqual({ type: 'LevelAttribute', required: true });
+      expect(schema![0]).toEqual({
+        type: 'LevelAttribute | CalculatedLevelAttribute',
+        required: true,
+      });
       expect(schema![1]).toEqual({ type: 'number', required: true }); // offset
       expect(schema![2]).toEqual({ type: 'number', required: true }); // count
       expect(schema![3]).toEqual({ type: 'Date | string', required: false }); // anchor
@@ -103,7 +108,10 @@ describe('factory-function-schemas', () => {
       const schema = getFunctionSchema('filterFactory.dateRelativeFrom');
       expect(schema).toBeDefined();
       expect(schema!.length).toBe(5);
-      expect(schema![0]).toEqual({ type: 'LevelAttribute', required: true });
+      expect(schema![0]).toEqual({
+        type: 'LevelAttribute | CalculatedLevelAttribute',
+        required: true,
+      });
       expect(schema![1]).toEqual({ type: 'number', required: true }); // offset
       expect(schema![2]).toEqual({ type: 'number', required: true }); // count
       expect(schema![3]).toEqual({ type: 'Date | string', required: false }); // anchor
@@ -114,7 +122,10 @@ describe('factory-function-schemas', () => {
       const schema = getFunctionSchema('filterFactory.dateRelativeTo');
       expect(schema).toBeDefined();
       expect(schema!.length).toBe(5);
-      expect(schema![0]).toEqual({ type: 'LevelAttribute', required: true });
+      expect(schema![0]).toEqual({
+        type: 'LevelAttribute | CalculatedLevelAttribute',
+        required: true,
+      });
       expect(schema![1]).toEqual({ type: 'number', required: true }); // offset
       expect(schema![2]).toEqual({ type: 'number', required: true }); // count
       expect(schema![3]).toEqual({ type: 'Date | string', required: false }); // anchor
@@ -125,7 +136,10 @@ describe('factory-function-schemas', () => {
       const schema = getFunctionSchema('filterFactory.dateRange');
       expect(schema).toBeDefined();
       expect(schema!.length).toBe(4);
-      expect(schema![0]).toEqual({ type: 'LevelAttribute', required: true });
+      expect(schema![0]).toEqual({
+        type: 'LevelAttribute | CalculatedLevelAttribute',
+        required: true,
+      });
       expect(schema![1]).toEqual({ type: 'Date | string', required: false }); // from
       expect(schema![2]).toEqual({ type: 'Date | string', required: false }); // to
       expect(schema![3]).toEqual({ type: 'BaseFilterConfig', required: false }); // config
@@ -197,5 +211,23 @@ describe('factory-function-schemas', () => {
       expect(3).toBeGreaterThanOrEqual(requiredCount);
       expect(3).toBeLessThanOrEqual(maxCount);
     });
+  });
+});
+
+describe('getFactoryFunctionSchemas', () => {
+  it('lists every registered function with its argument schemas', () => {
+    const schemas = getFactoryFunctionSchemas();
+    expect(Object.keys(schemas).sort()).toEqual(Object.keys(FACTORY_FUNCTION_SCHEMAS).sort());
+    expect(schemas['filterFactory.members']).toEqual(
+      FACTORY_FUNCTION_SCHEMAS['filterFactory.members'],
+    );
+  });
+
+  it('returns a frozen copy that cannot change the registry the translators use', () => {
+    const schemas = getFactoryFunctionSchemas();
+    expect(Object.isFrozen(schemas)).toBe(true);
+    expect(Object.isFrozen(schemas['measureFactory.sum'])).toBe(true);
+    expect(Object.isFrozen(schemas['measureFactory.sum'][0])).toBe(true);
+    expect(schemas['measureFactory.sum']).not.toBe(FACTORY_FUNCTION_SCHEMAS['measureFactory.sum']);
   });
 });

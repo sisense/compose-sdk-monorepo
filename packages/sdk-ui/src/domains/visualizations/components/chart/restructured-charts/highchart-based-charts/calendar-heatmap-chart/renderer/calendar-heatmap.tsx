@@ -33,19 +33,36 @@ export const ChartsWrapper = styled.div`
   flex: 1;
 `;
 
+/**
+ * Props of the calendar heatmap renderer: the Highcharts-based renderer props specialized for the
+ * `calendar-heatmap` chart type.
+ */
 export type CalendarHeatmapProps = HighchartsBasedChartRendererProps<'calendar-heatmap'>;
 
-export function CalendarHeatmap({
-  chartData,
-  dataOptions,
-  designOptions,
-  onDataPointClick,
-  onDataPointContextMenu,
-  onDataPointsSelected,
-  onBeforeRender,
-  onReady,
-  size,
-}: CalendarHeatmapProps) {
+/**
+ * Renders a calendar heatmap: an optional month pagination bar above a grid of Highcharts charts
+ * (one per month in view in the split subtype; the continuous subtype merges the months into one
+ * chart, or two in the year view). The calendar heatmap chart builder registers it as its renderer
+ * component; it keeps the month in view as local state, starting from `pagination.startMonth`
+ * of the design options.
+ *
+ * @param props - The calendar heatmap chart data, data options and design options, the container
+ *   size, and the data point click, context menu and selection handlers, plus the `onBeforeRender`
+ *   and `onReady` callbacks passed through to the month charts.
+ * @returns The pagination bar (when enabled) and the grid of month charts.
+ */
+export function CalendarHeatmap(props: CalendarHeatmapProps) {
+  const {
+    chartData,
+    dataOptions,
+    designOptions,
+    onDataPointClick,
+    onDataPointContextMenu,
+    onDataPointsSelected,
+    onBeforeRender,
+    onReady,
+    size,
+  } = props;
   const { themeSettings } = useThemeContext();
   const dateFormatter = useDateFormatter();
   const subtype: CalendarHeatmapSubtype = designOptions.subtype;
@@ -107,6 +124,13 @@ export function CalendarHeatmap({
   );
 }
 
+/**
+ * Type guard that tells whether generic chart renderer props carry calendar heatmap chart data and
+ * calendar heatmap data options, so they can be passed to {@link CalendarHeatmap}.
+ *
+ * @param props - Chart renderer props to check.
+ * @returns `true` when the props are calendar heatmap renderer props.
+ */
 export const isCalendarHeatmapProps = (props: ChartRendererProps): props is CalendarHeatmapProps =>
   !!props.chartData &&
   isCalendarHeatmapChartData(props.chartData) &&

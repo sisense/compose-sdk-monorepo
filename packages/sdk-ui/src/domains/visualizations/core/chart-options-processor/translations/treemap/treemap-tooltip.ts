@@ -19,6 +19,19 @@ type TooltipFormatterOptions = {
   shouldSkip: (context: HighchartsDataPointContext) => boolean;
 };
 
+/**
+ * Builds the Highcharts `tooltip` settings of a treemap chart; sunburst charts reuse it.
+ *
+ * @param chartDataOptions - The categorical data options: the measure title and number format.
+ * @param designOptions - The treemap design options; tooltip `mode: 'contribution'` shows
+ *   percentages of the total instead of values.
+ * @param translate - Translation function for the tooltip labels.
+ * @param formatterOptions - Extra formatter behavior: whether to add the share of the total and
+ *   color circles, and which points get no tooltip. Optional.
+ * @param defaultNumberFormattingEnabled - Whether values are number-formatted when the measure has
+ *   no explicit number format. Defaults to `true`.
+ * @returns The tooltip settings, with an HTML formatter rendered outside the chart.
+ */
 export const getTreemapTooltipSettings = (
   chartDataOptions: CategoricalChartDataOptionsInternal,
   designOptions: TreemapChartDesignOptions,
@@ -83,6 +96,23 @@ function getFormattedContribution(value: number, total: number) {
   return `${getContribution(value, total).toPrecision(3)}%`;
 }
 
+/**
+ * Renders the treemap tooltip of the hovered point: the path from the top level to the point,
+ * each with its value (or contribution), then the point's value of the measure, its share of its
+ * parent, and optionally its share of the total.
+ *
+ * @param context - The Highcharts formatter context of the hovered point.
+ * @param chartDataOptions - The categorical data options: the measure title and number format.
+ * @param designOptions - The treemap design options; tooltip `mode: 'contribution'` shows
+ *   percentages of the total instead of values.
+ * @param translate - Translation function for the tooltip labels.
+ * @param formatterOptions - Extra formatter behavior: whether to add the share of the total and
+ *   color circles, and which points get no tooltip. Optional.
+ * @param defaultNumberFormattingEnabled - Whether values are number-formatted when the measure has
+ *   no explicit number format. Defaults to `true`.
+ * @returns The tooltip HTML, or `false` (no tooltip) when `formatterOptions.shouldSkip` returns
+ *   true for the point.
+ */
 export function treemapTooltipFormatter(
   context: HighchartsDataPointContext,
   chartDataOptions: CategoricalChartDataOptionsInternal,

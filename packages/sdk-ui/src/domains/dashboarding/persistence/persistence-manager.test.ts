@@ -99,4 +99,32 @@ describe('createDashboardPersistenceManager', () => {
       expect(result).not.toHaveProperty('widgetDto');
     });
   });
+
+  describe('updateWidget', () => {
+    it('dispatches the update and resolves with the widget DTO the persisting middleware wrote', async () => {
+      const writtenDto = { oid: 'fw', type: 'filter' };
+      const dispatchChanges = vi.fn((action: { type: string; payload: object }) =>
+        Promise.resolve({ ...action, payload: { ...action.payload, widgetDto: writtenDto } }),
+      ) as unknown as UseDashboardModelResult['dispatchChanges'];
+      const persistence = createDashboardPersistenceManager(dispatchChanges);
+      const update = { filterWidget: { filterType: 'condition' as const } };
+
+      const result = await persistence.updateWidget('fw', update);
+
+      expect(dispatchChanges).toHaveBeenCalledWith({
+        type: UseDashboardModelActionType.UPDATE_WIDGET,
+        payload: { widgetOid: 'fw', update },
+      });
+      expect(result).toEqual({ widgetDto: writtenDto });
+    });
+
+    it('resolves with nothing when no widget DTO was written', async () => {
+      const dispatchChanges = vi.fn((action: { type: string; payload: unknown }) =>
+        Promise.resolve(action),
+      ) as unknown as UseDashboardModelResult['dispatchChanges'];
+      const persistence = createDashboardPersistenceManager(dispatchChanges);
+
+      await expect(persistence.updateWidget('w', { title: 'T' })).resolves.toBeUndefined();
+    });
+  });
 });

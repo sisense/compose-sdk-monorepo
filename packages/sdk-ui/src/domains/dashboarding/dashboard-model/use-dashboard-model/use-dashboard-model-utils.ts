@@ -23,6 +23,11 @@ export function dashboardChangeEventToUseDashboardModelAction(
       type: UseDashboardModelActionType.WIDGETS_PANEL_LAYOUT_UPDATE,
       payload: event.payload,
     };
+  } else if (event.type === 'filtersPanel/updateOnEveryChange/changed') {
+    return {
+      type: UseDashboardModelActionType.UPDATE_ON_EVERY_CHANGE_UPDATE,
+      payload: event.payload,
+    };
   }
 
   return null;

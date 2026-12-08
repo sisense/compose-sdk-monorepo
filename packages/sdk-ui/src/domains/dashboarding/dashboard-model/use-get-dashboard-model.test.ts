@@ -102,6 +102,7 @@ describe('useGetDashboardModel', () => {
   });
 
   it('should send tracking for the first execution', async () => {
+    getDashboardModelMock.mockResolvedValue(dashboardMock);
     useSisenseContextMock.mockReturnValue({
       app: { httpClient: {} } as ClientApplication,
       isInitialized: true,

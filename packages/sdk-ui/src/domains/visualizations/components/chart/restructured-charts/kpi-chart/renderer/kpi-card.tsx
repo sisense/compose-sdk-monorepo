@@ -40,12 +40,20 @@ export type KpiCardProps = {
  * the headline position, value renders small below it). DOM
  * order is intentionally unaffected (`{value}{comparison}` always renders in that source order --
  * only the CSS `order` used here changes), keeping focus/reading order stable across layouts.
+ *
+ * @param layout - The card layout.
+ * @returns The CSS `order` of the value's slot: `1` in `'comparison-first'`, else `0`.
  */
 function valueOrderFor(layout: KpiChartDesignOptions['layout']): number {
   return layout === 'comparison-first' ? 1 : 0;
 }
 
-/** `comparison`'s `BodySlot` order -- inverse of {@link valueOrderFor}. */
+/**
+ * `comparison`'s `BodySlot` order -- inverse of {@link valueOrderFor}.
+ *
+ * @param layout - The card layout.
+ * @returns The CSS `order` of the comparison's slot: `0` in `'comparison-first'`, else `1`.
+ */
 function comparisonOrderFor(layout: KpiChartDesignOptions['layout']): number {
   return layout === 'comparison-first' ? 0 : 1;
 }

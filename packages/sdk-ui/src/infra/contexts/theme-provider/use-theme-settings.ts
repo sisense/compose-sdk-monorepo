@@ -21,7 +21,7 @@ import { useThemeContext } from './theme-context';
  * inherited theme settings (the parent provider's, or the default ones at the root), and the failure
  * is surfaced through `error` for the caller to report.
  *
- * @param userTheme Theme OID or theme settings object.
+ * @param userTheme - Theme OID or theme settings object.
  * @returns The effective theme settings, and the theme loading error if one occurred.
  */
 export function useThemeSettings(userTheme?: ThemeOid | ThemeSettings): {

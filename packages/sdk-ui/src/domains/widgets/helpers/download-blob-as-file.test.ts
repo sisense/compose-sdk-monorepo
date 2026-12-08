@@ -31,12 +31,12 @@ describe('normalizeFileName', () => {
 
 describe('downloadBlobAsFile', () => {
   let lastAnchor: HTMLAnchorElement | null;
-  let lastAnchorClick: ReturnType<typeof vi.fn>;
+  let lastAnchorClick: ReturnType<typeof vi.fn<() => void>>;
   let appendSpy: MockInstance<typeof HTMLBodyElement.prototype.appendChild>;
 
   beforeEach(() => {
     lastAnchor = null;
-    lastAnchorClick = vi.fn();
+    lastAnchorClick = vi.fn<() => void>();
     urlMocks.createObjectURL.mockClear();
     urlMocks.createObjectURL.mockReturnValue('blob:mock-url');
     urlMocks.revokeObjectURL.mockClear();

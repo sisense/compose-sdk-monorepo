@@ -2,6 +2,7 @@ import type { AreamapChartDesignOptions } from '@/domains/visualizations/compone
 import type { StreamgraphChartDesignOptions } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/cartesians/stackable/streamgraph-chart/types';
 
 import type { ChartType } from '../../../../../types';
+import type { ChartDataOptionsInternal } from '../../chart-data-options/types';
 import type {
   AreaChartDesignOptions,
   AreaRangeChartDesignOptions,
@@ -76,6 +77,9 @@ export type TextStyle = {
 };
 
 export const POLAR_CHART_TYPES = ['polar'] as const;
+/**
+ * Polar chart types. Polar is also one of the {@link CartesianChartType} values.
+ */
 export type PolarChartType = (typeof POLAR_CHART_TYPES)[number];
 
 export const CARTESIAN_CHART_TYPES = [
@@ -87,74 +91,86 @@ export const CARTESIAN_CHART_TYPES = [
   ...POLAR_CHART_TYPES,
 ] as const;
 /**
- * Cartesian family of chart types @expandType
+ * Cartesian family of chart types.
  *
+ * @expandType
  * @public
  */
 export type CartesianChartType = (typeof CARTESIAN_CHART_TYPES)[number];
 
 export const CATEGORICAL_CHART_TYPES = ['pie', 'funnel', 'treemap', 'sunburst'] as const;
 /**
- * Categorical family of chart types  @expandType
+ * Categorical family of chart types.
  *
+ * @expandType
  * @public
  */
 export type CategoricalChartType = (typeof CATEGORICAL_CHART_TYPES)[number];
 
 export const SCATTER_CHART_TYPES = ['scatter'] as const;
 /**
- * Scatter chart types  @expandType
+ * Scatter chart types.
  *
+ * @expandType
  * @public
  */
 export type ScatterChartType = (typeof SCATTER_CHART_TYPES)[number];
 
 export const TABLE_TYPES = ['table'] as const;
 /**
- * Table chart types @expandType
+ * Table chart types.
  *
+ * @expandType
  * @public
  */
 export type TableChartType = (typeof TABLE_TYPES)[number];
 
 /**
- * Table chart types @expandType
+ * Table chart types.
  *
+ * @expandType
  * @public
  */
 export type TableType = TableChartType;
 
 const INDICATOR_CHART_TYPES = ['indicator'] as const;
 /**
- * Indicator chart types @expandType
+ * Indicator chart types.
  *
+ * @expandType
  * @public
  */
 export type IndicatorChartType = (typeof INDICATOR_CHART_TYPES)[number];
 
 export const BOXPLOT_CHART_TYPES = ['boxplot'] as const;
 /**
- * Boxplot chart types  @expandType
+ * Boxplot chart types.
  *
+ * @expandType
  * @public
  */
 export type BoxplotChartType = (typeof BOXPLOT_CHART_TYPES)[number];
 
 export const AREAMAP_CHART_TYPES = ['areamap'] as const;
 /**
- * Areamap chart types @expandType
+ * Areamap chart types.
  *
+ * @expandType
  * @public
  */
 export type AreamapChartType = (typeof AREAMAP_CHART_TYPES)[number];
 
 const IMAGE_CHART_TYPES = ['image'] as const;
+/**
+ * Image chart types, used for widgets that show a static image instead of a chart.
+ */
 export type ImageChartType = (typeof IMAGE_CHART_TYPES)[number];
 
 export const SCATTERMAP_CHART_TYPES = ['scattermap'] as const;
 /**
- * Scattermap chart types  @expandType
+ * Scattermap chart types.
  *
+ * @expandType
  * @public
  */
 export type ScattermapChartType = (typeof SCATTERMAP_CHART_TYPES)[number];
@@ -171,6 +187,9 @@ export type KpiChartType = (typeof KPI_CHART_TYPES)[number];
 
 /**
  * Checks whether the given chart type is a {@link KpiChartType}.
+ *
+ * @param chartType - The chart type to check.
+ * @returns `true` for `kpi`, otherwise `false`.
  */
 export const isKpi = (chartType: ChartType): chartType is KpiChartType =>
   KPI_CHART_TYPES.find((value) => value === chartType) !== undefined;
@@ -186,8 +205,9 @@ export type CalendarHeatmapChartType = (typeof CALENDAR_HEATMAP_CHART_TYPES)[num
 
 export const RANGE_CHART_TYPES = ['arearange'] as const;
 /**
- * AreaRange chart types  @expandType
+ * AreaRange chart types.
  *
+ * @expandType
  * @public
  */
 export type RangeChartType = (typeof RANGE_CHART_TYPES)[number];
@@ -201,9 +221,10 @@ export const SANKEY_CHART_TYPES = ['sankey'] as const;
  */
 export type SankeyChartType = (typeof SANKEY_CHART_TYPES)[number];
 
-// ChartDataType is the category of data structure for a group of charts,
-// e.g. the ChartDataType of both "line" and "bar" charts is "cartesian",
-// but a bubble/scatter chart would be a different data type.
+/**
+ * The category of data structure for a group of charts. For example, both `line` and `bar`
+ * charts have the `cartesian` data type, while a scatter (bubble) chart has its own.
+ */
 export type ChartDataType =
   | 'cartesian'
   | 'categorical'
@@ -272,60 +293,139 @@ export type ChartDesignOptions<SpecificChartType extends ChartType = ChartType> 
  */
 export type SeriesDesignOptions = Pick<BaseDesignOptionsType, 'marker'> &
   Pick<LineChartDesignOptions, 'line'>;
+/**
+ * Design options for each series, keyed by series ID.
+ */
 export type DesignPerSeries = { designPerSeries: Record<SeriesId, SeriesDesignOptions> };
 
+/**
+ * Checks whether the given chart type is a {@link CartesianChartType}.
+ *
+ * @param chartType - The chart type to check.
+ * @returns `true` for `line`, `area`, `bar`, `column`, `streamgraph` or `polar`, otherwise
+ *   `false`.
+ */
 export const isCartesian = (chartType: ChartType): chartType is CartesianChartType => {
   // Use .find instead of .includes for a more flexible type signature
   return CARTESIAN_CHART_TYPES.find((value) => value === chartType) !== undefined;
 };
 
+/**
+ * Checks whether the given chart type is a {@link CategoricalChartType}.
+ *
+ * @param chartType - The chart type to check.
+ * @returns `true` for `pie`, `funnel`, `treemap` or `sunburst`, otherwise `false`.
+ */
 export const isCategorical = (chartType: ChartType): chartType is CategoricalChartType => {
   // Use .find instead of .includes for a more flexible type signature
   return CATEGORICAL_CHART_TYPES.find((value) => value === chartType) !== undefined;
 };
 
+/**
+ * Checks whether the given chart type is a {@link ScatterChartType}.
+ *
+ * @param chartType - The chart type to check.
+ * @returns `true` for `scatter`, otherwise `false`.
+ */
 export const isScatter = (chartType: ChartType): chartType is ScatterChartType => {
   // Use .find instead of .includes for a more flexible type signature
   return SCATTER_CHART_TYPES.find((value) => value === chartType) !== undefined;
 };
 
+/**
+ * Checks whether the given chart type is a {@link ScattermapChartType}.
+ *
+ * @param chartType - The chart type to check.
+ * @returns `true` for `scattermap`, otherwise `false`.
+ */
 export const isScattermap = (chartType: ChartType): chartType is ScattermapChartType => {
   // Use .find instead of .includes for a more flexible type signature
   return SCATTERMAP_CHART_TYPES.find((value) => value === chartType) !== undefined;
 };
 
+/**
+ * Checks whether the given chart type is an indicator chart type.
+ *
+ * @param chartType - The chart type to check.
+ * @returns `true` for `indicator`, otherwise `false`.
+ */
 export const isIndicator = (chartType: ChartType): chartType is 'indicator' => {
   return INDICATOR_CHART_TYPES.find((value) => value === chartType) !== undefined;
 };
 
+/**
+ * Checks whether the given chart type is a {@link PolarChartType}.
+ *
+ * @param chartType - The chart type to check.
+ * @returns `true` for `polar`, otherwise `false`.
+ */
 export const isPolar = (chartType: ChartType): chartType is PolarChartType => {
   return POLAR_CHART_TYPES.find((value) => value === chartType) !== undefined;
 };
 
+/**
+ * Checks whether the given chart type is a {@link TableType}.
+ *
+ * @param chartType - The chart type to check.
+ * @returns `true` for `table`, otherwise `false`.
+ */
 export const isTable = (chartType: ChartType | TableType): chartType is TableType => {
   return TABLE_TYPES.find((value) => value === chartType) !== undefined;
 };
 
+/**
+ * Checks whether the given chart type is a {@link BoxplotChartType}.
+ *
+ * @param chartType - The chart type to check.
+ * @returns `true` for `boxplot`, otherwise `false`.
+ */
 export const isBoxplot = (chartType: ChartType): chartType is BoxplotChartType => {
   return BOXPLOT_CHART_TYPES.find((value) => value === chartType) !== undefined;
 };
 
+/**
+ * Checks whether the given chart type is a {@link AreamapChartType}.
+ *
+ * @param chartType - The chart type to check.
+ * @returns `true` for `areamap`, otherwise `false`.
+ */
 export const isAreamap = (chartType: ChartType): chartType is AreamapChartType => {
   return AREAMAP_CHART_TYPES.find((value) => value === chartType) !== undefined;
 };
 
+/**
+ * Checks whether the given chart type is a {@link RangeChartType}.
+ *
+ * @param chartType - The chart type to check.
+ * @returns `true` for `arearange`, otherwise `false`.
+ */
 export const isRange = (chartType: ChartType): chartType is RangeChartType => {
   return RANGE_CHART_TYPES.find((value) => value === chartType) !== undefined;
 };
 
+/**
+ * Checks whether the given chart type is a {@link CalendarHeatmapChartType}.
+ *
+ * @param chartType - The chart type to check.
+ * @returns `true` for `calendar-heatmap`, otherwise `false`.
+ */
 export const isCalendarHeatmap = (chartType: ChartType): chartType is CalendarHeatmapChartType => {
   return CALENDAR_HEATMAP_CHART_TYPES.find((value) => value === chartType) !== undefined;
 };
 
+/**
+ * Checks whether the given chart type is a {@link SankeyChartType}.
+ *
+ * @param chartType - The chart type to check.
+ * @returns `true` for `sankey`, otherwise `false`.
+ */
 export const isSankey = (chartType: ChartType): chartType is SankeyChartType => {
   return SANKEY_CHART_TYPES.find((value) => value === chartType) !== undefined;
 };
 
+/**
+ * Every chart type string the SDK knows, by family.
+ */
 export const ALL_CHART_TYPES = [
   ...CARTESIAN_CHART_TYPES,
   ...CATEGORICAL_CHART_TYPES,
@@ -342,4 +442,7 @@ export const ALL_CHART_TYPES = [
   ...SANKEY_CHART_TYPES,
 ] as const;
 
+/**
+ * Any chart type string the SDK knows, including `image`, which {@link ChartType} does not list.
+ */
 export type DynamicChartType = (typeof ALL_CHART_TYPES)[number];

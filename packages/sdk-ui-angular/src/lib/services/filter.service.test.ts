@@ -23,11 +23,13 @@ vi.mock('@sisense/sdk-ui-preact/internal', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@sisense/sdk-ui-preact/internal')>();
   return {
     ...actual,
-    HookAdapter: vi.fn().mockImplementation(() => ({
-      subscribe: vi.fn(),
-      run: vi.fn(),
-      destroy: vi.fn(),
-    })),
+    HookAdapter: vi.fn().mockImplementation(function () {
+      return {
+        subscribe: vi.fn(),
+        run: vi.fn(),
+        destroy: vi.fn(),
+      };
+    }),
   };
 });
 
@@ -90,18 +92,17 @@ describe('FilterService', () => {
       };
 
       // Mock HookAdapter behavior
-      MockHookAdapter.mockImplementation(
-        () =>
-          ({
-            subscribe: vi.fn((callback) => {
-              // Simulate immediate callback with result
-              setTimeout(() => callback(mockResult), 0);
-              return { unsubscribe: vi.fn() };
-            }),
-            run: vi.fn(),
-            destroy: vi.fn(),
-          } as any),
-      );
+      MockHookAdapter.mockImplementation(function () {
+        return {
+          subscribe: vi.fn((callback) => {
+            // Simulate immediate callback with result
+            setTimeout(() => callback(mockResult), 0);
+            return { unsubscribe: vi.fn() };
+          }),
+          run: vi.fn(),
+          destroy: vi.fn(),
+        } as any;
+      });
 
       const params: GetFilterMembersParams = {
         filter: filterFactory.members(mockAttribute, ['USA', 'CAN']),
@@ -127,18 +128,17 @@ describe('FilterService', () => {
       };
 
       // Mock HookAdapter behavior for error case
-      MockHookAdapter.mockImplementation(
-        () =>
-          ({
-            subscribe: vi.fn((callback) => {
-              // Simulate immediate callback with error
-              setTimeout(() => callback(mockResult), 0);
-              return { unsubscribe: vi.fn() };
-            }),
-            run: vi.fn(),
-            destroy: vi.fn(),
-          } as any),
-      );
+      MockHookAdapter.mockImplementation(function () {
+        return {
+          subscribe: vi.fn((callback) => {
+            // Simulate immediate callback with error
+            setTimeout(() => callback(mockResult), 0);
+            return { unsubscribe: vi.fn() };
+          }),
+          run: vi.fn(),
+          destroy: vi.fn(),
+        } as any;
+      });
 
       const params: GetFilterMembersParams = {
         filter: filterFactory.members(mockAttribute, ['USA', 'CAN']),
@@ -166,19 +166,18 @@ describe('FilterService', () => {
       };
 
       let capturedParams: any;
-      MockHookAdapter.mockImplementation(
-        () =>
-          ({
-            subscribe: vi.fn((callback) => {
-              setTimeout(() => callback(mockResult), 0);
-              return { unsubscribe: vi.fn() };
-            }),
-            run: vi.fn((params) => {
-              capturedParams = params;
-            }),
-            destroy: vi.fn(),
-          } as any),
-      );
+      MockHookAdapter.mockImplementation(function () {
+        return {
+          subscribe: vi.fn((callback) => {
+            setTimeout(() => callback(mockResult), 0);
+            return { unsubscribe: vi.fn() };
+          }),
+          run: vi.fn((params) => {
+            capturedParams = params;
+          }),
+          destroy: vi.fn(),
+        } as any;
+      });
 
       const params: GetFilterMembersParams = {
         filter: filterFactory.members(mockAttribute, ['USA']),

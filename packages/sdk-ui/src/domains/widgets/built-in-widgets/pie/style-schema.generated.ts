@@ -498,7 +498,7 @@ export const styleOptionsSchema: JsonSchema = {
         "pie/donut",
         "pie/ring"
       ],
-      "description": "Property of  {@link  PieStyleOptions  } .\n\nSubtype of PieChart.\n\n**Values**\n\n- `pie/classic` - a circle divided into a series of segments where each segment represents a particular category.\n- `pie/donut` - a circle divided into a series of segments where each segment represents a particular category with its center cut out to look like a donut.\n- `pie/ring` - a circle divided into a series of segments where each segment represents a particular category with its center cut out to look like a ring."
+      "description": "Property of  {@link  PieStyleOptions } .\n\nSubtype of PieChart.\n\n**Values**\n\n- `pie/classic` - a circle divided into a series of segments where each segment represents a particular category.\n- `pie/donut` - a circle divided into a series of segments where each segment represents a particular category with its center cut out to look like a donut.\n- `pie/ring` - a circle divided into a series of segments where each segment represents a particular category with its center cut out to look like a ring."
     },
     "RadialGradientColor": {
       "type": "object",

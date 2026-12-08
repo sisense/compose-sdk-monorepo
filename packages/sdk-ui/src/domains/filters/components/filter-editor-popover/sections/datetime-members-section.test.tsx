@@ -58,6 +58,41 @@ describe('DatetimeMembersSection', () => {
     expect(membersSection).toBeInTheDocument();
   });
 
+  it('should render a deactivated member checked with a dimmed label', async () => {
+    const filterWithDeactivated = filterFactory.members(
+      DM.Commerce.Date.Years,
+      ['2023-01-01T00:00:00'],
+      { deactivatedMembers: ['2022-01-01T00:00:00'] },
+    );
+    const { user } = setup(
+      <SisenseContextProvider {...contextProviderProps}>
+        <FilterEditorContextProvider
+          value={{
+            defaultDataSource: null,
+            dataSources: [],
+            parentFilters: [],
+            membersOnlyMode: false,
+            rankingVisible: true,
+          }}
+        >
+          <DatetimeMembersSection
+            filter={filterWithDeactivated}
+            selected={true}
+            multiSelectEnabled={true}
+            onChange={filterChangeHandlerMock}
+          />
+        </FilterEditorContextProvider>
+      </SisenseContextProvider>,
+    );
+
+    const membersSection = await screen.findByLabelText('Members section');
+    await user.click(within(membersSection).getByLabelText('Searchable multi-select'));
+    const content = await screen.findByLabelText('Searchable multi-select content');
+
+    expect(within(content).getByText('2022')).toHaveAttribute('data-inactive', 'true');
+    expect(within(content).getByText('2023')).not.toHaveAttribute('data-inactive');
+  });
+
   it('should display all granularities when no parent filters are present', async () => {
     const { user } = setup(
       <SisenseContextProvider {...contextProviderProps}>

@@ -74,4 +74,47 @@ describe('toDashboardProps', () => {
       expect(props.config?.widgetsPanel).toBeUndefined();
     });
   });
+
+  describe('update on every change', () => {
+    const modelWithSettings = (
+      settings?: { autoUpdateOnFiltersChange?: boolean },
+      userAuth?: Record<string, unknown>,
+    ) =>
+      fromDashboardDto({
+        oid: 'dashboard-oid-123',
+        title: 'My Dashboard',
+        datasource: { title: 'Sample ECommerce', id: 'localhost_aSampleIAAaECommerce' },
+        ...(settings ? { settings } : {}),
+        ...(userAuth ? { userAuth: userAuth as DashboardUserAuth } : {}),
+      });
+
+    it.each([true, false])(
+      'takes the dashboard setting (%s) as the filters panel default',
+      (autoUpdateOnFiltersChange) => {
+        const props = toDashboardProps(modelWithSettings({ autoUpdateOnFiltersChange }));
+
+        expect(props.config?.filtersPanel?.updateOnEveryChange).toBe(autoUpdateOnFiltersChange);
+      },
+    );
+
+    it('leaves it out when the dashboard never set it, so it updates on every change', () => {
+      const props = toDashboardProps(modelWithSettings({}));
+
+      expect(props.config?.filtersPanel).toBeUndefined();
+    });
+
+    it('keeps the permission-derived filters panel actions next to it', () => {
+      const props = toDashboardProps(
+        modelWithSettings(
+          { autoUpdateOnFiltersChange: false },
+          { dashboards: { filters: { toggle_auto_update: true, create: true } } },
+        ),
+      );
+
+      expect(props.config?.filtersPanel).toMatchObject({
+        updateOnEveryChange: false,
+        actions: { toggleUpdateOnEveryChange: { enabled: true }, addFilter: { enabled: true } },
+      });
+    });
+  });
 });

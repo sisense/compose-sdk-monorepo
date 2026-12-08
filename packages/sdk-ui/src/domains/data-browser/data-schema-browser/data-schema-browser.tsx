@@ -17,7 +17,7 @@ type DataSchemaBrowserProps = {
 /**
  * A component that displays a list of dimensions and attributes for a given data source.
  *
- * @param params DataSchemaBrowserProps.
+ * @param params - DataSchemaBrowserProps.
  * @returns ReactElement.
  *
  * @sisenseInternal

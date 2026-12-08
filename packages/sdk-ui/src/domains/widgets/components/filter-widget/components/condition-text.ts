@@ -133,33 +133,65 @@ export type TextConditionDraft = {
 
 let nextRowSeq = 0;
 
-/** Stable id for a new chained row (survives edits; not an index). */
+/**
+ * Stable id for a new chained row (survives edits; not an index).
+ *
+ * @returns A module-unique id such as `row-3`, from a counter shared by every text panel.
+ */
 export function newTextConditionRowId(): string {
   nextRowSeq += 1;
   return `row-${nextRowSeq}`;
 }
 
+/**
+ * Creates the empty text condition draft used when no editable filter is linked yet.
+ *
+ * @returns A fresh draft on the first operator (`contains`) with no operand, the `AND`
+ *   connector and no chained rows.
+ */
 export function defaultTextConditionDraft(): TextConditionDraft {
   return { op: TEXT_CONDITION_OPERATORS[0].id, text: '', connector: 'AND', extra: [] };
 }
 
+/**
+ * Resolves the catalogue entry for a text operator id.
+ *
+ * @param op - Operator id to resolve.
+ * @returns The matching entry, or the first catalogue entry (`contains`) when the id is unknown.
+ */
 export function operatorOf(op: TextConditionOp): TextConditionOperator {
   return TEXT_CONDITION_OPERATORS.find((entry) => entry.id === op) ?? TEXT_CONDITION_OPERATORS[0];
 }
 
-/** Text / none shapes accept `+ Add condition`. */
+/**
+ * Text / none shapes accept `+ Add condition`.
+ *
+ * @param shape - Shape of the primary operator, or nothing when no operator is resolved.
+ * @returns `true` when the panel may offer chained rows for this shape.
+ */
 export function isTextConditionChainable(shape: TextConditionShape | null | undefined): boolean {
   return shape === 'text' || shape === 'none';
 }
 
-/** Primary row alone is filled — ignores the chain (gates Add / primary error). */
+/**
+ * Primary row alone is filled — ignores the chain (gates Add / primary error).
+ *
+ * @param draft - Draft to check.
+ * @returns `true` when the primary operator needs no operand, or its operand is not blank.
+ */
 export function isTextConditionPrimaryFilled(draft: TextConditionDraft): boolean {
   const shape = operatorOf(draft.op).shape;
   if (shape === 'none') return true;
   return draft.text.trim() !== '';
 }
 
-/** Whole filter is ready to publish — primary + every chained row. */
+/**
+ * Whole filter is ready to publish — primary + every chained row.
+ *
+ * @param draft - Draft to check.
+ * @returns `true` when the primary row and every chained row that needs an operand have a
+ *   non-blank one.
+ */
 export function isTextConditionComplete(draft: TextConditionDraft): boolean {
   if (!isTextConditionPrimaryFilled(draft)) return false;
   return draft.extra.every((row) => {
@@ -215,6 +247,11 @@ export function describeTextCondition(
 /**
  * Closed-trigger sentence. Incomplete drafts return `undefined` so the placeholder
  * (`Set filter`) shows instead. A finished chain joins rows with spaces.
+ *
+ * @param draft - Text condition draft.
+ * @param labelOf - Resolves the localized operator label.
+ * @returns The {@link describeTextCondition} lines joined with spaces, or `undefined` for an
+ *   incomplete draft.
  */
 export function summariseTextCondition(
   draft: TextConditionDraft,
@@ -226,6 +263,11 @@ export function summariseTextCondition(
 
 /**
  * Open-panel trigger wording — shows unfinished rows with `…` rather than withholding.
+ *
+ * @param draft - Text condition draft being edited.
+ * @param labelOf - Resolves the localized operator label.
+ * @returns The sentence for the draft as it stands: the bare operator label when the primary
+ *   operand is blank, and `…` in place of each blank chained operand.
  */
 export function summariseTextConditionDraft(
   draft: TextConditionDraft,
@@ -282,6 +324,14 @@ function leafDraftToFilter(
  * Builds a TextFilter or LogicalAttributeFilter from a complete draft.
  * Empty / not-empty map to equals '' / doesn'tEqual '' — same as the filter editor.
  * AND → intersection, OR → union (JAQL `{ and|or: [...] }`).
+ *
+ * @param attribute - Attribute every row filters on.
+ * @param draft - Draft to publish; call {@link isTextConditionComplete} first, as blank
+ *   operands are not rejected here.
+ * @param config - Filter config (GUID, disabled, …) applied to the primary leaf and to the
+ *   logical wrapper; chained leaves are built without it.
+ * @returns A single text filter when the draft has no chained rows, otherwise an intersection
+ *   (`AND`) or union (`OR`) of one text filter per row.
  */
 export function textConditionToFilter(
   attribute: Attribute,
@@ -350,7 +400,12 @@ function logicalChainConnector(
   return null;
 }
 
-/** Checks whether every leaf references the same attribute expression and granularity. */
+/**
+ * Checks whether every leaf references the same attribute expression and granularity.
+ *
+ * @param parts - Leaves of a logical filter.
+ * @returns `true` when every leaf shares the first one's attribute; `false` for an empty list.
+ */
 function logicalLeavesShareAttribute(parts: readonly Filter[]): boolean {
   const [head, ...rest] = parts;
   if (!head) return false;
@@ -360,6 +415,9 @@ function logicalLeavesShareAttribute(parts: readonly Filter[]): boolean {
 /**
  * Reads a TextFilter or LogicalAttributeFilter into a draft. Unsupported filters
  * yield the default empty draft (closed trigger stays on Set filter).
+ *
+ * @param filter - Linked filter, if any.
+ * @returns The draft the panel opens with; chained rows get fresh row ids on every call.
  */
 export function filterToTextConditionDraft(filter: Filter | null | undefined): TextConditionDraft {
   if (!filter || !isEditableTextConditionFilter(filter)) {
@@ -400,6 +458,10 @@ export function filterToTextConditionDraft(filter: Filter | null | undefined): T
  * Checks whether the linked filter is a text condition (single or flat AND/OR) this control
  * can edit. Mixed-attribute chains are rejected — Apply would rewrite every leaf onto
  * the widget attribute.
+ *
+ * @param filter - Linked filter, if any.
+ * @returns `true` when {@link filterToTextConditionDraft} reads the filter into a draft instead
+ *   of falling back to the default one.
  */
 export function isEditableTextConditionFilter(filter: Filter | null | undefined): filter is Filter {
   if (!filter) return false;

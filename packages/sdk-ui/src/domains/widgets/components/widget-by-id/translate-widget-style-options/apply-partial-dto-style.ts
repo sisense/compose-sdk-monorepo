@@ -5,7 +5,7 @@ import type { UnsupportedStyleOptions } from './extract-unsupported-style-option
 
 /**
  * Layers the unsupported style fields snapshot from the original Fusion DTO over the
- * freshly rebuilt style. The snapshot comes from {@link extractUnsupportedStyleOptions};
+ * freshly rebuilt style. The snapshot comes from `extractUnsupportedStyleOptions`;
  * the rebuilt style comes from a `to*WidgetStyle` translator.
  *
  * Values in `partialStyle` win. They are fields the CSDK model does not capture, such as

@@ -2,6 +2,7 @@ import { DateLevels, filterFactory } from '@sisense/sdk-data';
 import type { Attribute } from '@sisense/sdk-data';
 import { describe, expect, it, vi } from 'vitest';
 
+import * as DM from '@/__test-helpers__/sample-ecommerce';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 
 import type {
@@ -1253,6 +1254,31 @@ describe('jtd-filters', () => {
 
         expect(filters).toHaveLength(1);
         expectFilterMatch(filters[0], filterFactory.members(mockCategoryAttribute, ['Apparel']));
+      });
+
+      it("should filter on a sparkline point's own date bucket, including a zero-filled one", () => {
+        // A sparkline point reports its bucket's raw date; a bucket the card zero-filled carries
+        // its date in the same form as the buckets a row backs, so it filters the same way.
+        const kpiDataPoint: KpiDataPoint = {
+          origin: 'sparkline',
+          entries: {
+            value: kpiValueEntry(0, '0'),
+            category: {
+              dataOption: { name: 'Months', type: 'datelevel' },
+              attribute: DM.Commerce.Date.Months,
+              value: '2026-02-01T00:00:00',
+              displayValue: 'Feb 2026',
+            },
+          },
+        };
+
+        const filters = getFiltersFromDataPoint(kpiDataPoint);
+
+        expect(filters).toHaveLength(1);
+        expectFilterMatch(
+          filters[0],
+          filterFactory.members(DM.Commerce.Date.Months, ['2026-02-01T00:00:00']),
+        );
       });
 
       it('should produce no filters for a KPI point with no category (total mode)', () => {

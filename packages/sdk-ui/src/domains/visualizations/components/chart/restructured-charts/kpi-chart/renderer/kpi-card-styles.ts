@@ -124,7 +124,7 @@ export const CardRoot = styled.figure<
 
 /**
  * Maps the card's `textAlign` to a writing-mode-relative flex alignment keyword, matching
- * `CardRoot`'s logical `text-align` mapping (`left`->start, `right`->end) so the comparison
+ * `CardRoot`'s logical `text-align` mapping (`left` → start, `right` → end) so the comparison
  * readout mirrors correctly in RTL rather than pinning to a physical edge.
  */
 export type CardTextAlign = 'left' | 'center' | 'right';
@@ -220,6 +220,12 @@ export const SparklineArea = styled.div`
   line-height: 0;
 `;
 
+/** Styled-component props of the user-stylable KPI text elements. */
+type TextStyleProps = {
+  /** The resolved typography of the element. */
+  $textStyle: KpiTextStyleInternal;
+};
+
 /**
  * Generates the CSS declarations shared by the three user-stylable text elements (title text,
  * headline value, comparison primary line) from a resolved {@link KpiTextStyleInternal}.
@@ -228,7 +234,8 @@ export const SparklineArea = styled.div`
  * @param props - Styled-component props carrying the resolved typography as `$textStyle`.
  * @returns The `font-family` / `font-weight` / `font-style` / `text-transform` declarations.
  */
-function textStyleRules({ $textStyle }: { $textStyle: KpiTextStyleInternal }): string {
+function textStyleRules(props: TextStyleProps): string {
+  const { $textStyle } = props;
   return `
     font-family: ${$textStyle.fontFamily ?? 'inherit'};
     font-weight: ${$textStyle.fontWeight};

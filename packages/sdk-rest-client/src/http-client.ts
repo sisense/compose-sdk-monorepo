@@ -8,6 +8,7 @@ import { getErrorInterceptor, getResponseInterceptor } from './interceptors.js';
 import type { Authenticator } from './interfaces.js';
 import { isSsoAuthenticator } from './sso-authenticator.js';
 
+/** Per-request options of `HttpClient`. */
 export interface HttpClientRequestConfig {
   skipTrackingParam?: boolean;
   nonJSONBody?: boolean;
@@ -16,6 +17,14 @@ export interface HttpClientRequestConfig {
   skipErrorNotification?: boolean;
 }
 
+/**
+ * HTTP client for one Sisense instance. `login()` authenticates; a request does not start
+ * authentication, but waits for one already in progress. Each request carries the
+ * authenticator's headers, the custom headers and the `trc` tracking query parameter.
+ *
+ * A request URL outside the instance's origin throws before it is sent. A redirect that `fetch`
+ * follows is not checked.
+ */
 export class HttpClient {
   readonly auth: Authenticator;
 
@@ -112,15 +121,27 @@ export class HttpClient {
     ) as T;
   }
 
-  post<T = unknown>(
+  /**
+   * Sends `data` as the request body, JSON-encoded unless `config.nonJSONBody` says otherwise.
+   *
+   * @param method - The HTTP method.
+   * @param endpoint - The endpoint, relative to the client's URL.
+   * @param data - The request body.
+   * @param options - Request options, which override the defaults.
+   * @param abortSignal - Aborts the request.
+   * @param config - How the request is sent and its response read.
+   * @returns The response body.
+   */
+  private sendWithBody<T>(
+    method: 'POST' | 'PATCH' | 'PUT',
     endpoint: string,
     data: unknown,
-    options: RequestInit = {},
+    options: RequestInit,
     abortSignal?: AbortSignal,
     config?: HttpClientRequestConfig,
   ): Promise<T | undefined> {
     const request = {
-      method: 'POST',
+      method,
       body: (config?.nonJSONBody ? data : JSON.stringify(data)) as BodyInit,
       headers: {
         Accept: 'application/json, text/plain, */*',
@@ -133,6 +154,16 @@ export class HttpClient {
     return this.call<T>(this.url + endpoint, request, config);
   }
 
+  post<T = unknown>(
+    endpoint: string,
+    data: unknown,
+    options: RequestInit = {},
+    abortSignal?: AbortSignal,
+    config?: HttpClientRequestConfig,
+  ): Promise<T | undefined> {
+    return this.sendWithBody<T>('POST', endpoint, data, options, abortSignal, config);
+  }
+
   patch<T = unknown>(
     endpoint: string,
     data: unknown,
@@ -140,18 +171,17 @@ export class HttpClient {
     abortSignal?: AbortSignal,
     config?: HttpClientRequestConfig,
   ): Promise<T | undefined> {
-    const request = {
-      method: 'PATCH',
-      body: (config?.nonJSONBody ? data : JSON.stringify(data)) as BodyInit,
-      headers: {
-        Accept: 'application/json, text/plain, */*',
-        'Content-Type': 'application/json;charset=UTF-8',
-      },
-      signal: abortSignal,
-      ...options,
-    };
+    return this.sendWithBody<T>('PATCH', endpoint, data, options, abortSignal, config);
+  }
 
-    return this.call<T>(this.url + endpoint, request, config);
+  put<T = unknown>(
+    endpoint: string,
+    data: unknown,
+    options: RequestInit = {},
+    abortSignal?: AbortSignal,
+    config?: HttpClientRequestConfig,
+  ): Promise<T | undefined> {
+    return this.sendWithBody<T>('PUT', endpoint, data, options, abortSignal, config);
   }
 
   get<T = unknown>(

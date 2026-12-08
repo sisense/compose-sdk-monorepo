@@ -419,7 +419,7 @@ const PIVOT_NUMBERED_PANELS = [PIVOT_ROWS_PANEL, PIVOT_COLUMNS_PANEL, PIVOT_VALU
  * Builds DTO panels for a pivot table widget: `rows`, `columns`, and `values` (in that
  * order). Rows and columns are treated as attributes; values as measures. Grand totals
  * live on the style in the DTO and are written separately by
- * {@link toPivotTableWidgetStyle}.
+ * `toPivotTableWidgetStyle`.
  *
  * @param dataOptions - Pivot table data options from the WidgetModel.
  * @returns Fusion panels: rows, columns, values.
@@ -815,7 +815,7 @@ export function toAreamapPanels(dataOptions: AreamapChartDataOptions): Panel[] {
  * and `value` (the single target numeric attribute, treated as an attribute — not a
  * measure — to match the inverse read in `extractBoxplotChartDataOptions`). The
  * derived box/whisker measures live on `style.whisker` rather than on panels, so
- * they are written by {@link toBoxplotWidgetStyle} instead.
+ * they are written by `toBoxplotWidgetStyle` instead.
  *
  * @param dataOptions - Boxplot chart data options from the WidgetModel.
  * @returns Fusion panels in fixed order: category, value.
@@ -865,7 +865,7 @@ function toSankeyCategoryItems(dataOptions: SankeyChartDataOptions): PanelItem[]
 /**
  * Builds DTO panels for a sankey chart widget. The Fusion sankey manifest declares
  * `category` (2+ attributes) and `value` (single measure) panels — both are always
- * emitted, matching the inverse read in {@link extractSankeyChartDataOptions}.
+ * emitted, matching the inverse read in `extractSankeyChartDataOptions`.
  *
  * @param dataOptions - Sankey chart data options from the WidgetModel.
  * @returns Fusion panels in fixed order: category, value.
@@ -981,7 +981,7 @@ function withNullAsZeroFormat(item: PanelItem, measure: StyledMeasureColumn): Pa
  * The comparison panels' content follows {@link toKpiComparisonItems}. The `filters` panel is
  * appended by the caller, as for every other widget type.
  *
- * Inverse of {@link extractKpiChartDataOptions} / {@link extractKpiComparison}, which read an
+ * Inverse of `extractKpiChartDataOptions` / `extractKpiComparison`, which read an
  * empty panel as an unset slot.
  *
  * @param dataOptions - Kpi chart data options from the WidgetModel.
@@ -1004,7 +1004,7 @@ export function toKpiPanels(dataOptions: KpiChartDataOptions): Panel[] {
 /**
  * Builds DTO panels for a calendar-heatmap widget. The Fusion `heatmap` manifest declares
  * `date` (single attribute) and `color` (single measure) panels — both are always emitted,
- * matching the inverse read in {@link extractCaledarHeatmapChartDataOptions}: an empty
+ * matching the inverse read in `extractCaledarHeatmapChartDataOptions`: an empty
  * `items: []` array is written when a slot has no column so Fusion's renderer can locate
  * each declared panel by name.
  *

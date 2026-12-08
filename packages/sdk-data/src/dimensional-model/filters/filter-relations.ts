@@ -147,6 +147,12 @@ export function mergeFiltersOrFilterRelations(
 /**
  * Splits filters or filter relations into filters and relations rules.
  *
+ * @param filtersOrFilterRelations - A flat filters array or a filter relations tree to split.
+ * @returns The filters and the relations rules that reference them by GUID. A flat array comes
+ *   back unchanged (duplicates kept) with `relations: null`; a tree yields its distinct filters in
+ *   traversal order; `undefined` yields no filters and `relations: null`.
+ * @throws {@link UnknownRelationsNodeError} When the tree contains a node that is neither a
+ *   filter nor a relations node.
  * @internal
  */
 export function splitFiltersAndRelations(
@@ -186,6 +192,9 @@ export function splitFiltersAndRelations(
 /**
  * Returns pure filters array from the given filters or filter relations.
  *
+ * @param filtersOrFilterRelations - A flat filters array or a filter relations tree.
+ * @returns The filters of the input with the relations dropped, or an empty array for
+ *   `undefined`.
  * @internal
  */
 export function getFiltersArray(
@@ -201,6 +210,10 @@ export function getFiltersArray(
  * Combines filters and relations into a single FilterRelations object.
  * If the relations are empty or relations are trivial (single node), the filters are returned as is.
  *
+ * @param filters - The filters that the relations reference by GUID.
+ * @param relations - The relations rules to rebuild the tree from.
+ * @returns A filter relations tree with each rule node replaced by its filter, or the `filters`
+ *   array unchanged when there are no relations or only a single node.
  * @internal
  */
 export function combineFiltersAndRelations(
@@ -230,6 +243,8 @@ export function combineFiltersAndRelations(
 /**
  * Type guard for checking if a node is a single relations node (trivial case when relations are needless).
  *
+ * @param relations - The relations rules to check.
+ * @returns `true` when the relations consist of a single filter ID node and no operator.
  * @internal
  */
 export function isTrivialSingleNodeRelations(
@@ -248,6 +263,8 @@ export function isTrivialSingleNodeRelations(
  *   - `shouldReplaceSameAttributeFilters`: when `true`, a new filter on the same attribute as
  *     an existing one (but with a different GUID) is treated as an in-place replacement rather
  *     than a remove + add pair, preserving the original relation tree structure.
+ * @returns The relations rules updated for the added, removed and replaced filters; the previous
+ *   relations when nothing changed, or `null` when there were no previous relations.
  * @internal
  */
 export function calculateNewRelations(
@@ -288,6 +305,10 @@ export function calculateNewRelations(
 
 /**
  * Compares two filters and determines if they are equal in terms of relations.
+ *
+ * @param filter1 - The first filter.
+ * @param filter2 - The second filter.
+ * @returns `true` when both filters have the same GUID, so they map to the same relations node.
  */
 function areFiltersEqualForRelations(filter1: Filter, filter2: Filter): boolean {
   return filter1.config.guid === filter2.config.guid;
@@ -296,6 +317,11 @@ function areFiltersEqualForRelations(filter1: Filter, filter2: Filter): boolean 
 /**
  * Replaces a filter in the relations tree with a new filter.
  *
+ * @param relations - The relations rules to update.
+ * @param filterToReplace - The filter whose GUID node is replaced.
+ * @param newFilter - The filter whose GUID takes the replaced node's place.
+ * @returns A new relations tree with every node of `filterToReplace` pointing to `newFilter`, the
+ *   same structure otherwise, or `null` when `relations` is empty.
  * @internal
  */
 export function getRelationsWithReplacedFilter(
@@ -405,6 +431,11 @@ function diffFilters(
 /**
  * Adds a filter to root of relations tree as a new node connected with AND operator.
  * If the relations tree is empty, the filter is added as the root node.
+ *
+ * @param filter - The filter to add.
+ * @param relations - The relations rules to add the filter to.
+ * @returns New relations rules with the filter's node ANDed to the previous root, or the filter's
+ *   node alone when `relations` is empty.
  */
 function addFilterToRelations(
   filter: Filter,
@@ -424,6 +455,11 @@ function addFilterToRelations(
 /**
  * Removes a filter from the relations tree.
  * If the filter is not found, the relations tree is returned as is.
+ *
+ * @param filter - The filter whose node is removed, matched by GUID.
+ * @param relations - The relations rules to remove the filter from.
+ * @returns The relations rules without the filter's node, where an operator left with one operand
+ *   collapses to that operand; `null` when no node remains.
  */
 function removeFilterFromRelations(
   filter: Filter,
@@ -466,6 +502,12 @@ function removeFilterFromRelations(
 /**
  * Converts filter relations model from Fusion to internal CSDK filter relations rules.
  *
+ * @param filterRelationsModel - The Fusion filter relations model, or one of its nodes.
+ * @param filters - The filters the model refers to, used to resolve a cascading node to its
+ *   cascading filter.
+ * @returns The equivalent relations rules with brackets dropped and each cascade collapsed to its
+ *   cascading filter's GUID, or `null` when no model is given.
+ * @throws Error When a cascade's cascading filter is not in `filters` or a node type is unknown.
  * @internal
  */
 export function convertFilterRelationsModelToRelationRules(
@@ -535,6 +577,10 @@ function isModelCascadeNode(
 }
 
 /**
+ * Type guard for checking if a relations rules node is a leaf that references a filter by GUID.
+ *
+ * @param node - The relations rules node to check.
+ * @returns `true` when the node has an `instanceid` (a filter reference), not an operator.
  * @internal
  */
 export function isRelationsRuleIdNode(
@@ -543,6 +589,10 @@ export function isRelationsRuleIdNode(
   return 'instanceid' in node;
 }
 /**
+ * Type guard for checking if a relations rules node is an AND/OR operator node.
+ *
+ * @param node - The relations rules node to check.
+ * @returns `true` when the node has an `operator` with `left` and `right` operands.
  * @internal
  */
 export function isRelationsRule(node: FilterRelationsRuleNode): node is FilterRelationsRule {
@@ -557,6 +607,10 @@ function isFilterNode(node: FilterRelationsNode): node is Filter {
  * Wraps a nested {@link FilterRelationsModel} child in `ParenthesizedLogicalExpression` so Fusion
  * receives explicit grouping for any logical subgroup (same or mixed AND/OR). Identifier and
  * bracket nodes are left unchanged.
+ *
+ * @param child - The operand of a `LogicalExpression` node.
+ * @returns The child wrapped in a `ParenthesizedLogicalExpression` when it is a
+ *   `LogicalExpression`, otherwise the child itself.
  */
 function wrapNestedLogicalSubgroupForFusion(
   child: FilterRelationsModelNode,
@@ -576,6 +630,10 @@ function wrapNestedLogicalSubgroupForFusion(
  *
  * Idempotent: safe to call on an already-parenthesized model.
  *
+ * @param node - The filter relations model node to process.
+ * @returns A new model in which every logical operand of a `LogicalExpression` is parenthesized;
+ *   identifier nodes are returned as is.
+ * @throws TranslatableError When the node has an unknown `type`.
  * @internal
  */
 export function parenthesizeNestedLogicalSubgroupsInFilterRelationsModel(
@@ -612,6 +670,12 @@ function assertUnreachableFilterRelationsModelNode(value: never): FilterRelation
 /**
  * Converts internal CSDK filter relations rules to filter relations model for Fusion.
  *
+ * @param filterRelationRules - The relations rules to convert.
+ * @param filters - The filters the rules refer to, used to expand a cascading filter's node into
+ *   a `CascadingIdentifier` of its level filters.
+ * @returns The Fusion filter relations model with nested logical subgroups parenthesized, or
+ *   `undefined` when there are no rules.
+ * @throws Error When the rules contain an unknown node type.
  * @internal
  */
 export function filterRelationRulesToFilterRelationsModel(
@@ -659,6 +723,11 @@ export function filterRelationRulesToFilterRelationsModel(
 }
 
 /**
+ * Finds a filter by its GUID.
+ *
+ * @param filters - The filters to search.
+ * @param guid - The GUID (`config.guid`) to look for.
+ * @returns The first filter with that GUID, or `undefined` when none matches.
  * @internal
  */
 export function findFilterByGuid(filters: Filter[], guid: string): Filter | undefined {
@@ -692,6 +761,10 @@ export type OpenBracketDescriptionNode = {
 };
 
 /**
+ * Type guard for checking if a filter relations description node is an opening bracket.
+ *
+ * @param node - The description node to check.
+ * @returns `true` when the node's `nodeType` is `openBracket`.
  * @internal
  */
 export function isOpenBracketDescriptionNode(
@@ -706,6 +779,10 @@ export type CloseBracketDescriptionNode = {
 };
 
 /**
+ * Type guard for checking if a filter relations description node is a closing bracket.
+ *
+ * @param node - The description node to check.
+ * @returns `true` when the node's `nodeType` is `closeBracket`.
  * @internal
  */
 export function isCloseBracketDescriptionNode(
@@ -721,6 +798,10 @@ export type AttributeDescriptionNode = {
 };
 
 /**
+ * Type guard for checking if a filter relations description node names a filtered attribute.
+ *
+ * @param node - The description node to check.
+ * @returns `true` when the node's `nodeType` is `attribute`.
  * @internal
  */
 export function isAttributeDescriptionNode(
@@ -735,6 +816,10 @@ export type OperatorDescriptionNode = {
   operator: 'AND' | 'OR';
 };
 /**
+ * Type guard for checking if a filter relations description node is an AND/OR operator.
+ *
+ * @param node - The description node to check.
+ * @returns `true` when the node's `nodeType` is `operator`.
  * @internal
  */
 export function isOperatorDescriptionNode(
@@ -765,7 +850,8 @@ type RawCalculatedAttributeLike = CalculatedAttributeLike & {
  * An attribute entry is identified by its column and, when set, its `dateTimePart`: a calculated
  * dimension's JAQL drops the `level`, `dateTimeLevel` and `bucket` of its context entries, so the
  * formula operates on the raw column and those do not change the result, while a date-part
- * extraction is kept. A raw JAQL operand (an entry not built by the SDK, such as one nested inside
+ * extraction is kept. A date dimension entry is identified by its column too, so it matches its
+ * own levels. A raw JAQL operand (an entry not built by the SDK, such as one nested inside
  * a raw calculated dimension) is identified the same way, by its column: see
  * {@link getRawOperandCompareId}.
  *
@@ -786,6 +872,17 @@ function getCalculatedAttributeContextEntryCompareId(entry: unknown): string | u
     return typeof formula === 'string'
       ? canonicalizeCalculatedAttributeFormula(formula, source.context)
       : undefined;
+  }
+  // A date dimension (an object whose `type` is a date dimension, as an SDK element or as JSON)
+  // is its column, like a date level without a date-part extraction; one without an expression
+  // falls through. `isDateDimension` gets `type`: on an object it tests a raw date level instead.
+  if (
+    entry &&
+    typeof entry === 'object' &&
+    MetadataTypes.isDateDimension((entry as { type?: unknown }).type)
+  ) {
+    const { expression } = entry as { expression?: unknown };
+    if (typeof expression === 'string' && expression) return expression;
   }
   if (MetadataTypes.isAttribute(entry)) {
     const dateTimePart = isLevelAttribute(entry)
@@ -867,11 +964,19 @@ function canonicalizeCalculatedAttributeFormula(
  * Builds the identity string for an attribute (its `expression` plus optional `granularity`) from
  * the attribute and the JAQL it resolves to.
  *
- * Shared by {@link getAttributeCompareId} and {@link getFilterCompareId} so the two stay in sync;
- * each caller supplies its own JAQL source (the attribute's own JAQL or the filter's JAQL).
+ * Shared by {@link getAttributeCompareId}, {@link getFilterCompareId} and
+ * {@link getJaqlElementCompareId} so they stay in sync; each caller supplies its own JAQL source
+ * (the attribute's own JAQL, the filter's JAQL, or a query's JAQL element with no attribute).
+ *
+ * @param attribute - The attribute to identify; `undefined` when only a query's JAQL element is at
+ *   hand.
+ * @param jaql - The JAQL the attribute resolves to, read for the column, the calculated-dimension
+ *   formula and the stored datetime granularity; `undefined` when none is available.
+ * @returns The expression (or canonicalized calculated-dimension formula) followed by the stored
+ *   granularity, if any.
  */
 function buildAttributeCompareId(
-  attribute: Attribute,
+  attribute: Attribute | undefined,
   jaql:
     | (DateLevelJaql & RawCalculatedAttributeLike & { dim?: string; datatype?: string })
     | undefined,
@@ -884,15 +989,15 @@ function buildAttributeCompareId(
   const expression =
     isCalculatedAttribute || MetadataTypes.isCalculatedAttribute(jaql)
       ? canonicalizeCalculatedAttributeFormula(
-          attribute.expression || (typeof jaql?.formula === 'string' ? jaql.formula : ''),
+          attribute?.expression || (typeof jaql?.formula === 'string' ? jaql.formula : ''),
           isCalculatedAttribute ? (attribute as CalculatedAttributeLike).context : jaql?.context,
         )
-      : attribute.expression ||
+      : attribute?.expression ||
         jaql?.dim ||
         (typeof jaql?.formula === 'string' ? jaql.formula : '');
   // Only a level that is stored counts: a datetime element with no level adds nothing
   const granularity =
-    (isLevelAttribute(attribute) ? attribute.granularity : '') ||
+    (attribute && isLevelAttribute(attribute) ? attribute.granularity : '') ||
     (jaql?.datatype === 'datetime' ? readStoredGranularity(jaql) ?? '' : '');
 
   return `${expression}${granularity}`;
@@ -913,6 +1018,26 @@ export function getAttributeCompareId(attribute: Attribute): string {
   // Some synthetic attributes lack a `jaql()` method; degrade to expression + granularity only.
   const attributeJaql = typeof attribute.jaql === 'function' ? attribute.jaql(true) : undefined;
   return buildAttributeCompareId(attribute, attributeJaql);
+}
+
+/**
+ * Gets a unique identifier for the element of a JAQL query item (a dimension or a filter). It is
+ * usually the identifier {@link getAttributeCompareId} gives the attribute that resolves to it.
+ *
+ * Used where only the query's JAQL is at hand. A calculated dimension is identified by its
+ * formula with the context keys resolved, so it matches a copy of itself whose context keys
+ * differ (each Fusion widget and dashboard filter gives its copy its own keys). One exception: a
+ * context entry that is a calculated measure keeps its key here, so a copy holding one matches
+ * only a copy with the same keys.
+ *
+ * @param jaql - The JAQL of the query item.
+ * @returns The unique identifier for the element.
+ * @internal
+ */
+export function getJaqlElementCompareId(
+  jaql: DateLevelJaql & RawCalculatedAttributeLike & { dim?: string; datatype?: string },
+): string {
+  return buildAttributeCompareId(undefined, jaql);
 }
 
 /**
@@ -959,8 +1084,8 @@ function getContextEntryCompareId(entry: Measure | Attribute): string {
 /**
  * Gets a unique identifier for a filter, combining its attribute expression and granularity if available.
  *
- * @param {Filter} filter - The filter object to generate the unique identifier for.
- * @returns {string} - The unique identifier for the filter.
+ * @param filter - The filter object to generate the unique identifier for.
+ * @returns The unique identifier for the filter.
  * @internal
  */
 export function getFilterCompareId(filter: Filter): string {
@@ -987,9 +1112,9 @@ export function getFilterCompareId(filter: Filter): string {
  *
  * Saves the 'sourceFilters' filters order, while adds new filters to the end of the array.
  *
- * @param {Filter[]} [sourceFilters=[]] - The source array of filter objects.
- * @param {Filter[]} [targetFilters=[]] - The target array of filter objects.
- * @returns {Filter[]} - The merged array of filter objects.
+ * @param sourceFilters - The source array of filter objects.
+ * @param targetFilters - The target array of filter objects.
+ * @returns The merged array of filter objects.
  * @internal
  */
 export function mergeFilters(sourceFilters: Filter[] = [], targetFilters: Filter[] = []) {
@@ -1021,7 +1146,6 @@ export function mergeFilters(sourceFilters: Filter[] = [], targetFilters: Filter
  * @returns Filter relations with filters in nodes.
  * @internal
  */
-
 export function getFilterRelationsFromJaql(
   filters: Filter[],
   highlights: Filter[],

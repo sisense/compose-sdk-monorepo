@@ -11,6 +11,13 @@ import { applyFormatPlainText, getCompleteNumberFormatConfig } from '../number-f
 
 export const commonColor = '#d1d1d7';
 
+/**
+ * Calculates the y-axis range that fits every box and whisker of a boxplot.
+ *
+ * @param chartData - The boxplot chart data; only the first (box) series is read.
+ * @returns The lowest whisker `low` and the highest whisker `high`. With no data points `min` is
+ *   `Infinity` and `max` is `-Infinity`.
+ */
 export const calculateYAxisMinMax = (chartData: BoxplotChartData) => {
   return chartData.series[0].data.reduce(
     (axisMinMax, { low, high }) => {
@@ -23,6 +30,15 @@ export const calculateYAxisMinMax = (chartData: BoxplotChartData) => {
   );
 };
 
+/**
+ * Builds the Highcharts `xAxis` settings of a boxplot chart.
+ *
+ * @param axis - The x-axis design options: visibility, labels, title, grid lines and range.
+ * @param categories - The category labels, one per box.
+ * @param axisDataOption - The category data option. When it is a numeric column (or not set),
+ *   numeric labels are formatted with its number format; other labels are shown as they are.
+ * @returns A single-item array with the x-axis settings.
+ */
 export const getBoxplotXAxisSettings = (
   axis: Axis,
   categories: string[],
@@ -82,6 +98,16 @@ export const getBoxplotXAxisSettings = (
   ];
 };
 
+/**
+ * Builds the Highcharts `yAxis` settings of a boxplot chart.
+ *
+ * @param axis - The y-axis design options: visibility, labels, title, grid lines, range and tick
+ *   interval.
+ * @param chartData - The boxplot chart data, used for the automatic range when `axis` sets no
+ *   numeric `min` / `max`.
+ * @param axisDataOption - The value data option whose number format formats the labels. Optional.
+ * @returns A single-item array with the y-axis settings.
+ */
 export const getBoxplotYAxisSettings = (
   axis: Axis,
   chartData: BoxplotChartData,

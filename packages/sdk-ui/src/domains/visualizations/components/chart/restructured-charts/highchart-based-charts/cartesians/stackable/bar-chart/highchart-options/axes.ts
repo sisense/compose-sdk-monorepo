@@ -12,6 +12,14 @@ import { getBasicYAxisSettings } from '../../../helpers/highchart-options/y-axis
 import { withStacking } from '../../helpers/highchart-options/stacking.js';
 import { getBarChartSpacingForTotalLabels } from './labels-spacing.js';
 
+/**
+ * Builds the `xAxis` and `yAxis` sections of a bar chart: a vertical (down the side) cartesian x-axis and the
+ * basic y-axis with stacking applied. When 100% stacked total labels are shown, both axes' labels
+ * are positioned to leave space for them. The y-axis labels shift right to make room for the total labels.
+ *
+ * @param ctx - The build context.
+ * @returns The x-axis and y-axis settings.
+ */
 export const getAxes = (
   ctx: BuildContext<'bar'>,
 ): { xAxis: AxisSettings[]; yAxis: AxisSettings[] } => {

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import styled from '@emotion/styled';
 import type { Filter, Measure } from '@sisense/sdk-data';
 
 import { MembersListSelect } from '@/domains/filters/components/filter-editor-popover/common/select/members-list-select';
@@ -35,6 +36,17 @@ import {
   getNumericFilterValue,
   validateInputValue,
 } from './utils.js';
+
+const ConditionSelect = styled(SingleSelect<NumericConditionType>, {
+  shouldForwardProp: (prop) => prop !== 'hasRankingControls',
+})<{ hasRankingControls: boolean }>`
+  width: 210px;
+  margin-right: ${({ hasRankingControls }) => (hasRankingControls ? '0' : '8px')};
+`;
+
+const ValueInput = styled(Input)`
+  width: 136px;
+`;
 
 const membersOnlyConditionItems = [
   { value: NumericCondition.EXCLUDE, displayValue: 'filterEditor.conditions.exclude' },
@@ -308,18 +320,15 @@ export const NumericConditionSection = ({
       onSelect={handleSectionSelect}
       aria-label="Numeric condition section"
     >
-      <SingleSelect
-        style={{ width: '210px', marginRight: showRankingControls ? '0' : '8px' }}
+      <ConditionSelect
+        hasRankingControls={showRankingControls}
         value={condition}
         items={translatedConditionItems}
         onChange={handleConditionChange}
         aria-label="Condition select"
       />
       {showInput && (
-        <Input
-          style={{
-            width: '136px',
-          }}
+        <ValueInput
           placeholder={t('filterEditor.placeholders.enterEntry')}
           value={value}
           onChange={handleValueChange}

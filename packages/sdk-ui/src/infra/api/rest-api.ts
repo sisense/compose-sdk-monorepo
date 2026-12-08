@@ -318,6 +318,32 @@ export class RestApi {
   };
 
   /**
+   * Replaces a widget's metadata and style with the legacy API, which writes to the current user's
+   * own copy of the dashboard — whoever owns it, unlike the v1 widget PATCH.
+   *
+   * @param dashboardOid - The dashboard OID.
+   * @param widgetOid - The widget OID.
+   * @param body - The widget's whole `metadata` and `style`.
+   * @param sharedMode - Whether the dashboard is in shared mode.
+   * @returns The updated widget.
+   */
+  public updateWidgetInDashboardLegacy = (
+    dashboardOid: string,
+    widgetOid: string,
+    body: Partial<Pick<WidgetDto, 'metadata' | 'style'>>,
+    sharedMode?: boolean,
+  ) => {
+    const queryParams = new URLSearchParams({
+      ...(sharedMode && { sharedMode: 'true' }),
+    }).toString();
+
+    return this.httpClient.put<WidgetDto>(
+      `api/dashboards/${dashboardOid}/widgets/${widgetOid}?${queryParams}`,
+      body,
+    );
+  };
+
+  /**
    * Get shared formulas by ids.
    *
    * @param sharedFormulasIds - An array of shared formulas ids.

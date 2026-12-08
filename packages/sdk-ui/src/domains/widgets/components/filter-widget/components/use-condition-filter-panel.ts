@@ -46,21 +46,18 @@ type UseConditionFilterPanelArgs<Draft> = {
  * @typeParam Op - Primary / chain operator id
  * @typeParam Row - Chained row type (must include `id` and `op`)
  * @typeParam Draft - Full draft including domain value fields
- * @param args - Filter → draft adapters and operator catalogues.
+ * @param args - Filter → draft adapters and operator catalogues: the linked `filter`, `toDraft`
+ *   to read it (keep it stable, as it keys the committed-draft memo), `defaultDraft` for Clear,
+ *   the primary and chained operator lists, and an optional `resolveOpenDraft` applied on open.
  * @returns Panel navigation, draft setters, and drill-list builder.
  */
 export function useConditionFilterPanel<
   Op extends string,
   Row extends ConditionChainRowBase & { op: Op },
   Draft extends ConditionDraftBase<Op, Row>,
->({
-  filter,
-  toDraft,
-  defaultDraft,
-  operatorItems,
-  chainOperatorItems,
-  resolveOpenDraft,
-}: UseConditionFilterPanelArgs<Draft>) {
+>(args: UseConditionFilterPanelArgs<Draft>) {
+  const { filter, toDraft, defaultDraft, operatorItems, chainOperatorItems, resolveOpenDraft } =
+    args;
   const { t } = useTranslation();
   const [isOpen, setOpen] = useState(false);
   const [screen, setScreen] = useState<ConditionFilterScreen>({ kind: 'value' });

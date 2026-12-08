@@ -9,6 +9,16 @@ import type { HighchartsDataPointContext, TooltipSettings } from '../tooltip-uti
 import { formatTooltipValue, isTooltipPercentValueSupported } from '../tooltip-utils.js';
 import { cartesianDataFormatter } from '../tooltip.js';
 
+/**
+ * Builds the Highcharts `tooltip` section of a range chart: an HTML tooltip with the series name,
+ * the formatted upper and lower values with their labels, and the X-axis value. A point that
+ * lacks a low or high value (including a value of `0`) gets the cartesian tooltip instead.
+ *
+ * @param showDecimals - Whether a percentage is shown with one decimal.
+ * @param chartDataOptions - The range chart data options; they give the number formats.
+ * @param translate - The translation function for the default "max" and "min" labels.
+ * @returns The tooltip settings.
+ */
 export const getRangeTooltipSettings = (
   showDecimals: boolean | undefined,
   chartDataOptions: RangeChartDataOptionsInternal,

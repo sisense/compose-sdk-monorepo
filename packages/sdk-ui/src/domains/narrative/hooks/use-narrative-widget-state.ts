@@ -166,6 +166,14 @@ export function useNarrativeWidgetState(
   }, [status, data, variables]);
 
   const requestedOnMount = useRef(false);
+  // An unmount detaches the mutation observer from the request in flight (react-query 4), so a
+  // remount — StrictMode's included — must send its own request, or the state stays loading.
+  useEffect(
+    () => () => {
+      requestedOnMount.current = false;
+    },
+    [],
+  );
   useEffect(() => {
     if (!generateOnMount || requestedOnMount.current || !httpClient) return;
     requestedOnMount.current = true;

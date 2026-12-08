@@ -2,6 +2,9 @@ import React from 'react';
 
 import classnames from 'classnames';
 
+/**
+ * Props of `DEPRECATED_Toggle`: a controlled on/off switch with an optional text label.
+ */
 export type ToggleProps = {
   checked: boolean;
   className?: string;
@@ -11,15 +14,16 @@ export type ToggleProps = {
   text?: string;
 };
 
+/**
+ * Renders the legacy styleguide toggle switch: a native checkbox styled as a switch, followed by an
+ * optional text label.
+ *
+ * @param props - The checked state, change handler, optional label and styling options.
+ * @returns The toggle container element.
+ */
 // eslint-disable-next-line @typescript-eslint/naming-convention
-const DEPRECATED_Toggle = ({
-  checked,
-  onChange,
-  className = '',
-  disabled = false,
-  inline = false,
-  text = '',
-}: ToggleProps) => {
+const DEPRECATED_Toggle = (props: ToggleProps) => {
+  const { checked, onChange, className = '', disabled = false, inline = false, text = '' } = props;
   const inputProps = {
     checked,
     disabled,

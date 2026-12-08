@@ -1,22 +1,6 @@
 {
-  "src/i18n/abstract-translatable-error.ts": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
   "src/i18n/i18next.ts": {
     "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
-    "tsdoc/syntax": {
-      "count": 2
-    }
-  },
-  "src/utils/escapeSingleQuotes.ts": {
-    "jsdoc/require-jsdoc": {
       "count": 1
     }
   }

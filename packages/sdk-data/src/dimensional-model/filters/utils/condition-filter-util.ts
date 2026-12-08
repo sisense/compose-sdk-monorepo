@@ -44,6 +44,15 @@ const isNotBetweenCondition = (filter: ConditionFilterJaql): boolean =>
   filter.exclude?.from !== undefined && filter.exclude?.to !== undefined;
 const isMultipleCondition = (filter: ConditionFilterJaql): boolean => !!(filter.or || filter.and);
 
+/**
+ * Detects which condition a condition filter JAQL expresses.
+ *
+ * Checks run in a fixed order and the first match wins (for example `BETWEEN` is checked before
+ * `GREATER_THAN_OR_EQUAL` and `LESS_THAN_OR_EQUAL`).
+ *
+ * @param filter - The condition filter JAQL to inspect.
+ * @returns The detected condition type, or `ConditionFilterType.NONE` when no condition matches.
+ */
 export const getSelectedConditionOption = (filter: ConditionFilterJaql): ConditionFilterType => {
   if (isBottomCondition(filter)) return ConditionFilterType.BOTTOM;
   if (isTopCondition(filter)) return ConditionFilterType.TOP;

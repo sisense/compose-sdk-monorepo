@@ -1,6 +1,7 @@
 import type { Attribute, CascadingFilter, Filter } from '@sisense/sdk-data';
 import { filterFactory, isMembersFilter } from '@sisense/sdk-data';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { MockedSisenseContextProvider, setup } from '@/__test-helpers__';
@@ -356,6 +357,52 @@ describe('FiltersPanel', () => {
       ]);
       const [, , bottom] = newFilter.filters;
       expect(isMembersFilter(bottom) && bottom.members).toEqual([]);
+    });
+  });
+  describe('FiltersPanel — update on every change switch', () => {
+    const renderPanel = (
+      props: Partial<React.ComponentProps<typeof FiltersPanel>> = {},
+      enabled = true,
+    ) =>
+      render(
+        <MockedSisenseContextProvider>
+          <FiltersPanel
+            filters={[]}
+            onFiltersChange={vi.fn()}
+            dataSources={[DM.DataSource]}
+            config={{ actions: { toggleUpdateOnEveryChange: { enabled } } }}
+            {...props}
+          />
+        </MockedSisenseContextProvider>,
+      );
+
+    it('shows the switch with the current value', () => {
+      renderPanel({ updateOnEveryChange: { value: false, onChange: vi.fn() } });
+
+      expect(screen.getByTestId('filters-panel-update-on-every-change')).toBeInTheDocument();
+      expect(screen.getByLabelText('Update on Every Change')).not.toBeChecked();
+    });
+
+    it('reports the new value when the user flips the switch', async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      renderPanel({ updateOnEveryChange: { value: false, onChange } });
+
+      await user.click(screen.getByLabelText('Update on Every Change'));
+
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(true);
+    });
+
+    it('shows no switch when the host has not enabled it', () => {
+      renderPanel({ updateOnEveryChange: { value: true, onChange: vi.fn() } }, false);
+
+      expect(screen.queryByTestId('filters-panel-update-on-every-change')).not.toBeInTheDocument();
+    });
+
+    it('shows no switch without a value to switch', () => {
+      renderPanel();
+
+      expect(screen.queryByTestId('filters-panel-update-on-every-change')).not.toBeInTheDocument();
     });
   });
 });

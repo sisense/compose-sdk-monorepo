@@ -18,8 +18,10 @@ import { isSameAttribute } from '@/shared/utils/filters.js';
 import { connectWidgetToCommonFilters } from './connect-widget-to-common-filters.js';
 import {
   connectFilterWidgetToProps,
+  type FilterWidgetClaim,
   filterWidgetLinkAt,
   type FilterWidgetLinks,
+  isClaimedElsewhereBy,
   withFilterWidgetLinkAt,
 } from './filter-widget-connector.js';
 import type { CommonFiltersOptions } from './types.js';
@@ -28,28 +30,58 @@ import { useConvertFilterRelations } from './use-convert-filter-relations.js';
 type ConnectToWidgetPropsOptions = CommonFiltersOptions & {
   filterWidgetOptions?: FilterWidgetLinks;
   setFilterWidgetOptions?: (opts: FilterWidgetLinks) => void;
+  /**
+   * The id of a filter widget and the filters the dimensions of its dashboard's filter widgets hold
+   * (`claimFilterWidgetFilters`, over the filters the filter widgets show). Given, a dimension
+   * follows a filter on its attribute that its type cannot show and no other dimension holds —
+   * taking the type that shows it; omitted, a dimension only shows filters its type can.
+   */
+  filterWidgetClaims?: { widgetId: string; claims: readonly FilterWidgetClaim[] };
 };
 
 const NO_FILTERS: Filter[] = [];
+
+/** Options of {@link useCommonFilters}. */
+type UseCommonFiltersOptions = {
+  /** The current dashboard filters or filter relations. */
+  filters?: Filter[] | FilterRelations;
+  /** Receives the next filters on every change; omit for read-only use. */
+  setFilters?: (filters: Filter[] | FilterRelations) => void;
+  /**
+   * The filters the FilterWidgets show and write, when they are not the dashboard's — the changes
+   * a dashboard holds back until the user applies them. Widgets with data keep `filters`.
+   */
+  filterWidgets?: {
+    filters: Filter[] | FilterRelations;
+    setFilters: (filters: Filter[] | FilterRelations) => void;
+  };
+  /**
+   * Receives the filters a selection in a widget with data gives, when they are not applied as
+   * `setFilters` does — a dashboard that holds some changes back.
+   */
+  setFiltersFromSelection?: (filters: Filter[] | FilterRelations) => void;
+  openMenu?: OpenMenuFn;
+  onBeforeMenuOpen?: BeforeMenuOpenHandler;
+};
 
 /**
  * Connects widgets to dashboard (common) filters: highlights and slice filters, cross-filtering
  * handlers, the clear-selection header item and FilterWidget write-back. Controlled: the filters
  * come from the caller and every change is reported through `setFilters`.
+ *
+ * @param options - The filters, their setter, the filters FilterWidgets show and write, and the
+ * menu callbacks. See {@link UseCommonFiltersOptions}.
+ * @returns The filters, their setters and `connectToWidgetProps`.
  */
-export const useCommonFilters = ({
-  filters: commonFiltersOrFilterRelationsInput = NO_FILTERS,
-  setFilters: onFiltersChange,
-  openMenu,
-  onBeforeMenuOpen,
-}: {
-  /** The current dashboard filters or filter relations. */
-  filters?: Filter[] | FilterRelations;
-  /** Receives the next filters on every change; omit for read-only use. */
-  setFilters?: (filters: Filter[] | FilterRelations) => void;
-  openMenu?: OpenMenuFn;
-  onBeforeMenuOpen?: BeforeMenuOpenHandler;
-} = {}) => {
+export const useCommonFilters = (options: UseCommonFiltersOptions = {}) => {
+  const {
+    filters: commonFiltersOrFilterRelationsInput = NO_FILTERS,
+    setFilters: onFiltersChange,
+    filterWidgets,
+    setFiltersFromSelection,
+    openMenu,
+    onBeforeMenuOpen,
+  } = options;
   const { t: translate } = useTranslation();
   const widgetRegistry = useWidgetDefinitionRegistry();
 
@@ -58,9 +90,18 @@ export const useCommonFilters = ({
     regularFilters: regularCommonFilters,
     addFilter: addCommonFilter,
     setFiltersOrFilterRelations: setCommonFiltersOrFilterRelations,
-    setFilters: setCommonFilters,
     relations: commonFilterRelations,
   } = useConvertFilterRelations(commonFiltersOrFilterRelationsInput, onFiltersChange);
+  // What a selection in a widget with data writes, relative to the filters the dashboard applies.
+  const { setFilters: setSelectionFilters } = useConvertFilterRelations(
+    commonFiltersOrFilterRelationsInput,
+    setFiltersFromSelection ?? onFiltersChange,
+  );
+  const { regularFilters: filterWidgetFilters, setFilters: setFilterWidgetFilters } =
+    useConvertFilterRelations(
+      filterWidgets?.filters ?? commonFiltersOrFilterRelationsInput,
+      filterWidgets?.setFilters ?? onFiltersChange,
+    );
 
   const connectToWidgetProps = useCallback(
     (widgetProps: WidgetProps, options: ConnectToWidgetPropsOptions = {}): WidgetProps => {
@@ -85,10 +126,14 @@ export const useCommonFilters = ({
            one dimension keeps the single link it always had. */
         const isMultiDimension = isMultiDimensionFilterWidget(widgetProps);
         const dimensions = getFilterWidgetDimensions(widgetProps);
+        const { filterWidgetClaims } = options;
         const connections = dimensions.map((dimension, index) =>
           connectFilterWidgetToProps({
-            filters: regularCommonFilters,
-            setFilters: setCommonFilters,
+            filters: filterWidgetFilters,
+            setFilters: setFilterWidgetFilters,
+            isClaimedElsewhere: filterWidgetClaims
+              ? isClaimedElsewhereBy(filterWidgetClaims.claims, filterWidgetClaims.widgetId, index)
+              : undefined,
             link: filterWidgetLinkAt(options.filterWidgetOptions, index),
             setLink: (link) =>
               options.setFilterWidgetOptions?.(
@@ -101,7 +146,7 @@ export const useCommonFilters = ({
         const originalOnChange = widgetProps.onChange;
         const dashboardParentFilters =
           options.ignoreFilters?.all === false
-            ? regularCommonFilters.filter(
+            ? filterWidgetFilters.filter(
                 (commonFilter) =>
                   !options.ignoreFilters?.ids?.includes(commonFilter.config.guid) &&
                   !dimensions.some((dimension) =>
@@ -109,13 +154,27 @@ export const useCommonFilters = ({
                   ),
               )
             : [];
+        // A dimension whose filter something else changed shows it with the type that can; what
+        // the widget stores is left alone.
+        const followed = connections.map((connection) =>
+          connection.followedType
+            ? {
+                filterType: connection.followedType.filterType,
+                ...(connection.followedType.rankBy
+                  ? { rankBy: connection.followedType.rankBy }
+                  : {}),
+              }
+            : {},
+        );
         return {
           ...widgetProps,
+          ...(isMultiDimension ? {} : followed[0]),
           filter: connections[0]?.filter ?? null,
           ...(isMultiDimension
             ? {
                 dimensions: dimensions.map((dimension, index) => ({
                   ...dimension,
+                  ...followed[index],
                   filter: connections[index].filter,
                 })),
               }
@@ -149,7 +208,7 @@ export const useCommonFilters = ({
       return connectWidgetToCommonFilters(widgetProps, {
         filters: regularCommonFilters,
         relations: commonFilterRelations,
-        setFilters: setCommonFilters,
+        setFilters: setSelectionFilters,
         options,
         translate,
         openMenu,
@@ -160,7 +219,9 @@ export const useCommonFilters = ({
     [
       widgetRegistry,
       regularCommonFilters,
-      setCommonFilters,
+      setSelectionFilters,
+      filterWidgetFilters,
+      setFilterWidgetFilters,
       translate,
       openMenu,
       onBeforeMenuOpen,

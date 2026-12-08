@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { chartPersistenceStrategy } from './chart-persistence-strategy';
 import { customPersistenceStrategy } from './custom-persistence-strategy';
+import { filterPersistenceStrategy } from './filter-persistence-strategy';
 import { persistenceStrategyOf, WIDGET_PERSISTENCE_STRATEGIES } from './index';
 
 const widgetOf = (widgetType: unknown, props: object = {}) =>
@@ -21,7 +22,11 @@ describe('persistenceStrategyOf', () => {
     );
   });
 
-  it.each(['pivot', 'text', 'filter', 'narrative'])('has no strategy for %s widgets', (type) => {
+  it('resolves the filter strategy for filter widgets', () => {
+    expect(persistenceStrategyOf(widgetOf('filter'))).toBe(filterPersistenceStrategy);
+  });
+
+  it.each(['pivot', 'text', 'narrative'])('has no strategy for %s widgets', (type) => {
     expect(persistenceStrategyOf(widgetOf(type))).toBeUndefined();
   });
 
@@ -33,6 +38,6 @@ describe('persistenceStrategyOf', () => {
   );
 
   it('keys the default strategies by family only', () => {
-    expect(Object.keys(WIDGET_PERSISTENCE_STRATEGIES)).toEqual(['chart', 'custom']);
+    expect(Object.keys(WIDGET_PERSISTENCE_STRATEGIES)).toEqual(['chart', 'custom', 'filter']);
   });
 });

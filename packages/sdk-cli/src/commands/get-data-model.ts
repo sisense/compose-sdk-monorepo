@@ -66,6 +66,17 @@ const builder = (yargs: Argv<unknown>) =>
       ],
     ]);
 
+/**
+ * Runs the `get-data-model` command: fetches the data source metadata from the instance and writes
+ * it as a data model module to the output file.
+ *
+ * Prompts for the password when a username is given without one. Exits the process with code 2
+ * on an invalid URL or output file extension, and with code 1 on any other error.
+ *
+ * @param options - The parsed command-line options.
+ * @param commandName - The command name reported to usage tracking.
+ * @returns A promise that resolves once the data model file is written.
+ */
 export const getDataModel = async (
   options: Arguments<GetDataModelOptions>,
   commandName: Command,

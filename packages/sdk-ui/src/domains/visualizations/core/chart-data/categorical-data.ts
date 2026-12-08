@@ -13,6 +13,13 @@ import { cartesianData } from './cartesian-data.js';
 import type { CategoricalChartData } from './types.js';
 import { isEnabled } from './utils.js';
 
+/**
+ * Drops the disabled y data options, and the break-by options unless exactly one y column is
+ * left, since a chart breaks by category only with a single value. The input is not mutated.
+ *
+ * @param chartDataOptions - The internal categorical chart data options.
+ * @returns A copy of the options with only the columns the chart can use.
+ */
 export const validateCategoricalChartDataOptions = (
   chartDataOptions: CategoricalChartDataOptionsInternal,
 ): CategoricalChartDataOptionsInternal => {
@@ -29,6 +36,17 @@ export const validateCategoricalChartDataOptions = (
   };
 };
 
+/**
+ * Creates the data of a categorical chart (pie, funnel, treemap, sunburst and others) from a
+ * data table. The break-by categories become the x values of a cartesian computation, and
+ * numeric categories are formatted as text when number formatting applies to them.
+ *
+ * @param dataOptions - The internal categorical chart data options.
+ * @param dataTable - The data table to read.
+ * @param defaultNumberFormattingEnabled - Whether numeric categories without an explicit number
+ *   format get the default one.
+ * @returns The categorical chart data, with one x value per category combination.
+ */
 export const categoricalData = (
   dataOptions: CategoricalChartDataOptionsInternal,
   dataTable: DataTable,

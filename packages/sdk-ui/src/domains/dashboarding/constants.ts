@@ -19,6 +19,7 @@ export const DEFAULT_DASHBOARD_CONFIG: DeepRequired<
     collapsedInitially: false,
     persistCollapsedStateToLocalStorage: false,
     showFilterIconInToolbar: false,
+    updateOnEveryChange: true,
     actions: {
       addFilter: {
         enabled: false,
@@ -55,6 +56,9 @@ export const DEFAULT_DASHBOARD_CONFIG: DeepRequired<
       },
       expandFilter: {
         visible: true,
+      },
+      toggleUpdateOnEveryChange: {
+        enabled: false,
       },
     },
   },

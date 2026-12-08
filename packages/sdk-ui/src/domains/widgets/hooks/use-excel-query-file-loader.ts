@@ -6,11 +6,14 @@ import {
   downloadBlobAsFile,
   normalizeFileName,
 } from '@/domains/widgets/helpers/download-blob-as-file.js';
+import type { useCsvQueryFileLoader } from '@/domains/widgets/hooks/use-csv-query-file-loader.js';
 
 const DEFAULT_EXCEL_FILENAME = 'data.xlsx';
 
+/** Parameters of an Excel download: the export query and the downloaded file's name. */
 export type ExcelExecuteParams = Omit<ExecuteExcelQueryParams, 'enabled' | 'exportRunId'>;
 
+/** Result of {@link useExcelQueryFileLoader}. */
 export type UseExcelQueryLoaderResult = {
   /** Triggers Excel export and browser file download with the given params. */
   execute: (params: ExcelExecuteParams) => void;

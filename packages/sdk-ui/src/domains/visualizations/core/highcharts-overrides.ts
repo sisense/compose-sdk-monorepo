@@ -9,6 +9,13 @@ import HighchartsSeriesLabel from 'highcharts/modules/series-label';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import HighchartsStreamgraph from 'highcharts/modules/streamgraph';
 
+/**
+ * Sets up the shared Highcharts instance once for the SDK.
+ *
+ * It loads the series-label, streamgraph, sankey and rounded-corners modules, draws line legend
+ * symbols like area ones, fades treemap points marked `custom.blur`, rebinds point events on every
+ * update (so new handlers replace old ones), and centers sankey data labels by default.
+ */
 export const applyHighchartOverrides = () => {
   // Initialize Highcharts modules
   if (typeof Highcharts === 'object') {

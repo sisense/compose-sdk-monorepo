@@ -37,16 +37,21 @@ import {
   defaultAggregationFor,
   withMergedFlag,
 } from '../core/column-aggregations';
-import { formatFormula } from '../core/format-formula';
+import { failureMessage } from '../core/failure-message';
 import {
   buildContext,
   draftToAttribute,
   draftToMeasure,
   extractTokenNames,
   liftFieldScopedFilters,
+  withRawColumns,
+  withTokenNames,
 } from '../core/formula-draft';
+import { fieldTokens } from '../core/formula-highlight';
 import {
+  asTokenName,
   bindToken,
+  canFilterToken,
   definitionOf,
   describeElement,
   detachToken,
@@ -57,8 +62,8 @@ import {
 } from '../core/formula-token';
 import { describeReach } from '../core/formula-usage';
 import { defaultFunctionCatalog, filterCatalogForOutputType } from '../core/function-catalog';
+import { englishCatalog, resolveCatalog } from '../core/function-catalog-translation';
 import { copyName, isNameConflict, NameTakenError, nameTakenMessage } from '../core/name-taken';
-import { saveFailureMessage } from '../core/save-failure';
 import {
   referenceSharedFormula,
   referenceSharedFormulas,
@@ -66,6 +71,7 @@ import {
   type SavedSharedFormula,
   sharedFormulaOidOf,
   sharedFormulaOutputType,
+  withoutSharedFormula,
   withSavedSharedFormula,
 } from '../core/shared-formula-reference';
 import { type CodeEditorHandle } from '../engine/code-editor';
@@ -173,7 +179,16 @@ const duplicateKey = (formula: SharedFormula): string => formula.oid ?? formula.
 /** What every borderless icon button in the title bar washes to under the pointer. */
 const BUTTON_HOVER_TINT = T.hover;
 
-const countToken = (expr: string, name: string): number => expr.split(`[${name}]`).length - 1;
+/**
+ * How many whole tokens read `name`, not counting a name inside another token's: `[Sales [EU]]`
+ * holds no `EU` token.
+ *
+ * @param expr - The formula text.
+ * @param name - The token name.
+ * @returns The number of closed tokens named `name`.
+ */
+const countToken = (expr: string, name: string): number =>
+  fieldTokens(expr).filter((token) => token.closed && token.name === name).length;
 
 /**
  * Whether two entries are the same shared formula: by server id when both have one, else by name.
@@ -219,7 +234,7 @@ function unbracketContext(
 ): Record<string, ContextEntry> {
   const out: Record<string, ContextEntry> = {};
   for (const [key, element] of Object.entries(context ?? {})) {
-    out[key.replace(/^\[|\]$/g, '')] = element;
+    out[key.startsWith('[') && key.endsWith(']') ? key.slice(1, -1) : key] = element;
   }
   return out;
 }
@@ -247,13 +262,19 @@ function clearFilterKeys(
  * come back as filters on its tokens.
  *
  * @param formula - The shared formula.
+ * @param columnNames - The host's columns, whose names a renamed token keeps clear of.
  * @returns Its draft: the formula with its token filters lifted, its filters and its context.
  */
-function sharedFormulaDraft(formula: SharedFormula): DraftState {
-  const own = liftFieldScopedFilters(
+function sharedFormulaDraft(formula: SharedFormula, columnNames: readonly string[]): DraftState {
+  // A name a token cannot hold as it is is renamed as the user's own formula's are on the way in,
+  // before the filters lift off whole tokens.
+  const named = withTokenNames(
     formula.expression,
     unbracketContext(formula.measure?.context),
+    {},
+    columnNames,
   );
+  const own = liftFieldScopedFilters(named.expression, named.context);
   return {
     expression: own.expression,
     columnFilters: own.columnFilters,
@@ -263,23 +284,21 @@ function sharedFormulaDraft(formula: SharedFormula): DraftState {
 }
 
 /**
- * The user's renamed tokens once a shared formula they use is saved (see `withSavedSharedFormula`).
- * They keep the names the user gave them.
+ * The user's renamed tokens, their elements read through a change to a shared formula they use
+ * (see `withSavedSharedFormula`, `withoutSharedFormula`). They keep the names the user gave them.
  *
  * @param aliases - The renamed tokens, by name.
- * @param formula - The shared formula as it was before the save.
- * @param saved - The shared formula as the save left it.
- * @returns The renamed tokens; the same object when the save does not change them.
+ * @param update - The change, given the tokens' elements by name.
+ * @returns The renamed tokens; the same object when the change leaves them as they are.
  */
-function aliasesWithSaved(
+function aliasesThrough(
   aliases: Record<string, FormulaColumn>,
-  formula: SharedFormula,
-  saved: SavedSharedFormula,
+  update: (
+    elements: Record<string, FormulaColumn['element']>,
+  ) => Record<string, FormulaColumn['element'] | CalculatedMeasure>,
 ): Record<string, FormulaColumn> {
-  const elements = withSavedSharedFormula(
+  const elements = update(
     Object.fromEntries(Object.entries(aliases).map(([name, column]) => [name, column.element])),
-    formula,
-    saved,
   );
   if (Object.entries(elements).every(([name, element]) => element === aliases[name].element)) {
     return aliases;
@@ -308,16 +327,22 @@ function draftWithSavedFormula(
   columnNames: readonly string[],
 ): DraftState {
   const externalContext = withSavedSharedFormula(draft.externalContext, formula, saved);
-  const aliasColumns = aliasesWithSaved(draft.aliasColumns, formula, saved);
-  const from = formula.name;
+  const aliasColumns = aliasesThrough(draft.aliasColumns, (elements) =>
+    withSavedSharedFormula(elements, formula, saved),
+  );
+  const from = asTokenName(formula.name);
   const token = draft.externalContext[from];
-  if (saved.name === from || token === undefined || !refersToSharedFormula(token, formula)) {
+  if (
+    asTokenName(saved.name) === from ||
+    token === undefined ||
+    !refersToSharedFormula(token, formula)
+  ) {
     return { ...draft, externalContext, aliasColumns };
   }
   const { [from]: renamed, ...others } = externalContext;
   // As a shared formula goes in: a name another token or column holds takes a number.
   const to = uniqueName(
-    saved.name,
+    asTokenName(saved.name),
     new Set([...columnNames, ...Object.keys(aliasColumns), ...Object.keys(others)]),
   );
   return {
@@ -326,6 +351,126 @@ function draftWithSavedFormula(
     externalContext: { ...others, [to]: renamed },
     aliasColumns,
   };
+}
+
+type DraftTokens = Pick<DraftState, 'expression' | 'externalContext' | 'aliasColumns'>;
+
+/**
+ * Detach: the shared-formula token at `from` replaced by its definition, whose own context comes
+ * with it (see `detachToken`).
+ *
+ * @param draft - The user's formula.
+ * @param from - Offset of the token's opening bracket within the formula.
+ * @param name - The token's name, without the brackets.
+ * @param columnByName - Every column and token the formula can read, by name.
+ * @returns The formula once the token is detached; the same formula when the token is no shared
+ *   formula.
+ */
+function detachSharedToken(
+  draft: DraftTokens,
+  from: number,
+  name: string,
+  columnByName: ReadonlyMap<string, FormulaColumn>,
+): DraftTokens {
+  const column = columnByName.get(name);
+  const definition = definitionOf(column);
+  if (!definition) return draft;
+  const inner = unbracketContext(
+    (column?.element as { context?: Record<string, ContextEntry> }).context,
+  );
+  // A name the formula reads through a column, not its context, is that column's, and so is one a
+  // rename still holds after its token went: the draft reads such a name from that column, so an
+  // inner token of that name that reads something else takes a free name.
+  const read = new Set(extractTokenNames(draft.expression));
+  const detached = detachToken<ContextEntry>(
+    draft.expression,
+    from,
+    name,
+    definition,
+    draft.externalContext,
+    inner,
+    {
+      same: sameEntry,
+      taken: columnByName.keys(),
+      resolve: (other) =>
+        read.has(other) ? columnByName.get(other)?.element : draft.aliasColumns[other]?.element,
+    },
+  );
+  return { ...draft, expression: detached.expression, externalContext: detached.context };
+}
+
+/**
+ * The user's formula once a shared formula it uses is deleted, as the instance detaches it from the
+ * formulas it saved: each token of it reads its definition in place, as Detach leaves it, and no
+ * element refers to it any more — wherever a reference to it is left, a copy of its definition is.
+ *
+ * @param draft - The user's formula.
+ * @param oid - The deleted shared formula's server id.
+ * @param columnByName - Every column and token the formula can read, by name.
+ * @returns The formula; the same objects when it does not use the deleted formula.
+ */
+function draftWithoutFormula(
+  draft: DraftTokens,
+  oid: string,
+  columnByName: ReadonlyMap<string, FormulaColumn>,
+): DraftTokens {
+  const detached = fieldTokens(draft.expression)
+    .filter(
+      ({ name, closed }) => closed && sharedFormulaOidOf(columnByName.get(name)?.element) === oid,
+    )
+    // From the last token back, so each detach leaves the offsets before it as they were.
+    .reverse()
+    .reduce((next, token) => detachSharedToken(next, token.from, token.name, columnByName), draft);
+  return {
+    expression: detached.expression,
+    externalContext: withoutSharedFormula(detached.externalContext, oid),
+    aliasColumns: aliasesThrough(detached.aliasColumns, (elements) =>
+      withoutSharedFormula(elements, oid),
+    ),
+  };
+}
+
+/**
+ * The formula as every exit reads it once shared formulas were deleted while the editor is open —
+ * the preview, the server check, the host's draft and Apply: nothing in it refers to them, neither
+ * a token nor what a token filter ranks by, also a filter applied from a step opened before the
+ * delete.
+ *
+ * @param draft - The formula.
+ * @param oids - The deleted shared formulas' server ids.
+ * @returns The formula; the same object when nothing was deleted.
+ */
+function draftWithoutDeleted(draft: FormulaDraft, oids: ReadonlySet<string>): FormulaDraft {
+  let next = draft;
+  for (const oid of oids) {
+    next = {
+      ...next,
+      context: withoutSharedFormula(next.context, oid),
+      columnFilters: next.columnFilters && withoutSharedFormula(next.columnFilters, oid),
+    };
+  }
+  return next;
+}
+
+/**
+ * Every column and token a formula can read, by name, as a level reads its own: the host's columns,
+ * then the tokens the user renamed, then the formula's context.
+ *
+ * @param hostColumns - The host's columns.
+ * @param draft - The formula.
+ * @returns The columns by name.
+ */
+function columnsByName(
+  hostColumns: readonly FormulaColumn[],
+  draft: Pick<DraftState, 'externalContext' | 'aliasColumns'>,
+): Map<string, FormulaColumn> {
+  return new Map(
+    [
+      ...hostColumns,
+      ...Object.values(draft.aliasColumns),
+      ...contextColumns(draft.externalContext),
+    ].map((column) => [column.name, column] as const),
+  );
 }
 
 /**
@@ -369,6 +514,27 @@ function contextColumns(context: Record<string, ContextEntry>): FormulaColumn[] 
 }
 
 /**
+ * What a shared formula goes in as under a token: a reference to the saved formula, so the instance
+ * knows this formula uses it, or the definition itself for one with no id. The definition keeps the
+ * formula's own name, whatever its token reads: that name finds a formula with no id behind its
+ * token again (`refersToSharedFormula`).
+ *
+ * @param formula - The shared formula.
+ * @param columns - The columns its definition reads, for a formula that comes without a measure.
+ * @returns The token's context entry.
+ */
+function sharedFormulaEntry(formula: SharedFormula, columns: FormulaColumn[]): ContextEntry {
+  const definition =
+    formula.measure ??
+    measureFactory.customFormula(
+      formula.name,
+      formula.expression,
+      buildContext(formula.expression, columns),
+    );
+  return formula.oid ? referenceSharedFormula(definition, formula.oid) : definition;
+}
+
+/**
  * Follows a token's filter when the token is renamed or rebound. The filter belongs to the token,
  * so it only moves when this was the last occurrence of the old name — otherwise the other
  * occurrences still answer to it.
@@ -393,13 +559,25 @@ function moveFilterKey(
   return next;
 }
 
-const replaceTokenAt = (expr: string, from: number, oldName: string, newName: string): string => {
-  const bracketed = `[${oldName}]`;
-  if (expr.slice(from, from + bracketed.length) === bracketed) {
-    return expr.slice(0, from) + `[${newName}]` + expr.slice(from + bracketed.length);
-  }
-  const idx = expr.indexOf(bracketed);
-  return idx >= 0 ? expr.slice(0, idx) + `[${newName}]` + expr.slice(idx + bracketed.length) : expr;
+/**
+ * Renames the token at `from`, or else the first token of that name: a whole token, never a name
+ * inside another token's.
+ *
+ * @param expr - The formula text.
+ * @param from - Where the token was.
+ * @param oldName - Its name.
+ * @param newName - The name it takes.
+ * @returns The formula with that token renamed; unchanged when there is no such token.
+ */
+export const replaceTokenAt = (
+  expr: string,
+  from: number,
+  oldName: string,
+  newName: string,
+): string => {
+  const tokens = fieldTokens(expr).filter((token) => token.closed && token.name === oldName);
+  const token = tokens.find((t) => t.from === from) ?? tokens[0];
+  return token ? expr.slice(0, token.from) + `[${newName}]` + expr.slice(token.to) : expr;
 };
 
 const columnTypeFromElement = (element: ContextEntry): FormulaColumn['type'] => {
@@ -682,7 +860,7 @@ function FormulaLevel(props: FormulaLevelProps) {
     keysRef,
     onTitle,
     nesting,
-    catalog = defaultFunctionCatalog,
+    catalog: hostCatalog,
     outputType = 'measure',
     savedFormulas: hostSavedFormulas = NO_SHARED_FORMULAS,
     serverValidation = true,
@@ -702,17 +880,41 @@ function FormulaLevel(props: FormulaLevelProps) {
   // none, and the host's list and callbacks go unused. Not known yet reads as off, so the Formulas
   // tab does not show and then go.
   const sharedFormulasOn = useSharedFormulasEnabled(config?.sharedFormulas) === true;
-  const savedFormulas = sharedFormulasOn ? hostSavedFormulas : NO_SHARED_FORMULAS;
+  // The shared formulas deleted while the editor is open, here or from a level over this one: they
+  // are gone, also while the host's list still has them.
+  const [deletedOids, setDeletedOids] = useState<ReadonlySet<string>>(() => new Set());
+  const savedFormulas = useMemo(() => {
+    if (!sharedFormulasOn) return NO_SHARED_FORMULAS;
+    if (deletedOids.size === 0) return hostSavedFormulas;
+    return hostSavedFormulas.filter((formula) => !formula.oid || !deletedOids.has(formula.oid));
+  }, [sharedFormulasOn, hostSavedFormulas, deletedOids]);
   const onSaveSharedFormula = sharedFormulasOn ? hostSaveSharedFormula : undefined;
   const onUpdateSharedFormula = sharedFormulasOn ? hostUpdateSharedFormula : undefined;
   const onDeleteSharedFormula = sharedFormulasOn ? hostDeleteSharedFormula : undefined;
 
   const title = defaultTitle;
-  const [expression, setExpression] = useState(defaultExpression);
-  const [columnFilters, setColumnFilters] = useState<Record<string, Filter>>(defaultColumnFilters);
+  // A name the host sends that a token cannot hold as it is — brackets that do not nest — is renamed
+  // once, as the formula comes in. Token filters the formula still holds come onto their tokens, as
+  // a shared formula's do; a filter the host lifted itself wins.
+  const [incoming] = useState(() => {
+    const named = withTokenNames(
+      defaultExpression,
+      defaultContext,
+      defaultColumnFilters,
+      columns.map((column) => column.name),
+    );
+    const own = liftFieldScopedFilters(named.expression, named.context);
+    return {
+      expression: own.expression,
+      context: own.context,
+      filters: { ...own.columnFilters, ...named.filters },
+    };
+  });
+  const [expression, setExpression] = useState(incoming.expression);
+  const [columnFilters, setColumnFilters] = useState<Record<string, Filter>>(incoming.filters);
   const [aliasColumns, setAliasColumns] = useState<Record<string, FormulaColumn>>({});
   const [externalContext, setExternalContext] = useState<Record<string, ContextEntry>>(
-    () => defaultContext,
+    () => incoming.context,
   );
   const [chipTarget, setChipTarget] = useState<ChipTarget | null>(null);
   // A token whose filter is being edited, in a step that replaces the editor's body.
@@ -811,9 +1013,19 @@ function FormulaLevel(props: FormulaLevelProps) {
     () => new Map(effectiveColumns.map((c) => [c.name, c] as const)),
     [effectiveColumns],
   );
+  // The checks and the AI prompt read the catalogue in English; the user reads it in their language.
+  const catalog = useMemo(() => hostCatalog ?? englishCatalog(), [hostCatalog]);
   const effectiveCatalog = useMemo(
     () => filterCatalogForOutputType(catalog, outputType),
     [catalog, outputType],
+  );
+  const shownCatalog = useMemo(
+    () =>
+      filterCatalogForOutputType(
+        hostCatalog ?? resolveCatalog(defaultFunctionCatalog, t),
+        outputType,
+      ),
+    [hostCatalog, outputType, t],
   );
   // A function the other output type has reads as unavailable here, not as unknown.
   const validation = useMemo(() => ({ allFunctions: catalog, outputType }), [catalog, outputType]);
@@ -824,8 +1036,14 @@ function FormulaLevel(props: FormulaLevelProps) {
   );
   // Manage shows the formula the way Edit shared formula opens it, in the same editor, read only.
   const managedDraft = useMemo(
-    () => (managedFormula ? sharedFormulaDraft(managedFormula) : null),
-    [managedFormula],
+    () =>
+      managedFormula
+        ? sharedFormulaDraft(
+            managedFormula,
+            columns.map((column) => column.name),
+          )
+        : null,
+    [managedFormula, columns],
   );
   const managedColumns = useMemo(
     () => [...hostColumns, ...contextColumns(managedDraft?.externalContext ?? {})],
@@ -870,27 +1088,28 @@ function FormulaLevel(props: FormulaLevelProps) {
     return ctx;
   }, [aliasColumns, externalContext, expression]);
 
-  const draft: FormulaDraft = useMemo(
-    () => ({ title, expression, context: draftContext, columnFilters }),
-    [title, expression, draftContext, columnFilters],
-  );
-
   // The preview and the server check read the formula, not its title: with the title in, a renamed
   // formula would be a new measure, and the preview would run its query again. What leaves the
-  // editor is built from the whole draft (see `outgoingMeasure`).
+  // editor is built from the whole draft (see `outgoingMeasure`). Both are what every exit reads,
+  // so nothing in them refers to a shared formula deleted while the editor is open.
   const formulaOnly: FormulaDraft = useMemo(
-    () => ({ title: '', expression, context: draftContext, columnFilters }),
-    [expression, draftContext, columnFilters],
+    () =>
+      draftWithoutDeleted(
+        { title: '', expression, context: draftContext, columnFilters },
+        deletedOids,
+      ),
+    [expression, draftContext, columnFilters, deletedOids],
   );
+  const draft: FormulaDraft = useMemo(() => ({ ...formulaOnly, title }), [formulaOnly, title]);
 
   const measure = useMemo(() => {
     if (clientErrorCount > 0 || isEmpty) return null;
     try {
-      return draftToMeasure(formulaOnly, columns);
+      return draftToMeasure(formulaOnly, columns, outputType);
     } catch {
       return null;
     }
-  }, [clientErrorCount, isEmpty, formulaOnly, columns]);
+  }, [clientErrorCount, isEmpty, formulaOnly, columns, outputType]);
 
   // A calculated dimension's preview lists its values: the formula as a calculated attribute.
   const valuesAttribute = useMemo(() => {
@@ -1050,21 +1269,11 @@ function FormulaLevel(props: FormulaLevelProps) {
             (column) => column.sharedFormula && refersToSharedFormula(column.element, formula),
           );
       const name =
-        existing?.name ?? uniqueName(formula.name, new Set(effectiveColumns.map((c) => c.name)));
+        existing?.name ??
+        uniqueName(asTokenName(formula.name), new Set(effectiveColumns.map((c) => c.name)));
       // A token the user renamed keeps its own entry; any other reads the formula as it is now.
       if (existing && existing.name in aliasColumns) return { name };
-      const definition =
-        formula.measure ??
-        measureFactory.customFormula(
-          name,
-          formula.expression,
-          buildContext(formula.expression, effectiveColumns),
-        );
-      // A saved formula goes in as a reference to it, so the instance knows this formula uses it.
-      return {
-        name,
-        entry: formula.oid ? referenceSharedFormula(definition, formula.oid) : definition,
-      };
+      return { name, entry: sharedFormulaEntry(formula, effectiveColumns) };
     },
     [effectiveColumns, aliasColumns],
   );
@@ -1100,6 +1309,27 @@ function FormulaLevel(props: FormulaLevelProps) {
       tokenForSharedFormula,
     }),
     [hostColumns, listedFormulas, editSession, tokenForColumn, tokenForSharedFormula],
+  );
+
+  // A formula pasted from another formula names its shared formulas by title alone. A name that no
+  // column or token here has, but a shared formula the suggestions offer does, goes in as that
+  // formula, as from the Formulas tab — matched by name, as a loaded formula's copies are, else by
+  // the token its name goes in as (`Sales [EU` as `Sales (EU`).
+  const handlePaste = useCallback(
+    (names: string[]) => {
+      const pasted: Record<string, ContextEntry> = {};
+      for (const name of names) {
+        const formula = columnByName.has(name)
+          ? undefined
+          : suggestions.sharedFormulas.find((f) => f.name === name) ??
+            suggestions.sharedFormulas.find((f) => asTokenName(f.name) === name);
+        if (formula) pasted[name] = sharedFormulaEntry(formula, effectiveColumns);
+      }
+      if (Object.keys(pasted).length === 0) return;
+      // Registered once the paste is in, as a picked suggestion is.
+      queueMicrotask(() => setExternalContext((prev) => ({ ...prev, ...pasted })));
+    },
+    [columnByName, suggestions, effectiveColumns],
   );
 
   // Field-card hover intent. The chip, the card, and the aggregation submenu are one "hover group":
@@ -1239,32 +1469,15 @@ function FormulaLevel(props: FormulaLevelProps) {
    */
   const handleFlatten = useCallback(() => {
     const target = chipTarget;
-    const token = target ? columnByName.get(target.name) : undefined;
-    const definition = definitionOf(token);
-    if (!target || !definition) return;
-    const inner = unbracketContext(
-      (token?.element as { context?: Record<string, ContextEntry> }).context,
-    );
-    // A name the formula reads through a column, not its context, is that column's, and so is one a
-    // rename still holds after its token went: the draft reads such a name from that column, so an
-    // inner token of that name that reads something else takes a free name.
-    const read = new Set(extractTokenNames(expression));
-    const detached = detachToken<ContextEntry>(
-      expression,
+    if (!target || !definitionOf(columnByName.get(target.name))) return;
+    const detached = detachSharedToken(
+      { expression, externalContext, aliasColumns },
       target.from,
       target.name,
-      definition,
-      externalContext,
-      inner,
-      {
-        same: sameEntry,
-        taken: columnByName.keys(),
-        resolve: (name) =>
-          read.has(name) ? columnByName.get(name)?.element : aliasColumns[name]?.element,
-      },
+      columnByName,
     );
     unstable_batchedUpdates(() => {
-      setExternalContext(detached.context);
+      setExternalContext(detached.externalContext);
       setExpression(detached.expression);
       setChipTarget(null);
     });
@@ -1274,7 +1487,7 @@ function FormulaLevel(props: FormulaLevelProps) {
   const handleRename = useCallback(
     (oldName: string, newName: string) => {
       const target = chipTarget;
-      const trimmed = newName.trim();
+      const trimmed = asTokenName(newName.trim());
       const source = target ? columnByName.get(oldName) : undefined;
       if (!target || !trimmed || trimmed === oldName || !source) {
         setChipTarget(null);
@@ -1290,6 +1503,36 @@ function FormulaLevel(props: FormulaLevelProps) {
     [chipTarget, columnByName, expression, registerToken],
   );
 
+  /**
+   * The user's own edit of a token's filter: a step of the formula's undo history, as a change of
+   * its text is. The editor keeps it, and hands the filters back on Undo and Redo.
+   */
+  const editTokenFilters = useCallback(
+    (update: (filters: Record<string, Filter>) => Record<string, Filter>) => {
+      if (editorRef.current) editorRef.current.updateTokenFilters(update);
+      else setColumnFilters(update);
+    },
+    [],
+  );
+
+  /**
+   * The filters Undo or Redo hands back, minus each one on a token bound since to an aggregation:
+   * that token can no longer carry it. A token with no column keeps its filter, for Undo to bring
+   * back with it.
+   */
+  const handleTokenFiltersChange = useCallback(
+    (filters: Record<string, Filter>) =>
+      setColumnFilters(
+        Object.fromEntries(
+          Object.entries(filters).filter(([name]) => {
+            const column = columnByName.get(name);
+            return !column || canFilterToken(column);
+          }),
+        ),
+      ),
+    [columnByName],
+  );
+
   const applyOccurrenceFilter = useCallback(
     (target: ChipTarget, chosen: Filter) => {
       // Include all constrains nothing: the occurrence keeps no filter, and shows none.
@@ -1303,15 +1546,16 @@ function FormulaLevel(props: FormulaLevelProps) {
             ...prev,
             [unique]: { ...source, name: unique, originalName: source.originalName ?? source.name },
           }));
+        // The filter comes with a change of the text: one step of the history with it.
         setExpression((prev) => replaceTokenAt(prev, target.from, target.name, unique));
         if (filter) setColumnFilters((prev) => ({ ...prev, [unique]: filter }));
       } else {
-        setColumnFilters((prev) =>
+        editTokenFilters((prev) =>
           filter ? { ...prev, [target.name]: filter } : clearFilterKeys(prev, target.name),
         );
       }
     },
-    [expression, effectiveColumns, columnByName, columnFilters],
+    [expression, effectiveColumns, columnByName, columnFilters, editTokenFilters],
   );
 
   /** A field or a formula to rank by: set on the filter, and back down to it. */
@@ -1326,14 +1570,13 @@ function FormulaLevel(props: FormulaLevelProps) {
     [rankedBy],
   );
 
-  const handleFilterChange = useCallback((name: string, filter: Filter | null) => {
-    setColumnFilters((prev) => {
-      const next = { ...prev };
-      if (filter) next[name] = filter;
-      else delete next[name];
-      return next;
-    });
-  }, []);
+  const handleFilterChange = useCallback(
+    (name: string, filter: Filter | null) =>
+      editTokenFilters((prev) =>
+        filter ? { ...prev, [name]: filter } : clearFilterKeys(prev, name),
+      ),
+    [editTokenFilters],
+  );
 
   /**
    * The formula as it leaves the editor: the previewed measure, with each shared formula in it kept
@@ -1345,8 +1588,9 @@ function FormulaLevel(props: FormulaLevelProps) {
       draftToMeasure(
         { ...draft, context: referenceSharedFormulas(draft.context, savedFormulas) },
         columns,
+        outputType,
       ),
-    [measure, draft, savedFormulas, columns],
+    [measure, draft, savedFormulas, columns, outputType],
   );
 
   const handleSubmit = useCallback(() => {
@@ -1398,7 +1642,10 @@ function FormulaLevel(props: FormulaLevelProps) {
 
   const startEditSession = useCallback(
     (formula: SharedFormula, wizard = false) => {
-      const initial = sharedFormulaDraft(formula);
+      const initial = sharedFormulaDraft(
+        formula,
+        columns.map((column) => column.name),
+      );
       // One render, as on the way out (see `leaveEditSession`).
       unstable_batchedUpdates(() => {
         setSharedError(null);
@@ -1416,7 +1663,7 @@ function FormulaLevel(props: FormulaLevelProps) {
         setWizardDetails(null);
       });
     },
-    [expression, columnFilters, aliasColumns, externalContext, railTab, resetAi],
+    [expression, columnFilters, aliasColumns, externalContext, railTab, resetAi, columns],
   );
 
   /**
@@ -1481,6 +1728,55 @@ function FormulaLevel(props: FormulaLevelProps) {
     [sharedHover],
   );
 
+  /**
+   * The formula once a shared formula is deleted: the instance detaches it from the formulas it
+   * saved; this one is not saved yet, so the editor detaches it the same way — also the user's own
+   * formula an edit session holds aside — and keeps it out of the formula from then on.
+   */
+  const forgetFormula = useCallback(
+    (formula: SharedFormula) => {
+      const { oid } = formula;
+      if (!oid) return;
+      const next = draftWithoutFormula(
+        { expression, externalContext, aliasColumns },
+        oid,
+        columnByName,
+      );
+      // One render, also for a delete made from a level over this one, outside React's events.
+      unstable_batchedUpdates(() => {
+        setDeletedOids((prev) => new Set(prev).add(oid));
+        setExternalContext(next.externalContext);
+        setAliasColumns(next.aliasColumns);
+        setExpression(next.expression);
+        setEditSession(
+          (session) =>
+            session && {
+              ...session,
+              draft: {
+                ...session.draft,
+                ...draftWithoutFormula(
+                  session.draft,
+                  oid,
+                  columnsByName(hostColumns, session.draft),
+                ),
+              },
+            },
+        );
+      });
+    },
+    [expression, externalContext, aliasColumns, columnByName, hostColumns],
+  );
+
+  // A shared formula deleted from a level over this one — the formula for Ranked by — is gone for
+  // this formula too, once the host has deleted it.
+  const deleteFromAbove = useMemo(
+    () =>
+      onDeleteSharedFormula &&
+      ((formula: SharedFormula) =>
+        callHost(() => onDeleteSharedFormula(formula)).then(() => forgetFormula(formula))),
+    [onDeleteSharedFormula, forgetFormula],
+  );
+
   /** The delete the dialog runs once the user confirms; it says why, should this reject. */
   const handleDelete = useCallback((): Promise<void> => {
     const formula = managedFormula;
@@ -1488,9 +1784,12 @@ function FormulaLevel(props: FormulaLevelProps) {
     if (!formula || !onDeleteSharedFormula) return Promise.reject(new Error(t(DELETE_FAILED)));
     // Gone: back to the user's own formula, in one render.
     return callHost(() => onDeleteSharedFormula(formula)).then(() =>
-      unstable_batchedUpdates(closeManage),
+      unstable_batchedUpdates(() => {
+        forgetFormula(formula);
+        closeManage();
+      }),
     );
-  }, [managedFormula, onDeleteSharedFormula, closeManage, t]);
+  }, [managedFormula, onDeleteSharedFormula, closeManage, t, forgetFormula]);
 
   // The formulas a Duplicate is still saving: only their own Manage shows it busy.
   const [duplicating, setDuplicating] = useState<ReadonlySet<string>>(() => new Set());
@@ -1517,6 +1816,18 @@ function FormulaLevel(props: FormulaLevelProps) {
     if (!formula?.measure || !onSaveSharedFormula) return;
     const key = duplicateKey(formula);
     if (duplicating.has(key)) return;
+    const kind = sharedFormulaOutputType(formula);
+    // The copy is saved as the editor saves a formula of its kind.
+    const definition =
+      kind === 'calculatedDimension'
+        ? measureFactory.customFormula(
+            formula.measure.name,
+            formula.measure.expression,
+            withRawColumns(formula.measure.context),
+            formula.measure.getFormat(),
+            formula.measure.description,
+          )
+        : formula.measure;
     const askedIn = manageSession.current.id;
     const name = copyName(
       formula.name,
@@ -1535,8 +1846,8 @@ function FormulaLevel(props: FormulaLevelProps) {
         expression: formula.expression,
         description: formula.description,
         aiContext: formula.aiContext,
-        measure: formula.measure,
-        outputType: sharedFormulaOutputType(formula),
+        measure: definition,
+        outputType: kind,
       }),
     )
       .then(() => {
@@ -1689,7 +2000,7 @@ function FormulaLevel(props: FormulaLevelProps) {
       .catch((reason: unknown) => {
         unstable_batchedUpdates(() => {
           setSharedBusy(false);
-          setSharedError(saveFailureMessage(reason, t(SAVE_FAILED)));
+          setSharedError(failureMessage(reason, t(SAVE_FAILED)));
         });
       });
   }, [
@@ -1747,7 +2058,7 @@ function FormulaLevel(props: FormulaLevelProps) {
         .catch((reason: unknown) => {
           unstable_batchedUpdates(() => {
             setSharedBusy(false);
-            setSharedError(saveFailureMessage(reason, t(SAVE_FAILED)));
+            setSharedError(failureMessage(reason, t(SAVE_FAILED)));
           });
         });
     },
@@ -1808,7 +2119,7 @@ function FormulaLevel(props: FormulaLevelProps) {
         .catch((reason: unknown) => {
           unstable_batchedUpdates(() => {
             setSharedBusy(false);
-            setSharedError(saveFailureMessage(reason, t(SAVE_FAILED)));
+            setSharedError(failureMessage(reason, t(SAVE_FAILED)));
           });
         });
     },
@@ -1825,7 +2136,7 @@ function FormulaLevel(props: FormulaLevelProps) {
   );
 
   const handleFormat = useCallback(() => {
-    if (!decide) setExpression((prev) => formatFormula(prev));
+    if (!decide) editorRef.current?.format();
   }, [decide]);
 
   const runGenerate = useCallback(() => {
@@ -1861,7 +2172,7 @@ function FormulaLevel(props: FormulaLevelProps) {
   }, [level]);
 
   const catalogData = {
-    catalog: effectiveCatalog,
+    catalog: shownCatalog,
     columns: hostColumns,
     savedFormulas: listedFormulas,
     // A calculated dimension reads every column row by row: nothing to aggregate.
@@ -1899,7 +2210,9 @@ function FormulaLevel(props: FormulaLevelProps) {
           ? `session:${editSession.formula.oid ?? editSession.formula.name}`
           : `own:${ownHistory}`
       }
-      catalog={effectiveCatalog}
+      tokenFilters={columnFilters}
+      onTokenFiltersChange={handleTokenFiltersChange}
+      catalog={shownCatalog}
       validation={validation}
       columns={effectiveColumns}
       columnsWithFilters={columnsWithFilters}
@@ -1909,6 +2222,7 @@ function FormulaLevel(props: FormulaLevelProps) {
       onChipHoverEnd={chipGroupLeave}
       otherCardOpen={Boolean(chipTarget)}
       suggestions={suggestions}
+      onPaste={handlePaste}
       placeholder={
         outputType === 'calculatedDimension'
           ? // The example is formula syntax: it stays as it is in every language.
@@ -2288,7 +2602,7 @@ function FormulaLevel(props: FormulaLevelProps) {
         <SharedFormulaManage
           formula={managedFormula}
           expression={managedDraft.expression}
-          catalog={effectiveCatalog}
+          catalog={shownCatalog}
           columns={managedColumns}
           columnsWithFilters={managedFiltered}
           dataSource={dataSource}
@@ -2437,7 +2751,7 @@ function FormulaLevel(props: FormulaLevelProps) {
         <FormulaLevel
           dataSource={dataSource}
           columns={columns}
-          catalog={catalog}
+          catalog={hostCatalog}
           savedFormulas={savedFormulas}
           serverValidation={serverValidation}
           config={config}
@@ -2446,7 +2760,7 @@ function FormulaLevel(props: FormulaLevelProps) {
           onExplainFormula={onExplainFormula}
           onSaveSharedFormula={onSaveSharedFormula}
           onUpdateSharedFormula={onUpdateSharedFormula}
-          onDeleteSharedFormula={onDeleteSharedFormula}
+          onDeleteSharedFormula={deleteFromAbove}
           size={size}
           onToggleSize={onToggleSize}
           heading={t(rankingFormula.measure ? EDIT_FORMULA : CREATE_NEW_FORMULA)}

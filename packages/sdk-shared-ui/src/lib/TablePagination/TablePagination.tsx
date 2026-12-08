@@ -29,6 +29,13 @@ const SELECT_DISPLAY_PROPS: MuiSelectDisplayProps = {
   'data-testid': 'TablePaginationSelect',
 };
 
+/**
+ * Props of `TablePagination`: the 1-based `page`, the total `count` and `rowsPerPage`, handlers
+ * that receive the new 1-based page and the new rows-per-page number, and the labels.
+ * `labelRowsPerPageShort` replaces `labelRowsPerPage` in narrow containers. Other MUI
+ * `TablePagination` props are accepted by the type but ignored, except `style.fontFamily`, which
+ * is applied to the rows-per-page menu.
+ */
 export type TablePaginationProps = Omit<
   MuiTablePaginationProps,
   'onPageChange' | 'ActionsComponent' | 'labelRowsPerPage' | 'onRowsPerPageChange'

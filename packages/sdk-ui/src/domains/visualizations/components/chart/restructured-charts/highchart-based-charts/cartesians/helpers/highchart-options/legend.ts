@@ -133,6 +133,14 @@ const transformLegendOptionsToLegendSettings = (legend: LegendOptions): LegendSe
   });
 };
 
+/**
+ * Builds the `legend` section of a cartesian chart from the legend style options. Without options
+ * the legend is hidden; otherwise the deprecated `position` and the other options are applied over
+ * a centered, horizontal, borderless default.
+ *
+ * @param legend - The legend style options. Optional.
+ * @returns The legend settings.
+ */
 export const getBasicCartesianLegend = (legend?: LegendOptions): LegendSettings => {
   const defaultSettings = {
     enabled: false,

@@ -9,7 +9,14 @@ const DEBOUNCE_MS = 500;
 
 /**
  * Returns a debounced function that persists the navigator scroller position
- * for the given widget via a PATCH to the dashboard API.
+ * for the given widget via a PATCH to the dashboard API. A failed save is logged, not thrown, and
+ * a pending save is cancelled on unmount.
+ *
+ * @param dashboardOid - The OID of the dashboard the widget belongs to.
+ * @param widgetOid - The OID of the widget whose scroller position is saved.
+ * @param currentOptions - The widget's current `options`; the patch sends them back with the new
+ *   `previousScrollerLocation`, so the other options are kept.
+ * @returns A function that saves the scroller bounds (`min`, `max`), debounced by 500 ms.
  */
 export function useScrollerLocationSave(
   dashboardOid: string,

@@ -7,6 +7,7 @@ import {
 } from '@sisense/sdk-ui-preact';
 
 import { type WidgetHeaderConfig } from './widget-header-config';
+import type { WidgetModel } from './widget-model';
 
 /**
  * Configuration of a chart widget.

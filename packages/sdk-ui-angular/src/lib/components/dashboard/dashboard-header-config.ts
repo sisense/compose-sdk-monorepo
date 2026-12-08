@@ -5,6 +5,8 @@ import {
   type DashboardHeaderItem as DashboardHeaderItemPreact,
 } from '@sisense/sdk-ui-preact';
 
+import type { DashboardHeaderTargets } from './dashboard.component';
+
 /**
  * An Angular component class that renders the content of a custom dashboard header item.
  *

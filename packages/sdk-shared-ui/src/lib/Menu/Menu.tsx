@@ -12,6 +12,12 @@ import type { ItemType } from './MenuItem';
 import { MenuItem } from './MenuItem';
 import { groupBy } from './utils';
 
+/**
+ * One entry of a `Menu`: its id, caption and `type`, plus optional icon, tooltip and state flags.
+ * Clicking an item selects it, except that an item with `subItems` or `actionableComponent` opens
+ * a nested menu or a custom component instead, and an item with a non-inline `confirmation` opens
+ * a confirmation panel first and is selected once the user confirms.
+ */
 export type MenuItemConfig = {
   actionableComponent?: ActionableComponent;
   caption: string;
@@ -45,6 +51,9 @@ type ActionableComponent = {
   componentProps: any;
 };
 
+/**
+ * Props passed to the `SimpleBar` scroll container of a `Menu`.
+ */
 export type ScrollbarProps = {
   onScroll?: () => void;
   style?: React.CSSProperties;
@@ -52,6 +61,10 @@ export type ScrollbarProps = {
   autoHide?: boolean;
 };
 
+/**
+ * Props of `Menu`: the items and the selection handler, plus the nesting `level`, the width in
+ * pixels, the loading state, and options for the scroll container and item tooltips.
+ */
 export type MenuProps = {
   className?: string;
   items: MenuItemConfig[];
@@ -73,6 +86,12 @@ type State = {
 
 const noop = () => {};
 
+/**
+ * Renders a scrollable menu, with items grouped by `groupId` and a separator between groups. An
+ * item with sub-items or an actionable component opens it in a popover on click, or after a 900 ms
+ * hover; an item with a non-inline confirmation opens a confirmation panel first. Rendering mutates
+ * the given item objects: it sets or clears their `separator` flag.
+ */
 class Menu extends Component<MenuProps, State> {
   timeoutIn: number | null;
 

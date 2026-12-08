@@ -93,6 +93,16 @@ export const yAxisDefaults: AxisSettings = {
   showLastLabel: true,
 };
 
+/**
+ * Returns the default Highcharts options for a cartesian chart type: {@link cartesianDefaults}
+ * merged with the area, bar, column or polar defaults the type needs. Line charts and unknown
+ * types get `cartesianDefaults` itself, not a copy.
+ *
+ * @param chartType - The chart type.
+ * @param polarType - How a polar chart draws its series. Used only for `polar`.
+ * @param stacking - The stacking mode. Used only for area, bar, column and area range charts.
+ * @returns The default Highcharts options.
+ */
 export const chartOptionsDefaults = (
   chartType: ChartType,
   polarType?: PolarType,
@@ -119,6 +129,10 @@ export const chartOptionsDefaults = (
   }
 };
 
+/**
+ * Default Highcharts options shared by every cartesian chart: no credits, exporting on, faded
+ * inactive areas, hidden data labels, and the selected-point state.
+ */
 export const cartesianDefaults: HighchartsOptionsInternal = {
   chart: {
     type: 'line',
@@ -171,6 +185,12 @@ export const cartesianDefaults: HighchartsOptionsInternal = {
   },
 };
 
+/**
+ * Default Highcharts options for an area chart. A stacked area gets white lines between areas.
+ *
+ * @param stacking - The stacking mode. Optional; without it nothing stacks.
+ * @returns The area plot options.
+ */
 export const areaDefaults = (stacking?: Stacking) => ({
   plotOptions: {
     area: {
@@ -186,6 +206,13 @@ export const areaDefaults = (stacking?: Stacking) => ({
   },
 });
 
+/**
+ * Default Highcharts options for a column chart: tight group and point padding, and no borders
+ * when stacked.
+ *
+ * @param stacking - The stacking mode. Optional; without it nothing stacks.
+ * @returns The column plot options.
+ */
 export const columnDefaults = (stacking?: Stacking) => ({
   plotOptions: {
     column: {
@@ -199,6 +226,13 @@ export const columnDefaults = (stacking?: Stacking) => ({
   },
 });
 
+/**
+ * Default Highcharts options for a bar chart: tight group and point padding, and no borders when
+ * stacked.
+ *
+ * @param stacking - The stacking mode. Optional; without it nothing stacks.
+ * @returns The bar plot options.
+ */
 export const barDefaults = (stacking?: Stacking) => ({
   plotOptions: {
     bar: {

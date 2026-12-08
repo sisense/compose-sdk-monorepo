@@ -66,7 +66,17 @@ const colorConditionValuesFromRow = (
   return entries.length ? Object.fromEntries(entries) : undefined;
 };
 
-// Given chart source and data options, generate indicator data
+/**
+ * Creates the data of an indicator chart from the first row of a data table. The value, secondary,
+ * min and max each read their single measure; a date measure also carries its formatted text.
+ * Color condition measures are resolved too, unless the value is a date measure, whose color
+ * options are ignored with a console warning.
+ *
+ * @param dataOptions - The internal indicator chart data options.
+ * @param dataTable - The data table to read.
+ * @returns The indicator chart data; only `type` is set when there is no value option, no row,
+ *   or the value column is not in the table.
+ */
 export const indicatorData = (
   dataOptions: IndicatorChartDataOptionsInternal,
   dataTable: DataTable,

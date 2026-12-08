@@ -411,6 +411,8 @@ const deserializeFilter = (v: any): any => {
         valueB,
         v.config,
         v.composeCode,
+        v.operatorA,
+        v.operatorB,
       );
     }
     case 'RelativeDateFilter':

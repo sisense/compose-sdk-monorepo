@@ -152,7 +152,10 @@ before the card is rendered. The returned options are used for painting.
 
 > **onDataPointClick**?: [`KpiDataPointEventHandler`](../type-aliases/type-alias.KpiDataPointEventHandler.md)
 
-Click handler callback for the KPI card.
+Click handler callback for the KPI card and its sparkline points.
+
+A click on the sparkline reports the point it lands on (`origin: 'sparkline'`) instead of the
+card (`origin: 'card'`); see `KpiDataPoint`.
 
 ***
 
@@ -160,7 +163,10 @@ Click handler callback for the KPI card.
 
 > **onDataPointContextMenu**?: [`KpiDataPointEventHandler`](../type-aliases/type-alias.KpiDataPointEventHandler.md)
 
-Context menu handler callback for the KPI card.
+Context menu handler callback for the KPI card and its sparkline points.
+
+A right-click on the sparkline reports the point it lands on (`origin: 'sparkline'`) instead
+of the card (`origin: 'card'`); see `KpiDataPoint`.
 
 ***
 

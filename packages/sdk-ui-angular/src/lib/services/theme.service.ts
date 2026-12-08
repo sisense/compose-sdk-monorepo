@@ -13,6 +13,7 @@ import { merge } from 'ts-deepmerge';
 import packageVersion from '../../version';
 import { track, TrackableService } from '../decorators/trackable.decorator';
 import { type ThemeSettings } from '../sdk-ui-core-exports';
+import type { SisenseContextConfig } from './sisense-context.service';
 import { SisenseContextService } from './sisense-context.service';
 
 export { type ThemeConfig };
@@ -151,6 +152,8 @@ export class ThemeService {
    *
    * Preserves the `sdkError` event that used to be sent indirectly: erroring the theme settings
    * subject made `CustomThemeProvider` throw, which the React `ErrorTracker` caught and reported.
+   *
+   * @param errorMessage - Message of the theme loading error, sent as the event's `error` field.
    */
   private async trackThemeError(errorMessage: string) {
     try {

@@ -54,6 +54,9 @@ const useCalendarHeatmapExtraConfig = () => {
   );
 };
 
+/**
+ * Inputs of {@link useCalendarHeatmapChartOptions}.
+ */
 export interface UseCalendarHeatmapChartOptionsParams {
   chartData: CalendarHeatmapChartData;
   dataOptions: CalendarHeatmapChartDataOptionsInternal;
@@ -77,16 +80,10 @@ export interface UseCalendarHeatmapChartOptionsParams {
  * objects for each month in the current view. Each month gets its own chart instance
  * with filtered data and appropriate sizing.
  *
- * @param params - Configuration object containing all required parameters.
- * @param params.chartData - The complete calendar heatmap chart data.
- * @param params.dataOptions - Internal data options configuration.
- * @param params.designOptions - Design and styling options for the chart.
- * @param params.availableMonths - Array of all available months.
- * @param params.currentMonth - Current month.
- * @param params.viewType - View type that determines how many months to display.
- * @param params.containerSize - Container size for calculating optimal chart dimensions.
- * @param params.eventHandlers - Event handlers for data point interactions.
- * @param params.onBeforeRender - Optional callback executed before chart rendering.
+ * @param params - The complete chart data, the internal data options, the design options, every
+ *   month that has data, the month in view, the chart subtype, the view type (which sets how many
+ *   months are shown), the container size used to size each month's chart, the data point event
+ *   handlers, and an optional callback run before each chart renders.
  * @returns Array of Highcharts options objects, one for each month in the current view.
  *
  * @example
@@ -104,18 +101,21 @@ export interface UseCalendarHeatmapChartOptionsParams {
  * });
  * ```
  */
-export function useCalendarHeatmapChartOptions({
-  chartData,
-  dataOptions,
-  designOptions,
-  availableMonths,
-  currentMonth,
-  subtype,
-  viewType,
-  containerSize,
-  eventHandlers,
-  onBeforeRender,
-}: UseCalendarHeatmapChartOptionsParams): HighchartsOptionsInternal[] {
+export function useCalendarHeatmapChartOptions(
+  params: UseCalendarHeatmapChartOptionsParams,
+): HighchartsOptionsInternal[] {
+  const {
+    chartData,
+    dataOptions,
+    designOptions,
+    availableMonths,
+    currentMonth,
+    subtype,
+    viewType,
+    containerSize,
+    eventHandlers,
+    onBeforeRender,
+  } = params;
   const extraConfig = useCalendarHeatmapExtraConfig();
 
   // Coloring should be applied to entire chart data, not just month data

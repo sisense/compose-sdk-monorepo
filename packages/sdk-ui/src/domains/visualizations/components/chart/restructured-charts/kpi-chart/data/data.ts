@@ -27,7 +27,13 @@ import type { SparklinePoint } from './sparkline-zero-fill.js';
 import { withMissingDateBucketsAsZeros, withNullValuesAsZeros } from './sparkline-zero-fill.js';
 import { resolveValueColor } from './value-colors.js';
 
-/** Reads a cell as a finite number, or `undefined` for a null/blank/NaN/Infinity cell. */
+/**
+ * Reads a cell as a finite number, or `undefined` for a null/blank/NaN/Infinity cell.
+ *
+ * @param row - Row holding the cell.
+ * @param column - Measure column selecting the cell within the row.
+ * @returns The cell's number, or `undefined` when it is not a finite number.
+ */
 function readMeasureValue(row: Row, column: Column): number | undefined {
   const raw = getValue(row, column);
   return typeof raw === 'number' && Number.isFinite(raw) ? raw : undefined;
@@ -92,12 +98,22 @@ function readDisplayValue(row: Row, column: Column): string | undefined {
   return row[column.index]?.displayValue || undefined;
 }
 
-/** Narrows a `'target'` comparison's baseline to its fixed-number variant, without an `as` cast. */
+/**
+ * Narrows a `'target'` comparison's baseline to its fixed-number variant, without an `as` cast.
+ *
+ * @param target - The comparison's target: a fixed number or a measure.
+ * @returns Whether the target is a fixed number rather than a measure.
+ */
 function isFixedTarget(target: StyledMeasureColumn | number): target is number {
   return typeof target === 'number';
 }
 
-/** Display label rule shared across the module: styled `name` → measure `title` → measure `name`. */
+/**
+ * Display label rule shared across the module: styled `name` → measure `title` → measure `name`.
+ *
+ * @param measure - Measure to label.
+ * @returns The first of those that is set.
+ */
 function measureLabel(measure: StyledMeasureColumn): string {
   return getDataOptionTitle(measure);
 }
@@ -142,6 +158,12 @@ function displayedComparisonLabel(measure: StyledMeasureColumn): string {
  * Reads a comparison measure's value off the given row (the same row the headline value
  * came from -- comparison measures are queried as sibling columns alongside `value`, never
  * via a separate query, so they always share the current row).
+ *
+ * @param dataTable - Table to locate the measure's column in.
+ * @param row - The headline's row, or `undefined` when there is none.
+ * @param measure - Comparison measure to read.
+ * @returns The measure's value, or `undefined` when there is no row, the table has no column for
+ * the measure, or the cell is not a finite number.
  */
 function readComparisonBaseline(
   dataTable: DataTable,
@@ -166,6 +188,16 @@ function readComparisonBaseline(
  * `resolveComparisonColor(designOptions.comparison.color, metric)`. Only the `'value'`
  * variant's color is resolved here, because it's measure-driven (`resolveValueColor`), same
  * mechanism as the headline's own `valueColor`.
+ *
+ * @param dataOptions - Internal KPI data options; their `comparison` selects the variant.
+ * @param dataTable - Table to read the comparison measures from.
+ * @param currentRow - The row the headline value was read from, which also holds the comparison
+ * measures.
+ * @param value - The headline value, which `'delta'` and `'target'` compare.
+ * @param lastBucketValue - The last bucket's value, which `'previous-period'` compares.
+ * @param priorBucketValue - The value of the bucket before it, the `'previous-period'` baseline.
+ * @returns The comparison payload, or `undefined` when no comparison is configured or one of its
+ * inputs is missing.
  */
 function buildComparison(
   dataOptions: KpiChartDataOptionsInternal,
@@ -301,6 +333,11 @@ function toSparklinePoints(
  * `Data` datasets (no query runs, so no merge) and an `onDataReady` handler that rebuilt
  * `columns` instead of spreading them. A blank headline is the worse answer in both cases:
  * the last bucket is a real number drawn from the rows actually supplied.
+ *
+ * @param dataOptions - Internal KPI data options.
+ * @param dataTable - The query result as a data table.
+ * @returns The chart data. `hasRows` is `false`, with only the title and number format set, when
+ * the table has no rows or no column for the value measure.
  */
 export function getKpiChartData(
   dataOptions: KpiChartDataOptionsInternal,
@@ -355,7 +392,15 @@ export function getKpiChartData(
       const y = readMeasureValue(row, valueColumn) ?? null;
       const label =
         !dateCategory && categoryColumn ? readDisplayValue(row, categoryColumn) : undefined;
-      return label !== undefined ? { x, y, categoryDisplayValue: label } : { x, y };
+      // The unparsed cell, the same form `categoryValue` takes for the headline: what filter
+      // builders (cross-filtering, JTD) parse when a point event reports this bucket.
+      const categoryValue = categoryColumn ? readRawValue(row, categoryColumn) : undefined;
+      return {
+        x,
+        y,
+        ...(label !== undefined && { categoryDisplayValue: label }),
+        ...(categoryValue !== undefined && { categoryValue }),
+      };
     });
     sparklinePoints = toSparklinePoints(dataOptions, dateCategory, points);
 

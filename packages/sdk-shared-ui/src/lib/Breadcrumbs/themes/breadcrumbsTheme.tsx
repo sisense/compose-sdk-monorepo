@@ -12,4 +12,8 @@ export const breadcrumbsTheme = createTheme({
     },
   },
 });
+/**
+ * Component-level MUI overrides for `MuiBreadcrumbs`, which `Breadcrumbs` deep-merges over
+ * `breadcrumbsTheme`.
+ */
 export type BreadcrumbsTheme = Components['MuiBreadcrumbs'];

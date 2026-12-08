@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  * Height is `0` while no element is attached. The observer is re-bound when the
  * attached node changes and disconnected on unmount.
  *
+ * @returns The callback ref to attach and the element's latest height in CSS pixels.
  * @example
  * ```tsx
  * const { ref, height } = useElementHeight<HTMLDivElement>();
@@ -22,23 +23,9 @@ export function useElementHeight<T extends HTMLElement = HTMLElement>(): {
   const observerRef = useRef<ResizeObserver | null>(null);
   const observedNodeRef = useRef<T | null>(null);
 
-  const ref = useCallback((node: T | null) => {
-    // Disconnect from a previously observed node before binding to the new one.
-    if (observerRef.current && observedNodeRef.current) {
-      observerRef.current.unobserve(observedNodeRef.current);
-    }
-    observedNodeRef.current = node;
-
-    if (!node) {
-      setHeight(0);
-      return;
-    }
-
+  const observe = useCallback((node: T) => {
     // A runtime without ResizeObserver gets the height read once, on attach, rather than a throw.
-    if (typeof ResizeObserver === 'undefined') {
-      setHeight(node.offsetHeight);
-      return;
-    }
+    if (typeof ResizeObserver === 'undefined') return;
 
     if (!observerRef.current) {
       observerRef.current = new ResizeObserver((entries) => {
@@ -53,19 +40,39 @@ export function useElementHeight<T extends HTMLElement = HTMLElement>(): {
       });
     }
     observerRef.current.observe(node);
-    // Seed with a synchronous read (border-box, matches the observer's `borderBoxSize`) so the
-    // first paint isn't a frame behind.
-    setHeight(node.offsetHeight);
   }, []);
 
-  // Disconnect the observer on unmount.
+  const ref = useCallback(
+    (node: T | null) => {
+      // Disconnect from a previously observed node before binding to the new one.
+      if (observerRef.current && observedNodeRef.current) {
+        observerRef.current.unobserve(observedNodeRef.current);
+      }
+      observedNodeRef.current = node;
+
+      if (!node) {
+        setHeight(0);
+        return;
+      }
+
+      observe(node);
+      // Seed with a synchronous read (border-box, matches the observer's `borderBoxSize`) so the
+      // first paint isn't a frame behind.
+      setHeight(node.offsetHeight);
+    },
+    [observe],
+  );
+
   useEffect(() => {
+    // StrictMode's simulated remount runs the cleanup and then this effect again, but React 18
+    // does not call the ref again: observe the node it already holds, or the height goes stale.
+    if (observedNodeRef.current && !observerRef.current) observe(observedNodeRef.current);
+    // Disconnect the observer on unmount.
     return () => {
       observerRef.current?.disconnect();
       observerRef.current = null;
-      observedNodeRef.current = null;
     };
-  }, []);
+  }, [observe]);
 
   return { ref, height };
 }

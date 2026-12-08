@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import styled from '@emotion/styled';
 import type { TFunction } from '@sisense/sdk-common';
 import type { Filter, NumericFilter } from '@sisense/sdk-data';
 import { filterFactory } from '@sisense/sdk-data';
@@ -12,7 +13,17 @@ import { isNumericString } from '@/shared/utils/is-numeric-string';
 import { Input, SelectableSection } from '../common/index.js';
 import { isNumericBetweenFilter } from '../utils.js';
 
-const NUMERIC_RANGE_INPUT_WIDTH = '136px';
+const FromLabel = styled.span`
+  margin: 0 8px 0 0;
+`;
+
+const ToLabel = styled.span`
+  margin: 0 8px;
+`;
+
+const RangeInput = styled(Input)`
+  width: 136px;
+`;
 
 function validateFromValue(from: string, to: string, t: TFunction) {
   if (!isNumericString(from)) {
@@ -110,26 +121,16 @@ export const NumericRangeSection = (props: NumericRangeSectionProps) => {
       onSelect={handleSectionSelect}
       aria-label="Numeric range section"
     >
-      <span id="numeric-range-from" style={{ margin: '0 8px 0 0' }}>
-        {t('filterEditor.labels.from')}
-      </span>
-      <Input
-        style={{
-          width: NUMERIC_RANGE_INPUT_WIDTH,
-        }}
+      <FromLabel id="numeric-range-from">{t('filterEditor.labels.from')}</FromLabel>
+      <RangeInput
         placeholder={t('filterEditor.placeholders.enterValue')}
         value={from}
         onChange={handleFromValueChange}
         aria-labelledby="numeric-range-from"
         error={isFromValueWasModified && validateFromValue(from, to, t)}
       />
-      <span id="numeric-range-to" style={{ margin: '0 8px 0 8px' }}>
-        {t('filterEditor.labels.to')}
-      </span>
-      <Input
-        style={{
-          width: NUMERIC_RANGE_INPUT_WIDTH,
-        }}
+      <ToLabel id="numeric-range-to">{t('filterEditor.labels.to')}</ToLabel>
+      <RangeInput
         placeholder={t('filterEditor.placeholders.enterValue')}
         value={to}
         onChange={handleToValueChange}

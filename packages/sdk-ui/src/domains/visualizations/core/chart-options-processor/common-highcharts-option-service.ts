@@ -10,8 +10,15 @@ export const DEFAULT_ANIMATION_DURATION_MS_INIT = 600;
 // Highcharts default is 500ms
 export const DEFAULT_ANIMATION_DURATION_MS_UPDATE = 300;
 
-/*
- * Applies common highcharts options to the chart.
+/**
+ * Applies the Highcharts options every chart shares: accessibility, the initial and redraw
+ * animation durations from the theme (an `'auto'` duration uses the SDK defaults above), and
+ * boost settings.
+ *
+ * @param chartOptions - The Highcharts options to extend. Not mutated.
+ * @param themeSettings - The theme, for the animation durations.
+ * @param accessibilityEnabled - Whether the Highcharts accessibility module is on.
+ * @returns New Highcharts options with the common settings merged in.
  */
 export const applyCommonHighchartsOptions = (
   chartOptions: HighchartsOptionsInternal,

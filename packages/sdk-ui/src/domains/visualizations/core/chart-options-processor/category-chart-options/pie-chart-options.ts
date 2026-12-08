@@ -17,6 +17,9 @@ import { determineHighchartsChartType } from '../translations/translations-to-hi
  * @param chartDesignOptions - Pie chart specific design options.
  * @param dataOptions - Chart data options.
  * @param themeSettings - Theme settings.
+ * @returns The Highcharts options (series, legend, `plotOptions.pie`, tooltip and the drilldown
+ *   series for the "Others" slice), with alerts raised when the data is sliced to the series
+ *   capacity.
  */
 export const getPieChartOptions = (
   chartData: CategoricalChartData,

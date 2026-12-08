@@ -8,19 +8,25 @@ import type {
 } from '@/domains/widgets/components/widget-by-id/types.js';
 import type { GenericDataOptions, TabberButtonsWidgetStyleOptions } from '@/types.js';
 
+type ProcessTabberWidgetParams = {
+  panels: Panel[];
+  widgetDto: WidgetDto;
+  variantColors: string[];
+};
+
 /**
  * Processes officially supported tabber custom widgets (WidgetsTabber).
  * Pure function that creates data and style options for the TabberButtonsWidget.
  * Maps from DTO widget type ('WidgetsTabber') to CSDK widget type ('tabber-buttons').
  *
- * @param params - Parameters for processing tabber widget.
+ * @param params - Parameters for processing tabber widget: the panels, the whole tabber DTO
+ *   (`widgetDto`), whose style and `desc` become the style options and whose tabs become the
+ *   custom options, and the palette (`variantColors`).
  * @returns Object containing fusion type, custom type, data options, style options, and custom options.
  */
-export const processTabberWidget = (params: {
-  panels: Panel[];
-  widgetDto: WidgetDto;
-  variantColors: string[];
-}): {
+export const processTabberWidget = (
+  params: ProcessTabberWidgetParams,
+): {
   fusionWidgetType: 'custom';
   customWidgetType: 'tabber-buttons';
   dataOptions: GenericDataOptions;

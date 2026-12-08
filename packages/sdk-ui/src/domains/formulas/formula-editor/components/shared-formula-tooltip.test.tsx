@@ -64,7 +64,8 @@ describe('the shared formula’s card', () => {
     expect(references.asked).toContain('f1');
     // With links to use, a dialog named by the formula, not a tooltip.
     const card = screen.getByRole('dialog', { name: margin.name });
-    expect(card).toHaveTextContent('Used in (5)');
+    // Five rows, four places: Sales holds its two widgets, so it is no place of its own.
+    expect(card).toHaveTextContent('Used in (4)');
     expect(screen.getAllByRole('img')).toHaveLength(5);
     expect(screen.queryByRole('button', { name: /Show all/ })).toBeNull();
     expect(screen.getAllByRole('link', { name: /open sales/i })[0]).toHaveAttribute(

@@ -6,6 +6,8 @@ import type {
   WidgetDtoNarration,
   WidgetStyle,
 } from '@/domains/widgets/components/widget-by-id/types.js';
+import type { WidgetConfig } from '@/domains/widgets/components/widget/widget-config.js';
+import type { WidgetModel } from '@/domains/widgets/widget-model/widget-model.js';
 
 const DISPLAY_LOCATIONS: ReadonlySet<WidgetNarrativeDisplayLocation> = new Set([
   'above',
@@ -123,7 +125,8 @@ export function narrativeConfigToWidgetDtoNarration(
 }
 
 /**
- * Merges narrative options onto a Fusion widget `style` object for {@link toWidgetDto}.
+ * Merges narrative options onto a Fusion widget `style` object for
+ * `widgetModelTranslator.toWidgetDto`.
  *
  * @param baseStyle - Chart or pivot style object without narration.
  * @param narrative - SDK narrative from {@link WidgetModel.config}.

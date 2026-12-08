@@ -11,18 +11,18 @@ import {
 } from '@codemirror/view';
 import { createAttribute } from '@sisense/sdk-data';
 import { waitFor } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import type { FormulaColumn, FunctionEntry } from '../../types';
 import type { FunctionCardHost, FunctionCardSpec } from './function-card-host';
-import { setOtherCard, signatureHint } from './signature-hint';
+import { findEnclosingCall, setOtherCard, signatureHint } from './signature-hint';
 
 const catalog: FunctionEntry[] = [
   {
     name: 'Avg',
     displayName: 'Average',
     group: 'statistical',
-    signatures: [{ params: '<numeric field>' }],
+    signatures: [{ params: '([numeric field])' }],
     description: 'Calculates the mean average of the given values.',
   },
   {
@@ -30,9 +30,9 @@ const catalog: FunctionEntry[] = [
     displayName: 'Minimum',
     group: 'statistical',
     signatures: [
-      { params: '( <numeric field> )' },
-      { params: '( <date field> )' },
-      { params: '( <group by field>, <aggregation> )' },
+      { params: '([numeric field])' },
+      { params: '([date field])' },
+      { params: '([group by field], aggregation)' },
     ],
     description: 'Returns the minimum.',
   },
@@ -61,10 +61,6 @@ let view: EditorView | undefined;
 afterEach(() => {
   view?.destroy();
   shown.clear();
-});
-// jsdom lays nothing out: CodeMirror measures where to draw the hint, and logs a TypeError without it.
-beforeAll(() => {
-  Range.prototype.getClientRects = () => document.body.getClientRects();
 });
 
 const hints = () => view?.state.facet(showTooltip).filter((tooltip) => tooltip !== null) ?? [];
@@ -326,5 +322,139 @@ describe('signatureHint', () => {
     await settle();
 
     expect(hints()).toHaveLength(0);
+  });
+
+  describe('while the user selects its text', () => {
+    // The hint reads the focus off the DOM once each event is over.
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+    const pointerDown = () => new MouseEvent('pointerdown', { bubbles: true, button: 0 });
+    /** Presses on the card's text, which takes the focus off the formula; returns the card's box. */
+    const pressCard = async (editor: EditorView) => {
+      await waitFor(() => expect(shown.size).toBe(1));
+      const [box] = shown.keys();
+      box.textContent = 'MIN([date field])';
+      box.dispatchEvent(pointerDown());
+      editor.contentDOM.blur();
+      await settle();
+      return box;
+    };
+    /** The press ends, having selected the card's text. */
+    const select = (box: HTMLElement) => {
+      document.getSelection()?.selectAllChildren(box);
+      document.dispatchEvent(new Event('pointerup'));
+    };
+    afterEach(() => document.getSelection()?.removeAllRanges());
+
+    it('stays up without the focus while the pointer is on it, and goes as the pointer leaves', async () => {
+      const editor = open('MIN(');
+      const box = await pressCard(editor);
+      expect(hints()).toHaveLength(1);
+
+      select(box);
+      await settle();
+      expect(hints()).toHaveLength(1);
+
+      box.dispatchEvent(new MouseEvent('mouseleave'));
+      expect(hints()).toHaveLength(0);
+    });
+
+    it('closes on Escape, and keeps the key from the dialog', async () => {
+      const editor = open('MIN(');
+      select(await pressCard(editor));
+
+      const escape = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      });
+      document.body.dispatchEvent(escape);
+
+      expect(escape.defaultPrevented).toBe(true);
+      expect(hints()).toHaveLength(0);
+      // Closed as Escape closes it: the focus back in the same call does not bring it back.
+      editor.focus();
+      await settle();
+      expect(hints()).toHaveLength(0);
+    });
+
+    it('leaves an Escape something before it already took', async () => {
+      const editor = open('MIN(');
+      select(await pressCard(editor));
+      // A layer over it, as `useCloseOnEscape` registers one, took the key first.
+      const takeEscape = (event: KeyboardEvent) => event.preventDefault();
+      window.addEventListener('keydown', takeEscape, true);
+      try {
+        document.body.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+        );
+      } finally {
+        window.removeEventListener('keydown', takeEscape, true);
+      }
+
+      expect(hints()).toHaveLength(1);
+    });
+
+    it('lets go once the card has gone some other way: no card without the focus, Escape the dialog’s', async () => {
+      const editor = open('MIN(');
+      const box = await pressCard(editor);
+      select(box);
+      // The user selects again, another part of it.
+      box.dispatchEvent(pointerDown());
+      select(box);
+
+      // The caret out of the call and back, as the host can move it.
+      editor.dispatch({ selection: { anchor: 0 } });
+      editor.dispatch({ selection: { anchor: 4 } });
+      expect(hints()).toHaveLength(0);
+
+      const escape = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      });
+      document.body.dispatchEvent(escape);
+      expect(escape.defaultPrevented).toBe(false);
+    });
+
+    it('gives the formula its focus back after a press that selects nothing', async () => {
+      const editor = open('MIN(');
+      await pressCard(editor);
+
+      document.dispatchEvent(new Event('pointerup'));
+      await settle();
+
+      expect(document.activeElement).toBe(editor.contentDOM);
+      expect(hints()).toHaveLength(1);
+      // Nothing is held: the card goes with the focus, as ever.
+      editor.contentDOM.blur();
+      await settle();
+      expect(hints()).toHaveLength(0);
+    });
+  });
+});
+
+describe('findEnclosingCall', () => {
+  it('finds the innermost call the text before the caret leaves open, its name and its (', () => {
+    expect(findEnclosingCall('ROUND(AVG([Revenue]), ')).toEqual({
+      name: 'ROUND',
+      from: 0,
+      open: 5,
+    });
+    expect(findEnclosingCall('1 + IF (')).toEqual({ name: 'IF', from: 4, open: 7 });
+    // A group is no call.
+    expect(findEnclosingCall('SUM((1 + ')).toBeNull();
+    expect(findEnclosingCall('SUM([Cost]) + ')).toBeNull();
+  });
+
+  it('reads past a parenthesis inside a string or a token', () => {
+    expect(findEnclosingCall(`RSUM(RDOUBLE("nchar('(')", SUM([Revenue])), `)?.name).toBe('RSUM');
+    expect(findEnclosingCall(`RSUM(RDOUBLE("nchar(')')", `)?.name).toBe('RDOUBLE');
+    expect(findEnclosingCall('SUM([Cost (USD)] + ')?.name).toBe('SUM');
+    // The caret inside a string is still in the call that string is an argument of.
+    expect(findEnclosingCall('RDOUBLE("abc(')?.name).toBe('RDOUBLE');
+  });
+
+  it('skips a token whose name holds square brackets and a parenthesis as one name', () => {
+    expect(findEnclosingCall('SUM([Cost ( [EU]], ')).toMatchObject({ name: 'SUM', open: 3 });
   });
 });

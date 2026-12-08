@@ -1,3 +1,4 @@
+import { DimensionalAttribute } from './attributes/attributes.js';
 import { normalizeName } from './base.js';
 
 describe('normalizeName', () => {
@@ -19,5 +20,15 @@ describe('normalizeName', () => {
 
   it('should keep the name unchanged if it has no invalid characters and starts with an underscore', () => {
     expect(normalizeName('_validName')).toBe('_validName');
+  });
+});
+
+describe('DimensionalElement.toString', () => {
+  it('returns the JAQL as a JSON string, so string conversion does not throw', () => {
+    const attribute = new DimensionalAttribute('Gender', '[Commerce.Gender]');
+
+    expect(attribute.toString()).toBe(JSON.stringify(attribute.jaql()));
+    expect(String(attribute)).toBe(JSON.stringify(attribute.jaql()));
+    expect(`${attribute}`).toContain('[Commerce.Gender]');
   });
 });

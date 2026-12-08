@@ -19,6 +19,10 @@ interface LoadingState {
  *
  * Server-streamed failures arrive as a plain object (for example
  * `{ type, subType, details }`), so extract a meaningful message from it.
+ *
+ * @param error - The emitted error: an `Error`, an object with `details` or `message`, or a string.
+ * @returns The error itself, or a new `Error` with the extracted message (`details` first), or a
+ *   generic "Pivot query failed" error when nothing usable is found.
  */
 function toError(error: unknown): Error {
   if (error instanceof Error) {
@@ -36,15 +40,22 @@ function toError(error: unknown): Error {
   return new Error('Pivot query failed');
 }
 
-/**
- * Hook that initiates loading if jaql is changed or force reload is triggered.
- * Listens to query lifecycle events to update loading state and no results state.
- */
-export function usePivotDataLoading(options: {
+type UsePivotDataLoadingOptions = {
   jaql: JaqlRequest | undefined;
   pivotBuilder: PivotBuilder;
   isForceReload: boolean;
-}): LoadingState {
+};
+
+/**
+ * Hook that initiates loading if jaql is changed or force reload is triggered.
+ * Listens to query lifecycle events to update loading state and no results state.
+ *
+ * @param options - The JAQL request to load (nothing loads while it is `undefined`), the pivot
+ *   builder to load it into, and whether to reload the same request.
+ * @returns The loading state: whether a query is running, has loaded data, came back empty, or
+ *   failed with an error.
+ */
+export function usePivotDataLoading(options: UsePivotDataLoadingOptions): LoadingState {
   const { jaql, pivotBuilder, isForceReload } = options;
 
   const [loadingState, setLoadingState] = useState<LoadingState>({

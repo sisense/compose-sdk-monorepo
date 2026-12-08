@@ -119,16 +119,27 @@ const CellDisplayValue = (props: CellDisplayValueProps) => {
   );
 };
 
-export const DataTableWrapper = ({
-  dataTable,
-  dataOptions,
-  height,
-  width,
-  customStyles,
-  themeSettings,
-  onSortUpdate,
-  onLayoutChange,
-}: DataTableWrapperProps) => {
+/**
+ * Renders the table grid (fixed-data-table) for one page of data: sortable headers, cells (HTML,
+ * ellipsized with a tooltip, or wrapped), column widths (auto, content-sized, set or resized),
+ * alternating colors and word wrap. `PureTable` renders it with the number-formatted page.
+ *
+ * @param props - The page's data table, the internal data options, the grid's height and width in
+ *   pixels, the custom styles, the theme, the sort handler called with a clicked header's column,
+ *   and `onLayoutChange`, called with the measured header and row heights.
+ * @returns The table grid element.
+ */
+export const DataTableWrapper = (props: DataTableWrapperProps) => {
+  const {
+    dataTable,
+    dataOptions,
+    height,
+    width,
+    customStyles,
+    themeSettings,
+    onSortUpdate,
+    onLayoutChange,
+  } = props;
   const showFieldTypeIcon =
     customStyles && customStyles.showFieldTypeIcon !== undefined
       ? customStyles.showFieldTypeIcon

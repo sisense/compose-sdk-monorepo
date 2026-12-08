@@ -19,6 +19,14 @@ type StackLabelsOptions = {
   y?: number;
 };
 
+/**
+ * Translates the total labels style options into Highcharts stack label options. Labels are off
+ * unless `enabled` is set, `delay` becomes the animation defer time, the text style's `align`
+ * becomes `textAlign`, gradient colors are converted, and unset fields are left out.
+ *
+ * @param totalLabels - The total labels options.
+ * @returns The Highcharts stack label options.
+ */
 export const prepareStackLabels = (totalLabels: TotalLabels): StackLabelsOptions => {
   const {
     enabled,

@@ -6,6 +6,11 @@ import classnames from 'classnames';
 import { DEPRECATED_Icon } from '../DEPRECATED_Icon';
 import style from './Checkbox.module.scss';
 
+/**
+ * Props of `DEPRECATED_Checkbox`: a controlled native checkbox with an optional icon and text
+ * label. When `onDescriptionClick` is set, clicks on the icon and text call it instead of toggling
+ * the checkbox.
+ */
 // eslint-disable-next-line @typescript-eslint/naming-convention
 export type DEPRECATED_CheckboxProps = {
   checked: boolean;
@@ -25,6 +30,13 @@ export type DEPRECATED_CheckboxProps = {
   inputCheckboxClassName?: string;
 };
 
+/**
+ * Renders the legacy styleguide checkbox: a native checkbox input with a custom check mark,
+ * followed by an optional icon and a text label. The `title` is applied only while enabled.
+ *
+ * @param props - The checked state, change handler, label and styling options.
+ * @returns The checkbox container element.
+ */
 // eslint-disable-next-line @typescript-eslint/naming-convention
 const DEPRECATED_Checkbox = (props: DEPRECATED_CheckboxProps) => {
   const {

@@ -22,6 +22,8 @@ export interface FormulaValuesState {
   complete: boolean;
   isLoading: boolean;
   isError: boolean;
+  /** Why the query failed, while it has: the instance's reason, for the preview to say. */
+  error: Error | undefined;
   /** Asks for the next {@link VALUES_PER_QUERY} values. */
   loadMore: () => void;
 }
@@ -76,6 +78,7 @@ export function useFormulaValues(
     complete,
     isLoading: isEnabled && query.isLoading,
     isError: query.isError,
+    error: query.isError ? query.error : undefined,
     loadMore,
   };
 }

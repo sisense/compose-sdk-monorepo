@@ -8,6 +8,7 @@ import type { TextStyle } from './types.js';
 /** @public */
 export type LegendPosition = 'top' | 'left' | 'right' | 'bottom' | null;
 
+/** Highcharts `legend` options, as produced from the chart legend style options. */
 export type LegendSettings = {
   enabled: boolean;
   align?: 'center' | 'left' | 'right';
@@ -174,6 +175,14 @@ const transformLegendOptionsToLegendSettings = (legend: LegendOptions): LegendSe
   });
 };
 
+/**
+ * Builds the Highcharts `legend` section from the chart legend options. The deprecated
+ * `position` is turned into alignment and layout first, and the other options override it.
+ * Any legend object enables the legend unless it sets `enabled: false`.
+ *
+ * @param legend - The legend style options.
+ * @returns The legend settings; a disabled legend at the bottom when `legend` is not given.
+ */
 export const getLegendSettings = (legend?: LegendOptions): LegendSettings => {
   const defaultSettings = {
     enabled: false,
@@ -206,6 +215,14 @@ export const getLegendSettings = (legend?: LegendOptions): LegendSettings => {
   });
 };
 
+/**
+ * Tells whether the legend is shown on the right side of the chart: either the deprecated
+ * `position` is `'right'`, or it is right-aligned, vertically centered and lays its items out
+ * vertically.
+ *
+ * @param legend - The legend style options.
+ * @returns `true` when the legend is on the right; `false` when it is elsewhere or not given.
+ */
 export const isLegendOnRight = (legend?: LegendOptions) => {
   return (
     legend?.position === 'right' ||

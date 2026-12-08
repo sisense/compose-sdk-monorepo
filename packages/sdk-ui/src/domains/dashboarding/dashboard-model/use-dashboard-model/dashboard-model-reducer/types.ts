@@ -31,6 +31,7 @@ export enum UseDashboardModelActionType {
   UPDATE_WIDGET = 'WIDGETS.UPDATE',
   WIDGETS_PANEL_LAYOUT_UPDATE = 'WIDGETS_PANEL_LAYOUT.UPDATE',
   WIDGETS_DELETE = 'WIDGETS.DELETE',
+  UPDATE_ON_EVERY_CHANGE_UPDATE = 'UPDATE_ON_EVERY_CHANGE.UPDATE',
 }
 
 /**
@@ -91,6 +92,8 @@ export type UseDashboardModelUpdateWidgetAction = {
   payload: {
     widgetOid: string;
     update: WidgetPropsUpdate;
+    /** The widget as written, for an update saved as a whole widget (a filter widget's). */
+    widgetDto?: WidgetDto;
   };
 };
 
@@ -102,7 +105,8 @@ export type UseDashboardModelAction =
   | UseDashboardModelAddWidgetAction
   | UseDashboardModelUpdateWidgetAction
   | UseDashboardModelLayoutUpdateAction
-  | UseDashboardWidgetsDeleteAction;
+  | UseDashboardWidgetsDeleteAction
+  | UseDashboardModelUpdateOnEveryChangeAction;
 
 /**
  * Filter update actions for the dashboard model state used in {@link useDashboardModel}.
@@ -122,7 +126,7 @@ export type UseDashboardModelFilterUpdateAction = {
  *   widget: WidgetModel;
  *   widgetsPanelLayout?: WidgetsPanelLayout;
  *   widgetOptions?: SpecificWidgetOptions;
- * }
+ * }.
  */
 export type UseDashboardModelAddWidgetAction = {
   type: UseDashboardModelActionType.ADD_WIDGET;
@@ -163,6 +167,16 @@ export type UseDashboardModelLayoutUpdateAction = {
 export type UseDashboardWidgetsDeleteAction = {
   type: UseDashboardModelActionType.WIDGETS_DELETE;
   payload: string[];
+};
+
+/**
+ * Update-on-every-change action for the dashboard model state: the dashboard's "Update on Every
+ * Change" setting, which tells whether filter changes apply as soon as they are made. Persisted as
+ * the dashboard's `autoUpdateOnFiltersChange` setting.
+ */
+export type UseDashboardModelUpdateOnEveryChangeAction = {
+  type: UseDashboardModelActionType.UPDATE_ON_EVERY_CHANGE_UPDATE;
+  payload: boolean;
 };
 
 export type AddWidgetPayload = UseDashboardModelAddWidgetAction['payload'];

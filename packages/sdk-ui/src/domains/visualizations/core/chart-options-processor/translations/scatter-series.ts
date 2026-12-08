@@ -28,12 +28,21 @@ import type { ChartDesignOptions } from './types';
 
 const defaultSeriesColor = '#00cee6';
 
+/** Color of one scatter series and its position among the series. */
 export type ScatterSeriesColor = {
   index: number;
   color: string;
 };
 
+/**
+ * Scatter series colors keyed by the value of the color-by dimension, in series order.
+ */
 export type ScatterSeriesColorsMap = Map<string, ScatterSeriesColor>;
+/**
+ * Values of one scatter data row, ready for a bubble point: the X, Y and size (`z`) coordinates
+ * (a category index for a non-numeric axis), the formatted values (`masked*`) shown in labels and
+ * tooltips, the color from the data, and whether the point is blurred (`selected`).
+ */
 export interface AxisComputedProperties {
   x: number | null;
   y: number | null;
@@ -47,6 +56,13 @@ export interface AxisComputedProperties {
   selected?: boolean;
 }
 
+/**
+ * Reads the numeric value of a scatter data cell: its raw value, or its display value when the
+ * raw value is missing.
+ *
+ * @param cell - The data cell.
+ * @returns The number, or `null` when the value is not numeric.
+ */
 export const handleNumberValue = (cell: ComparableData): number | null => {
   // check rawValue for both undefined and null
   const value = cell.rawValue == null ? Number(cell.displayValue) : Number(cell.rawValue);
@@ -303,15 +319,28 @@ const fill = (
 /**
  * Limits the series quantity by the specified maximum amount (capacity).
  *
- * @param {SeriesType[]} series - The array of series to be limited.
- * @param {number} [seriesCapacity] - The maximum number of series allowed. If not provided, the original array will be returned.
- * @returns {SeriesType[]} - The limited series array based on the specified capacity.
+ * @param series - The array of series to be limited.
+ * @param seriesCapacity - The maximum number of series allowed. If not provided, the original array will be returned.
+ * @returns The limited series array based on the specified capacity.
  */
 const limitSeriesByCapacity = (series: SeriesType[], seriesCapacity?: number) => {
   if (!seriesCapacity) return series;
   return series.slice(0, seriesCapacity);
 };
 
+/**
+ * Builds the Highcharts bubble series of a scatter chart from its data table. Rows are split into
+ * one series per value of a color-by dimension, in sorted order; with no such dimension all rows
+ * form one series. Rows with no X or Y value are skipped.
+ *
+ * @param data - The scatter data table.
+ * @param categoriesMap - The category index of each value of a non-numeric X or Y dimension.
+ * @param dataOptions - The scatter data options; the color-by option drives series and colors.
+ * @param designOptions - The design options; their series labels set the data labels.
+ * @param themeSettings - The theme; its palette colors series that have no color setting.
+ * @param seriesCapacity - The largest number of series kept; no limit when not set.
+ * @returns The series, plus a warning when series were dropped to stay within the capacity.
+ */
 export const buildScatterSeries = (
   data: ScatterDataTable,
   categoriesMap: ScatterAxisCategoriesMap,

@@ -3,7 +3,7 @@ import type { TFunction } from '@sisense/sdk-common';
 import { i18nextInstance } from '@/infra/translation/initialize-i18n';
 
 import type { FormulaColumn, FormulaDiagnostic, FunctionEntry } from '../types';
-import { fieldTokens } from './formula-highlight';
+import { fieldEnd, fieldTokens } from './formula-highlight';
 
 /**
  * Returns the index of the closing quote of a string literal starting at `quoteIndex`
@@ -25,22 +25,6 @@ function skipStringLiteral(text: string, quoteIndex: number): number {
 }
 
 /**
- * The offset just past the `[…]` token that opens at `openIndex`. A token is a name, whatever it
- * holds, and a name cannot span lines.
- *
- * @param text - The formula text.
- * @param openIndex - Offset of the token's opening bracket.
- * @returns The offset after the closing bracket, or -1 when the token is not closed on its line.
- */
-function tokenEnd(text: string, openIndex: number): number {
-  for (let i = openIndex + 1; i < text.length; i++) {
-    if (text[i] === ']') return i + 1;
-    if (text[i] === '\n') return -1;
-  }
-  return -1;
-}
-
-/**
  * The formula with every string literal and `[…]` token blanked out, offsets kept: what is left is
  * code. A token named `[My Formula (new name)]` holds no call to `Formula`.
  *
@@ -53,7 +37,7 @@ function codeOnly(text: string): string {
     const ch = text[i];
     let end = -1;
     if (ch === '"' || ch === "'") end = Math.min(skipStringLiteral(text, i) + 1, text.length);
-    else if (ch === '[') end = tokenEnd(text, i);
+    else if (ch === '[') end = fieldEnd(text, i);
     if (end > i) {
       code += ' '.repeat(end - i);
       i = end - 1;
@@ -144,7 +128,7 @@ export function validateFormula(
     if (ch === '"' || ch === "'") {
       i = skipStringLiteral(text, i);
     } else if (ch === '[') {
-      const end = tokenEnd(text, i);
+      const end = fieldEnd(text, i);
       if (end < 0) {
         const message = t('formulaEditor.validation.unclosedBracket');
         diagnostics.push({ from: i, to: i + 1, severity: 'error', message });

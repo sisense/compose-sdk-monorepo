@@ -10,13 +10,15 @@ Translates a [WidgetModel](../../interface.WidgetModel.md) to the parameters for
 
 ## Parameters
 
-| Parameter | Type |
-| :------ | :------ |
-| `widgetModel` | [`WidgetModel`](../../interface.WidgetModel.md) |
+| Parameter | Type | Description |
+| :------ | :------ | :------ |
+| `widgetModel` | [`WidgetModel`](../../interface.WidgetModel.md) | The widget model to translate. |
 
 ## Returns
 
 [`ExecuteQueryParams`](../../../interfaces/interface.ExecuteQueryParams.md)
+
+The query parameters: data source, dimensions, measures, filters and highlights.
 
 ## Example
 

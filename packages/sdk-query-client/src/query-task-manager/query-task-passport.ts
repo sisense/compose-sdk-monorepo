@@ -8,6 +8,10 @@ import type {
 
 type TaskType = 'SEND_JAQL_QUERY' | 'SEND_DOWNLOAD_CSV_QUERY' | 'SEND_COUNT_ROWS_QUERY';
 
+/**
+ * The task passport for a regular query task: sending a JAQL query, a CSV download query or a
+ * count-rows query.
+ */
 export class QueryTaskPassport extends TaskPassport {
   public queryDescription: QueryDescription;
 
@@ -27,6 +31,9 @@ export class QueryTaskPassport extends TaskPassport {
   }
 }
 
+/**
+ * The task passport for a pivot query task.
+ */
 export class PivotQueryTaskPassport extends TaskPassport {
   public pivotQueryDescription: PivotQueryDescription;
 

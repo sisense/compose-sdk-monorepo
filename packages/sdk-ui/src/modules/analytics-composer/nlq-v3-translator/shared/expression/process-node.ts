@@ -64,8 +64,12 @@ export function processNode(input: NodeInput): QueryElement {
     if (rawArg === undefined) {
       if (argSchema?.required) {
         argErrorMsgs.push(`${fullArgPath}: Missing required argument (expected ${argSchema.type})`);
+      } else if (i < args.length - 1) {
+        // Keep the slot of a skipped optional argument when a later one follows, so the later
+        // arguments stay at their positions (e.g. a config after an omitted anchor).
+        processedArgs.push(undefined);
       }
-      continue; // Skip processing undefined optional args
+      continue;
     }
 
     // Handle extra arguments beyond schema

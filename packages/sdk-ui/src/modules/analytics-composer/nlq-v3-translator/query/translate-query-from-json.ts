@@ -10,7 +10,7 @@ import {
 import type { NlqTranslationError, NlqTranslationResult } from '../../types.js';
 import { translateDimensionsFromJSON } from '../constructs/dimensions/translate-dimensions-from-json.js';
 import {
-  translateFiltersFromJSON,
+  translateFiltersFromJSONWithSchemaIndex,
   translateHighlightsFromJSON,
 } from '../constructs/filters/translate-filters-from-json.js';
 import { translateMeasuresFromJSON } from '../constructs/measures/translate-measures-from-json.js';
@@ -273,7 +273,7 @@ export const translateQueryFromJSON = (
 
   const filters = collectTranslationErrors<Filter[] | FilterRelations>(
     () =>
-      translateFiltersFromJSON({
+      translateFiltersFromJSONWithSchemaIndex({
         data: queryJSON.filters || [],
         context: { dataSource, schemaIndex },
       }),

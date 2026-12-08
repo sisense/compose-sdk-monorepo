@@ -1,8 +1,14 @@
 import type { PivotGrandTotals } from '@sisense/sdk-data';
 
 import { CALENDAR_HEATMAP_DEFAULTS } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/calendar-heatmap-chart/constants.js';
-import type { BoxWhiskerType } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type {
+  BoxplotChartDataOptions,
+  BoxWhiskerType,
+  KpiChartDataOptions,
+  PivotTableDataOptions,
+} from '@/domains/visualizations/core/chart-data-options/types.js';
 import { isWidgetDesignEnabled } from '@/domains/widgets/widget-model/widget-model-translator/utils.js';
+import type { WidgetModel } from '@/domains/widgets/widget-model/widget-model.js';
 import type { AppSettings } from '@/infra/app/settings/settings.js';
 import type { LEGACY_DESIGN_TYPES } from '@/infra/themes/legacy-design-settings';
 import type {
@@ -88,6 +94,10 @@ const DEFAULT_AXIS_STYLE: AxisStyle = {
 
 /**
  * Maps SDK legend options to Fusion DTO legend style.
+ *
+ * @param legend - SDK legend options, if any.
+ * @returns Fusion legend style with the item text style; the position defaults to `bottom`, and a
+ * missing `legend` gives an enabled legend at the bottom.
  */
 export function toLegendStyle(legend?: LegendOptions): CartesianWidgetStyle['legend'] {
   if (!legend) return DEFAULT_LEGEND;
@@ -105,6 +115,9 @@ export function toLegendStyle(legend?: LegendOptions): CartesianWidgetStyle['leg
  * Fields not stored in SDK (`inactive`, `ticks`, `labels.rotation`) use Fusion defaults; a
  * widget loaded from Fusion gets its original values back from the partial DTO snapshot
  * (see `applyPartialDtoStyle`).
+ *
+ * @param axisLabel - SDK options for one axis, if any.
+ * @returns A new Fusion axis style; the Fusion defaults when `axisLabel` is missing.
  */
 export function toAxisStyle(axisLabel?: AxisLabel): AxisStyle {
   if (!axisLabel) return { ...DEFAULT_AXIS_STYLE };
@@ -130,6 +143,10 @@ export function toAxisStyle(axisLabel?: AxisLabel): AxisStyle {
 /**
  * Maps SDK series labels to Fusion DTO labels style.
  * For line charts (non-stacked), only enabled and rotation are restored.
+ *
+ * @param seriesLabels - SDK series labels, if any.
+ * @returns Fusion series labels style with `enabled`, `rotation`, affixes and text style; labels
+ * disabled with no rotation when `seriesLabels` is missing.
  */
 export function toSeriesLabelsStyle(
   seriesLabels?: SeriesLabels,
@@ -146,6 +163,9 @@ export function toSeriesLabelsStyle(
 /**
  * Maps SDK navigator options to Fusion DTO navigator style.
  * The `scrollerLocation` option is not written back (it is stored in `widget.options`).
+ *
+ * @param navigator - SDK navigator options, if any.
+ * @returns Fusion navigator style with only `enabled`; disabled when `navigator` is missing.
  */
 export function toNavigatorStyle(navigator?: Navigator): CartesianWidgetStyle['navigator'] {
   if (!navigator) return DEFAULT_NAVIGATOR;
@@ -154,6 +174,7 @@ export function toNavigatorStyle(navigator?: Navigator): CartesianWidgetStyle['n
 
 /** Allowed line width tokens for CartesianWidgetStyle (thin=1, bold=3, thick=5). */
 const LINE_WIDTH_TOKENS = ['thin', 'bold', 'thick'] as const;
+/** Fusion line width preset, written to `style.lineWidth.width`. */
 export type LineWidthToken = (typeof LINE_WIDTH_TOKENS)[number];
 
 const LINE_WIDTH_TOKEN_SET: Set<string> = new Set(LINE_WIDTH_TOKENS);
@@ -165,6 +186,9 @@ function isLineWidthToken(s: string): s is LineWidthToken {
 /**
  * Maps numeric line width to token using thresholds aligned with token semantics
  * (thin=1, bold=3, thick=5).
+ *
+ * @param n - Line width in pixels.
+ * @returns `thin` up to 2 px, `bold` below 5 px, and `thick` from 5 px.
  */
 function numericToLineWidthToken(n: number): LineWidthToken {
   if (n <= 2) return 'thin';
@@ -175,6 +199,10 @@ function numericToLineWidthToken(n: number): LineWidthToken {
 /**
  * Maps SDK line width options to Fusion DTO line width style.
  * Validates string tokens and maps numeric widths to 'thin' | 'bold' | 'thick'.
+ *
+ * @param lineWidth - SDK line width: a preset token or a width in pixels.
+ * @returns Fusion `lineWidth` holding the token, or `undefined` when the width is missing or an
+ * unknown string.
  */
 export function toLineWidthStyle(
   lineWidth?: LineWidth | { width?: string | number },
@@ -193,6 +221,9 @@ export function toLineWidthStyle(
 
 /**
  * Maps CSDK line.width (px) to Fusion lineWidth.customWidth on DTO.
+ *
+ * @param line - SDK line options, if any.
+ * @returns The custom width in pixels, or `undefined` when it is missing or not positive.
  */
 export function toLineCustomWidthStyle(line?: LineOptions): number | undefined {
   const width = line?.width;
@@ -204,6 +235,9 @@ export function toLineCustomWidthStyle(line?: LineOptions): number | undefined {
 
 /**
  * Maps SDK line dash options to Fusion DTO line style.
+ *
+ * @param line - SDK line options, if any.
+ * @returns Fusion `line` holding the dash style, or `undefined` when no dash style is set.
  */
 export function toLineDashStyle(line?: LineOptions): CartesianWidgetStyle['line'] {
   if (!line?.dashStyle) return undefined;
@@ -212,6 +246,10 @@ export function toLineDashStyle(line?: LineOptions): CartesianWidgetStyle['line'
 
 /**
  * Maps SDK markers options to Fusion DTO markers style.
+ *
+ * @param markers - SDK markers options, if any.
+ * @returns Fusion markers style, with `size` defaulting to `small` and `fill` to `filled`, or
+ * `undefined` when `markers` is missing.
  */
 export function toMarkersStyle(markers?: Markers): CartesianWidgetStyle['markers'] {
   if (!markers) return undefined;
@@ -224,6 +262,10 @@ export function toMarkersStyle(markers?: Markers): CartesianWidgetStyle['markers
 
 /**
  * Maps SDK data limits to Fusion DTO data limits.
+ *
+ * @param dataLimits - SDK data limits, if any.
+ * @returns Fusion data limits with the series and categories capacities, or `undefined` when
+ * `dataLimits` is missing.
  */
 export function toDataLimitsStyle(dataLimits?: DataLimits): CartesianWidgetStyle['dataLimits'] {
   if (!dataLimits) return undefined;
@@ -282,8 +324,15 @@ const STACKED100_SUBTYPES: ReadonlySet<WidgetSubtype> = new Set([
 ]);
 
 /**
- * Inverse of {@link extractValueLabelsOptions} for stacked chart subtypes (area, bar, column):
+ * Inverse of `extractValueLabelsOptions` for stacked chart subtypes (area, bar, column):
  * restores Fusion `seriesLabels.labels` (stacked / stackedPercentage / types) from SDK model fields.
+ *
+ * @param widgetSubtype - Fusion widget subtype; a subtype that is not stacked falls back to
+ * `toSeriesLabelsStyle`.
+ * @param seriesLabels - SDK series labels, if any.
+ * @param totalLabels - SDK total labels, if any; totals are written only while series labels are
+ * enabled.
+ * @returns Fusion series labels style for the subtype.
  */
 function toStackedSeriesLabelsStyle(
   widgetSubtype: WidgetSubtype,
@@ -372,7 +421,10 @@ const ALIGNMENT_TO_DTO: Record<AlignmentTypes, LegacyDesignKey> = {
 
 /**
  * Returns true when {@link WidgetModel.styleOptions} carries any widget container / design
- * field that was produced by {@link getFlattenWidgetDesign} (and should be written back).
+ * field that was produced by `getFlattenWidgetDesign` (and should be written back).
+ *
+ * @param styleOptions - Widget style options to inspect.
+ * @returns `true` when any container field, header fields included, is set.
  */
 export function hasWidgetContainerStyleFields(styleOptions: WidgetStyleOptions): boolean {
   if (
@@ -398,10 +450,16 @@ export function hasWidgetContainerStyleFields(styleOptions: WidgetStyleOptions):
 
 /**
  * Rebuilds Fusion `style.widgetDesign` from flattened container options (inverse of
- * {@link getFlattenWidgetDesign}).
+ * `getFlattenWidgetDesign`).
  *
  * Missing fields default to the corresponding values from `themeSettings.widget` so that
  * the resulting {@link WidgetDesign} is always fully populated which is critical for the widget design feature in Fusion.
+ *
+ * @param styleOptions - Widget style options holding the flattened container fields.
+ * @param widgetTheme - Widget theme settings, which fill in the fields the style options leave
+ * unset.
+ * @returns The fully populated Fusion widget design, or `undefined` when the style options carry
+ * no container field.
  */
 export function toWidgetDesign(
   styleOptions: WidgetStyleOptions,
@@ -456,7 +514,7 @@ export function withWidgetDesign(
 
 /**
  * Maps SDK pie chart style options to Fusion PieWidgetStyle (DTO).
- * Inverse of {@link extractPieChartStyleOptions}. The pie model has no navigator, so a
+ * Inverse of `extractPieChartStyleOptions`. The pie model has no navigator, so a
  * default one is written; the original is restored from the partial DTO snapshot.
  *
  * @param styleOptions - Pie style options from WidgetModel.styleOptions.
@@ -480,7 +538,7 @@ export function toPieWidgetStyle(styleOptions: PieStyleOptions): WidgetStyle {
 
 /**
  * Maps SDK indicator style options to Fusion IndicatorWidgetStyle (DTO).
- * Inverse of {@link extractIndicatorChartStyleOptions}. The `inactive` flags and the
+ * Inverse of `extractIndicatorChartStyleOptions`. The `inactive` flags and the
  * `secondaryTitle` component are not in the model, so Fusion defaults are written; the
  * originals are restored from the partial DTO snapshot.
  *
@@ -578,7 +636,7 @@ function toStackedCartesianWidgetStyle(
 
 /**
  * Converts funnel chart style options to Fusion FunnelWidgetStyle DTO.
- * Inverse of {@link extractFunnelChartStyleOptions}.
+ * Inverse of `extractFunnelChartStyleOptions`.
  *
  * @param styleOptions - Funnel style options from WidgetModel.styleOptions.
  * @returns Fusion FunnelWidgetStyle for the widget DTO.
@@ -599,7 +657,7 @@ export function toFunnelWidgetStyle(styleOptions: FunnelStyleOptions): FunnelWid
 
 /**
  * Converts sankey chart style options to Fusion SankeyWidgetStyle DTO.
- * Inverse of {@link extractSankeyChartStyleOptions}.
+ * Inverse of `extractSankeyChartStyleOptions`.
  *
  * @param styleOptions - Sankey style options from WidgetModel.styleOptions.
  * @returns Fusion SankeyWidgetStyle for the widget DTO.
@@ -618,7 +676,7 @@ export function toSankeyWidgetStyle(styleOptions: SankeyStyleOptions): SankeyWid
 
 /**
  * Converts kpi chart style options to Fusion KpiWidgetStyle DTO.
- * Inverse of {@link extractKpiChartStyleOptions}. Carries every style group whole, including
+ * Inverse of `extractKpiChartStyleOptions`. Carries every style group whole, including
  * fields with no Design control — see {@link KpiWidgetStyle}.
  *
  * `valueMode` lives on {@link KpiChartDataOptions} in the WidgetModel rather than on
@@ -650,7 +708,7 @@ export function toKpiWidgetStyle(
 
 /**
  * Converts treemap chart style options to Fusion TreemapWidgetStyle DTO.
- * Inverse of {@link extractTreemapChartStyleOptions}.
+ * Inverse of `extractTreemapChartStyleOptions`.
  *
  * @param styleOptions - Treemap style options from WidgetModel.styleOptions.
  * @returns Fusion TreemapWidgetStyle for the widget DTO.
@@ -668,7 +726,7 @@ export function toTreemapWidgetStyle(styleOptions: TreemapStyleOptions): Treemap
 
 /**
  * Converts sunburst chart style options to Fusion SunburstWidgetStyle DTO.
- * Inverse of {@link extractSunburstChartStyleOptions}.
+ * Inverse of `extractSunburstChartStyleOptions`.
  *
  * @param styleOptions - Sunburst style options from WidgetModel.styleOptions.
  * @returns Fusion SunburstWidgetStyle for the widget DTO.
@@ -731,6 +789,10 @@ export function toPolarWidgetStyle(styleOptions: PolarStyleOptions): PolarWidget
 /**
  * Maps SDK scatter marker size to Fusion DTO marker size style.
  * Inverse of the extraction performed by `extractScatterChartStyleOptions`.
+ *
+ * @param markerSize - SDK scatter marker size, if any.
+ * @returns Fusion marker size with the default, min and max sizes, or `undefined` when
+ * `markerSize` is missing.
  */
 export function toScatterMarkerSizeStyle(
   markerSize?: ScatterStyleOptions['markerSize'],
@@ -804,8 +866,11 @@ export function toScattermapWidgetStyle(
 /**
  * Maps an SDK areamap `mapType` to the Fusion widget subtype used as the DTO
  * `subtype` field. Inverse of the `subtype → mapType` mapping performed by
- * {@link extractAreamapChartStyleOptions}. Defaults to `areamap/world` when
+ * `extractAreamapChartStyleOptions`. Defaults to `areamap/world` when
  * `mapType` is unset or unrecognized — matching Fusion default.
+ *
+ * @param mapType - SDK area map type, if any.
+ * @returns `areamap/usa` for `usa`, else `areamap/world`.
  */
 export function toAreamapSubtype(mapType?: AreamapType): 'areamap/world' | 'areamap/usa' {
   return mapType === 'usa' ? 'areamap/usa' : 'areamap/world';
@@ -815,6 +880,9 @@ export function toAreamapSubtype(mapType?: AreamapType): 'areamap/world' | 'area
  * Maps an SDK {@link BoxWhiskerType} to the Fusion `style.whisker` flag object —
  * exactly one of `'whisker/iqr' | 'whisker/extremums' | 'whisker/deviation'` is
  * true. Inverse of `extractBoxplotBoxType`.
+ *
+ * @param boxType - SDK whisker algorithm.
+ * @returns Fusion whisker flags, with only the flag of `boxType` set to `true`.
  */
 function toBoxplotWhiskerStyle(boxType: BoxWhiskerType): BoxplotWidgetStyle['whisker'] {
   return {
@@ -862,7 +930,7 @@ export function toBoxplotWidgetStyle(
 
 /**
  * Converts calendar-heatmap style options to Fusion CalendarHeatmapWidgetStyle DTO.
- * Inverse of {@link extractCalendarHeatmapChartStyleOptions}.
+ * Inverse of `extractCalendarHeatmapChartStyleOptions`.
  *
  * Only the fields the inverse extractor reads are round-trippable. Cosmetic fields
  * that the extractor synthesizes from {@link CALENDAR_HEATMAP_DEFAULTS}
@@ -980,7 +1048,7 @@ function toTableBordersMode(
 
 /**
  * Converts pivot table style options to Fusion PivotWidgetStyle DTO.
- * Inverse of {@link extractPivotTableStyleOptions}.
+ * Inverse of `extractPivotTableStyleOptions`.
  *
  * Grand totals come from {@link PivotTableDataOptions.grandTotals} in the WidgetModel, not
  * from `styleOptions`, so they are passed in separately.

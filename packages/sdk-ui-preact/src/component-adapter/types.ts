@@ -13,13 +13,31 @@ import { type VNode } from 'preact';
  */
 export type PreactNode = ReactNode;
 
+/**
+ * Props a context connector supplies to its context provider component. Untyped, because each
+ * connector feeds a different provider.
+ */
 export type ContextData = any;
+
+/**
+ * Function that creates a Preact element on demand.
+ */
 export type ComponentBuilder = () => VNode;
+
+/**
+ * State the component adapter keeps for one context connector: whether its provider props have
+ * arrived yet, and their latest value. The component renders only once every context is ready.
+ */
 export type Context = {
   isReady: boolean;
   data?: ContextData;
   error?: Error;
 };
+
+/**
+ * Any hook function, whatever its parameters and result.
+ */
 export type AnyHookFunction = (...args: any[]) => any;
+
 /** @internal */
 export type AnyComponentFunction<P = any> = (props: P) => any;

@@ -13,7 +13,9 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
+import type { PivotTableWidgetProps } from '@/domains/widgets/components/pivot-table-widget/types';
 import { i18nextInstance } from '@/infra/translation/initialize-i18n';
+import type { PivotTableProps } from '@/props';
 
 import { QueryDefinition } from './query-definition';
 import { QueryPill } from './query-pill';
@@ -564,6 +566,182 @@ describe('QueryDefinition', () => {
     expect(screen.getByText('Revenue')).toBeInTheDocument();
     expect(screen.getByText('Revenue trend')).toBeInTheDocument();
     expect(screen.getByText('Revenue forecast')).toBeInTheDocument();
+  });
+
+  describe('pivot table props', () => {
+    const category = createAttribute({
+      name: 'Category',
+      type: 'text-attribute',
+      expression: '[Category.Category]',
+    });
+    const brand = createAttribute({
+      name: 'Brand',
+      type: 'text-attribute',
+      expression: '[Brand.Brand]',
+    });
+    const gender = createAttribute({
+      name: 'Gender',
+      type: 'text-attribute',
+      expression: '[Commerce.Gender]',
+    });
+    const revenue = measureFactory.sum(
+      createAttribute({
+        name: 'Revenue',
+        type: 'numeric-attribute',
+        expression: '[Commerce.Revenue]',
+      }),
+      'Total Revenue',
+    );
+    const quantity = measureFactory.sum(
+      createAttribute({
+        name: 'Quantity',
+        type: 'numeric-attribute',
+        expression: '[Commerce.Quantity]',
+      }),
+      'Total Quantity',
+    );
+    const dataOptions: PivotTableProps['dataOptions'] = {
+      // A styled column and a bare one: both are valid pivot fields.
+      rows: [{ column: category, includeSubTotals: true }, brand],
+      columns: [{ column: gender }],
+      values: [{ column: revenue, dataBars: true }, quantity],
+      grandTotals: { rows: true, columns: true },
+    };
+    const filters = [filterFactory.members(gender, ['Female'])];
+
+    // The whole row as text: 2 values, "by", 2 row fields, 1 column field, "where", 1 filter.
+    const PILLS_IN_ORDER = 'Total revenueTotal quantitybyCategoryBrandGenderwhereGender: Female';
+
+    it('renders the values, then the row and column fields, then the filters', () => {
+      const pivotTableProps: PivotTableProps = {
+        dataSet: 'Sample ECommerce',
+        dataOptions,
+        filters,
+        styleOptions: { rowsPerPage: 25 },
+      };
+      const { container } = renderWithI18n(
+        <QueryDefinition query={pivotTableProps} maxPillLength={0} maxVisiblePills={10} />,
+      );
+      expect(container.textContent).toBe(PILLS_IN_ORDER);
+      expect(screen.getByText('by')).toBeInTheDocument();
+      expect(screen.getByText('where')).toBeInTheDocument();
+    });
+
+    it('renders the same pills from pivot table widget props (dataSource, not dataSet)', () => {
+      const fromComponentProps = renderWithI18n(
+        <QueryDefinition
+          query={{ dataSet: 'Sample ECommerce', dataOptions, filters }}
+          maxPillLength={0}
+          maxVisiblePills={10}
+        />,
+      );
+      const expectedText = fromComponentProps.container.textContent;
+      fromComponentProps.unmount();
+
+      // The shape a host keeps for a pivot table widget.
+      const pivotTableWidgetProps: PivotTableWidgetProps & { id: string; widgetType: 'pivot' } = {
+        id: 'widget-1',
+        widgetType: 'pivot',
+        title: 'Revenue by category and gender',
+        dataSource: 'Sample ECommerce',
+        dataOptions,
+        filters,
+        styleOptions: { rowsPerPage: 25 },
+      };
+      const { container } = renderWithI18n(
+        <QueryDefinition query={pivotTableWidgetProps} maxPillLength={0} maxVisiblePills={10} />,
+      );
+      expect(expectedText).toBe(PILLS_IN_ORDER);
+      expect(container.textContent).toBe(PILLS_IN_ORDER);
+    });
+
+    it('renders a pivot table with row fields only, with no connector', () => {
+      renderWithI18n(<QueryDefinition query={{ dataOptions: { rows: [category] } }} />);
+      expect(screen.getByText('Category')).toBeInTheDocument();
+      expect(screen.queryByText('by')).not.toBeInTheDocument();
+      expect(screen.queryByText('where')).not.toBeInTheDocument();
+    });
+
+    it('renders filter relations of a pivot table', () => {
+      const relations = filterFactory.logic.or(
+        filterFactory.members(gender, ['Female']),
+        filterFactory.members(category, ['Bikes']),
+      );
+      const { container } = renderWithI18n(
+        <QueryDefinition
+          query={{ dataOptions: { rows: [category], values: [revenue] }, filters: relations }}
+          maxPillLength={0}
+          maxVisiblePills={10}
+        />,
+      );
+      expect(container.textContent).toBe(
+        'Total revenuebyCategorywhere(Gender: FemaleORCategory: Bikes)',
+      );
+    });
+
+    it('reads an input whose dataOptions is undefined as query params, without throwing', () => {
+      // What `{ dataSource, dataOptions: widget?.dataOptions }` gives while the widget is not there yet.
+      const noDataOptionsYet = { dataSource: 'Sample ECommerce', dataOptions: undefined };
+      const { container, unmount } = renderWithI18n(<QueryDefinition query={noDataOptionsYet} />);
+      expect(container.firstChild).toBeNull();
+      unmount();
+
+      const filtersOnly = { filters, dataOptions: undefined };
+      const second = renderWithI18n(<QueryDefinition query={filtersOnly} maxPillLength={0} />);
+      expect(second.container.textContent).toBe('Gender: Female');
+    });
+
+    it('reads an input with dimensions or measures as query params, even with dataOptions beside them', () => {
+      const pivotDataOptions = { rows: [brand], values: [quantity] };
+      const both = { dimensions: [category], measures: [revenue], dataOptions: pivotDataOptions };
+      const first = renderWithI18n(<QueryDefinition query={both} maxPillLength={0} />);
+      expect(first.container.textContent).toBe('Total revenuebyCategory');
+      first.unmount();
+
+      const dimensionsOnly = { dimensions: [category], dataOptions: pivotDataOptions };
+      const second = renderWithI18n(<QueryDefinition query={dimensionsOnly} maxPillLength={0} />);
+      expect(second.container.textContent).toBe('Category');
+      second.unmount();
+
+      const measuresOnly = { measures: [revenue], dataOptions: pivotDataOptions };
+      const third = renderWithI18n(<QueryDefinition query={measuresOnly} maxPillLength={0} />);
+      expect(third.container.textContent).toBe('Total revenue');
+    });
+
+    it('does not read a widget of another kind as a pivot table: only its filters show', () => {
+      const customWidgetProps = {
+        id: 'widget-2',
+        widgetType: 'custom',
+        customWidgetType: 'histogram',
+        dataSource: 'Sample ECommerce',
+        dataOptions: { rows: [brand], values: [quantity] },
+        filters,
+      };
+      const { container } = renderWithI18n(
+        <QueryDefinition query={customWidgetProps} maxPillLength={0} />,
+      );
+      expect(container.textContent).toBe('Gender: Female');
+    });
+
+    it('returns null for a pivot table with no fields and no filters', () => {
+      const { container } = renderWithI18n(<QueryDefinition query={{ dataOptions: {} }} />);
+      expect(container.firstChild).toBeNull();
+    });
+
+    it('still reads a table chart as a chart: its measure column stays a measure', () => {
+      // A table chart has `dataOptions.columns` too. Read as a pivot table, both columns would be
+      // dimensions and no "by" would separate the measure from the dimension.
+      const { container } = renderWithI18n(
+        <QueryDefinition
+          query={{
+            chartType: 'table',
+            dataOptions: { columns: [{ column: category }, { column: revenue }] },
+          }}
+          maxPillLength={0}
+        />,
+      );
+      expect(container.textContent).toMatch(/Total revenue.*by.*Category/);
+    });
   });
 
   it('appends a custom grouped filter pill after query chips', async () => {

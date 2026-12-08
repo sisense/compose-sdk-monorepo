@@ -15,7 +15,7 @@ Forecast formula options.
 **confidenceInterval**?: `number`
 
 Confidence interval showing the probabilistic upper and lower limits of the
-forecasted series according to the uncertainty level. The valid range is (0.8 <= X < 1).
+forecasted series according to the uncertainty level. The valid range is `0.8 <= X < 1`.
 
 #### Default Value
 

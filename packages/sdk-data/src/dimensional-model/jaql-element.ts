@@ -92,6 +92,8 @@ export class JaqlElement extends DimensionalElement {
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns The base element JSON plus the source `metadataItem` and the element `type`.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -110,6 +112,11 @@ const toMetadataType: Record<DataType, string> = {
 } as const;
 
 /**
+ * Checks whether the given value is a {@link JaqlElement}.
+ *
+ * @param v - The value to check.
+ * @returns `true` when the value's `__serializable` marker is `'JaqlElement'`; a falsy `v` is
+ *   returned as is.
  * @internal
  */
 export const isJaqlElement = (v: AnyObject): v is JaqlElement => {

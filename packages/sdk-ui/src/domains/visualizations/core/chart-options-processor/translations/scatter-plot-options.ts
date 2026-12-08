@@ -19,6 +19,7 @@ export type ScatterMarkerSize = {
   scatterBubbleMaxSize: number;
 };
 
+/** Highcharts `plotOptions.bubble` section of a scatter chart; sizes are in px. */
 export type ScatterBubbleOptions = {
   animation: boolean;
   maxSize: number;
@@ -31,6 +32,10 @@ export const defaultScatterMarkerSize: ScatterMarkerSize = {
   scatterBubbleMaxSize: 48,
 };
 
+/**
+ * The `this` context of a scatter chart data label formatter: a data point context whose point
+ * carries the formatted scatter values in `custom`.
+ */
 export type ScatterChartHighchartsDataPointContext = HighchartsDataPointContext & {
   point: {
     custom?: ScatterCustomPointOptions;
@@ -112,6 +117,16 @@ const getScatterMarkerSizeSettings = (
   };
 };
 
+/**
+ * Builds the Highcharts `plotOptions.bubble` and `plotOptions.series` sections of a scatter chart.
+ * Bubble sizes range between the bubble minimum and maximum when a size measure is set, and are
+ * all the default size otherwise. The data labels show the first measure among Y, X, size and
+ * color, with its number format.
+ *
+ * @param chartDesignOptions - The scatter design options: marker sizes and series labels.
+ * @param dataOptions - The scatter data options.
+ * @returns The plot options, with the `bubble` and `series` sections set.
+ */
 export const getScatterPlotOptions = (
   chartDesignOptions: ScatterChartDesignOptions,
   dataOptions: ScatterChartDataOptionsInternal,

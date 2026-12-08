@@ -16,12 +16,17 @@ import { legacyOptionsToThemeSettingsDictionary } from './legacy-chart-options-t
 import { overrideWithThemeSettings } from './override-with-theme-settings';
 import { getValueColorOptions, overrideWithValueColor } from './override-with-value-color';
 
+/** The data and theme an indicator's drawing options are derived from. */
 export type ChartRenderingOptions = {
   chartData: IndicatorChartData;
   dataOptions: IndicatorChartDataOptions;
   themeSettings?: ThemeSettings;
 };
 
+/**
+ * The indicator type to build drawing options for, and whether the ticker view is forced. A gauge
+ * can also set the ticker bar height.
+ */
 export type IndicatorTypeOptions =
   | {
       type: Exclude<IndicatorStyleType, 'numeric'>;
@@ -34,6 +39,14 @@ export type IndicatorTypeOptions =
       forceTickerView: boolean;
     };
 
+/**
+ * Builds the drawing options of the legacy indicator renderer: the defaults of the indicator type,
+ * overridden by the theme settings and by the color of the value measure.
+ *
+ * @param typeOptions - The indicator type and its ticker view settings.
+ * @param chartRenderingOptions - The chart data, data options and theme settings.
+ * @returns The drawing options for the indicator type.
+ */
 export const createIndicatorLegacyChartOptions = (
   typeOptions: IndicatorTypeOptions,
   chartRenderingOptions: ChartRenderingOptions,

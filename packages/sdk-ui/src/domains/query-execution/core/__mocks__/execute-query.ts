@@ -1,14 +1,16 @@
-export const executeQuery = vi.fn();
-export const executeQueryWithCache = vi.fn();
-export const clearExecuteQueryCache = vi.fn();
-export const createExecuteQueryCacheKey = vi.fn();
-export const executeRowCountQuery = vi.fn();
-export const executeQueryWithRowCount = vi.fn();
-export const clearRowCountQueryCache = vi.fn();
-export const createRowCountQueryCacheKey = vi.fn();
-export const executeCsvQuery = vi.fn();
-export const executePivotQuery = vi.fn();
-export const startPivotQuery = vi.fn((...args: unknown[]) => ({
+import type { Mock } from 'vitest';
+
+export const executeQuery: Mock = vi.fn();
+export const executeQueryWithCache: Mock = vi.fn();
+export const clearExecuteQueryCache: Mock = vi.fn();
+export const createExecuteQueryCacheKey: Mock = vi.fn();
+export const executeRowCountQuery: Mock = vi.fn();
+export const executeQueryWithRowCount: Mock = vi.fn();
+export const clearRowCountQueryCache: Mock = vi.fn();
+export const createRowCountQueryCacheKey: Mock = vi.fn();
+export const executeCsvQuery: Mock = vi.fn();
+export const executePivotQuery: Mock = vi.fn();
+export const startPivotQuery: Mock = vi.fn((...args: unknown[]) => ({
   resultPromise: executePivotQuery(...args),
   cancel: vi.fn(() => Promise.resolve()),
 }));

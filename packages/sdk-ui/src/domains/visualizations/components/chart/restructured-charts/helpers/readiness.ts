@@ -8,12 +8,8 @@ import type { ChartReadinessState } from '../types.js';
  * @param state - Current loading and data signals.
  * @returns `true` when the chart settles on an empty state rather than a rendered chart.
  */
-function isSettledOnEmptyState({
-  chartType,
-  isLoading,
-  hasNoDimensions,
-  chartData,
-}: ChartReadinessState): boolean {
+function isSettledOnEmptyState(state: ChartReadinessState): boolean {
+  const { chartType, isLoading, hasNoDimensions, chartData } = state;
   return !isLoading && (hasNoDimensions || (!!chartData && hasNoResults(chartType, chartData)));
 }
 

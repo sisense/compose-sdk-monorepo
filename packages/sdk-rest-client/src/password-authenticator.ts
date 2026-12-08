@@ -6,6 +6,12 @@ import { appendHeaders } from './helpers.js';
 import { getErrorInterceptor } from './interceptors.js';
 import type { Authenticator } from './interfaces.js';
 
+/**
+ * Authenticates with a username and password through the `api/v1/authentication/login` endpoint,
+ * then sends the returned access token as an `Authorization: Bearer <token>` header.
+ *
+ * The login request is made only once; later `authenticate()` calls return the same result.
+ */
 export class PasswordAuthenticator extends BaseAuthenticator {
   private readonly url: string;
 
@@ -60,6 +66,7 @@ export class PasswordAuthenticator extends BaseAuthenticator {
 /**
  * Checks if an authenticator is a PasswordAuthenticator.
  * @param authenticator - The authenticator to check.
+ * @returns `true` when the authenticator's `type` is `'password'`.
  * @internal
  */
 export function isPasswordAuthenticator(

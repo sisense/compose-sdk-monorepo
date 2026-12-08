@@ -72,26 +72,27 @@ export type DatePickerFilterProps = FieldOwnProps & {
  * @param props - The chosen dates, the selection mode and the data bounds.
  * @returns The field and, while open, its calendar panel.
  */
-export function DatePickerFilter({
-  value,
-  onChange,
-  multiselect = false,
-  earliestData,
-  latestData,
-  open,
-  onOpenChange,
-  today,
-  id,
-  label,
-  error,
-  disabled,
-  state,
-  size,
-  radius,
-  width,
-  controlStyle,
-  className,
-}: DatePickerFilterProps) {
+export function DatePickerFilter(props: DatePickerFilterProps) {
+  const {
+    value,
+    onChange,
+    multiselect = false,
+    earliestData,
+    latestData,
+    open,
+    onOpenChange,
+    today,
+    id,
+    label,
+    error,
+    disabled,
+    state,
+    size,
+    radius,
+    width,
+    controlStyle,
+    className,
+  } = props;
   const { t } = useTranslation();
   const { mask, locale } = useDateMask();
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
@@ -240,7 +241,12 @@ export function DatePickerFilter({
     ? t('filterWidget.calendar.chooseDates')
     : t('filterWidget.calendar.chooseDate');
 
-  /** The calendar on the panel surface, footer under it — the popover both modes open. */
+  /**
+   * The calendar on the panel surface, footer under it — the popover both modes open.
+   *
+   * @param calendar - The calendar grid for the current mode, placed above the footer.
+   * @returns The non-modal dialog panel, with arrow-key travel between grid and footer.
+   */
   const panelShell = (calendar: ReactNode) => (
     <Panel
       data-testid="filter-widget-date-panel"

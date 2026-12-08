@@ -1,9 +1,12 @@
 import type { Filter } from '@sisense/sdk-data';
-import { createFilterFromJaql } from '@sisense/sdk-data';
+import { createFilterFromJaql, filterFactory } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
+
+import * as DM from '@/__test-helpers__/sample-ecommerce';
 
 import {
   getConfigWithUpdatedDeactivated,
+  getDeactivatedMembers,
   getMembersWithDeactivated,
   getMembersWithoutDeactivated,
   withMembersLimitedToSelectionMode,
@@ -40,6 +43,20 @@ describe('filter-editor-popover sections utils', () => {
 
     it('leaves string members untouched', () => {
       expect(getMembersWithDeactivated(createMembersFilterFromJaql(['0-18']))).toEqual(['0-18']);
+    });
+  });
+
+  describe('getDeactivatedMembers', () => {
+    it('returns numeric deactivated JAQL members as strings', () => {
+      expect(getDeactivatedMembers(createMembersFilterFromJaql([4], [18]))).toEqual(['18']);
+    });
+
+    it('returns an empty array for a members filter with no deactivated members', () => {
+      expect(getDeactivatedMembers(createMembersFilterFromJaql(['0-18']))).toEqual([]);
+    });
+
+    it('returns an empty array for a filter that is not a members filter', () => {
+      expect(getDeactivatedMembers(filterFactory.contains(DM.Commerce.AgeRange, '1'))).toEqual([]);
     });
   });
 

@@ -28,6 +28,10 @@ import {
 
 /**
  * Translates categorical chart data options to internal format.
+ *
+ * @param dataOptions - Public categorical data options.
+ * @returns The internal data options: the normalized `value` columns become `y` and the
+ *   normalized `category` columns become `breakBy`.
  */
 export function translateCategoricalDataOptionsToInternal(
   dataOptions: CategoricalChartDataOptions,
@@ -41,6 +45,9 @@ export function translateCategoricalDataOptionsToInternal(
 
 /**
  * Gets attributes from categorical chart data options.
+ *
+ * @param internalDataOptions - Internal categorical data options.
+ * @returns The attributes of the `breakBy` (category) columns, used to build the query.
  */
 export function getCategoricalAttributes(
   internalDataOptions: CategoricalChartDataOptionsInternal,
@@ -50,6 +57,9 @@ export function getCategoricalAttributes(
 
 /**
  * Gets measures from categorical chart data options.
+ *
+ * @param internalDataOptions - Internal categorical data options.
+ * @returns The measures of the `y` (value) columns, used to build the query.
  */
 export function getCategoricalMeasures(
   internalDataOptions: CategoricalChartDataOptionsInternal,
@@ -59,6 +69,9 @@ export function getCategoricalMeasures(
 
 /**
  * Type guard to check if data options are categorical chart data options.
+ *
+ * @param dataOptions - Public chart data options of any chart type.
+ * @returns `true` when both `category` and `value` are arrays.
  */
 export function isCategoricalChartDataOptions(
   dataOptions: ChartDataOptions,
@@ -73,6 +86,10 @@ export function isCategoricalChartDataOptions(
 
 /**
  * Type guard to check if internal data options are categorical chart data options.
+ *
+ * @param dataOptions - Internal chart data options of any chart type.
+ * @returns `true` when every `y` entry holds a measure column and every `breakBy` entry is a
+ *   styled column.
  */
 export function isCategoricalChartDataOptionsInternal(
   dataOptions: ChartDataOptionsInternal,
@@ -90,6 +107,9 @@ export function isCategoricalChartDataOptionsInternal(
 
 /**
  * Returns the column from the styled column.
+ *
+ * @param styledColumn - Column wrapped with its style settings.
+ * @returns The bare column, without the style settings.
  */
 function getColumn(
   styledColumn: StyledColumn | StyledMeasureColumn,
@@ -99,6 +119,9 @@ function getColumn(
 
 /**
  * Checks if the column is an attribute column.
+ *
+ * @param column - Measure or attribute column.
+ * @returns `true` when the column is not a measure column.
  */
 function isAttributeColumn(
   column: MeasureColumn | CalculatedMeasureColumn | Column,
@@ -106,12 +129,29 @@ function isAttributeColumn(
   return !isMeasureColumn(column);
 }
 
-export function withDataOptionsLimitations({
-  maxCategories,
-  maxValues,
-}: {
+/**
+ * Column limits of {@link withDataOptionsLimitations}.
+ */
+type DataOptionsLimits = {
+  /** The maximum number of `category` columns kept. */
   maxCategories: number;
+  /** The maximum number of `value` columns kept. */
   maxValues: number;
-}): (dataOptions: CategoricalChartDataOptions) => CategoricalChartDataOptions {
+};
+
+/**
+ * Creates a transformer that caps the number of category and value columns of a chart.
+ *
+ * Extra columns are dropped from the end, and a console warning names the limit.
+ *
+ * @param limits - Limits to apply: `maxCategories` is the maximum number of `category`
+ *   columns and `maxValues` the maximum number of `value` columns kept.
+ * @returns A transformer that returns a copy of the data options with only the first
+ *   `maxCategories` categories and the first `maxValues` values.
+ */
+export function withDataOptionsLimitations(
+  limits: DataOptionsLimits,
+): (dataOptions: CategoricalChartDataOptions) => CategoricalChartDataOptions {
+  const { maxCategories, maxValues } = limits;
   return flow(withCategoryLimitation(maxCategories), withValueLimitation(maxValues));
 }

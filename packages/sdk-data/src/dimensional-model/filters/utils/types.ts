@@ -5,8 +5,13 @@ type RequireOnlyOne<T, Keys extends keyof T = keyof T> = Pick<T, Exclude<keyof T
     [K in Keys]-?: Required<Pick<T, K>> & Partial<Record<Exclude<Keys, K>, undefined>>;
   }[Keys];
 
+/**
+ * Formula context of a filter JAQL, mapping each bracketed context key to the (partial) JAQL
+ * it references.
+ */
 export type JaqlContext = Record<string, Partial<FilterJaqlInternal>>;
 
+/** Identifier string, such as the address of a JAQL data source. */
 export type Id = string;
 
 /**
@@ -34,6 +39,9 @@ export type JaqlDataSource = {
  */
 export type JaqlDataSourceForDto = JaqlDataSource & { id: string; address?: string };
 
+/**
+ * Filter kinds that apply to any data type, as classified from a filter JAQL.
+ */
 export enum GeneralFilterType {
   INCLUDE_ALL = 'INCLUDE_ALL',
   ADVANCED = 'ADVANCED',
@@ -42,17 +50,23 @@ export enum GeneralFilterType {
   SPECIFIC_ITEMS = 'SPECIFIC_ITEMS',
 }
 
+/** Filter kinds that apply only to date-time attributes. */
 export enum DateTimeFilterType {
   PERIOD = 'PERIOD',
   DATE_RANGE = 'DATE_RANGE',
 }
 
+/** Filter kinds that apply only to numeric attributes. */
 export enum NumericFilterType {
   NUMERIC_RANGE = 'NUMERIC_RANGE',
 }
 
+/** Any filter kind a filter JAQL can be classified as. */
 export type FilterType = GeneralFilterType | DateTimeFilterType | NumericFilterType;
 
+/**
+ * Properties shared by every filter JAQL shape, including the classified `filterType`.
+ */
 export interface BaseFilterJaql {
   filterType?: FilterType;
   custom?: boolean;
@@ -62,11 +76,17 @@ export interface BaseFilterJaql {
   isEmpty?: boolean;
 }
 
+/** JAQL of a filter that includes all members (no filtering). */
 export interface IncludeAllFilterJaql extends BaseFilterJaql {
   all: boolean;
 }
 
+/**
+ * Relative period window: `count` periods, shifted by `offset` periods from the `anchor` date
+ * (today when omitted).
+ */
 export type PeriodFilterDetails = { count: number; offset: number; anchor?: string };
+/** All options of a relative period filter JAQL, before restricting it to one direction. */
 export interface PeriodFilterJaqlOptions extends BaseFilterJaql {
   last: PeriodFilterDetails;
   next: PeriodFilterDetails;
@@ -75,18 +95,26 @@ export interface PeriodFilterJaqlOptions extends BaseFilterJaql {
   // as no jaql property is defined for 'last + current period'
   isNotCurrentPeriod?: boolean;
 }
+/**
+ * JAQL of a relative period filter, which sets exactly one of `last` or `next`.
+ */
 export type PeriodFilterJaql = RequireOnlyOne<PeriodFilterJaqlOptions, 'last' | 'next'>;
 
+/** JAQL of a range filter. Its `from` and `to` bounds (dates or numbers) are both optional. */
 export interface RangeFilterJaql extends BaseFilterJaql {
   from?: string | number;
   to?: string | number;
   multiSelection?: boolean;
 }
 
+/** JAQL of a custom formula, optionally with the context its bracketed keys reference. */
 export type CustomFormulaJaql =
   | (FormulaJaql & { context?: FormulaJaql | FormulaContext })
   | FormulaContext;
 
+/**
+ * JAQL of the measure a ranking (`top` / `bottom`) condition filter ranks members by.
+ */
 export type RankingFilterJaql = {
   agg: string;
   column: string;
@@ -97,6 +125,9 @@ export type RankingFilterJaql = {
   table: string;
 };
 
+/**
+ * JAQL of an explicit member selection, with optional excluded members and a turned-off flag.
+ */
 export type FilterMultiSelectJaql = {
   explicit?: boolean;
   multiSelection: boolean;
@@ -108,8 +139,12 @@ export type FilterMultiSelectJaql = {
   };
 };
 
+/** JAQL combining several condition filters with `or` / `and`. */
 export type FilterMultipleConditionJaql = { or: ConditionFilterJaql[]; and: ConditionFilterJaql[] };
 
+/**
+ * All options a condition filter JAQL can carry, before restricting it to a single condition.
+ */
 export type ConditionFilterJaqlOptions = BaseFilterJaql & {
   top: number;
   bottom: number;
@@ -161,10 +196,13 @@ export type ConditionFilterJaql = RequireOnlyOne<
   | 'and'
 >;
 
+/** JAQL of a filter whose shape could not be classified. */
 export type InvalidTypeFilterJaql = BaseFilterJaql;
 
+/** JAQL of a filter that selects specific members. */
 export type SpecificItemsFilterJaql = BaseFilterJaql & FilterMultiSelectJaql;
 
+/** Any of the filter JAQL shapes nested under the `filter` property of a JAQL. */
 export type AnyTypeFilterJaql =
   | IncludeAllFilterJaql
   | PeriodFilterJaql
@@ -173,6 +211,7 @@ export type AnyTypeFilterJaql =
   | InvalidTypeFilterJaql
   | SpecificItemsFilterJaql;
 
+/** Granularity level of a date-time attribute in a filter JAQL. */
 export enum DatetimeLevel {
   YEARS = 'years',
   QUARTERS = 'quarters',
@@ -183,6 +222,9 @@ export enum DatetimeLevel {
   MINUTES = 'minutes',
 }
 
+/**
+ * JAQL of a filter as stored in a widget or dashboard: the target column and its nested `filter`.
+ */
 export type FilterJaqlInternal = {
   title: string;
   column: string;
@@ -205,32 +247,46 @@ export type FilterJaqlInternal = {
   agg?: string;
 };
 
+/**
+ * Data type of the filtered attribute, which decides how an ambiguous filter JAQL is classified.
+ */
 export enum FilterModalType {
   DATE_TIME = 'datetime',
   NUMERIC = 'numeric',
   TEXT = 'text',
 }
 
+/** Extra properties a background filter JAQL can carry next to its filter shape. */
 export type BackgroundFilterExtraProps = { level?: DatetimeLevel; turnedOff?: boolean };
 
+/** Wrapper holding the filter JAQL of a background filter. */
 export type BackgroundFilter = {
   filter?: AnyTypeFilterJaql & BackgroundFilterExtraProps;
 };
 
+/**
+ * A filter JAQL with an optional classified `filterType`, plus a date filter's date-time level.
+ */
 export type FilterJaqlWrapperWithType = {
   filter: AnyTypeFilterJaql & BackgroundFilter;
   level?: DatetimeLevel;
   agg?: string;
 };
 
+/**
+ * Minute bucket sizes that have no matching filter UI; a minutes-level filter using one is
+ * classified as an advanced filter.
+ */
 export const nonSupportedMinutesBuckets = ['1', '30'];
 
+/** All filter kinds, merged from the general, date-time and numeric enums. */
 export const FILTER_TYPES = {
   ...GeneralFilterType,
   ...DateTimeFilterType,
   ...NumericFilterType,
 };
 
+/** Maps each filter kind that has a dedicated JAQL shape to that shape. */
 export type FilterJaqlByTypeMap = {
   [FILTER_TYPES.INCLUDE_ALL]: IncludeAllFilterJaql;
   [FILTER_TYPES.PERIOD]: PeriodFilterJaql;
@@ -240,6 +296,7 @@ export type FilterJaqlByTypeMap = {
   [FILTER_TYPES.SPECIFIC_ITEMS]: SpecificItemsFilterJaql;
 };
 
+/** Default JAQL for each filter kind in {@link FilterJaqlByTypeMap}. */
 export const DEFAULT_FILTER_JAQL_BY_TYPE_MAP: FilterJaqlByTypeMap = {
   [FILTER_TYPES.INCLUDE_ALL]: {
     all: true,
@@ -270,11 +327,18 @@ export const DEFAULT_FILTER_JAQL_BY_TYPE_MAP: FilterJaqlByTypeMap = {
   },
 };
 
+/**
+ * Fallback used when a filter JAQL has no nested `filter`: include all members, at the years level.
+ */
 export const DEFAULT_FILTER_JAQL_WRAPPER: FilterJaqlWrapperWithType = {
   filter: DEFAULT_FILTER_JAQL_BY_TYPE_MAP.INCLUDE_ALL,
   level: DatetimeLevel.YEARS,
 };
 
+/**
+ * Condition operator detected on a condition filter JAQL. Most values are the JAQL key that
+ * carries the operand; `NONE` means no condition was detected.
+ */
 export enum ConditionFilterType {
   IS = 'members',
   IS_NOT = 'exclude',

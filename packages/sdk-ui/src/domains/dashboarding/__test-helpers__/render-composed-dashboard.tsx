@@ -15,8 +15,11 @@ import { WidgetHeaderMenuTargets } from '@/domains/widgets/shared/widget-header/
 import { WidgetDefinitionRegistryProvider } from '@/domains/widgets/widget-definitions';
 import { BUILT_IN_WIDGET_DEFINITIONS } from '@/domains/widgets/widget-definitions/built-in-definitions';
 import type { ErasedWidgetDefinition } from '@/domains/widgets/widget-definitions/types';
+import type { AppSettings } from '@/infra/app/settings/settings';
+import type { ClientApplication } from '@/infra/app/types';
 import { MenuProvider } from '@/infra/contexts/menu-provider/menu-provider';
 import { ModalProvider } from '@/infra/contexts/modal-provider/modal-provider.js';
+import { SisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 import { type Module, ModuleProvider } from '@/infra/modules';
 
 /**
@@ -28,6 +31,8 @@ export type RenderComposedDashboardOptions = UseComposedDashboardOptions & {
   modules?: Module[];
   /** Plugin widget definitions registered next to the built-in ones. */
   definitions?: readonly ErasedWidgetDefinition[];
+  /** Settings of a Sisense application the hook runs in; without them there is no application. */
+  appSettings?: Partial<AppSettings>;
 };
 
 type HookProps<D> = { dashboard: D; hookOptions: UseComposedDashboardOptions };
@@ -43,9 +48,10 @@ type HookProps<D> = { dashboard: D; hookOptions: UseComposedDashboardOptions };
 export function createComposedDashboardWrapper(
   modules: Module[] = [],
   definitions?: readonly ErasedWidgetDefinition[],
+  appSettings?: Partial<AppSettings>,
 ) {
   return function ComposedDashboardWrapper({ children }: { children: ReactNode }) {
-    return (
+    const dashboard = (
       <ModuleProvider modules={[DashboardModule, ...modules]}>
         <WidgetDefinitionRegistryProvider
           internalDefinitions={BUILT_IN_WIDGET_DEFINITIONS}
@@ -56,6 +62,20 @@ export function createComposedDashboardWrapper(
           </MenuProvider>
         </WidgetDefinitionRegistryProvider>
       </ModuleProvider>
+    );
+    if (!appSettings) return dashboard;
+    const app = { settings: appSettings };
+    return (
+      <SisenseContext.Provider
+        value={{
+          isInitialized: true,
+          app: app as ClientApplication,
+          tracking: { enabled: false, packageName: 'sdk-ui' },
+          errorBoundary: { showErrorBox: true },
+        }}
+      >
+        {dashboard}
+      </SisenseContext.Provider>
     );
   };
 }
@@ -72,13 +92,16 @@ export function renderComposedDashboard<D extends ComposableDashboardProps | Das
   props: D,
   options: RenderComposedDashboardOptions = {},
 ) {
-  const { modules, definitions, ...initialHookOptions } = options;
+  const { modules, definitions, appSettings, ...initialHookOptions } = options;
   let current: HookProps<D> = { dashboard: props, hookOptions: initialHookOptions };
 
   const rendered = renderHook(
     ({ dashboard, hookOptions }: HookProps<D>) =>
       useComposedDashboardInternal(dashboard, hookOptions),
-    { wrapper: createComposedDashboardWrapper(modules, definitions), initialProps: current },
+    {
+      wrapper: createComposedDashboardWrapper(modules, definitions, appSettings),
+      initialProps: current,
+    },
   );
 
   const rerender = (

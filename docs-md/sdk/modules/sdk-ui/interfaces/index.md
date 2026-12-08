@@ -45,6 +45,8 @@ TypeScript interfaces for components and hooks listed above
 - [DashboardConfig](interface.DashboardConfig.md)
 - [DashboardFiltersPanelCollapseChangedEvent](interface.DashboardFiltersPanelCollapseChangedEvent.md)
 - [DashboardFiltersPanelConfig](interface.DashboardFiltersPanelConfig.md)
+- [DashboardFiltersPanelPendingChangesChangedEvent](interface.DashboardFiltersPanelPendingChangesChangedEvent.md) <Badge type="beta" text="Beta" />
+- [DashboardFiltersPanelUpdateOnEveryChangeChangedEvent](interface.DashboardFiltersPanelUpdateOnEveryChangeChangedEvent.md) <Badge type="beta" text="Beta" />
 - [DashboardFiltersUpdatedEvent](interface.DashboardFiltersUpdatedEvent.md)
 - [DashboardHeaderConfig](interface.DashboardHeaderConfig.md)
 - [DashboardHeaderItem](interface.DashboardHeaderItem.md)

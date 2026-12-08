@@ -24,7 +24,14 @@ import type { ChartDesignOptions } from './translations/types';
 
 /**
  * Convert intermediate chart data, data options, and design options
- * into pure highcharts config data.
+ * into pure highcharts config data for a boxplot chart.
+ *
+ * @param chartData - The boxplot data in an intermediate format.
+ * @param chartDesignOptions - The resolved design options of the chart.
+ * @param dataOptions - The internal boxplot data options.
+ * @param translate - Translation function, for the tooltip.
+ * @param themeSettings - The theme. Optional; its variant colors color the boxes.
+ * @returns The Highcharts options, with any alerts raised while building the series.
  */
 export const getBoxplotChartOptions = (
   chartData: BoxplotChartData,

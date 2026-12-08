@@ -19,12 +19,18 @@ type UseTableDataTableProps = {
   needToAggregate?: boolean;
 };
 
-export const useTableDataTable = ({
-  data,
-  innerDataOptions,
-  dataColumnNamesMapping,
-  needToAggregate = false,
-}: UseTableDataTableProps) => {
+/**
+ * Turns the loaded table data into the data table the table renders: dates formatted to the app's
+ * locale, columns checked against the data options (throws when one is missing), optionally
+ * filtered and aggregated in memory, then reduced to the data options' columns in their order and
+ * sorted by them.
+ *
+ * @param props - The loaded data, the internal table data options and their column names mapping,
+ *   and whether to aggregate the rows in memory (default `false`).
+ * @returns The data table to render, or `null` while there is no data or no data options.
+ */
+export const useTableDataTable = (props: UseTableDataTableProps) => {
+  const { data, innerDataOptions, dataColumnNamesMapping, needToAggregate = false } = props;
   const { app } = useSisenseContext();
   return useMemo(() => {
     if (!data || !innerDataOptions) return null;

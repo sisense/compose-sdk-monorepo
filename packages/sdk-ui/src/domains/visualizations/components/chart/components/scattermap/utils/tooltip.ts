@@ -9,6 +9,10 @@ import type { ScattermapChartLocation } from '@/domains/visualizations/core/char
 import { formatTooltipValue } from '@/domains/visualizations/core/chart-options-processor/translations/tooltip-utils.js';
 import { NOT_AVAILABLE_TEXT } from '@/shared/const';
 
+/**
+ * Whether a scattermap tooltip shows the `details` data option: with its value, not at all, or with
+ * a loading indicator.
+ */
 export const enum TooltipShowDetails {
   YES,
   NO,
@@ -77,6 +81,17 @@ const formatLoaderIndicatorHtml = () => {
   return spanSegment(loadingIconSvg);
 };
 
+/**
+ * Builds the sanitized HTML of a location's tooltip: its name, size and color values, and `details`
+ * as `showDetails` says.
+ *
+ * A dimension `details` is listed as its first 10 members.
+ *
+ * @param location - The location to describe.
+ * @param dataOptions - The chart's internal data options, used for titles and number formats.
+ * @param showDetails - Whether to show `details`, and whether it is still loading.
+ * @returns The tooltip HTML, sanitized with DOMPurify.
+ */
 export const createScattermapTooltip = (
   location: ScattermapChartLocation,
   dataOptions: ScattermapChartDataOptionsInternal,

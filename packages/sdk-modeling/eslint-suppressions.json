@@ -1,24 +1,4 @@
 {
-  "src/typescript/utils/compile-ts-code.ts": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/typescript/utils/create-in-memory-duplex-stream.ts": {
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    }
-  },
-  "src/typescript/utils/format-code.ts": {
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    }
-  },
-  "src/typescript/utils/prepare-description.ts": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
   "src/typescript/writer.test.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 2
@@ -28,9 +8,6 @@
     "@typescript-eslint/no-explicit-any": {
       "count": 3
     },
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    },
     "security/detect-non-literal-fs-filename": {
       "count": 3
     }
@@ -38,49 +15,21 @@
   "src/typescript/writers/base.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 5
-    }
-  },
-  "src/typescript/writers/datasource.ts": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    },
-    "jsdoc/require-param": {
-      "count": 1
-    },
-    "jsdoc/require-returns": {
-      "count": 1
     }
   },
   "src/typescript/writers/dimensions.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 5
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 4
-    }
-  },
-  "src/typescript/writers/imports.ts": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
     }
   },
   "src/typescript/writers/interfaces.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
-    "jsdoc/require-jsdoc": {
       "count": 1
     }
   },
   "src/typescript/writers/measures.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 2
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 3
     }
   }
 }

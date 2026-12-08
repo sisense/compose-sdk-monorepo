@@ -138,4 +138,103 @@ describe('kpi - sparkline zero-fill', () => {
       );
     });
   });
+
+  describe("withMissingDateBucketsAsZeros: an added bucket's category value", () => {
+    const JAN = Date.UTC(2026, 0, 1);
+    const FEB = Date.UTC(2026, 1, 1);
+    const MAR = Date.UTC(2026, 2, 1);
+    const APR = Date.UTC(2026, 3, 1);
+
+    it('takes the form a query returns a date in: no fraction, no offset', () => {
+      const points = [
+        { x: JAN, y: 1, categoryValue: '2026-01-01T00:00:00' },
+        { x: APR, y: 4, categoryValue: '2026-04-01T00:00:00' },
+      ];
+
+      expect(withMissingDateBucketsAsZeros(DateLevels.Months)(points)).toEqual([
+        points[0],
+        { x: FEB, y: 0, categoryValue: '2026-02-01T00:00:00' },
+        { x: MAR, y: 0, categoryValue: '2026-03-01T00:00:00' },
+        points[1],
+      ]);
+    });
+
+    it('takes the form a date gets in explicitly passed data: milliseconds and a Z offset', () => {
+      const points = [
+        { x: JAN, y: 1, categoryValue: '2026-01-01T00:00:00.000Z' },
+        { x: MAR, y: 3, categoryValue: '2026-03-01T00:00:00.000Z' },
+      ];
+
+      expect(withMissingDateBucketsAsZeros(DateLevels.Months)(points)[1]).toEqual({
+        x: FEB,
+        y: 0,
+        categoryValue: '2026-02-01T00:00:00.000Z',
+      });
+    });
+
+    it('takes the form with a Z offset and no fraction', () => {
+      const points = [
+        { x: JAN, y: 1, categoryValue: '2026-01-01T00:00:00Z' },
+        { x: MAR, y: 3, categoryValue: '2026-03-01T00:00:00Z' },
+      ];
+
+      expect(withMissingDateBucketsAsZeros(DateLevels.Months)(points)[1]).toEqual({
+        x: FEB,
+        y: 0,
+        categoryValue: '2026-02-01T00:00:00Z',
+      });
+    });
+
+    it('keeps the placeholder date of a time-of-day aggregate', () => {
+      // A time-of-day aggregate's cells carry the placeholder date 1111-11-11, which the data
+      // table places on 1970-01-01.
+      const hour = (h: number) => Date.UTC(1970, 0, 1, h);
+      const points = [
+        { x: hour(5), y: 1, categoryValue: '1111-11-11T05:00:00' },
+        { x: hour(7), y: 3, categoryValue: '1111-11-11T07:00:00' },
+      ];
+
+      expect(withMissingDateBucketsAsZeros(DateLevels.AggHours)(points)[1]).toEqual({
+        x: hour(6),
+        y: 0,
+        categoryValue: '1111-11-11T06:00:00',
+      });
+    });
+
+    it('gives the added bucket no category value when its neighbors use a form it cannot reproduce', () => {
+      const points = [
+        { x: Date.UTC(2025, 11, 31, 22), y: 1, categoryValue: '2026-01-01T00:00:00+02:00' },
+        { x: Date.UTC(2026, 1, 28, 22), y: 3, categoryValue: '2026-03-01T00:00:00+02:00' },
+      ];
+
+      const added = withMissingDateBucketsAsZeros(DateLevels.Months)(points)[1];
+
+      expect(added.y).toBe(0);
+      expect(added).not.toHaveProperty('categoryValue');
+    });
+
+    it('gives the added bucket no category value when its two neighbors disagree on the form', () => {
+      const points = [
+        { x: JAN, y: 1, categoryValue: '2026-01-01T00:00:00' },
+        { x: MAR, y: 3, categoryValue: '2026-03-01T00:00:00.000Z' },
+      ];
+
+      expect(withMissingDateBucketsAsZeros(DateLevels.Months)(points)[1]).toEqual({
+        x: FEB,
+        y: 0,
+      });
+    });
+
+    it('gives the added bucket no category value when a neighbor has none', () => {
+      const points = [
+        { x: JAN, y: 1, categoryValue: '2026-01-01T00:00:00' },
+        { x: MAR, y: 3 },
+      ];
+
+      expect(withMissingDateBucketsAsZeros(DateLevels.Months)(points)[1]).toEqual({
+        x: FEB,
+        y: 0,
+      });
+    });
+  });
 });

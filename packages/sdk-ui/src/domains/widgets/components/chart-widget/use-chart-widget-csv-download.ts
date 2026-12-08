@@ -12,6 +12,7 @@ import { isTable } from '@/domains/visualizations/core/chart-options-processor/t
 import { mapMeasuresForCsvExport } from '@/domains/widgets/helpers/export-map-dimensions-measures.js';
 import { useCsvQueryFileLoader } from '@/domains/widgets/hooks/use-csv-query-file-loader.js';
 import { useWithCsvDownloadMenuItem } from '@/domains/widgets/hooks/use-with-csv-download-menu-item.js';
+import type { WidgetContainer } from '@/domains/widgets/shared/widget-container/widget-container.js';
 import type { WidgetHeaderConfig } from '@/domains/widgets/shared/widget-header/types.js';
 import { isBuiltInChartKey } from '@/domains/widgets/widget-identity';
 
@@ -47,6 +48,10 @@ const chartExportColumns = (
     ? getTranslatedDataOptions(dataOptions, chartType)
     : NO_EXPORT_COLUMNS;
 
+/**
+ * Input of {@link useChartWidgetCsvDownload}: the chart widget props the CSV query needs, plus the
+ * header config to extend.
+ */
 export type UseChartWidgetCsvDownloadParams = Pick<
   ChartWidgetProps,
   'title' | 'dataOptions' | 'chartType' | 'filters' | 'highlights' | 'config' | 'dataSource'
@@ -55,13 +60,16 @@ export type UseChartWidgetCsvDownloadParams = Pick<
   baseHeaderConfig: WidgetHeaderConfig;
 };
 
+/**
+ * Result of {@link useChartWidgetCsvDownload}.
+ */
 export type UseChartWidgetCsvDownloadResult = {
   headerConfig: WidgetHeaderConfig;
 };
 
 /**
  * Enhances a chart widget's header with CSV download capabilities:
- * - Adds the "Download > CSV File" header menu item.
+ * - Adds the "Download → CSV File" header menu item.
  * - Executes the CSV query and downloads the result as a CSV file.
  *
  * @param props - Chart widget props and base header config.

@@ -96,6 +96,46 @@ export function generatedTokenName(columnName: string, option: AggregationOption
 }
 
 /**
+ * A name with its square brackets read as parentheses — `Sales [EU]` as `Sales (EU)`: a token key
+ * that nothing outside the editor misreads, since the server and the hosts end a token at its first
+ * `]`.
+ *
+ * @param name - The name.
+ * @returns The name without square brackets.
+ */
+export const withoutBrackets = (name: string): string =>
+  name.replace(/\[/g, '(').replace(/\]/g, ')');
+
+/**
+ * Whether a name's square brackets nest — each `]` closes a `[` opened before it in the name, and
+ * all are closed — so that `[name]` reads back as one token holding exactly the name.
+ *
+ * @param name - The name.
+ * @returns Whether the name can stand between a token's brackets as it is.
+ */
+function nestsProperly(name: string): boolean {
+  let depth = 0;
+  for (const ch of name) {
+    if (ch === '[') depth += 1;
+    else if (ch === ']') depth -= 1;
+    if (depth < 0) return false;
+  }
+  return depth === 0;
+}
+
+/**
+ * The name a token reads by for a formula or column called `name`: the name itself, square brackets
+ * included, when they nest, as in `Sales [EU]`, as Fusion's own editor shows it; otherwise with them
+ * read as parentheses (`Sales [EU` as `Sales (EU`), since such a name cannot stand between a token's
+ * brackets.
+ *
+ * @param name - The formula's or column's name.
+ * @returns The name the token holds.
+ */
+export const asTokenName = (name: string): string =>
+  nestsProperly(name) ? name : withoutBrackets(name);
+
+/**
  * A token name no other token holds yet: the name itself, or else the first of `Name 1`, `Name 2`
  * and so on that is free.
  *

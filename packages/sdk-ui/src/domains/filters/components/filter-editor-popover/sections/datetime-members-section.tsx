@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import styled from '@emotion/styled';
 import type {
   Attribute,
   CompleteMembersFilterConfig,
@@ -10,20 +11,15 @@ import type {
 } from '@sisense/sdk-data';
 import { DateLevels, filterFactory, Sort } from '@sisense/sdk-data';
 
-import { useGetFilterMembersInternal } from '@/domains/filters/hooks/use-get-filter-members';
 import { getDefaultDateMask } from '@/domains/query-execution/core/date-formats/apply-date-format';
 import { usePrevious } from '@/shared/hooks/use-previous';
 import { createLevelAttribute } from '@/shared/utils/create-level-attribute';
-import { isSameAttribute } from '@/shared/utils/filters';
 import { parseISOWithTimezoneCheck } from '@/shared/utils/parseISOWithTimezoneCheck';
 
 import { SingleSelect } from '../common';
-import type { ScrollWrapperOnScrollEvent } from '../common/scroll-wrapper';
 import { CalendarSelect } from '../common/select/calendar-select';
-import { SearchableMultiSelect } from '../common/select/searchable-multi-select';
-import { SearchableSingleSelect } from '../common/select/searchable-single-select';
+import { MembersListSelect } from '../common/select/members-list-select';
 import { SelectableSection } from '../common/selectable-section';
-import { LIST_SCROLL_LOAD_MORE_THRESHOLD, QUERY_MEMBERS_COUNT } from '../constants';
 import { useFilterEditorContext } from '../filter-editor-context';
 import { useDatetimeFormatter } from '../hooks/use-datetime-formatter';
 import { isIncludeMembersFilter } from '../utils';
@@ -32,11 +28,17 @@ import { granularities } from './common/granularities';
 import type { DatetimeLimits } from './types';
 import {
   getConfigWithUpdatedDeactivated,
+  getDeactivatedMembers,
   getMembersWithDeactivated,
   getMembersWithoutDeactivated,
   getRestrictedGranularities,
   withMembersLimitedToSelectionMode,
 } from './utils';
+
+const GranularitySelect = styled(SingleSelect<string>)`
+  width: 168px;
+  margin-right: 8px;
+`;
 
 function createMembersFilter(attribute: Attribute, members: string[], config?: FilterConfig) {
   return members.length || (config as CompleteMembersFilterConfig)?.deactivatedMembers?.length
@@ -58,11 +60,16 @@ type DatetimeMembersSectionProps = {
   onChange: (filter: Filter | null) => void;
 };
 
-/** Filter editor section for selecting datetime members. */
+/**
+ * Filter editor section for selecting datetime members.
+ *
+ * @param props - Component props.
+ * @returns The datetime members section.
+ */
 export const DatetimeMembersSection = (props: DatetimeMembersSectionProps) => {
   const { filter, selected, multiSelectEnabled, limits, onChange } = props;
   const { t } = useTranslation();
-  const { defaultDataSource, parentFilters } = useFilterEditorContext();
+  const { parentFilters } = useFilterEditorContext();
   const isIncludeFilter = isIncludeMembersFilter(filter);
 
   const [attribute, setAttribute] = useState<DimensionalLevelAttribute>(
@@ -71,59 +78,17 @@ export const DatetimeMembersSection = (props: DatetimeMembersSectionProps) => {
       : createLevelAttribute(filter.attribute as DimensionalLevelAttribute, DateLevels.Years, t),
   );
 
-  const members = useMemo(
-    () => (isIncludeFilter ? getMembersWithDeactivated(filter) : []),
-    [isIncludeFilter, filter],
+  const [selectedMembers, setSelectedMembers] = useState(() =>
+    isIncludeFilter ? getMembersWithDeactivated(filter) : [],
   );
-  const [selectedMembers, setSelectedMembers] = useState(members);
   const prevMultiSelectEnabled = usePrevious(multiSelectEnabled);
   const formatter = useDatetimeFormatter();
   const isDaysLevel = attribute.granularity === DateLevels.Days;
-  const filterToQueryMembers = useMemo(
-    () => filterFactory.members(attribute.sort(Sort.Descending), []),
-    [attribute],
+  const formatMember = useCallback(
+    (member: string) => formatter(member, getDefaultDateMask(attribute.granularity)),
+    [formatter, attribute.granularity],
   );
-  const {
-    data: membersData,
-    isLoading: membersLoading,
-    loadMore: loadMoreMembers,
-  } = useGetFilterMembersInternal({
-    filter: filterToQueryMembers,
-    count: QUERY_MEMBERS_COUNT,
-    parentFilters,
-    ...(defaultDataSource && { defaultDataSource }),
-  });
-
-  const handleMembersListScroll = useCallback(
-    ({ top, direction }: ScrollWrapperOnScrollEvent) => {
-      if (!membersLoading && top > LIST_SCROLL_LOAD_MORE_THRESHOLD && direction === 'down') {
-        loadMoreMembers(QUERY_MEMBERS_COUNT);
-      }
-    },
-    [loadMoreMembers, membersLoading],
-  );
-
-  const selectItems = useMemo(() => {
-    let allMembers = (membersData?.allMembers || []).map(({ key, title }) => ({
-      value: key,
-      displayValue: title,
-    }));
-    if (
-      isIncludeMembersFilter(filter) &&
-      isSameAttribute(filter.attribute, attribute) &&
-      members.length
-    ) {
-      const selectedMembers = multiSelectEnabled ? members : [members[0]];
-      allMembers = [
-        ...selectedMembers.map((member) => ({
-          value: member,
-          displayValue: formatter(member, getDefaultDateMask(attribute.granularity)),
-        })),
-        ...allMembers.filter((member) => !selectedMembers.includes(member.value)),
-      ];
-    }
-    return allMembers;
-  }, [multiSelectEnabled, membersData, filter, attribute, formatter, members]);
+  const inactiveMembers = useMemo(() => getDeactivatedMembers(filter), [filter]);
   const isMultiSelectChanged =
     typeof prevMultiSelectEnabled !== 'undefined' && prevMultiSelectEnabled !== multiSelectEnabled;
 
@@ -228,36 +193,24 @@ export const DatetimeMembersSection = (props: DatetimeMembersSectionProps) => {
     >
       {() => (
         <>
-          <SingleSelect
-            style={{ width: '168px', marginRight: '8px' }}
+          <GranularitySelect
             value={attribute.granularity}
             items={translatedGranularities}
             onChange={handleGranularityChange}
             aria-label="Condition select"
           />
           <>
-            {multiSelectEnabled && !isDaysLevel && (
-              <SearchableMultiSelect<string>
+            {!isDaysLevel && (
+              <MembersListSelect
                 width={150}
-                values={selectedMembers}
-                placeholder={t('filterEditor.placeholders.selectFromList')}
-                items={selectItems}
-                onChange={handleMembersChange}
-                onListScroll={handleMembersListScroll}
-                showListLoader={membersLoading}
+                attribute={attribute}
+                sort={Sort.Descending}
+                formatMember={formatMember}
+                multiSelect={multiSelectEnabled}
                 showSearch={false}
-              />
-            )}
-            {!multiSelectEnabled && !isDaysLevel && (
-              <SearchableSingleSelect<string>
-                width={150}
-                value={selectedMembers[0]}
-                placeholder={t('filterEditor.placeholders.selectFromList')}
-                items={selectItems}
+                selectedMembers={selectedMembers}
+                inactiveMembers={inactiveMembers}
                 onChange={handleMembersChange}
-                onListScroll={handleMembersListScroll}
-                showListLoader={membersLoading}
-                showSearch={false}
               />
             )}
             {isDaysLevel && (

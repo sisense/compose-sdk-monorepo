@@ -1,9 +1,12 @@
+/**
+ * Shared measuring and canvas helpers for the legacy indicator renderers.
+ */
 export class IndicatorHelper {
   /**
    * Converts degrees to radians.
    *
-   * @param {number} angle
-   * @returns {number}
+   * @param angle - Angle in degrees.
+   * @returns The same angle in radians.
    */
   degToRad(angle: number): number {
     return (angle * Math.PI) / 180;
@@ -12,11 +15,13 @@ export class IndicatorHelper {
   /**
    * Returns fit string measure.
    *
-   * @param {object} ctx
-   * @param {string} string
-   * @param {number} maxWidth
-   * @param {string} font
-   * @returns {object}
+   * @param ctx - Canvas context used to measure the text. Its font is set to `font` and left so.
+   * @param string - Text to fit.
+   * @param maxWidth - Width in px the text must fit in.
+   * @param font - CSS font to measure the text with.
+   * @returns The text as is when it fits; otherwise the longest prefix that fits followed by an
+   *   ellipsis, or the ellipsis alone when even that does not fit (its width may then exceed
+   *   `maxWidth`). `width` is the width of the returned string in px.
    */
   getFitStringMeasure(
     ctx: CanvasRenderingContext2D,
@@ -58,20 +63,21 @@ export class IndicatorHelper {
   /**
    * Returns string width.
    *
-   * @param {object} ctx
-   * @param {string} string
-   * @returns {number}
+   * @param ctx - Canvas context, with the font already set, used to measure the text.
+   * @param string - Text to measure.
+   * @returns The text width in px, rounded up to a whole pixel.
    */
   getStringWidth(ctx: CanvasRenderingContext2D, string: string) {
     return Math.ceil(ctx.measureText(string).width);
   }
 
   /**
-   * Rounds a number downward to its nearest integer with specified number of decimals.
+   * Rounds a number to the specified number of decimals.
    *
-   * @param {number} value
-   * @param {number} decimals
-   * @returns {number}
+   * @param value - Number to round.
+   * @param decimals - Number of decimals to keep; `0` when not a number.
+   * @returns The rounded number. Despite the name, it uses `Math.round`, so it rounds to the
+   *   nearest value, not downward.
    */
   floor(value: number, decimals: number) {
     decimals = typeof decimals === 'number' ? decimals : 0;
@@ -84,10 +90,12 @@ export class IndicatorHelper {
   /**
    * Sets canvas width and height considering device pixel ratio.
    *
-   * @param {HTMLElement} canvas
-   * @param {CanvasRenderingContext2D} ctx
-   * @param {number} width
-   * @param {number} height
+   * @param canvas - Canvas to resize. Its backing store gets the size multiplied by the device
+   *   pixel ratio, and its CSS size the size as given.
+   * @param ctx - The canvas 2D context, scaled by the device pixel ratio so drawing code can use
+   *   CSS pixels.
+   * @param width - Width in CSS px.
+   * @param height - Height in CSS px.
    */
   setCanvasSizes(
     canvas: HTMLCanvasElement,

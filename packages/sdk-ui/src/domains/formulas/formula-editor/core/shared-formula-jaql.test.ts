@@ -51,6 +51,20 @@ describe('humanizeFormulaJaql', () => {
     expect(readable.formula).toBe("CONCAT('[7BB00-7A4]', [Total Cost])");
   });
 
+  it('keeps square brackets that nest in a title, and reads others as parentheses', () => {
+    const readable = humanizeFormulaJaql({
+      title: 'EU share',
+      formula: '[D49B0-122] / [7BB00-7A4]',
+      context: {
+        '[D49B0-122]': { title: 'Sales [EU]', formula: 'sum([AD795-24A])', context: {} },
+        '[7BB00-7A4]': { ...cost, agg: 'sum', title: 'Cost [EU' },
+      },
+    });
+
+    expect(readable.formula).toBe('[Sales [EU]] / [Cost (EU]');
+    expect(Object.keys(readable.context ?? {})).toEqual(['[Sales [EU]]', '[Cost (EU]']);
+  });
+
   it('does the same inside a formula the context nests', () => {
     const nested = humanizeFormulaJaql(stored).context?.['[My Formula]'] as FormulaJaql;
 

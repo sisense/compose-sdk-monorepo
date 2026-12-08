@@ -14,17 +14,14 @@ import {
   defaultAggregationFor,
 } from '../core/column-aggregations';
 import { buildColumnGroups, isGroupOpen } from '../core/column-browser';
-import {
-  FUNCTION_GROUP_LABEL,
-  FUNCTION_GROUP_ORDER,
-  searchCatalog,
-} from '../core/function-catalog';
+import { FUNCTION_GROUP_ORDER, searchCatalog } from '../core/function-catalog';
+import { functionGroupLabel } from '../core/function-catalog-translation';
 import { toSentenceCase } from '../core/sentence-case';
 import { useEditorTranslation } from '../hooks/use-editor-translation';
 import { useHoverIntent } from '../hooks/use-hover-intent';
 import { boundsOf, usePopupFrame } from '../hooks/use-popup-frame';
 import { tokens as T } from '../tokens';
-import type { FormulaColumn, FunctionEntry, SharedFormula } from '../types';
+import type { FormulaColumn, FunctionEntry, FunctionGroup, SharedFormula } from '../types';
 import {
   AGG_MENU_TRIGGER_ATTR,
   AGG_MENU_WIDTH,
@@ -120,13 +117,16 @@ export function FunctionsList(props: FunctionsListProps) {
     anchor: DOMRect;
   }>();
   const grouped = useMemo(() => {
-    const filtered = searchCatalog(catalog, query);
+    const groupLabel = (group: FunctionGroup) => functionGroupLabel(group, t);
+    const filtered = searchCatalog(catalog, query, groupLabel);
     return FUNCTION_GROUP_ORDER.map((group) => ({
       group,
-      label: FUNCTION_GROUP_LABEL[group],
+      label: groupLabel(group),
       entries: filtered.filter((e) => e.group === group),
     })).filter((s) => s.entries.length > 0);
-  }, [catalog, query]);
+  }, [catalog, query, t]);
+  // Sentence case is English's: a translated name reads as its translator wrote it.
+  const english = (i18n.resolvedLanguage ?? i18n.language ?? 'en').startsWith('en');
   // The card shows only while its function is listed. A search that takes the row away closes it,
   // so it does not come back at the old place when the row does.
   const shown = hovered && grouped.some((s) => s.entries.includes(hovered.entry)) ? hovered : null;
@@ -201,7 +201,10 @@ export function FunctionsList(props: FunctionsListProps) {
                     aria-hidden="true"
                     $shown={query.trim() !== '' && matchesName(entry, query)}
                   >
-                    <Highlighted name={toSentenceCase(entry.displayName)} query={query} />
+                    <Highlighted
+                      name={english ? toSentenceCase(entry.displayName) : entry.displayName}
+                      query={query}
+                    />
                   </HoverName>
                 </FunctionRow>
               ))}

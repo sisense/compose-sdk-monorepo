@@ -136,4 +136,18 @@ Configuration for number formatting.
 
 > **sortType**?: [`PivotRowsSort`](../type-aliases/type-alias.PivotRowsSort.md) \| [`SortDirection`](../type-aliases/type-alias.SortDirection.md)
 
-Sorting configuration that represents either [SortDirection](../type-aliases/type-alias.SortDirection.md) or [PivotRowsSort](../type-aliases/type-alias.PivotRowsSort.md) for the pivot table.
+Sorting of this category's values: a [SortDirection](../type-aliases/type-alias.SortDirection.md) in charts, or a [PivotRowsSort](../type-aliases/type-alias.PivotRowsSort.md)
+for the rows of a pivot table.
+
+In charts, when it is not set, the sort of the category attribute applies, as set with
+`attribute.sort()`. A category with neither is sorted ascending on the client, after the query
+runs. To keep the order of the query result, or of the data `onDataReady` returns, set
+`'sortNone'`, for example to order day names by a day-number column. `'sortNone'` turns off
+only the sorting by this category's values: a value with a `sortType`, and the outer category
+of a chart with two categories, still order the categories first.
+
+A continuous date axis (`continuous: true`) always runs in ascending time order, whatever the
+sort.
+
+It applies only in the wrapped form `{ column, sortType }`. A `sortType` set directly on a
+column is ignored.

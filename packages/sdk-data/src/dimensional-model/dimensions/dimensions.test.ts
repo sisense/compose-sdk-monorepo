@@ -453,6 +453,50 @@ describe('DimensionalDateDimension', () => {
     expect(serialized.__serializable).toBe('DimensionalDateDimension');
   });
 
+  it('should pass indexed and merged to every level, and keep them when sorted', () => {
+    const indexedDimension = new DimensionalDateDimension(
+      'Date',
+      '[Commerce.Date]',
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      true,
+      true,
+    );
+    const levelFlags = (dimension: DimensionalDateDimension) =>
+      dimension.attributes.map((level) => {
+        const { name, indexed, merged } = level.serialize();
+        return { name, indexed, merged };
+      });
+
+    const sorted = indexedDimension.sort(Sort.Ascending);
+    expect(sorted).toBeInstanceOf(DimensionalDateDimension);
+
+    for (const dimension of [indexedDimension, sorted as DimensionalDateDimension]) {
+      const flags = levelFlags(dimension);
+      expect(flags).toHaveLength(14);
+      flags.forEach((flag) => {
+        expect(flag).toStrictEqual({ name: flag.name, indexed: true, merged: true });
+      });
+    }
+  });
+
+  it('should keep indexed and merged through serialize and createDateDimension', () => {
+    const original = createDateDimension({
+      name: 'Date',
+      expression: '[Commerce.Date]',
+      indexed: true,
+      merged: false,
+    });
+
+    const serialized = original.serialize();
+    const restored = createDateDimension(serialized) as DimensionalDateDimension;
+
+    expect(serialized).toMatchObject({ indexed: true, merged: false });
+    expect(restored.Seconds.serialize()).toMatchObject({ indexed: true, merged: false });
+  });
+
   it('should return nested jaql when nested parameter is true', () => {
     const jaql = dateDimension.jaql(true);
 

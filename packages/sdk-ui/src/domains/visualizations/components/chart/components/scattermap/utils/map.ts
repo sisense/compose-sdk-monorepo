@@ -7,6 +7,12 @@ const DEFAULT_ANIMATION_DURATION = 250;
 
 type FitBoundsAnimationOptions = Pick<FitBoundsOptions, 'animate' | 'duration'>;
 
+/**
+ * Builds the Leaflet fit-bounds animation options from the theme's chart init animation.
+ *
+ * @param themeSettings - The theme; an `auto` duration means 250 ms.
+ * @returns `animate`, off for a zero duration, and the duration in seconds.
+ */
 export function prepareFitBoundsAnimationOptions(
   themeSettings: CompleteThemeSettingsInternal,
 ): FitBoundsAnimationOptions {
@@ -21,6 +27,16 @@ export function prepareFitBoundsAnimationOptions(
   };
 }
 
+/**
+ * Zooms and pans the map to show every marker, zooming in no further than level 4 unless the
+ * options say otherwise.
+ *
+ * Does nothing when there are no markers.
+ *
+ * @param map - The Leaflet map.
+ * @param markers - The markers to fit.
+ * @param options - Leaflet fit-bounds options, applied over the default `maxZoom`.
+ */
 export function fitMapToBounds(
   map: leaflet.Map,
   markers: leaflet.CircleMarker[],

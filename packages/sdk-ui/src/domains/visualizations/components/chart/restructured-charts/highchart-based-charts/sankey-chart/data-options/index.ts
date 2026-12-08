@@ -16,6 +16,10 @@ import {
 
 /**
  * Translates public Sankey data options to the internal format.
+ *
+ * @param dataOptions - Public Sankey data options.
+ * @returns Internal data options with every category column and the value column normalized to
+ *   styled columns, and `seriesToColorMap` passed through unchanged.
  */
 function translateDataOptionsToInternal(
   dataOptions: SankeyChartDataOptions,
@@ -29,6 +33,10 @@ function translateDataOptionsToInternal(
 
 /**
  * Returns all category columns as query attributes.
+ *
+ * @param internalDataOptions - Internal Sankey data options.
+ * @returns One attribute per category column, in stage order, skipping columns that do not
+ *   translate to an attribute.
  */
 function getAttributes(internalDataOptions: SankeyChartDataOptionsInternal): Attribute[] {
   return internalDataOptions.category.map((c) => translateColumnToAttribute(c)).filter(Boolean);
@@ -36,6 +44,9 @@ function getAttributes(internalDataOptions: SankeyChartDataOptionsInternal): Att
 
 /**
  * Returns the value column as a query measure.
+ *
+ * @param internalDataOptions - Internal Sankey data options.
+ * @returns A single-item list with the measure that sets the link weights.
  */
 function getMeasures(internalDataOptions: SankeyChartDataOptionsInternal): Measure[] {
   return [translateColumnToMeasure(internalDataOptions.value)];
@@ -45,6 +56,9 @@ function getMeasures(internalDataOptions: SankeyChartDataOptionsInternal): Measu
  * Type guard: checks if data options are SankeyChartDataOptions (public).
  * Key distinction: `value` is a single measure (not an array), `category` has at least two columns
  * (flow stages), and the shape is not Cartesian (`breakBy` is absent).
+ *
+ * @param dataOptions - Public data options of any chart type.
+ * @returns `true` when the data options have the Sankey shape.
  */
 function isCorrectDataOptions(
   dataOptions: ChartDataOptions,
@@ -69,6 +83,10 @@ function isCorrectDataOptions(
 
 /**
  * Type guard: checks if internal data options are SankeyChartDataOptionsInternal.
+ *
+ * @param dataOptions - Internal data options of any chart type.
+ * @returns `true` when `category` is a list of styled columns and `value` a single styled column.
+ *   Unlike the public guard, it does not require two or more categories.
  */
 function isCorrectDataOptionsInternal(
   dataOptions: ChartDataOptionsInternal,

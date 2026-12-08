@@ -10,6 +10,7 @@ import { applyFormatPlainText, getCompleteNumberFormatConfig } from './number-fo
 import type { HighchartsDataPointContext } from './tooltip-utils.js';
 import type { TextStyle } from './types.js';
 
+/** Value label switches of a chart: whether labels show, their rotation and their content. */
 export type ValueLabelOptions = {
   enabled?: boolean;
   rotation?: number;
@@ -17,8 +18,10 @@ export type ValueLabelOptions = {
   showPercentage?: boolean;
 };
 
+/** Rough direction of a rotated value label, which decides how the label is aligned. */
 export type RotationType = 'horizontal' | 'diagonal' | 'vertical';
 
+/** Highcharts `dataLabels` options of a series, as produced from the series labels style. */
 export type DataLabelsSettings = {
   enabled?: boolean;
   align?: string;
@@ -61,6 +64,15 @@ const defaultDataLabelsSettings: DataLabelsSettings = {
   },
 };
 
+/**
+ * Creates the Highcharts `dataLabels.formatter` of a series: the formatted value, its percentage
+ * of the total (when shown and known), and the label prefix and suffix.
+ *
+ * @param numberFormatConfig - The number format of the series value.
+ * @param options - The series labels style: what the label shows, and its prefix and suffix.
+ * @returns The formatter. It returns an empty string for a point with no value, and for the
+ *   zero-value placeholder point between category groups of a chart with two X-axes.
+ */
 export const createDataLabelsFormatter = (
   numberFormatConfig?: NumberFormatConfig,
   options?: SeriesLabels,
@@ -87,6 +99,13 @@ export const createDataLabelsFormatter = (
   };
 };
 
+/**
+ * Classifies a label rotation as horizontal (within 20 degrees of level), vertical (within 30
+ * degrees of upright) or diagonal; rotations are read modulo 180 degrees, ignoring the sign.
+ *
+ * @param rotation - The rotation, in degrees.
+ * @returns The rotation type.
+ */
 export const getRotationType = (rotation: number): RotationType => {
   const normalizedRotation = Math.abs(rotation) % 180;
   if (normalizedRotation < 20) {
@@ -102,6 +121,17 @@ export const getRotationType = (rotation: number): RotationType => {
   }
 };
 
+/**
+ * Builds the Highcharts `dataLabels` section of a cartesian series from the series labels style.
+ * Labels outside the bars are aligned by their rotation and by the X-axis orientation, so they sit
+ * next to the end of their bar or point.
+ *
+ * @param xAxisOrientation - The X-axis direction; `'vertical'` for a bar chart.
+ * @param seriesLabels - The series labels style.
+ * @param inside - Whether the labels are drawn inside the bars, which keeps them centered.
+ * @returns The data labels settings, or `{ enabled: false }` when the series labels are not
+ *   enabled.
+ */
 export const getDataLabelsSettings = (
   xAxisOrientation: AxisOrientation,
   seriesLabels?: SeriesLabels,
@@ -161,6 +191,14 @@ export const getDataLabelsSettings = (
   }
 };
 
+/**
+ * Builds the Highcharts `dataLabels` section of a polar chart series from the series labels style.
+ *
+ * @param seriesLabels - The series labels style; labels are enabled unless it sets
+ *   `enabled: false`.
+ * @param polarType - The polar chart type; line labels sit above their points, others centered.
+ * @returns The data labels settings, or `{ enabled: false }` when no series labels style is given.
+ */
 export const getPolarDataLabelsSettings = (
   seriesLabels: SeriesLabels | undefined,
   polarType: PolarType,

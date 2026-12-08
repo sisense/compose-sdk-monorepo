@@ -51,16 +51,17 @@ export type MembersTriggerLabelInput = {
  * @param input - The selection, the localized strings, and the optional include-mode renderer.
  * @returns Trigger display string.
  */
-export function getMembersFilterSelectTriggerLabel({
-  selectedMembers,
-  excludeMembers,
-  placeholder,
-  includeAllLabel,
-  formatSelectedCount,
-  formatAllExceptCount,
-  totalMembersCount,
-  formatIncludedTitles,
-}: MembersTriggerLabelInput): string {
+export function getMembersFilterSelectTriggerLabel(input: MembersTriggerLabelInput): string {
+  const {
+    selectedMembers,
+    excludeMembers,
+    placeholder,
+    includeAllLabel,
+    formatSelectedCount,
+    formatAllExceptCount,
+    totalMembersCount,
+    formatIncludedTitles,
+  } = input;
   if (excludeMembers) {
     /* Excluding nothing is a filter on everything, and it says so — before the total is
        consulted. Reporting the total as a count instead ("5 selected") made the widget

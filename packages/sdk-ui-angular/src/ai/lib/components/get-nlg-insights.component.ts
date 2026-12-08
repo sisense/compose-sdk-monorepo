@@ -7,6 +7,7 @@ import {
   SisenseContextService,
   ThemeService,
 } from '@sisense/sdk-ui-angular';
+import type { QueryService } from '@sisense/sdk-ui-angular';
 import {
   GetNlgInsights as GetNlgInsightsPreact,
   type GetNlgInsightsProps as GetNlgInsightsPropsPreact,

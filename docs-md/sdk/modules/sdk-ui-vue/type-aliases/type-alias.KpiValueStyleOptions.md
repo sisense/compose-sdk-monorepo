@@ -55,6 +55,4 @@ Typography of the headline value.
 
 #### Default
 
-```ts
-{ fontWeight: '700', fontStyle: 'normal', textTransform: 'none' } with the theme font
-```
+`{ fontWeight: '700', fontStyle: 'normal', textTransform: 'none' }` with the theme font

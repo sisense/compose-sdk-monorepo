@@ -32,6 +32,17 @@ type TrendToolipProps = {
   translate?: TFunction;
 };
 
+/**
+ * Renders the tooltip body for a trend series point: the trend model type, the local trend value
+ * and the min / max / median / average of the trend data, under a "Trend" title and above the
+ * x-axis value footer.
+ *
+ * @param props - The pre-formatted strings to show: the series `title`, the `modelType` key
+ *   (`smooth`, `linear`, `local` or `logarithmic`; any other key shows an empty type), the
+ *   `localValue`, the `trendData` statistics, the `x1Value` / `x2Value` axis labels for the
+ *   footer, and an optional `translate` function that overrides the i18next one from context.
+ * @returns The trend tooltip content.
+ */
 export default function TrendToolip(props: TrendToolipProps) {
   const { t } = useTranslation();
   const translate = props.translate || t;
@@ -72,5 +83,11 @@ export default function TrendToolip(props: TrendToolipProps) {
   );
 }
 
+/**
+ * Renders the trend tooltip to an HTML string, for use as a Highcharts tooltip formatter result.
+ *
+ * @param props - The trend tooltip props; see `TrendToolip`.
+ * @returns The tooltip markup as a static HTML string.
+ */
 export const renderTrendTooltipString = (props: TrendToolipProps) =>
   ReactDOMServer.renderToString(<TrendToolip {...props} />);

@@ -6,6 +6,7 @@ import { getDataSourceName } from '@sisense/sdk-data';
 import { createNarrativeToggleItem } from '@/domains/narrative/components/narrative-toggle-header-item.js';
 import { WidgetNarrative } from '@/domains/narrative/components/widget-narrative';
 import { getWidgetNarrativeConfigFromWidgetProps } from '@/domains/narrative/core/get-widget-narrative-from-widget-props.js';
+import { isWidgetNarrativeAvailable } from '@/domains/narrative/core/is-widget-narrative-available.js';
 import { getCompleteWidgetNarrativeConfig } from '@/domains/narrative/core/widget-narrative-config.js';
 import type { WithCommonWidgetProps } from '@/domains/widgets/components/widget/types';
 import { UnsupportedWidgetBox } from '@/domains/widgets/shared/unsupported-widget-box';
@@ -186,10 +187,10 @@ export const PivotTableWidget: FunctionComponent<PivotTableWidgetProps> = asSise
     [propsWithDrilldown],
   );
 
+  const isNarrativeAvailable = isWidgetNarrativeAvailable(app?.settings);
+
   const isAutoShowNarrativeEnabled =
-    !!app?.settings?.narrativeConfig?.enabled &&
-    completeNarrativeConfig.enabled &&
-    completeNarrativeConfig.autoShow;
+    isNarrativeAvailable && completeNarrativeConfig.enabled && completeNarrativeConfig.autoShow;
 
   // Pivot table bottom slot causes issues with pagination controls
   // Force narrative to be shown above the pivot table when the display location is 'above' or 'below'
@@ -198,15 +199,10 @@ export const PivotTableWidget: FunctionComponent<PivotTableWidgetProps> = asSise
     (completeNarrativeConfig.displayLocation === 'above' ||
       completeNarrativeConfig.displayLocation === 'below');
 
-  const canGenerateNarrativeViaAI = app?.settings?.narrative?.canGenerateNarrativeViaAI ?? false;
-
   const [narrativeVisible, setNarrativeVisible] = useState(false);
 
   const showNarrativeTrigger =
-    !!app?.settings?.narrativeConfig?.enabled &&
-    canGenerateNarrativeViaAI &&
-    completeNarrativeConfig.enabled &&
-    !completeNarrativeConfig.autoShow;
+    isNarrativeAvailable && completeNarrativeConfig.enabled && !completeNarrativeConfig.autoShow;
 
   // Contributed as a built-in header item, so it keeps a reserved id that `position` /
   // `onBeforeRender` can address like any other built-in.
@@ -233,8 +229,7 @@ export const PivotTableWidget: FunctionComponent<PivotTableWidgetProps> = asSise
   const fullHeaderConfig = useWidgetHeaderMenu(headerConfigWithInfoButton);
 
   const narrativeShouldShow =
-    !!app?.settings?.narrativeConfig?.enabled &&
-    canGenerateNarrativeViaAI &&
+    isNarrativeAvailable &&
     completeNarrativeConfig.enabled &&
     (completeNarrativeConfig.autoShow || narrativeVisible);
 

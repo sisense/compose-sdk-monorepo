@@ -264,8 +264,23 @@ export const Dashboard = asSisenseComponent({
       setFilters,
       filterWidgetLinkedIds,
       convertFilterToWidget,
+      deferredFilters,
     } = useComposedDashboardInternal(dashboardProps, {
       controller,
+      deferFilterChanges: true,
+      onPendingFiltersChange: useCallback(
+        (hasPendingChanges: boolean) =>
+          onChange?.({ type: 'filtersPanel/pendingChanges/changed', payload: hasPendingChanges }),
+        [onChange],
+      ),
+      onUpdateOnEveryChangeChange: useCallback(
+        (updateOnEveryChange: boolean) =>
+          onChange?.({
+            type: 'filtersPanel/updateOnEveryChange/changed',
+            payload: updateOnEveryChange,
+          }),
+        [onChange],
+      ),
       // The batch edit buffer is shown, not committed, until Apply.
       layoutOverride: isHistoryEnabled ? editModeLayoutWithHistory : undefined,
       onWidgetChangeEvent: useCallback(
@@ -361,8 +376,19 @@ export const Dashboard = asSisenseComponent({
           config={composedConfigWithDefaults}
           widgets={dashboardWidgets}
           defaultDataSource={composedDefaultDataSource}
-          filters={dashboardFilters}
-          onFiltersChange={setFilters}
+          filters={
+            deferredFilters.hasPendingChanges ? deferredFilters.viewFilters : dashboardFilters
+          }
+          onFiltersChange={
+            deferredFilters.updateOnEveryChange ? setFilters : deferredFilters.setFilters
+          }
+          updateOnEveryChange={{
+            value: deferredFilters.updateOnEveryChange,
+            onChange: deferredFilters.setUpdateOnEveryChange,
+          }}
+          onApplyPendingFilters={
+            deferredFilters.hasPendingChanges ? deferredFilters.apply : undefined
+          }
           onLayoutChange={layoutChangeHandler}
           filterPanelCollapsed={isFilterPanelCollapsed}
           onFilterPanelCollapsedChange={handleFilterToggleClick}

@@ -11,10 +11,12 @@ import {
 } from '@/domains/widgets/helpers/export-map-dimensions-measures.js';
 import { useExcelQueryFileLoader } from '@/domains/widgets/hooks/use-excel-query-file-loader.js';
 import { useWithExcelDownloadMenuItem } from '@/domains/widgets/hooks/use-with-excel-download-menu-item.js';
+import type { WidgetContainer } from '@/domains/widgets/shared/widget-container/widget-container.js';
 import type { WidgetHeaderConfig } from '@/domains/widgets/shared/widget-header/types.js';
 import type { GenericDataOptions } from '@/types';
 
 import type { CustomWidgetProps } from './types.js';
+import type { useCustomWidgetCsvDownload } from './use-custom-widget-csv-download.js';
 
 function extractDimensionsAndMeasuresForExcelExport(dataOptions: GenericDataOptions): {
   dimensions: ReturnType<typeof translateColumnToAttribute>[];
@@ -40,6 +42,10 @@ function extractDimensionsAndMeasuresForExcelExport(dataOptions: GenericDataOpti
   return { dimensions, measures };
 }
 
+/**
+ * Input of {@link useCustomWidgetExcelDownload}: the custom widget props the Excel query needs,
+ * plus the header config to extend.
+ */
 export type UseCustomWidgetExcelDownloadParams = Pick<
   CustomWidgetProps,
   'title' | 'dataOptions' | 'filters' | 'config' | 'dataSource' | 'customWidgetType' | 'id'
@@ -47,6 +53,9 @@ export type UseCustomWidgetExcelDownloadParams = Pick<
   baseHeaderConfig: WidgetHeaderConfig;
 };
 
+/**
+ * Result of {@link useCustomWidgetExcelDownload}.
+ */
 export type UseCustomWidgetExcelDownloadResult = {
   headerConfig: WidgetHeaderConfig;
 };

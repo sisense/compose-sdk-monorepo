@@ -9,6 +9,13 @@ export const tablePaginationResponsiveWidth = {
   xl: 1536,
 };
 
+/**
+ * Maps a container width to its pagination breakpoint, using the lower bounds in
+ * `tablePaginationResponsiveWidth`.
+ *
+ * @param width - The container width, in pixels.
+ * @returns The breakpoint name: `xs`, `sm`, `md`, `lg` or `xl`. A negative width also gives `xl`.
+ */
 export const getCurrentBreakpoint = (width: number): string => {
   if (inRange(tablePaginationResponsiveWidth.xs, tablePaginationResponsiveWidth.sm, width)) {
     return 'xs';

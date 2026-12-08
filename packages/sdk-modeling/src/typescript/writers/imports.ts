@@ -4,6 +4,10 @@ import { isDataSourceInfo } from '@sisense/sdk-data';
 import { NEWLINE } from './base.js';
 import type { Writer } from './interfaces.js';
 
+/**
+ * Writes the import statements at the top of the generated data model: the type imports (adding
+ * `DataSourceInfo` when the data source is an object) and the `create*` factory imports.
+ */
 export class ImportsWriter implements Writer {
   private dataSource: DataSource;
 

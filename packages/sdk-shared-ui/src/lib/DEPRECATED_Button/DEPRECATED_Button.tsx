@@ -6,6 +6,11 @@ import PropTypes from 'prop-types';
 import { DEPRECATED_Icon } from '../DEPRECATED_Icon';
 import styles from './DEPRECATED_Button.module.scss';
 
+/**
+ * Props of `DEPRECATED_Button`: optional leading and trailing icons, text, style variants
+ * (`transparent`, `dark`, `gray`, `secondary`) and native button attributes. A button without
+ * `text` is styled as an icon-only button.
+ */
 // eslint-disable-next-line @typescript-eslint/naming-convention
 export type DEPRECATED_ButtonProps = {
   allowDisabledTitle?: boolean;
@@ -30,6 +35,14 @@ export type DEPRECATED_ButtonProps = {
 // so we are doing it as well until the styleguide will be changed
 const SPACE = ' ';
 
+/**
+ * Renders the legacy styleguide button: an optional icon, text and trailing icon inside a native
+ * `button`. The `title` is dropped while the button is disabled, unless `allowDisabledTitle` is
+ * set.
+ *
+ * @param props - The icons, text, style variants and native button attributes.
+ * @returns The button element.
+ */
 // eslint-disable-next-line @typescript-eslint/naming-convention
 const DEPRECATED_Button = (props: DEPRECATED_ButtonProps) => {
   const {

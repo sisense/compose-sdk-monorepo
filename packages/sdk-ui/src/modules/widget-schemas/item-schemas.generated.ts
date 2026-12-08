@@ -318,7 +318,7 @@ export const dimensionItemSchema: JsonSchema = {
         "sortDesc",
         "sortNone"
       ],
-      "description": "Sorting direction, either in Ascending order, Descending order, or None."
+      "description": "Sorting direction: `'sortAsc'` for ascending, `'sortDesc'` for descending, or `'sortNone'` for no sorting."
     },
     "StyledColumnJSON": {
       "type": "object",
@@ -348,7 +348,7 @@ export const dimensionItemSchema: JsonSchema = {
               "$ref": "#/definitions/PivotRowsSort"
             }
           ],
-          "description": "Sorting configuration that represents either  {@link  SortDirection }  or  {@link  PivotRowsSort }  for the pivot table."
+          "description": "Sorting of this category's values: a  {@link  SortDirection }  in charts, or a  {@link  PivotRowsSort }  for the rows of a pivot table.\n\nIn charts, when it is not set, the sort of the category attribute applies, as set with `attribute.sort()`. A category with neither is sorted ascending on the client, after the query runs. To keep the order of the query result, or of the data `onDataReady` returns, set `'sortNone'`, for example to order day names by a day-number column. `'sortNone'` turns off only the sorting by this category's values: a value with a `sortType`, and the outer category of a chart with two categories, still order the categories first.\n\nA continuous date axis (`continuous: true`) always runs in ascending time order, whatever the sort.\n\nIt applies only in the wrapped form `{ column, sortType }`. A `sortType` set directly on a column is ignored."
         },
         "isColored": {
           "type": "boolean"
@@ -819,7 +819,7 @@ export const measureItemSchema: JsonSchema = {
         "sortDesc",
         "sortNone"
       ],
-      "description": "Sorting direction, either in Ascending order, Descending order, or None."
+      "description": "Sorting direction: `'sortAsc'` for ascending, `'sortDesc'` for descending, or `'sortNone'` for no sorting."
     },
     "StyledMeasureColumnJSON": {
       "type": "object",
@@ -905,7 +905,8 @@ export const measureItemSchema: JsonSchema = {
         "min",
         "avg",
         "median"
-      ]
+      ],
+      "description": "Aggregation used to calculate the totals and subtotals of a measure in a pivot table."
     },
     "UniformDataColorOptions": {
       "type": "object",
@@ -1411,7 +1412,7 @@ export const kpiComparisonSchema: JsonSchema = {
         "sortDesc",
         "sortNone"
       ],
-      "description": "Sorting direction, either in Ascending order, Descending order, or None."
+      "description": "Sorting direction: `'sortAsc'` for ascending, `'sortDesc'` for descending, or `'sortNone'` for no sorting."
     },
     "StyledMeasureColumnJSON": {
       "type": "object",
@@ -1497,7 +1498,8 @@ export const kpiComparisonSchema: JsonSchema = {
         "min",
         "avg",
         "median"
-      ]
+      ],
+      "description": "Aggregation used to calculate the totals and subtotals of a measure in a pivot table."
     },
     "UniformDataColorOptions": {
       "type": "object",

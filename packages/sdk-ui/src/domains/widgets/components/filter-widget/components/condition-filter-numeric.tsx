@@ -63,26 +63,35 @@ export type ConditionFilterNumericProps = FieldOwnProps & {
 };
 
 /**
- * @param props - Attribute, linked filter, and publish callback.
+ * Renders the filter widget's Condition control for a numeric attribute.
+ *
+ * The panel edits a draft; Apply validates it and publishes a numeric filter (or an AND/OR
+ * chain of them) through `onFilterUpdate`, or `null` when nothing is chained and the primary
+ * operand (both bounds, for Between) is blank. Cancel and outside clicks drop the draft.
+ *
+ * @param props - Attribute, linked filter, and publish callback, plus `allowChaining` (hides
+ *   `+ Add condition` when `false`; chained rows already in the filter still show), the empty
+ *   trigger placeholder, and the trigger's field chrome.
  * @returns The numeric Condition trigger and its drill-in panel.
  */
-export function ConditionFilterNumeric({
-  attribute,
-  filter = null,
-  onFilterUpdate,
-  allowChaining = true,
-  placeholder,
-  id,
-  label,
-  error,
-  disabled,
-  state,
-  size,
-  radius,
-  width,
-  controlStyle,
-  className,
-}: ConditionFilterNumericProps) {
+export function ConditionFilterNumeric(props: ConditionFilterNumericProps) {
+  const {
+    attribute,
+    filter = null,
+    onFilterUpdate,
+    allowChaining = true,
+    placeholder,
+    id,
+    label,
+    error,
+    disabled,
+    state,
+    size,
+    radius,
+    width,
+    controlStyle,
+    className,
+  } = props;
   const { t } = useTranslation();
 
   const operatorItems: DropdownItem[] = useMemo(

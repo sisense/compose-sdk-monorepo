@@ -106,7 +106,8 @@ on the right axis (`true`) or on the left axis (`false`).
 
 > **sortType**?: [`SortDirection`](../type-aliases/type-alias.SortDirection.md)
 
-Sorting direction, either in Ascending order, Descending order, or None.
+Sorting direction: `'sortAsc'` for ascending, `'sortDesc'` for descending, or `'sortNone'` for no
+sorting.
 
 ***
 

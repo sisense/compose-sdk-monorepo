@@ -8,6 +8,14 @@ import type { HighchartsDataPointContext, TooltipSettings } from '../tooltip-uti
 import { formatTooltipValue } from '../tooltip-utils.js';
 import './boxplot-tooltip.scss';
 
+/**
+ * Builds the Highcharts `tooltip` settings of a boxplot chart. A box point shows its whisker and
+ * box values and its category; an outlier point shows its value and category.
+ *
+ * @param dataOptions - The boxplot data options, whose number formats format each value.
+ * @param translate - Translation function for the tooltip labels.
+ * @returns The tooltip settings, with an HTML formatter.
+ */
 export const getBoxplotTooltipSettings = (
   dataOptions: BoxplotChartDataOptionsInternal,
   translate: TFunction,

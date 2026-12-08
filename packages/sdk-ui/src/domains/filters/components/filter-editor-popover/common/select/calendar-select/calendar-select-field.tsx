@@ -1,11 +1,17 @@
 import { type ComponentPropsWithoutRef, forwardRef } from 'react';
 
+import styled from '@emotion/styled';
+
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 
 import { DateIcon } from '../../../../icons';
 import { useDatetimeFormatter } from '../../../hooks/use-datetime-formatter';
-import { SelectField, SelectLabel } from '../base';
+import { SelectField, SelectValueLabel } from '../base';
 import { getCalendarSelectedItemsDisplayValue } from './utils';
+
+const CalendarIcon = styled(DateIcon)`
+  margin-right: 3px;
+`;
 
 type CalendarSelectFieldProps = {
   values: Date[];
@@ -20,17 +26,12 @@ export const CalendarSelectField = forwardRef<HTMLDivElement, CalendarSelectFiel
 
     return (
       <SelectField ref={ref} focus={focus} theme={themeSettings} {...rest}>
-        <SelectLabel
-          theme={themeSettings}
-          style={{ opacity: values.length ? '100%' : '50%' }}
-          aria-label="Value"
-        >
+        <SelectValueLabel theme={themeSettings} isPlaceholder={!values.length} aria-label="Value">
           <>{getCalendarSelectedItemsDisplayValue(values, formatter) ?? placeholder}</>
-        </SelectLabel>
-        <DateIcon
+        </SelectValueLabel>
+        <CalendarIcon
           iconColor={themeSettings.general.popover.input.textColor}
           aria-label="Calendar icon"
-          style={{ marginRight: '3px' }}
         />
       </SelectField>
     );

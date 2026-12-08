@@ -14,6 +14,16 @@ import { applyFormatPlainText, getCompleteNumberFormatConfig } from './number-fo
 
 export const commonColor = '#d1d1d7';
 
+/**
+ * Formats one scatter chart axis label. A numeric value of a measure or numeric dimension gets
+ * the number format of that axis; any other value is shown as is.
+ *
+ * @param axisAttribute - The data option shown on the axis, or `undefined` when none is set.
+ * @param value - The tick value.
+ * @param categories - The categories of the axis when it shows a non-numeric dimension.
+ * @returns The label text; an empty string for a tick that is not one of the categories (an
+ *   extra tick added so bubbles at the edge are not clipped).
+ */
 export function scatterFormatter(
   axisAttribute: StyledColumn | StyledMeasureColumn | undefined,
   value: string | number,
@@ -41,6 +51,16 @@ export function scatterFormatter(
   );
 }
 
+/**
+ * Builds the Highcharts `xAxis` section of a scatter chart from the X-axis style: labels, title,
+ * grid lines, tick interval and bounds (the last three only when the axis is enabled).
+ *
+ * @param xAxis - The X-axis style.
+ * @param categories - The categories of a non-numeric X dimension, or `undefined` for a numeric
+ *   axis.
+ * @param scatterDataOptions - The scatter data options; the `x` option formats the labels.
+ * @returns A one-entry array with the X-axis settings.
+ */
 export const getScatterXAxisSettings = (
   xAxis: Axis,
   categories: ScatterCategories,
@@ -85,6 +105,17 @@ export const getScatterXAxisSettings = (
   return [options];
 };
 
+/**
+ * Builds the Highcharts `yAxis` section of a scatter chart from the Y-axis style: labels, title,
+ * tick interval and bounds (the last two only when the axis is enabled). Unlike the X-axis, the
+ * grid lines are always drawn and the labels follow `yAxis.labels` alone.
+ *
+ * @param yAxis - The Y-axis style.
+ * @param categories - The categories of a non-numeric Y dimension, or `undefined` for a numeric
+ *   axis.
+ * @param scatterDataOptions - The scatter data options; the `y` option formats the labels.
+ * @returns A one-entry array with the Y-axis settings.
+ */
 export const getScatterYAxisSettings = (
   yAxis: Axis,
   categories: ScatterCategories,

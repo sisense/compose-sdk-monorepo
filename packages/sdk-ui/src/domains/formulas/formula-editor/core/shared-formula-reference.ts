@@ -1,7 +1,11 @@
 /**
  * A shared formula used inside another formula, kept as a reference to it rather than a copy.
  */
-import { type CalculatedMeasure, DimensionalCalculatedMeasure } from '@sisense/sdk-data';
+import {
+  type CalculatedMeasure,
+  DimensionalCalculatedMeasure,
+  RankingFilter,
+} from '@sisense/sdk-data';
 
 import type { SharedFormula } from '../types';
 
@@ -229,6 +233,74 @@ export function withSavedSharedFormula<T>(
   let next: Record<string, T | CalculatedMeasure> | undefined;
   for (const [key, element] of Object.entries(context)) {
     const updated = withSavedIn(element, formula, saved);
+    if (updated === element) continue;
+    next = next ?? { ...context };
+    next[key] = updated;
+  }
+  return next ?? context;
+}
+
+/**
+ * Whether an element is a Top or Bottom filter, by the mark sdk-data's own `isRankingFilter` reads —
+ * a context holds elements of any kind.
+ *
+ * @param element - The element.
+ * @returns Whether it is a ranking filter.
+ */
+const isRanking = (element: unknown): element is RankingFilter =>
+  isObject(element) && element.__serializable === 'RankingFilter';
+
+/**
+ * One element of a context once a shared formula is deleted: a copy of its definition when it is
+ * that shared formula; a formula that uses it, or a Top or Bottom filter ranked by one, with such a
+ * copy inside. An element stays the kind of element it was.
+ *
+ * @param element - The element.
+ * @param oid - The deleted shared formula's server id.
+ * @returns The element updated, or the same element when it does not use the formula.
+ */
+function withoutIn<T>(element: T, oid: string): T;
+function withoutIn(element: unknown, oid: string): unknown {
+  if (isRanking(element)) {
+    const measure = withoutIn(element.measure, oid);
+    if (measure === element.measure) return element;
+    const { attribute, operator, count, config } = element;
+    return new RankingFilter(attribute, measure, operator, count, config);
+  }
+  if (!isCalculatedMeasure(element)) return element;
+  const own = sharedFormulaOidOf(element);
+  const deleted = own === oid;
+  // The deleted formula cannot use itself, so only another formula's context needs a look.
+  const context = deleted ? element.context : withoutSharedFormula(element.context, oid);
+  if (!deleted && context === element.context) return element;
+  const copy = measureWith(
+    element,
+    element.name,
+    context,
+    element.description,
+    storedDatatype(element),
+  );
+  return own && !deleted ? referenceSharedFormula(copy, own) : copy;
+}
+
+/**
+ * Elements once a shared formula they use is deleted, as the instance detaches it from the formulas
+ * it saved: each one that refers to it — also inside another formula, or in what a Top or Bottom
+ * filter ranks by — reads a copy of its definition instead: the same, referring to nothing the
+ * instance no longer has. A formula's context, its renamed tokens and its token filters all go
+ * through here.
+ *
+ * @param context - The elements, by name.
+ * @param oid - The deleted shared formula's server id.
+ * @returns The elements without a reference to it; the same object when none had one.
+ */
+export function withoutSharedFormula<T>(
+  context: Record<string, T>,
+  oid: string,
+): Record<string, T> {
+  let next: Record<string, T> | undefined;
+  for (const [key, element] of Object.entries(context)) {
+    const updated = withoutIn(element, oid);
     if (updated === element) continue;
     next = next ?? { ...context };
     next[key] = updated;

@@ -58,6 +58,42 @@ const rowProps = {
   onDateLevelChange: vi.fn(),
 };
 
+describe('FilterWidgetRow — room', () => {
+  it('gives a chips filter the room its values need, never more than them', () => {
+    render(
+      <FilterWidgetRow
+        {...rowProps}
+        dimensions={[
+          { attribute: attr('Field') },
+          { attribute: attr('Chips'), filterType: 'chips' },
+          { attribute: attr('Range'), filterType: 'range' },
+        ]}
+      />,
+    );
+
+    // A chips filter that does not grow leaves no empty space between it and the next filter.
+    expect(screen.getByTestId('filter-widget-row-item-1')).toHaveStyle({ flex: '0 1 auto' });
+    expect(screen.getByTestId('filter-widget-row-item-0')).toHaveStyle({ flex: '0 0 200px' });
+    expect(screen.getByTestId('filter-widget-row-item-2')).toHaveStyle({ flex: '0 1 400px' });
+  });
+
+  it('keeps a long label out of the width of its filter, ending it with an ellipsis instead', () => {
+    render(
+      <FilterWidgetRow
+        {...rowProps}
+        dimensions={[{ attribute: attr('A'.repeat(80)), filterType: 'chips' }]}
+      />,
+    );
+
+    // Zero wide, at least the box's width: a long name adds nothing to what the box needs.
+    expect(screen.getByTestId('filter-widget-row-label-0')).toHaveStyle({
+      width: '0px',
+      minWidth: '100%',
+      textOverflow: 'ellipsis',
+    });
+  });
+});
+
 describe('FilterWidgetRow — readiness', () => {
   it('is ready when every filter reports ready on mount', () => {
     const onReady = vi.fn();

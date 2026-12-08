@@ -1,10 +1,12 @@
 import type { MetadataItem } from '@sisense/sdk-data';
 
 import { getDefaultStyleOptions } from '@/domains/visualizations/core/chart-options-processor/chart-options-service';
+import { defaultDaysAndTimeMask } from '@/domains/widgets/components/widget-by-id/__mocks__/days-and-time-mock';
 import type { ChartRecommendations } from '@/modules/analytics-composer/types';
 import type { IndicatorStyleOptions } from '@/types';
 
 import {
+  getChartDataOptions,
   getChartOptions,
   getChartStyleOptions,
   getMinimalChartStyleOptions,
@@ -332,5 +334,46 @@ describe('getMinimalChartStyleOptions', () => {
       xAxis: { title: { enabled: true, text: undefined } },
       yAxis: { title: { enabled: true, text: undefined } },
     });
+  });
+});
+
+describe('getChartDataOptions with a datetime category', () => {
+  const dateItem = (jaql: MetadataItem['jaql'], mask: object): MetadataItem => ({
+    jaql: {
+      table: 'Commerce',
+      column: 'Date',
+      dim: '[Commerce.Date (Calendar)]',
+      datatype: 'datetime',
+      ...jaql,
+    },
+    format: { mask },
+    panel: 'rows',
+  });
+  const dateFormatOf = (item: MetadataItem) => {
+    const { category } = getChartDataOptions([item], 'cartesian', {
+      category: [{ column: { name: item.jaql.title ?? '', type: 'datetime' }, enabled: true }],
+    }) as { category: { dateFormat?: string }[] };
+    return category[0].dateFormat;
+  };
+
+  it('formats a Days & Time category with `dateAndTime`, the format Fusion draws it with', () => {
+    const hours = { title: 'Hours in Date', dateTimeLevel: 'minutes', bucket: '60' };
+
+    expect(dateFormatOf(dateItem(hours, defaultDaysAndTimeMask))).toBe('MM/dd/yyyy HH:mm');
+    expect(dateFormatOf(dateItem(hours, { dateAndTime: 'dd.MM.yyyy HH:mm' }))).toBe(
+      'dd.MM.yyyy HH:mm',
+    );
+  });
+
+  it('formats a calendar level category with its level key', () => {
+    expect(
+      dateFormatOf(dateItem({ title: 'Days in Date', level: 'days' }, defaultDaysAndTimeMask)),
+    ).toBe('shortDate');
+  });
+
+  it('formats a datetime category with no level with `dateAndTime`, as the widget reader does', () => {
+    expect(dateFormatOf(dateItem({ title: 'Date' }, defaultDaysAndTimeMask))).toBe(
+      'MM/dd/yyyy HH:mm',
+    );
   });
 });

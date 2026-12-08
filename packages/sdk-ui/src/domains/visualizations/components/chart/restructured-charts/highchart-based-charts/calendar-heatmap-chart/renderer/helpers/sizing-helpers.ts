@@ -8,6 +8,10 @@ import { ViewType } from '../../types.js';
 import type { CalendarDayOfWeek } from '../../utils/index.js';
 import { getDayOfWeekIndex } from '../../utils/index.js';
 
+/**
+ * Size of one calendar chart, in pixels: the chart `width` and `height` plus the side of one
+ * square day cell (`cellSize`).
+ */
 export interface CalendarSize extends ContainerSize {
   cellSize: number;
 }
@@ -69,7 +73,17 @@ function getCalendarGridDimensions(
   }
 }
 
-// Get grid layout info for different view types with responsive support
+/**
+ * Gets how many month charts a view places per row and column of the calendar heatmap grid.
+ * The continuous subtype uses one chart (two stacked charts in the year view); the split subtype
+ * uses one chart per month, arranged by the aspect ratio of the container.
+ *
+ * @param viewType - View type, which sets how many months are shown.
+ * @param size - Size of the chart container, in pixels; it decides between portrait and
+ *   landscape arrangements of the split subtype.
+ * @param subtype - Calendar heatmap subtype; when omitted, the split arrangement is used.
+ * @returns The number of grid columns (`cols`) and rows (`rows`).
+ */
 export function getViewGridInfo(
   viewType: CalendarHeatmapViewType,
   size: ContainerSize,
@@ -124,6 +138,12 @@ export function getViewGridInfo(
 /**
  * Calculate optimal calendar size based on available container space
  * Ensures calendar cells are perfectly square (width = height).
+ *
+ * @param containerSize - Size of the whole chart container, in pixels, pagination included.
+ * @param subtype - Calendar heatmap subtype.
+ * @param viewType - View type, which sets the grid of month charts.
+ * @returns The size of one chart and its cell size, rounded down to whole pixels, with the cell
+ *   size clamped to the configured minimum and maximum. Split charts are square.
  */
 export function calculateCalendarSize(
   containerSize: ContainerSize,
@@ -198,6 +218,12 @@ export function calculateCalendarSize(
 
 /**
  * Calculates available space for a single chart within the layout.
+ *
+ * @param containerSize - Size of the whole chart container, in pixels, pagination included.
+ * @param viewType - View type, which sets the grid of month charts.
+ * @param subtype - Calendar heatmap subtype.
+ * @returns The width and height, in pixels, of one grid cell after removing pagination, gaps,
+ *   margins and (outside the month view) the month title. Not rounded.
  */
 function calculateChartSpace(
   containerSize: ContainerSize,
@@ -231,6 +257,13 @@ function calculateChartSpace(
 
 /**
  * Calculates grid dimensions for continuous subtype based on chart data.
+ *
+ * @param chartData - Chart data of one chart instance, one entry per day shown.
+ * @param startOfWeek - First day of the week, which sets the empty cells before the first date.
+ * @param subtype - Calendar heatmap subtype, used only for the fallback.
+ * @param viewType - View type, used only for the fallback.
+ * @returns Seven rows (days of the week) and one column per week the dates span, or the
+ *   estimated dimensions of `getCalendarGridDimensions` when there is no data.
  */
 function calculateContinuousGridDimensions(
   chartData: CalendarHeatmapChartData,
@@ -266,6 +299,12 @@ function calculateContinuousGridDimensions(
 
 /**
  * Calculates internal margins for chart content.
+ *
+ * @param subtype - Calendar heatmap subtype.
+ * @param containerSize - Size of the chart container, in pixels; a narrow container hides the
+ *   axis labels of the continuous subtype and so needs no room for them.
+ * @returns The left, top and right margins, in pixels: all `0` for the split subtype; for the
+ *   continuous subtype, room for the day and month labels when they are shown and a right margin.
  */
 function calculateInternalMargins(
   subtype: CalendarHeatmapSubtype,
@@ -286,6 +325,13 @@ function calculateInternalMargins(
 
 /**
  * Calculates optimal cell size within constraints.
+ *
+ * @param availableWidth - Width available for the cells, in pixels.
+ * @param availableHeight - Height available for the cells, in pixels.
+ * @param cols - Number of cell columns.
+ * @param rows - Number of cell rows.
+ * @returns The largest square cell side that fits, in pixels, clamped to the configured minimum
+ *   and maximum cell size (so the cells can overflow the space at the minimum).
  */
 function calculateOptimalCellSize(
   availableWidth: number,

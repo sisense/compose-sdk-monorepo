@@ -124,4 +124,8 @@ export const tablePaginationTheme = createTheme({
   },
 });
 
+/**
+ * Type of the full MUI theme that `TablePagination` accepts in its `theme` prop, in place of
+ * `tablePaginationTheme`.
+ */
 export type TablePaginationTheme = typeof tablePaginationTheme;

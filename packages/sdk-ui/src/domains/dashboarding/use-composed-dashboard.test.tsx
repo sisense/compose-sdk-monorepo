@@ -34,14 +34,16 @@ import { totalCostByAgeRangeJaqlResult } from './__mocks__/jaql-responce-mock.js
 import {
   createComposedDashboardWrapper,
   renderComposedDashboard,
+  type RenderComposedDashboardOptions,
 } from './__test-helpers__/render-composed-dashboard.js';
 import type { WidgetsPanelLayout } from './dashboard-model';
+import { SelectionAddsFilterWidgetsProvider } from './selection-adds-filter-widgets.js';
 import type { DashboardProps } from './types.js';
 import type {
   ComposableDashboardProps,
   ComposedDashboardResult,
 } from './use-composed-dashboard.js';
-import { useComposedDashboard } from './use-composed-dashboard.js';
+import { useComposedDashboard, useComposedDashboardInternal } from './use-composed-dashboard.js';
 
 /**
  * Helper function to get property from widget props
@@ -92,6 +94,16 @@ const mockJaqlApi = () => {
 const mockHierarchiesApi = () => {
   server.use(http.get('*/api/elasticubes/hierarchies', () => HttpResponse.json([])));
 };
+
+/** A single-column layout with one full-width row per widget id. */
+const layoutWith = (widgetIds: string[]): WidgetsPanelLayout => ({
+  columns: [
+    {
+      widthPercentage: 100,
+      rows: widgetIds.map((widgetId) => ({ cells: [{ widthPercentage: 100, widgetId }] })),
+    },
+  ],
+});
 
 describe('useComposedDashboard', () => {
   let widgetPropsMock: WidgetProps;
@@ -1143,6 +1155,522 @@ describe('useComposedDashboard', () => {
         expect(result.current.dashboard.widgets.length).toBe(1);
       });
       expect(getFilters(result).some((f) => f.config.guid === linkedFilter.config.guid)).toBe(true);
+    });
+  });
+
+  describe('a filter widget follows the filter something else changed', () => {
+    const filterWidget = (
+      id: string,
+      filterType: 'members' | 'condition' | 'rank',
+    ): WidgetProps => ({
+      id,
+      widgetType: 'filter',
+      attribute: DM.Commerce.Gender,
+      filterType,
+    });
+    const filterWidgetProps = (
+      result: { current: ComposedDashboardResult<ComposableDashboardProps> },
+      id: string,
+    ) =>
+      result.current.dashboard.widgets.find((widget) => widget.id === id) as unknown as {
+        filterType?: string;
+        filter: Filter | null;
+        dimensions?: Array<{ filterType?: string; filter: Filter | null }>;
+        onChange: (event: { type: string; payload: Record<string, unknown> }) => void;
+      };
+    const getFilters = (r: { current: ComposedDashboardResult<ComposableDashboardProps> }) =>
+      getFiltersArray(r.current.dashboard.filters);
+
+    it('shows a selection over a Condition widget as a List, with its tile linked', () => {
+      const selection = filterFactory.members(DM.Commerce.Gender, ['Female']);
+
+      const { result } = renderComposedDashboard({
+        widgets: [filterWidget('fw', 'condition')],
+        filters: [selection],
+        layoutOptions: { widgetsPanel: layoutWith(['fw']) },
+      });
+
+      expect(filterWidgetProps(result, 'fw')).toMatchObject({
+        filterType: 'members',
+        filter: selection,
+      });
+      expect(result.current.filterWidgetLinkedIds).toEqual([selection.config.guid]);
+    });
+
+    it('leaves a filter another widget shows to that widget', () => {
+      const selection = filterFactory.members(DM.Commerce.Gender, ['Female']);
+
+      const { result } = renderComposedDashboard({
+        widgets: [filterWidget('list', 'members'), filterWidget('rank', 'rank')],
+        filters: [selection],
+        layoutOptions: { widgetsPanel: layoutWith(['list', 'rank']) },
+      });
+
+      expect(filterWidgetProps(result, 'list').filter).toBe(selection);
+      expect(filterWidgetProps(result, 'rank')).toMatchObject({ filterType: 'rank', filter: null });
+    });
+
+    it('replaces the filter it follows on its next change, keeping one filter on the field', async () => {
+      const selection = filterFactory.members(DM.Commerce.Gender, ['Female']);
+      const next = filterFactory.members(DM.Commerce.Gender, ['Male']);
+
+      const { result } = renderComposedDashboard({
+        widgets: [filterWidget('fw', 'condition')],
+        filters: [selection],
+        layoutOptions: { widgetsPanel: layoutWith(['fw']) },
+      });
+
+      act(() => {
+        filterWidgetProps(result, 'fw').onChange({
+          type: 'filter/changed',
+          payload: { filter: next },
+        });
+      });
+
+      await waitFor(() => {
+        expect(getFilters(result)).toHaveLength(1);
+        expect(getFilters(result)[0]).toMatchObject({
+          members: ['Male'],
+          config: { guid: selection.config.guid },
+        });
+      });
+    });
+
+    it('changes only the dimension whose filter changed', () => {
+      const selection = filterFactory.members(DM.Commerce.Gender, ['Female']);
+      const ages = filterFactory.members(DM.Commerce.AgeRange, ['35-44']);
+      const widget: WidgetProps = {
+        id: 'fw',
+        widgetType: 'filter',
+        attribute: DM.Commerce.Gender,
+        dimensions: [
+          { attribute: DM.Commerce.Gender, filterType: 'condition' },
+          { attribute: DM.Commerce.AgeRange, filterType: 'members' },
+        ],
+      };
+
+      const { result } = renderComposedDashboard({
+        widgets: [widget],
+        filters: [selection, ages],
+        layoutOptions: { widgetsPanel: layoutWith(['fw']) },
+      });
+
+      expect(filterWidgetProps(result, 'fw').dimensions).toMatchObject([
+        { filterType: 'members', filter: selection },
+        { filterType: 'members', filter: ages },
+      ]);
+    });
+
+    it('makes a selection over a Condition widget a List for good, so un-selecting keeps the List', async () => {
+      const condition = filterFactory.contains(DM.Commerce.Gender, 'ale');
+      const chart: WidgetProps = {
+        id: 'chart',
+        widgetType: 'chart',
+        chartType: 'column',
+        dataOptions: {
+          category: [DM.Commerce.Gender],
+          value: [measureFactory.sum(DM.Commerce.Cost)],
+          breakBy: [],
+        },
+      };
+      const { result } = renderComposedDashboard({
+        widgets: [filterWidget('fw', 'condition'), chart],
+        filters: [condition],
+        layoutOptions: { widgetsPanel: layoutWith(['fw', 'chart']) },
+      });
+      const clickFemale = () => {
+        const chartProps = result.current.dashboard.widgets.find(
+          (widget) => widget.id === 'chart',
+        ) as ChartWidgetProps;
+        const dataOptions = chartProps.dataOptions as CartesianChartDataOptions;
+        const point: DataPoint = {
+          value: 10,
+          categoryValue: 'Female',
+          categoryDisplayValue: 'Female',
+          entries: {
+            category: [
+              {
+                dataOption: dataOptions.category[0],
+                attribute: dataOptions.category[0] as Attribute,
+                value: 'Female',
+                displayValue: 'Female',
+              },
+            ],
+            value: [
+              {
+                dataOption: dataOptions.value[0],
+                measure: dataOptions.value[0] as Measure,
+                value: 10,
+                displayValue: '10',
+              },
+            ],
+            breakBy: [],
+          },
+        };
+        // The handler takes every chart's point; a cartesian point is the one this chart emits.
+        const onDataPointClick = chartProps.onDataPointClick as
+          | ((dataPoint: DataPoint, nativeEvent: PointerEvent) => void)
+          | undefined;
+        // jsdom has no PointerEvent; the handler does not read the native event.
+        act(() => onDataPointClick?.(point, new MouseEvent('click') as PointerEvent));
+      };
+      const storedFilterWidget = () =>
+        result.current.dashboard.widgets.find((widget) => widget.id === 'fw') as unknown as {
+          filterType?: string;
+        };
+
+      expect(storedFilterWidget().filterType).toBe('condition');
+
+      clickFemale();
+      await waitFor(() =>
+        expect(getFilters(result)[0]).toMatchObject({
+          members: ['Female'],
+          config: { guid: condition.config.guid },
+        }),
+      );
+      expect(storedFilterWidget().filterType).toBe('members');
+
+      // The same point again un-selects it: the filter is include-all, which carries no type.
+      clickFemale();
+      await waitFor(() => expect(getFilters(result)[0]).toMatchObject({ members: [] }));
+      expect(storedFilterWidget().filterType).toBe('members');
+    });
+
+    it('takes the filter it follows with it when the widget is deleted', async () => {
+      const selection = filterFactory.members(DM.Commerce.Gender, ['Female']);
+      const chart = { ...widgetPropsMock, id: 'chart1' };
+      const props = (layout: WidgetsPanelLayout): ComposableDashboardProps => ({
+        widgets: [filterWidget('fw', 'condition'), chart],
+        filters: [selection],
+        layoutOptions: { widgetsPanel: layout },
+      });
+
+      const { result, rerender } = renderComposedDashboard(props(layoutWith(['fw', 'chart1'])));
+      rerender(props(layoutWith(['chart1'])));
+
+      await waitFor(() => expect(getFilters(result)).toEqual([]));
+    });
+  });
+
+  describe('a selection adds filter widgets', () => {
+    // The Sisense instance lets a selection add filter widgets.
+    const renderWithCreation = <D extends ComposableDashboardProps | DashboardProps>(
+      props: D,
+      options: RenderComposedDashboardOptions = {},
+    ) =>
+      renderComposedDashboard(props, {
+        ...options,
+        appSettings: { filterWidgetCreateOnSelectionEnabled: true, ...options.appSettings },
+      });
+    const chartOn = (id: string, category: Attribute): WidgetProps => ({
+      id,
+      widgetType: 'chart',
+      chartType: 'column',
+      dataOptions: {
+        category: [category],
+        value: [measureFactory.sum(DM.Commerce.Cost)],
+        breakBy: [],
+      },
+    });
+    type Result = { current: ComposedDashboardResult<ComposableDashboardProps> };
+
+    const clickPoint = (result: Result, chartId: string, value: string) => {
+      const chartProps = result.current.dashboard.widgets.find(
+        (widget) => widget.id === chartId,
+      ) as ChartWidgetProps;
+      const dataOptions = chartProps.dataOptions as CartesianChartDataOptions;
+      const point: DataPoint = {
+        value: 10,
+        categoryValue: value,
+        categoryDisplayValue: value,
+        entries: {
+          category: [
+            {
+              dataOption: dataOptions.category[0],
+              attribute: dataOptions.category[0] as Attribute,
+              value,
+              displayValue: value,
+            },
+          ],
+          value: [
+            {
+              dataOption: dataOptions.value[0],
+              measure: dataOptions.value[0] as Measure,
+              value: 10,
+              displayValue: '10',
+            },
+          ],
+          breakBy: [],
+        },
+      };
+      const onDataPointClick = chartProps.onDataPointClick as
+        | ((dataPoint: DataPoint, nativeEvent: PointerEvent) => void)
+        | undefined;
+      // jsdom has no PointerEvent; the handler does not read the native event.
+      act(() => onDataPointClick?.(point, new MouseEvent('click') as PointerEvent));
+    };
+    const filterWidgetsOf = (result: Result) =>
+      result.current.dashboard.widgets.filter(isFilterWidgetProps);
+    const firstCellOf = (result: Result) =>
+      result.current.dashboard.layoutOptions?.widgetsPanel?.columns[0]?.rows[0]?.cells[0]?.widgetId;
+    const getFilters = (result: Result) => getFiltersArray(result.current.dashboard.filters);
+    const widgetsOptionsOf = (result: Result) => result.current.dashboard.widgetsOptions;
+    // Lets the queued work of a selection run.
+    const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
+    it('adds a marked List filter widget at the top of the layout for a field no filter widget shows', async () => {
+      const { result } = renderWithCreation({
+        widgets: [chartOn('chart', DM.Commerce.Gender)],
+        filters: [],
+        layoutOptions: { widgetsPanel: layoutWith(['chart']) },
+      });
+
+      clickPoint(result, 'chart', 'Female');
+
+      await waitFor(() => expect(filterWidgetsOf(result)).toHaveLength(1));
+      const [added] = filterWidgetsOf(result);
+      expect(added).toMatchObject({
+        filterType: 'members',
+        attribute: { expression: DM.Commerce.Gender.expression },
+      });
+      expect(firstCellOf(result)).toBe(added.id);
+      expect(widgetsOptionsOf(result)?.[added.id]?.partialDtoOptions?.style).toMatchObject({
+        createdByCrossFiltering: true,
+      });
+      expect(getFilters(result)).toEqual([expect.objectContaining({ members: ['Female'] })]);
+      // The new widget shows the filter the selection wrote, so its tile is read-only.
+      await waitFor(() =>
+        expect(result.current.filterWidgetLinkedIds).toEqual([getFilters(result)[0].config.guid]),
+      );
+    });
+
+    it('adds the filter widget when the host writes the selection back in its own form at once', async () => {
+      const host: { setFilters?: (filters: Filter[]) => void } = {};
+      let wroteBack = false;
+      const { result } = renderWithCreation(
+        {
+          widgets: [chartOn('chart', DM.Commerce.Gender)],
+          filters: [],
+          layoutOptions: { widgetsPanel: layoutWith(['chart']) },
+        },
+        {
+          // Inside the dispatch that applies the selection, the host stores the same filter in
+          // another form: same guid, a different JAQL.
+          onFiltersChange: (filters) => {
+            if (wroteBack) return;
+            wroteBack = true;
+            const [written] = getFiltersArray(filters);
+            host.setFilters?.([
+              filterFactory.members(written.attribute, ['Female'], {
+                guid: written.config.guid,
+                excludeMembers: true,
+              }),
+            ]);
+          },
+        },
+      );
+      host.setFilters = result.current.setFilters;
+
+      clickPoint(result, 'chart', 'Female');
+
+      await waitFor(() => expect(filterWidgetsOf(result)).toHaveLength(1));
+      expect(wroteBack).toBe(true);
+      // The dashboard holds the host's form, not the one the selection wrote.
+      expect(getFiltersArray(result.current.dashboard.filters)[0].jaql()).toMatchObject({
+        jaql: { filter: { exclude: { members: ['Female'] } } },
+      });
+    });
+
+    it('adds the field of a later selection to the filter widget it created', async () => {
+      const { result } = renderWithCreation({
+        widgets: [chartOn('gender', DM.Commerce.Gender), chartOn('ages', DM.Commerce.AgeRange)],
+        filters: [],
+        layoutOptions: { widgetsPanel: layoutWith(['gender', 'ages']) },
+      });
+
+      clickPoint(result, 'gender', 'Female');
+      await waitFor(() => expect(filterWidgetsOf(result)).toHaveLength(1));
+      clickPoint(result, 'ages', '35-44');
+
+      await waitFor(() =>
+        expect(
+          filterWidgetsOf(result)[0].dimensions?.map(({ attribute }) => attribute.expression),
+        ).toEqual([DM.Commerce.Gender.expression, DM.Commerce.AgeRange.expression]),
+      );
+      expect(filterWidgetsOf(result)).toHaveLength(1);
+    });
+
+    it('adds nothing for a field a filter widget already shows', async () => {
+      const { result } = renderWithCreation({
+        widgets: [
+          {
+            id: 'fw',
+            widgetType: 'filter',
+            attribute: DM.Commerce.Gender,
+            filterType: 'members',
+          },
+          chartOn('chart', DM.Commerce.Gender),
+        ],
+        filters: [],
+        layoutOptions: { widgetsPanel: layoutWith(['fw', 'chart']) },
+      });
+
+      clickPoint(result, 'chart', 'Female');
+      await waitFor(() =>
+        expect(getFilters(result)).toEqual([expect.objectContaining({ members: ['Female'] })]),
+      );
+      await settle();
+
+      expect(filterWidgetsOf(result).map(({ id }) => id)).toEqual(['fw']);
+    });
+
+    it('counts only the filter widgets the shown layout holds, a draft that removed one included', async () => {
+      const { result } = renderWithCreation(
+        {
+          widgets: [
+            {
+              id: 'fw',
+              widgetType: 'filter',
+              attribute: DM.Commerce.Gender,
+              filterType: 'members',
+            },
+            chartOn('chart', DM.Commerce.Gender),
+          ],
+          filters: [],
+          layoutOptions: { widgetsPanel: layoutWith(['fw', 'chart']) },
+        },
+        // A pending draft that removed the filter widget: the dashboard shows only the chart.
+        { layoutOverride: layoutWith(['chart']) },
+      );
+
+      clickPoint(result, 'chart', 'Female');
+
+      await waitFor(() => expect(filterWidgetsOf(result)).toHaveLength(2));
+    });
+
+    it('adds a filter widget by default, with no cross-filtering config', async () => {
+      const { result } = renderWithCreation({
+        widgets: [chartOn('chart', DM.Commerce.Gender)],
+        filters: [],
+        layoutOptions: { widgetsPanel: layoutWith(['chart']) },
+      });
+
+      clickPoint(result, 'chart', 'Female');
+
+      await waitFor(() => expect(filterWidgetsOf(result)).toHaveLength(1));
+      expect(firstCellOf(result)).toBe(filterWidgetsOf(result)[0].id);
+    });
+
+    it('adds nothing below a provider that turns adding off', async () => {
+      const Providers = createComposedDashboardWrapper([], undefined, {
+        filterWidgetCreateOnSelectionEnabled: true,
+      });
+      const { result } = renderHook(
+        () =>
+          useComposedDashboardInternal({
+            widgets: [chartOn('chart', DM.Commerce.Gender)],
+            filters: [],
+            layoutOptions: { widgetsPanel: layoutWith(['chart']) },
+          }),
+        {
+          wrapper: ({ children }) => (
+            <Providers>
+              <SelectionAddsFilterWidgetsProvider value={false}>
+                {children}
+              </SelectionAddsFilterWidgetsProvider>
+            </Providers>
+          ),
+        },
+      );
+
+      clickPoint(result, 'chart', 'Female');
+      await waitFor(() =>
+        expect(getFilters(result)).toEqual([expect.objectContaining({ members: ['Female'] })]),
+      );
+      await settle();
+
+      expect(filterWidgetsOf(result)).toEqual([]);
+      expect(result.current.dashboard.widgets.map(({ id }) => id)).toEqual(['chart']);
+    });
+
+    it.each([
+      ['the instance does not allow it', { filterWidgetCreateOnSelectionEnabled: false }],
+      ['the hook runs without a Sisense application', undefined],
+    ])('adds nothing when %s', async (_, appSettings) => {
+      const { result } = renderComposedDashboard(
+        {
+          widgets: [chartOn('chart', DM.Commerce.Gender)],
+          filters: [],
+          layoutOptions: { widgetsPanel: layoutWith(['chart']) },
+        },
+        { appSettings },
+      );
+
+      clickPoint(result, 'chart', 'Female');
+      await waitFor(() =>
+        expect(getFilters(result)).toEqual([expect.objectContaining({ members: ['Female'] })]),
+      );
+      await settle();
+
+      expect(filterWidgetsOf(result)).toEqual([]);
+      expect(result.current.dashboard.widgets.map(({ id }) => id)).toEqual(['chart']);
+    });
+
+    it('adds nothing while the dashboard is edited with changes applied as a batch', async () => {
+      const { result } = renderWithCreation({
+        widgets: [chartOn('chart', DM.Commerce.Gender)],
+        filters: [],
+        layoutOptions: { widgetsPanel: layoutWith(['chart']) },
+        config: {
+          widgetsPanel: {
+            editMode: { enabled: true, isEditing: true, applyChangesAsBatch: { enabled: true } },
+          },
+        },
+      });
+
+      clickPoint(result, 'chart', 'Female');
+      await waitFor(() =>
+        expect(getFilters(result)).toEqual([expect.objectContaining({ members: ['Female'] })]),
+      );
+      await settle();
+
+      expect(filterWidgetsOf(result)).toEqual([]);
+    });
+
+    it('adds nothing for a queued selection once batch editing has started', async () => {
+      const dashboard = (editMode?: object) => ({
+        widgets: [chartOn('chart', DM.Commerce.Gender)],
+        filters: [],
+        layoutOptions: { widgetsPanel: layoutWith(['chart']) },
+        config: { widgetsPanel: editMode ? { editMode } : {} },
+      });
+      const { result, rerender } = renderWithCreation(dashboard());
+
+      clickPoint(result, 'chart', 'Female');
+      // Batch editing starts before the queued selection gets its turn.
+      rerender(
+        dashboard({ enabled: true, isEditing: true, applyChangesAsBatch: { enabled: true } }),
+      );
+      await settle();
+
+      expect(filterWidgetsOf(result)).toEqual([]);
+    });
+
+    it('adds nothing when a selection is cleared', async () => {
+      const { result } = renderWithCreation({
+        widgets: [chartOn('chart', DM.Commerce.Gender)],
+        filters: [],
+        layoutOptions: { widgetsPanel: layoutWith(['chart']) },
+      });
+
+      clickPoint(result, 'chart', 'Female');
+      await waitFor(() => expect(filterWidgetsOf(result)).toHaveLength(1));
+      const [added] = filterWidgetsOf(result);
+      clickPoint(result, 'chart', 'Female');
+      await waitFor(() => expect(getFilters(result)[0]).toMatchObject({ members: [] }));
+      await settle();
+
+      expect(filterWidgetsOf(result).map(({ id }) => id)).toEqual([added.id]);
     });
   });
 });

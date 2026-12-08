@@ -117,6 +117,16 @@ const getLineWidth = (lineWidth: LineWidth): number => {
 };
 
 export const DefaultStackType: StackType = 'classic';
+/**
+ * Translates the style options shared by all cartesian charts (legend, series labels, navigator
+ * and the x, x2, y and y2 axes) into the base cartesian design options.
+ *
+ * @param styleOptions - The cartesian style options.
+ * @param shouldHaveY2Axis - Whether a data option is shown on the right axis. The `y2Axis` design
+ *   options are set only when this is true and `styleOptions.y2Axis` is set.
+ * @returns The base cartesian design options. Their data limits are always the cartesian
+ *   defaults; `styleOptions.dataLimits` is not read here.
+ */
 export const getCartesianChartStyle = (
   styleOptions: BaseStyleOptions & BaseAxisStyleOptions & { seriesLabels?: SeriesLabels },
   shouldHaveY2Axis: boolean,
@@ -171,6 +181,18 @@ const getMarkers = (marker: Markers): Marker => {
   };
 };
 
+/**
+ * Translates the style options of a stackable cartesian chart into design options. Used for
+ * area charts.
+ *
+ * @param styleOptions - The stackable chart style options.
+ * @param dataOptions - The cartesian data options, for the per-series design options.
+ * @param hasY2Axis - Whether a data option is shown on the right axis.
+ * @param chartType - The cartesian chart type, used to translate per-series style options.
+ * @returns The base cartesian design options plus `designPerSeries`, the total labels and the
+ *   `classic` stack type. `translateStyleOptionsToDesignOptions` then overlays the stack type
+ *   of the subtype.
+ */
 export const getStackableChartDesignOptions = (
   styleOptions: AreaStyleOptions | StackableStyleOptions,
   dataOptions: CartesianChartDataOptionsInternal,
@@ -195,6 +217,14 @@ export const getStackableChartDesignOptions = (
   };
 };
 
+/**
+ * Translates the style options of one series into series design options.
+ *
+ * @param chartType - The chart type. Only `line` adds the `line`, `marker` and `step` options.
+ * @param styleOptions - The series style options, already merged over the chart style options.
+ * @returns The base cartesian design options, plus the line, marker and step settings for a line
+ *   chart.
+ */
 export const getSeriesChartDesignOptions = (
   chartType: ChartType,
   styleOptions: ChartStyleOptions,
@@ -229,6 +259,16 @@ export const getSeriesChartDesignOptions = (
   return seriesDesignOptions;
 };
 
+/**
+ * Translates line chart style options into line chart design options.
+ *
+ * @param styleOptions - The line chart style options.
+ * @param dataOptions - The cartesian data options, for the per-series design options.
+ * @param hasY2Axis - Whether a data option is shown on the right axis.
+ * @returns The base cartesian design options plus markers (small and filled by default), line
+ *   settings (`bold` width by default), `designPerSeries`, and `step` for the `line/step`
+ *   subtype.
+ */
 export const getLineChartDesignOptions = (
   styleOptions: LineStyleOptions,
   dataOptions: CartesianChartDataOptionsInternal,
@@ -262,6 +302,15 @@ export const getLineChartDesignOptions = (
   return result;
 };
 
+/**
+ * Translates area chart style options into area chart design options.
+ *
+ * @param styleOptions - The area chart style options.
+ * @param dataOptions - The cartesian data options, for the per-series design options.
+ * @param hasY2Axis - Whether a data option is shown on the right axis.
+ * @returns The stackable design options plus markers (small and filled by default) and line
+ *   settings (`thin` width by default).
+ */
 export const getAreaChartDesignOptions = (
   styleOptions: AreaStyleOptions,
   dataOptions: CartesianChartDataOptionsInternal,
@@ -329,6 +378,14 @@ const DefaultPieSeriesLabels: PieSeriesLabels = {
 };
 
 export const DefaultPieType = 'classic';
+/**
+ * Translates pie chart style options into pie chart design options.
+ *
+ * @param styleOptions - The pie chart style options. The deprecated `labels` are read when the
+ *   matching `seriesLabels` field is not set.
+ * @returns The pie design options: series labels, the pie type from the subtype (`classic` by
+ *   default), convolution (disabled by default), legend and the pie data limits.
+ */
 export const getPieChartDesignOptions = (styleOptions: PieStyleOptions): PieChartDesignOptions => {
   const { legend, labels, subtype, seriesLabels } = styleOptions;
 
@@ -374,6 +431,14 @@ export const getPieChartDesignOptions = (styleOptions: PieStyleOptions): PieChar
   };
 };
 
+/**
+ * Translates funnel chart style options into funnel chart design options.
+ *
+ * @param styleOptions - The funnel chart style options. The deprecated `labels` are read when the
+ *   matching `seriesLabels` field is not set.
+ * @returns The funnel design options: type, size and direction (with their defaults), legend,
+ *   series labels and the categorical data limits.
+ */
 export const getFunnelChartDesignOptions = (
   styleOptions: FunnelStyleOptions,
 ): FunnelChartDesignOptions => {
@@ -411,12 +476,24 @@ export const getFunnelChartDesignOptions = (
   };
 };
 
+/**
+ * Treats treemap style options as treemap design options.
+ *
+ * @param styleOptions - The treemap style options.
+ * @returns The same object, cast; no translation is applied.
+ */
 export const getTreemapChartDesignOptions = (
   styleOptions: TreemapStyleOptions,
 ): TreemapChartDesignOptions => {
   return styleOptions as TreemapChartDesignOptions;
 };
 
+/**
+ * Treats sunburst style options as sunburst design options.
+ *
+ * @param styleOptions - The sunburst style options.
+ * @returns The same object, cast; no translation is applied.
+ */
 export const getSunburstChartDesignOptions = (
   styleOptions: SunburstStyleOptions,
 ): SunburstChartDesignOptions => {
@@ -424,6 +501,15 @@ export const getSunburstChartDesignOptions = (
 };
 
 const DefaultPolarType: PolarType = 'column';
+/**
+ * Translates polar chart style options into polar chart design options.
+ *
+ * @param styleOptions - The polar chart style options.
+ * @param dataOptions - The cartesian data options, for the per-series design options.
+ * @returns The base cartesian design options (without a y2 axis) plus `designPerSeries` and the
+ *   `column` polar type, with the y-axis title disabled. `translateStyleOptionsToDesignOptions`
+ *   then overlays the polar type of the subtype.
+ */
 export const getPolarChartDesignOptions = (
   styleOptions: PolarStyleOptions,
   dataOptions: CartesianChartDataOptionsInternal,
@@ -453,6 +539,14 @@ const getScatterChartMarkerSize = (markerSize?: ScatterMarkerSize) => {
   };
 };
 
+/**
+ * Translates scatter chart style options into scatter chart design options.
+ *
+ * @param styleOptions - The scatter chart style options.
+ * @returns The base cartesian design options (without a y2 axis) plus markers, the marker size
+ *   range merged over the defaults, the legend and the scatter data limits, with no line between
+ *   points.
+ */
 export const getScatterChartDesignOptions = (
   styleOptions: ScatterStyleOptions,
 ): ScatterChartDesignOptions => {
@@ -466,6 +560,13 @@ export const getScatterChartDesignOptions = (
   };
 };
 
+/**
+ * Translates boxplot style options into boxplot design options.
+ *
+ * @param styleOptions - The boxplot style options.
+ * @returns The base cartesian design options (without a y2 axis) plus the box type: `hollow` for
+ *   the `boxplot/hollow` subtype, `full` otherwise.
+ */
 export const getBoxplotChartDesignOptions = (
   styleOptions: BoxplotStyleOptions,
 ): BoxplotChartDesignOptions => {
@@ -484,6 +585,13 @@ const defaultScattermapMarkers: ScattermapChartDesignOptions['markers'] = {
   },
 };
 
+/**
+ * Translates scattermap style options into scattermap design options.
+ *
+ * @param styleOptions - The scattermap style options.
+ * @returns The base design options plus the markers, deep-merged over the defaults (filled,
+ *   4 to 24 pixels).
+ */
 export const getScattermapChartDesignOptions = (
   styleOptions: ScattermapStyleOptions,
 ): ScattermapChartDesignOptions => {

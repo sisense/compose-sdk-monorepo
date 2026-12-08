@@ -183,6 +183,9 @@ abstract class AbstractFilter extends DimensionalElement implements Filter {
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns The base element fields plus `filterType`, the serialized `attribute`, `config` and
+   * `composeCode`.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -201,6 +204,8 @@ abstract class AbstractFilter extends DimensionalElement implements Filter {
    * Gets the JAQL representation of this instance.
    *
    * @param nested - Defines whether the JAQL is nested within parent JAQL statement or a root JAQL element.
+   * @returns The attribute JAQL with this filter's `filter` set (only the inner `jaql` object when
+   * `nested` is `true`), or an empty filter JAQL when the filter is disabled.
    */
   jaql(nested?: boolean): any {
     if (this.config.disabled) {
@@ -284,6 +289,8 @@ export class LogicalAttributeFilter extends AbstractFilter {
 
   /**
    * Gets the element's ID.
+   *
+   * @returns The operator and the child filter IDs joined, e.g. `and_<id1>,<id2>`.
    */
   get id(): string {
     return `${this.operator}_${this.filters.map((f) => f.id).join()}`;
@@ -291,6 +298,8 @@ export class LogicalAttributeFilter extends AbstractFilter {
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns The base filter fields plus the `operator` and the serialized child `filters`.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -302,6 +311,8 @@ export class LogicalAttributeFilter extends AbstractFilter {
 
   /**
    * Gets JAQL representing this Filter instance.
+   *
+   * @returns The child filters' JAQL in an array under the operator key, e.g. `{ or: [...] }`.
    */
   filterJaql(): any {
     const result = {} as any;
@@ -347,6 +358,8 @@ export class MembersFilter extends AbstractFilter {
 
   /**
    * Gets the element's ID.
+   *
+   * @returns The attribute ID and the members joined, e.g. `<attributeId>_<m1>,<m2>`.
    */
   get id(): string {
     return `${this.attribute.id}_${this.members.map((m) => m.toString()).join()}`;
@@ -363,6 +376,9 @@ export class MembersFilter extends AbstractFilter {
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns The base filter fields plus the `members`, with a background filter in `config`
+   * serialized too.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -379,6 +395,9 @@ export class MembersFilter extends AbstractFilter {
 
   /**
    * Gets JAQL representing this Filter instance.
+   *
+   * @returns `{ members }`, or `{ exclude: { members } }` when members are excluded, combined with
+   * the background filter's JAQL under `and` when one is set.
    */
   filterJaql(): any {
     const membersFilterJaql = {
@@ -417,19 +436,23 @@ export class CascadingFilter extends AbstractFilter {
   }
 
   /**
-   * Returns the level filters with the root config applied.
+   * Returns the level filters with the root `disabled`/`locked` applied, copying any that differ.
+   *
+   * @returns The level filters, each carrying this filter's `disabled` and `locked` flags.
    */
   get filters(): Filter[] {
     const { disabled, locked } = this.config;
-
-    return this._filters.map((filter) => {
-      filter.config = { ...filter.config, disabled, locked };
-      return filter;
-    });
+    return this._filters.map((filter) =>
+      filter.config.disabled === disabled && filter.config.locked === locked
+        ? filter
+        : withOverrides(filter, { config: { ...filter.config, disabled, locked } }),
+    );
   }
 
   /**
    * Gets the element's ID.
+   *
+   * @returns The filter type and the level filter IDs joined, e.g. `cascading_<id1>,<id2>`.
    */
   get id(): string {
     return `${this.filterType}_${this._filters.map((f) => f.id).join()}`;
@@ -437,6 +460,8 @@ export class CascadingFilter extends AbstractFilter {
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns The base filter fields plus the serialized level filters under `_filters`.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -446,6 +471,8 @@ export class CascadingFilter extends AbstractFilter {
 
   /**
    * Gets JAQL representing this Filter instance.
+   *
+   * @returns An empty object; the level filters' JAQL is produced by `jaql()` instead.
    */
   filterJaql(): any {
     // return empty object as jaql is handled by jaql() method
@@ -459,8 +486,8 @@ export class CascadingFilter extends AbstractFilter {
 
     // return jaql of all level filters treated as scope filters
     return this.filters.map((f) => {
-      f.isScope = true;
-      return f.jaql(nested);
+      const scoped = f.isScope ? f : withOverrides(f, { isScope: true });
+      return scoped.jaql(nested);
     });
   }
 }
@@ -487,6 +514,8 @@ export class ExcludeFilter extends AbstractFilter {
 
   /**
    * Gets the element's ID.
+   *
+   * @returns `exclude_<filterId>`, suffixed with `_from_<inputId>` when an input filter is set.
    */
   get id(): string {
     let result = `exclude_${this.filter.id}`;
@@ -500,6 +529,8 @@ export class ExcludeFilter extends AbstractFilter {
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns The base filter fields plus the serialized `filter` and, when set, `input`.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -515,6 +546,9 @@ export class ExcludeFilter extends AbstractFilter {
 
   /**
    * Gets JAQL representing this Filter instance.
+   *
+   * @returns `{ exclude: <filter JAQL> }`; with an input filter, the input's JAQL under `filter`,
+   * carrying the exclusion in its own nested `filter`.
    */
   filterJaql(): any {
     const result = {} as any;
@@ -574,6 +608,9 @@ export class DoubleOperatorFilter<Type> extends AbstractFilter {
 
   /**
    * Gets the element's ID.
+   *
+   * @returns The attribute ID followed by each set operator and value, e.g.
+   * `<attributeId>_from:1_to:10`.
    */
   get id(): string {
     let result = `${this.attribute.id}`;
@@ -591,6 +628,9 @@ export class DoubleOperatorFilter<Type> extends AbstractFilter {
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns The base filter fields plus whichever of `operatorA`, `operatorB`, `valueA` and
+   * `valueB` are set.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -615,6 +655,8 @@ export class DoubleOperatorFilter<Type> extends AbstractFilter {
 
   /**
    * Gets JAQL representing this Filter instance.
+   *
+   * @returns Each set operator mapped to its value, e.g. `{ from: 1, to: 10 }`.
    */
   filterJaql(): any {
     const result = {} as any;
@@ -725,6 +767,9 @@ export class MeasureFilter extends DoubleOperatorFilter<number | string | Date> 
 
   /**
    * Gets the element's ID.
+   *
+   * @returns The attribute and measure IDs followed by each set operator and value, e.g.
+   * `<attributeId>_<measureId>_from:1_to:10`.
    */
   get id(): string {
     let result = `${this.attribute.id}_${this.measure.id}`;
@@ -734,7 +779,7 @@ export class MeasureFilter extends DoubleOperatorFilter<number | string | Date> 
     }
 
     if (this.operatorB && this.valueB !== undefined) {
-      result += `_${this.operatorB}${this.valueB}`;
+      result += `_${this.operatorB}:${this.valueB}`;
     }
 
     return result;
@@ -742,6 +787,8 @@ export class MeasureFilter extends DoubleOperatorFilter<number | string | Date> 
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns The double-operator filter fields plus the serialized `measure`.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -796,6 +843,9 @@ export class RankingFilter extends AbstractFilter {
 
   /**
    * Gets the element's ID.
+   *
+   * @returns The operator, count, attribute ID and measure ID, e.g.
+   * `top_10_<attributeId>_by_<measureId>`.
    */
   get id(): string {
     return `${this.operator}_${this.count}_${this.attribute.id}_by_${this.measure.id}`;
@@ -803,6 +853,8 @@ export class RankingFilter extends AbstractFilter {
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns The base filter fields plus the `count`, `operator` and serialized `measure`.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -816,6 +868,9 @@ export class RankingFilter extends AbstractFilter {
 
   /**
    * Gets JAQL representing this Filter instance.
+   *
+   * @returns The count under the operator key and the ranking measure's JAQL under `by`, e.g.
+   * `{ top: 10, by: {...} }`.
    */
   filterJaql(): any {
     const result = {} as any;
@@ -858,6 +913,8 @@ export class MeasureRankingFilter extends AbstractFilter {
 
   /**
    * Gets the element's ID.
+   *
+   * @returns The operator, count and measure ID, e.g. `top_10_measure_<measureId>`.
    */
   get id(): string {
     return `${this.operator}_${this.count}_measure_${this.measure.id}`;
@@ -865,6 +922,8 @@ export class MeasureRankingFilter extends AbstractFilter {
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns The base filter fields plus the serialized `measure`, `count` and `operator`.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -877,6 +936,8 @@ export class MeasureRankingFilter extends AbstractFilter {
 
   /**
    * Gets JAQL representing this Filter instance.
+   *
+   * @returns The count under the operator key, e.g. `{ top: 10 }`; the measure is added by `jaql()`.
    */
   filterJaql(): any {
     const result = {} as any;
@@ -925,6 +986,8 @@ export class NumericFilter extends DoubleOperatorFilter<number> {
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns The double-operator filter fields; a numeric filter adds none.
    */
   serialize(): JSONObject {
     return super.serialize();
@@ -952,6 +1015,8 @@ export class TextFilter extends DoubleOperatorFilter<string> {
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns The double-operator filter fields; a text filter adds none.
    */
   serialize(): JSONObject {
     return super.serialize();
@@ -961,9 +1026,9 @@ export class TextFilter extends DoubleOperatorFilter<string> {
 /**
  * Filter that isolates attribute values that are empty/null (or, when negated, not empty/null).
  *
- * Emits the JAQL the backend expects for emptiness checks:
- * - empty: `{ equals: '', isEmpty: true }`
- * - not empty: `{ doesntEqual: '', isEmpty: true }`.
+ * Emits the JAQL the backend expects for emptiness checks: a numeric attribute gets
+ * `{ members: [null] }` (negated: `{ exclude: { members: [null] } }`); any other attribute gets
+ * `{ equals: '', isEmpty: true }` (negated: `{ doesntEqual: '', isEmpty: true }`).
  *
  * @internal
  */
@@ -982,6 +1047,8 @@ export class EmptyFilter extends AbstractFilter {
 
   /**
    * Gets the element's ID.
+   *
+   * @returns `<attributeId>_isEmpty`, or `<attributeId>_isNotEmpty` when negated.
    */
   get id(): string {
     return `${this.attribute.id}_${this.not ? 'isNotEmpty' : 'isEmpty'}`;
@@ -989,6 +1056,8 @@ export class EmptyFilter extends AbstractFilter {
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns The base filter fields plus the `not` flag.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -998,8 +1067,15 @@ export class EmptyFilter extends AbstractFilter {
 
   /**
    * Gets JAQL representing this Filter instance.
+   *
+   * @returns `{ members: [null] }` for a numeric attribute, else `{ equals: '', isEmpty: true }`;
+   * negated, `{ exclude: { members: [null] } }` or `{ doesntEqual: '', isEmpty: true }`.
    */
   filterJaql(): any {
+    // A numeric column cannot parse '' as a number, so match its NULL member instead.
+    if (this.attribute.type === MetadataTypes.NumericAttribute) {
+      return this.not ? { exclude: { members: [null] } } : { members: [null] };
+    }
     return this.not ? { doesntEqual: '', isEmpty: true } : { equals: '', isEmpty: true };
   }
 }
@@ -1119,6 +1195,8 @@ export class DateRangeFilter extends DoubleOperatorFilter<Date | string> {
    * Exclusive bounds (`fromNotEqual` / `toNotEqual`) publish `isAdvanced: true` and
    * `custom: true` alongside — the backend requires this envelope to persist the clause,
    * same as Fusion's own custom-filter JAQL for the equivalent condition.
+   * @returns The bound operators mapped to their values, plus `isAdvanced` and `custom` when a
+   * bound is exclusive.
    */
   filterJaql(): any {
     const base = super.filterJaql();
@@ -1133,6 +1211,8 @@ export class DateRangeFilter extends DoubleOperatorFilter<Date | string> {
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns The double-operator filter fields; a date range filter adds none.
    */
   serialize(): JSONObject {
     return super.serialize();
@@ -1184,6 +1264,9 @@ export class RelativeDateFilter extends AbstractFilter {
 
   /**
    * Gets the element's ID.
+   *
+   * @returns The level ID, operator, offset and count, plus the anchor as an ISO string when set,
+   * e.g. `<levelId>_next_0_1`.
    */
   get id(): string {
     let result = `${this.level.id}_${this.operator}_${this.offset}_${this.count}`;
@@ -1201,6 +1284,9 @@ export class RelativeDateFilter extends AbstractFilter {
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns The base filter fields plus `offset`, `count`, `operator` and, when set, the `anchor`
+   * as an ISO string.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -1218,6 +1304,8 @@ export class RelativeDateFilter extends AbstractFilter {
   /**
    * Gets JAQL representing this Filter instance.
    *
+   * @returns The `offset`, `count` and optional ISO `anchor` under the operator key, e.g.
+   * `{ last: { offset: 0, count: 3 } }`.
    */
   filterJaql(): any {
     const result = {} as any;
@@ -1533,9 +1621,9 @@ export class CustomFilter extends AbstractFilter {
 
   constructor(att: Attribute, jaql: any, config?: BaseFilterConfig, composeCode?: string) {
     super(att, FilterTypes.advanced, config, composeCode);
-    // remove filterType from jaql as it is not needed
-    delete jaql.filterType;
-    this.jaqlExpression = jaql;
+    // filterType is not part of the filter JAQL. Drop it from a copy, so the caller's object
+    // keeps it
+    this.jaqlExpression = omit(jaql, 'filterType');
   }
 
   /**
@@ -1550,6 +1638,7 @@ export class CustomFilter extends AbstractFilter {
   /**
    * Gets JAQL representing this Filter instance.
    *
+   * @returns The JAQL expression the filter was created with, without its `filterType`.
    */
   filterJaql(): any {
     return this.jaqlExpression;
@@ -1557,6 +1646,8 @@ export class CustomFilter extends AbstractFilter {
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns The base filter fields plus the raw `jaqlExpression`.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -1570,6 +1661,7 @@ export class CustomFilter extends AbstractFilter {
  * Checks if a filter is a CustomFilter.
  *
  * @param filter - The filter to check.
+ * @returns `true` when the filter is a `CustomFilter`, judged by its `__serializable` tag.
  * @internal
  */
 export function isCustomFilter(filter: Filter & AnyObject): filter is CustomFilter {
@@ -1580,6 +1672,7 @@ export function isCustomFilter(filter: Filter & AnyObject): filter is CustomFilt
  * Checks if a filter is a MembersFilter.
  *
  * @param filter - The filter to check.
+ * @returns `true` when the filter is a `MembersFilter`, judged by its `__serializable` tag.
  * @internal
  */
 export function isMembersFilter(filter: Filter & AnyObject): filter is MembersFilter {
@@ -1590,6 +1683,7 @@ export function isMembersFilter(filter: Filter & AnyObject): filter is MembersFi
  * Checks if a filter is a NumericFilter.
  *
  * @param filter - The filter to check.
+ * @returns `true` when the filter is a `NumericFilter`, judged by its `__serializable` tag.
  * @internal
  */
 export function isNumericFilter(filter: Filter & AnyObject): filter is NumericFilter {
@@ -1623,9 +1717,10 @@ export function isDateMeasureRelativeFilter(
 }
 
 /**
- * Checks if a filter is a TextFilter.
+ * Checks if a filter is a RankingFilter.
  *
  * @param filter - The filter to check.
+ * @returns `true` when the filter is a `RankingFilter`, judged by its `__serializable` tag.
  * @internal
  */
 export function isRankingFilter(filter: Filter & AnyObject): filter is RankingFilter {
@@ -1636,6 +1731,8 @@ export function isRankingFilter(filter: Filter & AnyObject): filter is RankingFi
  * Checks if a filter is a MeasureRankingFilter.
  *
  * @param filter - The filter to check.
+ * @returns `true` when the filter is a `MeasureRankingFilter`, judged by its `__serializable`
+ * tag.
  * @internal
  */
 export function isMeasureRankingFilter(filter: Filter & AnyObject): filter is MeasureRankingFilter {
@@ -1646,6 +1743,7 @@ export function isMeasureRankingFilter(filter: Filter & AnyObject): filter is Me
  * Checks if a filter is a MeasureFilter.
  *
  * @param filter - The filter to check.
+ * @returns `true` when the filter is a `MeasureFilter`, judged by its `__serializable` tag.
  * @internal
  */
 export function isMeasureFilter(filter: Filter & AnyObject): filter is MeasureFilter {
@@ -1656,9 +1754,9 @@ export function isMeasureFilter(filter: Filter & AnyObject): filter is MeasureFi
  * Checks if a filter is a ExcludeFilter.
  *
  * @param filter - The filter to check.
+ * @returns `true` when the filter is an `ExcludeFilter`, judged by its `__serializable` tag.
  * @internal
  */
-
 export function isExcludeFilter(filter: Filter & AnyObject): filter is ExcludeFilter {
   return filter && filter.__serializable === 'ExcludeFilter';
 }
@@ -1667,9 +1765,10 @@ export function isExcludeFilter(filter: Filter & AnyObject): filter is ExcludeFi
  * Checks if a filter is a LogicalAttributeFilter.
  *
  * @param filter - The filter to check.
+ * @returns `true` when the filter is a `LogicalAttributeFilter`, judged by its `__serializable`
+ * tag.
  * @internal
  */
-
 export function isLogicalAttributeFilter(
   filter: Filter & AnyObject,
 ): filter is LogicalAttributeFilter {
@@ -1680,9 +1779,9 @@ export function isLogicalAttributeFilter(
  * Checks if a filter is a CascadingFilter.
  *
  * @param filter - The filter to check.
+ * @returns `true` when the filter is a `CascadingFilter`, judged by its `__serializable` tag.
  * @internal
  */
-
 export function isCascadingFilter(filter: Filter & AnyObject): filter is CascadingFilter {
   return filter && filter.__serializable === 'CascadingFilter';
 }
@@ -1691,9 +1790,10 @@ export function isCascadingFilter(filter: Filter & AnyObject): filter is Cascadi
  * Checks if a filter is a RelativeDateFilter.
  *
  * @param filter - The filter to check.
+ * @returns `true` when the filter is a `RelativeDateFilter`, judged by its `__serializable`
+ * tag.
  * @internal
  */
-
 export function isRelativeDateFilter(filter: Filter & AnyObject): filter is RelativeDateFilter {
   return filter && filter.__serializable === 'RelativeDateFilter';
 }
@@ -1702,9 +1802,9 @@ export function isRelativeDateFilter(filter: Filter & AnyObject): filter is Rela
  * Checks if a filter is a TextFilter.
  *
  * @param filter - The filter to check.
+ * @returns `true` when the filter is a `TextFilter`, judged by its `__serializable` tag.
  * @internal
  */
-
 export function isTextFilter(filter: Filter & AnyObject): filter is TextFilter {
   return filter && filter.__serializable === 'TextFilter';
 }
@@ -1713,6 +1813,7 @@ export function isTextFilter(filter: Filter & AnyObject): filter is TextFilter {
  * Checks if a filter is a DateRangeFilter.
  *
  * @param filter - The filter to check.
+ * @returns `true` when the filter is a `DateRangeFilter`, judged by its `__serializable` tag.
  * @internal
  */
 export function isDateRangeFilter(filter: Filter & AnyObject): filter is DateRangeFilter {
@@ -1752,7 +1853,14 @@ function withRebuiltBackgroundFilter(config: AnyObject | undefined): AnyObject |
 }
 
 /**
+ * Recreates a filter from the JSON its `serialize()` method produced, recursing into nested
+ * filters.
+ *
  * @param json - Filter JSON representation.
+ * @returns A new filter of the serialized type. Only the date measure filters restore the saved
+ * `config`; the others get the default config.
+ * @throws TranslatableError `errors.filter.unsupportedType` when the filter type cannot be
+ * recreated, such as `cascading` or `advanced`.
  * @internal
  */
 export function createFilter(json: any): Filter {
@@ -1846,10 +1954,27 @@ export function createFilter(json: any): Filter {
         create(json.attribute) as LevelAttribute,
         json.valueA,
         json.valueB,
+        undefined,
+        undefined,
+        json.operatorA,
+        json.operatorB,
       );
   }
 
   throw new TranslatableError('errors.filter.unsupportedType', {
     filterType: json.filterType,
   });
+}
+
+/**
+ * Copies a filter, keeping its class, with some of its fields replaced.
+ *
+ * @param filter - Filter to copy; it is not changed.
+ * @param overrides - Fields to replace in the copy.
+ * @returns The copy.
+ */
+function withOverrides<T extends Filter>(filter: T, overrides: Partial<T>): T {
+  const prototype: object | null = Object.getPrototypeOf(filter);
+  const copy: T = Object.create(prototype);
+  return Object.assign(copy, filter, overrides);
 }

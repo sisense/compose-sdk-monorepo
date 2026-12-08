@@ -76,4 +76,36 @@ describe('withoutLinkedFilterWidgetFilters', () => {
 
     expect(next.document.filters).toEqual([otherFilter]);
   });
+
+  it('drops a filter the removed FilterWidget follows, and leaves one another widget holds', () => {
+    // A selection wrote members on Gender: the Condition widget follows it after a reload, with no
+    // link. On Age Range the List widget holds the members, so the Condition widget does not.
+    const genderSelection = filterFactory.members(DM.Commerce.Gender, ['Female']);
+    const ageSelection = filterFactory.members(DM.Commerce.AgeRange, ['35-44']);
+    const state = initialStateFromProps({
+      widgets: [
+        {
+          id: 'w-condition',
+          widgetType: 'filter',
+          attribute: DM.Commerce.Gender,
+          dimensions: [
+            { attribute: DM.Commerce.Gender, filterType: 'condition' },
+            { attribute: DM.Commerce.AgeRange, filterType: 'condition' },
+          ],
+        },
+        {
+          id: 'w-list',
+          widgetType: 'filter',
+          attribute: DM.Commerce.AgeRange,
+          filterType: 'members',
+        },
+      ],
+      filters: [genderSelection, ageSelection],
+      layoutOptions: { widgetsPanel: singleColumnLayout(['w-condition', 'w-list']) },
+    });
+
+    const next = withoutLinkedFilterWidgetFilters(['w-condition'])(state);
+
+    expect(next.document.filters).toEqual([ageSelection]);
+  });
 });

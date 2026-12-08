@@ -1,11 +1,21 @@
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { createPortal, unstable_batchedUpdates } from 'react-dom';
 
 import { closeBrackets, closeBracketsKeymap, completionKeymap } from '@codemirror/autocomplete';
 import {
   defaultKeymap,
   history,
   historyKeymap,
+  invertedEffects,
+  isolateHistory,
   redo,
   redoDepth,
   undo,
@@ -13,7 +23,7 @@ import {
 } from '@codemirror/commands';
 import { bracketMatching } from '@codemirror/language';
 import { type Diagnostic as CmDiagnostic, forceLinting, linter } from '@codemirror/lint';
-import { Compartment, EditorState, Transaction } from '@codemirror/state';
+import { Compartment, EditorState, StateEffect, StateField, Transaction } from '@codemirror/state';
 import {
   placeholder as cmPlaceholder,
   drawSelection,
@@ -24,9 +34,12 @@ import {
 } from '@codemirror/view';
 import styled from '@emotion/styled';
 import type { TFunction } from '@sisense/sdk-common';
+import type { Filter } from '@sisense/sdk-data';
 
 import { FunctionCard } from '../components/function-card';
 import { validateFormula, type ValidateFormulaOptions } from '../core/client-validation';
+import { formatChanges } from '../core/format-formula';
+import { fieldTokens } from '../core/formula-highlight';
 import { tokenKindOf } from '../core/formula-token';
 import { useEditorTranslation } from '../hooks/use-editor-translation';
 import { usePopupFrame } from '../hooks/use-popup-frame';
@@ -52,6 +65,77 @@ function editorPhrases(t: TFunction) {
   });
 }
 
+/** Each token's filter, by token name. */
+type TokenFilters = Readonly<Record<string, Filter>>;
+
+const NO_TOKEN_FILTERS: TokenFilters = {};
+
+/** The tokens a change of the filters touched: each one's filter before and after it, if any. */
+type TokenFiltersDiff = Readonly<Record<string, { from?: Filter; to?: Filter }>>;
+
+/**
+ * A change of the token filters, token by token, so that Undo and Redo replay only the tokens it
+ * touched. A change the host or the user made also carries the filters it leaves; the host's own
+ * is marked, as the host has those already.
+ */
+interface TokenFiltersChange {
+  diff: TokenFiltersDiff;
+  filters?: TokenFilters;
+  host?: boolean;
+}
+
+const changeTokenFilters = StateEffect.define<TokenFiltersChange>();
+
+const isTokenFiltersChange = (
+  effect: StateEffect<unknown>,
+): effect is StateEffect<TokenFiltersChange> => effect.is(changeTokenFilters);
+
+// A token's own filter only: a token named like an `Object` method (`toString`) inherits none.
+const filterOf = (filters: TokenFilters, name: string): Filter | undefined =>
+  Object.prototype.hasOwnProperty.call(filters, name) ? filters[name] : undefined;
+
+const diffTokenFilters = (from: TokenFilters, to: TokenFilters): TokenFiltersDiff =>
+  Object.fromEntries(
+    [...new Set([...Object.keys(from), ...Object.keys(to)])]
+      .filter((name) => filterOf(from, name) !== filterOf(to, name))
+      .map((name) => [name, { from: filterOf(from, name), to: filterOf(to, name) }]),
+  );
+
+const withDiff = (filters: TokenFilters, diff: TokenFiltersDiff): TokenFilters => {
+  const next: Record<string, Filter> = { ...filters };
+  for (const [name, { to }] of Object.entries(diff)) {
+    if (to) next[name] = to;
+    else delete next[name];
+  }
+  return next;
+};
+
+/** The token filters as the editor knows them: the host's, or what Undo or Redo gave back. */
+const tokenFiltersField = StateField.define<TokenFilters>({
+  create: () => NO_TOKEN_FILTERS,
+  update: (filters, tr) =>
+    tr.effects
+      .filter(isTokenFiltersChange)
+      .reduce((current, { value }) => value.filters ?? withDiff(current, value.diff), filters),
+});
+
+/**
+ * Undo gives each touched token its filter from before a change, and Redo from after it — last
+ * change first, as CodeMirror may group quick changes into one step.
+ */
+const tokenFiltersHistory = invertedEffects.of((tr) =>
+  tr.effects
+    .filter(isTokenFiltersChange)
+    .reverse()
+    .map(({ value }) =>
+      changeTokenFilters.of({
+        diff: Object.fromEntries(
+          Object.entries(value.diff).map(([name, { from, to }]) => [name, { from: to, to: from }]),
+        ),
+      }),
+    ),
+);
+
 /**
  * Imperative handle exposed by {@link CodeEditor} — this is the port the rest of the editor uses.
  */
@@ -66,6 +150,17 @@ export interface CodeEditorHandle {
   undo: () => void;
   /** Redoes the next history entry. */
   redo: () => void;
+  /**
+   * Formats the formula as one step of the undo history of its own, changing only the whitespace
+   * between tokens and the case of names, so the caret and a selection stay on the same tokens.
+   * The keyboard is in the formula again after it.
+   */
+  format: () => void;
+  /**
+   * Changes the token filters as one step of the undo history — the user's own edit of a token's
+   * filter, which Undo takes back. The host gets the new filters through `onTokenFiltersChange`.
+   */
+  updateTokenFilters: (update: (filters: TokenFilters) => TokenFilters) => void;
 }
 
 /**
@@ -102,11 +197,25 @@ export interface CodeEditorProps {
   /** Reports whether undo/redo are available, so the toolbar can enable/disable its buttons. */
   onHistoryChange?: (state: { canUndo: boolean; canRedo: boolean }) => void;
   /**
+   * Called once a paste is in, with the names of the tokens it put in, read in the formula it went
+   * into: a bracket pasted inside a text value is no token.
+   */
+  onPaste?: (names: string[]) => void;
+  /**
    * Which formula the editor holds. When it changes, the text that comes with it replaces the old
    * outside the undo history, and the history starts over: Undo never brings back another formula's
    * text — the user's own after Edit formula opens over it, the shared formula's after it closes.
    */
   historyKey?: string;
+  /**
+   * Each token's filter, by token name, held like `value`. A change that comes with a change of the
+   * text — a token renamed, or bound to another aggregation — is one step of the undo history with
+   * it; one on its own is the host's, not the user's, and stays out of the history. The user's own
+   * filter edits go through `CodeEditorHandle.updateTokenFilters`.
+   */
+  tokenFilters?: TokenFilters;
+  /** The token filters changed in the editor — the user's edit, Undo or Redo: the host takes them. */
+  onTokenFiltersChange?: (filters: TokenFilters) => void;
   /** When false, the editor is read-only (used for the AI decide preview). Defaults to true. */
   editable?: boolean;
   placeholder?: string;
@@ -141,7 +250,10 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
     otherCardOpen = false,
     suggestions,
     onHistoryChange,
+    onPaste,
     historyKey,
+    tokenFilters = NO_TOKEN_FILTERS,
+    onTokenFiltersChange,
     editable = true,
     placeholder,
     autoFocus,
@@ -187,6 +299,8 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
   const onChipHoverEndRef = useRef(onChipHoverEnd);
   const suggestionsRef = useRef(suggestions);
   const onHistoryRef = useRef(onHistoryChange);
+  const onTokenFiltersRef = useRef(onTokenFiltersChange);
+  const onPasteRef = useRef(onPaste);
   const filterNamesRef = useRef(new Set(columnsWithFilters ?? []));
   const filterTextsRef = useRef(filterTexts);
   // Chips look up their binding by name on every redraw; index once per columns change.
@@ -206,8 +320,13 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
   onChipHoverEndRef.current = onChipHoverEnd;
   suggestionsRef.current = suggestions;
   onHistoryRef.current = onHistoryChange;
+  onTokenFiltersRef.current = onTokenFiltersChange;
   filterNamesRef.current = new Set(columnsWithFilters ?? []);
   filterTextsRef.current = filterTexts;
+  // After the commit: a paste reaches only the handler of a render that went in.
+  useLayoutEffect(() => {
+    onPasteRef.current = onPaste;
+  }, [onPaste]);
 
   // Create the editor once on mount.
   useEffect(() => {
@@ -233,12 +352,34 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
     );
 
     const updateListener = EditorView.updateListener.of((update) => {
-      if (update.docChanged) {
-        onChangeRef.current(update.state.doc.toString());
-        onHistoryRef.current?.({
-          canUndo: undoDepth(update.state) > 0,
-          canRedo: redoDepth(update.state) > 0,
+      const filters = update.state.field(tokenFiltersField);
+      const filtersChanged = filters !== update.startState.field(tokenFiltersField);
+      // The user's filter edit, Undo or Redo — not the host's own change, which it has already.
+      const filtersNew = update.transactions.some((tr) =>
+        tr.effects.some((effect) => isTokenFiltersChange(effect) && !effect.value.host),
+      );
+      if (update.docChanged || filtersChanged) {
+        // One render for the text and the filters an Undo brings back together, also on a host that
+        // mounts the editor on a legacy root: it would render each at once, inside this update.
+        unstable_batchedUpdates(() => {
+          if (update.docChanged) onChangeRef.current(update.state.doc.toString());
+          if (filtersChanged && filtersNew) onTokenFiltersRef.current?.(filters);
+          onHistoryRef.current?.({
+            canUndo: undoDepth(update.state) > 0,
+            canRedo: redoDepth(update.state) > 0,
+          });
         });
+      }
+      for (const tr of update.transactions) {
+        if (!tr.isUserEvent('input.paste')) continue;
+        const tokens = fieldTokens(tr.newDoc.toString());
+        const names: string[] = [];
+        tr.changes.iterChangedRanges((_fromA, _toA, fromB, toB) => {
+          for (const { name, from, to, closed } of tokens) {
+            if (closed && name && from < toB && to > fromB) names.push(name);
+          }
+        });
+        onPasteRef.current?.(names);
       }
       if (update.docChanged || update.selectionSet) {
         const head = update.state.selection.main.head;
@@ -253,6 +394,8 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
         lineNumbers(),
         drawSelection(),
         historyCompartment.current.of(history()),
+        tokenFiltersField.init(() => tokenFilters),
+        tokenFiltersHistory,
         bracketMatching(),
         closeBrackets(),
         jaqlLanguage,
@@ -319,18 +462,32 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Sync external (controlled) value into the editor. Another formula's text — `historyKey`
-  // changed with it — goes in outside the history, which then starts over.
+  // Sync external (controlled) value and token filters into the editor. Filters that change with
+  // the text are one step of the history with it; on their own they stay out of it. Another
+  // formula's text — `historyKey` changed with it — goes in outside the history, which then starts
+  // over.
   useEffect(() => {
     const view = viewRef.current;
     if (!view) return;
     const swapped = historyKeyRef.current !== historyKey;
     historyKeyRef.current = historyKey;
     const current = view.state.doc.toString();
-    if (value !== current) {
+    const knownFilters = view.state.field(tokenFiltersField);
+    const textChanged = value !== current;
+    const filtersChanged = tokenFilters !== knownFilters;
+    if (textChanged || filtersChanged) {
       view.dispatch({
-        changes: { from: 0, to: current.length, insert: value },
-        ...(swapped ? { annotations: Transaction.addToHistory.of(false) } : {}),
+        ...(textChanged ? { changes: { from: 0, to: current.length, insert: value } } : {}),
+        ...(filtersChanged
+          ? {
+              effects: changeTokenFilters.of({
+                diff: diffTokenFilters(knownFilters, tokenFilters),
+                filters: tokenFilters,
+                host: true,
+              }),
+            }
+          : {}),
+        ...(swapped || !textChanged ? { annotations: Transaction.addToHistory.of(false) } : {}),
       });
     }
     if (swapped) {
@@ -339,7 +496,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
       view.dispatch({ effects: historyCompartment.current.reconfigure(history()) });
       onHistoryRef.current?.({ canUndo: false, canRedo: false });
     }
-  }, [value, historyKey]);
+  }, [value, historyKey, tokenFilters]);
 
   // Reconfigure read-only state (AI decide preview).
   useEffect(() => {
@@ -402,6 +559,32 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
         if (view) {
           redo(view);
           view.focus();
+        }
+      },
+      format: () => {
+        const view = viewRef.current;
+        if (!view) return;
+        const changes = formatChanges(view.state.doc.toString());
+        // Its own step even right after typing, which Undo would otherwise take back with it.
+        if (changes.length > 0) {
+          view.dispatch({
+            changes,
+            scrollIntoView: true,
+            userEvent: 'input.format',
+            annotations: isolateHistory.of('full'),
+          });
+        }
+        view.focus();
+      },
+      updateTokenFilters: (update) => {
+        const view = viewRef.current;
+        if (!view) return;
+        const from = view.state.field(tokenFiltersField);
+        const to = update(from);
+        const diff = diffTokenFilters(from, to);
+        // Nothing changed: no step that Undo would seem to take back for nothing.
+        if (Object.keys(diff).length > 0) {
+          view.dispatch({ effects: changeTokenFilters.of({ diff, filters: to }) });
         }
       },
     }),

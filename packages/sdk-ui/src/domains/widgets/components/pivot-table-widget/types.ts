@@ -15,6 +15,7 @@ import type { PivotTableDataPointEventHandler } from '@/props';
 import type { PivotTableDrilldownOptions, PivotTableWidgetStyleOptions } from '@/types';
 
 import type { PivotTableWidgetConfig } from '../widget/widget-config';
+import type { PivotTableWidget } from './pivot-table-widget';
 
 export type { PivotTableWidgetChangeEvent, PivotTableWidgetDrilldownSelectionsChangedEvent };
 

@@ -4,6 +4,13 @@ import type { AreamapDataPoint } from '@/types';
 
 import type { GeoDataElement } from '../types.js';
 
+/**
+ * Builds the data point passed to areamap event handlers for a geo data element.
+ *
+ * @param geoDataElement - The area the event is about.
+ * @param dataOptions - The chart's internal data options, used to describe each entry.
+ * @returns The geo data element with `geo` and, when set, `color` entries.
+ */
 export function getAreamapDataPoint(
   geoDataElement: GeoDataElement,
   dataOptions: AreamapChartDataOptionsInternal,

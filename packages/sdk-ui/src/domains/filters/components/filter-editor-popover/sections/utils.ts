@@ -47,6 +47,16 @@ export function getMembersWithDeactivated(filter: Filter) {
     : [];
 }
 
+/**
+ * Returns the deactivated members of a members filter, normalized to strings.
+ *
+ * @param filter - The filter to read.
+ * @returns The deactivated members, or an empty array for any other filter.
+ */
+export function getDeactivatedMembers(filter: Filter): string[] {
+  return isMembersFilter(filter) ? toMemberStrings(filter.config.deactivatedMembers ?? []) : [];
+}
+
 export function withMembersLimitedToSelectionMode(
   members: string[],
   enableMultiSelection: boolean,

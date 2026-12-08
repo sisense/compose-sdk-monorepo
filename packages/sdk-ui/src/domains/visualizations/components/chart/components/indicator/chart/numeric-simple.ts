@@ -12,12 +12,15 @@ import { IndicatorHelper } from './indicator-helper.js';
 const $indicatorHelper = new IndicatorHelper();
 
 /**
- * Returns rounded downwards number with specified number of decimals.
+ * Returns a base size scaled by a relative size entry, rounded to the entry's decimals.
+ *
+ * @param value - Base size in px that the relative measure is scaled from.
+ * @param measure - Relative-size entry: `value` is its ratio to the base size and `decimals` the
+ *   number of decimals to keep.
+ * @returns `value` multiplied by the ratio, in px. Despite the name, it is rounded to the nearest
+ *   number (see {@link IndicatorHelper.floor}), not downwards.
  */
-const getFloorValue = function (
-  value: number,
-  measure: { value: number; decimals: number },
-): number {
+const getFloorValue = function (value: number, measure: Omit<RelativeSize, 'key'>): number {
   return $indicatorHelper.floor(value * measure.value, measure.decimals);
 };
 
@@ -30,6 +33,11 @@ type MeasuresObject = Record<string, RelativeSize>;
 
 /**
  * Returns measures object.
+ *
+ * @param measureKeys - Keys of the relative sizes needed to pick a base size.
+ * @param relativeSizes - All relative-size entries from the chart options.
+ * @returns The relative-size entries keyed by their `key`, one for each of `measureKeys` that has
+ *   an entry. A key with no matching entry is left out.
  */
 function getMeasuresObject(measureKeys: string[], relativeSizes: RelativeSize[]): MeasuresObject {
   const measures: MeasuresObject = {};
@@ -58,6 +66,15 @@ type BaseMeasureOptions = {
 
 /**
  * Returns the biggest possible base measure from the given options.
+ *
+ * @param measures - Relative sizes needed for the fit check, keyed by name.
+ * @param allPossibleSizes - Candidate base sizes, biggest first. Each `value` is the base height in
+ *   px that the relative sizes scale from.
+ * @param options - Container size in px, which optional sections are shown, the skin (the title
+ *   takes its own row only in the vertical skin), and the divider border width in px.
+ * @returns The first candidate whose value, title and secondary sections and margins fit the
+ *   container, with `maxWidth` / `maxHeight` set to the container size minus the margins; `null`
+ *   when none fits.
  */
 function getBiggestPossibleBaseMeasure(
   measures: MeasuresObject,
@@ -104,14 +121,21 @@ function getBiggestPossibleBaseMeasure(
   return null;
 }
 
+/**
+ * Canvas renderer of the numeric simple indicator: the value as large text, with the title above
+ * it (vertical skin) or beside it (horizontal skin), and the secondary value below a divider line.
+ */
 export class NumericSimple {
   /**
    * Returns base measure data.
    *
-   * @param {object} data
-   * @param {object} options
-   * @param {HTMLElement} container
-   * @returns {BaseMeasure|null}
+   * @param data - Indicator data; its `showTitle` / `showSecondary` flags and `skin` decide which
+   *   sections need room.
+   * @param options - Chart options, read as numeric simple options for the size candidates,
+   *   relative sizes and border width.
+   * @param container - Element whose client width and height, in px, bound the indicator.
+   * @returns The biggest size that fits the container, or `null` when even the smallest does not
+   *   fit, in which case the caller falls back to the ticker view.
    */
   getBaseMeasure(
     data: IndicatorLegacyChartDataOptions,
@@ -139,10 +163,12 @@ export class NumericSimple {
   /**
    * Renders indicator numeric simple widget.
    *
-   * @param canvas
-   * @param data
-   * @param options
-   * @param baseMeasure
+   * @param canvas - Canvas to draw on; it is resized to fit the content.
+   * @param data - Indicator data: the texts, the skin, and which sections are shown.
+   * @param options - Chart options with the relative sizes and fonts already resolved to px for
+   *   `baseMeasure`. Mutated: the computed sizes and fit measures are written to it.
+   * @param baseMeasure - Size picked by `getBaseMeasure`; its `value` is the base height in px that
+   *   all relative sizes scale from.
    */
   render(
     canvas: HTMLCanvasElement,
@@ -187,9 +213,13 @@ export class NumericSimple {
   /**
    * Returns fit title measure data.
    *
-   * @param ctx
-   * @param data
-   * @param options
+   * @param ctx - Canvas context used to measure the text; its font is set to the title font.
+   * @param data - Indicator data holding the title text and the skin.
+   * @param options - Chart options with the resolved title font and sizes in px. In the horizontal
+   *   skin it must already hold `fitValueMeasure`, because the title shares the row with the value.
+   * @returns The title, truncated with an ellipsis to fit, and its width in px (plus the gap after
+   *   the value in the horizontal skin); `undefined` in the horizontal skin when the width left for
+   *   the title plus `titleSectionMinWidth` is not positive.
    */
   getFitTitleMeasure(
     ctx: CanvasRenderingContext2D,
@@ -221,9 +251,10 @@ export class NumericSimple {
   /**
    * Returns fit value measure data.
    *
-   * @param ctx
-   * @param data
-   * @param options
+   * @param ctx - Canvas context used to measure the text; its font is set to the value font.
+   * @param data - Indicator data holding the formatted value text.
+   * @param options - Chart options with the resolved value font and `maxWidth` in px.
+   * @returns The value text, truncated with an ellipsis to fit, and its width in px.
    */
   getFitValueMeasure(
     ctx: CanvasRenderingContext2D,
@@ -243,11 +274,16 @@ export class NumericSimple {
   }
 
   /**
-   * Returns fit value measure data.
+   * Returns fit secondary measure data.
    *
-   * @param ctx
-   * @param data
-   * @param options
+   * @param ctx - Canvas context used to measure the texts; its font is left set to the secondary
+   *   title font.
+   * @param data - Indicator data holding the secondary value and secondary title texts.
+   * @param options - Chart options with the resolved secondary fonts, and `maxWidth` and section
+   *   sizes in px.
+   * @returns The secondary title and value, each truncated with an ellipsis to share one row, and
+   *   their total width in px including the gap between them. The value is fitted first and leaves
+   *   at least `secTitleMinWidth` for the title.
    */
   getFitSecondaryMeasure(
     ctx: CanvasRenderingContext2D,
@@ -282,8 +318,13 @@ export class NumericSimple {
   /**
    * Returns canvas width.
    *
-   * @param data
-   * @param options
+   * @param data - Indicator data: the skin, and the texts compared with the fitted ones to detect
+   *   truncation.
+   * @param options - Chart options holding the fit measures computed by `render`, the
+   *   `fitMeasures` list of which measure to compare with which text, and `maxWidth` in px.
+   * @returns The canvas width in px: `maxWidth` when any text was truncated; otherwise the widest
+   *   section in the vertical skin, or the value and title row (widened to the secondary section
+   *   if that is wider) in the horizontal skin.
    */
   getCanvasWidth(
     data: IndicatorLegacyChartDataOptions,
@@ -330,11 +371,12 @@ export class NumericSimple {
   }
 
   /**
-   * Draws indicator numeric bar widget.
+   * Draws the numeric simple indicator.
    *
-   * @param ctx
-   * @param data
-   * @param options
+   * @param ctx - Canvas context to draw on, already sized by `render`.
+   * @param data - Indicator data: the skin, and which sections are shown.
+   * @param options - Chart options with the sizes, fonts, colors and fit measures resolved by
+   *   `render`.
    */
   draw(
     ctx: CanvasRenderingContext2D,
@@ -356,8 +398,9 @@ export class NumericSimple {
   /**
    * Clears the canvas.
    *
-   * @param ctx
-   * @param options
+   * @param ctx - Canvas context to fill.
+   * @param options - Chart options holding the background color and the canvas `width` / `height`
+   *   in px.
    */
   clearCanvas(ctx: CanvasRenderingContext2D, options: LegacyIndicatorChartOptions | any) {
     ctx.fillStyle = options.backgroundColor;
@@ -367,9 +410,11 @@ export class NumericSimple {
   /**
    * Draws the title section.
    *
-   * @param ctx
-   * @param data
-   * @param options
+   * @param ctx - Canvas context to draw on.
+   * @param data - Indicator data: the skin, and the value text. In the horizontal skin the title is
+   *   skipped when the value was truncated.
+   * @param options - Chart options with the title font and color, the fitted title and value
+   *   measures, and the section sizes in px. Nothing is drawn when `fitTitleMeasure` is missing.
    */
   drawTitle(
     ctx: CanvasRenderingContext2D,
@@ -412,9 +457,11 @@ export class NumericSimple {
   /**
    * Draws the value section.
    *
-   * @param ctx
-   * @param data
-   * @param options
+   * @param ctx - Canvas context to draw on.
+   * @param data - Indicator data: the skin, whether the title is shown, and `color`, used when
+   *   `options.valueColor` is not set.
+   * @param options - Chart options with the value font, the fitted value text, and the section
+   *   sizes in px.
    */
   drawValue(
     ctx: CanvasRenderingContext2D,
@@ -438,8 +485,10 @@ export class NumericSimple {
   /**
    * Draws the secondary section.
    *
-   * @param ctx
-   * @param options
+   * @param ctx - Canvas context to draw on.
+   * @param options - Chart options with the secondary fonts and colors, the fitted secondary texts,
+   *   the divider color and width, and the canvas and section sizes in px. A divider line is drawn
+   *   above the section.
    */
   drawSecondary(ctx: CanvasRenderingContext2D, options: LegacyIndicatorChartOptions | any) {
     let y = options.height - options.secSectionHeight / 2;

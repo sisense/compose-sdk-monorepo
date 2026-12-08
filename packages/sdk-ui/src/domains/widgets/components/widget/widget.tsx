@@ -22,9 +22,11 @@ import type { WidgetProps } from './types';
  * export default CodeExample;
  * ```
  *
+ * @param props - The widget's props; `widgetType` picks the widget to render.
+ * @returns The widget.
  * @group Dashboards
  * @public
  */
-export const Widget: React.FC<WidgetProps> = (widgetProps) => {
-  return <CommonWidget key={widgetProps.id} {...widgetProps} />;
+export const Widget: React.FC<WidgetProps> = (props) => {
+  return <CommonWidget key={props.id} {...props} />;
 };

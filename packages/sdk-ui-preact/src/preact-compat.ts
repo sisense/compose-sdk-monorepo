@@ -1,5 +1,5 @@
 /**
- * Re-exports preact/compat so plugins can import from @sisense/sdk-ui-preact/preact/compat
+ * Re-exports preact/compat so plugins can import from `@sisense/sdk-ui-preact/preact/compat`
  * and share the same Preact instance. The `preact/compat` module uses "export =" (single default), so
  * we cannot use "export * from 'preact/compat'"; we re-export the default and named APIs explicitly.
  * Mirrors all runtime exports from preact/compat/src/index.d.ts (React namespace).

@@ -40,6 +40,13 @@ export class DataObserver<T> {
   }
 }
 
+/**
+ * Checks whether a value is a {@link DataObserver}.
+ *
+ * @typeParam T - Type of the data the observer is assumed to hold; not checked at runtime.
+ * @param object - Value to check.
+ * @returns `true` if the value is a `DataObserver` instance.
+ */
 export function isDataObserver<T>(object: any): object is DataObserver<T> {
   return object instanceof DataObserver;
 }

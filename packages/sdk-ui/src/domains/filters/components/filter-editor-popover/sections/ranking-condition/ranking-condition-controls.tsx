@@ -99,9 +99,10 @@ const RankedByFieldChevron = styled.svg<Themable>`
   }
 `;
 
-/** A formula the ranking ranks by: `fx`, then the formula, as the formula editor writes them. */
-const RankedByMark = styled(FormulaMark)`
+// A formula the ranking ranks by: its mark, then the formula, in the field's text colour.
+const RankedByMark = styled(FormulaMark)<Themable>`
   margin-right: 5px;
+  color: ${({ theme }) => theme.general.popover.input.textColor};
 `;
 
 const FormulaText = styled.span<Themable>`
@@ -235,7 +236,7 @@ export const RankingConditionControls = (props: RankingConditionControlsProps) =
             aria-label="Select ranked by measure"
             title={rankedByFormula ? rankedByDisplayName : undefined}
           >
-            {rankedByFormula && <RankedByMark />}
+            {rankedByFormula && <RankedByMark theme={themeSettings} />}
             <RankedByFieldText theme={themeSettings} isPlaceholder={!measure}>
               {rankedByFormula ? (
                 <FormulaText theme={themeSettings}>{rankedByDisplayName}</FormulaText>

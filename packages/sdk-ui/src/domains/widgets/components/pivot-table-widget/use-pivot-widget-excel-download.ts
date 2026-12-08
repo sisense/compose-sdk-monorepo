@@ -8,12 +8,17 @@ import {
 } from '@/domains/widgets/helpers/export-map-dimensions-measures.js';
 import { useExcelQueryFileLoader } from '@/domains/widgets/hooks/use-excel-query-file-loader.js';
 import { useWithExcelDownloadMenuItem } from '@/domains/widgets/hooks/use-with-excel-download-menu-item.js';
+import type { WidgetContainer } from '@/domains/widgets/shared/widget-container/widget-container.js';
 import type { WidgetHeaderConfig } from '@/domains/widgets/shared/widget-header/types.js';
 
 import type { PivotTableWidgetProps } from './types.js';
 
 const PIVOT_WIDGET_TYPE = 'pivot';
 
+/**
+ * Input of {@link usePivotWidgetExcelDownload}: the pivot widget props the Excel query needs, plus
+ * the header config to extend.
+ */
 export type UsePivotWidgetExcelDownloadParams = Pick<
   PivotTableWidgetProps,
   'title' | 'dataOptions' | 'config' | 'dataSource' | 'filters' | 'id'
@@ -21,6 +26,9 @@ export type UsePivotWidgetExcelDownloadParams = Pick<
   baseHeaderConfig: WidgetHeaderConfig;
 };
 
+/**
+ * Result of {@link usePivotWidgetExcelDownload}.
+ */
 export type UsePivotWidgetExcelDownloadResult = {
   headerConfig: WidgetHeaderConfig;
 };
@@ -28,7 +36,7 @@ export type UsePivotWidgetExcelDownloadResult = {
 /**
  * Enhances a pivot table widget header with Excel download menu items.
  * Excel menu is shown only when the widget/dashboard allows download.
- * **Repeat rows** sets `mergeRows: false`; **Merge rows** sets `mergeRows: true`).
+ * **Repeat rows** sets `mergeRows: false`; **Merge rows** sets `mergeRows: true`.
  *
  * @param props - Pivot data/config plus `baseHeaderConfig`. `id` is optional; when present it is forwarded as `widgetId` without validation.
  * @returns Header config for {@link WidgetContainer}.

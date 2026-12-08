@@ -40,6 +40,18 @@ const DUMMY_DRILLDOWN_INITIAL_ATTRIBUTE = createAttribute({
   name: 'dummy drilldown initial attribute',
 });
 
+/**
+ * Extends pivot table widget props with drilldown.
+ *
+ * The drilled row or column of the data options is replaced by the current drilldown dimension,
+ * the drilldown filters are merged into the widget filters, and a right-click on a row or column
+ * member cell opens the drilldown menu. Before the first drilldown, the drilled data option is
+ * the one that was right-clicked; after that, only that data option can be drilled.
+ *
+ * @param params - The pivot table widget props to extend and an optional callback that receives
+ *   the drilldown target and selections whenever the selections change.
+ * @returns The props with drilldown applied and the breadcrumbs element.
+ */
 export function useWithPivotTableWidgetDrilldown(
   params: UseWithPivotTableWidgetDrilldownParams,
 ): UseWithPivotTableWidgetDrilldownResult {
@@ -122,7 +134,7 @@ export function useWithPivotTableWidgetDrilldown(
   });
 
   /**
-   * Connecting drilldown to props:
+   * Connects the drilldown to the props.
    */
   const dataOptionsWithDrilldown = useMemo(() => {
     return initialDimensionLocation

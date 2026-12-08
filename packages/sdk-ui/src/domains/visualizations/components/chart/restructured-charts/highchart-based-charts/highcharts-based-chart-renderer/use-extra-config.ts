@@ -7,6 +7,14 @@ import { useDateFormatter } from '@/shared/hooks/useDateFormatter.js';
 
 import type { BuildContext, HighchartBasedChartTypes } from '../types.js';
 
+/**
+ * Collects the app-level settings every Highcharts options builder reads.
+ *
+ * @returns The `extraConfig` of the build context: the translate function, the theme settings,
+ *   the date formatter, whether accessibility is enabled (default `false`) and whether default
+ *   number formatting is enabled (default `true`). Memoized, so it changes only when one of
+ *   them does.
+ */
 export function useExtraConfig(): BuildContext<HighchartBasedChartTypes>['extraConfig'] {
   const { app } = useSisenseContext();
   const { t: translate } = useTranslation();

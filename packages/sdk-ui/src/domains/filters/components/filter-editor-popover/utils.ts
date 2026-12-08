@@ -75,8 +75,8 @@ export function asUtcDate(value: string | Date): Date {
  * Formats a given Date object into a string in the format "YYYY-MM-DDT00:00:00".
  *
  * Reads the UTC calendar fields, matching the convention in {@link asUtcDate}.
- * @param {Date} date - The Date object to format.
- * @returns {string} The formatted date string in "YYYY-MM-DDT00:00:00" format.
+ * @param date - The Date object to format.
+ * @returns The formatted date string in "YYYY-MM-DDT00:00:00" format.
  */
 export function convertDateToMemberString(date: Date): string {
   const year = date.getUTCFullYear();

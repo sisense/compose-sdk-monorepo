@@ -5,6 +5,10 @@ import type { HighchartsGradientColorObject } from '@/shared/utils/gradient';
 import type { CategoricalXValues } from '../../chart-data/types';
 import type { TextStyle } from './types';
 
+/**
+ * Style options of one chart axis as set in design options (`xAxis`, `yAxis`, `x2Axis`,
+ * `y2Axis`), translated later into Highcharts axis settings.
+ */
 export type Axis = {
   enabled?: boolean;
   titleEnabled?: boolean;
@@ -17,10 +21,16 @@ export type Axis = {
   tickInterval?: number | null;
 };
 
+/** Explicit lower and upper bounds of a value axis. */
 export type AxisMinMax = { min: number; max: number };
 
+/** Direction an axis is drawn in on the chart. */
 export type AxisOrientation = 'horizontal' | 'vertical';
 
+/**
+ * The `this` context Highcharts passes to an axis `labels.formatter`: the raw label value
+ * and the categories of the axis it belongs to.
+ */
 export interface AxisLabelsFormatterContextObject {
   value: string | number;
   axis: {
@@ -37,6 +47,10 @@ export type NavigatorAxisSetExtremesEvent = {
   trigger?: string;
 };
 
+/**
+ * Highcharts options of one axis (an entry of `xAxis` or `yAxis`), as produced by the chart
+ * options processor.
+ */
 export type AxisSettings = {
   type?: 'linear' | 'logarithmic';
   title?: {
@@ -95,6 +109,7 @@ export type AxisSettings = {
   };
 };
 
+/** Highcharts `yAxis.stackLabels` options: the total labels drawn above stacked columns. */
 export type StackLabel = {
   style?: TextStyle;
   borderColor?: string | HighchartsGradientColorObject;
@@ -116,8 +131,13 @@ export type StackLabel = {
   y?: number;
 };
 
+/**
+ * A band of category ticks that share one value of the second X-axis dimension, from tick
+ * `from` to tick `to`, with the formatted value as `text`.
+ */
 export type PlotBand = { text: string; from: number; to: number };
 
+/** Highcharts `plotLines` entry: a line drawn across the plot area at axis value `value`. */
 export type AxisPlotLine = {
   color: string;
   dashStyle: string;
@@ -125,6 +145,10 @@ export type AxisPlotLine = {
   value: number;
 };
 
+/**
+ * Highcharts `plotBands` entry: a band drawn across the plot area between axis values `from`
+ * and `to`, with an optional label.
+ */
 export type AxisPlotBand = {
   from: number;
   to: number;
@@ -137,6 +161,13 @@ export type AxisPlotBand = {
   };
 };
 
+/**
+ * Reads the numeric value an X-axis category is compared and sorted by.
+ *
+ * @param value - The X-axis category values of one data point.
+ * @returns The first entry of `compareValues`, which is `undefined` when that array is empty or
+ *   its first entry is missing, or `NaN` when the category has no `compareValues` at all.
+ */
 export const getCategoricalCompareValue = (value: CategoricalXValues): number => {
   // there is only one axis and rawValue is a number
   if (value.compareValues) {
@@ -191,6 +222,13 @@ export const withScrollerEvent =
   (axes: readonly AxisSettings[]): AxisSettings[] =>
     onScrollerChange ? attachNavigatorScrollerToPrimaryXAxis(axes, onScrollerChange) : [...axes];
 
+/**
+ * Picks the default date format for X-axis labels of a date dimension at the given granularity.
+ * Logs a warning and falls back to `'M/d/yy HH'` for an unsupported granularity.
+ *
+ * @param granularity - The date level of the dimension, for example `DateLevels.Months`.
+ * @returns The date format string, or `undefined` when no granularity is given.
+ */
 export const getDefaultDateFormat = (granularity?: string) => {
   if (granularity === undefined) return undefined;
 

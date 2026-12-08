@@ -55,10 +55,17 @@ export type QueryExecutionConfig = {
   onBeforeQuery?: (jaql: JaqlQueryPayload) => JaqlQueryPayload | Promise<JaqlQueryPayload>;
 };
 
+/**
+ * The query execution configuration with the client-level settings added by the query client.
+ */
 export type QueryExecutionConfigInternal = QueryExecutionConfig & {
   shouldSkipHighlightsWithoutAttributes: boolean;
 };
 
+/**
+ * The options part of a JAQL query payload: the data source, request identity, paging and, for
+ * pivot queries, the pivot-only options.
+ */
 export type QueryOptions = {
   // notice datasource (in lower case) is expected by JAQL API
   datasource: JaqlDataSource;
@@ -81,35 +88,58 @@ export type QueryOptions = {
   /* PIVOT OPTIONS END */
 };
 
+/**
+ * A running query: a promise of its result data and a function that cancels it.
+ */
 export type ExecutingQueryResult = {
   resultPromise: Promise<QueryResultData>;
   cancel: (reason?: string) => Promise<void>;
 };
 
+/**
+ * A running count-rows query: a promise of the total row count and a function that cancels it.
+ */
 export type ExecutingCountRowsQueryResult = {
   resultPromise: Promise<number>;
   cancel: (reason?: string) => Promise<void>;
 };
 
+/**
+ * A running CSV download query: a promise of the CSV file contents and a function that cancels it.
+ */
 export type ExecutingCsvQueryResult = {
   resultPromise: Promise<Blob>;
   cancel: (reason?: string) => Promise<void>;
 };
 
+/**
+ * A running pivot query: a promise of its pivot result data and a function that cancels it.
+ */
 export type ExecutingPivotQueryResult = {
   resultPromise: Promise<PivotQueryResultData>;
   cancel: (reason?: string) => Promise<void>;
 };
 
+/**
+ * The JAQL query payload sent to the server: the query options, the metadata items and, when set,
+ * the filter relations.
+ */
 export type JaqlQueryPayload = QueryOptions & {
   filterRelations?: FilterRelationsJaql;
   metadata: MetadataItem[];
 };
 
+/**
+ * Response of the server's JAQL count-rows endpoint.
+ */
 export type CountRowsResponse = {
   countRows: number;
 };
 
+/**
+ * Response of the server's JAQL endpoint: the result metadata and values on success, or the
+ * error fields when the query failed.
+ */
 export type JaqlResponse = {
   metadata?: MetadataItem[];
   headers?: string[];
@@ -123,8 +153,14 @@ export type JaqlResponse = {
   database?: string;
 };
 
+/**
+ * Aborts an in-flight HTTP request, optionally with a reason.
+ */
 export type AbortRequestFunction = (reason?: string) => void;
 
+/**
+ * The unique identifier of a query, sent as `queryGuid` and used to cancel it.
+ */
 export type QueryGuid = string;
 
 /**

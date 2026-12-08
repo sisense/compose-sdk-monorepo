@@ -10,6 +10,10 @@ import style from './DropdownButtonSearch.module.scss';
 
 const noop = () => {};
 
+/**
+ * Props of `DropdownButtonSearch`: the width in pixels, a click handler, a class name that replaces
+ * the default wrapper class, and the props passed to the search `Input`.
+ */
 export type DropdownButtonSearchProps = {
   width?: number;
   onClick?: MouseEventHandler;

@@ -10,13 +10,15 @@ Translates [WidgetModel](../../interface.WidgetModel.md) to [WidgetProps](../../
 
 ## Parameters
 
-| Parameter | Type |
-| :------ | :------ |
-| `widgetModel` | [`WidgetModel`](../../interface.WidgetModel.md) |
+| Parameter | Type | Description |
+| :------ | :------ | :------ |
+| `widgetModel` | [`WidgetModel`](../../interface.WidgetModel.md) | The widget model to translate. |
 
 ## Returns
 
 [`WidgetProps`](../../../type-aliases/type-alias.WidgetProps.md)
+
+The props for the `Widget` component, with the widget's `oid` as `id`.
 
 ## Example
 

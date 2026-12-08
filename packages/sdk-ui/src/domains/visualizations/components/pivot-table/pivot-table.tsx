@@ -6,7 +6,9 @@ import {
   type SortingSettingsChangePayload,
 } from '@sisense/sdk-pivot-ui';
 
+import type { PivotTableDataOptions } from '@/domains/visualizations/core/chart-data-options/types';
 import { pivot as pivotManifest } from '@/domains/widgets/built-in-widgets/pivot/manifest';
+import type { AppConfig } from '@/infra/app/types';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';

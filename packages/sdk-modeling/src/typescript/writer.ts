@@ -61,6 +61,16 @@ function fillStreamWithTsCode(stream: NodeJS.WritableStream, json: any, config: 
   return stream;
 }
 
+/**
+ * Generates a TypeScript data-model module from a data model config and writes it, formatted,
+ * to `<dir>/<filename>.ts`.
+ *
+ * @param json - Data model config accepted by `DimensionalDataModel.fromConfig`.
+ * @param config - Output file name (without extension), optional output directory, and optional
+ *   module to import the data-model helpers from (defaults to `@sisense/sdk-data`).
+ * @returns A promise that resolves once the file has been fully written. It rejects when
+ *   `config.filename` is empty or the model contains an unsupported metadata type.
+ */
 export async function writeTypescript(json: any, config: WriteConfig) {
   if (!config.filename) {
     throw new Error('filename must be specified');
@@ -82,6 +92,16 @@ export async function writeTypescript(json: any, config: WriteConfig) {
   });
 }
 
+/**
+ * Generates a data-model module from a data model config, compiles it, and writes the formatted
+ * JavaScript to `<dir>/<filename>.js` and its declarations to `<dir>/<filename>.d.ts`.
+ *
+ * @param json - Data model config accepted by `DimensionalDataModel.fromConfig`.
+ * @param config - Output file name (without extension), optional output directory, and optional
+ *   module to import the data-model helpers from (defaults to `@sisense/sdk-data`).
+ * @returns A promise that resolves once both files have been fully written. It rejects when
+ *   `config.filename` is empty or the model contains an unsupported metadata type.
+ */
 export async function writeJavascript(json: any, config: WriteConfig) {
   if (!config.filename) {
     throw new Error('filename must be specified');

@@ -7,7 +7,7 @@ import type { NlqTranslationOptions, NlqTranslationResult } from '../../types.js
 import { translateChartFromJSON } from '../chart/translate-chart-from-json.js';
 import { translatePivotTableFromJSON } from '../pivot-table/translate-pivot-table-from-json.js';
 import { createSchemaIndex } from '../shared/utils/schema-index.js';
-import type { WidgetInput } from '../types.js';
+import type { DrilldownOptionsJSON, WidgetInput } from '../types.js';
 import {
   hasRequiredWidgetId,
   missingWidgetIdError,
@@ -15,12 +15,47 @@ import {
   toPivotTableWidgetProps,
   translateCustomWidgetFiltersFromJSON,
   translateEnvelopeWidgetFromJSON,
+  translateFilterWidgetFromJSON,
   validateWidgetType,
 } from './helpers/index.js';
 import {
   customWidgetSlotMetadata,
   translateCustomDataOptionsFromJSON,
 } from './helpers/translate-custom-data-options.js';
+import { translateDrilldownOptionsFromJSON } from './helpers/translate-drilldown-options.js';
+
+/** Chart or pivot widget JSON, as far as its drilldown options go. */
+type WithDrilldownOptionsJSON = { drilldownOptions?: DrilldownOptionsJSON };
+
+/**
+ * Adds the drilldown options of chart or pivot widget JSON to the widget props translated from it.
+ *
+ * @param result - The widget props, or the errors translating them.
+ * @param widgetJSON - The chart or pivot widget JSON.
+ * @param context - The data source the JSON is translated against.
+ * @returns The widget props with their drilldown options, or the errors found.
+ */
+const withDrilldownOptions = <T extends Extract<WidgetProps, { widgetType: 'chart' | 'pivot' }>>(
+  result: NlqTranslationResult<T>,
+  widgetJSON: WithDrilldownOptionsJSON,
+  context: WidgetInput['context'],
+): NlqTranslationResult<T> => {
+  if (widgetJSON.drilldownOptions === undefined) return result;
+  const drilldownResult = translateDrilldownOptionsFromJSON(widgetJSON.drilldownOptions, {
+    dataSource: context.dataSource,
+    schemaIndex: createSchemaIndex(context.tables),
+  });
+  if (!result.success || !drilldownResult.success) {
+    return {
+      success: false,
+      errors: [
+        ...(result.success ? [] : result.errors),
+        ...(drilldownResult.success ? [] : drilldownResult.errors),
+      ],
+    };
+  }
+  return { success: true, data: { ...result.data, drilldownOptions: drilldownResult.data } };
+};
 
 /**
  * Translates NLQ WidgetJSON format to CSDK widget props.
@@ -43,7 +78,8 @@ import {
  *   describes; the translated props hold it as `[item]`, because a custom widget's data options
  *   are a `GenericDataOptions`, where every slot's value is a list. A key the type does not
  *   declare is data a plugin may read, so it is copied through after the declared keys.
- *
+ * - `'filter'` → the widget's settings; `filters` become its `dimensionFilters` and
+ *   `parentFilters`, and the data source defaults to the one in `context`.
  *
  * @param input - WidgetInput containing widgetJSON and data schema context.
  * @param options - The widget types the JSON is translated against; without them every custom
@@ -68,21 +104,29 @@ export const translateWidgetFromJSON = (
 
   switch (widgetJSON.widgetType) {
     case 'chart':
-      return translateEnvelopeWidgetFromJSON(
+      return withDrilldownOptions(
+        translateEnvelopeWidgetFromJSON(
+          widgetJSON,
+          context,
+          translateChartFromJSON,
+          toChartWidgetProps,
+          options,
+        ),
         widgetJSON,
         context,
-        translateChartFromJSON,
-        toChartWidgetProps,
-        options,
       );
 
     case 'pivot':
-      return translateEnvelopeWidgetFromJSON(
+      return withDrilldownOptions(
+        translateEnvelopeWidgetFromJSON(
+          widgetJSON,
+          context,
+          translatePivotTableFromJSON,
+          toPivotTableWidgetProps,
+          options,
+        ),
         widgetJSON,
         context,
-        translatePivotTableFromJSON,
-        toPivotTableWidgetProps,
-        options,
       );
 
     case 'text': {
@@ -161,6 +205,9 @@ export const translateWidgetFromJSON = (
 
       return { success: true, data: customProps };
     }
+
+    case 'filter':
+      return translateFilterWidgetFromJSON(widgetJSON, context);
 
     default: {
       return {

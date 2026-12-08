@@ -13,6 +13,10 @@ import { Typography } from '../../Typography';
 import { TablePaginationContext } from '../TablePaginationContext';
 import { paginationActionsComponentTheme } from './themes';
 
+/**
+ * Props of `PaginationActionsComponent`: the MUI `TablePagination` action props, except that
+ * `onPageChange` is called with a `null` event and the 1-based page number.
+ */
 export type PaginationActionsComponentProps = Omit<
   TablePaginationActionsProps,
   'onPageChange' | 'color' | 'getItemAriaLabel'

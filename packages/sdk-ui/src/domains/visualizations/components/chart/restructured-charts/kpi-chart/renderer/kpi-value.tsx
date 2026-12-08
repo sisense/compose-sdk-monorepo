@@ -70,18 +70,13 @@ export type KpiValueProps = {
  * nowrap box, so it's budgeted into the fit as an {@link AutoFitAffix} (its glyph is em-scaled
  * with the fitted font; its margin is fixed px) -- otherwise the icon's width would push the
  * text into `text-overflow: ellipsis` at exactly the size the fit claimed was safe.
+ *
+ * @param props - The formatted text and its color, size and typography, the conditional icon, the
+ * role (`scale`) the value plays, its auto-fit height budget, and the ref its box is measured by.
+ * @returns The value box.
  */
-export function KpiValue({
-  text,
-  color,
-  textSize,
-  textStyle,
-  icon,
-  onColor,
-  scale,
-  maxHeightPx,
-  areaRef,
-}: KpiValueProps) {
+export function KpiValue(props: KpiValueProps) {
+  const { text, color, textSize, textStyle, icon, onColor, scale, maxHeightPx, areaRef } = props;
   const { themeSettings } = useThemeContext();
   const internalRef = useRef<HTMLDivElement>(null);
   const containerRef = areaRef ?? internalRef;

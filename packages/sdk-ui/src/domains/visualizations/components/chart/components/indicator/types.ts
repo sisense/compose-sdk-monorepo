@@ -1,5 +1,10 @@
+/** Indicator chart types the legacy canvas renderer draws. */
 export type LegacyIndicatorChartTypes = 'numericSimple' | 'numericBar' | 'gauge' | 'ticker';
 
+/**
+ * One size step the renderer tries when fitting an indicator into its container: the font size
+ * it selects and the base dimension in pixels it sets (for a gauge, its height).
+ */
 export type BaseMeasure = {
   size: keyof FontSizes;
   value: number;
@@ -7,18 +12,30 @@ export type BaseMeasure = {
   maxHeight?: number;
 };
 
+/**
+ * The title text as drawn (shortened with an ellipsis when it does not fit) and the width in
+ * pixels of its section.
+ */
 export type FitTitleMeasure = {
   width: number;
   string: string;
   key: string;
 };
 
+/**
+ * The value text as drawn (shortened with an ellipsis when it does not fit) and the width in
+ * pixels of its section.
+ */
 export type FitValueMeasure = {
   width: number;
   string: string;
   key: string;
 };
 
+/**
+ * The secondary title and value texts as drawn (shortened with an ellipsis when they do not fit)
+ * and the width in pixels of their section.
+ */
 export type FitSecondaryMeasure = {
   width: number;
   titleString: string;
@@ -60,6 +77,7 @@ type CommonOptions = {
   forceTickerView?: boolean;
 };
 
+/** Drawing options of the numeric simple indicator. */
 export type NumericSimpleOptions = CommonOptions & {
   borderColor: string;
   borderWidth: number;
@@ -80,6 +98,7 @@ export type NumericSimpleOptions = CommonOptions & {
   }[];
 };
 
+/** Drawing options of the numeric bar indicator. */
 export type NumericBarOptions = CommonOptions & {
   bracketColor: string;
   bracketThickness: number;
@@ -97,6 +116,7 @@ export type NumericBarOptions = CommonOptions & {
   }[];
 };
 
+/** Drawing options of the gauge indicator. */
 export type GaugeOptions = CommonOptions & {
   label: {
     color: string;
@@ -131,6 +151,10 @@ export type GaugeOptions = CommonOptions & {
   tickerBarHeight?: number;
 };
 
+/**
+ * Drawing options of the ticker: the one-line view an indicator switches to when its container is
+ * too small, or when the ticker view is forced.
+ */
 export type TickerOptions = CommonOptions & {
   fontSize: number;
   dividerColor: string;
@@ -172,6 +196,7 @@ export type TickerOptions = CommonOptions & {
   width?: number;
 };
 
+/** Drawing options of any legacy indicator chart type. */
 export type LegacyIndicatorChartOptions =
   | NumericBarOptions
   | NumericSimpleOptions

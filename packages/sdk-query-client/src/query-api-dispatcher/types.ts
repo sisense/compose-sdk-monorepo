@@ -1,3 +1,5 @@
+import type { QueryApiDispatcher } from './query-api-dispatcher.js';
+
 /**
  * System setting that controls whether field search should use display names.
  * Sourced from `api/v1/settings/system` JSON key `displayName`, exposed in CSDK as

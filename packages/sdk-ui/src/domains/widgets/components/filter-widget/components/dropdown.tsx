@@ -261,27 +261,28 @@ const LoadingRow = styled.li`
  * @param props - The items, the selection, and the bulk actions the mode allows.
  * @returns The panel, its header and its rows.
  */
-export function Dropdown({
-  mode = 'multi',
-  radius = 's',
-  items,
-  selected = [],
-  onSelect,
-  onSelectAll,
-  onClearAll,
-  selectAllDisabled,
-  clearAllDisabled,
-  activeId,
-  maxHeight,
-  onScroll,
-  loading = false,
-  surface = true,
-  width,
-  emptyMessage,
-  id,
-  className,
-  style,
-}: DropdownProps) {
+export function Dropdown(props: DropdownProps) {
+  const {
+    mode = 'multi',
+    radius = 's',
+    items,
+    selected = [],
+    onSelect,
+    onSelectAll,
+    onClearAll,
+    selectAllDisabled,
+    clearAllDisabled,
+    activeId,
+    maxHeight,
+    onScroll,
+    loading = false,
+    surface = true,
+    width,
+    emptyMessage,
+    id,
+    className,
+    style,
+  } = props;
   const { t } = useTranslation();
   const multi = mode === 'multi';
   const hint = mode === 'hint';

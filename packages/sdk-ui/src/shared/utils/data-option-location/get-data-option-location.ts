@@ -6,7 +6,7 @@ import type {
   StyledColumn,
 } from '@/domains/visualizations/core/chart-data-options/types';
 import { translateColumnToAttribute } from '@/domains/visualizations/core/chart-data-options/utils';
-import { isSameAttribute } from '@/shared/utils/filters';
+import { hasSameExpressionAndGranularity } from '@/shared/utils/filters';
 import type { DataOptionLocation } from '@/types';
 
 const ALLOWED_DATA_OPTIONS_NAME: DataOptionLocation['dataOptionName'][] = [
@@ -142,7 +142,9 @@ function isColumnLike(potentialColumn: unknown): potentialColumn is Column | Sty
 /**
  * Compares two columns to determine if they represent the same attribute.
  *
- * This function handles both plain `Column` and `StyledColumn` arguments variants.
+ * This function handles both plain `Column` and `StyledColumn` arguments variants. Two calculated
+ * dimensions are compared by their raw formulas: a widget may hold two copies of one calculated
+ * dimension, and each must keep its own location.
  *
  * @param columnA - The first column to compare (can be `Column` or `StyledColumn`).
  * @param columnB - The second column to compare (can be `Column` or `StyledColumn`).
@@ -152,5 +154,8 @@ export function isSameColumn(
   columnA: Column | StyledColumn,
   columnB: Column | StyledColumn,
 ): boolean {
-  return isSameAttribute(translateColumnToAttribute(columnA), translateColumnToAttribute(columnB));
+  return hasSameExpressionAndGranularity(
+    translateColumnToAttribute(columnA),
+    translateColumnToAttribute(columnB),
+  );
 }

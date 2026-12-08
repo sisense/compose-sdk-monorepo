@@ -19,6 +19,7 @@ import {
   DRAG_ACTIVATION_DISTANCE_PX,
   WIDGET_HEADER_HEIGHT,
 } from '@/domains/dashboarding/components/editable-layout/const';
+import { PendingChangesCover } from '@/domains/dashboarding/components/pending-changes-cover';
 import type { WidgetsPanelLayout } from '@/domains/dashboarding/dashboard-model';
 import { withOptionallyDisabledAutoHeight } from '@/domains/dashboarding/utils';
 import { Widget } from '@/domains/widgets/components/widget';
@@ -414,6 +415,7 @@ export const EditableLayout = ({
                                         )(widgetProps);
                                         return <Widget {...customizedProps} />;
                                       })()}
+                                      <PendingChangesCover widget={widgetProps} />
                                     </Cell>
                                     {isDragging && draggingWidgetId !== subcell.widgetId && (
                                       <CellDropOverlay

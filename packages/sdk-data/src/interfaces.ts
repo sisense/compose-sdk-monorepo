@@ -1,4 +1,10 @@
-import type { AttributeContext, MeasureContext } from './dimensional-model/interfaces.js';
+import type {
+  Attribute,
+  AttributeContext,
+  CalculatedMeasure,
+  Measure,
+  MeasureContext,
+} from './dimensional-model/interfaces.js';
 
 /**
  * Data cell, which is a storage unit in a {@link Data | user-provided data set}
@@ -27,7 +33,7 @@ export interface Cell {
  */
 export interface DataCell {
   /**
-   * Gets the cell's data in its native type {@link (number|string|Date|boolean)}.
+   * Gets the cell's data in its native type (`number`, `string`, `Date` or `boolean`).
    */
   data: any;
 
@@ -372,7 +378,9 @@ export const EMPTY_PIVOT_QUERY_RESULT_DATA: PivotQueryResultData = {
 /**
  * Runs type guard check for DataSource.
  *
- * @param arg
+ * @param arg - Data source or explicit data to check.
+ * @returns `true` for `undefined`, a data source name (string) or a data source info object
+ *   (with `title` and `type`); `false` for explicit {@link Data}.
  * @internal
  */
 export function isDataSource(arg: DataSource | Data | undefined): arg is DataSource | undefined {
@@ -431,7 +439,7 @@ export type ForecastFormulaOptions = {
   endDate?: string | Date;
   /**
    * Confidence interval showing the probabilistic upper and lower limits of the
-   * forecasted series according to the uncertainty level. The valid range is (0.8 <= X < 1).
+   * forecasted series according to the uncertainty level. The valid range is `0.8 <= X < 1`.
    *
    * @defaultValue 0.8
    */

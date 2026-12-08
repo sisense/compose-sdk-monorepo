@@ -7,6 +7,12 @@ import type { SeriesChartType } from '@/types';
 import type { StyledColumn, StyledMeasureColumn } from '../../chart-data-options/types.js';
 import { applyFormat, getCompleteNumberFormatConfig } from './number-format-config.js';
 
+/**
+ * Tells whether a data option holds numeric values: it is a measure, or a numeric dimension.
+ *
+ * @param value - The data option, or `undefined` when none is set.
+ * @returns A truthy value when the data option is numeric; `false` when it is not set.
+ */
 export const isValueNumeric = (value: StyledMeasureColumn | StyledColumn | undefined) =>
   value ? isMeasureColumn(value) || (value.column.type && isNumber(value.column.type)) : false;
 
@@ -21,6 +27,15 @@ const formatNumericTooltipValue = (
   return applyFormat(numberFormatConfig, value);
 };
 
+/**
+ * Formats a value shown in a tooltip. A value of a numeric data option gets that option's number
+ * format; any other value is shown as its display value.
+ *
+ * @param dataOption - The data option the value belongs to, or `undefined` when none is set.
+ * @param value - The raw value.
+ * @param displayValue - The text shown when the value is not numeric or cannot be parsed.
+ * @returns The formatted value.
+ */
 export const formatTooltipValue = (
   dataOption: StyledMeasureColumn | StyledColumn | undefined,
   value: number | string | undefined,
@@ -42,6 +57,13 @@ const percentSupportedSubChartTypes: SeriesChartType[] = [
   'scatter',
   'arearange',
 ];
+/**
+ * Tells whether the tooltip of a value may show its percentage of the total, which only some
+ * series types support.
+ *
+ * @param options - The value data option, or `undefined` when none is set.
+ * @returns `true` when the series type supports it or no series type is set on the option.
+ */
 export function isTooltipPercentValueSupported(options: StyledMeasureColumn | undefined) {
   if (options?.chartType) {
     return percentSupportedSubChartTypes.includes(options.chartType);
@@ -49,6 +71,7 @@ export function isTooltipPercentValueSupported(options: StyledMeasureColumn | un
   return true;
 }
 
+/** Highcharts `tooltip` options, as produced by the chart options processor. */
 export type TooltipSettings = {
   enabled?: boolean;
   animation?: boolean;
@@ -69,6 +92,10 @@ export type TooltipSettings = {
   followPointer?: boolean;
 };
 
+/**
+ * A node of a hierarchical chart (such as a treemap or sunburst) in a tooltip context: its value,
+ * name, color and parent node.
+ */
 export type HighchartsDataPointContextNode = {
   val: number;
   name: string;

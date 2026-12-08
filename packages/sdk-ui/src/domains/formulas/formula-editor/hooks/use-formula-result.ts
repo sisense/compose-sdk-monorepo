@@ -11,6 +11,8 @@ export interface FormulaResultState {
   value: number | string | null;
   isLoading: boolean;
   isError: boolean;
+  /** Why the query failed, while it has: the instance's reason, for the preview to say. */
+  error: Error | undefined;
 }
 
 /**
@@ -20,8 +22,8 @@ export interface FormulaResultState {
  * @param dataSource - The data source to query.
  * @param measure - The measure to evaluate, or `null` while the formula is empty or invalid.
  * @param enabled - Whether the preview is wanted at all; nothing is queried while it is `false`.
- * @returns The first cell of the result (`null` until there is one) and the query's loading and
- *   error flags.
+ * @returns The first cell of the result (`null` until there is one), the query's loading and
+ *   error flags, and the error itself.
  */
 export function useFormulaResult(
   dataSource: DataSource | undefined,
@@ -52,5 +54,6 @@ export function useFormulaResult(
     value,
     isLoading: isEnabled && queryResult.isLoading,
     isError: queryResult.isError,
+    error: queryResult.isError ? queryResult.error : undefined,
   };
 }

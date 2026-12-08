@@ -218,7 +218,6 @@ export const DatetimeRelativeSection = (props: DatetimeRelativeSectionProps) => 
             value={attribute.granularity}
             items={translatedGranularities}
             onChange={handleGranularityChange}
-            primaryBackgroundColor={themeSettings.filter.panel.backgroundColor}
             primaryColor={themeSettings.typography.primaryTextColor}
             aria-label="Granularity"
           />

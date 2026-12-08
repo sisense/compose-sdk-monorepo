@@ -5,6 +5,9 @@ import type { CompleteThemeSettingsInternal } from '@/types';
 
 import type { TypedChartData, TypedDataOptionsInternal, TypedDesignOptions } from '../types.js';
 
+/**
+ * Chart types of the restructured-charts architecture that render with Highcharts.
+ */
 export type HighchartBasedChartTypes =
   | 'column'
   | 'bar'
@@ -19,6 +22,11 @@ export type HighchartBasedChartTypes =
   | 'sunburst'
   | 'sankey';
 
+/**
+ * Builds the Highcharts options of one chart type, one getter per options section.
+ *
+ * `getAxes` fills both `xAxis` and `yAxis`; `getExtras` returns any other top-level options.
+ */
 export type HighchartsOptionsBuilder<CT extends HighchartBasedChartTypes> = {
   getChart: (ctx: BuildContext<CT>) => HighchartsOptionsInternal['chart'];
   getSeries: (ctx: BuildContext<CT>) => HighchartsOptionsInternal['series'];
@@ -32,6 +40,10 @@ export type HighchartsOptionsBuilder<CT extends HighchartBasedChartTypes> = {
   getExtras: (ctx: BuildContext<CT>) => Partial<HighchartsOptionsInternal>;
 };
 
+/**
+ * Inputs every {@link HighchartsOptionsBuilder} getter and alerts function receives: the chart
+ * data, internal data options and design options of the chart, plus the app-level `extraConfig`.
+ */
 export type BuildContext<CT extends HighchartBasedChartTypes> = {
   chartData: TypedChartData<CT>;
   dataOptions: TypedDataOptionsInternal<CT>;

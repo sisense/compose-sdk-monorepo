@@ -2,6 +2,10 @@ import { BaseAuthenticator } from './base-authenticator.js';
 import { appendHeaders } from './helpers.js';
 import type { Authenticator } from './interfaces.js';
 
+/**
+ * Authenticates requests with an API token sent as an `Authorization: Bearer <token>` header.
+ * The token is not verified with the server; authentication resolves to `true` immediately.
+ */
 export class BearerAuthenticator extends BaseAuthenticator {
   readonly bearer: string;
 
@@ -31,6 +35,7 @@ export class BearerAuthenticator extends BaseAuthenticator {
  * Checks if an authenticator is a BearerAuthenticator.
  *
  * @param authenticator - The authenticator to check.
+ * @returns `true` when the authenticator's `type` is `'bearer'`.
  * @internal
  */
 export function isBearerAuthenticator(

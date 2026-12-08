@@ -8,6 +8,9 @@ import classNames from 'classnames';
 import { EmotionCacheProvider } from '../common/emotion-cache-provider';
 import { iconTheme } from './themes';
 
+/**
+ * Props of `Icon`: the sprite symbol `name`, MUI `Icon` props and native `span` attributes.
+ */
 export type IconProps = {
   className?: string;
   name: string;

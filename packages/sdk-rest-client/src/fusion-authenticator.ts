@@ -3,6 +3,10 @@ import { BaseAuthenticator } from './base-authenticator.js';
 import { appendHeaders } from './helpers.js';
 import type { Authenticator } from './interfaces.js';
 
+/**
+ * Shape of the Fusion `$component` service, used only to reach the web access token of a
+ * token-based Fusion session.
+ */
 export interface FusionComponent {
   getParentEventTarget: () => {
     getEnvironment: () => {
@@ -13,6 +17,7 @@ export interface FusionComponent {
   };
 }
 
+/** Browser `window` of a page hosted in Fusion, which exposes the `prism` global. */
 export type FusionWindow = Window &
   typeof globalThis & {
     prism:
@@ -23,6 +28,18 @@ export type FusionWindow = Window &
       | undefined;
   };
 
+/**
+ * Authenticates requests from code running inside Fusion by reusing the host page's session.
+ *
+ * Each `authenticate()` call reads the anti-CSRF token from the `XSRF-TOKEN` cookie, and keeps
+ * the stored one when the cookie is absent. In a token-based session it also overwrites the stored
+ * web session token and hashed web access token with whatever Fusion returns, empty values
+ * included. `applyHeaders()` sends the anti-CSRF token when one is stored, and the two session
+ * tokens only when both are non-empty.
+ *
+ * The result is settled by the first call: `true` if Fusion had a signed-in user at that moment,
+ * `false` otherwise. Later calls return that same result, even after a user signs in.
+ */
 export class FusionAuthenticator extends BaseAuthenticator {
   constructor() {
     super('fusion');
@@ -77,6 +94,7 @@ export class FusionAuthenticator extends BaseAuthenticator {
  * Checks if the authenticator is Fusion authenticator.
  *
  * @param authenticator - Authenticator to check.
+ * @returns `true` when the authenticator's `type` is `'fusion'`.
  * @internal
  */
 export function isFusionAuthenticator(

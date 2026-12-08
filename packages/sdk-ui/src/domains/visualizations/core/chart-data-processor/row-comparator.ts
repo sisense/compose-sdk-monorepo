@@ -6,6 +6,15 @@ import { parseISOWithTimezoneCheck } from '@/shared/utils/parseISOWithTimezoneCh
 
 import type { Column, ComparableData, CompareValue, Row, Value } from './table-processor';
 
+/**
+ * Builds the value a cell is sorted and compared by, from its text and the column type. Numbers
+ * are parsed as floats, datetimes as ISO dates in epoch milliseconds (`N\A` is kept as is and
+ * flagged as `NaN`), and text is kept with a lowercase copy for case-insensitive comparison.
+ *
+ * @param displayValue - The text of the cell.
+ * @param columnType - The data type of the column.
+ * @returns The compare value; `valueUndefined` is set for a missing or empty text.
+ */
 export const createCompareValue = (
   displayValue: string | undefined | null,
   columnType: string,
@@ -48,9 +57,9 @@ type ComparableDataFull = ComparableData & {
 /**
  * Prepares comparable data with a compare value based on the provided value and type.
  *
- * @param {ComparableValue} value - The value to be converted into comparable data.
- * @param {string} type - The type of the value.
- * @returns {ComparableDataFull} The comparable data result.
+ * @param value - The value to be converted into comparable data.
+ * @param type - The type of the value.
+ * @returns The comparable data result.
  */
 function prepareComparableData(value: ComparableValue, type: string): ComparableDataFull {
   const comparableData = isObject(value)
@@ -66,6 +75,7 @@ function prepareComparableData(value: ComparableValue, type: string): Comparable
 }
 
 // TODO: use for Column['direction']
+/** Sort direction used by {@link compareValues}: ascending, descending or unsorted. */
 export enum SortDirectionValue {
   ASC = 1,
   DESC = -1,
@@ -79,7 +89,7 @@ export enum SortDirectionValue {
  * @param data2 - The second data to compare.
  * @param direction - The sorting direction. A positive number for ascending order, a negative number for descending order.
  * @param type - The data type of comparison to perform. Defaults to 'string'.
- * @returns {number} Returns -1 if data1 is smaller, 1 if data1 is larger, or 0 if they are equal.
+ * @returns Returns -1 if data1 is smaller, 1 if data1 is larger, or 0 if they are equal.
  */
 export function compareValues(
   data1: ComparableValue,
@@ -134,6 +144,10 @@ export function compareValues(
   return 0;
 }
 
+/**
+ * Compares table rows by several columns in turn, each in its own sort direction (ascending when
+ * the column's direction is 0). Empty and `NaN` values always sort last.
+ */
 export class RowComparator {
   columns: readonly Column[] = [];
 

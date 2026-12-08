@@ -10,6 +10,7 @@ import type {
 import { type Arg, type ArgValue, type FunctionCall, MetadataTypes } from '@sisense/sdk-data';
 
 import type { CommonFiltersOptions } from '@/domains/dashboarding/common-filters/types.js';
+import type { JumpToDashboardConfig } from '@/domains/dashboarding/hooks/jtd/jtd-types.js';
 import type {
   DashboardConfig,
   DashboardLayoutOptions,
@@ -29,6 +30,10 @@ import type {
   DataColorCondition,
   DataColorOptions,
 } from '@/domains/visualizations/core/chart-data/data-coloring/types.js';
+import type {
+  FilterWidgetFilterType,
+  FilterWidgetStyleOptions,
+} from '@/domains/widgets/components/filter-widget/types.js';
 import type { NarrativeWidgetStyleOptions } from '@/domains/widgets/components/narrative-widget/types.js';
 import type { ChartWidgetConfig, WidgetType } from '@/domains/widgets/components/widget/types.js';
 import type {
@@ -63,7 +68,11 @@ export const DIMENSIONAL_NAME_PREFIX = 'DM.';
 /** Re-exported from `@sisense/sdk-data` (compose-code parse tree). */
 export type { Arg, ArgValue, FunctionCall };
 
-// Argument types for function validation
+/**
+ * Argument type a factory function schema expects, for function validation.
+ *
+ * @sisenseInternal
+ */
 export type ArgType =
   // Basic types
   | 'string' // "Total Revenue", "DESC", etc.
@@ -83,6 +92,7 @@ export type ArgType =
   | 'FilterRelationsNode' // Filter | FilterRelations | Filter[]
   | 'DateDimension' // Date-specific attributes
   | 'LevelAttribute' // Date level attributes
+  | 'LevelAttribute | CalculatedLevelAttribute' // A date level, or a calculated dimension at a date level
 
   // Union types
   | 'Measure | number' // Can be either measure function or number
@@ -97,7 +107,11 @@ export type ArgType =
   // Catch-all for complex objects
   | 'any'; // Skip validation for complex types
 
-// Argument schema for function validation
+/**
+ * Schema of one positional argument of a factory function, for function validation.
+ *
+ * @sisenseInternal
+ */
 export interface ArgSchema {
   type: ArgType;
   required: boolean;
@@ -293,6 +307,14 @@ export interface QueryJSON {
  * @sisenseInternal
  */
 export type QueryInput = NlqTranslationInput<QueryJSON, DataSchemaContext>;
+
+/**
+ * Input type for filters translation (JSON → CSDK). `data` is unvalidated JSON, such as an LLM's
+ * output: anything other than an array of function calls is reported as an error.
+ *
+ * @sisenseInternal
+ */
+export type FiltersTranslationInput = NlqTranslationInput<unknown, DataSchemaContext>;
 
 /**
  * Element kind for a single {@link QueryJSON} array entry.
@@ -524,6 +546,33 @@ export type WidgetConfigJSON = Pick<ChartWidgetConfig, 'actions'> & {
 export type DataSourceJSON = string;
 
 /**
+ * A drilldown path in NLQ JSON: a dimension, a hierarchy by id, or a hierarchy spelled out by its
+ * levels.
+ */
+export type DrilldownPathJSON =
+  | DimensionItemJSON
+  | { hierarchyId: string }
+  | { title: string; levels: DimensionItemJSON[] };
+
+/**
+ * A drilldown selection in NLQ JSON: the points drilled into and the dimension drilled to.
+ */
+export type DrilldownSelectionJSON = {
+  points: Record<string, unknown>[];
+  nextDimension: DimensionItemJSON;
+};
+
+/**
+ * Drilldown options of a chart or pivot widget in NLQ JSON. `drilldownTarget` is a pivot's: the
+ * dimension drilled from, or its data option location.
+ */
+export type DrilldownOptionsJSON = {
+  drilldownPaths?: DrilldownPathJSON[];
+  drilldownSelections?: DrilldownSelectionJSON[];
+  drilldownTarget?: DimensionItemJSON | { dataOptionName: string; dataOptionIndex?: number };
+};
+
+/**
  * JSON representation of a chart widget.
  *
  * @sisenseInternal
@@ -534,6 +583,7 @@ export type ChartWidgetJSON = ChartJSON & {
   dataSource?: DataSourceJSON;
   config?: WidgetConfigJSON;
   highlightSelectionDisabled?: boolean;
+  drilldownOptions?: DrilldownOptionsJSON;
 };
 
 /**
@@ -546,6 +596,7 @@ export type PivotTableWidgetJSON = PivotTableJSON & {
   description?: string;
   dataSource?: DataSourceJSON;
   config?: WidgetConfigJSON;
+  drilldownOptions?: DrilldownOptionsJSON;
 };
 
 /**
@@ -620,13 +671,95 @@ export type CustomWidgetJSON = {
 };
 
 /**
- * Dashboard-level options for a specific widget in NLQ JSON.
- * Excludes non-JSON-safe fields such as `jtdConfig` (Map / Filter objects).
+ * The settings of one filter of a filter widget, shared by the widget's top level and each of its
+ * `dimensions`: the attribute it filters and how its control is drawn.
+ */
+export type FilterWidgetDimensionSettingsJSON = {
+  /** The attribute the filter is on, as dimension item JSON (e.g. `'DM.Commerce.Gender'`). */
+  attribute: DimensionItemJSON;
+  /** How the filter is drawn; `'members'` when omitted. */
+  filterType?: FilterWidgetFilterType;
+  /** Whether the filter takes several members; `true` when omitted. */
+  isMultiselect?: boolean;
+  /** A Time Frame (`'period'`) filter's frames, as canonical frame keys. */
+  timeFrames?: string[];
+  /** Whether a Time Frame (`'period'`) filter is drawn as chips. */
+  showAsChips?: boolean;
+  /** The measure a `'rank'` filter ranks by, as measure item JSON. */
+  rankBy?: MeasureItemJSON;
+};
+
+/** One dimension of a multi-dimension filter widget in NLQ JSON. */
+export type FilterWidgetDimensionJSON = FilterWidgetDimensionSettingsJSON & {
+  /** The label above the filter; the attribute's name when omitted. */
+  label?: string;
+};
+
+/**
+ * JSON representation of a filter widget payload: its settings only.
+ *
+ * A filter widget holds no selection of its own. On a dashboard it reads and writes the dashboard
+ * filter on its attribute, so the selection travels in the dashboard's `filters`; the dashboard's
+ * `widgetsOptions` say which of those filters each widget is linked to.
+ * A widget is either one filter, given by the top-level settings (`attribute` required), or a row
+ * of filters given by `dimensions`, in which case the top-level settings are not read.
+ * `filters` are the widget's own dimension filters, the restriction on which members it offers;
+ * they become both `dimensionFilters` and `parentFilters` of the props.
+ * `widgetType` and `id` are added on `WidgetJSON` via `WithCommonWidgetJSON`.
+ */
+export type FilterWidgetJSON = Partial<FilterWidgetDimensionSettingsJSON> & {
+  title?: string;
+  dataSource?: DataSourceJSON;
+  dimensions?: FilterWidgetDimensionJSON[];
+  /** Whether the header shows while the dashboard is not in edit mode. */
+  showTitleInViewMode?: boolean;
+  filters?: FunctionCall[];
+  styleOptions?: FilterWidgetStyleOptions;
+  config?: Pick<WidgetConfigJSON, 'header'>;
+};
+
+/**
+ * A Jump to Dashboard target in NLQ JSON: a saved dashboard by id.
+ */
+export type JtdTargetJSON = { caption: string; id: string };
+
+/**
+ * The Jump to Dashboard targets of one pivot dimension or measure in NLQ JSON: the dimension (with
+ * the panel it sits in) or the measure a click on which jumps, and the dashboards it jumps to.
+ */
+export type JtdPivotTargetJSON = {
+  dimension?: DimensionItemJSON;
+  location?: 'row' | 'column' | 'value';
+  measure?: MeasureItemJSON;
+  targets: JtdTargetJSON[];
+};
+
+/**
+ * Jump to Dashboard config of a widget in NLQ JSON. A pivot's targets are listed per dimension or
+ * measure; every other widget's are a list of dashboards. Extra filters are filter JSON.
+ */
+export type JumpToDashboardConfigJSON = Omit<JumpToDashboardConfig, 'targets' | 'filtering'> & {
+  targets: JtdTargetJSON[] | JtdPivotTargetJSON[];
+  filtering?: Omit<NonNullable<JumpToDashboardConfig['filtering']>, 'extraFilters'> & {
+    extraFilters?: FunctionCall[];
+  };
+};
+
+/**
+ * Dashboard-level options for a specific widget in NLQ JSON. `jtdConfig` and
+ * `filterWidgetOptions` are written in their JSON forms; the saved panels snapshot is left out.
  *
  * @sisenseInternal
  */
 export type SpecificWidgetOptionsJSON = {
   filtersOptions?: CommonFiltersOptions;
+  jtdConfig?: JumpToDashboardConfigJSON;
+  /**
+   * A filter widget's link to the dashboard filters it reads and writes: per dimension, in order,
+   * the index of its filter in the dashboard JSON `filters`, or `null` where it has none linked.
+   * Without it, the widget finds its filter by attribute when the dashboard loads.
+   */
+  filterWidgetOptions?: { filterIndexes: Array<number | null> };
   partialDtoOptions?: {
     options?: Record<string, unknown>;
     style?: Record<string, unknown>;
@@ -651,7 +784,8 @@ export type WidgetJSON =
   | WithCommonWidgetJSON<PivotTableWidgetJSON, 'pivot'>
   | WithCommonWidgetJSON<TextWidgetJSON, 'text'>
   | WithCommonWidgetJSON<NarrativeWidgetJSON, 'narrative'>
-  | WithCommonWidgetJSON<CustomWidgetJSON, 'custom'>;
+  | WithCommonWidgetJSON<CustomWidgetJSON, 'custom'>
+  | WithCommonWidgetJSON<FilterWidgetJSON, 'filter'>;
 
 // ─── Dashboard JSON type ──────────────────────────────────────────────────────
 

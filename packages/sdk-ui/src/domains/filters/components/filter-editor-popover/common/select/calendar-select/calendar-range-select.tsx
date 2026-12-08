@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 
+import styled from '@emotion/styled';
 import ClickAwayListener from '@mui/material/ClickAwayListener';
 
 import type {
@@ -13,9 +14,23 @@ import {
 } from '@/domains/filters/components/date-filter/date-filter/calendar-date-selector';
 import { Popper } from '@/shared/components/popper';
 
+import { SelectRoot } from '../base';
 import { CalendarSelectField } from './calendar-select-field';
 import type { CalendarRangeValue, CalendarSelectLimits } from './types';
 import { toLocalCalendarDate, toUtcCalendarDate } from './utils';
+
+const RangeContainer = styled.div`
+  display: flex;
+  align-items: center;
+`;
+
+const FromLabel = styled.span`
+  margin: 0 8px 0 0;
+`;
+
+const ToLabel = styled.span`
+  margin: 0 8px;
+`;
 
 type CalendarRangeSelectProps = {
   value?: CalendarRangeValue;
@@ -84,9 +99,9 @@ export function CalendarRangeSelect({
 
   return (
     <ClickAwayListener onClickAway={() => setOpen(false)}>
-      <div ref={containerRef} style={{ display: 'flex', alignItems: 'center' }}>
-        <span style={{ margin: '0 8px 0 0' }}>{fromLabel}</span>
-        <div style={{ width: fieldWidth }}>
+      <RangeContainer ref={containerRef}>
+        <FromLabel>{fromLabel}</FromLabel>
+        <SelectRoot width={fieldWidth}>
           <CalendarSelectField
             values={fromValues}
             placeholder={placeholder}
@@ -94,9 +109,9 @@ export function CalendarRangeSelect({
             aria-label={fromLabel}
             onClick={() => openFor('fromSelector')}
           />
-        </div>
-        <span style={{ margin: '0 8px 0 8px' }}>{toLabel}</span>
-        <div style={{ width: fieldWidth }}>
+        </SelectRoot>
+        <ToLabel>{toLabel}</ToLabel>
+        <SelectRoot width={fieldWidth}>
           <CalendarSelectField
             values={toValues}
             placeholder={placeholder}
@@ -104,7 +119,7 @@ export function CalendarRangeSelect({
             aria-label={toLabel}
             onClick={() => openFor('toSelector')}
           />
-        </div>
+        </SelectRoot>
         <Popper
           open={open}
           anchorEl={containerRef.current}
@@ -119,7 +134,7 @@ export function CalendarRangeSelect({
             onSelectorModeChanged={handleSelectorModeChange}
           />
         </Popper>
-      </div>
+      </RangeContainer>
     </ClickAwayListener>
   );
 }

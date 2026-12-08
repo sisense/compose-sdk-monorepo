@@ -5,6 +5,16 @@ import type { HighchartsOptionsInternal } from './chart-options-service';
 import type { AxisPlotBand } from './translations/axis-section';
 import type { LegendSettings } from './translations/legend-section';
 
+/**
+ * Applies the theme to Highcharts options: background and text colors and the font family for
+ * the chart, tooltip, legend, data labels, drilldown breadcrumbs, axes, axis titles, stack labels
+ * and plot band labels. Options already set in `chartOptions` win over the theme, except plot
+ * band colors on x-axes, which always take the theme background.
+ *
+ * @param chartOptions - The Highcharts options to theme.
+ * @param themeSettings - The theme. Optional; without it, `chartOptions` is returned unchanged.
+ * @returns The themed Highcharts options.
+ */
 export const applyThemeToChart = (
   chartOptions: HighchartsOptionsInternal,
   themeSettings?: CompleteThemeSettingsInternal,

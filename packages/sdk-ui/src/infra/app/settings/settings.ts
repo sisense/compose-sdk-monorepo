@@ -160,12 +160,25 @@ type ServerSettings = {
    * From `api/globals` props.pulseAgentic.enabled; anything but an explicit `true` denies.
    */
   pulseAgenticEnabled: boolean;
+  /**
+   * Whether a selection in a widget may create filter widgets for the filters it writes.
+   * From `api/globals` props.filterWidget: both `enabled` (filter widgets) and
+   * `createOnSelection.enabled` must be an explicit `true`; anything else denies.
+   */
+  filterWidgetCreateOnSelectionEnabled: boolean;
   narrative: {
     /** From `api/v2/settings/ai` narration.enabled. */
     isEnabled: boolean;
 
     /** Computed from `narrationUnified` and the unlimited or credit-based narrative entitlements. */
     canGenerateNarrativeViaAI: boolean;
+
+    /**
+     * Whether the current user may use the Narrative feature.
+     * From `api/globals` props.aiNarrativeAccess; only an explicit `false` denies. Servers without
+     * per-group feature access omit the prop.
+     */
+    hasUserAccess: boolean;
 
     /**
      * From `api/globals` props.isNarration: the unlimited narrative entitlement, which draws no AI
@@ -377,10 +390,14 @@ async function loadServerSettings(
     isManaged: props?.isManagedService === true,
     aiAssistantAccess: props?.aiAssistantAccess === true,
     pulseAgenticEnabled: props?.pulseAgentic?.enabled === true,
+    filterWidgetCreateOnSelectionEnabled:
+      props?.filterWidget?.enabled === true &&
+      props?.filterWidget?.createOnSelection?.enabled === true,
     narrative: {
       isEnabled: apiNarration.isEnabled,
       canGenerateNarrativeViaAI:
         isUnified && (unlimitedNarrativesEnabled || creditNarrativesEnabled),
+      hasUserAccess: props?.aiNarrativeAccess !== false,
       isUnlimited: props?.isNarration === true,
       provider: props?.narrationProvider,
     },

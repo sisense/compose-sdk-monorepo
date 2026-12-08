@@ -12,6 +12,21 @@ import { formatDatetimeString } from '@/shared/formatters/format-datetime-string
 import { type DataCellFormatter } from '../types.js';
 import { getPivotDataOptionByJaqlIndex, resolvePivotDateMeasureFormat } from '../utils.js';
 
+/**
+ * Creates the pivot data-cell formatter that writes each cell's display text.
+ *
+ * The returned formatter mutates the cell: it sets `cell.content` to the number formatted with the
+ * measure's `numberFormatConfig`, to the date mask for a datetime measure (when a date formatter is
+ * given), or to an empty string for a `null` / `undefined` value. A measure marked `isHtml` also
+ * gets `cell.contentType = 'html'`.
+ *
+ * @param dataOptions - The pivot data options, used to find the measure behind each cell.
+ * @param dateFormatter - Formats datetime measure values; without it they go through the number
+ *   formatter.
+ * @param defaultNumberFormattingEnabled - Whether a measure with no number format of its own still
+ *   gets the default number formatting, rather than the raw value.
+ * @returns A data-cell formatter, run on the data service's cell-format event.
+ */
 export const createDataCellValueFormatter = (
   dataOptions: PivotTableDataOptions,
   dateFormatter?: DateFormatter,

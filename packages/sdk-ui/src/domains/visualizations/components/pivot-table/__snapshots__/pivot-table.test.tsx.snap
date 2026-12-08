@@ -18,7 +18,13 @@ exports[`PivotTable > should render empty pivot table 1`] = `
             aria-label="Pivot table"
             role="region"
             style="padding: 8px 8px 0px 8px;"
-          />
+          >
+            <div
+              data-testid="mock-pivot-element"
+            >
+              Mocked Pivot Table
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -5,6 +5,8 @@ import { createClientApplication } from '@sisense/sdk-ui-preact/internal';
 import type { Observable } from 'rxjs';
 import { concat, firstValueFrom, of, ReplaySubject } from 'rxjs';
 
+import type { SdkUiModule } from '../sdk-ui.module';
+
 /**
  * Configurations and authentication for Sisense Context.
  *
@@ -119,7 +121,7 @@ export class SisenseContextService {
    * the application or throws the error if initialization failed.
    *
    * @returns Promise that resolves to the ClientApplication instance.
-   * @throws {Error} When the service is not initialized or when application creation failed.
+   * @throws An `Error` when the service is not initialized or when application creation failed.
    *
    * @internal
    */

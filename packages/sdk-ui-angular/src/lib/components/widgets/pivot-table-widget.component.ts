@@ -22,6 +22,7 @@ import type {
   PivotTableEventProps,
   WithoutPreactChartEventProps,
 } from '../../types';
+import type { PivotTableComponent } from '../charts/pivot-table.component';
 import { type PivotTableWidgetConfig } from './widget-config';
 
 /**

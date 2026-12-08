@@ -30,10 +30,23 @@ type UseWithChartWidgetDrilldownResult = {
   breadcrumbs: JSX.Element;
 };
 
-export const useWithChartWidgetDrilldown = ({
-  propsToExtend,
-  onDrilldownSelectionsChange,
-}: UseWithChartWidgetDrilldownParams): UseWithChartWidgetDrilldownResult => {
+/**
+ * Extends chart widget props with drilldown.
+ *
+ * When drilldown applies to the chart, the current drilldown dimension replaces the drilled
+ * category in the data options. The drilldown filters are merged into the widget filters, the
+ * data point selection handler is combined with one that opens the drilldown menu, and the
+ * breadcrumbs show the current drilldown path.
+ *
+ * @param params - The chart widget props to extend and an optional callback that receives the
+ *   drilldown selections whenever they change.
+ * @returns The props with drilldown applied, whether drilldown is enabled (it applies to the chart
+ *   and has selections or paths to drill into), and the breadcrumbs element.
+ */
+export const useWithChartWidgetDrilldown = (
+  params: UseWithChartWidgetDrilldownParams,
+): UseWithChartWidgetDrilldownResult => {
+  const { propsToExtend, onDrilldownSelectionsChange } = params;
   const { chartType, dataOptions, dataSource, drilldownOptions } = propsToExtend;
   const { drilldownSelections: initialDrilldownSelections } = drilldownOptions || {};
   const { openMenu } = useMenu();
@@ -128,7 +141,7 @@ export const useWithChartWidgetDrilldown = ({
   );
 
   /**
-   * Connecting drilldown to props:
+   * Connects the drilldown to the props.
    */
   const dataOptionsWithDrilldown = useMemo(() => {
     // When drilldown is not applicable (e.g. the category is a calculated dimension), keep the

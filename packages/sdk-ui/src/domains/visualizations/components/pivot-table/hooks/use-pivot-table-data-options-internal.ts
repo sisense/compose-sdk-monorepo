@@ -14,14 +14,21 @@ type UsePivotTableDataOptionsInternalResult = {
   updateSort: (sortCriteria: PivotSortCriteria) => void;
 };
 
+type UsePivotTableDataOptionsInternalProps = {
+  dataOptions: PivotTableDataOptions;
+};
+
 /**
  * A hook that returns the JAQL request object from pivot table props.
+ *
+ * @param props - The pivot table's public data options, translated again whenever they change.
+ * @returns The internal data options, and `updateSort` to apply row sort changes made in the pivot
+ *   UI to them (the changes are lost when the public data options change).
  */
-export const usePivotTableDataOptionsInternal = ({
-  dataOptions,
-}: {
-  dataOptions: PivotTableDataOptions;
-}): UsePivotTableDataOptionsInternalResult => {
+export const usePivotTableDataOptionsInternal = (
+  props: UsePivotTableDataOptionsInternalProps,
+): UsePivotTableDataOptionsInternalResult => {
+  const { dataOptions } = props;
   const [dataOptionsInternal, setDataOptionsInternal] = useState<PivotTableDataOptionsInternal>(
     translatePivotTableDataOptions(dataOptions),
   );

@@ -8,11 +8,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { defaultFunctionCatalog, filterCatalogForOutputType } from '../core/function-catalog';
+import { filterCatalogForOutputType } from '../core/function-catalog';
+import { englishCatalog } from '../core/function-catalog-translation';
 import { FunctionsList } from './catalog-content';
 
 const OUT = process.env.CSDK_VISUAL_OUT;
-const measures = filterCatalogForOutputType(defaultFunctionCatalog, 'measure');
+const measures = filterCatalogForOutputType(englishCatalog(), 'measure');
 
 const shell = (title: string, inner: string, width = 300, height = 430) => `
   <section style="display:flex;flex-direction:column;gap:6px">
@@ -55,7 +56,7 @@ describe('Functions list — visual', () => {
     // Calculated dimension keeps twelve.
     view = render(
       <FunctionsList
-        catalog={filterCatalogForOutputType(defaultFunctionCatalog, 'calculatedDimension')}
+        catalog={filterCatalogForOutputType(englishCatalog(), 'calculatedDimension')}
         query=""
         onInsert={() => {}}
       />,
@@ -65,14 +66,14 @@ describe('Functions list — visual', () => {
 
     // The hover, per shape the board calls out.
     for (const [label, name] of [
-      ['Hover — one signature', 'Contribution'],
+      ['Hover — one signature', 'CONTRIBUTION'],
       ['Hover — three forms (MIN)', 'MIN'],
       ['Hover — optional arguments, not on Live (RANK)', 'RANK'],
-      ['Hover — scope-only (Prev)', 'Prev'],
+      ['Hover — scope-only (PREV)', 'PREV'],
     ] as const) {
       view = render(
         <FunctionsList
-          catalog={defaultFunctionCatalog.filter((entry) => entry.name === name)}
+          catalog={englishCatalog().filter((entry) => entry.name === name)}
           query=""
           onInsert={() => {}}
         />,

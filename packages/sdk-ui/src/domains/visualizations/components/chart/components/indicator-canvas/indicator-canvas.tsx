@@ -60,6 +60,11 @@ const createIndicatorDataPoint = (
    * when the value is not available, else the carried text or the formatted number. Availability is
    * checked before the text, in the same order as `getValueText`, which produces the text drawn on
    * screen.
+   *
+   * @param value - The entry's value.
+   * @param dataOption - The entry's data option, which carries the number format.
+   * @param text - Text the data already carries for the value.
+   * @returns The display value.
    */
   const createDisplayValue = (value: number | undefined, dataOption: any, text?: string) => {
     if (value === undefined) return undefined;
@@ -116,16 +121,17 @@ const createIndicatorDataPoint = (
 /**
  * Canvas that renders the indicator chart.
  *
- * @param root0 - The component props.
+ * @param props - The chart data, data and design options, `onBeforeRender` and the click handler.
  * @returns The indicator canvas element.
  */
-export const IndicatorCanvas: FunctionComponent<IndicatorCanvasProps> = ({
-  chartData,
-  dataOptions,
-  designOptions,
-  onBeforeRender = defaultOnBeforeRender,
-  onDataPointClick,
-}) => {
+export const IndicatorCanvas: FunctionComponent<IndicatorCanvasProps> = (props) => {
+  const {
+    chartData,
+    dataOptions,
+    designOptions,
+    onBeforeRender = defaultOnBeforeRender,
+    onDataPointClick,
+  } = props;
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 

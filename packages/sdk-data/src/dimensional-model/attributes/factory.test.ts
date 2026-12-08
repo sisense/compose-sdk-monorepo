@@ -1,13 +1,34 @@
+import { expectTypeOf } from 'vitest';
+
 import { DimensionalDateDimension } from '../dimensions/dimensions.js';
 import { create } from '../factory.js';
-import type { Attribute } from '../interfaces.js';
-import * as measureFactory from '../measures/factory.js';
-import { CALCULATED_DIMENSION_JAQL_TYPE, DateLevels, MetadataTypes, Sort } from '../types.js';
+import * as filterFactory from '../filters/factory.js';
 import {
+  type Attribute,
+  type CustomFormulaContext,
+  type Filter,
+  isLevelAttribute,
+  type LevelAttribute,
+} from '../interfaces.js';
+import * as measureFactory from '../measures/factory.js';
+import { parseComposeCodeToFunctionCall } from '../parse-compose-code.js';
+import {
+  CALCULATED_ATTRIBUTE_DATE_LEVELS,
+  CALCULATED_DIMENSION_JAQL_TYPE,
+  type CalculatedAttributeDataType,
+  type CalculatedAttributeDateLevel,
+  DateLevels,
+  MetadataTypes,
+  Sort,
+} from '../types.js';
+import {
+  asRawColumnJaql,
   DimensionalAttribute,
   DimensionalCalculatedAttribute,
+  type DimensionalCalculatedLevelAttribute,
   DimensionalLevelAttribute,
   isDimensionalCalculatedAttribute,
+  isDimensionalCalculatedLevelAttribute,
 } from './attributes.js';
 import * as attributeFactory from './factory.js';
 
@@ -171,6 +192,21 @@ describe('attributeFactory.customFormula date-context granularity', () => {
     });
     expect(context['[ageRange]']).not.toHaveProperty('table');
     expect(context['[gender]']).not.toHaveProperty('column');
+  });
+
+  it('hands back a non-date entry itself and a date entry as a copy', () => {
+    // A caller tells by identity whether an entry reads differently in a formula.
+    const text = ageRange.jaql(true);
+    const days = new DimensionalLevelAttribute(
+      'Date',
+      '[Commerce.Date (Calendar)]',
+      DateLevels.Days,
+    );
+    const date = days.jaql(true);
+
+    expect(asRawColumnJaql(text)).toBe(text);
+    expect(asRawColumnJaql(date)).not.toBe(date);
+    expect(date).toHaveProperty('level', 'days');
   });
 });
 
@@ -448,5 +484,231 @@ describe('typed or aggregated context entries are not retyped', () => {
     });
 
     expect(nested.type).not.toBe(CALCULATED_DIMENSION_JAQL_TYPE);
+  });
+});
+
+/** The date shifted by a week, at a level, cast as the docs show: the type is Attribute for every call. */
+const shiftedDate = (date: DimensionalDateDimension, level: CalculatedAttributeDateLevel) =>
+  attributeFactory.customFormula(
+    'Date + 7',
+    'AddDays([date], 7)',
+    { date },
+    'datetime',
+    level,
+  ) as LevelAttribute;
+
+describe('attributeFactory.customFormula with a date level', () => {
+  const date = new DimensionalDateDimension('Date', '[Commerce.Date (Calendar)]');
+  const shifted = (level: CalculatedAttributeDateLevel) => shiftedDate(date, level);
+  const levelFields = (jaql: Record<string, unknown>) => ({
+    level: jaql.level,
+    dateTimeLevel: jaql.dateTimeLevel,
+    bucket: jaql.bucket,
+  });
+
+  it.each(CALCULATED_ATTRIBUTE_DATE_LEVELS)(
+    'groups at %s like the date dimension level',
+    (level) => {
+      const cd = shifted(level);
+      const column = date[level];
+
+      expect(isDimensionalCalculatedLevelAttribute(cd)).toBe(true);
+      expect(cd.granularity).toBe(level);
+      expect(cd.getFormat()).toBe(column.getFormat());
+      expect(levelFields(cd.jaql(true))).toEqual(levelFields(column.jaql(true)));
+      expect(cd.jaql(true)).toMatchObject({
+        type: CALCULATED_DIMENSION_JAQL_TYPE,
+        formula: 'AddDays([date], 7)',
+        datatype: 'datetime',
+      });
+      expect(cd.composeCode).toBe(
+        `attributeFactory.customFormula('Date + 7', 'AddDays([date], 7)', { date: DM.Commerce.Date }, 'datetime', '${level}')`,
+      );
+    },
+  );
+
+  it('has one signature, with the level as an optional fifth parameter', () => {
+    expectTypeOf<Parameters<typeof attributeFactory.customFormula>>().toEqualTypeOf<
+      [
+        string,
+        string,
+        CustomFormulaContext,
+        CalculatedAttributeDataType?,
+        CalculatedAttributeDateLevel?,
+      ]
+    >();
+    expectTypeOf<ReturnType<typeof attributeFactory.customFormula>>().toEqualTypeOf<Attribute>();
+    const args: Parameters<typeof attributeFactory.customFormula> = [
+      'Date + 7',
+      'AddDays([date], 7)',
+      { date },
+      'datetime',
+      'Months',
+    ];
+    expect(isLevelAttribute(attributeFactory.customFormula(...args))).toBe(true);
+  });
+
+  it('returns a level attribute at runtime only when a level is given', () => {
+    const withLevel = (level?: CalculatedAttributeDateLevel) =>
+      attributeFactory.customFormula('Date + 7', 'AddDays([date], 7)', { date }, 'datetime', level);
+
+    expect(isLevelAttribute(withLevel('Months'))).toBe(true);
+    expect(isLevelAttribute(withLevel())).toBe(false);
+  });
+
+  it('keeps a datetime formula with no level a plain calculated dimension', () => {
+    const cd = attributeFactory.customFormula(
+      'Date + 7',
+      'AddDays([date], 7)',
+      { date },
+      'datetime',
+    );
+
+    expect(isDimensionalCalculatedAttribute(cd)).toBe(true);
+    expect(isDimensionalCalculatedLevelAttribute(cd)).toBe(false);
+    expect(cd.jaql(true).level).toBeUndefined();
+  });
+
+  it('rejects a level that is not a date level', () => {
+    expect(() =>
+      attributeFactory.customFormula(
+        'Date + 7',
+        'AddDays([date], 7)',
+        { date },
+        'datetime',
+        // @ts-expect-error a date part is not a level of this API
+        'WeekOfYear',
+      ),
+    ).toThrow("Calculated attribute 'Date + 7': 'WeekOfYear' is not a date level");
+  });
+
+  // the type allows it, so the factory checks it when called
+  it('rejects a level on a formula that is not datetime', () => {
+    expect(() =>
+      attributeFactory.customFormula('Date + 7', 'AddDays([date], 7)', { date }, 'text', 'Months'),
+    ).toThrow("a date level needs the 'datetime' data type, not 'text'");
+    expect(() =>
+      attributeFactory.customFormula(
+        'Date + 7',
+        'AddDays([date], 7)',
+        { date },
+        undefined,
+        'Months',
+      ),
+    ).toThrow("a date level needs the 'datetime' data type, not 'undefined'");
+  });
+
+  it('writes compose code that parses back to the same five arguments', () => {
+    const { args } = parseComposeCodeToFunctionCall(shifted('Hours').composeCode ?? '');
+
+    expect(args).toEqual([
+      'Date + 7',
+      'AddDays([date], 7)',
+      { date: 'DM.Commerce.Date' },
+      'datetime',
+      'Hours',
+    ]);
+  });
+
+  it('keeps the level and format through a serialize round trip, and rebuilds the same call', () => {
+    const cd = shifted('Months');
+    const restored = create(
+      JSON.parse(JSON.stringify((cd as DimensionalCalculatedLevelAttribute).serialize())),
+    );
+
+    expect(isDimensionalCalculatedLevelAttribute(restored)).toBe(true);
+    expect((restored as LevelAttribute).granularity).toBe('Months');
+    expect((restored as LevelAttribute).getFormat()).toBe('yyyy-MM');
+    expect((restored as Attribute).jaql()).toEqual(cd.jaql());
+    // the rebuilt code has bracketed context keys, so the arguments are compared, not the text
+    const call = parseComposeCodeToFunctionCall((restored as Attribute).composeCode ?? '');
+    const [title, formula, context, ...rest] = call.args;
+    expect(call.function).toBe('attributeFactory.customFormula');
+    expect([title, formula, ...rest]).toEqual([
+      'Date + 7',
+      'AddDays([date], 7)',
+      'datetime',
+      'Months',
+    ]);
+    expect(context).toEqual({ '[date]': 'DM.Commerce.Date' });
+  });
+
+  it('names the new level in the compose code of a copy at another level', () => {
+    const months = shifted('Months');
+    const years = months.setGranularity(DateLevels.Years);
+
+    expect(years.composeCode).toMatch(/, 'datetime', 'Years'\)$/);
+    expect(months.sort(Sort.Descending).composeCode).toBe(months.composeCode);
+    expect(months.format('MM/yyyy').composeCode).toBe(months.composeCode);
+  });
+});
+
+it('offers every date dimension level except WeekOfYear', () => {
+  expect([...CALCULATED_ATTRIBUTE_DATE_LEVELS].sort()).toEqual(
+    DateLevels.all.filter((level) => level !== DateLevels.WeekOfYear).sort(),
+  );
+});
+
+describe('filters on a code-built leveled calculated dimension', () => {
+  const date = new DimensionalDateDimension('Date', '[Commerce.Date (Calendar)]');
+  const shifted = (level: CalculatedAttributeDateLevel) => shiftedDate(date, level);
+  const filterPart = (filter: Filter) => {
+    const {
+      level,
+      dateTimeLevel,
+      bucket,
+      filter: condition,
+    } = filter.jaql(true) as Record<string, unknown>;
+    return { level, dateTimeLevel, bucket, filter: condition };
+  };
+
+  it.each([
+    ['members', (a: LevelAttribute) => filterFactory.members(a, ['2013-01-01T00:00:00'])],
+    [
+      'exclude',
+      (a: LevelAttribute) =>
+        filterFactory.exclude(filterFactory.members(a, ['2013-01-01T00:00:00'])),
+    ],
+    ['dateRange', (a: LevelAttribute) => filterFactory.dateRange(a, '2013-01-01', '2013-12-31')],
+    ['dateFrom', (a: LevelAttribute) => filterFactory.dateFrom(a, '2013-06-01')],
+    ['dateTo', (a: LevelAttribute) => filterFactory.dateTo(a, '2013-06-01')],
+    [
+      'dateRelative',
+      (a: LevelAttribute) => filterFactory.dateRelative(a, -1, 3, '2013-06-01T00:00:00'),
+    ],
+    [
+      'dateRelativeFrom',
+      (a: LevelAttribute) => filterFactory.dateRelativeFrom(a, 0, 6, '2013-01-01T00:00:00'),
+    ],
+    ['dateRelativeTo', (a: LevelAttribute) => filterFactory.dateRelativeTo(a, 0, 6)],
+  ] as const)('a %s filter matches the date dimension filter', (_name, build) => {
+    for (const level of ['Years', 'Months', 'Days'] as const) {
+      const cdFilter = build(shifted(level));
+      const columnFilter = build(date[level]);
+
+      expect(filterPart(cdFilter)).toEqual(filterPart(columnFilter));
+      expect(cdFilter.jaql(true)).toMatchObject({ type: CALCULATED_DIMENSION_JAQL_TYPE });
+    }
+  });
+
+  it.each(['Hours', 'MinutesRoundTo30', 'MinutesRoundTo15', 'Minutes', 'Seconds'] as const)(
+    'rejects a filter at %s, as for a date dimension',
+    (level) => {
+      expect(() => filterFactory.members(shifted(level), ['2013-01-01T10:00:00'])).toThrow(
+        'Filters do not support the following "datetime" levels',
+      );
+    },
+  );
+
+  it.each([
+    'AggHours',
+    'AggMinutesRoundTo30',
+    'AggMinutesRoundTo15',
+    'AggMinutesRoundTo1',
+  ] as const)('allows a filter at %s, as for a date dimension', (level) => {
+    const cdFilter = filterFactory.members(shifted(level), ['1111-11-11T10:00:00']);
+    const columnFilter = filterFactory.members(date[level], ['1111-11-11T10:00:00']);
+
+    expect(filterPart(cdFilter)).toEqual(filterPart(columnFilter));
   });
 });

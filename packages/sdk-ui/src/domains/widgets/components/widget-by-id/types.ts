@@ -11,8 +11,10 @@ import type { JtdConfigDto } from '@/domains/dashboarding/hooks/jtd/jtd-types';
 import type {
   DashStyle,
   KpiCardStyleOptions,
+  KpiChartDataOptions,
   KpiComparisonStyleOptions,
   KpiSparklineStyleOptions,
+  KpiStyleOptions,
   KpiTitleStyleOptions,
   KpiValueMode,
   KpiValueStyleOptions,
@@ -100,6 +102,10 @@ export type FusionWidgetType =
   | 'filter'
   | string;
 
+/**
+ * The `subtype` of a widget on a dashboard: the variant of its {@link FusionWidgetType}, such as
+ * `'line/spline'` or `'pie/donut'`. The DTO also accepts any other string.
+ */
 export type WidgetSubtype =
   | 'area/basic'
   | 'area/stacked'
@@ -138,6 +144,11 @@ export type WidgetSubtype =
   | 'areamap/usa'
   | 'richtexteditor';
 
+/**
+ * How dashboard filters reach a widget (`options.dashboardFiltersMode`): `filter` narrows the
+ * widget's data to the selected members, `select` keeps all members and highlights the selected
+ * ones.
+ */
 export enum WidgetDashboardFilterMode {
   FILTER = 'filter',
   SELECT = 'select',
@@ -243,12 +254,23 @@ type EmptyAutoZoomNavigatorScrollerLocation = {
   max: null;
 };
 
+/**
+ * Checks that a saved navigator scroller location holds real bounds. Fusion stores
+ * `{ min: null, max: null }` when the user never moved the scroller.
+ *
+ * @param scrollerLocation - The `options.previousScrollerLocation` of a widget DTO, if any.
+ * @returns `true` when both `min` and `max` are set; `false` when the location is missing or empty.
+ */
 export function isValidScrollerLocation(
   scrollerLocation?: AutoZoomNavigatorScrollerLocation | EmptyAutoZoomNavigatorScrollerLocation,
 ): scrollerLocation is AutoZoomNavigatorScrollerLocation {
   return !!scrollerLocation && scrollerLocation.min !== null && scrollerLocation.max !== null;
 }
 
+/**
+ * The legacy widget design settings stored under `style.widgetDesign`: background, spacing,
+ * corners, shadow, border and title look of the widget container.
+ */
 export type WidgetDesign = {
   widgetBackgroundColor: string;
   widgetSpacing: keyof typeof LEGACY_DESIGN_TYPES;
@@ -263,12 +285,20 @@ export type WidgetDesign = {
   widgetTitleBackgroundColor: string;
 };
 
+/**
+ * Which dashboard filters a widget ignores (`metadata.ignore`): all of them when `all` is `true`,
+ * otherwise those whose IDs are in `ids`. The SDK does not read `dimensions`.
+ */
 export type FiltersIgnoringRules = {
   dimensions?: string[];
   ids: string[];
   all: boolean;
 };
 
+/**
+ * One panel of a widget's metadata, such as `'categories'`, `'values'` or `'break by'`, with the
+ * items (fields) placed in it.
+ */
 export type Panel = {
   name: string;
   items: PanelItem[];
@@ -283,11 +313,18 @@ interface DecimalAbbreviations {
   t: boolean;
 }
 
+/**
+ * Where a currency symbol goes in a numeric mask: before (`pre`) or after (`post`) the number.
+ */
 export enum CurrencyPosition {
   PRE = 'pre',
   POST = 'post',
 }
 
+/**
+ * The number format (`format.mask`) of a numeric panel item: decimals, abbreviations, thousands
+ * separators, currency and percent.
+ */
 export type NumericMask = {
   isdefault?: boolean;
   abbreviations?: DecimalAbbreviations;
@@ -300,6 +337,10 @@ export type NumericMask = {
   abbreviateAll?: boolean;
 };
 
+/**
+ * The date format (`format.mask`) of a date panel item: one format string per date level, plus
+ * `dateAndTime` for datetime fields.
+ */
 export type DatetimeMask = {
   isdefault?: boolean;
   years: string;
@@ -313,6 +354,10 @@ export type DatetimeMask = {
   dateAndTime?: string;
 };
 
+/**
+ * The forecast and trend settings saved on a value panel item (`statisticalModels`). Translated
+ * into Compose SDK forecast and trend data options by `translate-statistical-models.ts`.
+ */
 export type StatisticalModels = {
   forecast?: {
     isEnabled: boolean;
@@ -355,6 +400,10 @@ export type StatisticalModels = {
   };
 };
 
+/**
+ * One item of a widget panel: a field (dimension, measure or formula) with its JAQL, its format,
+ * and the per-item options Fusion saves with it.
+ */
 export type PanelItem = {
   instanceid?: string;
   format?: {
@@ -408,6 +457,12 @@ export type PanelItem = {
 };
 
 type WidgetJaql = Jaql | SharedFormulaJaql;
+/**
+ * Checks whether a panel item's JAQL is a formula, including one that references shared formulas.
+ *
+ * @param jaql - The JAQL of a panel item.
+ * @returns `true` when the JAQL carries a `formula`.
+ */
 export function isJaqlWithFormula(jaql: WidgetJaql): jaql is FormulaJaql | SharedFormulaJaql {
   return 'formula' in jaql;
 }
@@ -416,20 +471,38 @@ type SharedFormulaJaql = FormulaJaql & {
   context?: Record<string, FormulaContext | SharedFormulaReferenceContext> | undefined;
 };
 
+/**
+ * A shared formula as stored on the server: a formula JAQL plus the `oid` that formula contexts
+ * reference it by.
+ */
 export type SharedFormulaDto = FormulaJaql & {
   oid: string;
 };
 
+/**
+ * A formula context entry that points at a shared formula by its `oid` (`formulaRef`) instead of
+ * inlining its JAQL.
+ */
 export type SharedFormulaReferenceContext = {
   formulaRef: string;
 };
 
+/**
+ * Checks whether a formula context entry is a reference to a shared formula.
+ *
+ * @param context - One entry of a formula JAQL's `context`.
+ * @returns `true` when the entry holds a `formulaRef` rather than an inline context.
+ */
 export function isSharedFormulaReferenceContext(
   context: FormulaContext | SharedFormulaReferenceContext,
 ): context is SharedFormulaReferenceContext {
   return 'formulaRef' in context;
 }
 
+/**
+ * The color format of a panel item (`format.color`): a single color, a value range, or a set of
+ * conditions.
+ */
 export type PanelColorFormat =
   | PanelColorFormatSingle
   | PanelColorFormatRange
@@ -464,6 +537,9 @@ export type PanelMembersFormat = Record<
   }
 >;
 
+/**
+ * A panel item color format with one color, given directly or as an index into the palette.
+ */
 export type PanelColorFormatSingle = {
   type: 'color';
   color?: string;
@@ -471,6 +547,9 @@ export type PanelColorFormatSingle = {
   isHandPickedColor?: boolean;
 };
 
+/**
+ * A panel item color format that colors values along a gradient between a min and a max color.
+ */
 export type PanelColorFormatRange = {
   type: 'range';
   steps: number;
@@ -482,27 +561,44 @@ export type PanelColorFormatRange = {
   maxvalue?: string | null;
 };
 
+/**
+ * A panel item color format that colors values by comparing them with a list of conditions.
+ */
 export type PanelColorFormatConditional = {
   type: 'condition';
   conditions: PanelColorFormatCondition[];
 };
 
+/**
+ * One condition of a conditional color format, with a constant or a JAQL expression to compare
+ * against.
+ */
 export type PanelColorFormatCondition =
   | PanelColorFormatConditionSimple
   | PanelColorFormatConditionJaql;
 
+/**
+ * A color condition that compares a value with a constant, given as a string.
+ */
 export type PanelColorFormatConditionSimple = {
   color: string;
   expression: string;
   operator: PanelColorFormatConditionOperator;
 };
 
+/**
+ * A color condition that compares a value with the result of a JAQL expression.
+ */
 export type PanelColorFormatConditionJaql = {
   color: string;
   expression: { jaql: Jaql };
   operator: PanelColorFormatConditionOperator;
 };
 
+/**
+ * The comparison operator of a color condition. Fusion stores both the symbol (`≤`) and the ASCII
+ * (`<=`) spelling.
+ */
 export type PanelColorFormatConditionOperator =
   | '<'
   | '>'
@@ -561,6 +657,10 @@ type AxisTitleStyle = {
   text?: string;
 };
 
+/**
+ * The style of one axis of a Cartesian, scatter or boxplot widget: visibility, ticks, labels,
+ * title, grid lines, scale and interval.
+ */
 export type AxisStyle = {
   inactive?: boolean;
   enabled: boolean;
@@ -597,6 +697,9 @@ type DataLimits = {
   seriesCapacity?: number;
 };
 
+/**
+ * The DTO style of a Cartesian widget (line, area, bar, column).
+ */
 export type CartesianWidgetStyle = BaseWidgetStyle &
   WidgetContainerStyleOptions & {
     seriesLabels: LabelsStyle;
@@ -607,7 +710,7 @@ export type CartesianWidgetStyle = BaseWidgetStyle &
     y2Axis?: AxisStyle;
     lineWidth?: {
       width: string;
-      /** Custom line width in px from Fusion design panel. Overrides width when > 0. */
+      /** Custom line width in px from Fusion design panel. Overrides width when \> 0. */
       customWidth?: number | null;
     };
     /** CSDK-compatible line stroke options (e.g. DashStyle, width from styleOptions.line). */
@@ -627,6 +730,9 @@ export type CartesianWidgetStyle = BaseWidgetStyle &
     dataLimits?: DataLimits;
   };
 
+/**
+ * The DTO style of a polar widget.
+ */
 export type PolarWidgetStyle = BaseWidgetStyle &
   WidgetContainerStyleOptions & {
     categories?: AxisStyle;
@@ -641,6 +747,9 @@ type ScatterMarkerSize = {
   max: number;
 };
 
+/**
+ * The DTO style of a scatter widget.
+ */
 export type ScatterWidgetStyle = BaseWidgetStyle &
   WidgetContainerStyleOptions & {
     seriesLabels: LabelsStyle;
@@ -650,6 +759,9 @@ export type ScatterWidgetStyle = BaseWidgetStyle &
     dataLimits?: DataLimits;
   };
 
+/**
+ * The DTO style of a funnel widget.
+ */
 export type FunnelWidgetStyle = BaseWidgetStyle &
   WidgetContainerStyleOptions & {
     size: string;
@@ -679,6 +791,9 @@ export type FunnelWidgetStyle = BaseWidgetStyle &
     };
   };
 
+/**
+ * The DTO style of a pie widget.
+ */
 export type PieWidgetStyle = BaseWidgetStyle &
   WidgetContainerStyleOptions & {
     labels: {
@@ -712,9 +827,15 @@ export type PieWidgetStyle = BaseWidgetStyle &
     };
   };
 
+/**
+ * The DTO style of a custom (plugin) widget. Its shape belongs to the plugin, so it is untyped.
+ */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type CustomWidgetStyle = any;
 
+/**
+ * The DTO style of a table widget (`tablewidget` / `tablewidgetagg`).
+ */
 export type TableWidgetStyle = {
   'colors/columns': boolean;
   'colors/headers': boolean;
@@ -760,6 +881,9 @@ export type TableWidgetStyle = {
   };
 };
 
+/**
+ * The DTO style of an indicator widget, with the gauge and numeric variants' settings.
+ */
 export type IndicatorWidgetStyle = WidgetContainerStyleOptions & {
   'indicator/gauge': {
     subtype: string;
@@ -824,6 +948,9 @@ export type IndicatorWidgetStyle = WidgetContainerStyleOptions & {
   };
 };
 
+/**
+ * The DTO style of a treemap widget: which level titles show and what the tooltip includes.
+ */
 export type TreemapWidgetStyle = {
   'title/1': boolean;
   'title/2': boolean;
@@ -832,6 +959,9 @@ export type TreemapWidgetStyle = {
   'tooltip/value': boolean;
 };
 
+/**
+ * The DTO style of a sunburst widget: legend and tooltip settings.
+ */
 export type SunburstWidgetStyle = {
   'legend/enabled': boolean;
   'legend/position': 'top' | 'bottom' | 'left' | 'right';
@@ -839,6 +969,9 @@ export type SunburstWidgetStyle = {
   'tooltip/value': boolean;
 };
 
+/**
+ * The DTO style of a sankey widget: orientation, node layout and link look.
+ */
 export type SankeyWidgetStyle = {
   orientation?: 'horizontal' | 'vertical';
   nodeAlignment?: 'top' | 'center' | 'bottom';
@@ -882,6 +1015,9 @@ export type KpiWidgetStyle = {
   card?: KpiCardStyleOptions;
 };
 
+/**
+ * The DTO style of a boxplot widget: axes, whisker type and outliers.
+ */
 export type BoxplotWidgetStyle = WidgetContainerStyleOptions & {
   seriesLabels?: LabelsStyle;
   dataLimits?: DataLimits;
@@ -897,6 +1033,9 @@ export type BoxplotWidgetStyle = WidgetContainerStyleOptions & {
   };
 };
 
+/**
+ * The DTO style of a scattermap widget: marker fill and size range.
+ */
 export type ScattermapWidgetStyle = WidgetContainerStyleOptions & {
   markers: {
     fill: 'filled' | 'filled-light' | 'hollow' | 'hollow-bold';
@@ -920,6 +1059,10 @@ export type ScattermapWidgetStyle = WidgetContainerStyleOptions & {
 /** Currently, WidgetStyle for areamap is an empty object. */
 export type AreamapWidgetStyle = {};
 
+/**
+ * The DTO style of a calendar heatmap widget: day labels, period, view, first day of the week and
+ * start month.
+ */
 export type CalendarHeatmapWidgetStyle = {
   dayNameEnabled?: boolean;
   dayNumberEnabled?: boolean;
@@ -968,6 +1111,10 @@ export type WidgetDtoNarration = {
   size?: number;
 };
 
+/**
+ * The `style` of a widget DTO: the style of its widget type, plus the shared legacy design and
+ * narration settings.
+ */
 export type WidgetStyle = {
   widgetDesign?: WidgetDesign;
   narration?: WidgetDtoNarration;
@@ -1070,14 +1217,26 @@ export type FilterWidgetDtoItemSettings = Pick<
   rankBy?: FilterWidgetDtoStyle['rankBy'] | null;
 };
 
+/**
+ * The strategies for merging a widget's own filters with the filters passed in code. See
+ * {@link FiltersMergeStrategy}.
+ */
 export enum FiltersMergeStrategyEnum {
   WIDGET_FIRST = 'widgetFirst',
   CODE_FIRST = 'codeFirst',
   CODE_ONLY = 'codeOnly',
 }
 
+/**
+ * How a widget's own filters (and highlights) merge with the ones passed in code: `widgetFirst`
+ * lets the widget's filter win a conflict on the same attribute, `codeFirst` lets the code's
+ * filter win, and `codeOnly` drops the widget's filters.
+ */
 export type FiltersMergeStrategy = `${FiltersMergeStrategyEnum}`;
 
+/**
+ * The DTO style of a pivot widget: grand totals, coloring, page size and row height.
+ */
 export type PivotWidgetStyle = {
   rowsGrandTotal?: boolean;
   columnsGrandTotal?: boolean;
@@ -1093,6 +1252,9 @@ export type PivotWidgetStyle = {
   automaticHeight?: boolean;
 };
 
+/**
+ * The DTO style of a text (rich text editor) widget: its HTML content and alignment.
+ */
 export type TextWidgetDtoStyle = {
   content: {
     html: string;
@@ -1102,12 +1264,18 @@ export type TextWidgetDtoStyle = {
   };
 };
 
+/**
+ * One tab of a tabber widget: its title and the IDs of the widgets it shows and hides.
+ */
 export type TabberWidgetDtoTab = {
   displayWidgetIds: string[];
   hideWidgetIds: string[];
   title: string;
 };
 
+/**
+ * The DTO of a tabber widget. Tabs may sit at the top level or in `style.tabs`.
+ */
 export type TabberWidgetDto = WidgetDto & { style: TabberWidgetDtoStyle } & {
   tabs?: TabberWidgetDtoTab[];
 };

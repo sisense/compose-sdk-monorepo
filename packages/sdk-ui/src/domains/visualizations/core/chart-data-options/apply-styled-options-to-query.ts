@@ -39,6 +39,10 @@ export type MeasureQueryAdaptItem = {
 
 /**
  * Builds a dimension adapt item using `StyledColumn`’s own shape (no `splitColumn` merge).
+ *
+ * @param sc - A styled dimension column.
+ * @returns Its attribute and the rest of its style.
+ * @throws Error when the column is not a dimensional `Attribute` instance.
  */
 export function toDimensionQueryAdaptItem(sc: StyledColumn): DimensionQueryAdaptItem {
   const { column, ...style } = sc;
@@ -52,6 +56,10 @@ export function toDimensionQueryAdaptItem(sc: StyledColumn): DimensionQueryAdapt
 
 /**
  * Builds a measure adapt item using `StyledMeasureColumn`’s own shape (no `splitColumn` merge).
+ *
+ * @param smc - A styled measure column.
+ * @returns Its measure and the rest of its style.
+ * @throws Error when the column is not a dimensional `Measure` instance.
  */
 export function toMeasureQueryAdaptItem(smc: StyledMeasureColumn): MeasureQueryAdaptItem {
   const { column, ...style } = smc;
@@ -65,6 +73,10 @@ export function toMeasureQueryAdaptItem(smc: StyledMeasureColumn): MeasureQueryA
 
 /**
  * Applies sort from styled dimensions to attributes (NLQ JSON → query semantics).
+ *
+ * @param items - Attributes with their styles.
+ * @returns The attributes, each sorted by its style's `sortType` (a direction or `{ direction }`)
+ *   when it has a valid one.
  */
 export function adaptDimensionsForQuery(items: DimensionQueryAdaptItem[]): Attribute[] {
   return items.map(({ attribute, style }) => {
@@ -101,6 +113,11 @@ export type AdaptMeasuresForQueryOptions = {
 
 /**
  * Applies sort, trend, and forecast companion measures (NLQ JSON → query semantics).
+ *
+ * @param items - Measures with their styles.
+ * @param options - Whether to add the trend and forecast companions.
+ * @returns The measures in order, each (sorted when its `sortType` is a plain direction) followed
+ *   by its trend and forecast companion measures when requested and not already of that kind.
  */
 export function adaptMeasuresForQuery(
   items: MeasureQueryAdaptItem[],

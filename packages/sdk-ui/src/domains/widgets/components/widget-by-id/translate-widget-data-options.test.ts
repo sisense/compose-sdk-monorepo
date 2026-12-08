@@ -35,12 +35,19 @@ import type {
   CategoricalChartDataOptions,
   IndicatorChartDataOptions,
   KpiChartDataOptions,
+  NumberFormatConfig,
   SankeyChartDataOptions,
   ScatterChartDataOptions,
 } from '../../../../types.js';
+import { getCompleteNumberFormatConfig } from '../../../visualizations/core/chart-options-processor/translations/number-format-config.js';
 import { getWidgetMetadata } from '../../built-in-widgets/get-widget-metadata.js';
 import { settingDefaultsOf } from '../../widget-metadata/settings.js';
 import { toSankeyPanels } from '../../widget-model/widget-model-translator/to-widget-dto-panels.js';
+import {
+  daysAndTimeItems,
+  defaultDaysAndTimeMask,
+  hoursItemWithMask,
+} from './__mocks__/days-and-time-mock.js';
 import { jaqlMock } from './__mocks__/jaql-mock.js';
 import {
   createDataColumn,
@@ -48,6 +55,7 @@ import {
   createPanelItem,
   extractBoxplotBoxType,
   extractDataOptions,
+  readDatetimeMaskFormat,
 } from './translate-widget-data-options.js';
 import type { BoxplotWidgetStyle, DatetimeMask, PanelItem } from './types.js';
 import { CurrencyPosition } from './types.js';
@@ -1323,9 +1331,8 @@ describe('utils for widget data options translation', () => {
 
       it('writes a sub-day mask under `dateAndTime` too, the key Fusion draws it with', () => {
         // Fusion keys an item whose jaql carries `dateTimeLevel` under `dateAndTime`, not under
-        // the granularity. The granularity key stays so widgets the SDK already wrote, and the
-        // reader, keep finding the format. No Fusion-saved `.dash` fixture in this repo carries
-        // `dateTimeLevel`, so this item is built from Fusion's own rule, not from observed data.
+        // the granularity. The granularity key stays so widgets the SDK already wrote keep their
+        // format; the reader falls back to it when a mask has no `dateAndTime`.
         const item = cdItem({ dateTimeLevel: 'minutes', bucket: '60' }, { minutes: 'HH:mm' });
         const styledColumn = createDataColumn(item) as StyledColumn;
 
@@ -1578,5 +1585,161 @@ describe('a Fusion date measure, which is always a formula', () => {
 
     expect(column.dateFormat).toBeUndefined();
     expect(column.numberFormatConfig).toBeDefined();
+  });
+});
+
+describe('a Days & Time item read from a Fusion-saved mask', () => {
+  // Fusion draws an item whose own jaql carries `dateTimeLevel` with `dateAndTime`; the `minutes`
+  // key of the same mask is the hour-of-day format, `HH:mm`
+  const formatOf = (item: PanelItem) =>
+    ((createDataColumn(item) as StyledColumn).column as LevelAttribute).getFormat();
+
+  it.each([
+    ['Hours, default mask', daysAndTimeItems.hoursDefault, 'MM/dd/yyyy HH:mm'],
+    ['15 minutes, custom format', daysAndTimeItems.fifteenMinutesUserMask, 'dd.MM.yyyy HH:mm'],
+    ['Seconds, default mask', daysAndTimeItems.secondsDefault, 'MM/dd/yyyy HH:mm:ss'],
+    ['Seconds, custom format', daysAndTimeItems.secondsUserMask, 'dd.MM.yyyy HH:mm:ss'],
+    ['hour of day, default mask', daysAndTimeItems.hourOfDayDefault, 'HH:mm'],
+    [
+      'calculated dimension at Hours, default mask',
+      daysAndTimeItems.calculatedHoursDefault,
+      'MM/dd/yyyy HH:mm',
+    ],
+    [
+      'calculated dimension at 15 minutes, custom format',
+      daysAndTimeItems.calculatedFifteenMinutesUserMask,
+      'dd.MM.yyyy HH:mm',
+    ],
+  ])('formats %s with the format Fusion draws', (_, item, expected) => {
+    expect(formatOf(item)).toBe(expected);
+  });
+
+  it('keeps reading `minutes` when the mask has no `dateAndTime`, as older SDK saves left it', () => {
+    expect(formatOf(hoursItemWithMask({ minutes: 'HH:mm' }))).toBe('HH:mm');
+    expect(formatOf(hoursItemWithMask({ minutes: 'MMM d, yyyy HH:mm' }))).toBe('MMM d, yyyy HH:mm');
+  });
+
+  describe('readDatetimeMaskFormat', () => {
+    it('reads the level key first on every item without `dateTimeLevel: minutes`', () => {
+      const daysJaql = { ...daysAndTimeItems.hourOfDayDefault.jaql, level: 'days' };
+      expect(readDatetimeMaskFormat(daysJaql as PanelItem['jaql'], defaultDaysAndTimeMask)).toBe(
+        'shortDate',
+      );
+    });
+
+    it('keeps the `dateAndTime` fallback for a level the mask has no key for', () => {
+      // a `dateTimeLevel: 'hours'` item: no writer is known, and it reads as it did before
+      const hoursJaql = { ...daysAndTimeItems.hoursDefault.jaql, dateTimeLevel: 'hours' };
+      expect(readDatetimeMaskFormat(hoursJaql as PanelItem['jaql'], defaultDaysAndTimeMask)).toBe(
+        'MM/dd/yyyy HH:mm',
+      );
+    });
+
+    it('returns undefined when the mask holds no format for the item', () => {
+      const { jaql } = daysAndTimeItems.hoursDefault;
+      expect(readDatetimeMaskFormat(jaql, undefined)).toBeUndefined();
+      expect(readDatetimeMaskFormat(jaql, { years: 'yyyy', dateAndTime: '' })).toBeUndefined();
+    });
+  });
+});
+
+describe('the number format a measure is saved with', () => {
+  const totalRevenue = measureFactory.sum(Commerce.Revenue, 'Total Revenue');
+  const maskOf = (numberFormatConfig: NumberFormatConfig) =>
+    createPanelItem({ column: totalRevenue, numberFormatConfig }).format?.mask;
+
+  it('saves a partial currency format with the abbreviations it is drawn with, and no number mask', () => {
+    // A number mask is read before a currency one, so it would drop the currency symbol.
+    expect(
+      maskOf({ name: 'Currency', symbol: '$', prefix: true, decimalScale: 0, kilo: true }),
+    ).toEqual({
+      abbreviations: { k: true, m: true, b: true, t: true },
+      decimals: 0,
+      currency: { symbol: '$', position: 'pre' },
+    });
+  });
+
+  it('saves a currency format with the separator and no symbol as a currency mask only, with the default symbol', () => {
+    // The thousand separator must not bring a number mask in, which would drop the symbol.
+    expect(maskOf({ name: 'Currency', thousandSeparator: true })).toEqual({
+      abbreviations: { k: true, m: true, b: true, t: true },
+      decimals: 'auto',
+      currency: { symbol: '$', position: 'pre' },
+    });
+  });
+
+  it('saves a currency symbol drawn after the value as a post position', () => {
+    expect(maskOf({ name: 'Currency', symbol: '€', prefix: false })).toMatchObject({
+      currency: { symbol: '€', position: 'post' },
+    });
+  });
+
+  it('saves a measure loaded with a default mask without abbreviations, as it was drawn', () => {
+    const loaded = createDataColumn({
+      jaql: { ...jaqlMock.costAggregated, datatype: 'numeric' },
+      panel: 'measures',
+      format: { mask: { type: 'number', decimals: 'auto', separated: true, isdefault: true } },
+    }) as StyledMeasureColumn;
+    const saved = createPanelItem(loaded).format?.mask;
+    const abbreviations = saved && 'abbreviations' in saved ? saved.abbreviations : undefined;
+    expect(Object.values(abbreviations ?? {})).not.toContain(true);
+    expect(saved).toMatchObject({ number: { separated: true } });
+  });
+
+  it('saves a partial number format as a number mask, so it is not drawn as the raw value', () => {
+    expect(maskOf({ decimalScale: 2 })).toEqual({
+      abbreviations: { k: true, m: true, b: true, t: true },
+      decimals: 2,
+      number: { separated: true },
+      separated: true,
+    });
+  });
+
+  it('keeps abbreviations and the separator the format turns off', () => {
+    expect(
+      maskOf({
+        name: 'Numbers',
+        kilo: false,
+        million: false,
+        billion: false,
+        trillion: false,
+        thousandSeparator: false,
+        decimalScale: 2,
+      }),
+    ).toEqual({
+      abbreviations: { k: false, m: false, b: false, t: false },
+      decimals: 2,
+      number: { separated: false },
+      separated: false,
+    });
+  });
+
+  it('saves a percent format as a percent mask only', () => {
+    const mask = maskOf({ name: 'Percent', decimalScale: 1 });
+    expect(mask).toMatchObject({ percent: true, type: 'percent', decimals: 1 });
+    expect(mask).not.toHaveProperty('number');
+    expect(mask).not.toHaveProperty('currency');
+  });
+
+  it('reads back the format the measure is drawn with', () => {
+    const partial: NumberFormatConfig = {
+      name: 'Currency',
+      symbol: '$',
+      decimalScale: 0,
+      kilo: true,
+    };
+    const item = createPanelItem({ column: totalRevenue, numberFormatConfig: partial });
+    const readBack = (createDataColumn(item) as StyledMeasureColumn).numberFormatConfig;
+    const drawn = getCompleteNumberFormatConfig(partial);
+    expect(readBack).toMatchObject({
+      name: drawn.name,
+      decimalScale: drawn.decimalScale,
+      kilo: drawn.kilo,
+      million: drawn.million,
+      billion: drawn.billion,
+      trillion: drawn.trillion,
+      symbol: drawn.symbol,
+      prefix: drawn.prefix,
+    });
   });
 });

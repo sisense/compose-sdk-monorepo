@@ -12,12 +12,20 @@ import { Typography } from '../Typography';
 import type { BreadcrumbsTheme } from './themes';
 import { breadcrumbsTheme } from './themes';
 
+/**
+ * One entry of a `Breadcrumbs` trail. An active item is rendered in the accent text variant, and an
+ * item with an `onClick` handler gets a pointer cursor.
+ */
 export type BreadcrumbItem = {
   label: string;
   isActive?: boolean;
   onClick?: (event: React.MouseEvent<HTMLSpanElement>) => void;
 };
 
+/**
+ * Props of `Breadcrumbs`: the items of the trail, an optional `MuiBreadcrumbs` theme override that
+ * is deep-merged over the default `breadcrumbsTheme`, and MUI `Breadcrumbs` and `div` attributes.
+ */
 export type BreadcrumbsProps = {
   breadcrumbItems: BreadcrumbItem[];
   theme?: BreadcrumbsTheme;

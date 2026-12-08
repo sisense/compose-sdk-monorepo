@@ -6,4 +6,4 @@ title: CartesianChartType
 
 > **CartesianChartType**: `"area" | "bar" | "column" | "line" | "polar" | "streamgraph"`
 
-Cartesian family of chart types
+Cartesian family of chart types.

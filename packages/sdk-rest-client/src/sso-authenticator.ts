@@ -203,7 +203,8 @@ export class SsoAuthenticator extends BaseAuthenticator {
   /**
    * Checks the current authentication status with the server.
    * @returns Promise with authentication status and login URL if needed.
-   * @throws {TranslatableError} If authentication check fails.
+   * @throws `TranslatableError` (as a rejection of the returned promise) when the response is not
+   *   JSON, or the user is not authenticated and SSO is disabled or has no login URL.
    */
   private async checkAuthentication(): Promise<{ isAuthenticated: boolean; loginUrl: string }> {
     const fetchUrl = mergeUrlsWithParams(this.url, 'api/auth/isauth');

@@ -280,6 +280,55 @@ describe('extractDashboardFiltersForWidget', () => {
     },
   );
 
+  describe('calculated dimensions', () => {
+    /** A datetime calculated dimension as Fusion stores it: each copy has its own context key. */
+    const dateCdJaql = (key: string, formula = `adddays([${key}],7)`) => ({
+      type: 'calculated_dimension',
+      title: 'Admission + 7',
+      formula,
+      context: {
+        [`[${key}]`]: {
+          dim: '[Admissions.Admission_Time]',
+          datatype: 'datetime',
+          title: 'Admission_Time',
+          table: 'Admissions',
+        },
+      },
+      datatype: 'datetime',
+      level: 'years',
+    });
+    const dashboardCdFilter = {
+      jaql: {
+        ...dateCdJaql('7FCC4-314'),
+        filter: { explicit: true, multiSelection: true, members: ['2012-01-01T00:00:00'] },
+      },
+    } as unknown as FilterDto;
+    /** Sets a highlight-mode pivot widget whose rows hold the given calculated dimension. */
+    const withPivotRows = (rowJaql: object) => {
+      dummyDashboard.filters = [dashboardCdFilter];
+      dummyWidget.type = 'pivot2';
+      dummyWidget.metadata.panels = [{ name: 'rows', items: [{ jaql: rowJaql }] }] as Panel[];
+    };
+
+    it('should highlight the widget copy of a calculated dimension whose context keys differ', () => {
+      withPivotRows(dateCdJaql('B6453-605'));
+
+      const { filters, highlights } = extractDashboardFiltersForWidget(dummyDashboard, dummyWidget);
+
+      expect(highlights.map((h) => h.jaql().jaql.formula)).toEqual(['adddays([7FCC4-314],7)']);
+      expect(filters).toHaveLength(0);
+    });
+
+    it('should slice by a calculated dimension the widget does not show', () => {
+      withPivotRows(dateCdJaql('B6453-605', 'adddays([B6453-605],8)'));
+
+      const { filters, highlights } = extractDashboardFiltersForWidget(dummyDashboard, dummyWidget);
+
+      expect(highlights).toHaveLength(0);
+      expect(filters.map((f) => f.jaql().jaql.formula)).toEqual(['adddays([7FCC4-314],7)']);
+    });
+  });
+
   it('should extract highlights for the legacy "pivot" widget of the healthcare dashboard', () => {
     const pivotWidget = sampleHealthcareDashboard.widgets?.find(({ type }) => type === 'pivot');
     if (!pivotWidget) throw new Error('Fixture is missing its legacy "pivot" widget');

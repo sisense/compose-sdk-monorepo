@@ -14,6 +14,7 @@ import {
   styles,
   template,
 } from '../../component-wrapper-helpers';
+import type { AppConfig, PivotTableDataOptions } from '../../sdk-ui-core-exports';
 import { SisenseContextService } from '../../services';
 import { ThemeService } from '../../services';
 import type {

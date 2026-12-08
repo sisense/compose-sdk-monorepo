@@ -39,7 +39,14 @@ export type DeploymentProps = {
   llmBYOK?: boolean;
   InfusionApps: boolean;
   aiAssistantAccess?: boolean;
+  aiNarrativeAccess?: boolean;
   pulseAgentic?: {
     enabled: boolean;
+  };
+  filterWidget?: {
+    enabled?: boolean;
+    createOnSelection?: {
+      enabled?: boolean;
+    };
   };
 };

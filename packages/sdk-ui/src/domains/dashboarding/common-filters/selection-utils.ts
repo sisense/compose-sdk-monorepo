@@ -323,7 +323,8 @@ function hasMeasureEntry(point: AnyDataPoint): boolean {
  * Selections of a widget type whose points are identified by a path (the pivot table): a point
  * carrying a measure entry is identified by every entry of its selection slots, a point carrying
  * none (a header cell inside the grid, which carries the path from the root) by the deepest entry
- * of each selection slot.
+ * of each selection slot. A click whose identifying entries include a calculated dimension selects
+ * nothing at all, the rule Fusion's pivot click handler means to apply.
  *
  * @param points - The selectable data points.
  * @param slots - The selection slots.
@@ -346,7 +347,10 @@ function getIdentifyingPathSelections(
       ),
     };
   });
-  return getSelectionsFromPoints(identifyingPoints, slots);
+  const selections = getSelectionsFromPoints(identifyingPoints, slots);
+  return selections.some(({ attribute }) => MetadataTypes.isCalculatedAttribute(attribute))
+    ? []
+    : selections;
 }
 
 /**

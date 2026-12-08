@@ -1,5 +1,20 @@
-import type { CalculatedMeasureColumn, Column, DataSource, MeasureColumn } from '../interfaces.js';
-import type { DateLevel, FilterJaql, JaqlDataSource, JSONObject, Sort } from './types.js';
+import type {
+  CalculatedMeasureColumn,
+  Column,
+  Data,
+  DataSource,
+  MeasureColumn,
+} from '../interfaces.js';
+import type * as filterFactory from './filters/factory.js';
+import type * as measureFactory from './measures/factory.js';
+import type {
+  DateLevel,
+  DateLevels,
+  FilterJaql,
+  JaqlDataSource,
+  JSONObject,
+  Sort,
+} from './types.js';
 
 /**
  * @internal
@@ -452,6 +467,7 @@ export interface LevelAttribute extends Attribute {
  * Runs type guard check for LevelAttribute.
  *
  * @param arg - Object to check.
+ * @returns `true` when the object has a `granularity` property, i.e. is a date level attribute.
  * @internal
  */
 export function isLevelAttribute(arg: Attribute | LevelAttribute): arg is LevelAttribute {
@@ -648,12 +664,17 @@ export interface PivotAttribute {
  * Runs type guard check for PivotAttribute.
  *
  * @param arg - Object to check.
+ * @returns `true` when the object wraps an attribute (has an `attribute` property) rather than
+ *   being the attribute itself.
  * @internal
  */
 export function isPivotAttribute(arg: Attribute | PivotAttribute): arg is PivotAttribute {
   return 'attribute' in arg;
 }
 
+/**
+ * Aggregation used to calculate the totals and subtotals of a measure in a pivot table.
+ */
 export type TotalsCalculation = 'sum' | 'max' | 'min' | 'avg' | 'median';
 
 /**
@@ -676,6 +697,8 @@ export interface PivotMeasure {
  * Runs type guard check for PivotMeasure.
  *
  * @param arg - Object to check.
+ * @returns `true` when the object wraps a measure (has a `measure` property) rather than being the
+ *   measure itself.
  * @internal
  */
 export function isPivotMeasure(arg: Measure | PivotMeasure): arg is PivotMeasure {
@@ -869,11 +892,16 @@ export type FilterRelationsModelCascadeNode = {
 };
 
 /**
- * Sorting direction, either in Ascending order, Descending order, or None.
+ * Sorting direction: `'sortAsc'` for ascending, `'sortDesc'` for descending, or `'sortNone'` for no
+ * sorting.
  */
 export type SortDirection = 'sortAsc' | 'sortDesc' | 'sortNone';
 
 /**
+ * Checks whether the given value is a valid {@link SortDirection}.
+ *
+ * @param sortDirection - The value to check.
+ * @returns `true` when the value is one of `sortAsc`, `sortDesc` or `sortNone`.
  * @internal
  */
 export function isSortDirection(sortDirection: unknown): sortDirection is SortDirection {

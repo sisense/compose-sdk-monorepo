@@ -1,10 +1,14 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { vi } from 'vitest';
 import 'vitest-canvas-mock';
 
 import '../__mocks__/font-face-polyfill';
 import { server } from '../__mocks__/msw';
+
+// `findBy*` and `waitFor` give up after 1 s by default, which a loaded CI runner exceeds; a wait
+// that succeeds still returns as soon as it does. `testTimeout` in vitest.config.ts leaves room.
+configure({ asyncUtilTimeout: 5_000 });
 
 beforeAll(() =>
   server.listen({
@@ -29,14 +33,20 @@ afterEach(() => {
 
 vi.stubGlobal('__PACKAGE_VERSION__', '0.0.0');
 
-// Mock ResizeObserver
-const ResizeObserverMock = vi.fn(() => ({
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-}));
+// Mock ResizeObserver; a `function`, not an arrow, because code calls it with `new`
+const ResizeObserverMock = vi.fn(function () {
+  return {
+    observe: vi.fn(),
+    unobserve: vi.fn(),
+    disconnect: vi.fn(),
+  };
+});
 
 vi.stubGlobal('ResizeObserver', ResizeObserverMock);
+
+// jsdom lays nothing out and has no Range#getClientRects: CodeMirror measures text ranges (the
+// cursor, the placeholder, where to draw a tooltip) and throws without it, sometimes uncaught.
+Range.prototype.getClientRects = () => document.body.getClientRects();
 
 /*
   Workaround for Leaflet issue in JSDOM environment:
@@ -54,7 +64,7 @@ type CreateSVGRectMixin = {
 // eslint-disable-next-line @typescript-eslint/unbound-method
 const createElementNSOrig = global.document.createElementNS;
 const createElementNSMocked = function (
-  this: any,
+  this: Document,
   namespaceURI: string,
   qualifiedName: string,
 ): Element {

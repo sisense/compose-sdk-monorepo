@@ -52,7 +52,7 @@ export interface TableContentHeightOptions {
  *
  * Without word wrap the table uses fixed row metrics, so the height is pure arithmetic over the row
  * count. It must never be derived from a measured container size: that would close a feedback loop
- * between the widget's outer container and the table's own {@link DynamicSizeContainer}, which is
+ * between the widget's outer container and the table's own `DynamicSizeContainer`, which is
  * the failure mode `resolvePivotContainerSize` exists to prevent on the pivot path.
  *
  * With word wrap the caller passes the measured `rowHeights` (and `headerHeight`) of the current

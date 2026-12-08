@@ -27,6 +27,8 @@ export abstract class DimensionalElement implements Element {
 
   /**
    * Defines the element's name.
+   *
+   * @returns The element's identity name, used to reference it in the data model.
    */
   get name(): string {
     return this._name;
@@ -38,6 +40,8 @@ export abstract class DimensionalElement implements Element {
 
   /**
    * Gets the display label shown in UI labels and JAQL titles.
+   *
+   * @returns The display title; defaults to the element's name when no title was given.
    */
   get title(): string {
     return this._title;
@@ -52,6 +56,8 @@ export abstract class DimensionalElement implements Element {
 
   /**
    * Defines the element's data source.
+   *
+   * @returns The data source the element belongs to, or `undefined` when none was given.
    */
   get dataSource(): JaqlDataSource {
     return this._dataSource;
@@ -103,6 +109,9 @@ export abstract class DimensionalElement implements Element {
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns A plain JSON object with the element's name, title, type, description, data source,
+   *   compose code and `__serializable` class marker.
    */
   serialize(): JSONObject {
     return {
@@ -123,10 +132,12 @@ export abstract class DimensionalElement implements Element {
   abstract jaql(nested?: boolean): any;
 
   /**
-   * Gets a string representation of the element.
+   * Gets a string representation of the element: its `jaql()` serialized to a JSON string.
+   *
+   * @returns The element's `jaql()`, serialized to a JSON string.
    */
   toString(): string {
-    return this.jaql();
+    return JSON.stringify(this.jaql());
   }
 }
 
@@ -148,7 +159,11 @@ export function resolveElementNames(json: { name?: string; title?: string }): {
 }
 
 /**
+ * Normalizes a name into a valid identifier: drops every character other than letters, digits,
+ * `_` and `.`, turns dots into underscores, and prefixes a leading digit with `_`.
+ *
  * @param name - The name to normalize.
+ * @returns The normalized identifier, e.g. `Rev_2024` for `Rev.2024`, `AgeRange` for `Age Range`.
  * @internal
  */
 export function normalizeName(name: string): string {
@@ -166,7 +181,7 @@ export function normalizeName(name: string): string {
 
 /**
  * Checks if a name contains characters that would be modified by normalizeName().
- * Includes: spaces, special chars (!@#$%^&*), dots, brackets, or starts with number.
+ * Includes: spaces, special chars (`!@#$%^&*`), dots, brackets, or starts with number.
  *
  * @example
  * needsNormalization("Age Range")  // true (space)

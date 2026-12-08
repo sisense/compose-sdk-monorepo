@@ -404,6 +404,11 @@ vi.mock('@/domains/filters/components/filter-editor-popover/hooks/use-get-attrib
     mockUseGetAttributeStats(params),
 }));
 
+// Tests read the hook mocks' calls, and not every describe below clears them after itself.
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
 const textAttribute = createAttribute({
   name: 'Country',
   expression: '[Country.Country]',

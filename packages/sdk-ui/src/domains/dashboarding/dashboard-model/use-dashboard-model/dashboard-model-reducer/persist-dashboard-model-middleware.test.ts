@@ -29,7 +29,7 @@ import {
 } from '@/infra/plugins/__test-helpers__/widget-abilities-registry';
 import { toWidgetDefinition } from '@/infra/plugins/widget-plugins/to-widget-definition';
 import { toDashboardCode } from '@/modules/analytics-composer/dashboard/dashboard-composer.js';
-import { translateWidgetsOptionsToJSON } from '@/modules/analytics-composer/nlq-v3-translator/shared/utils/translation-helpers.js';
+import { translateWidgetsOptionsToJSON } from '@/modules/analytics-composer/nlq-v3-translator/shared/utils/translate-widgets-options.js';
 import type { GenericDataOptions } from '@/types.js';
 
 import { sampleEcommerceDashboard } from '../../__mocks__/sample-ecommerce-dashboard.js';
@@ -751,6 +751,32 @@ describe('persistDashboardModelMiddleware', () => {
       type: UseDashboardModelActionType.WIDGETS_PANEL_LAYOUT_UPDATE,
       payload: layout,
     });
+  });
+
+  it('should patch the dashboard settings for UPDATE_ON_EVERY_CHANGE_UPDATE, keeping the others', async () => {
+    const restApi = { patchDashboard: vi.fn().mockResolvedValue(undefined) };
+    const action = {
+      type: UseDashboardModelActionType.UPDATE_ON_EVERY_CHANGE_UPDATE,
+      payload: false,
+    } as const;
+
+    const result = await persistDashboardModelMiddleware({
+      dashboardOid,
+      action,
+      restApi: restApi as never,
+      sharedMode: true,
+      appSettings: testAppSettings,
+      themeSettings: testThemeSettings,
+      widgetRegistry: builtInsOnly,
+      model: { settings: { autoUpdateOnFiltersChange: true, useAcceleration: true } } as never,
+    });
+
+    expect(restApi.patchDashboard).toHaveBeenCalledWith(
+      dashboardOid,
+      { settings: { autoUpdateOnFiltersChange: false, useAcceleration: true } },
+      true,
+    );
+    expect(result).toEqual(action);
   });
 
   it('should delete widgets for WIDGETS_DELETE', async () => {
@@ -1925,6 +1951,317 @@ describe('persistDashboardModelMiddleware', () => {
       });
 
       expect(await sentDataSourceOf(newWidget)).toMatchObject({ id: dashboardDataSource.id });
+    });
+  });
+
+  describe('filter widgets', () => {
+    // A widget read from a saved dashboard: its data source is complete.
+    const savedDataSource = {
+      title: 'Sample ECommerce',
+      type: 'elasticube',
+      id: 'localhost_aSampleIAAaECommerce',
+      address: 'LocalHost',
+    } as const;
+    const filterWidgetOf = (oid: string): WidgetModel => ({
+      ...widgetModelTranslator.fromWidgetProps({
+        id: oid,
+        widgetType: 'filter',
+        dataSource: savedDataSource,
+        attribute: DM.Commerce.AgeRange,
+        filterType: 'members',
+        isMultiselect: true,
+      }),
+      oid,
+    });
+
+    const prependedLayout = (widgetId: string): WidgetsPanelColumnLayout => ({
+      columns: [
+        {
+          widthPercentage: 100,
+          rows: [
+            { cells: [{ widgetId, widthPercentage: 100 }] },
+            { cells: [{ widgetId: 'existing', widthPercentage: 100 }] },
+          ],
+        },
+      ],
+    });
+
+    it('saves a filter widget update as its whole metadata and style with the legacy widget API', async () => {
+      const restApi = {
+        patchDashboard: vi.fn(),
+        addWidgetToDashboard: vi.fn(),
+        deleteWidgetFromDashboard: vi.fn(),
+        patchWidgetInDashboard: vi.fn(),
+        updateWidgetInDashboardLegacy: vi.fn().mockResolvedValue(undefined),
+      };
+      const update = {
+        filterWidget: {
+          dimensions: [
+            { attribute: DM.Commerce.AgeRange, filterType: 'members' as const },
+            { attribute: DM.Commerce.Gender, filterType: 'members' as const },
+          ],
+        },
+      };
+
+      const result = await persistDashboardModelMiddleware({
+        dashboardOid,
+        action: {
+          type: UseDashboardModelActionType.UPDATE_WIDGET,
+          payload: { widgetOid: 'fw', update },
+        },
+        restApi: restApi as never,
+        sharedMode: true,
+        appSettings: testAppSettings,
+        themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
+        model: {
+          oid: dashboardOid,
+          widgets: [filterWidgetOf('fw')],
+          widgetsOptions: {
+            fw: { partialDtoOptions: { style: { createdByCrossFiltering: true } } },
+          },
+        } as never,
+      });
+
+      expect(restApi.patchWidgetInDashboard).not.toHaveBeenCalled();
+      expect(restApi.updateWidgetInDashboardLegacy).toHaveBeenCalledTimes(1);
+      const [sentOid, sentWidgetOid, body, sentSharedMode] =
+        restApi.updateWidgetInDashboardLegacy.mock.calls[0];
+      expect([sentOid, sentWidgetOid, sentSharedMode]).toEqual([dashboardOid, 'fw', true]);
+      expect(Object.keys(body)).toEqual(['metadata', 'style']);
+      const dimensionItems = (body as WidgetDto).metadata.panels.find(
+        (panel) => panel.name === 'dimension',
+      )?.items;
+      expect(dimensionItems?.map(({ jaql }) => ('dim' in jaql ? jaql.dim : undefined))).toEqual([
+        DM.Commerce.AgeRange.expression,
+        DM.Commerce.Gender.expression,
+      ]);
+      // The mark kept in the widget options is written back with the style.
+      expect((body as WidgetDto).style).toMatchObject({ createdByCrossFiltering: true });
+
+      const { widgetDto } = (result as { payload: { widgetDto?: WidgetDto } }).payload;
+      expect(widgetDto?.metadata).toEqual((body as WidgetDto).metadata);
+      expect(widgetDto?.style).toEqual((body as WidgetDto).style);
+      expect(result).toMatchObject({
+        type: UseDashboardModelActionType.UPDATE_WIDGET,
+        payload: { widgetOid: 'fw', update },
+      });
+    });
+
+    it('saves a title of a filter widget update with the widget PATCH as well', async () => {
+      const restApi = {
+        patchDashboard: vi.fn(),
+        addWidgetToDashboard: vi.fn(),
+        deleteWidgetFromDashboard: vi.fn(),
+        patchWidgetInDashboard: vi.fn().mockResolvedValue(undefined),
+        updateWidgetInDashboardLegacy: vi.fn().mockResolvedValue(undefined),
+      };
+
+      await persistDashboardModelMiddleware({
+        dashboardOid,
+        action: {
+          type: UseDashboardModelActionType.UPDATE_WIDGET,
+          payload: {
+            widgetOid: 'fw',
+            update: { title: 'Filters', filterWidget: { filterType: 'condition' } },
+          },
+        },
+        restApi: restApi as never,
+        sharedMode: false,
+        appSettings: testAppSettings,
+        themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
+        model: { oid: dashboardOid, widgets: [filterWidgetOf('fw')] } as never,
+      });
+
+      expect(restApi.updateWidgetInDashboardLegacy).toHaveBeenCalledTimes(1);
+      expect(restApi.patchWidgetInDashboard).toHaveBeenCalledWith(
+        dashboardOid,
+        'fw',
+        { title: 'Filters' },
+        false,
+      );
+    });
+
+    it('logs a failed legacy write without failing the update', async () => {
+      const failure = new Error('forbidden');
+      const restApi = {
+        patchDashboard: vi.fn(),
+        addWidgetToDashboard: vi.fn(),
+        deleteWidgetFromDashboard: vi.fn(),
+        patchWidgetInDashboard: vi.fn(),
+        updateWidgetInDashboardLegacy: vi.fn().mockRejectedValue(failure),
+      };
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+      const result = await persistDashboardModelMiddleware({
+        dashboardOid,
+        action: {
+          type: UseDashboardModelActionType.UPDATE_WIDGET,
+          payload: { widgetOid: 'fw', update: { filterWidget: { filterType: 'condition' } } },
+        },
+        restApi: restApi as never,
+        sharedMode: false,
+        appSettings: testAppSettings,
+        themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
+        model: { oid: dashboardOid, widgets: [filterWidgetOf('fw')] } as never,
+      });
+      await vi.waitFor(() =>
+        expect(errorSpy).toHaveBeenCalledWith(
+          'Failed to update filter widget in dashboard:',
+          failure.message,
+        ),
+      );
+
+      expect(result.type).toBe(UseDashboardModelActionType.UPDATE_WIDGET);
+      errorSpy.mockRestore();
+    });
+
+    it('does not use the legacy widget API for a filter widget update of a widget that is not a filter widget', async () => {
+      const restApi = {
+        patchDashboard: vi.fn(),
+        addWidgetToDashboard: vi.fn(),
+        deleteWidgetFromDashboard: vi.fn(),
+        patchWidgetInDashboard: vi.fn(),
+        updateWidgetInDashboardLegacy: vi.fn(),
+      };
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+      const result = await persistDashboardModelMiddleware({
+        dashboardOid,
+        action: {
+          type: UseDashboardModelActionType.UPDATE_WIDGET,
+          payload: { widgetOid: 'w-a', update: { filterWidget: { filterType: 'condition' } } },
+        },
+        restApi: restApi as never,
+        sharedMode: false,
+        appSettings: testAppSettings,
+        themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
+        model: { oid: dashboardOid, widgets: [createWidgetModel('w-a')] } as never,
+      });
+
+      expect(restApi.updateWidgetInDashboardLegacy).not.toHaveBeenCalled();
+      expect((result.payload as { widgetDto?: WidgetDto }).widgetDto).toBeUndefined();
+      errorSpy.mockRestore();
+    });
+
+    it('saves no layout for a new filter widget: the server places it first in the top row', async () => {
+      const restApi = {
+        patchDashboard: vi.fn().mockRejectedValue(new Error('forbidden')),
+        addWidgetToDashboard: vi
+          .fn()
+          .mockImplementation((_oid: string, dto: WidgetDto) =>
+            Promise.resolve({ ...dto, oid: 'server-filter-oid' }),
+          ),
+        deleteWidgetFromDashboard: vi.fn().mockResolvedValue(undefined),
+      };
+
+      const result = await persistDashboardModelMiddleware({
+        dashboardOid,
+        action: {
+          type: UseDashboardModelActionType.ADD_WIDGET,
+          payload: {
+            widget: filterWidgetOf('temp-filter'),
+            widgetsPanelLayout: prependedLayout('temp-filter'),
+          },
+        },
+        restApi: restApi as never,
+        sharedMode: false,
+        appSettings: testAppSettings,
+        themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
+      });
+
+      expect(restApi.patchDashboard).not.toHaveBeenCalled();
+      expect(restApi.deleteWidgetFromDashboard).not.toHaveBeenCalled();
+      expect(result).toMatchObject({
+        type: UseDashboardModelActionType.ADD_WIDGET,
+        payload: {
+          widget: expect.objectContaining({ oid: 'server-filter-oid' }),
+          widgetsPanelLayout: prependedLayout('server-filter-oid'),
+        },
+      });
+    });
+
+    it('saves the layout of a new filter widget placed anywhere else', async () => {
+      const restApi = {
+        patchDashboard: vi.fn().mockResolvedValue(undefined),
+        addWidgetToDashboard: vi
+          .fn()
+          .mockImplementation((_oid: string, dto: WidgetDto) =>
+            Promise.resolve({ ...dto, oid: 'server-filter-oid' }),
+          ),
+        deleteWidgetFromDashboard: vi.fn().mockResolvedValue(undefined),
+      };
+      const appendedLayout = (widgetId: string): WidgetsPanelColumnLayout => ({
+        columns: [
+          {
+            widthPercentage: 100,
+            rows: [
+              { cells: [{ widgetId: 'existing', widthPercentage: 100 }] },
+              { cells: [{ widgetId, widthPercentage: 100 }] },
+            ],
+          },
+        ],
+      });
+
+      await persistDashboardModelMiddleware({
+        dashboardOid,
+        action: {
+          type: UseDashboardModelActionType.ADD_WIDGET,
+          payload: {
+            widget: filterWidgetOf('temp-filter'),
+            widgetsPanelLayout: appendedLayout('temp-filter'),
+          },
+        },
+        restApi: restApi as never,
+        sharedMode: false,
+        appSettings: testAppSettings,
+        themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
+      });
+
+      expect(restApi.patchDashboard).toHaveBeenCalledTimes(1);
+      const [, patch] = restApi.patchDashboard.mock.calls[0];
+      expect(JSON.stringify(patch.layout)).toContain('server-filter-oid');
+    });
+
+    it('removes any other new widget when its layout cannot be saved', async () => {
+      const failure = new Error('forbidden');
+      const restApi = {
+        patchDashboard: vi.fn().mockRejectedValue(failure),
+        addWidgetToDashboard: vi
+          .fn()
+          .mockImplementation((_oid: string, dto: WidgetDto) =>
+            Promise.resolve({ ...dto, oid: 'server-chart-oid' }),
+          ),
+        deleteWidgetFromDashboard: vi.fn().mockResolvedValue(undefined),
+      };
+
+      await expect(
+        persistDashboardModelMiddleware({
+          dashboardOid,
+          action: {
+            type: UseDashboardModelActionType.ADD_WIDGET,
+            payload: {
+              widget: createWidgetModel('temp-chart'),
+              widgetsPanelLayout: prependedLayout('temp-chart'),
+            },
+          },
+          restApi: restApi as never,
+          sharedMode: false,
+          appSettings: testAppSettings,
+          themeSettings: testThemeSettings,
+          widgetRegistry: builtInsOnly,
+        }),
+      ).rejects.toBe(failure);
+      expect(restApi.deleteWidgetFromDashboard).toHaveBeenCalledWith(
+        dashboardOid,
+        'server-chart-oid',
+        false,
+      );
     });
   });
 });

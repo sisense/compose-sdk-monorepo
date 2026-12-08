@@ -13,6 +13,11 @@ import type { PlannedWidget } from './types';
  * The plan is written as the widget's stored form and read back through the same translation a
  * saved widget goes through, so the new widget is what a reload would show.
  *
+ * The widget is a new filter widget like any other: it has no title of its own, and its
+ * `showTitle` is off. The setting is what makes the stored widget a labelled row of one dimension
+ * with the title bar hidden in view mode; a widget without it reads as one saved before several
+ * dimensions and keeps the single-control layout.
+ *
  * @param widget - The widget a plan describes.
  * @param id - The id of the new widget.
  * @returns The props of the filter widget.
@@ -26,7 +31,7 @@ export const plannedWidgetToProps = (widget: PlannedWidget, id: string): WidgetP
   // `WidgetDto` types more strictly, so the assertion is deliberate and stops at this boundary.
   const dto = {
     oid: id,
-    title: dimension.jaql.title,
+    title: '',
     desc: null,
     type: 'filter',
     subtype: 'filter',
@@ -37,7 +42,7 @@ export const plannedWidgetToProps = (widget: PlannedWidget, id: string): WidgetP
         ...(dimensionFilter ? [{ name: 'filters', items: [dimensionFilter] }] : []),
       ],
     },
-    style,
+    style: { ...style, showTitle: false },
   } as unknown as WidgetDto;
 
   return toWidgetProps(fromWidgetDto(dto));

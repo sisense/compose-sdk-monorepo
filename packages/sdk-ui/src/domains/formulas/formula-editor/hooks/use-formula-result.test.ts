@@ -23,6 +23,8 @@ describe('useFormulaResult', () => {
     });
 
     expect(result.current.isError).toBe(true);
+    // The failure itself, for the preview to say why.
+    expect(result.current.error).toBeInstanceOf(Error);
     expect(renders).toBeLessThan(10);
   });
 });

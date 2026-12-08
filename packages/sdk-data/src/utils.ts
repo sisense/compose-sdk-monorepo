@@ -74,9 +74,13 @@ export function secureRandom(): number {
 }
 
 /**
- * A more performant, but slightly bulkier, RFC4122v4 implementation. Performance is improved by minimizing calls to random()
- * Uses cryptographically secure random number generation.
+ * Generates a random short ID, such as a filter `guid`. This is not an RFC 4122 UUID: the result is
+ * uppercase hex digits with a `-` at every fifth index (5, 10, 15, …), for example
+ * `3F9A1-0C7E-B254-6D8A` at the default length. Uses cryptographically secure random numbers and
+ * keeps calls to the generator down by drawing several hex digits from each one.
  *
+ * @param len - Length of the generated ID, dashes included; `0` or omitted means 20.
+ * @returns The generated ID.
  * @internal
  */
 export const guidFast = function (len?: number) {
@@ -109,6 +113,13 @@ export const guidFast = function (len?: number) {
 /**
  * Function to separate list of filters from the provided relation and get logical relations for jaql.
  *
+ * @param filterRelations - A filter list, a filter relations tree, or `undefined`.
+ * @returns Both fields `undefined` for `undefined`, and the list as `filters` with no `relations`
+ *   for a filter list. For a relations tree, it works on a deep copy (the input is not mutated) and
+ *   returns the distinct filters the tree references, cascading filters expanded into their member
+ *   filters, plus the tree with each filter replaced by an `{ instanceid }` node holding its guid,
+ *   each cascading filter by an `AND` chain of its members, and `composeCode` dropped. The
+ *   returned filters are copies, not the input instances.
  * @internal
  */
 export const getFilterListAndRelationsJaql = (
@@ -188,6 +199,8 @@ export function isFilter(node: unknown): node is Filter {
 /**
  * Gets the name of the data source.
  *
+ * @param dataSource - A data source name, or a data source info object.
+ * @returns The name itself, or the `title` of a data source info object.
  * @internal
  */
 export function getDataSourceName(dataSource: DataSource): string {
@@ -223,6 +236,9 @@ export function encodeDataSourcePath(path: string): string {
 /**
  * Checks if the provided 'dataSource' is a data source info structure that contains more than just the data source name.
  *
+ * @param dataSource - A data source name, or a data source info object.
+ * @returns `true` when `dataSource` is an object carrying both `type` and `title`; `false` for a
+ *   plain name.
  * @internal
  */
 export function isDataSourceInfo(dataSource: DataSource): dataSource is DataSourceInfo {
@@ -232,6 +248,9 @@ export function isDataSourceInfo(dataSource: DataSource): dataSource is DataSour
 /**
  * Converts a JaqlDataSource to DataSource.
  *
+ * @param jaqlDataSource - The data source as a JAQL query describes it.
+ * @returns A data source info object with the same `id`, `address`, `title` and, when set,
+ *   `fullname`; its `type` is `live` when `live` is set and `elasticube` otherwise.
  * @internal
  */
 export function convertDataSource(jaqlDataSource: JaqlDataSource): DataSource {
@@ -247,6 +266,9 @@ export function convertDataSource(jaqlDataSource: JaqlDataSource): DataSource {
 /**
  * Converts a DataSource to a description of data source used in JAQL.
  *
+ * @param dataSource - A data source name, or a data source info object.
+ * @returns Only the `title` and the `live` flag, which is `true` for a `live` data source info and
+ *   `false` for anything else, including a plain name.
  * @internal
  */
 export function convertJaqlDataSource(dataSource: DataSource): JaqlDataSource {
@@ -264,6 +286,9 @@ export function convertJaqlDataSource(dataSource: DataSource): JaqlDataSource {
 /**
  * Converts a DataSource to JaqlDataSourceForDto.
  *
+ * @param dataSource - A data source name, or a data source info object.
+ * @returns For a data source info, its `title`, `live` flag, `id` (`''` when missing) and
+ *   `address`; for a plain name, only that name as `title` and an empty `id`.
  * @internal
  */
 export function convertJaqlDataSourceForDto(dataSource: DataSource): JaqlDataSourceForDto {
@@ -390,6 +415,10 @@ export const createFilterFromJaql = (
  * correctly. A greedy left-split would take `csv` as the column and drop the
  * real one — visible in derived names like `Days in csv`.
  *
+ * @param expression - A bracketed column expression, for example `[Commerce.Revenue]`. The first
+ *   and last characters are dropped as brackets without being checked.
+ * @returns The `table` (everything before the last dot) and the `column` (everything after it,
+ *   with a `(Calendar)` suffix removed); `column` is `''` when the expression has no dot.
  * @internal
  */
 export function parseExpression(expression: string) {
@@ -411,6 +440,9 @@ export function parseExpression(expression: string) {
 /**
  * Retrieves the table value from the attribute.
  *
+ * @param attribute - The attribute whose expression to parse.
+ * @returns The table part of the attribute's expression, for example `Commerce` for
+ *   `[Commerce.Revenue]`.
  * @internal
  */
 export function getTableNameFromAttribute(attribute: Attribute) {
@@ -420,6 +452,9 @@ export function getTableNameFromAttribute(attribute: Attribute) {
 /**
  * Retrieves the column value from the attribute.
  *
+ * @param attribute - The attribute whose expression to parse.
+ * @returns The column part of the attribute's expression, for example `Revenue` for
+ *   `[Commerce.Revenue]`, or `''` when the expression has no dot.
  * @internal
  */
 export function getColumnNameFromAttribute(attribute: Attribute) {
@@ -447,6 +482,15 @@ export function getSortType(jaqlSort: `${JaqlSortDirection}` | undefined): SortD
 /**
  * Creates an attribute or level attribute from the provided parameters.
  *
+ * A datetime `dataType` gives a level attribute at `granularity` (years when unset), formatted
+ * with `format` or the granularity's default format. Any other type gives a numeric attribute
+ * when `dataType` is empty or numeric, and a text attribute otherwise. The attribute is named
+ * after the column part of `expression` and titled `title`, or the column name when unset.
+ * `sort` is a JAQL direction: `asc` sorts ascending and any other non-empty value descending.
+ * `panel` is kept only when it is `columns`.
+ *
+ * @param params - The attribute definition, usually read from a JAQL object; each field is
+ *   described on its type.
  * @returns Attribute or level attribute.
  * @internal
  */
@@ -533,6 +577,14 @@ export const createAttributeHelper = ({
 /**
  * Creates a measure from the provided parameters.
  *
+ * The aggregated attribute is built by {@link createAttributeHelper} from the same fields, so
+ * `format` also becomes its datetime format. `agg` is a JAQL aggregation such as `sum` or
+ * `countduplicates`; an unknown one, and `stdevp`, `varp` and `mode`, fall back to sum. The
+ * measure is named `title`, or the aggregation and the column name when unset, for example
+ * `sum Revenue`.
+ *
+ * @param params - The measure definition, usually read from a JAQL object; each field is
+ *   described on its type.
  * @returns Measure.
  * @internal
  */
@@ -589,7 +641,15 @@ export const createMeasureHelper = ({
 };
 
 /**
- * @returns Measure.
+ * Creates a measure that aggregates the given attribute with the given aggregation type, using
+ * the matching `measureFactory` builder. An aggregation type it does not recognise falls back to
+ * `sum`.
+ *
+ * @param agg - Aggregation type.
+ * @param attribute - Attribute to aggregate.
+ * @param updatedTitle - Measure name.
+ * @param format - Numeral.js format string.
+ * @returns The measure.
  * @internal
  */
 export function createMeasureByAggType(
@@ -630,6 +690,15 @@ export function createMeasureByAggType(
         updatedTitle,
         format,
       );
+
+    case AggregationTypes.StandardDeviationPop:
+      return measureFactory.stdevp(attribute, updatedTitle, format);
+
+    case AggregationTypes.VariancePop:
+      return measureFactory.varp(attribute, updatedTitle, format);
+
+    case AggregationTypes.Mode:
+      return measureFactory.mode(attribute, updatedTitle, format);
 
     default:
       return measureFactory.sum(attribute, updatedTitle, format);
@@ -786,6 +855,8 @@ export const createCalculatedAttributeHelper = (
  *
  * @param jaql - The JAQL object.
  * @param datetimeFormat - The datetime format.
+ * @param panel - Widget panel the element is placed in; only a plain attribute keeps it, and only
+ *   when it is `columns`. Filters, formulas and measures ignore it.
  * @returns The created dimensional element.
  * @internal
  */

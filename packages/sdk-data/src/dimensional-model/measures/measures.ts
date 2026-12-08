@@ -75,6 +75,8 @@ export abstract class AbstractMeasure extends DimensionalElement {
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns The base element fields plus `sort`, and `format` when one is set.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -285,6 +287,9 @@ export class DimensionalBaseMeasure extends AbstractMeasure implements BaseMeasu
 
   /**
    * Gets the element's ID.
+   *
+   * @returns The attribute expression and the aggregation joined by `_`, for example
+   *   `[Commerce.Revenue]_sum`.
    */
   get id(): string {
     return `${this.attribute.expression}_${this.aggregation}`;
@@ -292,6 +297,9 @@ export class DimensionalBaseMeasure extends AbstractMeasure implements BaseMeasu
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns The serialized measure, including its `aggregation` and its serialized
+   *   `attribute`.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -338,6 +346,10 @@ export class DimensionalBaseMeasure extends AbstractMeasure implements BaseMeasu
 }
 
 /**
+ * Checks whether a value is a {@link DimensionalBaseMeasure}, by its serializable tag.
+ *
+ * @param v - The value to check.
+ * @returns `true` when `v` is tagged `DimensionalBaseMeasure`, otherwise `false`.
  * @internal
  */
 export const isDimensionalBaseMeasure = (v: AnyObject): v is DimensionalBaseMeasure => {
@@ -601,7 +613,7 @@ export const getDefaultDateMeasureFormat = (measure: AnyObject): string => {
 /**
  * Stands for a Calculated Measure.
  *
- * @see {https://developer.sisense.com/guides/querying/useJaql/#step-7-adding-a-formula}
+ * @see https://developer.sisense.com/guides/querying/useJaql/#step-7-adding-a-formula
  * @internal
  */
 export class DimensionalCalculatedMeasure extends AbstractMeasure implements CalculatedMeasure {
@@ -724,6 +736,8 @@ export class DimensionalCalculatedMeasure extends AbstractMeasure implements Cal
 
   /**
    * Gets the element's ID.
+   *
+   * @returns The measure's formula expression.
    */
   get id(): string {
     return this.expression;
@@ -731,6 +745,9 @@ export class DimensionalCalculatedMeasure extends AbstractMeasure implements Cal
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns The serialized measure, including its `expression`, its `context` with every
+   *   serializable operand serialized, and its `datatype` when one is set.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -822,6 +839,8 @@ export class DimensionalMeasureTemplate extends AbstractMeasure implements Measu
 
   /**
    * Gets the element's ID.
+   *
+   * @returns The attribute expression followed by `_*`, for example `[Commerce.Revenue]_*`.
    */
   get id(): string {
     return `${this.attribute.expression}_*`;
@@ -829,6 +848,8 @@ export class DimensionalMeasureTemplate extends AbstractMeasure implements Measu
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns The serialized template, including its serialized `attribute`.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -880,6 +901,8 @@ export class DimensionalMeasureTemplate extends AbstractMeasure implements Measu
    * Gets the JAQL representation of this instance.
    *
    * @param nested - Defines whether the JAQL is nested within parent JAQL statement or a root JAQL element.
+   * @returns The JAQL of the sum of the attribute, with this template's format and sort; only
+   *   the inner `jaql` object when `nested` is `true`.
    */
   jaql(nested?: boolean): any {
     return this.sum(this._format).sort(this._sort).jaql(nested);
@@ -889,6 +912,8 @@ export class DimensionalMeasureTemplate extends AbstractMeasure implements Measu
    * Gets an {@link Measure} defined with sum aggregation.
    *
    * @param format - Optional format to apply on the resulting {@link Measure}.
+   * @returns A base measure summing the attribute, named `sum <attribute name>` and
+   *   carrying this template's sort (not its format).
    */
   sum(format?: string): Measure {
     return m.sum(this.attribute, undefined, format).sort(this._sort);
@@ -898,6 +923,8 @@ export class DimensionalMeasureTemplate extends AbstractMeasure implements Measu
    * Gets an {@link Measure} defined with average aggregation.
    *
    * @param format - Optional format to apply on the resulting {@link Measure}.
+   * @returns A base measure averaging the attribute, named `avg <attribute name>` and
+   *   carrying this template's sort (not its format).
    */
   average(format?: string): Measure {
     return m.average(this.attribute, undefined, format).sort(this._sort);
@@ -907,6 +934,8 @@ export class DimensionalMeasureTemplate extends AbstractMeasure implements Measu
    * Gets an {@link Measure} defined with median aggregation.
    *
    * @param format - Optional format to apply on the resulting {@link Measure}.
+   * @returns A base measure taking the attribute's median, named `median <attribute name>`
+   *   and carrying this template's sort (not its format).
    */
   median(format?: string): Measure {
     return m.median(this.attribute, undefined, format).sort(this._sort);
@@ -916,6 +945,8 @@ export class DimensionalMeasureTemplate extends AbstractMeasure implements Measu
    * Gets an {@link Measure} defined with min aggregation.
    *
    * @param format - Optional format to apply on the resulting {@link Measure}.
+   * @returns A base measure taking the attribute's minimum, named `min <attribute name>` and
+   *   carrying this template's sort (not its format).
    */
   min(format?: string): Measure {
     return m.min(this.attribute, undefined, format).sort(this._sort);
@@ -925,6 +956,8 @@ export class DimensionalMeasureTemplate extends AbstractMeasure implements Measu
    * Gets an {@link Measure} defined with max aggregation.
    *
    * @param format - Optional format to apply on the resulting {@link Measure}.
+   * @returns A base measure taking the attribute's maximum, named `max <attribute name>` and
+   *   carrying this template's sort (not its format).
    */
   max(format?: string): Measure {
     return m.max(this.attribute, undefined, format).sort(this._sort);
@@ -934,6 +967,8 @@ export class DimensionalMeasureTemplate extends AbstractMeasure implements Measu
    * Gets an {@link Measure} defined with count aggregation.
    *
    * @param format - Optional format to apply on the resulting {@link Measure}.
+   * @returns A base measure counting the attribute's values, duplicates included, named
+   *   `count <attribute name>` and carrying this template's sort (not its format).
    */
   count(format?: string): Measure {
     return m.count(this.attribute, undefined, format).sort(this._sort);
@@ -943,6 +978,8 @@ export class DimensionalMeasureTemplate extends AbstractMeasure implements Measu
    * Gets an {@link Measure} defined with count distinct aggregation.
    *
    * @param format - Optional format to apply on the resulting {@link Measure}.
+   * @returns A base measure counting the attribute's distinct values, named
+   *   `countDistinct <attribute name>` and carrying this template's sort (not its format).
    */
   countDistinct(format?: string): Measure {
     return m.countDistinct(this.attribute, undefined, format).sort(this._sort);
@@ -950,6 +987,10 @@ export class DimensionalMeasureTemplate extends AbstractMeasure implements Measu
 }
 
 /**
+ * Checks whether a value is a {@link DimensionalMeasureTemplate}, by its serializable tag.
+ *
+ * @param v - The value to check.
+ * @returns `true` when `v` is tagged `DimensionalMeasureTemplate`, otherwise `false`.
  * @internal
  */
 export const isDimensionalMeasureTemplate = (v: AnyObject): v is DimensionalMeasureTemplate => {
@@ -957,7 +998,15 @@ export const isDimensionalMeasureTemplate = (v: AnyObject): v is DimensionalMeas
 };
 
 /**
+ * Creates a measure from its serialized JSON form, or from a legacy JAQL-like object that
+ * uses `dim`, `agg` and `formula` instead of `attribute`, `aggregation` and `expression`.
+ *
  * @param json - The JSON object to create a measure from.
+ * @returns A {@link DimensionalCalculatedMeasure} when `json` has an expression or formula
+ *   and a context, a {@link DimensionalMeasureTemplate} when its aggregation is `*` or its type
+ *   is a measure template, otherwise a {@link DimensionalBaseMeasure}.
+ * @throws TranslatableError when `json` matches no measure kind, or describes a base measure or
+ *   template with no attribute to aggregate.
  * @internal
  */
 export function createMeasure(json: any): Measure | BaseMeasure {

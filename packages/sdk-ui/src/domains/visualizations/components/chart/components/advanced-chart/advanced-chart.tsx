@@ -73,9 +73,16 @@ const UnretryableFailureReporter = (props: UnretryableFailureReporterProps) => {
 };
 
 /**
+ * Renders a cartesian chart that has trend or forecast measures.
  *
- * @param props
- * @returns
+ * It adds the trend and forecast measures to the chart's values and renders a regular chart. When
+ * that fails, it retries without the trend and forecast measures the error names. If that fails too
+ * with a single analytics-function error, it renders a regular chart from the props as given; any
+ * other failure is passed to the chart's own error boundary. A change of data
+ * options or filters after a failure starts the retries over.
+ *
+ * @param props - The chart props; `dataSet` must be a data source.
+ * @returns The chart wrapped in its retry error boundaries.
  */
 export const AdvancedChart = (props: RegularChartProps) => {
   const [refreshCounter, setRefreshCounter] = useState(0);

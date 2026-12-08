@@ -16,6 +16,7 @@ import { prepareSunburstOptions } from '../translations/sunburst/sunburst-option
  * @param dataOptions - Chart data options.
  * @param translate - Translation function.
  * @param themeSettings - Theme settings.
+ * @returns The Highcharts sunburst options, with an always empty alerts list.
  */
 export const getSunburstChartOptions = (
   chartData: CategoricalChartData,

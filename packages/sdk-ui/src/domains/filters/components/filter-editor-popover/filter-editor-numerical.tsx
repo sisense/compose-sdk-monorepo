@@ -56,6 +56,16 @@ const getSelectedSection = (filter: Filter | null) => {
   return FilterSections.CONDITION;
 };
 
+/**
+ * Whether the section picks from the list of members ("All" or a members list).
+ * The multi-select toggle applies only there, so other sections hide it.
+ *
+ * @param section - The selected section, `null` before one is chosen.
+ * @returns `true` if the multi-select toggle should be shown for the section.
+ */
+const isListSection = (section: FilterSections | null) =>
+  section === null || section === FilterSections.ALL || section === FilterSections.MEMBERS;
+
 type FilterEditorNumericalProps = {
   filter: Filter;
   onChange?: (filter: Filter | null) => void;
@@ -132,7 +142,7 @@ export const FilterEditorNumerical = (props: FilterEditorNumericalProps) => {
           onChange={handleIncludeAllSectionChange}
         />
 
-        {showMultiselectToggle && (
+        {showMultiselectToggle && isListSection(selectedSection) && (
           <MultiSelectControl enabled={multiSelectEnabled} onChange={setMultiSelectEnabled} />
         )}
       </Stack>

@@ -10,6 +10,12 @@ import type { ChartData } from '@/domains/visualizations/core/chart-data/types.j
 
 import { CALENDAR_HEATMAP_DATA_TYPE } from './constants.js';
 
+/**
+ * One day of a calendar heatmap: the calendar date, its measure value and how it is drawn.
+ * `value` is `undefined` when the measure is missing or `NaN` for that day; `color` is the
+ * color carried by the value cell of the query result, if any; and `blur` marks a day that is
+ * dimmed because highlight filters exclude it.
+ */
 export type CalendarHeatmapDataValue = {
   date: Date;
   value?: number;
@@ -17,6 +23,9 @@ export type CalendarHeatmapDataValue = {
   color?: string;
 };
 
+/**
+ * Chart data of a calendar heatmap: one entry per data table row, in the row order of the table.
+ */
 export type CalendarHeatmapChartData = {
   type: 'calendar-heatmap';
   values: CalendarHeatmapDataValue[];
@@ -32,6 +41,9 @@ export type CalendarHeatmapChartData = {
  * Precondition: `value` must represent UTC midnight (e.g. "2024-01-15T00:00:00Z" or an equivalent
  * timestamp). Passing a local-midnight Date from a positive-offset timezone (UTC+N) will return the
  * previous calendar day.
+ *
+ * @param value - UTC-midnight date as an ISO string, epoch milliseconds or a `Date`.
+ * @returns A new `Date` at local midnight of the same calendar day.
  */
 function toLocalCalendarDate(value: string | number | Date): Date {
   const d = new Date(value);

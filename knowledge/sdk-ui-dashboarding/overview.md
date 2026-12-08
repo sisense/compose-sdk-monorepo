@@ -17,17 +17,17 @@ one per-dashboard store whose `DashboardController` is handed to hosts and modul
 
 ## Entry point
 
-| What        | Where                                                                                                                                                                                   |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Barrel      | `packages/sdk-ui/src/domains/dashboarding/index.ts` — components, composed hook, persistence manager, hooks, types                                                                      |
-| Components  | `Dashboard` — `dashboard.tsx:77`; `DashboardById` — `dashboard-by-id.tsx:48` (both wrapped in `asSisenseComponent`)                                                                     |
-| Composition | `useComposedDashboard` — `use-composed-dashboard.tsx:647`; `useComposedDashboardInternal` — `:247`                                                                                      |
-| Model       | sub-barrel `dashboard-model/index.ts`; reducer under `dashboard-model/use-dashboard-model/`                                                                                             |
-| Persistence | `DashboardPersistenceManager` — `persistence/types.ts:18`; persistence port — `state/persistence-port.ts:96`; per-family strategies — `hooks/widget-persistence-strategies/index.ts:36` |
-| State       | `DashboardController` — `state/controller.ts:57`; runtime `useDashboardRuntime` — `state/use-dashboard-runtime.ts:132`                                                                  |
-| Module      | `DASHBOARD_MODULE_NAME = 'dashboard'` — `dashboard-module/dashboard-module.ts:6`                                                                                                        |
-| Defaults    | `DEFAULT_DASHBOARD_CONFIG`, `DEFAULT_DASHBOARD_BY_ID_CONFIG` — `constants.ts`                                                                                                           |
-| Theme       | `useDashboardTheme` (@alpha) — `use-dashboard-theme.tsx:57`                                                                                                                             |
+| What        | Where                                                                                                                                                                                                                                                         |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Barrel      | `packages/sdk-ui/src/domains/dashboarding/index.ts` — components, composed hook, persistence manager, hooks, types                                                                                                                                            |
+| Components  | `Dashboard` — `dashboard.tsx#Dashboard`; `DashboardById` — `dashboard-by-id.tsx#DashboardById` (both wrapped in `asSisenseComponent`)                                                                                                                         |
+| Composition | `useComposedDashboard` — `dashboarding/use-composed-dashboard.tsx#useComposedDashboard`; `useComposedDashboardInternal` — `dashboarding/use-composed-dashboard.tsx#useComposedDashboardInternal`                                                              |
+| Model       | sub-barrel `dashboard-model/index.ts`; reducer under `dashboard-model/use-dashboard-model/`                                                                                                                                                                   |
+| Persistence | `DashboardPersistenceManager` — `persistence/types.ts#DashboardPersistenceManager`; persistence port — `state/persistence-port.ts#createPersistenceManagerPort`; per-family strategies — `hooks/widget-persistence-strategies/index.ts#persistenceStrategyOf` |
+| State       | `DashboardController` — `state/controller.ts#DashboardController`; runtime `useDashboardRuntime` — `state/use-dashboard-runtime.ts#useDashboardRuntime`                                                                                                       |
+| Module      | `DASHBOARD_MODULE_NAME = 'dashboard'` — `dashboard-module/dashboard-module.ts#DASHBOARD_MODULE_NAME`                                                                                                                                                          |
+| Defaults    | `DEFAULT_DASHBOARD_CONFIG`, `DEFAULT_DASHBOARD_BY_ID_CONFIG` — `constants.ts`                                                                                                                                                                                 |
+| Theme       | `useDashboardTheme` (@alpha) — `use-dashboard-theme.tsx#useDashboardTheme`                                                                                                                                                                                    |
 
 Public-API level is decided per symbol by which barrel re-exports it: `public.ts`, `beta.ts` or
 `alpha.ts` under `packages/sdk-ui/src/public-api/`, or the barrel of a non-public entry point
@@ -75,11 +75,11 @@ service through `@sisense/sdk-ui-preact/internal`), and `getDashboardModel` and
    so their output is what `Dashboard` renders but never feeds back into the hook's gating.
    See [composed-dashboard](./composed-dashboard.md) and [dashboard-module](./dashboard-module.md).
 2. **Config defaults are applied in `Dashboard`, not in the hook.** `useDefaults` runs twice in
-   `dashboard.tsx:96` and `:296`; the hook receives the raw prop config and gates
+   `dashboarding/dashboard.tsx#config` and `#composedConfigWithDefaults`; the hook receives the raw prop config and gates
    duplicate/rename/download on it. `header` and `tabbers` are deliberately outside
-   `DEFAULT_DASHBOARD_CONFIG` (`constants.ts:11`). For `DashboardById` precedence is
+   `DEFAULT_DASHBOARD_CONFIG` (`constants.ts#DEFAULT_DASHBOARD_CONFIG`). For `DashboardById` precedence is
    `code defaults → asPermissionDerivedConfig(userAuth) → props`
-   (`dashboard-model-translator.ts:51`). See [dashboard-components](./dashboard-components.md)
+   (`dashboard-model-translator.ts#toDashboardProps`). See [dashboard-components](./dashboard-components.md)
    and [dashboard-model](./dashboard-model.md).
 3. **Batch edit mode disables immediate-persist features.** With `applyChangesAsBatch.enabled`
    (default `true`), layout changes and deletions are buffered in a view-only layout override
@@ -88,10 +88,11 @@ service through `@sisense/sdk-ui-preact/internal`), and `getDashboardModel` and
    See [editable-layout](./editable-layout.md) and [widget-actions](./widget-actions.md).
 4. **Two persistence paths, chosen by event kind.** Of the `DashboardChangeEvent` types,
    `DashboardById` routes only `'filters/updated'` and `'widgetsPanel/layout/updated'` through
-   the reducer (`use-dashboard-model-utils.ts:13`), and a layout update that drops widgets also deletes them on the server; per-widget writes (duplicate, rename,
-   scroller, column widths, custom options, convert-filter-to-widget adds) go through the store's persistence port to
-   `DashboardPersistenceManager` (adds awaited, updates fire-and-forget with `console.error`). The reducer path runs the persist middleware
-   **before** dispatch (`use-dashboard-persistence.ts:181`), so REST bodies are built from the
+   the reducer (`use-dashboard-model-utils.ts#dashboardChangeEventToUseDashboardModelAction`), and a layout update that drops widgets also deletes them on the server; per-widget writes (duplicate, rename,
+   scroller, column widths, custom options, filter widget dimensions and types, convert-filter-to-widget and selection adds) go through the store's persistence port to
+   `DashboardPersistenceManager` (adds awaited, updates fire-and-forget with `console.error`); a filter widget update is
+   written whole through the legacy widget API, which saves the current user's own copy, so it persists for every role. The reducer path runs the persist middleware
+   **before** dispatch (`use-dashboard-persistence.ts#processedAction`), so REST bodies are built from the
    pre-reducer snapshot and there is no reducer-level optimistic insert. See
    [dashboard-model-reducer](./dashboard-model-reducer.md) and
    [persistence-manager](./persistence-manager.md).
@@ -101,21 +102,21 @@ service through `@sisense/sdk-ui-preact/internal`), and `getDashboardModel` and
    outside `WidgetModel` and must be re-projected onto the DTO on add/duplicate. See
    [dashboard-model](./dashboard-model.md) and [persistence-manager](./persistence-manager.md).
 6. **Filter identity is `config.guid`** across the domain: common filters reuse the guid of an
-   existing same-attribute filter (`common-filters/utils.ts:52`), filter-widget writes replace
+   existing same-attribute filter (`common-filters/utils.ts#guid`), filter-widget writes replace
    under a guid, cascading reassembly keys on the original guid; JTD-generated filters get fresh
    guids on purpose because they target another dashboard. Continues
    [sdk-data filter relations](../sdk-data/filter-relations.md). See
    [common-filters](./common-filters.md) and [jump-to-dashboard](./jump-to-dashboard.md).
-7. **WAT authentication disables persistence** (`use-dashboard-model-utils.ts:39`) and forces
+7. **WAT authentication disables persistence** (`use-dashboard-model-utils.ts#checkPersistenceSupport`) and forces
    per-widget GETs on load. See [dashboard-model](./dashboard-model.md).
 8. **Persistence identity churn no longer drops pending widget updates.** `DashboardById` still
-   memoises the manager on `dispatchChanges` (`dashboard-by-id.tsx:71-74`), which changes with
-   the local dashboard (`use-dashboard-persistence.ts:198-208`), but the store's persistence port
+   memoises the manager on `dispatchChanges` (`dashboard-by-id.tsx#persistence`), which changes with
+   the local dashboard (`use-dashboard-persistence.ts#persistentDispatch`), but the store's persistence port
    reads the manager at write time, so a debounced update is written through the manager current
    when it flushes. A registry change does not re-create the manager either:
    `useDashboardPersistence` takes the stable registry root (`useWidgetDefinitionRegistryRoot`,
-   `use-dashboard-persistence.ts:160`), never the view, and so does the dashboard runtime
-   (`use-dashboard-runtime.ts:144`); the root is the one registry of its mount point, which the
+   `use-dashboard-persistence.ts#widgetRegistry`), never the view, and so does the dashboard runtime
+   (`use-dashboard-runtime.ts#widgetRegistry`); the root is the one registry of its mount point, which the
    provider keeps for its lifetime. See [dashboard-controller](./dashboard-controller.md) and
    [persistence-manager](./persistence-manager.md).
 9. **One source of truth per dashboard.** The store document (raw, undecorated) is what the
@@ -125,7 +126,7 @@ service through `@sisense/sdk-ui-preact/internal`), and `getDashboardModel` and
 
 ## Known deviations from repo patterns
 
-Recorded so nobody copies them; each concept doc carries the `file:line`.
+Recorded so nobody copies them; each concept doc cites the symbol (`file#Symbol`).
 
 - `'jump-to-dashboard-menu'` is a bare string literal repeated in five files instead of a
   `MenuIds` entry.

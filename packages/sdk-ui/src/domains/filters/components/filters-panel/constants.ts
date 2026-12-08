@@ -43,6 +43,9 @@ export const DEFAULT_FILTERS_PANEL_CONFIG: DeepRequired<FiltersPanelConfig> = {
     expandFilter: {
       visible: true,
     },
+    toggleUpdateOnEveryChange: {
+      enabled: false,
+    },
   },
 };
 

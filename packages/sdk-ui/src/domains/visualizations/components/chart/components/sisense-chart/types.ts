@@ -13,22 +13,40 @@ import type {
   ScatterDataPoint,
 } from '@/types.js';
 
+/**
+ * Handler for a selection of several data points (a drag-select on the chart).
+ *
+ * @param points - The selected data points.
+ * @param nativeEvent - The mouse event that ended the selection.
+ */
 export type SisenseChartDataPointsEventHandler = (
   points: SisenseChartDataPoint[],
   nativeEvent: MouseEvent,
 ) => void;
 
+/**
+ * A data point of any chart type that {@link SisenseChartProps} renders.
+ */
 export type SisenseChartDataPoint =
   | DataPoint
   | ScatterDataPoint
   | BoxplotDataPoint
   | CalendarHeatmapDataPoint;
 
+/**
+ * Handler for an event on one data point, such as a click or a context menu.
+ *
+ * @param point - The data point.
+ * @param nativeEvent - The pointer event.
+ */
 export type SisenseChartDataPointEventHandler = (
   point: SisenseChartDataPoint,
   nativeEvent: PointerEvent,
 ) => void;
 
+/**
+ * Props of the `SisenseChart` component.
+ */
 export interface SisenseChartProps {
   chartType: SisenseChartType;
   chartData: ChartData;
@@ -50,6 +68,9 @@ export interface SisenseChartProps {
   };
 }
 
+/**
+ * The chart types that the `SisenseChart` component renders.
+ */
 export type SisenseChartType =
   | CartesianChartType
   | CategoricalChartType

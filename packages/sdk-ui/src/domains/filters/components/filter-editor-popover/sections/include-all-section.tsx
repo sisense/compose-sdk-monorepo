@@ -1,10 +1,15 @@
 import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import styled from '@emotion/styled';
 import type { Filter } from '@sisense/sdk-data';
 import { filterFactory } from '@sisense/sdk-data';
 
 import { SelectableSection } from '../common/selectable-section.js';
+
+const IncludeAllLabel = styled.span`
+  cursor: pointer;
+`;
 
 type IncludeAllSectionProps = {
   filter: Filter;
@@ -23,9 +28,7 @@ export const IncludeAllSection = ({ filter, selected, onChange }: IncludeAllSect
   return (
     <SelectableSection selected={selected} onSelect={handleSelect} aria-label="Include all section">
       {(select) => (
-        <span style={{ cursor: 'pointer' }} onClick={select}>
-          {t('filterEditor.labels.includeAll')}
-        </span>
+        <IncludeAllLabel onClick={select}>{t('filterEditor.labels.includeAll')}</IncludeAllLabel>
       )}
     </SelectableSection>
   );

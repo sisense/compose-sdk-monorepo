@@ -344,6 +344,36 @@ describe('FilterEditorNumerical', () => {
     expect(multiSelectSwitch).not.toBeInTheDocument();
   });
 
+  it('should hide multi-select toggle for a filter that is not a list of members', async () => {
+    setup(
+      <SisenseContextProvider {...contextProviderProps}>
+        <FilterEditorNumerical
+          filter={filterFactory.between(DM.Commerce.CategoryID, 1, 5)}
+          onChange={filterChangeHandlerMock}
+        />
+      </SisenseContextProvider>,
+    );
+    await screen.findByLabelText('Numeric range section');
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+  });
+
+  it('should keep multi-select toggle state while the range section is selected', async () => {
+    const { user } = setup(
+      <SisenseContextProvider {...contextProviderProps}>
+        <FilterEditorNumerical filter={includeAllFilter} onChange={filterChangeHandlerMock} />
+      </SisenseContextProvider>,
+    );
+    await user.click(await screen.findByRole('switch'));
+
+    const rangeSection = await screen.findByLabelText('Numeric range section');
+    await user.click(within(rangeSection).getByLabelText('Select button'));
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+
+    const membersSection = await screen.findByLabelText('Members section');
+    await user.click(within(membersSection).getByLabelText('Select button'));
+    expect(await screen.findByRole('switch')).not.toBeChecked();
+  });
+
   it('should change filter to "between" filter', async () => {
     const initialFilter = includeAllFilter;
     const { user } = setup(

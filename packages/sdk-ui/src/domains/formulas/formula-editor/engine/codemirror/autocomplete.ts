@@ -19,10 +19,13 @@ import {
   type ViewUpdate,
 } from '@codemirror/view';
 
-import { FX_ICON_STROKE_WIDTH, FX_ICON_STROKES } from '../../components/icons';
+import { FX_ICON_STROKE_WIDTH, FX_ICON_STROKES, FX_ICON_VIEW_BOX } from '../../components/icons';
 import { FORMULA_KEYWORDS } from '../../core/client-validation';
 import { COLUMN_TYPE_ICON_SHAPES, columnTypeIconKey } from '../../core/column-type-icons';
+import { fieldTokens, readFormulaToken } from '../../core/formula-highlight';
+import { callArguments, takesBoolean } from '../../core/function-catalog';
 import type { FormulaColumn, FunctionEntry, SharedFormula } from '../../types';
+import { findEnclosingCall } from './signature-hint';
 
 /**
  * What the suggestions offer besides the functions, as the right panel lists them, and the token a
@@ -150,8 +153,29 @@ const fitList = (getSpace: () => Rect) => {
 };
 
 /**
+ * Whether a position sits inside a text value, the line read as the editor reads it.
+ *
+ * @param text - The line.
+ * @param at - The position within it.
+ * @returns Whether a text value opened before the position is still open at it.
+ */
+function inTextValue(text: string, at: number): boolean {
+  // One character past the position: a text value still open there runs on through it.
+  const upTo = `${text.slice(0, at)} `;
+  for (let pos = 0; pos < at; ) {
+    const { kind, end } = readFormulaToken(upTo, pos);
+    if (kind === 'string' && end > at) return true;
+    pos = end;
+  }
+  return false;
+}
+
+/**
  * Context-aware autocomplete for the JAQL formula language, offering what the prototype offers.
+ * - Inside a text value: nothing.
  * - Inside a `[ ... ]` token: columns and shared formulas.
+ * - In an argument that takes `TRUE` or `FALSE`: those of the two that start with what was typed,
+ *   or, when neither does, the list below.
  * - Elsewhere: functions, columns and shared formulas (substring match; a word of the language,
  *   such as `END`, matches only a function of that very name).
  *
@@ -183,10 +207,17 @@ export function jaqlAutocomplete(
     const suggestions = getSuggestions();
     const catalog = getCatalog();
 
-    // Inside a bracket token?
-    const bracket = context.matchBefore(/\[[^\]\n]*/);
+    // A text value holds no names: `LEN('[Sa` offers none.
+    const line = context.state.doc.lineAt(context.pos);
+    const at = context.pos - line.from;
+    if (inTextValue(line.text, at)) return null;
+
+    // Inside a bracket token, read as the editor reads it: `[Sales [EU] R` is still one token.
+    const bracket = fieldTokens(line.text).find(
+      ({ from, to, closed }) => from < at && (closed ? at < to : at <= to),
+    );
     if (bracket) {
-      const typedInBracket = bracket.text.slice(1);
+      const typedInBracket = line.text.slice(bracket.from + 1, at);
       const lower = typedInBracket.toLowerCase();
       const options = tokenOptions(
         suggestions,
@@ -194,17 +225,27 @@ export function jaqlAutocomplete(
         typedInBracket,
         true,
       );
-      return { from: bracket.from, options, filter: false };
+      // A pick replaces the whole token, its part past the caret too: up to its `]`, which the pick
+      // takes in.
+      const to = bracket.closed ? line.from + bracket.to - 1 : context.pos;
+      return { from: line.from + bracket.from, to, options, filter: false };
     }
 
     // A bare word -> functions, columns and shared formulas
     const word = context.matchBefore(/[A-Za-z_][A-Za-z0-9_]*/);
-    if (!word || (word.from === word.to && !context.explicit)) return null;
-    const typed = word.text.toLowerCase();
+    const typed = word?.text.toLowerCase() ?? '';
     // A word of the language is complete as typed: only a function of that very name is offered (CASE
     // is also a function), never a column or shared formula, or Enter after `END` would put in
-    // `EndsWith()`, `[Gender]`, or `[End]` from a column of that name.
+    // `EndsWith()`, `[Gender]`, or `[End]` from a column of that name. `TRUE` typed is one too.
     const keyword = FORMULA_KEYWORDS.has(typed);
+    if ((word || context.explicit) && !keyword) {
+      const from = word?.from ?? context.pos;
+      // The word runs on past the caret: `TR|UE` holds TRUE already, and a pick replaces all of it.
+      const to = context.pos + (/^\w*/.exec(context.state.sliceDoc(context.pos))?.[0].length ?? 0);
+      const booleans = booleanOptions(catalog, context.state.doc.toString(), from, to);
+      if (booleans) return { from, to, options: booleans, filter: false };
+    }
+    if (!word || (word.from === word.to && !context.explicit)) return null;
     const matches = keyword
       ? (name: string) => name.toLowerCase() === typed
       : (name: string) => name.toLowerCase().includes(typed);
@@ -245,6 +286,37 @@ export function jaqlAutocomplete(
     activeOnHover,
     fitList(getSpace),
   ];
+}
+
+/**
+ * `TRUE` and `FALSE`, those that start with the word under the caret, when that word is the whole of
+ * an argument that takes one of them.
+ *
+ * @param catalog - The functions the formula can call.
+ * @param doc - The formula.
+ * @param from - Where the word under the caret starts.
+ * @param to - Where it ends, past the caret; `from` when there is none.
+ * @returns The suggestions, each put in as written; none when the argument holds a value already;
+ *   `null` elsewhere, and when the word starts neither.
+ */
+function booleanOptions(
+  catalog: FunctionEntry[],
+  doc: string,
+  from: number,
+  to: number,
+): Completion[] | null {
+  const before = doc.slice(0, from);
+  const call = findEnclosingCall(before);
+  const entry = call && catalog.find((f) => f.name.toLowerCase() === call.name.toLowerCase());
+  if (!call || !entry) return null;
+  const index = callArguments(before, call.open).length - 1;
+  const word = doc.slice(from, to).toLowerCase();
+  // Only as the whole argument, as the whole call reads it: not inside a string or an expression.
+  const argument = callArguments(doc, call.open)[index] ?? '';
+  if (argument.trim().toLowerCase() !== word || !takesBoolean(entry, index)) return null;
+  if (FORMULA_KEYWORDS.has(word)) return [];
+  const values = ['TRUE', 'FALSE'].filter((value) => value.toLowerCase().startsWith(word));
+  return values.length > 0 ? values.map((label) => ({ label, type: 'constant' })) : null;
 }
 
 /**
@@ -348,7 +420,7 @@ function fxMark(): SVGElement {
   const attributes = {
     width: '16',
     height: '16',
-    viewBox: '0 0 24 24',
+    viewBox: FX_ICON_VIEW_BOX,
     fill: 'none',
     stroke: 'currentColor',
     'stroke-width': String(FX_ICON_STROKE_WIDTH),
@@ -374,6 +446,11 @@ function renderMark(completion: Completion): Node {
   const mark = document.createElement('span');
   markedCompletions.set(mark, completion);
   const type = completion.type ?? 'function';
+  if (type === 'constant') {
+    // A value has no mark in the right panel: the empty box keeps its name in line with the rest.
+    mark.className = `${MARK_CLASS} cm-suggestion-type`;
+    return mark;
+  }
   if (type === 'function' || type === 'shared') {
     mark.className = `${MARK_CLASS} cm-suggestion-fx${
       type === 'shared' ? ' cm-suggestion-shared' : ''

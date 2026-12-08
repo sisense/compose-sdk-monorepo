@@ -16,6 +16,7 @@ import { prepareTreemapOptions } from '../translations/treemap/treemap-options';
  * @param dataOptions - Chart data options.
  * @param translate - Translation function.
  * @param themeSettings - Theme settings.
+ * @returns The Highcharts treemap options, with an always empty alerts list.
  */
 export const getTreemapChartOptions = (
   chartData: CategoricalChartData,

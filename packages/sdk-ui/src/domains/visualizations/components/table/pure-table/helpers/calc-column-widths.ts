@@ -36,8 +36,9 @@ export const calcColumnWidths = (
     isHtml: boolean;
     width?: number;
   }[],
-  { fontFamily, minWidth = MIN_WIDTH, maxWidth = MAX_WIDTH }: CalcColumnWidthsOptions = {},
+  options: CalcColumnWidthsOptions = {},
 ): number[] => {
+  const { fontFamily, minWidth = MIN_WIDTH, maxWidth = MAX_WIDTH } = options;
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx) {

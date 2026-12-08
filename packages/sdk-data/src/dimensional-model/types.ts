@@ -1,12 +1,13 @@
 /*
  * Types
  */
+import type { DimensionalCalculatedAttribute } from './attributes/attributes.js';
 import type {
   ConditionFilterJaql,
   JaqlDataSource,
   JaqlDataSourceForDto,
 } from './filters/utils/types.js';
-import type { Attribute } from './interfaces.js';
+import type { Attribute, DateDimension } from './interfaces.js';
 import type { FunctionCall } from './parse-compose-code.js';
 
 /**
@@ -111,6 +112,65 @@ export const isCalculatedAttributeDataType = (
   value: unknown,
 ): value is CalculatedAttributeDataType =>
   CALCULATED_ATTRIBUTE_DATA_TYPES.some((type) => type === value);
+
+/**
+ * Date level of a `datetime` calculated attribute: the same levels a date dimension offers
+ * (for example `DM.Commerce.Date.Months`).
+ *
+ * The `Agg*` levels group by the time of day across all dates (hours or minutes of day).
+ * Support for `Seconds` depends on the data source, as it does for a date dimension.
+ * Filters do not support the `Hours`, `MinutesRoundTo30`, `MinutesRoundTo15`, `Minutes` and
+ * `Seconds` levels, as for a date dimension.
+ */
+export type CalculatedAttributeDateLevel =
+  | 'Years'
+  | 'Quarters'
+  | 'Months'
+  | 'Weeks'
+  | 'Days'
+  | 'Hours'
+  | 'MinutesRoundTo30'
+  | 'MinutesRoundTo15'
+  | 'Minutes'
+  | 'Seconds'
+  | 'AggHours'
+  | 'AggMinutesRoundTo30'
+  | 'AggMinutesRoundTo15'
+  | 'AggMinutesRoundTo1';
+
+/**
+ * Every {@link CalculatedAttributeDateLevel} value.
+ *
+ * @internal
+ */
+export const CALCULATED_ATTRIBUTE_DATE_LEVELS: readonly CalculatedAttributeDateLevel[] = [
+  'Years',
+  'Quarters',
+  'Months',
+  'Weeks',
+  'Days',
+  'Hours',
+  'MinutesRoundTo30',
+  'MinutesRoundTo15',
+  'Minutes',
+  'Seconds',
+  'AggHours',
+  'AggMinutesRoundTo30',
+  'AggMinutesRoundTo15',
+  'AggMinutesRoundTo1',
+];
+
+/**
+ * Tells whether a value is a {@link CalculatedAttributeDateLevel}.
+ *
+ * @param value - Any value, such as a granularity.
+ * @returns True when the value is a calculated attribute date level.
+ * @internal
+ */
+export const isCalculatedAttributeDateLevel = (
+  value: unknown,
+): value is CalculatedAttributeDateLevel =>
+  CALCULATED_ATTRIBUTE_DATE_LEVELS.some((level) => level === value);
 
 /**
  * Different metadata types.
@@ -447,7 +507,12 @@ export const DateLevels = {
    */
   WeekOfYear: 'WeekOfYear',
 
-  /** @internal */
+  /**
+   * Lists every supported date level.
+   *
+   * @returns All date level names, date and time levels alike, including `WeekOfYear`.
+   * @internal
+   */
   get all(): string[] {
     return [
       DateLevels.Years,
@@ -468,7 +533,12 @@ export const DateLevels = {
     ];
   },
 
-  /** @internal */
+  /**
+   * Lists the date levels that group by calendar date, with no time-of-day part.
+   *
+   * @returns The levels from years down to days, plus `WeekOfYear`.
+   * @internal
+   */
   get dateOnly(): string[] {
     return [
       DateLevels.Years,
@@ -480,7 +550,12 @@ export const DateLevels = {
     ];
   },
 
-  /** @internal */
+  /**
+   * Lists the date levels that group by time of day.
+   *
+   * @returns The hour, minute and second levels, including the aggregated (`Agg*`) ones.
+   * @internal
+   */
   get timeOnly(): string[] {
     return [
       DateLevels.Hours,

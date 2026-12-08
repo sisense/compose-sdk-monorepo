@@ -41,10 +41,10 @@ export interface UseResolvedWidgetHeaderItemsParams {
  * @param params - The widget's items, its header config and header style options.
  * @returns The ordered items to render.
  */
-export const useResolvedWidgetHeaderItems = ({
-  config,
-  styleOptions,
-}: UseResolvedWidgetHeaderItemsParams): ResolvedHeaderItem[] => {
+export const useResolvedWidgetHeaderItems = (
+  params: UseResolvedWidgetHeaderItemsParams,
+): ResolvedHeaderItem[] => {
+  const { config, styleOptions } = params;
   const { themeSettings } = useThemeContext();
 
   const { builtInItems: contributedItems, userItems } = useMemo(

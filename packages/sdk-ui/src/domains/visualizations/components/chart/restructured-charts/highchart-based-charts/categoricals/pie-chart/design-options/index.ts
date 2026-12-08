@@ -21,6 +21,9 @@ const DefaultPieSeriesLabels: PieSeriesLabels = {
 
 /**
  * Gets data limits for pie charts.
+ *
+ * @param styleOptions - Pie chart style options.
+ * @returns The categories and series capacities, 50000 each unless set in `dataLimits`.
  */
 const getDataLimits = (styleOptions: PieChartStyleOptions) => {
   const { dataLimits } = styleOptions;
@@ -32,6 +35,11 @@ const getDataLimits = (styleOptions: PieChartStyleOptions) => {
 
 /**
  * Translates style options to design options for pie charts.
+ *
+ * @param styleOptions - Pie chart style options, already merged with the defaults.
+ * @returns The base design options extended with the pie type (from `subtype`, `classic` by
+ *   default), convolution, legend, data limits, semi-circle and series labels. Each series label
+ *   setting is read from `seriesLabels` first, then from the legacy `labels`, then the default.
  */
 export function translateStyleOptionsToDesignOptions(
   styleOptions: PieChartStyleOptions,
@@ -76,6 +84,9 @@ export function translateStyleOptionsToDesignOptions(
 
 /**
  * Checks if the style options are correct for pie charts.
+ *
+ * @param styleOptions - Chart style options to check.
+ * @returns `true` for any object, and for missing style options.
  */
 export function isCorrectStyleOptions(
   styleOptions: ChartStyleOptions,
@@ -84,6 +95,11 @@ export function isCorrectStyleOptions(
   return !styleOptions || typeof styleOptions === 'object';
 }
 
+/**
+ * Gets default style options for pie charts.
+ *
+ * @returns A copy of the pie widget style defaults.
+ */
 export function getDefaultStyleOptions(): PieChartStyleOptions {
   return cloneDeep(PIE_STYLE_DEFAULTS);
 }

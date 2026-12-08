@@ -69,14 +69,18 @@ export interface QueryPillProps {
 
 /**
  * Read-only query-definition pill; JSON tooltip is a portal bubble with a real triangle.
+ *
+ * @param props - The pill item, its label truncation and its tooltip settings.
+ * @returns The pill, wrapped in its tooltip unless the tooltip is off or there is nothing to show.
  */
-export const QueryPill: FunctionComponent<QueryPillProps> = ({
-  item,
-  showTooltip = true,
-  tooltipBoundaryElement,
-  maxLength = 0,
-  ...presentation
-}) => {
+export const QueryPill: FunctionComponent<QueryPillProps> = (props) => {
+  const {
+    item,
+    showTooltip = true,
+    tooltipBoundaryElement,
+    maxLength = 0,
+    ...presentation
+  } = props;
   const { t } = useTranslation();
   const { bg, text } = item.color ?? PILL_COLORS[item.category];
   const displayLabel = useMemo(

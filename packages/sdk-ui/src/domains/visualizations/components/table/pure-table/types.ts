@@ -59,6 +59,7 @@ export type TableLayout = {
   rowHeights?: readonly number[];
 };
 
+/** Props of `DataTableWrapper`, the table grid that renders one page of data. */
 export type DataTableWrapperProps = {
   dataTable: DataTable;
   dataOptions: TableDataOptionsInternal;
@@ -70,6 +71,10 @@ export type DataTableWrapperProps = {
   onLayoutChange?: (layout: TableLayout) => void;
 };
 
+/**
+ * Styles the table grid renders with: the table's design options plus the sort icon style and
+ * whether headers show a field-type icon.
+ */
 export type TableCustomStyles = {
   showFieldTypeIcon?: boolean;
   sortIcon?: 'caret' | 'standard';
@@ -97,24 +102,33 @@ export type TableCustomStyles = {
   borders?: TableBordersOptions;
 };
 
+/**
+ * State of a table sort reducer: the sorted table, the column it is sorted by, and the sort
+ * columns.
+ */
 export type TableReducerState = {
   sortedDataTable: DataTable;
   sortedColumn: Column | undefined;
   sortColumns: Column[];
 };
 
+/** Table sort reducer action that sorts the table by a column. */
 export type TableReducerBaseAction = { type: 'sortBy'; column: Column };
 
+/** Table sort reducer action that resets the state to a new table and optional default sort. */
 export type TableReducerResetAction = {
   type: 'reset';
   dataTable: DataTable;
   defaultSortColumn?: Column;
 };
 
+/** Any action of the table sort reducer. */
 export type TableReducerAction = TableReducerBaseAction | TableReducerResetAction;
 
+/** Table sort reducer state that also carries the rendered items. */
 export type TableReducerStateWithItems = TableReducerState & { items: readonly any[] };
 
+/** Table sort reducer action whose reset also carries the items to render. */
 export type TableReducerActionWithItems =
   | TableReducerBaseAction
   | (TableReducerResetAction & { items: readonly any[] });

@@ -3,7 +3,7 @@ import cloneDeep from 'lodash-es/cloneDeep';
 
 import type { TableData } from './table-creators.js';
 import { createSortableTable } from './table-creators.js';
-import type { BooleanOperator, Column, FilterTypes } from './table-processor.js';
+import type { BooleanOperator, Column, FilterTypes, Value } from './table-processor.js';
 import {
   filterBy,
   getColumnsByName,
@@ -66,7 +66,7 @@ const rownumOrderAfterOrderBy = (sortByColumns: Column[]) => {
 
 const rownumOrderAfterFilterBy = (
   filterColumns: Column[],
-  filterValues: any,
+  filterValues: Value[],
   filterTypes: FilterTypes[],
   filterBooleanOperator?: BooleanOperator,
 ) => {
@@ -110,10 +110,8 @@ describe('Table Processor', () => {
   });
 
   it('sort table by multiple column with reverse direction', () => {
-    const varcharColumn = sortableTable.columns[varcharColumnIndex];
-    varcharColumn.direction = -1;
-    const dateColumn = sortableTable.columns[datetimeColumnIndex];
-    dateColumn.direction = -1;
+    const varcharColumn = { ...sortableTable.columns[varcharColumnIndex], direction: -1 };
+    const dateColumn = { ...sortableTable.columns[datetimeColumnIndex], direction: -1 };
     const rownumOrder = rownumOrderAfterOrderBy([varcharColumn, dateColumn]);
     expect(rownumOrder).toEqual(['2', '4', '3', '0', '1']);
   });
@@ -124,7 +122,7 @@ describe('Table Processor', () => {
     it('filters by `string contains` with capitalized filterValue', () => {
       const varcharColumn = sortableTable.columns[varcharColumnIndex];
       const filterColumns: Column[] = [varcharColumn];
-      const filterValues: any[] = ['A']; // Capitalized value
+      const filterValues: Value[] = ['A']; // Capitalized value
 
       const rownumOrder = rownumOrderAfterFilterBy(filterColumns, filterValues, filterTypes);
       expect(rownumOrder).toEqual(['0', '1']);
@@ -143,7 +141,7 @@ describe('Table Processor', () => {
 
       const varcharColumn = copiedSortableTable.columns[varcharColumnIndex];
       const filterColumns: Column[] = [varcharColumn];
-      const filterValues: any[] = ['a'];
+      const filterValues: Value[] = ['a'];
 
       const rownumOrder = rownumOrderAfterFilterBy(filterColumns, filterValues, filterTypes);
       expect(rownumOrder).toEqual(['0', '1']);
@@ -153,7 +151,7 @@ describe('Table Processor', () => {
   it('filter by string contains', () => {
     const varcharColumn = sortableTable.columns[varcharColumnIndex];
     const filterColumns: Column[] = [varcharColumn];
-    const filterValues: any[] = ['a'];
+    const filterValues: Value[] = ['a'];
     const filterTypes: FilterTypes[] = ['contains'];
     const rownumOrder = rownumOrderAfterFilterBy(filterColumns, filterValues, filterTypes);
     expect(rownumOrder).toEqual(['0', '1']);
@@ -162,7 +160,7 @@ describe('Table Processor', () => {
   it('filter by string equal', () => {
     const varcharColumn = sortableTable.columns[varcharColumnIndex];
     const filterColumns: Column[] = [varcharColumn];
-    const filterValues: any[] = ['z'];
+    const filterValues: Value[] = ['z'];
     const filterTypes: FilterTypes[] = ['equal'];
     const rownumOrder = rownumOrderAfterFilterBy(filterColumns, filterValues, filterTypes);
     expect(rownumOrder).toEqual(['2', '3', '4']);
@@ -171,7 +169,7 @@ describe('Table Processor', () => {
   it('filter by number equal', () => {
     const numberColumn = sortableTable.columns[numberColumnIndex];
     const filterColumns: Column[] = [numberColumn];
-    const filterValues: any[] = [1.618];
+    const filterValues: Value[] = [1.618];
     const filterTypes: FilterTypes[] = ['equal'];
     const rownumOrder = rownumOrderAfterFilterBy(filterColumns, filterValues, filterTypes);
     expect(rownumOrder).toEqual(['0']);
@@ -180,7 +178,7 @@ describe('Table Processor', () => {
   it('filter by string not equal', () => {
     const varcharColumn = sortableTable.columns[varcharColumnIndex];
     const filterColumns: Column[] = [varcharColumn];
-    const filterValues: any[] = ['z'];
+    const filterValues: Value[] = ['z'];
     const filterTypes: FilterTypes[] = ['not equal'];
     const rownumOrder = rownumOrderAfterFilterBy(filterColumns, filterValues, filterTypes);
     expect(rownumOrder).toEqual(['0', '1']);
@@ -189,7 +187,7 @@ describe('Table Processor', () => {
   it('filter by number not equal', () => {
     const numberColumn = sortableTable.columns[numberColumnIndex];
     const filterColumns: Column[] = [numberColumn];
-    const filterValues: any[] = [1.618];
+    const filterValues: Value[] = [1.618];
     const filterTypes: FilterTypes[] = ['not equal'];
     const rownumOrder = rownumOrderAfterFilterBy(filterColumns, filterValues, filterTypes);
     expect(rownumOrder).toEqual(['1', '2', '3', '4']);
@@ -198,7 +196,7 @@ describe('Table Processor', () => {
   it('filter by number lesser', () => {
     const numberColumn = sortableTable.columns[numberColumnIndex];
     const filterColumns: Column[] = [numberColumn];
-    const filterValues: any[] = [40.0];
+    const filterValues: Value[] = [40.0];
     const filterTypes: FilterTypes[] = ['lesser'];
     const rownumOrder = rownumOrderAfterFilterBy(filterColumns, filterValues, filterTypes);
     expect(rownumOrder).toEqual(['0', '2']);
@@ -207,7 +205,7 @@ describe('Table Processor', () => {
   it('filter by number greater', () => {
     const numberColumn = sortableTable.columns[numberColumnIndex];
     const filterColumns: Column[] = [numberColumn];
-    const filterValues: any[] = [40.0];
+    const filterValues: Value[] = [40.0];
     const filterTypes: FilterTypes[] = ['greater'];
     const rownumOrder = rownumOrderAfterFilterBy(filterColumns, filterValues, filterTypes);
     expect(rownumOrder).toEqual(['1']);
@@ -217,7 +215,7 @@ describe('Table Processor', () => {
     const dateValue = parseISO('2019-01-20T00:00:00Z').valueOf();
     const datetimeColumn = sortableTable.columns[datetimeColumnIndex];
     const filterColumns: Column[] = [datetimeColumn];
-    const filterValues: any[] = [dateValue];
+    const filterValues: Value[] = [dateValue];
     const filterTypes: FilterTypes[] = ['equal'];
     const rownumOrder = rownumOrderAfterFilterBy(filterColumns, filterValues, filterTypes);
     expect(rownumOrder).toEqual(['1']);
@@ -227,7 +225,7 @@ describe('Table Processor', () => {
     const varcharColumn = sortableTable.columns[varcharColumnIndex];
     const numberColumn = sortableTable.columns[numberColumnIndex];
     const filterColumns: Column[] = [varcharColumn, numberColumn];
-    const filterValues: any[] = ['a', 40.0];
+    const filterValues: Value[] = ['a', 40.0];
     const filterTypes: FilterTypes[] = ['contains', 'lesser'];
     const rownumOrder = rownumOrderAfterFilterBy(filterColumns, filterValues, filterTypes, 'or');
     expect(rownumOrder).toEqual(['0', '1', '2']);
@@ -237,7 +235,7 @@ describe('Table Processor', () => {
     const varcharColumn = sortableTable.columns[varcharColumnIndex];
     const numberColumn = sortableTable.columns[numberColumnIndex];
     const filterColumns: Column[] = [varcharColumn, numberColumn];
-    const filterValues: any[] = ['a', 40.0];
+    const filterValues: Value[] = ['a', 40.0];
     const filterTypes: FilterTypes[] = ['contains', 'lesser'];
     const rownumOrder = rownumOrderAfterFilterBy(filterColumns, filterValues, filterTypes, 'and');
     expect(rownumOrder).toEqual(['0']);
@@ -251,9 +249,9 @@ describe('Table Processor', () => {
       agg: 'sum',
       title: `Total ${numberColumn.name}`,
     };
-    const groupByTable = orderBy(groupBy(sortableTable, [varcharColumn], [aggColumn]), [
-      varcharColumn,
-    ]);
+    const grouped = groupBy(sortableTable, [varcharColumn], [aggColumn]);
+    // Sort descending by the grouped table's own col_string: its index 1 holds the total.
+    const groupByTable = orderBy(grouped, [{ ...grouped.columns[0], direction: -1 }]);
     expect(groupByTable.columns).toHaveLength(2);
     expect(groupByTable.rows).toHaveLength(2);
     expect(groupByTable.columns.map((c) => c.name)).toEqual(['col_string', 'Total col_number']);
@@ -279,7 +277,8 @@ describe('Table Processor', () => {
       agg: 'sum',
       title: `Total ${numberColumn.name}`,
     };
-    const groupByTable = orderBy(groupBy(newTable, [varcharColumn], [aggColumn]), [varcharColumn]);
+    const grouped = groupBy(newTable, [varcharColumn], [aggColumn]);
+    const groupByTable = orderBy(grouped, [{ ...grouped.columns[0], direction: -1 }]);
     expect(groupByTable.columns).toHaveLength(2);
     expect(groupByTable.rows).toHaveLength(2);
     expect(groupByTable.columns.map((c) => c.name)).toEqual(['col_string', 'Total col_number']);
@@ -305,9 +304,8 @@ describe('Table Processor', () => {
     const filterTypes: FilterTypes[] = ['lesser'];
 
     const removeNaNTable = filterBy(sortableTable, [rownumColumn], ['4'], filterTypes);
-    const groupByTable = orderBy(groupBy(removeNaNTable, [varcharColumn], [aggColumn]), [
-      varcharColumn,
-    ]);
+    const grouped = groupBy(removeNaNTable, [varcharColumn], [aggColumn]);
+    const groupByTable = orderBy(grouped, [{ ...grouped.columns[0], direction: -1 }]);
     expect(groupByTable.columns).toHaveLength(2);
     expect(groupByTable.rows).toHaveLength(2);
     expect(groupByTable.columns.map((c) => c.name)).toEqual(['col_string', 'Total col_number']);
@@ -315,8 +313,8 @@ describe('Table Processor', () => {
     expect(groupByTable.columns[0].index).toBe(0);
     expect(groupByTable.columns[1].name).toBe(`Total ${numberColumn.name}`);
     expect(groupByTable.columns[1].index).toBe(1);
-    expect(groupByTable.rows.map((r) => r[0].displayValue)).toEqual(['a', 'z']);
-    expect(groupByTable.rows.map((r) => r[1].displayValue)).toEqual(['43.618', '3.14']);
+    expect(groupByTable.rows.map((r) => r[0].displayValue)).toEqual(['z', 'a']);
+    expect(groupByTable.rows.map((r) => r[1].displayValue)).toEqual(['3.14', '43.618']);
   });
 
   it('get distinct table', () => {

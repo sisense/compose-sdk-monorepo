@@ -14,19 +14,19 @@ tags: [sdk-ui, filters, module, hooks, members, query]
 
 Paths are relative to `packages/sdk-ui/src/domains/filters/` (`F`).
 
-| What             | Where                                                                                                                                                             | API level                                                  |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Public hook      | `useGetFilterMembers` = `withTracking('useGetFilterMembers')(useGetFilterMembersInternal)` — `hooks/use-get-filter-members.ts:404`                                | `@public` (`packages/sdk-ui/src/public-api/public.ts:270`) |
-| Untracked hook   | `useGetFilterMembersInternal` — `hooks/use-get-filter-members.ts:221`                                                                                             | not exported; not in `hooks/index.ts` either               |
-| Params           | `GetFilterMembersParams` — `hooks/use-get-filter-members.ts:60`                                                                                                   | `@public` (`public.ts:271`)                                |
-| Result           | `GetFilterMembersResult` `:192`, `GetFilterMembersData` `:104`, `FilterMembersState` `:182`, `…SuccessState` `:122`, `…LoadingState` `:142`, `…ErrorState` `:162` | `@public` (`public.ts:272-277`)                            |
-| Member shapes    | `Member` `:2`, `SelectedMember` `:10` — `components/member-filter-tile/members-reducer.ts`                                                                        | `@public` (`public.ts:235-236`)                            |
-| Sync hook        | `useSynchronizedFilter` — `hooks/use-synchronized-filter.ts:20`                                                                                                   | not exported; not in `hooks/index.ts`                      |
-| Relation helpers | 11 re-exports from `@sisense/sdk-data` — `helpers.ts:1-13`                                                                                                        | no release tag here; the sdk-data symbols keep their own   |
+| What             | Where                                                                                                                                                                                                                                                             | API level                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Public hook      | `useGetFilterMembers` = `withTracking('useGetFilterMembers')(useGetFilterMembersInternal)` — `hooks/use-get-filter-members.ts#useGetFilterMembers`                                                                                                                | `@public` (`packages/sdk-ui/src/public-api/public.ts#useGetFilterMembers`) |
+| Untracked hook   | `useGetFilterMembersInternal` — `hooks/use-get-filter-members.ts#useGetFilterMembersInternal`                                                                                                                                                                     | not exported; not in `hooks/index.ts` either                               |
+| Params           | `GetFilterMembersParams` — `hooks/use-get-filter-members.ts#GetFilterMembersParams`                                                                                                                                                                               | `@public` (`public.ts#GetFilterMembersParams`)                             |
+| Result           | `GetFilterMembersResult` `use-get-filter-members.ts#GetFilterMembersResult`, `#GetFilterMembersData`, `#FilterMembersState`, `…SuccessState` `#FilterMembersSuccessState`, `…LoadingState` `#FilterMembersLoadingState`, `…ErrorState` `#FilterMembersErrorState` | `@public` (`public.ts#FilterMembersState`)                                 |
+| Member shapes    | `Member` `members-reducer.ts#Member`, `#SelectedMember` — `components/member-filter-tile/members-reducer.ts`                                                                                                                                                      | `@public` (`public.ts#Member`)                                             |
+| Sync hook        | `useSynchronizedFilter` — `hooks/use-synchronized-filter.ts#useSynchronizedFilter`                                                                                                                                                                                | not exported; not in `hooks/index.ts`                                      |
+| Relation helpers | 11 re-exports from `@sisense/sdk-data` — `helpers.ts#sdk-data`                                                                                                                                                                                                    | no release tag here; the sdk-data symbols keep their own                   |
 
 ## Contract
 
-### `useGetFilterMembers` params (`hooks/use-get-filter-members.ts:60-97`)
+### `useGetFilterMembers` params (`hooks/use-get-filter-members.ts#GetFilterMembersParams`)
 
 | Param                 | Type         | Level       | Default                    | Notes                                                    |
 | --------------------- | ------------ | ----------- | -------------------------- | -------------------------------------------------------- |
@@ -41,7 +41,7 @@ Paths are relative to `packages/sdk-ui/src/domains/filters/` (`F`).
 ### Result
 
 ```ts
-// hooks/use-get-filter-members.ts:104
+// hooks/use-get-filter-members.ts#GetFilterMembersData
 export interface GetFilterMembersData {
   selectedMembers: SelectedMember[]; // { key, title, inactive? }
   allMembers: Member[]; // { key, title }
@@ -50,7 +50,7 @@ export interface GetFilterMembersData {
   hasBackgroundFilter: boolean;
 }
 
-// :192 — FilterMembersState is the usual isLoading / isError / isSuccess / status / error / data union
+// hooks/use-get-filter-members.ts#GetFilterMembersResult; FilterMembersState (#FilterMembersState) is the usual isLoading / isError / isSuccess / status / error / data union
 export type GetFilterMembersResult = FilterMembersState & {
   loadMore: (count: number) => void; // @internal
   isAllItemsLoaded: boolean; // @internal
@@ -58,9 +58,9 @@ export type GetFilterMembersResult = FilterMembersState & {
 };
 ```
 
-`data` is defined in the loading state too (`:142-155`, `:370-376`); only the error state has `data: undefined` (`:360-368`).
+`data` is defined in the loading state too (`#FilterMembersLoadingState`, `#useGetFilterMembersInternal`); only the error state has `data: undefined` (`#useGetFilterMembersInternal`).
 
-### How the member query is built (`:234-257`)
+### How the member query is built (`use-get-filter-members.ts#useGetFilterMembersInternal`)
 
 | Query field       | Value                                                                                                 |
 | ----------------- | ----------------------------------------------------------------------------------------------------- |
@@ -70,17 +70,17 @@ export type GetFilterMembersResult = FilterMembersState & {
 | `count`           | `count`                                                                                               |
 | `includeRowCount` | `includeTotalCount`                                                                                   |
 
-The filter's own `members` are never sent: the query lists the attribute, and the selection is applied client-side by matching `filter.members` and `config.deactivatedMembers` against the returned rows (`:327-340`). Deactivated members come back in `selectedMembers` with `inactive: true`.
+The filter's own `members` are never sent: the query lists the attribute, and the selection is applied client-side by matching `filter.members` and `config.deactivatedMembers` against the returned rows (`#selectedMembers`). Deactivated members come back in `selectedMembers` with `inactive: true`.
 
-Row → member (`:292-300`): `key` is `data.toString()`; `title` is the date formatted with `getDefaultDateMask(granularity)` and `app.settings.locale` for datetime attributes, else the same string.
+Row → member (`#availableMembers`): `key` is `data.toString()`; `title` is the date formatted with `getDefaultDateMask(granularity)` and `app.settings.locale` for datetime attributes, else the same string.
 
 ### Paging and search
 
-- Paging is the query hook's: `loadMore(n)` fetches the next `n` rows and is a no-op while loading, after an error, when disabled, or once `isAllItemsLoaded` (`packages/sdk-ui/src/domains/query-execution/hooks/use-execute-query/use-execute-query.ts:218-229`).
-- There is no search parameter. A caller searches by appending a text filter on the same attribute to `parentFilters`, e.g. `filterFactory.contains(attribute, searchValue)` (`components/filter-editor-popover/common/select/members-list-select.tsx:58-61`).
-- `totalMembersCount` is the query's `rowCount`, so it reflects `parentFilters`, the background filter and any search filter, and is `undefined` unless `includeTotalCount` is on (`:366`, `:375`).
+- Paging is the query hook's: `loadMore(n)` fetches the next `n` rows and is a no-op while loading, after an error, when disabled, or once `isAllItemsLoaded` (`packages/sdk-ui/src/domains/query-execution/hooks/use-execute-query/use-execute-query.ts#loadMore`).
+- There is no search parameter. A caller searches by appending a text filter on the same attribute to `parentFilters`, e.g. `filterFactory.contains(attribute, searchValue)` (`components/filter-editor-popover/common/select/members-list-select.tsx#MembersListSelect`).
+- `totalMembersCount` is the query's `rowCount`, so it reflects `parentFilters`, the background filter and any search filter, and is `undefined` unless `includeTotalCount` is on (`use-get-filter-members.ts#useGetFilterMembersInternal`).
 
-### `useSynchronizedFilter` (`hooks/use-synchronized-filter.ts:20-64`)
+### `useSynchronizedFilter` (`hooks/use-synchronized-filter.ts#useSynchronizedFilter`)
 
 ```ts
 function useSynchronizedFilter<TFilter extends Filter = Filter>(
@@ -90,15 +90,15 @@ function useSynchronizedFilter<TFilter extends Filter = Filter>(
 ): { filter: TFilter; updateFilter: (newFilter: TFilter) => void };
 ```
 
-| Step           | Rule                                                                                                                                                                                                                                                        |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Initial state  | `filterFromProps`, else `createEmptyFilter()`; neither given throws `errors.synchronizedFilterInvalidProps` (`:25-28`)                                                                                                                                      |
-| Props → state  | local state is replaced when a non-null `filterFromProps` is not equal to the last observed prop (`null` included) or its `collapsed` differs; the mount prop counts as observed, so an `updateFilter` made before the mount effect runs is kept (`:31-45`) |
-| Equality       | same reference, or same `filter.name` (`:76-78`); `collapsed` is compared apart                                                                                                                                                                             |
-| State → props  | `updateFilter(f)` sets local state, then calls `updateFilterFromProps(f)` (`:47-58`)                                                                                                                                                                        |
-| Collapse carry | if `f.config.collapsed` is `undefined` and the current filter has a value, `f` is cloned with it (`cloneFilterAndSetCollapsed`, `shared/filter-tile-collapsed.ts:16`)                                                                                       |
+| Step           | Rule                                                                                                                                                                                                                                                                         |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Initial state  | `filterFromProps`, else `createEmptyFilter()`; neither given throws `errors.synchronizedFilterInvalidProps` (`#useSynchronizedFilter`)                                                                                                                                       |
+| Props → state  | local state is replaced when a non-null `filterFromProps` is not equal to the last observed prop (`null` included) or its `collapsed` differs; the mount prop counts as observed, so an `updateFilter` made before the mount effect runs is kept (`#prevFilterFromPropsRef`) |
+| Equality       | same reference, or same `filter.name` (`#name`); `collapsed` is compared apart                                                                                                                                                                                               |
+| State → props  | `updateFilter(f)` sets local state, then calls `updateFilterFromProps(f)` (`#updateFilterFromProps`)                                                                                                                                                                         |
+| Collapse carry | if `f.config.collapsed` is `undefined` and the current filter has a value, `f` is cloned with it (`cloneFilterAndSetCollapsed`, `shared/filter-tile-collapsed.ts#cloneFilterAndSetCollapsed`)                                                                                |
 
-### `helpers.ts` (`:1-13`, the full export list)
+### `helpers.ts` (`packages/sdk-ui/src/domains/filters/helpers.ts`, the full export list)
 
 ```text
 splitFiltersAndRelations  calculateNewRelations  combineFiltersAndRelations  getRelationsWithReplacedFilter
@@ -111,35 +111,33 @@ All are re-exported from `@sisense/sdk-data`: `packages/sdk-data/src/dimensional
 
 Callers of `useGetFilterMembersInternal`:
 
-| Caller                                                                                                                         | `count`                                           | Notes                                                                  |
-| ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- | ---------------------------------------------------------------------- |
-| `components/member-filter-tile/member-filter-tile.tsx:164`                                                                     | see [Member filter tile](./member-filter-tile.md) | the tile's list                                                        |
-| `components/filter-editor-popover/sections/datetime-members-section.tsx:90`                                                    | `50`                                              | descending-sorted attribute, editor context `parentFilters`            |
-| `components/filter-editor-popover/sections/datetime-condition-section/condition-forms/datetime-exclude-condition-form.tsx:123` | `50`                                              | same                                                                   |
-| `packages/sdk-ui/src/domains/widgets/components/filter-widget/filter-widget-dropdown.tsx:701`, `:789`                          | `50`                                              | see [FilterWidget](../sdk-ui-widgets/filter-widget.md)                 |
-| `packages/sdk-ui/src/domains/widgets/components/filter-widget/components/condition-filter-text.tsx:364`                        | `CONDITION_TEXT_HINT_LIMIT`                       | member hints for the text condition, search as a `parentFilters` entry |
+| Caller                                                                                                                                                | `count`                                           | Notes                                                                  |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------- |
+| `components/member-filter-tile/member-filter-tile.tsx#MemberFilterTile`                                                                               | see [Member filter tile](./member-filter-tile.md) | the tile's list                                                        |
+| `packages/sdk-ui/src/domains/widgets/components/filter-widget/filter-widget-dropdown.tsx#useGetFilterMembersInternal`, `#useGetFilterMembersInternal` | `50`                                              | see [FilterWidget](../sdk-ui-widgets/filter-widget.md)                 |
+| `packages/sdk-ui/src/domains/widgets/components/filter-widget/components/condition-filter-text.tsx#ConditionFilterText`                               | `CONDITION_TEXT_HINT_LIMIT`                       | member hints for the text condition, search as a `parentFilters` entry |
 
-Callers of the tracked `useGetFilterMembers`: application code; the Vue composable (`packages/sdk-ui-vue/src/composables/use-get-filter-members.ts:72`); the Angular `FilterService.getFilterMembers`, which resolves on the first success and rejects on error (`packages/sdk-ui-angular/src/lib/services/filter.service.ts:64`); and, as a deviation, `MembersListSelect` (`components/filter-editor-popover/common/select/members-list-select.tsx:57`).
+Callers of the tracked `useGetFilterMembers`: application code; the Vue composable (`packages/sdk-ui-vue/src/composables/use-get-filter-members.ts#useGetFilterMembers`); the Angular `FilterService.getFilterMembers`, which resolves on the first success and rejects on error (`packages/sdk-ui-angular/src/lib/services/filter.service.ts#getFilterMembers`); and, as a deviation, `MembersListSelect` (`components/filter-editor-popover/common/select/members-list-select.tsx#MembersListSelect`), which also backs the filter editor's datetime members section and exclude form.
 
-Callers of `useSynchronizedFilter`: member tile (`components/member-filter-tile/member-filter-tile.tsx:148`), criteria tile (`components/criteria-filter-tile/criteria-filter-tile.tsx:115`), date range tile (`components/date-filter/date-range-filter-tile/date-range-filter-tile.tsx:152`), relative date tile (`components/date-filter/relative-date-filter-tile/relative-date-filter-tile.tsx:106`), cascading tile (`components/cascading-filter-tile/cascading-filter-tile.tsx:73`), and `FilterWidgetDropdown` (`packages/sdk-ui/src/domains/widgets/components/filter-widget/filter-widget-dropdown.tsx:561`).
+Callers of `useSynchronizedFilter`: member tile (`components/member-filter-tile/member-filter-tile.tsx#MemberFilterTile`), criteria tile (`components/criteria-filter-tile/criteria-filter-tile.tsx#CriteriaFilterTile`), date range tile (`components/date-filter/date-range-filter-tile/date-range-filter-tile.tsx#DateRangeFilterTile`), relative date tile (`components/date-filter/relative-date-filter-tile/relative-date-filter-tile.tsx#RelativeDateFilterTile`), cascading tile (`components/cascading-filter-tile/cascading-filter-tile.tsx#CascadingFilterTile`), and `FilterWidgetDropdown` (`packages/sdk-ui/src/domains/widgets/components/filter-widget/filter-widget-dropdown.tsx#FilterWidgetDropdown`).
 
-Callers of `helpers.ts`: the public `dashboardHelpers` (`packages/sdk-ui/src/domains/dashboarding/dashboard-helpers.ts:4-10`, exported at `public.ts:341`). `FiltersPanel` does not use it; it imports the same sdk-data functions through `@/shared/utils/filter-relations` ([FiltersPanel](./filters-panel.md)).
+Callers of `helpers.ts`: the public `dashboardHelpers` (`packages/sdk-ui/src/domains/dashboarding/dashboard-helpers.ts`, exported at `public.ts#dashboardHelpers`). `FiltersPanel` does not use it; it imports the same sdk-data functions through `@/shared/utils/filter-relations` ([FiltersPanel](./filters-panel.md)).
 
 What the hooks call: `useExecuteQueryInternal` (`packages/sdk-ui/src/domains/query-execution/hooks/use-execute-query/use-execute-query.ts`), `useSisenseContext` for the locale, `formatDateValue` / `getDefaultDateMask` (`packages/sdk-ui/src/domains/query-execution/core/date-formats/apply-date-format.ts`), `usePrevious`.
 
 ## Invariants and traps
 
-1. The hook throws `errors.notAMembersFilter` during render for any other filter kind (`use-get-filter-members.ts:230-232`). A component that may hold a non-members filter must build a `filterFactory.members(attribute, [])` to query with, as the editor sections do.
-2. `selectedMembers` contains only members present in the rows loaded so far (`:329-334`). With a small `count`, a selected member on a later page is missing until it is loaded; pass `allowMissingMembers` to prepend the filter's members and deactivated members that the query did not return (`:309-324`).
-3. `hasBackgroundFilter` is `false` whenever `parentFilters` is non-empty, even if the filter has a background filter (`:351`). The background filter is still applied to the query.
-4. A `null` or `undefined` member value becomes the member `N\A` (`NOT_AVAILABLE_MEMBER`, `:38`, `:51-53`), so live sources that return NULL rows list a selectable member instead of crashing on `toString()`.
-5. On a numeric attribute the filter's members are cast with `Number()` before matching, and a non-numeric member such as `N\A` is kept as is (`:22-32`). Member `key`s are always strings, so a consumer comparing keys to `filter.members` must stringify.
-6. `data` survives a dimension change until the next query resolves, so rows of the previous attribute are rendered once against the new one. Date formatting therefore falls back to the raw string for an unparseable value (`:261-279`); keep that guard.
-7. The attribute's own data source wins over `defaultDataSource` (`:248-251`), which is what makes multi-source dashboards work. Do not reverse the precedence.
-8. Inside sdk-ui call `useGetFilterMembersInternal`; the public hook is the same function wrapped in `withTracking` (`:404`), which reports the call as application usage.
-9. `useSynchronizedFilter` compares by `filter.name`, which the source comment describes as a hash of the filter's relevant properties (`use-synchronized-filter.ts:66-75`). A prop filter that differs only in guid, or only in something outside that hash, does not replace local state; the one exception is `config.collapsed`, which the hook compares on its own (`:41`), so a parent that collapses or expands a tile reaches it.
-10. A `filterFromProps` that turns `null` never resets local state (`:37-44`), and `createEmptyFilter` is used for the initial value only. A tile cleared by its parent keeps showing its last filter unless it is remounted.
-11. `updateFilter` writes local state before the parent sees the change (`:54-55`). A parent that rejects or alters the change must pass back a filter with a different `name`, or the tile keeps the rejected value.
+1. The hook throws `errors.notAMembersFilter` during render for any other filter kind (`use-get-filter-members.ts#useGetFilterMembersInternal`). A component that may hold a non-members filter must build a `filterFactory.members(attribute, [])` to query with, as the editor sections do.
+2. `selectedMembers` contains only members present in the rows loaded so far (`#selectedMembers`). With a small `count`, a selected member on a later page is missing until it is loaded; pass `allowMissingMembers` to prepend the filter's members and deactivated members that the query did not return (`#missingMembers`).
+3. `hasBackgroundFilter` is `false` whenever `parentFilters` is non-empty, even if the filter has a background filter (`#hasBackgroundFilter`). The background filter is still applied to the query.
+4. A `null` or `undefined` member value becomes the member `N\A` (`NOT_AVAILABLE_MEMBER`, `#NOT_AVAILABLE_MEMBER`, `#toQueriedMember`), so live sources that return NULL rows list a selectable member instead of crashing on `toString()`.
+5. On a numeric attribute the filter's members are cast with `Number()` before matching, and a non-numeric member such as `N\A` is kept as is (`#castMembersToType`). Member `key`s are always strings, so a consumer comparing keys to `filter.members` must stringify.
+6. `data` survives a dimension change until the next query resolves, so rows of the previous attribute are rendered once against the new one. Date formatting therefore falls back to the raw string for an unparseable value (`#formatDate`); keep that guard.
+7. The attribute's own data source wins over `defaultDataSource` (`#defaultDataSource`), which is what makes multi-source dashboards work. Do not reverse the precedence.
+8. Inside sdk-ui call `useGetFilterMembersInternal`; the public hook is the same function wrapped in `withTracking` (`#withTracking`), which reports the call as application usage.
+9. `useSynchronizedFilter` compares by `filter.name`, which the source comment describes as a hash of the filter's relevant properties (`use-synchronized-filter.ts#isFiltersEqual`). A prop filter that differs only in guid, or only in something outside that hash, does not replace local state; the one exception is `config.collapsed`, which the hook compares on its own (`#useSynchronizedFilter`), so a parent that collapses or expands a tile reaches it.
+10. A `filterFromProps` that turns `null` never resets local state (`#useSynchronizedFilter`), and `createEmptyFilter` is used for the initial value only. A tile cleared by its parent keeps showing its last filter unless it is remounted.
+11. `updateFilter` writes local state before the parent sees the change (`#setFilter`). A parent that rejects or alters the change must pass back a filter with a different `name`, or the tile keeps the rejected value.
 
 ## Related
 

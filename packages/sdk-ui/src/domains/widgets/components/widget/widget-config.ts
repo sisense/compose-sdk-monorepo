@@ -1,6 +1,7 @@
 import type { WidgetNarrativeConfig } from '@/domains/narrative/core/widget-narrative-config';
 
 import type { WidgetHeaderConfig } from '../../shared/widget-header/types';
+import type { WidgetModel } from '../../widget-model/widget-model';
 
 /**
  * Configuration of a chart widget.

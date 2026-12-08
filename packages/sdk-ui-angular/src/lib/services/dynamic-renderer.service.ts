@@ -26,7 +26,7 @@ export interface RenderedComponent<Props> {
    * Reference to the Angular component instance.
    *
    * Absent for a Preact-backed Angular wrapper, which has no Angular instance — use
-   * {@link update} to apply props in that case.
+   * {@link RenderedComponent.update} to apply props in that case.
    */
   componentRef?: ComponentRef<any>;
 }
@@ -94,6 +94,11 @@ export class DynamicRenderer {
    *
    * The plugin, Sisense and theme contexts are connected the same way the hand-written Angular wrapper
    * components connect them, so the rendered component behaves as it does inside a dashboard.
+   *
+   * @param preactComponent - The Preact component to render.
+   * @param props - The initial props, forwarded to the component as they are.
+   * @returns The rendered component, with no `componentRef`: its `update` re-renders the Preact
+   *   component with the new props, and its `destroy` unmounts it.
    */
   private renderPreactBackedComponent<Props>(
     preactComponent: PreactComponent<Props>,

@@ -31,6 +31,12 @@ const getInnerPeriodFilter = (
 const isPeriodFilter = (filter: AnyTypeFilterJaql): boolean =>
   getInnerPeriodFilter(filter as PeriodFilterJaql)?.offset < 2;
 
+/**
+ * Type guard for checking if a filter JAQL selects specific members.
+ *
+ * @param filter - The filter JAQL to check.
+ * @returns `true` when the filter has a `members` array, even an empty one.
+ */
 export const isSpecificItemsFilter = (
   filter: AnyTypeFilterJaql,
 ): filter is SpecificItemsFilterJaql => (filter as SpecificItemsFilterJaql)?.members?.length >= 0;
@@ -53,9 +59,13 @@ const isDateRangeFilter = (filter: AnyTypeFilterJaql, dataType: FilterModalType)
 /**
  * Exclusive Before/After date bounds. The backend requires `isAdvanced` (+ `custom`) on this
  * JAQL shape to persist it — same as Fusion's own custom-filter clause — which would otherwise
- * make `isAdvancedFilter` below misclassify it as FILTER_TYPES.ADVANCED (-> CustomFilter) before
+ * make `isAdvancedFilter` below misclassify it as FILTER_TYPES.ADVANCED (`->` CustomFilter) before
  * this check ever runs. Must also run ahead of the numeric fromNotEqual/toNotEqual condition
  * operators (GREATER_THAN/LESS_THAN), so this is gated strictly to datetime.
+ *
+ * @param filter - The filter JAQL to check.
+ * @param dataType - The filter's data type; only `FilterModalType.DATE_TIME` can match.
+ * @returns `true` for a datetime filter whose `fromNotEqual` or `toNotEqual` holds a date string.
  */
 const isExclusiveDateBoundFilter = (
   filter: AnyTypeFilterJaql,
@@ -69,12 +79,25 @@ const isExclusiveDateBoundFilter = (
   return !!isFromOrToDefined(fromNotEqual, toNotEqual);
 };
 
+/**
+ * Checks whether a filter JAQL is a numeric range (both bounds set, not a `between` condition).
+ *
+ * @param filter - The filter JAQL to check.
+ * @returns `true` when both `from` and `to` are defined and `isBetween` is not set.
+ */
 export const isNumericRangeFilter = (filter: AnyTypeFilterJaql): boolean => {
   const { from, to } = filter as RangeFilterJaql;
 
   return !!(from !== undefined && to !== undefined && !filter.isBetween);
 };
 
+/**
+ * Type guard for checking if a filter JAQL is a condition filter.
+ *
+ * @param filter - The filter JAQL to check.
+ * @returns `true` when {@link getSelectedConditionOption} recognizes a condition, i.e. it is not
+ *   `ConditionFilterType.NONE`.
+ */
 export const isConditionFilter = (filter: AnyTypeFilterJaql): filter is ConditionFilterJaql =>
   getSelectedConditionOption(filter as ConditionFilterJaql) !== ConditionFilterType.NONE;
 
@@ -92,6 +115,19 @@ const isTimeLevelNotSupported = (timeData: { level?: DatetimeLevel; bucket?: str
 const isInvalidFilter = (filter: AnyTypeFilterJaql): boolean =>
   filter.filterType === FILTER_TYPES.INVALID;
 
+/**
+ * Classifies a filter JAQL into one of the `FILTER_TYPES` used by the filter editor.
+ *
+ * Checks run in a fixed order, and the first match wins: an unsupported minutes bucket, exclusive
+ * date bounds, advanced, include-all, period, specific items, date range, numeric range,
+ * condition.
+ *
+ * @param filter - The filter JAQL to classify.
+ * @param dataType - The data type of the filtered attribute; defaults to datetime.
+ * @param timeData - The datetime `level` and minutes `bucket` of the filtered attribute, if any;
+ *   an unsupported minutes bucket makes the filter advanced.
+ * @returns The detected filter type, or `FILTER_TYPES.INVALID` when no type matches.
+ */
 export const getFilterType = (
   filter: AnyTypeFilterJaql,
   dataType = FilterModalType.DATE_TIME,
@@ -117,7 +153,8 @@ export const getFilterType = (
  *
  * @param jaql - Jaql.
  * @param dataType - Data type.
- * @return FilterJaqlWrapperType.
+ * @returns A wrapper holding a copy of the JAQL's `filter` (or the default include-all filter when
+ *   it has none) with its detected `filterType`; for datetime data also the normalized `level`.
  * @internal
  */
 export const extractFilterTypeFromFilterJaql = (

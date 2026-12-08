@@ -2,6 +2,7 @@ import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 
 import { chartPersistenceStrategy } from './chart-persistence-strategy';
 import { customPersistenceStrategy } from './custom-persistence-strategy';
+import { filterPersistenceStrategy } from './filter-persistence-strategy';
 import type { WidgetPersistenceStrategies, WidgetPersistenceStrategy } from './types';
 
 export type {
@@ -11,13 +12,14 @@ export type {
 } from './types';
 
 /**
- * Persistence strategies by widget family. Partial by design: pivot, text, filter and narrative
- * widgets persist nothing through this channel, so they have no entry. Keyed by family, never by
+ * Persistence strategies by widget family. Partial by design: pivot, text and narrative widgets
+ * persist nothing through this channel, so they have no entry. Keyed by family, never by
  * widget type: per-type differences are props checks inside a strategy.
  */
 export const WIDGET_PERSISTENCE_STRATEGIES: WidgetPersistenceStrategies = {
   chart: chartPersistenceStrategy,
   custom: customPersistenceStrategy,
+  filter: filterPersistenceStrategy,
 };
 
 /**

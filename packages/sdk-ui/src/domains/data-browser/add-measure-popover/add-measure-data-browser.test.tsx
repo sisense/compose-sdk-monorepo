@@ -227,6 +227,10 @@ describe('AddMeasureDataBrowser component', () => {
       const fx = getByRole('button', { name: 'dataBrowser.formula' });
       // Before the search, as in Fusion's picker.
       expect(fx.nextElementSibling).toContainElement(getByRole('textbox'));
+      // The icon's 24px variant, the size of the search icon beside it.
+      expect(fx.querySelector('svg')).toHaveAttribute('viewBox', '0 0 24 24');
+      // Lines only: the browser's rule that fills every svg path in it must not fill the open f.
+      expect(fx.querySelector('path')).toHaveStyle({ fill: 'none' });
       await userEvent.setup().click(fx);
       expect(onCreateFormula).toHaveBeenCalledTimes(1);
       expect(handleMeasureCreated).not.toHaveBeenCalled();

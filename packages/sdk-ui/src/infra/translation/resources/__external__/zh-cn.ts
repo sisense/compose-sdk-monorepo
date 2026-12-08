@@ -641,6 +641,15 @@ const translation: TranslationDictionary = {
       before: '之前',
       after: '之后',
     },
+    description: {
+      selectedCount_one: '已选择 {{count}} 项',
+      selectedCount_few: '已选择 {{count}} 项',
+      selectedCount_many: '已选择 {{count}} 项',
+      selectedCount_other: '已选择 {{count}} 项',
+      accordingToCondition: '根据条件',
+      range: '从 {{from}} 到 {{to}}',
+      showing: '显示:',
+    },
   },
   dataBrowser: {
     addFilter: '添加筛选器',
@@ -676,6 +685,12 @@ const translation: TranslationDictionary = {
       hideFilters: '隐藏筛选器',
       columns: '列',
       column: '列',
+    },
+    filtersPanel: {
+      updateOnEveryChange: '在每次更改时更新',
+    },
+    updateBall: {
+      caption: '更新',
     },
   },
   jumpToDashboard: {
@@ -874,6 +889,655 @@ const translation: TranslationDictionary = {
     stdev: '标准差',
   },
   formulaEditor: {
+    functions: {
+      groups: {
+        statistical: '统计',
+        text: '文本',
+        math: '数学',
+        datetime: '日期与时间',
+        other: '其他',
+      },
+      args: {
+        rExpression: 'R 表达式',
+        aggregation: '聚合',
+        condition: '条件',
+        continuous: '连续',
+        cumulative: '累计',
+        dateField: '日期字段',
+        decimalPlaces: '小数位数',
+        degreesOfFreedom: '自由度',
+        divisor: '除数',
+        endDate: '结束日期',
+        expression: '表达式',
+        field: '字段',
+        groupByField: '按字段分组',
+        lambda: 'λ',
+        length: '长度',
+        mean: '平均',
+        newString: '新字符串',
+        numberOfDays: '天数',
+        numberOfHours: '小时数',
+        numberOfMinutes: '分钟数',
+        numberOfMonths: '月数',
+        numberOfPeriods: '周期数',
+        numberOfQuarters: '季度数',
+        numberOfSeconds: '秒数',
+        numberOfYears: '年数',
+        numericField: '数字字段',
+        oldString: '旧字符串',
+        ordering: '排序',
+        power: '幂',
+        rankType: '排名类型',
+        recycle: '重用',
+        result: '结果',
+        standardDeviation: '标准偏差',
+        startDate: '开始日期',
+        startPosition: '起始位置',
+        text: '文本',
+        valueIfFalse: '为假时的值',
+        valueIfTrue: '为真时的值',
+      },
+      AVG: {
+        name: '平均值',
+        description: '计算给定值的算术平均值。',
+        forms: {
+          '1': '从所有聚合的按字段分组的成员中返回聚合值的平均值。',
+        },
+      },
+      CONTRIBUTION: {
+        name: '贡献',
+        description: '计算总计的百分比。',
+      },
+      CORREL: {
+        name: '相关性',
+        description: '返回两个数字字段的相关系数。',
+        forms: {
+          '1': '返回按另一个字段分组的两个数字字段的相关系数。',
+        },
+      },
+      COUNT: {
+        name: '计数',
+        description: '计算给定值中唯一值的数量。',
+        forms: {
+          '1': '从所有聚合的按字段分组的成员中返回唯一聚合值的数量。',
+        },
+      },
+      DUPCOUNT: {
+        name: '全部计数',
+        description: '返回给定项目列表中的实际项目数，包括重复项。',
+      },
+      COVARP: {
+        name: '协方差 (总体)',
+        description: '返回数字字段 A 和数字字段 B 的总体协方差。',
+        forms: {
+          '1': '返回两个聚合的总体协方差，分组依据为“按字段分组”。',
+        },
+      },
+      COVAR: {
+        name: '协方差 (样本)',
+        description: '返回数字字段 A 和数字字段 B 的样本协方差。',
+        forms: {
+          '1': '返回两个所提供聚合的样本协方差，分组依据为“按字段分组”。',
+        },
+      },
+      EXPONDIST: {
+        name: '指数分布',
+        description:
+          '根据给定值和提供的分布参数 λ 返回指数分布。累计：TRUE = 累积分布函数，FALSE = 概率密度函数。',
+      },
+      INTERCEPT: {
+        name: '截距',
+        description: '通过提供的一系列 x 和 y 值返回线性回归线的截距。',
+      },
+      LARGEST: {
+        name: '第 k 个最大值',
+        description: '返回字段中第 k 个最大的值。',
+      },
+      MAX: {
+        name: '最大值',
+        description: '返回给定值中的最大值。',
+        forms: {
+          '1': '返回给定日期中最晚的日期。',
+          '2': '从所有聚合的按字段分组的成员中返回最大的聚合值。',
+        },
+      },
+      MEDIAN: {
+        name: '中值',
+        description: '计算给定值的中值。',
+      },
+      MIN: {
+        name: '最小值',
+        description: '返回给定值中的最小值。',
+        forms: {
+          '1': '返回给定日期中最早的日期。',
+          '2': '从所有聚合的按字段分组的成员中返回最小的聚合值。',
+        },
+      },
+      MODE: {
+        name: '众数',
+        description: '返回字段中最频繁出现的值。',
+      },
+      NORMDIST: {
+        name: '正态分布',
+        description:
+          '根据给定值、所提供的分布平均值和标准偏差返回正态分布。累计：TRUE = 累积正态分布函数，FALSE = 正态概率密度函数。',
+      },
+      PERCENTILE: {
+        name: '百分位',
+        description:
+          '从给定字段中返回第 k 个百分位数值。k 是 0 到 1 之间（包含 0 和 1）的任意数字。',
+        forms: {
+          '1': '返回按字段分组的所有成员上聚合值的第 k 个百分位数值。k 是 0 到 1 之间（包含 0 和 1）的任意数字。',
+        },
+      },
+      POISSONDIST: {
+        name: '泊松分布',
+        description:
+          '根据给定值和提供的分布平均值返回泊松分布。累计：TRUE = 累积分布函数，FALSE = 概率质量函数。',
+      },
+      QUARTILE: {
+        name: '四分位',
+        description:
+          '从给定字段中返回第 k 个四分位数值。\nk = 0 会返回最小值。\nk = 1 会返回第一个四分位数值 (第 25 个百分位数值)。\nk = 2 会返回中值 (第 50 个百分位数值)。\nk = 3 会返回第三个四分位数值 (第 75 个百分位数值)。\nk = 4 会返回最大值。',
+        forms: {
+          '1': '从给定数字表达式中返回按字段分组的每个成员的第 k 个四分位数值。',
+        },
+      },
+      RANK: {
+        name: '排名',
+        description:
+          '返回值列表中某个值的排名。\n"ASC/DESC" - 可选。默认的排列顺序为升序。\n"排名类型" - 可选。默认的类型为标准竞争排名 ("1224" 排名)。也支持修改的竞争排名 ("1334" 排名)、密集排名 ("1223" 排名) 和顺序排名 ("1234" 排名)。',
+        forms: {
+          '1': '返回值列表中某个值的排名。\n"ASC/DESC" - 可选。默认的排列顺序为升序。\n"排名类型" - 可选。默认的类型为标准竞争排名 ("1224" 排名)。也支持修改的竞争排名 ("1334" 排名)、密集排名 ("1223" 排名) 和顺序排名 ("1234" 排名)。\n按字段分组 1、按字段分组 2、… - 排名的分区字段；每个字段也必须是小部件的维度。',
+        },
+      },
+      SKEWP: {
+        name: '偏度 (总体)',
+        description:
+          '返回总体中给定值分布的偏度。如果指定了按字段分组，则返回其所有成员上聚合的分布偏度。',
+        forms: {
+          '1': '返回总体中按字段分组的所有成员上聚合值分布的偏度。',
+        },
+      },
+      SKEW: {
+        name: '偏度 (样本)',
+        description:
+          '返回给定值分布的偏度 (样本)。如果指定了按字段分组，则返回其所有成员上聚合的分布偏度。',
+        forms: {
+          '1': '返回按字段分组的所有成员上聚合值分布的偏度。',
+        },
+      },
+      SLOPE: {
+        name: '斜率',
+        description:
+          '使用所提供的一系列 x 和 y 值，返回线性回归线的斜率。\n注意：“日期和时间”数据类型不受支持。请将这些类型转换为自定义数字字段。',
+      },
+      STDEVP: {
+        name: '标准偏差 (总体)',
+        description: '返回给定值的标准偏差 (总体)。',
+      },
+      STDEV: {
+        name: '标准偏差 (样本)',
+        description: '返回给定值的标准偏差 (样本)。',
+      },
+      TDIST: {
+        name: 'T 分布',
+        description:
+          '根据给定值和提供的自由度数 (必须是 ≥ 1 的值) 返回学生的 T 分布。累计：TRUE = 累积分布函数，FALSE = 概率密度函数。',
+      },
+      VARP: {
+        name: '方差 (总体)',
+        description: '返回给定值的方差 (总体)。',
+      },
+      VAR: {
+        name: '方差 (样本)',
+        description: '返回给定值的方差 (样本)。',
+      },
+      CONCAT: {
+        name: '连接',
+        description: '将两个或多个单独的表达式合并为一个统一的表达式。',
+      },
+      CONTAINS: {
+        name: '包含',
+        description: '如果表达式包含文本，则返回 true。只能用作 IF 或 CASE WHEN 中的条件。',
+      },
+      ENDSWITH: {
+        name: '结尾为',
+        description: '如果表达式以文本结尾，则返回 true。只能用作 IF 或 CASE WHEN 中的条件。',
+      },
+      LEFT: {
+        name: '左侧',
+        description: '返回表达式最左侧的“长度”个字符。',
+      },
+      LENGTH: {
+        name: '长度',
+        description: '返回表达式的长度。',
+      },
+      LIKE: {
+        name: '模式匹配',
+        description:
+          '如果表达式与文本中的模式匹配，则返回 true。使用 % 表示任意数量的字符，使用 _ 表示一个字符。只能用作 IF 或 CASE WHEN 中的条件。',
+      },
+      REPLACEALL: {
+        name: '全部替换',
+        description: '返回将表达式中所有旧字符串替换为新字符串后的结果。',
+      },
+      RIGHT: {
+        name: '右侧',
+        description: '返回表达式最右侧的“长度”个字符。',
+      },
+      STARTSWITH: {
+        name: '开头为',
+        description: '如果表达式以文本开头，则返回 true。只能用作 IF 或 CASE WHEN 中的条件。',
+      },
+      SUBSTRING: {
+        name: '子字符串',
+        description:
+          '返回表达式中从起始位置开始的字符。省略长度时，返回直到末尾的所有字符。第一个字符位于位置 1。',
+      },
+      TOSTRING: {
+        name: '转换为字符串',
+        description: '将输入值转换为字符串格式。文本字段按原样返回。',
+      },
+      ABS: {
+        name: '绝对值',
+        description: '返回给定值的绝对值。',
+      },
+      ACOS: {
+        name: '反余弦',
+        description: '返回其余弦是给定数字表达式的角度 (以弧度为单位)。也称为反余弦。',
+        note: 'ACOS 只接受 -1 到 1 之间的值，因此示例使用成本与收益之比，而不是总和。',
+      },
+      ASIN: {
+        name: '反正弦',
+        description: '返回其正弦是给定数字表达式的角度 (以弧度为单位)。也称为反正弦。',
+        note: 'ASIN 只接受 -1 到 1 之间的值，因此示例使用成本与收益之比，而不是总和。',
+      },
+      ATAN: {
+        name: '反正切',
+        description: '返回其正切是给定数字表达式的角度 (以弧度为单位)。也称为反正切。',
+      },
+      CEILING: {
+        name: '向上取整',
+        description: '返回向上舍入到 "1" 的最接近倍数的数字。',
+      },
+      COS: {
+        name: '余弦',
+        description: '返回给定角度的三角余弦 (以弧度为单位)。',
+      },
+      COSH: {
+        name: '双曲余弦',
+        description: '返回给定值的双曲余弦。',
+      },
+      COT: {
+        name: '余切',
+        description: '返回给定角度的三角余切 (以弧度为单位)。',
+      },
+      EXP: {
+        name: '指数',
+        description: '返回给定值的指数值。',
+      },
+      FLOOR: {
+        name: '向下取整',
+        description: '返回向下舍入到 "1" 的最接近倍数的数字。',
+      },
+      LN: {
+        name: '自然对数',
+        description: '返回给定值以 e 为底的对数。',
+      },
+      LOG10: {
+        name: 'Log10',
+        description: '返回给定值以 10 为底的对数。',
+      },
+      MOD: {
+        name: 'Mod',
+        description: '返回某个数字除以除数之后的余数。',
+      },
+      POWER: {
+        name: '幂',
+        description: '返回将给定值自乘到所提供次幂的结果。',
+      },
+      QUOTIENT: {
+        name: '商',
+        description: '返回除法的整数部分。',
+      },
+      ROUND: {
+        name: '舍入',
+        description: '返回舍入到指定位数的数字。',
+      },
+      SIN: {
+        name: '正弦',
+        description: '返回给定角度的三角正弦 (以弧度为单位)。',
+      },
+      SINH: {
+        name: '双曲正弦',
+        description: '返回给定值的双曲正弦。',
+      },
+      SQRT: {
+        name: '平方根',
+        description: '返回给定值的平方根。',
+      },
+      SUM: {
+        name: '和值',
+        description: '计算给定值的总计。',
+        forms: {
+          '1': '从所有聚合的按字段分组的成员中返回聚合值的总计。',
+        },
+      },
+      TAN: {
+        name: '正切',
+        description: '返回给定角度的三角正切 (以弧度为单位)。',
+      },
+      TANH: {
+        name: 'Tanh',
+        description: '返回给定值的双曲正切。',
+      },
+      ADDDAYS: {
+        name: '加天数',
+        description: '返回指定日期时间加上天数后的结果。',
+      },
+      ADDHOURS: {
+        name: '加小时数',
+        description: '返回指定日期时间加上小时数后的结果。',
+      },
+      ADDMINUTES: {
+        name: '加分钟数',
+        description: '返回指定日期时间加上分钟数后的结果。',
+      },
+      ADDMONTHS: {
+        name: '加月数',
+        description: '返回指定日期时间加上月数后的结果。',
+      },
+      ADDQUARTERS: {
+        name: '加季度数',
+        description: '返回指定日期时间加上季度数后的结果。',
+      },
+      ADDSECONDS: {
+        name: '加秒数',
+        description: '返回指定日期时间加上秒数后的结果。',
+      },
+      ADDYEARS: {
+        name: '加年数',
+        description: '返回指定日期时间加上年数后的结果。',
+      },
+      CURRENTDATE: {
+        name: '当前日期',
+        description: '返回今天的日期，时间设置为 00:00:00。不接受参数。',
+      },
+      DDIFF: {
+        name: '天数差',
+        description:
+          '返回开始日期和结束日期之间的差值 (以天为单位)。\n在度量中使用时，请用聚合（如 AVG）包裹它。',
+        calculatedDimension: {
+          description: '返回开始日期和结束日期之间的差值 (以天为单位)。',
+        },
+      },
+      DIFFPASTMONTH: {
+        name: 'DiffPastMonth (From Previous Month)',
+        description:
+          '计算此月数据和前一个月数据之间的差值。使用的时间维度通过小部件/仪表板中的时间分辨率确定。',
+      },
+      DIFFPASTPERIOD: {
+        name: 'DiffPastPeriod (From Previous Period)',
+        description: '计算当前时间周期与前一周期之间的差值。',
+      },
+      DIFFPASTQUARTER: {
+        name: 'DiffPastQuarter (From Previous Quarter)',
+        description:
+          '计算此季度数据和前一个季度数据之间的差值。使用的时间维度通过小部件/仪表板中的时间分辨率确定。',
+      },
+      DIFFPASTWEEK: {
+        name: 'DiffPastWeek (From Previous Week)',
+        description:
+          '计算此周数据和前一周数据之间的差值。使用的时间维度通过小部件/仪表板中的时间分辨率确定。',
+      },
+      DIFFPASTYEAR: {
+        name: 'DiffPastYear (From Previous Year)',
+        description:
+          '计算此年份数据和前一年数据之间的差值。使用的时间维度通过小部件/仪表板中的时间分辨率确定。',
+      },
+      GETDAY: {
+        name: '获取日',
+        description: '返回表示指定日期时间中日的整数。',
+      },
+      GETHOUR: {
+        name: '获取小时',
+        description: '返回表示指定日期时间中小时的整数。',
+      },
+      GETMINUTE: {
+        name: '获取分钟',
+        description: '返回表示指定日期时间中分钟的整数。',
+      },
+      GETMONTH: {
+        name: '获取月',
+        description: '返回表示指定日期时间中月份的整数。',
+      },
+      GETQUARTER: {
+        name: '获取季度',
+        description: '返回表示指定日期时间中季度的整数。',
+      },
+      GETSECOND: {
+        name: '获取秒',
+        description: '返回表示指定日期时间中秒的整数。',
+      },
+      GETYEAR: {
+        name: '获取年',
+        description: '返回表示指定日期时间中年份的整数。',
+      },
+      GROWTH: {
+        name: '增长',
+        description:
+          '计算随时间推移的增长。使用的时间维度通过小部件/仪表板中的时间分辨率确定。\n例如:\n如果此月您的值是 12，而上一个月该值是 10，则此月的增长是 20% (0.2)。\n计算: (12 - 10) / 10 = 0.2。\n如果此年份您的值是 80，而去年该值是 100，则此年份的增长是 -20% (-0.2)。\n计算: (80 - 100) / 100 = -0.2。',
+      },
+      GROWTHPASTMONTH: {
+        name: 'GrowthPastMonth',
+        description:
+          '计算从上个月到当前月份的增长。使用的时间维度通过小部件/仪表板中的时间分辨率确定。',
+      },
+      GROWTHPASTQUARTER: {
+        name: 'GrowthPastQuarter',
+        description:
+          '计算从上个季度到当前季度的增长。使用的时间维度通过小部件/仪表板中的时间分辨率确定。',
+      },
+      GROWTHPASTWEEK: {
+        name: 'GrowthPastWeek',
+        description:
+          '计算从上一周到当前一周的增长。使用的时间维度通过小部件/仪表板中的时间分辨率确定。',
+      },
+      GROWTHPASTYEAR: {
+        name: 'GrowthPastYear',
+        description: '计算从去年到今年的增长。使用的时间维度通过小部件/仪表板中的时间分辨率确定。',
+      },
+      GROWTHRATE: {
+        name: '增长率',
+        description:
+          '计算随时间推移的增长率。使用的时间维度通过小部件/仪表板中的时间分辨率确定。\n例如:\n如果此月您的值是 12，而上一个月该值是 10，则此月的增长率是 12/10 = 120% (1.2)。\n计算: 12 / 10 = 1.2。\n如果此年份您的值是 80，而去年该值是 100，则此年份的增长率是 80/100 = 80% (0.8)。\n计算: 80 / 100 = 0.8。',
+      },
+      HDIFF: {
+        name: '小时差',
+        description:
+          '返回开始日期和结束日期之间的差值 (以小时为单位)。\n在度量中使用时，请用聚合（如 AVG）包裹它。',
+        calculatedDimension: {
+          description: '返回开始日期和结束日期之间的差值 (以小时为单位)。',
+        },
+      },
+      MNDIFF: {
+        name: '分钟差',
+        description:
+          '返回开始日期和结束日期之间的差值 (以分钟为单位)。\n在度量中使用时，请用聚合（如 AVG）包裹它。',
+      },
+      MDIFF: {
+        name: '月份差',
+        description:
+          '返回开始日期和结束日期之间的差值 (以月为单位)。\n在度量中使用时，请用聚合（如 AVG）包裹它。',
+        calculatedDimension: {
+          description: '返回开始日期和结束日期之间的差值 (以月为单位)。',
+        },
+      },
+      MTDAVG: {
+        name: '月初至今平均值',
+        description:
+          '返回从当月初到当前时间周期成分的累积平均值。\n使用的时间维度通过小部件/仪表板中的时间分辨率确定。\n如果有效的时间分辨率是年份，则返回 0。',
+      },
+      MTDSUM: {
+        name: '月初至今和值',
+        description:
+          '返回从当月初到当前时间周期成分的累积总计。\n使用的时间维度通过小部件/仪表板中的时间分辨率确定。\n如果有效的时间分辨率是年份，则返回 0。',
+      },
+      NEXT: {
+        name: '下一个',
+        description:
+          '返回日期字段中当前成分之后第“周期数”个周期的时间周期成分。\n此函数仅作为作用域函数使用，而不能单独使用。\n示例返回当前成分之后 2 个月的值。',
+      },
+      NOW: {
+        name: '现在',
+        description:
+          '返回当前时间段的值。支持的时间段为日、月、季度或年。Now 函数接收日期维度及其级别，并返回该维度中与当前查询执行时间匹配的所有成员。\n注意: 此函数仅作为作用域函数使用，而不能单独使用。\n示例返回当天的值。',
+      },
+      PASTDAY: {
+        name: '昨天',
+        description: '计算过去 (之前) 一天的值。',
+        forms: {
+          '1': '返回过去 (之前) 一天的日期值。',
+        },
+      },
+      PASTMONTH: {
+        name: '上个月',
+        description:
+          '计算过去 (之前) 一个月相同周期的值。\n例如:\n如果您正在查看特定的一天，则会看到一个月前同一天的值。',
+        forms: {
+          '1': '返回过去 (之前) 一个月相同周期的日期值。',
+        },
+      },
+      PASTQUARTER: {
+        name: '上个季度',
+        description:
+          '计算过去 (之前) 一季度相同周期的值。\n例如:\n如果您正在查看特定的一天，则会看到一个季度前同一天的值。\n如果您正在查看特定的一个月，则会看到一个季度前同一个月的值。',
+        forms: {
+          '1': '返回过去 (之前) 一季度相同周期的日期值。',
+        },
+      },
+      PASTWEEK: {
+        name: '上一周',
+        description: '计算过去 (之前) 一周相同周期的值。',
+        forms: {
+          '1': '返回过去 (之前) 一周相同周期的日期值。',
+        },
+      },
+      PASTYEAR: {
+        name: '去年',
+        description:
+          '计算过去 (之前) 一年相同周期的值。\n例如:\n如果您正在查看特定的一天，则会看到一年前同一天的值。\n如果您正在查看特定的一个月，则会看到一年前同一个月的值。',
+        forms: {
+          '1': '返回过去 (之前) 一年相同周期的日期值。',
+        },
+      },
+      PREV: {
+        name: '前一个',
+        description:
+          '返回日期字段中当前成分之前第“周期数”个周期的时间周期成分。此函数仅作为作用域函数使用，而不能单独使用。\n示例返回 2 个月前的值。',
+      },
+      QDIFF: {
+        name: '季度差',
+        description:
+          '返回开始日期和结束日期之间的差值 (以季度为单位)。\n在度量中使用时，请用聚合（如 AVG）包裹它。',
+      },
+      QTDAVG: {
+        name: '季初至今平均值',
+        description:
+          '返回从本季度初到当前时间周期成分的累积平均值。\n使用的时间维度通过小部件/仪表板中的时间分辨率确定。\n如果有效的时间分辨率是年份，则返回 0。',
+      },
+      QTDSUM: {
+        name: '季初至今和值',
+        description:
+          '返回从本季度初到当前时间周期成分的累积总计。\n使用的时间维度通过小部件/仪表板中的时间分辨率确定。\n如果有效的时间分辨率是年份，则返回 0。',
+      },
+      SDIFF: {
+        name: '秒差',
+        description:
+          '返回开始日期和结束日期之间的差值 (以秒为单位)。\n在度量中使用时，请用聚合（如 AVG）包裹它。',
+      },
+      TODATETIME: {
+        name: '转换为日期时间',
+        description:
+          '将文本值转换为日期时间。\n接受的格式:\nYYYY-MM-DD HH:mm:ss\nYYYY-MM-DD HH:mm:ss:ms\n省略时间时，时间设置为 00:00:00。',
+      },
+      WTDAVG: {
+        name: '周初至今平均值',
+        description:
+          '返回从这周初到当前时间周期成分的累积平均值。\n使用的时间维度通过小部件/仪表板中的时间分辨率确定。\n如果有效的时间分辨率是年份、季度或月份，则返回 0。',
+      },
+      WTDSUM: {
+        name: '周初至今和值',
+        description:
+          '返回从这周初到当前时间周期成分的累积总计。\n使用的时间维度通过小部件/仪表板中的时间分辨率确定。\n如果有效的时间分辨率是年份、季度或月份，则返回 0。',
+      },
+      YDIFF: {
+        name: '年份差',
+        description:
+          '返回开始日期和结束日期之间的差值 (以年为单位)。\n在度量中使用时，请用聚合（如 AVG）包裹它。',
+        calculatedDimension: {
+          description: '返回开始日期和结束日期之间的差值 (以年为单位)。',
+        },
+      },
+      YTDAVG: {
+        name: '年初至今平均值',
+        description:
+          '返回从今年初到当前时间周期成分的累积平均值。\n使用的时间维度通过小部件/仪表板中的时间分辨率确定。',
+      },
+      YTDSUM: {
+        name: '年初至今和值',
+        description:
+          '返回从今年初到当前时间周期成分的累积总计。\n使用的时间维度通过小部件/仪表板中的时间分辨率确定。',
+      },
+      ALL: {
+        name: '全部',
+        description: '忽略在此维度上设置的作用域。',
+        note: '示例读取所有国家/地区的销售额，无论 Country 筛选器包含哪些值。',
+      },
+      CASE: {
+        name: 'CASE',
+        description:
+          '返回第一个计算结果为真的条件的结果。\n如果没有任何条件为真，则返回 ELSE 结果（如果已定义）。',
+      },
+      IF: {
+        name: 'If',
+        description: '条件为真时返回“为真时的值”，条件为假时返回“为假时的值”。支持嵌套条件语句。',
+      },
+      ISNULL: {
+        name: 'IsNull',
+        description: '如果表达式不含数据 (为空) 则返回真。可在写入条件语句时用作一个条件。',
+      },
+      ORDERING: {
+        name: '排序',
+        description: '返回每一行的位置（1、2、3…），如同这些行已按给定表达式升序排序。',
+        note: '乘以 -1 可按降序排序；值相同时由下一个表达式决定顺序。所有表达式都必须经过聚合。主要用作 RDOUBLE 和 RINT 中的排序。',
+      },
+      RDOUBLE: {
+        name: 'Rdouble',
+        description:
+          '将聚合发送到 R，对其运行 R 表达式，并为每一行返回一个小数。\n在 R 表达式中，args[[1]] 是第一个聚合，args[[2]] 是第二个，依此类推；代码必须为每一行返回一个值。排序（使用 ORDERING(…) 创建）会在行发送到 R 之前对其排序；可以省略。',
+        forms: {
+          '1': '重用：TRUE 会重用缓存的结果，FALSE 会重新运行 R 表达式；默认为 TRUE。R 表达式包含随机性时，请使用 FALSE。',
+        },
+      },
+      RINT: {
+        name: 'Rint',
+        description:
+          '将聚合发送到 R，对其运行 R 表达式，并为每一行返回一个整数。\n在 R 表达式中，args[[1]] 是第一个聚合，args[[2]] 是第二个，依此类推；代码必须为每一行返回一个值。排序（使用 ORDERING(…) 创建）会在行发送到 R 之前对其排序；可以省略。',
+        forms: {
+          '1': '重用：TRUE 会重用缓存的结果，FALSE 会重新运行 R 表达式；默认为 TRUE。R 表达式包含随机性时，请使用 FALSE。',
+        },
+      },
+      RSUM: {
+        name: '累积和',
+        description:
+          '度量的累积总计：按小部件的当前排序顺序，每一行将其值与之前各行的值相加。\n当“行”中有两个或更多维度时，总计会按外层维度的每个值（例如每年）重新开始计算。',
+        forms: {
+          '1': '连续：TRUE 会在“行”中的所有维度上持续累加，而不是重新开始；默认为 FALSE。',
+        },
+      },
+    },
     common: {
       cancel: '取消',
       close: '关闭',
@@ -894,7 +1558,7 @@ const translation: TranslationDictionary = {
       showLess: '收起',
       notSet: '未设置',
       noDescription: '无描述',
-      untitled: '无标题',
+      untitled: '（无标题）',
       customFormula: '自定义公式',
     },
     editor: {
@@ -939,7 +1603,7 @@ const translation: TranslationDictionary = {
         title: '公式',
         undo: '撤销 (Ctrl+Z)',
         redo: '重做 (Ctrl+Y)',
-        format: '格式化公式 (Shift+Alt+F)',
+        format: '格式化公式',
       },
       status: {
         valid: '有效',
@@ -985,15 +1649,12 @@ const translation: TranslationDictionary = {
       nextForm: '下一种用法',
       formOf: '{{current}}/{{total}}',
       example: '示例',
-      valueKind: {
-        number: '数字',
-        boolean: '真或假',
-      },
     },
     preview: {
       title: '结果预览',
       placeholder: '输入公式以查看结果',
       queryError: '无法运行公式（请检查数据连接）',
+      queryErrorReason: '无法运行公式：{{reason}}',
       noValues: '公式未返回任何值',
       valueCount_one: '{{count}} 个值',
       valueCount_few: '{{count}} 个值',
@@ -1184,7 +1845,19 @@ const translation: TranslationDictionary = {
         loading: '正在加载引用',
         loadFailed: '无法加载引用此公式的内容。',
         notUsed: '尚未使用。',
-        showAll: '显示全部 {{total}} 项',
+        alerts: '警报',
+        hiddenFormulas_one: '另有 {{count}} 个无权访问的公式',
+        hiddenFormulas_few: '另有 {{count}} 个无权访问的公式',
+        hiddenFormulas_many: '另有 {{count}} 个无权访问的公式',
+        hiddenFormulas_other: '另有 {{count}} 个无权访问的公式',
+        hiddenDashboards_one: '另有 {{count}} 个无权访问的仪表板',
+        hiddenDashboards_few: '另有 {{count}} 个无权访问的仪表板',
+        hiddenDashboards_many: '另有 {{count}} 个无权访问的仪表板',
+        hiddenDashboards_other: '另有 {{count}} 个无权访问的仪表板',
+        hiddenAlerts_one: '另有 {{count}} 个无权访问的警报',
+        hiddenAlerts_few: '另有 {{count}} 个无权访问的警报',
+        hiddenAlerts_many: '另有 {{count}} 个无权访问的警报',
+        hiddenAlerts_other: '另有 {{count}} 个无权访问的警报',
       },
       delete: {
         title: '删除共享公式',

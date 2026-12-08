@@ -11,6 +11,7 @@ import {
   DimensionalLevelAttribute,
   measureFactory,
 } from '@sisense/sdk-data';
+import type { MockInstance } from 'vitest';
 
 import type { CategoryStyle, StyledColumn, StyledMeasureColumn } from './types.js';
 import {
@@ -289,6 +290,49 @@ describe('Chart Data Options Utils', () => {
       const result = normalizeColumn(mockLevelAttr);
 
       expect(result.dateFormat).toBe('YYYY-MM-DD');
+    });
+
+    describe('sortType set on a plain column', () => {
+      let warnSpy: MockInstance<typeof console.warn>;
+
+      beforeAll(() => {
+        warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      });
+      beforeEach(() => warnSpy.mockClear());
+      afterAll(() => warnSpy.mockRestore());
+
+      it('warns once per column name that it is ignored and names the wrapped form', () => {
+        const plainColumn = {
+          name: 'PlainSortedDay',
+          type: 'text',
+          sortType: 'sortNone',
+        } as Column;
+
+        normalizeColumn(plainColumn);
+        normalizeColumn(plainColumn);
+
+        expect(warnSpy).toHaveBeenCalledTimes(1);
+        expect(warnSpy.mock.calls[0][0]).toContain('"PlainSortedDay"');
+        expect(warnSpy.mock.calls[0][0]).toContain('{ column: <column>, sortType: "sortNone" }');
+      });
+
+      it('does not apply the ignored sortType', () => {
+        const plainColumn = {
+          name: 'PlainSortedMonth',
+          type: 'text',
+          sortType: 'sortDesc',
+        } as Column;
+
+        expect(normalizeColumn(plainColumn).sortType).toBeUndefined();
+      });
+
+      it('does not warn for a wrapped column or a plain column without a sort direction', () => {
+        normalizeColumn({ column: { name: 'WrappedDay', type: 'text' }, sortType: 'sortNone' });
+        normalizeColumn({ name: 'UnsortedDay', type: 'text' });
+        normalizeColumn({ name: 'UndefinedSortDay', type: 'text', sortType: undefined });
+
+        expect(warnSpy).not.toHaveBeenCalled();
+      });
     });
   });
 

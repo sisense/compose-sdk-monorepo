@@ -10,13 +10,16 @@ Translates a [WidgetModel](../../interface.WidgetModel.md) to the parameters for
 
 ## Parameters
 
-| Parameter | Type |
-| :------ | :------ |
-| `widgetModel` | [`WidgetModel`](../../interface.WidgetModel.md) |
+| Parameter | Type | Description |
+| :------ | :------ | :------ |
+| `widgetModel` | [`WidgetModel`](../../interface.WidgetModel.md) | The widget model to translate. |
 
 ## Returns
 
 [`ExecutePivotQueryParams`](../../../interfaces/interface.ExecutePivotQueryParams.md)
+
+The pivot query parameters: data source, rows, columns, values, grand totals,
+  filters and highlights.
 
 ## Example
 

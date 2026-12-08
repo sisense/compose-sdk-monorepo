@@ -6,6 +6,7 @@ import type {
   Convolution,
   FunnelSeriesLabels,
   KpiIconCondition,
+  KpiStyleOptions,
   KpiTextTransform,
   KpiTitleAlign,
   LegendOptions,
@@ -19,6 +20,7 @@ import type {
   TotalLabels,
   TreemapStyleOptions,
 } from '../../../../../types';
+import type { IndicatorChartDataOptions } from '../../chart-data-options/types';
 import type { DataColorOptions } from '../../chart-data/data-coloring';
 import type { Axis } from './axis-section';
 import type { FunnelDirection, FunnelSize, FunnelType } from './funnel-plot-options';
@@ -33,6 +35,10 @@ type DataLimits = {
   categoriesCapacity: number;
 };
 
+/**
+ * Design options every chart type shares: legend, series labels, line and marker style, the axes,
+ * auto zoom and the data limits. The chart-specific design option types extend it.
+ */
 export type BaseDesignOptionsType = {
   legend?: LegendOptions;
   seriesLabels?: SeriesLabels;
@@ -58,7 +64,14 @@ export type BaseDesignOptionsType = {
   dataLimits: DataLimits;
 };
 
+/**
+ * Design options for a cartesian chart: the shared options plus a design per series.
+ */
 export type CartesianChartDesignOptions = BaseDesignOptionsType & DesignPerSeries;
+/**
+ * Design options for a cartesian chart whose series can stack (area, bar, column): stack type,
+ * total labels, padding and bar corner radius.
+ */
 export type StackableChartDesignOptions = CartesianChartDesignOptions & {
   line?: LineOptions;
   stackType: StackType;
@@ -68,19 +81,35 @@ export type StackableChartDesignOptions = CartesianChartDesignOptions & {
   borderRadius?: number | string;
 };
 
+/**
+ * Design options for a line chart.
+ */
 export type LineChartDesignOptions = CartesianChartDesignOptions & {
   /** Step type for step line charts: left, center, or right. */
   step?: 'left' | 'center' | 'right';
   line?: LineOptions;
 };
 
+/**
+ * Design options for an area chart.
+ */
 export type AreaChartDesignOptions = StackableChartDesignOptions;
 
+/**
+ * Design options for a bar chart.
+ */
 export type BarChartDesignOptions = StackableChartDesignOptions;
 
+/**
+ * Design options for a column chart.
+ */
 export type ColumnChartDesignOptions = StackableChartDesignOptions;
 
 // todo: remove BaseDesignOptionsType after refactor of `ChartDesignOptions` usage
+/**
+ * Design options for a calendar heatmap chart: view type, cell size, first day of the week, and
+ * the cell, day and month labels, weekends and pagination.
+ */
 export type CalendarHeatmapChartDesignOptions = BaseDesignOptionsType & {
   width?: number;
   height?: number;
@@ -182,18 +211,33 @@ export type KpiChartDesignOptions = BaseDesignOptionsType & {
   };
 };
 
+/**
+ * How a polar chart draws its series: as lines, filled areas or columns.
+ */
 export type PolarType = 'line' | 'area' | 'column';
+/**
+ * Design options for a polar chart.
+ */
 export type PolarChartDesignOptions = CartesianChartDesignOptions & {
   polarType: PolarType;
   totalLabels?: TotalLabels;
 };
 
+/**
+ * Checks whether cartesian design options are polar chart design options.
+ *
+ * @param options - The design options to check.
+ * @returns `true` when the options have a `polarType`.
+ */
 export function isPolarChartDesignOptions(
   options: CartesianChartDesignOptions,
 ): options is PolarChartDesignOptions {
   return 'polarType' in options;
 }
 
+/**
+ * Design options for a pie chart.
+ */
 export type PieChartDesignOptions = BaseDesignOptionsType & {
   pieType?: PieType;
   convolution?: Convolution;
@@ -201,6 +245,9 @@ export type PieChartDesignOptions = BaseDesignOptionsType & {
   semiCircle?: boolean;
 };
 
+/**
+ * Design options for a funnel chart.
+ */
 export type FunnelChartDesignOptions = Omit<BaseDesignOptionsType, 'seriesLabels'> & {
   funnelSize?: FunnelSize;
   funnelType?: FunnelType;
@@ -208,10 +255,19 @@ export type FunnelChartDesignOptions = Omit<BaseDesignOptionsType, 'seriesLabels
   seriesLabels?: FunnelSeriesLabels;
 };
 
+/**
+ * Design options for a treemap chart.
+ */
 export type TreemapChartDesignOptions = BaseDesignOptionsType & TreemapStyleOptions;
 
+/**
+ * Design options for a sunburst chart.
+ */
 export type SunburstChartDesignOptions = BaseDesignOptionsType & SunburstStyleOptions;
 
+/**
+ * Design options for a sankey chart.
+ */
 export type SankeyChartDesignOptions = BaseDesignOptionsType & {
   /** Resolved flow direction from {@link SankeyStyleOptions.orientation} (defaults to horizontal). */
   orientation?: 'horizontal' | 'vertical';
@@ -223,6 +279,9 @@ export type SankeyChartDesignOptions = BaseDesignOptionsType & {
   nodeAlignment?: SankeyStyleOptions['nodeAlignment'];
 };
 
+/**
+ * Design options for a scatter chart.
+ */
 export type ScatterChartDesignOptions = BaseDesignOptionsType & {
   markerSize?: ScatterMarkerSize;
 };
@@ -347,8 +406,18 @@ export type TableDesignOptions = {
  */
 export type TableBordersOptions = NonNullable<TableStyleOptions['borders']>;
 
+/**
+ * The kind of indicator chart: a number or a gauge.
+ */
 export type IndicatorStyleType = 'numeric' | 'gauge';
+/**
+ * How a numeric indicator draws its value: as a plain number or with a bar.
+ */
 export type NumericIndicatorSubType = 'numericSimple' | 'numericBar';
+/**
+ * Indicator skin: `vertical` or `horizontal` for a simple numeric indicator, `1` or `2` for a
+ * gauge.
+ */
 export type IndicatorSkin = 'vertical' | 'horizontal' | 1 | 2;
 
 /**
@@ -391,12 +460,19 @@ export type IndicatorChartDesignOptions<
   forceTickerView: boolean;
 } & (IndicatorType extends 'gauge' ? GaugeSpecificDesignOptions : NumericSpecificDesignOptions);
 
+/**
+ * Indicator design options that apply only to a gauge.
+ */
 export type GaugeSpecificDesignOptions = {
   indicatorType: 'gauge';
   skin: 1 | 2;
   tickerBarHeight?: number;
 };
 
+/**
+ * Indicator design options that apply only to a numeric indicator. Only the simple numeric
+ * subtype has a skin.
+ */
 export type NumericSpecificDesignOptions<
   NumericSubtype extends NumericIndicatorSubType = NumericIndicatorSubType,
 > = {
@@ -405,16 +481,28 @@ export type NumericSpecificDesignOptions<
   skin: NumericSubtype extends 'numericSimple' ? 'vertical' | 'horizontal' : never;
 };
 
+/**
+ * How a boxplot draws its boxes: filled (`full`) or outlined (`hollow`).
+ */
 export type BoxplotType = 'full' | 'hollow';
+/**
+ * Design options for a boxplot chart.
+ */
 export type BoxplotChartDesignOptions = BaseDesignOptionsType & {
   boxplotType: BoxplotType;
 };
 
 // todo: remove `BaseDesignOptionsType` after refactor of `ChartDesignOptions` usage
+/**
+ * Design options for a scattermap chart.
+ */
 export type ScattermapChartDesignOptions = BaseDesignOptionsType & {
   markers: Required<ScattermapMarkers>;
 };
 
+/**
+ * Design options for an area range chart.
+ */
 export type AreaRangeChartDesignOptions = BaseDesignOptionsType & {
   /** Configuration that defines line style. */
   line?: LineOptions;

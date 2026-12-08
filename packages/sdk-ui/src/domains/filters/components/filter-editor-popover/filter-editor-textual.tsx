@@ -40,18 +40,30 @@ const getSelectedSection = (filter: Filter | null) => {
   return FilterSections.TEXT_CONDITION;
 };
 
+/**
+ * Whether the section picks from the list of members ("All" or a members list).
+ * The multi-select toggle applies only there, so other sections hide it.
+ *
+ * @param section - The selected section, `null` before one is chosen.
+ * @returns `true` if the multi-select toggle should be shown for the section.
+ */
+const isListSection = (section: FilterSections | null) =>
+  section === null || section === FilterSections.ALL || section === FilterSections.MEMBERS;
+
 type FilterEditorTextualProps = {
   filter: Filter;
   onChange?: (filter: Filter | null) => void;
   showMultiselectToggle?: boolean;
 };
 
-/** Filter editor for text attributes. */
-export const FilterEditorTextual = ({
-  filter,
-  onChange,
-  showMultiselectToggle = true,
-}: FilterEditorTextualProps) => {
+/**
+ * Filter editor for text attributes.
+ *
+ * @param props - Filter editor props: the `filter` to edit, the `onChange` callback and whether to show the multi-selection toggle.
+ * @returns The text filter editor element.
+ */
+export const FilterEditorTextual = (props: FilterEditorTextualProps) => {
+  const { filter, onChange, showMultiselectToggle = true } = props;
   const { themeSettings } = useThemeContext();
   const [editedFilter, setEditedFilter] = useState<Filter | null>(filter ?? null);
   const [selectedSection, setSelectedSection] = useState<FilterSections | null>(
@@ -100,7 +112,7 @@ export const FilterEditorTextual = ({
           selected={selectedSection === FilterSections.ALL}
           onChange={handleIncludeAllSectionChange}
         />
-        {showMultiselectToggle && (
+        {showMultiselectToggle && isListSection(selectedSection) && (
           <MultiSelectControl enabled={multiSelectEnabled} onChange={setMultiSelectEnabled} />
         )}
       </Stack>

@@ -114,7 +114,7 @@ export interface UseEditModeToolbarResult {
 
 /**
  * Hook that provides layout state management with history tracking and a toolbar with undo/redo/cancel/apply buttons.
- * @param props Configuration options for the toolbar.
+ * @param props - Configuration options for the toolbar.
  * @returns Layout state and toolbar component.
  */
 export function useEditModeWithHistory({

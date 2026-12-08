@@ -6,6 +6,17 @@ import type { BoxplotChartData } from '../../../chart-data/types.js';
 import type { SeriesType } from '../../chart-options-service.js';
 import type { BoxplotChartDesignOptions } from '../design-options.js';
 
+/**
+ * Builds the Highcharts series of a boxplot chart: the box series and, when the data has one, the
+ * outliers series drawn as scatter points. Colors are shades of the first palette color.
+ *
+ * @param data - The boxplot chart data: the box series, the optional outliers series and the x
+ *   values.
+ * @param chartDesignOptions - The boxplot design options; a `hollow` box type makes the boxes
+ *   transparent.
+ * @param paletteColors - The theme palette. Optional; the default palette is used when not set.
+ * @returns The series, with an always empty alerts list.
+ */
 export const buildBoxplotSeries = (
   data: BoxplotChartData,
   chartDesignOptions: BoxplotChartDesignOptions,

@@ -46,6 +46,11 @@ export type LoadKpiDataOptions = Parameters<TypedLoadDataFunction<'kpi'>>[0];
  *
  * In every other case (`valueMode: 'last'`, or `'total'` without a `category`), a single
  * regular query is sufficient and its result is returned untouched.
+ *
+ * @param options - The KPI's internal data options, its query description, the app to query
+ * through, and the execution config.
+ * @returns A promise of the query result: the single query's result as is, or the bucketed and
+ * total results merged. It rejects when either query fails.
  */
 export const loadKpiData = async (options: LoadKpiDataOptions): Promise<QueryResultData> => {
   const { app, chartDataOptionsInternal, queryDescription, executionConfig } = options;
@@ -77,7 +82,7 @@ export const loadKpiData = async (options: LoadKpiDataOptions): Promise<QueryRes
  * Merges a bucketed (grouped-by-date) KPI query result with an ungrouped total
  * query result into a single {@link QueryResultData}.
  *
- * The merge appends a `{@link KPI_ROW_TYPE_COLUMN}` column (type `'string'`) to the
+ * The merge appends a {@link KPI_ROW_TYPE_COLUMN} column (type `'string'`) to the
  * bucketed columns. Every bucketed row is carried over unchanged with a `'bucket'`
  * marker cell appended; one extra row is appended holding the total query's measure
  * values -- prefixed with an empty cell in place of the (dropped) date bucket -- with
@@ -91,6 +96,11 @@ export const loadKpiData = async (options: LoadKpiDataOptions): Promise<QueryRes
  * An empty `total.rows` (the ungrouped query legitimately returning no row at all) has no
  * measure cells to append -- rather than emit a total row holding only the marker cell (missing
  * every measure value), the total row is omitted entirely and only the bucket rows are returned.
+ *
+ * @param bucketed - Result of the regular query, one row per date bucket.
+ * @param total - Result of the ungrouped query: the same measures, at most one row.
+ * @returns A new result holding the marker column, every bucket row, and the total row when the
+ * total query returned one. Neither input is mutated.
  */
 export function mergeTotalIntoResult(
   bucketed: QueryResultData,

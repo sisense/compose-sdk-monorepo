@@ -18,12 +18,14 @@ import {
   comparisonMeasureNumberFormatConfig,
   computeHeadlineMaxHeightPx,
   formatKpiValue,
+  isReportableSparklinePoint,
   metricFor,
   resolveConditionalIcon,
   summarizeComparisonForAria,
   toComparisonDisplay,
   toKpiDataPoint,
   toKpiRenderOptions,
+  toKpiSparklineDataPoint,
 } from './helpers.js';
 import {
   AUTO_FIT_LINE_HEIGHT,
@@ -41,6 +43,8 @@ import { KpiSparkline } from './kpi-sparkline.js';
 import { KpiTitle } from './kpi-title.js';
 import { AUTO_FIT_MIN_PX, KpiValue } from './kpi-value.js';
 import { resolveOnColor, resolveSparklineColor } from './on-color.js';
+import { isHandledBySparkline } from './sparkline-handled-events.js';
+import type { SparklinePoint } from './sparkline-options.js';
 import { useElementSize } from './use-element-size.js';
 import { getHeightTier, getSizeTier } from './use-size-tier.js';
 
@@ -102,16 +106,22 @@ const DEFAULT_PERIOD_DATE_FORMAT = 'MMM yyyy';
  * {@link KpiValue}, {@link KpiComparison}, {@link KpiSparkline}), and owns everything that
  * doesn't belong to a single subcomponent: the `onBeforeRender` pipeline, the no-data/no-results
  * branch, size-tier-driven degradation, and the click/context-menu handlers.
+ *
+ * @param props - The KPI chart data, the internal data and design options, and the consumer's
+ * event handlers.
+ * @returns The KPI card, or a no-results overlay when there is no value and no `noDataText` to
+ * show in its place.
  */
-export const KpiChartRenderer: React.FC<KpiChartRendererProps> = ({
-  chartData,
-  dataOptions,
-  designOptions,
-  onDataPointClick,
-  onDataPointContextMenu,
-  onBeforeRender,
-  onReady,
-}) => {
+export const KpiChartRenderer: React.FC<KpiChartRendererProps> = (props) => {
+  const {
+    chartData,
+    dataOptions,
+    designOptions,
+    onDataPointClick,
+    onDataPointContextMenu,
+    onBeforeRender,
+    onReady,
+  } = props;
   const { t } = useTranslation();
   const { themeSettings } = useThemeContext();
   const dateFormatter = useDateFormatter();
@@ -179,8 +189,13 @@ export const KpiChartRenderer: React.FC<KpiChartRendererProps> = ({
     [finalRenderOptions, dataOptions, chartData.categoryValue],
   );
 
+  // A click a sparkline point already reported still bubbles through the card (see
+  // `sparkline-handled-events.ts`); the card skips it rather than report itself as well.
   const handleClick = useCallback(
     (event: React.MouseEvent<HTMLElement>) => {
+      if (isHandledBySparkline(event.nativeEvent)) {
+        return;
+      }
       kpiOnDataPointClick?.(dataPoint, event.nativeEvent);
     },
     [kpiOnDataPointClick, dataPoint],
@@ -190,13 +205,41 @@ export const KpiChartRenderer: React.FC<KpiChartRendererProps> = ({
   // `apply-event-handlers.ts`). Consumers of `onDataPointContextMenu` -- Jump to Dashboard above
   // all -- open their own menu at the pointer position, and without this the native menu opens on
   // top of it. Only reached when a handler is wired up (see the `onContextMenu` prop below), so a
-  // card with no context-menu consumer keeps the browser's default behavior.
+  // card with no context-menu consumer keeps the browser's default behavior. A right-click a
+  // sparkline point already reported (and already suppressed the native menu for) is skipped.
   const handleContextMenu = useCallback(
     (event: React.MouseEvent<HTMLElement>) => {
+      if (isHandledBySparkline(event.nativeEvent)) {
+        return;
+      }
       event.preventDefault();
       kpiOnDataPointContextMenu?.(dataPoint, event.nativeEvent);
     },
     [kpiOnDataPointContextMenu, dataPoint],
+  );
+
+  // A sparkline point reports its own bucket (`origin: 'sparkline'`) through the same handlers as
+  // the card. The point event is marked as handled by the sparkline (see `sparkline-options.ts`)
+  // and keeps propagating to listeners above the card, while the card's own `handleClick` /
+  // `handleContextMenu` skip it. Built from the points as drawn, i.e. after `onBeforeRender`, so a
+  // consumer that rewrote the points gets back what it drew. A point that names no bucket of the
+  // category is not reported, and the event stays consumed for the card (still marked, still
+  // propagating): see `isReportableSparklinePoint`.
+  const handleSparklinePointClick = useCallback(
+    (point: SparklinePoint, nativeEvent: MouseEvent) => {
+      if (isReportableSparklinePoint(point, dataOptions)) {
+        kpiOnDataPointClick?.(toKpiSparklineDataPoint(point, dataOptions), nativeEvent);
+      }
+    },
+    [kpiOnDataPointClick, dataOptions],
+  );
+  const handleSparklinePointContextMenu = useCallback(
+    (point: SparklinePoint, nativeEvent: MouseEvent) => {
+      if (isReportableSparklinePoint(point, dataOptions)) {
+        kpiOnDataPointContextMenu?.(toKpiSparklineDataPoint(point, dataOptions), nativeEvent);
+      }
+    },
+    [kpiOnDataPointContextMenu, dataOptions],
   );
 
   // Paint signal feeding the consumer `onReady` prop (Fusion `domready` / PDF). The card has no
@@ -472,6 +515,10 @@ export const KpiChartRenderer: React.FC<KpiChartRendererProps> = ({
         showSparkline && sparklinePoints ? (
           <KpiSparkline
             points={sparklinePoints}
+            onPointClick={kpiOnDataPointClick ? handleSparklinePointClick : undefined}
+            onPointContextMenu={
+              kpiOnDataPointContextMenu ? handleSparklinePointContextMenu : undefined
+            }
             chartType={designOptions.sparkline.chartType}
             color={sparklineColor}
             numberFormatConfig={chartData.numberFormatConfig}
@@ -493,7 +540,13 @@ export const KpiChartRenderer: React.FC<KpiChartRendererProps> = ({
   );
 };
 
-/** Distinguishes {@link KpiChartDesignOptions} from other chart design options by its `sparkline` shape. */
+/**
+ * Distinguishes {@link KpiChartDesignOptions} from other chart design options by its `sparkline`
+ * shape.
+ *
+ * @param designOptions - Design options of any chart type.
+ * @returns Whether they are KPI design options.
+ */
 function isKpiChartDesignOptions(
   designOptions: DesignOptions,
 ): designOptions is KpiChartDesignOptions {
@@ -508,6 +561,9 @@ function isKpiChartDesignOptions(
 /**
  * Checks whether the given generic chart renderer props are shaped as
  * {@link KpiChartRendererProps}, narrowing on `chartData`, `dataOptions`, and `designOptions`.
+ *
+ * @param props - Renderer props of any chart type.
+ * @returns Whether the props can be passed to {@link KpiChartRenderer}.
  */
 export const isKpiChartRendererProps = (
   props: ChartRendererProps,

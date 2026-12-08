@@ -15,6 +15,10 @@ export const FUNNEL_CHART_DATA_LIMIT = 50;
 
 /**
  * Wraps the load data function to limit the number of data points to funnel-specific data limit.
+ *
+ * @param loadData - Load data function to wrap.
+ * @returns A load data function that caps the query `count` at {@link FUNNEL_CHART_DATA_LIMIT}
+ *   rows; a smaller `count` set by the caller is kept.
  */
 const withFunnelChartDataLimit = <CT extends SupportedChartType>(
   loadData: TypedLoadDataFunction<CT>,
@@ -50,6 +54,10 @@ export const dataTranslators = {
 
   /**
    * Transforms data table to funnel chart data.
+   *
+   * @param dataOptions - Internal funnel chart data options.
+   * @param dataTable - Query result table.
+   * @returns The categorical chart data the funnel series are built from.
    */
   getChartData: (
     dataOptions: FunnelChartDataOptionsInternal,

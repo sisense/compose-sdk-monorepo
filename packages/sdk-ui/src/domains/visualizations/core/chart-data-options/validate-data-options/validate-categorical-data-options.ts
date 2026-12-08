@@ -5,6 +5,14 @@ import type { Transformer } from '@/shared/utils/utility-types/transformer';
 import type { CategoricalChartType } from '../../../../../types';
 import type { CategoricalChartDataOptions } from '../types';
 
+/**
+ * Keeps a categorical chart's data options within its chart type's limits on categories and values,
+ * warning when it drops any. A pie chart with no category keeps all its values.
+ *
+ * @param chartType - The categorical chart type.
+ * @param dataOptions - Categorical data options as the user passed them.
+ * @returns The data options within the limits.
+ */
 export function validateCategoricalChartDataOptions(
   chartType: CategoricalChartType,
   dataOptions: CategoricalChartDataOptions,

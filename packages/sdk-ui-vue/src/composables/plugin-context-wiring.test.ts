@@ -10,11 +10,13 @@ vi.mock('@sisense/sdk-ui-preact/internal', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@sisense/sdk-ui-preact/internal')>();
   return {
     ...actual,
-    HookAdapter: vi.fn().mockImplementation(() => ({
-      subscribe: vi.fn(),
-      run: vi.fn(),
-      destroy: vi.fn(),
-    })),
+    HookAdapter: vi.fn().mockImplementation(function () {
+      return {
+        subscribe: vi.fn(),
+        run: vi.fn(),
+        destroy: vi.fn(),
+      };
+    }),
   };
 });
 

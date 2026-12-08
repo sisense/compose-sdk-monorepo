@@ -1,1333 +1,1000 @@
-/* eslint-disable sonarjs/no-duplicate-string -- a transcribed data table: many functions genuinely take `( <numeric value> )`, and hoisting each repeated signature to a constant would hide what each entry says. */
-import type { FormulaColumn, FormulaColumnType, FunctionEntry, FunctionGroup } from '../types';
+/* eslint-disable sonarjs/no-duplicate-string -- a transcribed data table: many functions genuinely take `(aggregation)`, and hoisting each repeated signature to a constant would hide what each entry says. */
+import type {
+  FormulaColumn,
+  FormulaColumnType,
+  FunctionDefinition,
+  FunctionEntry,
+  FunctionGroup,
+} from '../types';
+import { fieldEnd, readFormulaToken } from './formula-highlight';
 
 /**
  * The formula function catalogue — Fusion's own, not a curated subset.
  *
- * Transcribed from Fusion's own formula editor — its function grammar for the signatures and
- * grouping, its translations for the display names and descriptions, plus which functions
- * a Live model supports and which ones each output type offers. **118 functions in 5 groups**.
+ * Transcribed from Fusion's own formula editor — its function grammar for the forms and grouping,
+ * plus which functions a Live model supports and which ones each output type offers. **118
+ * functions in 5 groups**. The names, descriptions and argument names a person reads are not here:
+ * they are in the translation files under `formulaEditor.functions`, keyed by the keyword, and
+ * `resolveCatalog` reads them in the user's language.
  *
- * The examples are not Fusion's: each one is a formula on Sisense's sample models (Sample ECommerce,
- * and Sample Healthcare for the date differences) that the server parses.
+ * Not Fusion's: the keywords are written in capitals, each form's arguments are named for what
+ * goes there and written as a call writes them (see `FunctionSignature.params`), and each example
+ * is a whole formula with its fields in brackets, as the editor reads it. A text function of a
+ * calculated dimension takes an `expression`, as Fusion names it: a field, a text or another call.
  *
  * Two oddities are the source's, kept deliberately so this stays a transcription rather than an
- * opinion: `Sum` sits in Math while `Average` sits in Statistical, and `Count` counts UNIQUE values
- * while `Count All` counts rows — the names say the opposite of what they do.
+ * opinion: `SUM` sits in Math while `AVG` sits in Statistical, and *Count* (`COUNT`) counts UNIQUE
+ * values while *Count All* (`DUPCOUNT`) counts rows — the names say the opposite of what they do.
  */
-export const defaultFunctionCatalog: FunctionEntry[] = [
+export const defaultFunctionCatalog: FunctionDefinition[] = [
   // --- statistical ---
   {
-    name: 'Avg',
-    displayName: 'Average',
+    name: 'AVG',
     group: 'statistical',
     signatures: [
-      { params: '( <numeric field> )', example: 'Avg([Revenue])' },
+      { params: '([numeric field])', example: 'AVG([Revenue])' },
       {
-        params: '( <group by field>, <aggregation> )',
-        description:
-          'Returns the average of the aggregation values over the members of the group-by field.',
-        example: 'Avg([Brand], SUM([Revenue]))',
+        params: '([group by field], aggregation)',
+        example: 'AVG([Product], SUM([Revenue]))',
       },
     ],
-    description: 'Calculates the mean average of the given values.',
-    example: 'Avg([Revenue])',
+    example: 'AVG([Revenue])',
   },
   {
-    name: 'Contribution',
-    displayName: 'Contribution',
+    name: 'CONTRIBUTION',
     group: 'statistical',
-    signatures: [{ params: '( <numeric field> )' }],
-    description: 'Calculates the percentage of total.',
-    example: 'Contribution(SUM([Revenue]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'CONTRIBUTION(SUM([Revenue]))',
   },
   {
     name: 'CORREL',
-    displayName: 'Correlation',
     group: 'statistical',
     signatures: [
-      { params: '( <numeric field A>, <numeric field B> )', example: 'CORREL([Revenue], [Cost])' },
+      { params: '([numeric field A], [numeric field B])', example: 'CORREL([Revenue], [Cost])' },
       {
-        params: '( <group by field>, <aggregation A>, <aggregation B> )',
-        description:
-          'Returns the correlation coefficient of two aggregations over the members of the group-by field.',
-        example: 'CORREL([Brand], AVG([Revenue]), AVG([Cost]))',
+        params: '([group by field], aggregation A, aggregation B)',
+        example: 'CORREL([Product], SUM([Revenue]), SUM([Cost]))',
       },
     ],
-    description: 'Returns the correlation coefficient of two numeric fields.',
     example: 'CORREL([Revenue], [Cost])',
     live: false,
   },
   {
-    name: 'Count',
-    displayName: 'Count',
+    name: 'COUNT',
     group: 'statistical',
     signatures: [
-      { params: '( <numeric field> )', example: 'Count([Brand])' },
+      { params: '([field])', example: 'COUNT([Customer ID])' },
       {
-        params: '( <group by field>, <aggregation> )',
-        description:
-          'Returns the number of unique aggregation values over the members of the group-by field.',
-        example: 'Count([Brand], SUM([Quantity]))',
+        params: '([group by field], aggregation)',
+        example: 'COUNT([Product], SUM([Revenue]))',
       },
     ],
-    description: 'Counts the number of unique values within the given values.',
-    example: 'Count([Brand])',
+    example: 'COUNT([Customer ID])',
   },
   {
-    name: 'DupCount',
-    displayName: 'Count All',
+    name: 'DUPCOUNT',
     group: 'statistical',
-    signatures: [{ params: '( <numeric field> )' }],
-    description: 'Returns the actual item count of the given list of items, including duplicates.',
-    example: 'DupCount([Quantity])',
+    signatures: [{ params: '([numeric field])' }],
+    example: 'DUPCOUNT([Order ID])',
   },
   {
     name: 'COVARP',
-    displayName: 'Covariance (Population)',
     group: 'statistical',
     signatures: [
-      { params: '( <numeric field A>, <numeric field B> )', example: 'COVARP([Revenue], [Cost])' },
+      { params: '([numeric field A], [numeric field B])', example: 'COVARP([Revenue], [Cost])' },
       {
-        params: '( <group by field>, <aggregation A>, <aggregation B> )',
-        description:
-          'Returns the population covariance of two aggregations over the members of the group-by field.',
-        example: 'COVARP([Brand], SUM([Revenue]), SUM([Cost]))',
+        params: '([group by field], aggregation A, aggregation B)',
+        example: 'COVARP([Product], SUM([Revenue]), SUM([Cost]))',
       },
     ],
-    description: 'Returns the population covariance of numeric field A and numeric field B.',
     example: 'COVARP([Revenue], [Cost])',
     live: false,
   },
   {
     name: 'COVAR',
-    displayName: 'Covariance (Sample)',
     group: 'statistical',
     signatures: [
-      { params: '( <numeric field A>, <numeric field B> )', example: 'COVAR([Revenue], [Cost])' },
+      { params: '([numeric field A], [numeric field B])', example: 'COVAR([Revenue], [Cost])' },
       {
-        params: '( <group by field>, <aggregation A>, <aggregation B> )',
-        description:
-          'Returns the sample covariance of two aggregations over the members of the group-by field.',
-        example: 'COVAR([Brand], SUM([Revenue]), SUM([Cost]))',
+        params: '([group by field], aggregation A, aggregation B)',
+        example: 'COVAR([Product], SUM([Revenue]), SUM([Cost]))',
       },
     ],
-    description: 'Returns the sample covariance of numeric field A and numeric field B.',
     example: 'COVAR([Revenue], [Cost])',
     live: false,
   },
   {
     name: 'EXPONDIST',
-    displayName: 'Exponential Distribution',
     group: 'statistical',
-    signatures: [{ params: '( <numeric value>, <lambda>, <cumulative> )' }],
-    description:
-      'Returns the exponential distribution for a given value and a supplied lambda. Cumulative TRUE = distribution function, FALSE = density.',
-    example: 'EXPONDIST(AVG([Quantity]), 2, FALSE)',
+    signatures: [{ params: '(aggregation, lambda, cumulative)' }],
+    example: 'EXPONDIST(COUNT([Leads]), 2, FALSE)',
     live: false,
   },
   {
     name: 'INTERCEPT',
-    displayName: 'Intercept',
     group: 'statistical',
-    signatures: [{ params: '( <field>, <numeric value> )' }],
-    description:
-      'Returns the intercept of the linear regression line through a series of x- and y-values. Both arguments are numeric fields, not aggregations; date fields are not supported.',
+    signatures: [{ params: '([numeric field x], [numeric field y])' }],
     example: 'INTERCEPT([Quantity], [Revenue])',
     live: false,
   },
   {
     name: 'LARGEST',
-    displayName: 'Largest',
     group: 'statistical',
-    signatures: [{ params: '( <numeric field>, <k> )' }],
-    description: 'Returns the k-th largest value in a field.',
+    signatures: [{ params: '([numeric field], k)' }],
     example: 'LARGEST([Revenue], 2)',
     live: false,
   },
   {
     name: 'MAX',
-    displayName: 'Maximum',
     group: 'statistical',
     signatures: [
+      { params: '([numeric field])', example: 'MAX([Revenue])' },
       {
-        params: '( <numeric field> )',
-        description: 'Returns the maximum value among the given values.',
-        example: 'MAX([Revenue])',
+        params: '([date field])',
+        example: 'MAX([Order Date])',
       },
       {
-        params: '( <date field> )',
-        description: 'Returns the latest date among the given dates.',
-        example: 'MAX([Date])',
-      },
-      {
-        params: '( <group by field>, <aggregation> )',
-        description:
-          'Returns the largest aggregation value over the members of the group-by field.',
-        example: 'MAX([Brand], SUM([Revenue]))',
+        params: '([group by field], aggregation)',
+        example: 'MAX([Product], SUM([Revenue]))',
       },
     ],
-    description:
-      'Returns the maximum value among the given values; on a date field, the latest date.',
     example: 'MAX([Revenue])',
   },
   {
     name: 'MEDIAN',
-    displayName: 'Median',
     group: 'statistical',
-    signatures: [{ params: '( <numeric field> )' }],
-    description: 'Calculates the median of the given values.',
+    signatures: [{ params: '([numeric field])' }],
     example: 'MEDIAN([Revenue])',
     live: 'newTranslation',
   },
   {
     name: 'MIN',
-    displayName: 'Minimum',
     group: 'statistical',
     signatures: [
+      { params: '([numeric field])', example: 'MIN([Revenue])' },
       {
-        params: '( <numeric field> )',
-        description: 'Returns the minimum value among the given values.',
-        example: 'MIN([Revenue])',
+        params: '([date field])',
+        example: 'MIN([Order Date])',
       },
       {
-        params: '( <date field> )',
-        description: 'Returns the earliest date among the given dates.',
-        example: 'MIN([Date])',
-      },
-      {
-        params: '( <group by field>, <aggregation> )',
-        description: 'Returns the minimal aggregation value from all aggregated group-by members.',
-        example: 'MIN([Brand], SUM([Revenue]))',
+        params: '([group by field], aggregation)',
+        example: 'MIN([Product], SUM([Revenue]))',
       },
     ],
-    description:
-      'Returns the minimum value among the given values; on a date field, the earliest date.',
-    example: 'MIN([Date])',
+    example: 'MIN([Revenue])',
   },
   {
     name: 'MODE',
-    displayName: 'Mode',
     group: 'statistical',
-    signatures: [{ params: '( <numeric field> )' }],
-    description: 'Returns the most frequently occurring value in a field.',
+    signatures: [{ params: '([numeric field])' }],
     example: 'MODE([Quantity])',
     live: 'newTranslation',
   },
   {
     name: 'NORMDIST',
-    displayName: 'Normal Distribution',
     group: 'statistical',
-    signatures: [{ params: '( <aggregation>, <mean>, <standard_dev>, <cumulative> )' }],
-    description:
-      'Returns the normal distribution for a given value, mean and standard deviation. Cumulative TRUE = cumulative distribution function, FALSE = probability density function.',
+    signatures: [{ params: '(aggregation, mean, standard deviation, cumulative)' }],
     example:
-      'NORMDIST(SUM([Revenue]), (AVG([Revenue]), ALL([Revenue])), (STDEV([Revenue]), ALL([Revenue])), FALSE)',
+      'NORMDIST(SUM([Score]), (AVG([Score]), ALL([Score])), (STDEV([Score]), ALL([Score])), FALSE)',
     live: false,
   },
   {
     name: 'PERCENTILE',
-    displayName: 'Percentile',
     group: 'statistical',
     signatures: [
-      { params: '( <numeric field>, <k> )', example: 'PERCENTILE([Cost], 0.8)' },
+      { params: '([numeric field], k)', example: 'PERCENTILE([Cost], 0.8)' },
       {
-        params: '( <group by field>, AGG( <field> ), <k> )',
-        description:
-          'Returns the k-th percentile of the aggregation values over the members of the group-by field. k is any number between 0 and 1 inclusive.',
+        params: '([group by field], aggregation, k)',
         example: 'PERCENTILE([Brand], SUM([Cost]), 0.8)',
       },
     ],
-    description:
-      'Returns the k-th percentile value from the given field. k is any number between 0 and 1 inclusive.',
     example: 'PERCENTILE([Brand], SUM([Cost]), 0.8)',
     live: 'newTranslation',
   },
   {
     name: 'POISSONDIST',
-    displayName: 'Poisson Distribution',
     group: 'statistical',
-    signatures: [{ params: '( <aggregation>, <mean>, <cumulative> )' }],
-    description:
-      'Returns the Poisson distribution for a given value and a supplied distribution mean. Cumulative TRUE = cumulative distribution function, FALSE = probability mass function.',
-    example: 'POISSONDIST(SUM([Quantity]), (AVG([Quantity]), ALL([Quantity])), FALSE)',
+    signatures: [{ params: '(aggregation, mean, cumulative)' }],
+    example: 'POISSONDIST(SUM([Score]), (AVG([Score]), ALL([Score])), FALSE)',
     live: false,
   },
   {
     name: 'QUARTILE',
-    displayName: 'Quartile',
     group: 'statistical',
     signatures: [
-      { params: '( <numeric field>, <k> )', example: 'QUARTILE([Cost], 3)' },
+      { params: '([numeric field], k)', example: 'QUARTILE([Cost], 3)' },
       {
-        params: '( <group by field>, AGG( <field> ), <k> )',
-        description:
-          'Returns the k-th quartile of the aggregation values over the members of the group-by field.',
+        params: '([group by field], aggregation, k)',
         example: 'QUARTILE([Brand], SUM([Cost]), 3)',
       },
     ],
-    description:
-      'Returns the k-th quartile for the given field. k = 0 min, 1 = 25th, 2 = median, 3 = 75th, 4 = max.',
     example: 'QUARTILE([Cost], 3)',
     live: 'newTranslation',
   },
   {
     name: 'RANK',
-    displayName: 'Rank',
     group: 'statistical',
     signatures: [
       {
-        params: '( <aggregation>, [ASC/DESC], [Rank Type] )',
+        params: '(aggregation, "ASC/DESC", "rank type")',
         example: 'RANK(SUM([Cost]), "ASC", "1224")',
       },
       {
-        params: '( <aggregation>, [ASC/DESC], [Rank Type], [<group by field 1>, …] )',
-        description: 'Returns the rank of a value within each member of the group-by fields.',
-        example: 'RANK(SUM([Cost]), "DESC", "1224", [Category])',
+        params: '(aggregation, "ASC/DESC", "rank type", [group by field 1], [group by field 2], …)',
+        example: 'RANK(SUM([Cost]), "ASC", "1224", [Product], [Years])',
       },
     ],
-    description: 'Returns the rank of a value in a list of values.',
-    note: '[ASC/DESC] optional, ascending by default. [Rank Type] optional, standard competition ranking (“1224”) by default; also “1334”, “1223”, “1234”. Group-by fields must also be dimensions of the widget.',
     example: 'RANK(SUM([Cost]), "ASC", "1224")',
     live: 'newTranslation',
   },
   {
     name: 'SKEWP',
-    displayName: 'Skew (Population)',
     group: 'statistical',
     signatures: [
-      { params: '( <numeric field> )', example: 'SKEWP([Revenue])' },
+      { params: '([numeric field])', example: 'SKEWP([Revenue])' },
       {
-        params: '( <group by field>, <aggregation> )',
-        description:
-          'Returns the skewness of the distribution of the aggregation values over the members of the group-by field, in the population.',
+        params: '([group by field], aggregation)',
         example: 'SKEWP([Brand], SUM([Revenue]))',
       },
     ],
-    description:
-      'Returns the skewness of the distribution of a given value in the population. With a group-by field, of the aggregation over its members.',
     example: 'SKEWP([Revenue])',
     live: false,
   },
   {
     name: 'SKEW',
-    displayName: 'Skew (Sample)',
     group: 'statistical',
     signatures: [
-      { params: '( <numeric field> )', example: 'SKEW([Revenue])' },
+      { params: '([numeric field])', example: 'SKEW([Revenue])' },
       {
-        params: '( <group by field>, <aggregation> )',
-        description:
-          'Returns the skewness of the distribution of the aggregation values over the members of the group-by field.',
+        params: '([group by field], aggregation)',
         example: 'SKEW([Brand], SUM([Revenue]))',
       },
     ],
-    description:
-      'Returns the skewness of the distribution of a given value (sample). With a group-by field, of the aggregation over its members.',
     example: 'SKEW([Revenue])',
     live: false,
   },
   {
     name: 'SLOPE',
-    displayName: 'Slope',
     group: 'statistical',
-    signatures: [{ params: '( <field>, <numeric value> )' }],
-    description:
-      'Returns the slope of the linear regression line through a series of x- and y-values. Both arguments are numeric fields, not aggregations; date fields are not supported.',
+    signatures: [{ params: '([numeric field x], [numeric field y])' }],
     example: 'SLOPE([Quantity], [Revenue])',
     live: false,
   },
   {
     name: 'STDEVP',
-    displayName: 'Standard Deviation (Population)',
     group: 'statistical',
-    signatures: [{ params: '( <numeric value> )' }],
-    description: 'Returns the standard deviation of the given values (population).',
+    signatures: [{ params: '([numeric field])' }],
     example: 'STDEVP([Revenue])',
   },
   {
     name: 'STDEV',
-    displayName: 'Standard Deviation (Sample)',
     group: 'statistical',
-    signatures: [{ params: '( <numeric value> )' }],
-    description: 'Returns the standard deviation of the given values (sample).',
+    signatures: [{ params: '([numeric field])' }],
     example: 'STDEV([Revenue])',
   },
   {
     name: 'TDIST',
-    displayName: 'T Distribution',
     group: 'statistical',
-    signatures: [{ params: '( <aggregation>, <degrees_freedom>, <cumulative> )' }],
-    description:
-      "Returns the student's T-distribution for a given value and a number of degrees of freedom (at least 1). Cumulative TRUE = cumulative distribution function, FALSE = probability density function.",
-    example: 'TDIST(SUM([Revenue]), 3, TRUE)',
+    signatures: [{ params: '(aggregation, degrees of freedom, cumulative)' }],
+    example: 'TDIST(SUM([Score]), 3, TRUE)',
     live: false,
   },
   {
     name: 'VARP',
-    displayName: 'Variance (Population)',
     group: 'statistical',
-    signatures: [{ params: '( <numeric value> )' }],
-    description: 'Returns the variance of the given values (population).',
+    signatures: [{ params: '([numeric field])' }],
     example: 'VARP([Revenue])',
     live: 'newTranslation',
   },
   {
     name: 'VAR',
-    displayName: 'Variance (Sample)',
     group: 'statistical',
-    signatures: [{ params: '( <numeric value> )' }],
-    description: 'Returns the variance of the given values (sample).',
+    signatures: [{ params: '([numeric field])' }],
     example: 'VAR([Revenue])',
     live: 'newTranslation',
   },
   // --- text ---
   {
-    name: 'Concat',
-    displayName: 'Concat',
+    name: 'CONCAT',
     group: 'text',
-    signatures: [{ params: '( <Expression 1>, <Expression 2>, <Expression 3>, … )' }],
-    description: 'Merges two or more separate expression fields into one unified expression.',
-    example: "Concat([Brand], ' - ', [Category])",
+    signatures: [{ params: '(expression 1, expression 2, …)' }],
+    example: "CONCAT([First], ' ', [Last])",
     calculatedDimension: 'yes',
   },
   {
-    name: 'Contains',
-    displayName: 'Contains',
+    name: 'CONTAINS',
     group: 'text',
-    signatures: [{ params: '( <expression>, <text> )' }],
-    description:
-      'Returns true when the expression contains the text. Use it only as a condition in IF or CASE WHEN.',
-    example: "IF(Contains([Category], 'Audio'), 'Audio', 'Other')",
+    signatures: [{ params: '(expression, "text")' }],
+    example: "IF(CONTAINS([Product], 'Wireless'), 'Wireless', 'Other')",
     calculatedDimension: 'yes',
   },
   {
-    name: 'EndsWith',
-    displayName: 'Ends With',
+    name: 'ENDSWITH',
     group: 'text',
-    signatures: [{ params: '( <expression>, <text> )' }],
-    description:
-      'Returns true when the expression ends with the text. Use it only as a condition in IF or CASE WHEN.',
-    example: "IF(EndsWith([Country], 'land'), 'Ends in land', 'Other')",
+    signatures: [{ params: '(expression, "text")' }],
+    example: "IF(ENDSWITH([Email], '@example.com'), 'Internal', 'External')",
     calculatedDimension: 'yes',
   },
   {
-    name: 'Left',
-    displayName: 'Left',
+    name: 'LEFT',
     group: 'text',
-    signatures: [{ params: '( <Expression>, <numeric value length> )' }],
-    description: 'Returns the leftmost length characters of an expression.',
-    example: 'Left([Brand], 3)',
+    signatures: [{ params: '(expression, length)' }],
+    example: 'LEFT([Product], 5)',
     calculatedDimension: 'yes',
   },
   {
-    name: 'Length',
-    displayName: 'Length',
+    name: 'LENGTH',
     group: 'text',
-    signatures: [{ params: '( <expression> )' }],
-    description: 'Returns the number of characters in an expression.',
-    example: 'Length([Brand])',
+    signatures: [{ params: '(expression)' }],
+    example: 'LENGTH([Customer Name])',
     calculatedDimension: 'yes',
   },
   {
-    name: 'Like',
-    displayName: 'Like',
+    name: 'LIKE',
     group: 'text',
-    signatures: [{ params: '( <expression>, <text> )' }],
-    description:
-      'Returns true when the expression matches the pattern in the text. Use % for any number of characters and _ for one character. Use it only as a condition in IF or CASE WHEN.',
-    example: "IF(Like([Category], 'Home%Subwoofers'), 'Home subwoofers', 'Other')",
+    signatures: [{ params: '(expression, "text")' }],
+    example: "IF(LIKE([SKU], 'PROD-%-EU'), 'EU Product', 'Other')",
     calculatedDimension: 'yes',
   },
   {
-    name: 'ReplaceAll',
-    displayName: 'ReplaceAll',
+    name: 'REPLACEALL',
     group: 'text',
-    signatures: [{ params: '( <expression>, <old string>, <new string> )' }],
-    description:
-      'Returns the expression with every occurrence of the old string replaced by the new string.',
-    example: "ReplaceAll([Category], ' ', '_')",
+    signatures: [{ params: '(expression, "old string", "new string")' }],
+    example: "REPLACEALL([Text], 'a', 'o')",
     calculatedDimension: 'yes',
   },
   {
-    name: 'Right',
-    displayName: 'Right',
+    name: 'RIGHT',
     group: 'text',
-    signatures: [{ params: '( <Expression>, <numeric value length> )' }],
-    description: 'Returns the rightmost length characters of an expression.',
-    example: 'Right([Country], 3)',
+    signatures: [{ params: '(expression, length)' }],
+    example: 'RIGHT([Product], 3)',
     calculatedDimension: 'yes',
   },
   {
-    name: 'StartsWith',
-    displayName: 'Starts With',
+    name: 'STARTSWITH',
     group: 'text',
-    signatures: [{ params: '( <expression>, <text> )' }],
-    description:
-      'Returns true when the expression starts with the text. Use it only as a condition in IF or CASE WHEN.',
-    example: "IF(StartsWith([Brand], 'A'), 'A brands', 'Other')",
+    signatures: [{ params: '(expression, "text")' }],
+    example: "IF(STARTSWITH([Name], 'Dr.'), 'Doctor', 'Other')",
     calculatedDimension: 'yes',
   },
   {
-    name: 'Substring',
-    displayName: 'Substring',
+    name: 'SUBSTRING',
     group: 'text',
-    signatures: [{ params: '( <Expression>, <numeric value index>, [<numeric value length>] )' }],
-    description:
-      'Returns the characters of an expression from the index position. Omit length for everything to the end. First character is position 1.',
-    example: 'Substring([Brand], 1, 5)',
+    signatures: [{ params: '(expression, start position, length)' }],
+    example: 'SUBSTRING([Product], 3, 5)',
     calculatedDimension: 'yes',
   },
   {
-    name: 'ToString',
-    displayName: 'To String',
+    name: 'TOSTRING',
     group: 'text',
-    signatures: [{ params: '( <field> )' }],
-    description: 'Casts the input value to a string format. Text fields are returned unchanged.',
-    example: 'ToString([Quantity])',
+    signatures: [{ params: '([field])' }],
+    example: 'TOSTRING([Order Date])',
     calculatedDimension: 'yes',
   },
   // --- math ---
   {
     name: 'ABS',
-    displayName: 'Abs',
     group: 'math',
-    signatures: [{ params: '( <numeric field> )' }],
-    description: 'Returns the absolute value of the given value.',
-    example: 'ABS(SUM([Revenue]) - SUM([Cost]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'ABS(SUM([Profit]))',
     calculatedDimension: 'yes',
-    calculatedDimensionOverride: { example: 'ABS([Revenue] - [Cost])' },
+    calculatedDimensionOverride: {
+      signatures: [{ params: '([numeric field])' }],
+      example: 'ABS([Cost])',
+    },
   },
   {
     name: 'ACOS',
-    displayName: 'Acos',
     group: 'math',
-    signatures: [{ params: '( <numeric value> )' }],
-    description: 'Returns the angle, in radians, whose cosine is the given numeric expression.',
-    example: 'ACOS(SUM([Cost]) / (SUM([Cost]) + SUM([Revenue])))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'ACOS(SUM([Cost]) / SUM([Revenue]))',
   },
   {
     name: 'ASIN',
-    displayName: 'Asin',
     group: 'math',
-    signatures: [{ params: '( <numeric value> )' }],
-    description: 'Returns the angle, in radians, whose sine is the given numeric expression.',
-    example: 'ASIN(SUM([Cost]) / (SUM([Cost]) + SUM([Revenue])))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'ASIN(SUM([Cost]) / SUM([Revenue]))',
   },
   {
     name: 'ATAN',
-    displayName: 'Atan',
     group: 'math',
-    signatures: [{ params: '( <numeric value> )' }],
-    description: 'Returns the angle, in radians, whose tangent is the given numeric expression.',
-    example: 'ATAN(SUM([Cost]) / SUM([Revenue]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'ATAN(SUM([Revenue]))',
   },
   {
     name: 'CEILING',
-    displayName: 'Ceiling',
     group: 'math',
-    signatures: [{ params: '( <numeric value> )' }],
-    description: 'Returns the number rounded up to the nearest whole number: 84 for 83.2.',
-    example: 'CEILING(AVG([Revenue]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'CEILING(SUM([Cost]))',
+    calculatedDimension: 'yes',
+    calculatedDimensionOverride: {
+      signatures: [{ params: '([numeric field])' }],
+      example: 'CEILING([Cost])',
+    },
   },
   {
     name: 'COS',
-    displayName: 'Cos',
     group: 'math',
-    signatures: [{ params: '( <numeric value> )' }],
-    description: 'Returns the trigonometric cosine of the given angle in radians.',
-    example: 'COS(AVG([Quantity]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'COS(AVG([Angle]))',
   },
   {
     name: 'COSH',
-    displayName: 'Cosh',
     group: 'math',
-    signatures: [{ params: '( <numeric value> )' }],
-    description: 'Returns the hyperbolic cosine of the given value.',
-    example: 'COSH(AVG([Quantity]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'COSH(AVG([Angle]))',
     live: false,
   },
   {
     name: 'COT',
-    displayName: 'Cot',
     group: 'math',
-    signatures: [{ params: '( <numeric value> )' }],
-    description: 'Returns the trigonometric cotangent of the given angle in radians.',
-    example: 'COT(AVG([Quantity]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'COT(AVG([Angle]))',
   },
   {
     name: 'EXP',
-    displayName: 'Exponential',
     group: 'math',
-    signatures: [{ params: '( <numeric value> )' }],
-    description: 'Returns the exponential value of the given value.',
-    example: 'EXP(AVG([Quantity]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'EXP(SUM([Sales]))',
   },
   {
     name: 'FLOOR',
-    displayName: 'Floor',
     group: 'math',
-    signatures: [{ params: '( <numeric value> )' }],
-    description: 'Returns the number rounded down to the nearest whole number: 88 for 88.6.',
-    example: 'FLOOR(AVG([Revenue]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'FLOOR(SUM([Revenue]))',
+    calculatedDimension: 'yes',
+    calculatedDimensionOverride: {
+      signatures: [{ params: '([numeric field])' }],
+      example: 'FLOOR([Revenue])',
+    },
   },
   {
     name: 'LN',
-    displayName: 'Ln',
     group: 'math',
-    signatures: [{ params: '( <numeric value> )' }],
-    description: 'Returns the base-e logarithm of the given value.',
+    signatures: [{ params: '(aggregation)' }],
     example: 'LN(SUM([Cost]))',
   },
   {
     name: 'LOG10',
-    displayName: 'Log10',
     group: 'math',
-    signatures: [{ params: '( <numeric value> )' }],
-    description: 'Returns the base-10 logarithm of the given value.',
+    signatures: [{ params: '(aggregation)' }],
     example: 'LOG10(SUM([Revenue]))',
   },
   {
     name: 'MOD',
-    displayName: 'Mod',
     group: 'math',
-    signatures: [{ params: '( <numeric value>, <divisor> )' }],
-    description: 'Returns the remainder after a number is divided by a divisor.',
-    example: 'MOD(SUM([Quantity]), 10)',
+    signatures: [{ params: '(aggregation, divisor)' }],
+    example: 'MOD(SUM([Cost]), 100)',
   },
   {
-    name: 'Power',
-    displayName: 'Power',
+    name: 'POWER',
     group: 'math',
-    signatures: [{ params: '( <numeric value>, <power> )' }],
-    description: 'Returns the given value raised to a supplied power.',
-    example: 'Power(SUM([Revenue]), 2)',
+    signatures: [{ params: '(aggregation, power)' }],
+    example: 'POWER(SUM([Revenue]), 2)',
   },
   {
     name: 'QUOTIENT',
-    displayName: 'Quotient',
     group: 'math',
-    signatures: [{ params: '( <numeric value>, <divisor> )' }],
-    description: 'Returns the integer portion of a division.',
-    example: 'QUOTIENT(SUM([Quantity]), 12)',
+    signatures: [{ params: '(aggregation, divisor)' }],
+    example: 'QUOTIENT(SUM([Cost]), 2)',
   },
   {
     name: 'ROUND',
-    displayName: 'Round',
     group: 'math',
-    signatures: [{ params: '( <numeric value>, <num digits> )' }],
-    description: 'Returns the number rounded to a specified number of digits.',
-    example: 'ROUND(AVG([Revenue]), 2)',
+    signatures: [{ params: '(aggregation, decimal places)' }],
+    example: 'ROUND(SUM([Revenue]), 2)',
     calculatedDimension: 'yes',
-    calculatedDimensionOverride: { example: 'ROUND([Revenue], 2)' },
+    calculatedDimensionOverride: {
+      signatures: [{ params: '([numeric field], decimal places)' }],
+      example: 'ROUND([Revenue], 2)',
+    },
   },
   {
     name: 'SIN',
-    displayName: 'Sin',
     group: 'math',
-    signatures: [{ params: '( <numeric value> )' }],
-    description: 'Returns the trigonometric sine of the given angle in radians.',
-    example: 'SIN(AVG([Quantity]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'SIN(AVG([Angle]))',
   },
   {
     name: 'SINH',
-    displayName: 'Sinh',
     group: 'math',
-    signatures: [{ params: '( <numeric value> )' }],
-    description: 'Returns the hyperbolic sine of the given value.',
-    example: 'SINH(AVG([Quantity]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'SINH(AVG([Angle]))',
     live: false,
   },
   {
-    name: 'Sqrt',
-    displayName: 'Square root',
+    name: 'SQRT',
     group: 'math',
-    signatures: [{ params: '( <numeric value> )' }],
-    description: 'Returns the square root of the given value.',
-    example: 'Sqrt(SUM([Cost]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'SQRT(SUM([Cost]))',
   },
   {
-    name: 'Sum',
-    displayName: 'Sum',
+    name: 'SUM',
     group: 'math',
     signatures: [
-      { params: '( <numeric field> )', example: 'Sum([Revenue])' },
+      { params: '([numeric field])', example: 'SUM([Revenue])' },
       {
-        params: '( <group by field>, <aggregation> )',
-        description:
-          'Returns the total of the aggregation values over the members of the group-by field.',
-        example: 'Sum([Brand], MAX([Revenue]))',
+        params: '([group by field], aggregation)',
+        example: 'SUM([Product], AVG([Revenue]))',
       },
     ],
-    description: 'Calculates the total of the given values.',
-    example: 'Sum([Revenue])',
+    example: 'SUM([Revenue])',
   },
   {
     name: 'TAN',
-    displayName: 'Tan',
     group: 'math',
-    signatures: [{ params: '( <numeric value> )' }],
-    description: 'Returns the trigonometric tangent of the given angle in radians.',
-    example: 'TAN(AVG([Quantity]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'TAN(AVG([Angle]))',
   },
   {
     name: 'TANH',
-    displayName: 'Tanh',
     group: 'math',
-    signatures: [{ params: '( <numeric value> )' }],
-    description: 'Returns the hyperbolic tangent of the given value.',
-    example: 'TANH(AVG([Quantity]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'TANH(AVG([Angle]))',
     live: false,
   },
   // --- datetime ---
   {
-    name: 'AddDays',
-    displayName: 'Add Days',
+    name: 'ADDDAYS',
     group: 'datetime',
-    signatures: [{ params: '( <date field>, <numeric value N> )' }],
-    description: 'Returns the given datetime plus N days.',
-    example: 'AddDays([Admission_Time], 30)',
+    signatures: [{ params: '([date field], number of days)' }],
+    example: 'ADDDAYS([Admission_Time], 30)',
     calculatedDimension: 'only',
   },
   {
-    name: 'AddHours',
-    displayName: 'Add Hours',
+    name: 'ADDHOURS',
     group: 'datetime',
-    signatures: [{ params: '( <date field>, <numeric value N> )' }],
-    description: 'Returns the given datetime plus N hours.',
-    example: 'AddHours([Admission_Time], 12)',
+    signatures: [{ params: '([date field], number of hours)' }],
+    example: 'ADDHOURS([Admission_Time], 12)',
     calculatedDimension: 'only',
   },
   {
-    name: 'AddMinutes',
-    displayName: 'Add Minutes',
+    name: 'ADDMINUTES',
     group: 'datetime',
-    signatures: [{ params: '( <date field>, <numeric value N> )' }],
-    description: 'Returns the given datetime plus N minutes.',
-    example: 'AddMinutes([Admission_Time], 90)',
+    signatures: [{ params: '([date field], number of minutes)' }],
+    example: 'ADDMINUTES([Admission_Time], 90)',
     calculatedDimension: 'only',
   },
   {
-    name: 'AddMonths',
-    displayName: 'Add Months',
+    name: 'ADDMONTHS',
     group: 'datetime',
-    signatures: [{ params: '( <date field>, <numeric value N> )' }],
-    description: 'Returns the given datetime plus N months.',
-    example: 'AddMonths([Admission_Time], 6)',
+    signatures: [{ params: '([date field], number of months)' }],
+    example: 'ADDMONTHS([Admission_Time], 6)',
     calculatedDimension: 'only',
   },
   {
-    name: 'AddQuarters',
-    displayName: 'Add Quarters',
+    name: 'ADDQUARTERS',
     group: 'datetime',
-    signatures: [{ params: '( <date field>, <numeric value N> )' }],
-    description: 'Returns the given datetime plus N quarters.',
-    example: 'AddQuarters([Admission_Time], 1)',
+    signatures: [{ params: '([date field], number of quarters)' }],
+    example: 'ADDQUARTERS([Admission_Time], 1)',
     calculatedDimension: 'only',
   },
   {
-    name: 'AddSeconds',
-    displayName: 'Add Seconds',
+    name: 'ADDSECONDS',
     group: 'datetime',
-    signatures: [{ params: '( <date field>, <numeric value N> )' }],
-    description: 'Returns the given datetime plus N seconds.',
-    example: 'AddSeconds([Admission_Time], 30)',
+    signatures: [{ params: '([date field], number of seconds)' }],
+    example: 'ADDSECONDS([Admission_Time], 30)',
     calculatedDimension: 'only',
   },
   {
-    name: 'AddYears',
-    displayName: 'Add Years',
+    name: 'ADDYEARS',
     group: 'datetime',
-    signatures: [{ params: '( <date field>, <numeric value N> )' }],
-    description: 'Returns the given datetime plus N years.',
-    example: 'AddYears([Admission_Time], 1)',
+    signatures: [{ params: '([date field], number of years)' }],
+    example: 'ADDYEARS([Admission_Time], 1)',
     calculatedDimension: 'only',
   },
   {
-    name: 'CurrentDate',
-    displayName: 'Current Date',
+    name: 'CURRENTDATE',
     group: 'datetime',
     signatures: [{ params: '()' }],
-    description: "Returns today's date with the time set to 00:00:00. Takes no arguments.",
-    example: 'DDiff(CurrentDate(), [Admission_Time])',
+    example: 'DDIFF(CURRENTDATE(), [Admission_Time])',
     calculatedDimension: 'only',
   },
   {
-    name: 'DDiff',
-    displayName: 'Day Difference',
+    name: 'DDIFF',
     group: 'datetime',
-    signatures: [{ params: '( <End Time>, <Start Time> )' }],
-    description:
-      'Returns end time minus start time in days. In a measure, wrap it in an aggregation, such as AVG.',
-    example: 'AVG(DDiff([Discharge_Time], [Admission_Time]))',
+    signatures: [{ params: '([end date], [start date])' }],
+    example: 'AVG(DDIFF([Discharge_Time], [Admission_Time]))',
     calculatedDimension: 'yes',
     calculatedDimensionOverride: {
-      description: 'Returns end time minus start time in days.',
-      example: 'DDiff([Discharge_Time], [Admission_Time])',
+      example: 'DDIFF([Discharge_Time], [Admission_Time])',
     },
   },
   {
-    name: 'DiffPastMonth',
-    displayName: 'DiffPastMonth (From Previous Month)',
+    name: 'DIFFPASTMONTH',
     group: 'datetime',
-    signatures: [{ params: '( <numeric value> )' }],
-    description:
-      "Difference between this month's data and the previous month's. The time dimension comes from the widget or dashboard resolution.",
-    example: 'DiffPastMonth(SUM([Revenue]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'DIFFPASTMONTH(SUM([Sales]))',
   },
   {
-    name: 'DiffPastPeriod',
-    displayName: 'DiffPastPeriod (From Previous Period)',
+    name: 'DIFFPASTPERIOD',
     group: 'datetime',
-    signatures: [{ params: '( <numeric value> )' }],
-    description:
-      'Difference between the current time period and a previous period: current value minus compared value.',
-    example: 'DiffPastPeriod(SUM([Revenue]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'DIFFPASTPERIOD(SUM([Sales]))',
   },
   {
-    name: 'DiffPastQuarter',
-    displayName: 'DiffPastQuarter (From Previous Quarter)',
+    name: 'DIFFPASTQUARTER',
     group: 'datetime',
-    signatures: [{ params: '( <numeric value> )' }],
-    description:
-      "Difference between this quarter's data and the previous quarter's. The time dimension comes from the widget or dashboard resolution.",
-    example: 'DiffPastQuarter(SUM([Revenue]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'DIFFPASTQUARTER(SUM([Sales]))',
   },
   {
-    name: 'DiffPastWeek',
-    displayName: 'DiffPastWeek (From Previous Week)',
+    name: 'DIFFPASTWEEK',
     group: 'datetime',
-    signatures: [{ params: '( <numeric value> )' }],
-    description:
-      "Difference between this week's data and the previous week's. The time dimension comes from the widget or dashboard resolution.",
-    example: 'DiffPastWeek(SUM([Revenue]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'DIFFPASTWEEK(SUM([Sales]))',
   },
   {
-    name: 'DiffPastYear',
-    displayName: 'DiffPastYear (From Previous Year)',
+    name: 'DIFFPASTYEAR',
     group: 'datetime',
-    signatures: [{ params: '( <numeric value> )' }],
-    description:
-      "Difference between this year's data and the previous year's. The time dimension comes from the widget or dashboard resolution.",
-    example: 'DiffPastYear(SUM([Revenue]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'DIFFPASTYEAR(SUM([Sales]))',
   },
   {
-    name: 'GetDay',
-    displayName: 'Get Day',
+    name: 'GETDAY',
     group: 'datetime',
-    signatures: [{ params: '( <date field> )' }],
-    description: 'Returns the day of the given datetime, as an integer.',
-    example: 'GetDay([Admission_Time])',
+    signatures: [{ params: '([date field])' }],
+    example: 'GETDAY([Admission_Time])',
     calculatedDimension: 'only',
   },
   {
-    name: 'GetHour',
-    displayName: 'Get Hour',
+    name: 'GETHOUR',
     group: 'datetime',
-    signatures: [{ params: '( <date field> )' }],
-    description: 'Returns the hour of the given datetime, as an integer.',
-    example: 'GetHour([Admission_Time])',
+    signatures: [{ params: '([date field])' }],
+    example: 'GETHOUR([Admission_Time])',
     calculatedDimension: 'only',
   },
   {
-    name: 'GetMinute',
-    displayName: 'Get Minute',
+    name: 'GETMINUTE',
     group: 'datetime',
-    signatures: [{ params: '( <date field> )' }],
-    description: 'Returns the minute of the given datetime, as an integer.',
-    example: 'GetMinute([Admission_Time])',
+    signatures: [{ params: '([date field])' }],
+    example: 'GETMINUTE([Admission_Time])',
     calculatedDimension: 'only',
   },
   {
-    name: 'GetMonth',
-    displayName: 'Get Month',
+    name: 'GETMONTH',
     group: 'datetime',
-    signatures: [{ params: '( <date field> )' }],
-    description: 'Returns the month of the given datetime, as an integer.',
-    example: 'GetMonth([Admission_Time])',
+    signatures: [{ params: '([date field])' }],
+    example: 'GETMONTH([Admission_Time])',
     calculatedDimension: 'only',
   },
   {
-    name: 'GetQuarter',
-    displayName: 'Get Quarter',
+    name: 'GETQUARTER',
     group: 'datetime',
-    signatures: [{ params: '( <date field> )' }],
-    description: 'Returns the quarter of the given datetime, as an integer.',
-    example: 'GetQuarter([Admission_Time])',
+    signatures: [{ params: '([date field])' }],
+    example: 'GETQUARTER([Admission_Time])',
     calculatedDimension: 'only',
   },
   {
-    name: 'GetSecond',
-    displayName: 'Get Second',
+    name: 'GETSECOND',
     group: 'datetime',
-    signatures: [{ params: '( <date field> )' }],
-    description: 'Returns the second of the given datetime, as an integer.',
-    example: 'GetSecond([Admission_Time])',
+    signatures: [{ params: '([date field])' }],
+    example: 'GETSECOND([Admission_Time])',
     calculatedDimension: 'only',
   },
   {
-    name: 'GetYear',
-    displayName: 'Get Year',
+    name: 'GETYEAR',
     group: 'datetime',
-    signatures: [{ params: '( <date field> )' }],
-    description: 'Returns the year of the given datetime, as an integer.',
-    example: 'GetYear([Admission_Time])',
+    signatures: [{ params: '([date field])' }],
+    example: 'GETYEAR([Admission_Time])',
     calculatedDimension: 'only',
   },
   {
-    name: 'Growth',
-    displayName: 'Growth',
+    name: 'GROWTH',
     group: 'datetime',
-    signatures: [{ params: '( <numeric value> )' }],
-    description:
-      'Calculates growth over time: (current − previous) / previous. 12 this month against 10 last month gives 0.2. The time dimension comes from the widget or dashboard resolution.',
-    example: 'Growth(SUM([Revenue]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'GROWTH(SUM([Sales]))',
   },
   {
-    name: 'GrowthPastMonth',
-    displayName: 'GrowthPastMonth',
+    name: 'GROWTHPASTMONTH',
     group: 'datetime',
-    signatures: [{ params: '( <numeric field> )' }],
-    description: 'Growth from the past month to the current month.',
-    example: 'GrowthPastMonth(SUM([Revenue]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'GROWTHPASTMONTH(SUM([Sales]))',
   },
   {
-    name: 'GrowthPastQuarter',
-    displayName: 'GrowthPastQuarter',
+    name: 'GROWTHPASTQUARTER',
     group: 'datetime',
-    signatures: [{ params: '( <numeric field> )' }],
-    description: 'Growth from the past quarter to the current quarter.',
-    example: 'GrowthPastQuarter(SUM([Revenue]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'GROWTHPASTQUARTER(SUM([Sales]))',
   },
   {
-    name: 'GrowthPastWeek',
-    displayName: 'GrowthPastWeek',
+    name: 'GROWTHPASTWEEK',
     group: 'datetime',
-    signatures: [{ params: '( <numeric field> )' }],
-    description: 'Growth from the past week to the current week.',
-    example: 'GrowthPastWeek(SUM([Revenue]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'GROWTHPASTWEEK(SUM([Sales]))',
   },
   {
-    name: 'GrowthPastYear',
-    displayName: 'GrowthPastYear',
+    name: 'GROWTHPASTYEAR',
     group: 'datetime',
-    signatures: [{ params: '( <numeric field> )' }],
-    description: 'Growth from the past year to the current year.',
-    example: 'GrowthPastYear(SUM([Revenue]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'GROWTHPASTYEAR(SUM([Sales]))',
   },
   {
-    name: 'GrowthRate',
-    displayName: 'Growth Rate',
+    name: 'GROWTHRATE',
     group: 'datetime',
-    signatures: [{ params: '( <numeric value> )' }],
-    description:
-      'Calculates the growth rate over time: current / previous. 12 this month against 10 last month gives 1.2. The time dimension comes from the widget or dashboard resolution.',
-    example: 'GrowthRate(SUM([Revenue]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'GROWTHRATE(SUM([Sales]))',
   },
   {
-    name: 'HDiff',
-    displayName: 'Hour Difference',
+    name: 'HDIFF',
     group: 'datetime',
-    signatures: [{ params: '( <End Time>, <Start Time> )' }],
-    description:
-      'Returns end time minus start time in hours. In a measure, wrap it in an aggregation, such as AVG.',
-    example: 'AVG(HDiff([Discharge_Time], [Admission_Time]))',
+    signatures: [{ params: '([end date], [start date])' }],
+    example: 'AVG(HDIFF([Discharge_Time], [Admission_Time]))',
     calculatedDimension: 'yes',
     calculatedDimensionOverride: {
-      description: 'Returns end time minus start time in hours.',
-      example: 'HDiff([Discharge_Time], [Admission_Time])',
+      example: 'HDIFF([Discharge_Time], [Admission_Time])',
     },
   },
   {
-    name: 'MnDiff',
-    displayName: 'Minute Difference',
+    name: 'MNDIFF',
     group: 'datetime',
-    signatures: [{ params: '( <End Time>, <Start Time> )' }],
-    description:
-      'Returns end time minus start time in minutes. In a measure, wrap it in an aggregation, such as AVG.',
-    example: 'AVG(MnDiff([Discharge_Time], [Admission_Time]))',
+    signatures: [{ params: '([end date], [start date])' }],
+    example: 'AVG(MNDIFF([Discharge_Time], [Admission_Time]))',
   },
   {
-    name: 'MDiff',
-    displayName: 'Month Difference',
+    name: 'MDIFF',
     group: 'datetime',
-    signatures: [{ params: '( <End Time>, <Start Time> )' }],
-    description:
-      'Returns end time minus start time in months. In a measure, wrap it in an aggregation, such as AVG.',
-    example: 'AVG(MDiff([Discharge_Time], [Admission_Time]))',
+    signatures: [{ params: '([end date], [start date])' }],
+    example: 'AVG(MDIFF([Discharge_Time], [Admission_Time]))',
     calculatedDimension: 'yes',
     calculatedDimensionOverride: {
-      description: 'Returns end time minus start time in months.',
-      example: 'MDiff([Discharge_Time], [Admission_Time])',
+      example: 'MDIFF([Discharge_Time], [Admission_Time])',
     },
   },
   {
-    name: 'MTDAvg',
-    displayName: 'Month to Date Average',
+    name: 'MTDAVG',
     group: 'datetime',
-    signatures: [{ params: '( <numeric value> )' }],
-    description:
-      'Running average from the beginning of the month to the current member. Returns 0 when the resolution is years.',
-    example: 'MTDAvg(SUM([Revenue]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'MTDAVG(SUM([Sales]))',
     live: 'newTranslation',
   },
   {
-    name: 'MTDSum',
-    displayName: 'Month to Date Sum',
+    name: 'MTDSUM',
     group: 'datetime',
-    signatures: [{ params: '( <numeric value> )' }],
-    description:
-      'Running total from the beginning of the month to the current member. Returns 0 when the resolution is years.',
-    example: 'MTDSum(SUM([Revenue]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'MTDSUM(SUM([Sales]))',
     live: 'newTranslation',
   },
   {
-    name: 'Next',
-    displayName: 'Next',
+    name: 'NEXT',
     group: 'datetime',
-    signatures: [{ params: '( <Time Field>, [<N>] )' }],
-    description: 'Returns the member in the time field N periods after the current member.',
-    example: '(SUM([Revenue]), Next([Months in Date], 2))',
+    signatures: [{ params: '([date field], number of periods)' }],
+    example: '(SUM([Sales]), NEXT([Months in Order Date], 2))',
     scopeOnly: true,
   },
   {
-    name: 'Now',
-    displayName: 'Now',
+    name: 'NOW',
     group: 'datetime',
-    signatures: [{ params: '( <Day from Date field> )' }],
-    description: 'Returns the value for the current time period — day, month, quarter or year.',
-    example: '(SUM([Revenue]), Now([Days in Date]))',
+    signatures: [{ params: '([date field])' }],
+    example: '(SUM([Sales]), NOW([Days in Order Date]))',
     scopeOnly: true,
   },
   {
-    name: 'PastDay',
-    displayName: 'Past Day',
+    name: 'PASTDAY',
     group: 'datetime',
     signatures: [
+      { params: '(aggregation)', example: 'PASTDAY(SUM([Sales]))' },
       {
-        params: '( <numeric value> )',
-        description: 'Value for the previous day.',
-        example: 'PastDay(SUM([Revenue]))',
-      },
-      {
-        params: '( <date value> )',
-        description: 'Returns the date one day back.',
-        example: 'PastDay(MAX([Date]))',
+        params: '(MAX([date field]))',
+        example: 'PASTDAY(MAX([Order Date]))',
       },
     ],
-    description: 'Value for the previous day; with a date value, the date one day back.',
-    example: 'PastDay(SUM([Revenue]))',
+    example: 'PASTDAY(SUM([Sales]))',
   },
   {
-    name: 'PastMonth',
-    displayName: 'Past Month',
+    name: 'PASTMONTH',
     group: 'datetime',
     signatures: [
+      { params: '(aggregation)', example: 'PASTMONTH(SUM([Sales]))' },
       {
-        params: '( <numeric value> )',
-        description: 'Value for the same period in the previous month.',
-        example: 'PastMonth(SUM([Revenue]))',
-      },
-      {
-        params: '( <date value> )',
-        description: 'Returns the date one month back.',
-        example: 'PastMonth(MAX([Date]))',
+        params: '(MAX([date field]))',
+        example: 'PASTMONTH(MAX([Order Date]))',
       },
     ],
-    description:
-      'Value for the same period in the previous month; with a date value, the date one month back.',
-    example: 'PastMonth(SUM([Revenue]))',
+    example: 'PASTMONTH(SUM([Sales]))',
   },
   {
-    name: 'PastQuarter',
-    displayName: 'Past Quarter',
+    name: 'PASTQUARTER',
     group: 'datetime',
     signatures: [
+      { params: '(aggregation)', example: 'PASTQUARTER(SUM([Sales]))' },
       {
-        params: '( <numeric value> )',
-        description: 'Value for the same period in the previous quarter.',
-        example: 'PastQuarter(SUM([Revenue]))',
-      },
-      {
-        params: '( <date value> )',
-        description: 'Returns the date one quarter back.',
-        example: 'PastQuarter(MAX([Date]))',
+        params: '(MAX([date field]))',
+        example: 'PASTQUARTER(MAX([Order Date]))',
       },
     ],
-    description:
-      'Value for the same period in the previous quarter; with a date value, the date one quarter back.',
-    example: 'PastQuarter(SUM([Revenue]))',
+    example: 'PASTQUARTER(SUM([Sales]))',
   },
   {
-    name: 'PastWeek',
-    displayName: 'Past Week',
+    name: 'PASTWEEK',
     group: 'datetime',
     signatures: [
+      { params: '(aggregation)', example: 'PASTWEEK(SUM([Sales]))' },
       {
-        params: '( <numeric value> )',
-        description: 'Value for the same period in the previous week.',
-        example: 'PastWeek(SUM([Revenue]))',
-      },
-      {
-        params: '( <date value> )',
-        description: 'Returns the date one week back.',
-        example: 'PastWeek(MAX([Date]))',
+        params: '(MAX([date field]))',
+        example: 'PASTWEEK(MAX([Order Date]))',
       },
     ],
-    description:
-      'Value for the same period in the previous week; with a date value, the date one week back.',
-    example: 'PastWeek(SUM([Revenue]))',
+    example: 'PASTWEEK(SUM([Sales]))',
   },
   {
-    name: 'PastYear',
-    displayName: 'Past Year',
+    name: 'PASTYEAR',
     group: 'datetime',
     signatures: [
+      { params: '(aggregation)', example: 'PASTYEAR(SUM([Sales]))' },
       {
-        params: '( <numeric value> )',
-        description: 'Value for the same period in the previous year.',
-        example: 'PastYear(SUM([Revenue]))',
-      },
-      {
-        params: '( <date value> )',
-        description: 'Returns the date one year back.',
-        example: 'PastYear(MAX([Date]))',
+        params: '(MAX([date field]))',
+        example: 'PASTYEAR(MAX([Order Date]))',
       },
     ],
-    description:
-      'Value for the same period in the previous year; with a date value, the date one year back.',
-    example: 'PastYear(SUM([Revenue]))',
+    example: 'PASTYEAR(SUM([Sales]))',
   },
   {
-    name: 'Prev',
-    displayName: 'Prev',
+    name: 'PREV',
     group: 'datetime',
-    signatures: [{ params: '( <Time Field>, [<N>] )' }],
-    description: 'Returns the member in the time field N periods back from the current member.',
-    example: '(SUM([Revenue]), Prev([Months in Date], 2))',
+    signatures: [{ params: '([date field], number of periods)' }],
+    example: '(SUM([Sales]), PREV([Months in Order Date], 2))',
     scopeOnly: true,
   },
   {
-    name: 'QDiff',
-    displayName: 'Quarter Difference',
+    name: 'QDIFF',
     group: 'datetime',
-    signatures: [{ params: '( <End Time>, <Start Time> )' }],
-    description:
-      'Returns end time minus start time in quarters. In a measure, wrap it in an aggregation, such as AVG.',
-    example: 'AVG(QDiff([Discharge_Time], [Admission_Time]))',
+    signatures: [{ params: '([end date], [start date])' }],
+    example: 'AVG(QDIFF([Discharge_Time], [Admission_Time]))',
   },
   {
-    name: 'QTDAvg',
-    displayName: 'Quarter to Date Average',
+    name: 'QTDAVG',
     group: 'datetime',
-    signatures: [{ params: '( <numeric value> )' }],
-    description:
-      'Running average from the beginning of the quarter. Returns 0 when the resolution is years.',
-    example: 'QTDAvg(SUM([Revenue]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'QTDAVG(SUM([Sales]))',
     live: 'newTranslation',
   },
   {
-    name: 'QTDSum',
-    displayName: 'Quarter to Date Sum',
+    name: 'QTDSUM',
     group: 'datetime',
-    signatures: [{ params: '( <numeric value> )' }],
-    description:
-      'Running total from the beginning of the quarter. Returns 0 when the resolution is years.',
-    example: 'QTDSum(SUM([Revenue]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'QTDSUM(SUM([Sales]))',
     live: 'newTranslation',
   },
   {
-    name: 'SDiff',
-    displayName: 'Second Difference',
+    name: 'SDIFF',
     group: 'datetime',
-    signatures: [{ params: '( <End Time>, <Start Time> )' }],
-    description:
-      'Returns end time minus start time in seconds. In a measure, wrap it in an aggregation, such as AVG.',
-    example: 'AVG(SDiff([Discharge_Time], [Admission_Time]))',
+    signatures: [{ params: '([end date], [start date])' }],
+    example: 'AVG(SDIFF([Discharge_Time], [Admission_Time]))',
   },
   {
-    name: 'ToDateTime',
-    displayName: 'To Date Time',
+    name: 'TODATETIME',
     group: 'datetime',
-    signatures: [{ params: '( <expression> )' }],
-    description:
-      'Converts a text value to a datetime. Accepted formats: YYYY-MM-DD HH:mm:ss and YYYY-MM-DD HH:mm:ss:ms; without a time, the time is 00:00:00.',
-    example: "ToDateTime(Concat(ToString(GetYear([Admission_Time])), '-01-01'))",
+    signatures: [{ params: '(expression)' }],
+    example: 'TODATETIME([Date Text])',
     calculatedDimension: 'only',
   },
   {
-    name: 'WTDAvg',
-    displayName: 'Week to Date Average',
+    name: 'WTDAVG',
     group: 'datetime',
-    signatures: [{ params: '( <numeric value> )' }],
-    description:
-      'Running average from the beginning of the week. Returns 0 for years, quarters or months.',
-    example: 'WTDAvg(SUM([Revenue]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'WTDAVG(SUM([Sales]))',
     live: 'newTranslation',
   },
   {
-    name: 'WTDSum',
-    displayName: 'Week to Date Sum',
+    name: 'WTDSUM',
     group: 'datetime',
-    signatures: [{ params: '( <numeric value> )' }],
-    description:
-      'Running total from the beginning of the week. Returns 0 for years, quarters or months.',
-    example: 'WTDSum(SUM([Revenue]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'WTDSUM(SUM([Sales]))',
     live: 'newTranslation',
   },
   {
-    name: 'YDiff',
-    displayName: 'Year Difference',
+    name: 'YDIFF',
     group: 'datetime',
-    signatures: [{ params: '( <End Time>, <Start Time> )' }],
-    description:
-      'Returns end time minus start time in years. In a measure, wrap it in an aggregation, such as AVG.',
-    example: 'AVG(YDiff([Discharge_Time], [Admission_Time]))',
+    signatures: [{ params: '([end date], [start date])' }],
+    example: 'AVG(YDIFF([Discharge_Time], [Admission_Time]))',
     calculatedDimension: 'yes',
     calculatedDimensionOverride: {
-      description: 'Returns end time minus start time in years.',
-      example: 'YDiff([Discharge_Time], [Admission_Time])',
+      example: 'YDIFF([Discharge_Time], [Admission_Time])',
     },
   },
   {
-    name: 'YTDAvg',
-    displayName: 'Year to Date Average',
+    name: 'YTDAVG',
     group: 'datetime',
-    signatures: [{ params: '( <numeric value> )' }],
-    description: 'Running average from the beginning of the year to the current member.',
-    example: 'YTDAvg(SUM([Revenue]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'YTDAVG(SUM([Sales]))',
     live: 'newTranslation',
   },
   {
-    name: 'YTDSum',
-    displayName: 'Year to Date Sum',
+    name: 'YTDSUM',
     group: 'datetime',
-    signatures: [{ params: '( <numeric value> )' }],
-    description: 'Running total from the beginning of the year to the current member.',
-    example: 'YTDSum(SUM([Revenue]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'YTDSUM(SUM([Sales]))',
     live: 'newTranslation',
   },
   // --- other ---
   {
-    name: 'All',
-    displayName: 'All',
+    name: 'ALL',
     group: 'other',
-    signatures: [{ params: '( <Any Field> )' }],
-    description: 'Ignores the scope set on the dimension.',
-    note: 'The example reads revenue across all categories, whatever the Category filter holds.',
-    example: '(SUM([Revenue]), All([Category]))',
+    signatures: [{ params: '([field])' }],
+    example: '(SUM([Sales]), ALL([Country]))',
+    scopeOnly: true,
   },
   {
     name: 'CASE',
-    displayName: 'CASE',
     group: 'other',
     // A keyword, not a call, in a measure as in a calculated dimension: the conditions follow it
     // bare (`CASE(WHEN … END)` does not parse), so a click inserts `CASE `.
-    signatures: [
-      {
-        params: ' WHEN <condition> THEN <result_expression> [ … ] [ ELSE <result_expression> ] END',
-      },
-    ],
-    description:
-      'Returns the result expression of the first condition evaluated as true; the else expression when none is true.',
-    example: 'CASE WHEN SUM([Revenue]) < 1000 THEN 1 WHEN SUM([Revenue]) < 10000 THEN 2 ELSE 3 END',
+    signatures: [{ params: ' WHEN condition THEN result WHEN … ELSE result END' }],
+    example: 'CASE WHEN SUM([Sales]) < 100 THEN 1 WHEN SUM([Sales]) < 500 THEN 2 ELSE 3 END',
     insertAsIs: true,
     calculatedDimension: 'yes',
     calculatedDimensionOverride: {
-      example:
-        "CASE WHEN [Quantity] < 2 THEN 'Single' WHEN [Quantity] < 5 THEN 'Few' ELSE 'Many' END",
+      example: "CASE WHEN [Age] < 18 THEN 'Child' WHEN [Age] < 65 THEN 'Adult' ELSE 'Senior' END",
     },
   },
   {
     name: 'IF',
-    displayName: 'If',
     group: 'other',
-    signatures: [{ params: '( <condition>, <numeric expression 1>, <numeric expression 2> )' }],
-    description:
-      'Returns expression 1 when the condition is true and expression 2 when it is false. Nested statements are supported.',
-    example: 'IF(SUM([Quantity]) > 100, SUM([Revenue]) * 1.1, SUM([Revenue]))',
+    signatures: [{ params: '(condition, value if true, value if false)' }],
+    example: 'IF(COUNT([Sales]) > 100, SUM([Sales]) * 1.1, SUM([Sales]))',
     calculatedDimension: 'yes',
-    calculatedDimensionOverride: {
-      signatures: [{ params: '( <condition>, <expression 1>, <expression 2> )' }],
-      description:
-        'Returns expression 1 when the condition is true and expression 2 when it is false. Nested statements are supported.',
-      example: "IF([Revenue] > 1000, 'High', 'Low')",
-    },
+    calculatedDimensionOverride: { example: "IF([Revenue] > 1000, 'High', 'Low')" },
   },
   {
     name: 'ISNULL',
-    displayName: 'IsNull',
     group: 'other',
-    signatures: [{ params: '( <numeric value> )' }],
-    description: 'Returns true when the expression contains no data. Usable as a condition.',
-    example: 'IF(ISNULL(SUM([Cost])), 0, SUM([Cost]))',
+    signatures: [{ params: '(aggregation)' }],
+    example: 'IF(ISNULL(SUM([Sales])), 0, SUM([Sales]))',
   },
   {
     name: 'ORDERING',
-    displayName: 'Ordering',
     group: 'other',
-    signatures: [{ params: '( <Expression 1>, [<Expression 2>, …] )' }],
-    description:
-      'Returns the numeric order position of the rows had they been sorted by the given expressions. All expressions must be aggregated.',
-    example: 'ORDERING(SUM([Revenue]), -1 * SUM([Cost]), MIN([Brand]))',
+    signatures: [{ params: '(aggregation, …)' }],
+    example: 'ORDERING(-1 * SUM([Revenue]), MIN([Product]))',
     live: false,
   },
   {
     name: 'RDOUBLE',
-    displayName: 'Rdouble',
     group: 'other',
     signatures: [
-      { params: '( [<Ordering>,] <R expression>, <numeric value 1>, [… <numeric value N>] )' },
       {
-        params: '( <recycle>, … )',
-        description:
-          'With recycle FALSE the results are not cached: for R code with randomness. TRUE, the default, caches them for unchanged code and data.',
-        example:
-          'RDOUBLE(FALSE, "m <- log(matrix(unlist(args), ncol=2)); kmeans(m,3)$cluster", SUM([Cost]), SUM([Revenue]))',
+        params: '(ordering, "R expression", aggregation 1, aggregation 2, …)',
+        example: 'RDOUBLE(ORDERING(SUM([Revenue])), "cumsum(args[[1]])", SUM([Revenue]))',
+      },
+      {
+        params: '(recycle, "R expression", aggregation 1, aggregation 2, …)',
+        example: 'RDOUBLE(FALSE, "cumsum(args[[1]])", SUM([Revenue]))',
       },
     ],
-    description:
-      'Returns a numeric result of an R expression run on Rserve, over a list of numeric values; reference them in the expression as args[[1]], args[[2]] and so on. The optional ordering sets the order of the rows sent to R.',
-    example:
-      'RDOUBLE("m <- log(matrix(unlist(args), ncol=2)); kmeans(m,3)$cluster", SUM([Cost]), SUM([Revenue]))',
+    example: 'RDOUBLE(ORDERING(SUM([Revenue])), "cumsum(args[[1]])", SUM([Revenue]))',
     live: false,
   },
   {
     name: 'RINT',
-    displayName: 'Rint',
     group: 'other',
     signatures: [
-      { params: '( [<Ordering>,] <R expression>, <numeric value 1>, [… <numeric value N>] )' },
       {
-        params: '( <recycle>, … )',
-        description:
-          'With recycle FALSE the results are not cached: for R code with randomness. TRUE, the default, caches them for unchanged code and data.',
+        params: '(ordering, "R expression", aggregation 1, aggregation 2, …)',
         example:
-          'RINT(FALSE, "m <- log(matrix(unlist(args), ncol=2)); kmeans(m,3)$cluster", SUM([Cost]), SUM([Revenue]))',
+          'RINT(ORDERING(SUM([Revenue])), "kmeans(cbind(args[[1]], args[[2]]), 3)$cluster", SUM([Cost]), SUM([Revenue]))',
+      },
+      {
+        params: '(recycle, "R expression", aggregation 1, aggregation 2, …)',
+        example:
+          'RINT(FALSE, "kmeans(cbind(args[[1]], args[[2]]), 3)$cluster", SUM([Cost]), SUM([Revenue]))',
       },
     ],
-    description:
-      'Returns an integer result of an R expression run on Rserve, over a list of numeric values; reference them in the expression as args[[1]], args[[2]] and so on. The optional ordering sets the order of the rows sent to R.',
     example:
-      'RINT("m <- log(matrix(unlist(args), ncol=2)); kmeans(m,3)$cluster", SUM([Cost]), SUM([Revenue]))',
+      'RINT(ORDERING(SUM([Revenue])), "kmeans(cbind(args[[1]], args[[2]]), 3)$cluster", SUM([Cost]), SUM([Revenue]))',
     live: false,
   },
   {
     name: 'RSUM',
-    displayName: 'Running Sum',
     group: 'other',
     signatures: [
-      { params: '( <numeric value> )', example: 'RSUM(SUM([Revenue]))' },
+      { params: '(aggregation)', example: 'RSUM(SUM([Sales]))' },
       {
-        params: '( <numeric value>, <continuous> )',
-        description:
-          'With continuous TRUE the sum runs on across the members of the other dimensions, when the widget has two or more; FALSE by default.',
-        example: 'RSUM(SUM([Revenue]), TRUE)',
+        params: '(aggregation, continuous)',
+        example: 'RSUM(SUM([Sales]), TRUE)',
       },
     ],
-    description:
-      "Running total of the measure by the defined dimension, following the widget's current sort order.",
-    example: 'RSUM(SUM([Revenue]))',
+    example: 'RSUM(SUM([Sales]))',
     live: 'newTranslation',
   },
 ];
@@ -1343,28 +1010,12 @@ export const FUNCTION_GROUP_ORDER: FunctionGroup[] = [
   'other',
 ];
 
-export const FUNCTION_GROUP_LABEL: Readonly<Record<FunctionGroup, string>> = {
-  statistical: 'Statistical',
-  text: 'Text',
-  math: 'Math',
-  datetime: 'Date & Time',
-  other: 'Other',
-};
-
 /**
- * One parameter of a signature, read off the notation.
- */
-export interface FunctionParam {
-  name: string;
-  optional?: boolean;
-}
-
-/**
- * A signature's parameters as the notation writes them, split at the commas between them: `[<N>]`
- * and `[<group by field 1>, …]` stay one part each.
+ * A form's parameters as the catalogue writes them (see `FunctionSignature.params`), split at the
+ * commas between them: a comma inside a field's brackets or a call's parentheses splits nothing.
  *
- * @param params - One signature's parameter notation, such as `( <Time Field>, [<N>] )`.
- * @returns The parts in order, trimmed, brackets kept.
+ * @param params - One form's parameters, such as `([date field], N)` or `(MAX([date field]))`.
+ * @returns The parts in order, trimmed.
  */
 export function splitParams(params: string): string[] {
   const inner = params.trim().replace(/^\(/, '').replace(/\)$/, '').trim();
@@ -1374,8 +1025,8 @@ export function splitParams(params: string): string[] {
   let start = 0;
   for (let i = 0; i < inner.length; i += 1) {
     const ch = inner[i];
-    if (ch === '<' || ch === '[' || ch === '(') depth += 1;
-    else if (ch === '>' || ch === ']' || ch === ')') depth -= 1;
+    if (ch === '[' || ch === '(') depth += 1;
+    else if (ch === ']' || ch === ')') depth -= 1;
     else if (ch === ',' && depth === 0) {
       parts.push(inner.slice(start, i));
       start = i + 1;
@@ -1386,24 +1037,23 @@ export function splitParams(params: string): string[] {
 }
 
 /**
- * Reads a signature's parameters off the notation Fusion writes them in — `<…>` required, `[…]`
- * optional — so the signature hint can track the argument the caret is in without a second,
- * hand-maintained list that could disagree with the one on screen.
- *
- * @param params - One signature's parameter notation, such as `( <Time Field>, [<N>] )`.
- * @returns The parameters in order, each named without its brackets and marked when optional.
+ * The parameters that take `TRUE` or `FALSE`, by name: a distribution's `cumulative`, the R
+ * functions' `recycle`, the running sum's `continuous`.
  */
-export function parseParams(params: string): FunctionParam[] {
-  return splitParams(params).map((part) => ({
-    // A part is optional when the WHOLE of it is bracketed: `[<N>]` and `[ASC/DESC]` are, while
-    // `<Expression>, [<length>]` has already been split by then.
-    optional: part.startsWith('['),
-    name: part
-      .replace(/^[[<]+/, '')
-      .replace(/[\]>]+$/, '')
-      .trim(),
-  }));
-}
+const BOOLEAN_PARAMS: ReadonlySet<string> = new Set(['cumulative', 'recycle', 'continuous']);
+
+/**
+ * Whether an argument of a call takes `TRUE` or `FALSE` in one of the function's forms: `RDOUBLE`
+ * opens with `recycle` in one form and with `ordering` in the other.
+ *
+ * @param entry - The function called.
+ * @param index - The argument's position, from 0.
+ * @returns Whether a form names a boolean parameter there.
+ */
+export const takesBoolean = (entry: FunctionEntry, index: number): boolean =>
+  entry.signatures.some((signature) =>
+    BOOLEAN_PARAMS.has(splitParams(signature.params)[index] ?? ''),
+  );
 
 /**
  * The arguments of the call whose `(` sits at `open`, as written, up to its `)` or the end of the
@@ -1420,9 +1070,12 @@ export function callSpan(text: string, open: number): { args: string[]; closed: 
   let start = open + 1;
   for (let i = open + 1; i < text.length; i += 1) {
     const ch = text[i];
-    if (ch === '[' || ch === '"' || ch === "'") {
-      const close = text.indexOf(ch === '[' ? ']' : ch, i + 1);
-      i = close < 0 ? text.length : close;
+    if (ch === '"' || ch === "'") {
+      // A string ends where the editor reads it to: a backslash escapes the next character.
+      i = readFormulaToken(text, i).end - 1;
+    } else if (ch === '[') {
+      const end = fieldEnd(text, i);
+      i = end < 0 ? text.length : end - 1;
     } else if (ch === '(') {
       depth += 1;
     } else if (ch === ')') {
@@ -1510,31 +1163,16 @@ export function callForm(
   columns: readonly FormulaColumn[],
 ): number {
   const passed = args.length === 1 && !args[0].trim() ? [] : args;
-  const firstColumn = /^\s*\[([^\]]+)\]\s*$/.exec(passed[0] ?? '')?.[1];
+  const first = (passed[0] ?? '').trim();
+  const firstColumn =
+    first.startsWith('[') && fieldEnd(first, 0) === first.length ? first.slice(1, -1) : undefined;
   const firstType = columns.find((column) => column.name === firstColumn)?.type;
   return pickForm(entry, passed.length, firstType);
 }
 
 /**
- * The catalogue's own example, or one synthesised from the notation when it carries none.
- *
- * @param entry - The catalogue entry.
- * @returns The entry's example, or a call with sample arguments chosen from its parameter names.
- */
-export function exampleText(entry: FunctionEntry): string {
-  if (entry.example) return entry.example;
-  const args = parseParams(entry.signatures[0]?.params ?? '').map((p) => {
-    if (/measure|field|value|column|expression|aggregation/i.test(p.name)) return '[Total Revenue]';
-    if (/^k$|percent|quantile/i.test(p.name)) return '0.9';
-    if (/^n$|digits|length|power|divisor/i.test(p.name)) return '3';
-    return p.name;
-  });
-  return `${entry.name}(${args.join(', ')})`;
-}
-
-/**
  * Where an example calls a function itself: the call of its own name, not one inside a longer name —
- * `Sum(` in `YTDSum(` is not Sum's.
+ * `SUM(` in `YTDSUM(` is not SUM's.
  *
  * @param example - The example formula.
  * @param name - The function's keyword.
@@ -1561,7 +1199,8 @@ function callIndex(example: string, name: string): number {
 export function formExample(entry: FunctionEntry, form: number): string | undefined {
   const own = entry.signatures[form]?.example;
   if (own) return own;
-  const example = exampleText(entry);
+  const { example } = entry;
+  if (!example) return undefined;
   const at = callIndex(example, entry.name);
   const args = at < 0 ? [] : callArguments(example, at + entry.name.length);
   const passed = args.length === 1 && !args[0].trim() ? 0 : args.length;
@@ -1585,7 +1224,7 @@ function isLiteral(text: string): boolean {
 
 /**
  * The values a form's example passes, argument by argument — `2` for `ROUND(AVG([Revenue]), 2)`'s
- * `<num digits>` — so a card can show a sample value where the form asks for one. An argument the
+ * `decimal places` — so a card can colour the argument as the value it takes. An argument the
  * example passes as anything else (a field, a call), or does not pass, has none.
  *
  * @param entry - The catalogue entry.
@@ -1603,15 +1242,16 @@ export function exampleValues(entry: FunctionEntry, form: number): (string | und
 }
 
 /**
- * The signature line as the hover shows it: the keyword, then its parameters.
+ * A form as a formula writes it: the keyword, then its parameters — inside a scope for a function
+ * that means nothing outside one, `(aggregation, NEXT([date field], number of periods))`.
  *
  * @param entry - The catalogue entry to describe.
  * @param index - Which of the entry's signatures to show; defaults to the first.
- * @returns The keyword followed by that signature's parameters, or by `()` when the entry has no
- * signature at that index.
+ * @returns The call, with `()` when the entry has no signature at that index.
  */
 export function formatSignature(entry: FunctionEntry, index = 0): string {
-  return `${entry.name}${entry.signatures[index]?.params ?? '()'}`;
+  const call = `${entry.name}${entry.signatures[index]?.params ?? '()'}`;
+  return entry.scopeOnly ? `(aggregation, ${call})` : call;
 }
 
 /**
@@ -1619,7 +1259,7 @@ export function formatSignature(entry: FunctionEntry, index = 0): string {
  *
  * A **measure** formula drops the whole Text group and anything the source marks as
  * calculated-dimension-only. A **calculated dimension** keeps only Text plus the functions marked for
- * it — 35 in all — each with its calculated-dimension wording where it has one.
+ * it — 37 in all — each with its calculated-dimension wording where it has one.
  *
  * @param catalog - The function catalogue to narrow.
  * @param outputType - What the formula produces.
@@ -1642,20 +1282,25 @@ export function filterCatalogForOutputType(
 
 /**
  * Searches the catalogue over the three things a user might type: the group, the display name, and
- * the keyword — so typing `avg` finds the row that reads *Average*, and `DupCount`, `Sqrt`, `MnDiff`
- * are reachable at all.
+ * the keyword — so typing `average` finds AVG, and `DUPCOUNT`, `SQRT`, `MNDIFF` are reachable by
+ * their keywords.
  *
  * @param catalog - The entries to search.
  * @param query - What the user typed; trimmed and matched case-insensitively.
+ * @param groupLabel - A group's name as the list shows it.
  * @returns The matching entries in catalogue order, or the whole catalogue for a blank query.
  */
-export function searchCatalog(catalog: FunctionEntry[], query: string): FunctionEntry[] {
+export function searchCatalog(
+  catalog: FunctionEntry[],
+  query: string,
+  groupLabel: (group: FunctionGroup) => string,
+): FunctionEntry[] {
   const q = query.trim().toLowerCase();
   if (!q) return catalog;
   return catalog.filter(
     (entry) =>
       entry.name.toLowerCase().includes(q) ||
       entry.displayName.toLowerCase().includes(q) ||
-      FUNCTION_GROUP_LABEL[entry.group].toLowerCase().includes(q),
+      groupLabel(entry.group).toLowerCase().includes(q),
   );
 }

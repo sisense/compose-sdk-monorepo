@@ -21,6 +21,15 @@ type ForecastToolipProps = {
   translate?: TFunction;
 };
 
+/**
+ * Renders the tooltip body for a forecast series point: the forecast value, its upper and lower
+ * bounds and the confidence interval, under a "Forecast" title and above the x-axis value footer.
+ *
+ * @param props - The pre-formatted strings to show: the series `title`, the `forecastValue`,
+ *   `upperValue`, `lowerValue` and `confidenceValue`, the `x1Value` / `x2Value` axis labels for
+ *   the footer, and an optional `translate` function that overrides the i18next one from context.
+ * @returns The forecast tooltip content.
+ */
 export default function ForecastToolipComponent(props: ForecastToolipProps) {
   const { t } = useTranslation();
   const translate = props.translate || t;
@@ -63,5 +72,11 @@ export default function ForecastToolipComponent(props: ForecastToolipProps) {
   );
 }
 
+/**
+ * Renders the forecast tooltip to an HTML string, for use as a Highcharts tooltip formatter result.
+ *
+ * @param props - The forecast tooltip props; see `ForecastToolipComponent`.
+ * @returns The tooltip markup as a static HTML string.
+ */
 export const renderForecastTooltipString = (props: ForecastToolipProps) =>
   ReactDOMServer.renderToString(<ForecastToolipComponent {...props} />);

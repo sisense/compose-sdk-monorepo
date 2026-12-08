@@ -20,12 +20,17 @@ const $numericBar = new NumericBar();
 const $gauge = new Gauge();
 const $ticker = new Ticker();
 
+/**
+ * Entry point of the legacy canvas renderer of the indicator chart: picks the renderer for the
+ * indicator type, sizes the texts and draws, falling back to the ticker view when the chosen type
+ * does not fit. Used by the indicator canvas component.
+ */
 export class Indicator {
   /**
    * Returns render service according to the passed indicator type.
    *
-   * @param type
-   * @returns
+   * @param type - The legacy indicator type.
+   * @returns The shared renderer instance for that type.
    */
   getService(type: LegacyIndicatorChartTypes) {
     switch (type) {
@@ -43,10 +48,13 @@ export class Indicator {
   /**
    * Main method for rendering indicator.
    *
-   * @param {HTMLElement} canvas
-   * @param {object} legacyDataOptions
-   * @param {object} options
-   * @param {HTMLElement} container
+   * Mutates `options`: it resolves the relative sizes and fonts onto it before drawing.
+   *
+   * @param canvas - The canvas to size and draw on.
+   * @param legacyDataOptions - The indicator data; its `type` picks the renderer.
+   * @param options - The legacy chart options of that type.
+   * @param container - The element the indicator is rendered in; its client size decides the
+   *   indicator size, or the ticker view when nothing fits.
    */
   render(
     canvas: HTMLCanvasElement,
@@ -85,9 +93,14 @@ export class Indicator {
   /**
    * Calculates relative sizes based on the base size value.
    *
-   * @param {object} legacyDataOptions
-   * @param {object} options
-   * @param {number} baseValue
+   * Writes each result onto `options` under the entry's `key`, rounded to its `decimals`.
+   *
+   * @param legacyDataOptions - The indicator data; an entry with a `dataKey` takes its ratio from
+   *   `values` by the value of that data field (for example the gauge skin).
+   * @param options - The chart options whose `relativeSizes` are resolved; mutated.
+   * @param baseValue - The base size in px (for example the gauge height) the ratios multiply.
+   * @throws A `TranslatableError` when an entry has neither a `dataKey` found in the data nor a
+   *   fixed ratio.
    */
   calculateRelativeSizes(
     legacyDataOptions: IndicatorLegacyChartDataOptions,
@@ -119,8 +132,13 @@ export class Indicator {
   /**
    * Sets text options.
    *
-   * @param {object} options
-   * @param {string} size
+   * For each text key, writes the CSS font string to `options[key + 'Font']` and the color to
+   * `options[key + 'Color']`.
+   *
+   * @param options - The chart options whose text styles are resolved; mutated.
+   * @param size - The indicator size name (`big`, `medium`, `small` or `micro`) that picks the
+   *   font size from `fontSizes`; when omitted or missing there, the text's or the chart's
+   *   `fontSize` is used.
    */
   setTextOptions(options: LegacyIndicatorChartOptions, size?: string) {
     options.textKeys.forEach(function (key) {

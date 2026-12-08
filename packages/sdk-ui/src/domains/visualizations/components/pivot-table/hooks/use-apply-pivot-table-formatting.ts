@@ -23,20 +23,23 @@ import { createHeaderCellHighlightFormatter } from '../formatters/header-cell-fo
 import { createHeaderCellTotalsFormatter } from '../formatters/header-cell-formatters/header-cell-totals-formatter';
 import { type CustomDataCellFormatter, type CustomHeaderCellFormatter } from '../formatters/types';
 
-/**
- * A hook that applies formatting over pivot table cells.
- */
-export const useApplyPivotTableFormatting = ({
-  dataService,
-  dataOptions,
-  onDataCellFormat,
-  onHeaderCellFormat,
-}: {
+type UseApplyPivotTableFormattingProps = {
   dataService: DataService;
   dataOptions: PivotTableDataOptionsInternal;
   onDataCellFormat?: CustomDataCellFormatter;
   onHeaderCellFormat?: CustomHeaderCellFormatter;
-}) => {
+};
+
+/**
+ * A hook that applies formatting over pivot table cells.
+ *
+ * @param props - The pivot data service whose cell-format events the formatters are subscribed
+ *   to, the internal pivot data options, and the optional custom `onDataCellFormat` /
+ *   `onHeaderCellFormat` formatters, which run after the built-in value, color, totals and
+ *   highlight formatters.
+ */
+export const useApplyPivotTableFormatting = (props: UseApplyPivotTableFormattingProps) => {
+  const { dataService, dataOptions, onDataCellFormat, onHeaderCellFormat } = props;
   const { app } = useSisenseContext();
   const { t: translate } = useTranslation();
   const { themeSettings } = useThemeContext();

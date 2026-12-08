@@ -166,4 +166,8 @@ export const typographyTheme = createTheme({
   },
 });
 
+/**
+ * Type of the full MUI theme that `Typography` accepts in its `theme` prop, in place of
+ * `typographyTheme`.
+ */
 export type TypographyTheme = typeof typographyTheme;

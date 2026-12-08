@@ -10,6 +10,9 @@ import { DEPRECATED_Tooltip } from '../../DEPRECATED_Tooltip';
 import { RadioButton } from '../../RadioButton';
 import styles from '../Menu.module.scss';
 
+/**
+ * Kind of a menu item, which selects how its content is rendered.
+ */
 export type ItemType = 'item' | 'radio' | 'checkbox' | 'toggle' | 'nested';
 
 export const itemTypes: { [key: string]: ItemType } = Object.freeze({
@@ -20,6 +23,10 @@ export const itemTypes: { [key: string]: ItemType } = Object.freeze({
   NESTED: 'nested',
 });
 
+/**
+ * Props of `MenuItem`: the caption and `type`, the click and hover handlers, and display options
+ * such as the icon, tooltip, and checked, selected and disabled states.
+ */
 export type MenuItemProps = {
   checked?: boolean;
   className?: string;
@@ -40,6 +47,11 @@ export type MenuItemProps = {
   selected?: boolean;
 };
 
+/**
+ * Renders one `li` of a `Menu`. Its content depends on `type`: a radio button, a checkbox, a
+ * toggle, a caption with a sub-caption, or a plain caption with a check mark when selected. Clicks
+ * do not propagate, and are ignored while the item is disabled.
+ */
 export class MenuItem extends Component<MenuItemProps, unknown> {
   static defaultProps = {
     className: '',

@@ -86,6 +86,9 @@ export const buttonsTheme = createTheme({
     },
   },
 });
+/**
+ * Component-level MUI overrides for `MuiButton`, which `Button` deep-merges over `buttonsTheme`.
+ */
 export type ButtonsTheme = Components['MuiButton'];
 
 buttonsTheme.shadows[1] = '0px 0px 5px rgba(58, 67, 86, 0.2)';

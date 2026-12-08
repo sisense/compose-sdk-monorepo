@@ -4,7 +4,7 @@ import type { DataSource, Dimension } from '@sisense/sdk-data';
 import { getDimensionsFromDataSourceFields, isDataSourceInfo } from '@sisense/sdk-data';
 
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context.js';
-import { withTracking } from '@/infra/decorators/hook-decorators/with-tracking.js';
+import { withTracking } from '@/infra/decorators/hook-decorators';
 
 import { useGetDataSourceFields } from './use-get-data-source-fields.js';
 

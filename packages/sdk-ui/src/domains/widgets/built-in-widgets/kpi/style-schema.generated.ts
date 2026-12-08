@@ -41,7 +41,7 @@ export const styleOptionsSchema: JsonSchema = {
     },
     "sparkline": {
       "$ref": "#/definitions/KpiSparklineStyleOptions",
-      "description": "Sparkline styling; rendered only when  {@link  KpiChartDataOptions.category  }  is set."
+      "description": "Sparkline styling; rendered only when  {@link  KpiChartDataOptions.category }  is set."
     },
     "card": {
       "$ref": "#/definitions/KpiCardStyleOptions",
@@ -352,7 +352,7 @@ export const styleOptionsSchema: JsonSchema = {
         }
       },
       "additionalProperties": false,
-      "description": "Configuration that defines styling of the KPI chart sparkline. The sparkline is rendered only when  {@link  KpiChartDataOptions.category  }  is set."
+      "description": "Configuration that defines styling of the KPI chart sparkline. The sparkline is rendered only when  {@link  KpiChartDataOptions.category }  is set."
     },
     "KpiSparklineType": {
       "type": "string",
@@ -397,7 +397,7 @@ export const styleOptionsSchema: JsonSchema = {
           "description": "Font style for text rendering. Examples: 'normal', 'italic', 'oblique'."
         }
       },
-      "description": "Typography of a KPI card text element.\n\nSizing is not part of it: the headline value is sized by `textSize` on  {@link  KpiValueStyleOptions } , and the other elements have fixed sizes relative to the card. Color is not part of it either: the value is colored through its measure (see  {@link  KpiChartDataOptions.value  } ) and the comparison through `color` on  {@link  KpiComparisonStyleOptions } .\n\n`fontFamily` defaults to the theme's `typography.fontFamily`."
+      "description": "Typography of a KPI card text element.\n\nSizing is not part of it: the headline value is sized by `textSize` on  {@link  KpiValueStyleOptions } , and the other elements have fixed sizes relative to the card. Color is not part of it either: the value is colored through its measure (see  {@link  KpiChartDataOptions.value } ) and the comparison through `color` on  {@link  KpiComparisonStyleOptions } .\n\n`fontFamily` defaults to the theme's `typography.fontFamily`."
     },
     "KpiTextTransform": {
       "type": "string",
@@ -436,7 +436,7 @@ export const styleOptionsSchema: JsonSchema = {
         },
         "showCategoryTitle": {
           "type": "boolean",
-          "description": "Boolean flag that defines whether the current category bucket caption (e.g. 'DEC 2013' for a date category, or the bucket's own text — 'FEMALE' — for one that isn't) is shown within the title section. Applicable when  {@link  KpiChartDataOptions.category  }  is set."
+          "description": "Boolean flag that defines whether the current category bucket caption (e.g. 'DEC 2013' for a date category, or the bucket's own text — 'FEMALE' — for one that isn't) is shown within the title section. Applicable when  {@link  KpiChartDataOptions.category }  is set."
         },
         "align": {
           "$ref": "#/definitions/KpiTitleAlign",
@@ -474,7 +474,7 @@ export const styleOptionsSchema: JsonSchema = {
         }
       },
       "additionalProperties": false,
-      "description": "Configuration that defines styling of the KPI headline value.\n\nTo color the headline value, set a color (uniform or conditional) on the value measure in  {@link  KpiChartDataOptions.value  }  — the standard measure-coloring mechanism used across the SDK."
+      "description": "Configuration that defines styling of the KPI headline value.\n\nTo color the headline value, set a color (uniform or conditional) on the value measure in  {@link  KpiChartDataOptions.value }  — the standard measure-coloring mechanism used across the SDK."
     },
     "RangeDataColorOptions": {
       "type": "object",

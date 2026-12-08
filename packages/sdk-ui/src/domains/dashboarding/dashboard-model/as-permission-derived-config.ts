@@ -217,6 +217,13 @@ export const PERMISSION_MAPPINGS: readonly PermissionMapping[] = [
     path: 'filtersPanel.actions.expandFilter.visible',
     permission: (userAuth) => userAuth.dashboards?.filters?.toggle_expansion,
   },
+  {
+    // `toggle_auto_update` governs the "Update on Every Change" switch in the filters panel.
+    // Fusion also offers it to anyone editing a dashboard they do not merely consume; that runtime
+    // state is not reproduced here, for the reason given at `lockFilter` above.
+    path: 'filtersPanel.actions.toggleUpdateOnEveryChange.enabled',
+    permission: (userAuth) => userAuth.dashboards?.filters?.toggle_auto_update,
+  },
 ];
 
 /**

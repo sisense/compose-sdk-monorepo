@@ -305,9 +305,10 @@ const BandLabel = styled.span`
   text-transform: uppercase;
   color: ${T.textSecondary};
 `;
-/** The mark of a formula, as the filter's Ranked by field has it, on the band's 20 px line. */
+/** The mark of a formula, as the filter's Ranked by field has it, centred on the band's 20 px line. */
 const BandFx = styled(FormulaMark)`
-  line-height: 20px;
+  height: 20px;
+  color: ${T.textPrimary};
 `;
 /**
  * The formula in the editor's colours, two lines at most — a line with a chip is 22 px, its border

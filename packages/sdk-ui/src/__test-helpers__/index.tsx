@@ -141,7 +141,13 @@ export const setupI18nMock = () => {
       useTranslation: () => ({
         ...original.useTranslation(),
         t: vi.fn((key, options?: Record<string, any>) => {
-          const translatedValue = getNestedTranslation(key);
+          // A `count` picks the `_one` / `_other` plural key, as i18next does for English.
+          const pluralKey =
+            typeof options?.count === 'number'
+              ? `${key}_${new Intl.PluralRules('en').select(options.count)}`
+              : undefined;
+          const translatedValue =
+            (pluralKey && getNestedTranslation(pluralKey)) ?? getNestedTranslation(key);
           if (translatedValue && options) {
             // Replace variables in the translated string
             return translatedValue.replace(/{{(.*?)}}/g, (_, varName) => {

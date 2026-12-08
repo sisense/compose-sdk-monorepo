@@ -10,7 +10,11 @@ import type { TreemapStyleOptions } from '@/types';
  * Treemap chart specific type aliases for better readability.
  */
 export type TreemapChartData = CategoricalChartData;
+/** Public data options of a treemap chart: the categorical data options. */
 export type TreemapChartDataOptions = CategoricalChartDataOptions;
+/** Internal data options of a treemap chart: the internal categorical data options. */
 export type TreemapChartDataOptionsInternal = CategoricalChartDataOptionsInternal;
+/** Public style options of a treemap chart. */
 export type TreemapChartStyleOptions = TreemapStyleOptions;
+/** Design options of a treemap chart, translated from its style options. */
 export type TreemapChartDesignOptions = TreemapDesignOptions;

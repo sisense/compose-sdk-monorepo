@@ -5,6 +5,7 @@ import { decodeMemberKey } from '@/domains/widgets/components/widget-by-id/trans
 import {
   datetimeLevelKey,
   hasOwnDatetimeLevel,
+  readDatetimeMaskFormat,
 } from '@/domains/widgets/components/widget-by-id/translate-widget-data-options.js';
 import type {
   DatetimeMask,
@@ -174,13 +175,14 @@ const isDatedItem = (jaql: PanelItem['jaql']): boolean => {
  * carry a numeric mask the writer owns.
  *
  * "Equal to the saved one" is measured against the format the **reader** exposes for the item,
- * `savedMask[levelKey] || savedMask.dateAndTime` — the fallback the reader applies, so an item
- * whose saved format reaches the model through `dateAndTime` comes back unchanged instead of
- * looking edited. A changed entry is written under the level key and, on an item whose own jaql
- * carries `dateTimeLevel`, under `dateAndTime` too: that is the key Fusion draws such an item
- * with (see `createPanelItem`), so overlaying the level key alone would hand the saved
- * `dateAndTime` back and Fusion would draw the format the user replaced. An unedited item's
- * `dateAndTime` is left as saved, so a widget nobody edited keeps rendering as it did.
+ * `readDatetimeMaskFormat` (`dateAndTime` first on a Days & Time item, the level key first on
+ * every other item, the other key as the fallback), so an item whose saved format reaches the
+ * model through either key comes back unchanged instead of looking edited. A changed entry is
+ * written under the level key and, on an item whose own jaql carries `dateTimeLevel`, under
+ * `dateAndTime` too: that is the key Fusion draws such an item with (see `createPanelItem`), so
+ * overlaying the level key alone would hand the saved `dateAndTime` back and Fusion would draw
+ * the format the user replaced. An unedited item's `dateAndTime` is left as saved, so a widget
+ * nobody edited keeps rendering as it did.
  *
  * @param item - The written item.
  * @param saved - The matched saved item it takes the mask from.
@@ -193,8 +195,8 @@ const withMergedDatetimeMask = (item: PanelItem, saved: PanelItem): PanelItem =>
   const levelKey = datetimeLevelKey(item.jaql);
   if (!levelKey || !savedMask || !isDatedItem(item.jaql)) return item;
   const writtenEntry = writtenMask?.[levelKey];
-  // mirrors `extractDatetimeFormat`: the level key first, `dateAndTime` as the fallback
-  const savedFormat = savedMask[levelKey] || savedMask.dateAndTime;
+  // the reader's own resolution, so an unedited item compares equal
+  const savedFormat = readDatetimeMaskFormat(item.jaql, savedMask);
   const mask =
     writtenEntry === undefined || writtenEntry === savedFormat
       ? savedMask

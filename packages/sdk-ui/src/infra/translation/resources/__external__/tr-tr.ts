@@ -676,6 +676,15 @@ const translation: TranslationDictionary = {
       before: 'Önce',
       after: 'Sonra',
     },
+    description: {
+      selectedCount_one: '{{count}} seçildi',
+      selectedCount_few: '{{count}} seçildi',
+      selectedCount_many: '{{count}} seçildi',
+      selectedCount_other: '{{count}} seçildi',
+      accordingToCondition: 'Koşula göre',
+      range: '{{from}} ile {{to}} arası',
+      showing: 'Gösterilen:',
+    },
   },
   dataBrowser: {
     addFilter: 'Filtre ekle',
@@ -712,6 +721,12 @@ const translation: TranslationDictionary = {
       hideFilters: 'Filtreleri gizle',
       columns: 'Sütunlar',
       column: 'Sütun',
+    },
+    filtersPanel: {
+      updateOnEveryChange: 'Her Değişiklikte Güncelle',
+    },
+    updateBall: {
+      caption: 'GÜNCELLE',
     },
   },
   jumpToDashboard: {
@@ -911,6 +926,670 @@ const translation: TranslationDictionary = {
     stdev: 'Standart sapma',
   },
   formulaEditor: {
+    functions: {
+      groups: {
+        statistical: 'İstatistiksel',
+        text: 'Metin',
+        math: 'Matematik',
+        datetime: 'Tarih ve Saat',
+        other: 'Diğer',
+      },
+      args: {
+        rExpression: 'R ifadesi',
+        aggregation: 'toplama',
+        condition: 'koşul',
+        continuous: 'sürekli',
+        cumulative: 'kümülatif',
+        dateField: 'tarih alanı',
+        decimalPlaces: 'ondalık basamak',
+        degreesOfFreedom: 'serbestlik derecesi',
+        divisor: 'bölen',
+        endDate: 'bitiş tarihi',
+        expression: 'ifade',
+        field: 'alan',
+        groupByField: 'alana göre grupla',
+        lambda: 'lambda',
+        length: 'uzunluk',
+        mean: 'ortalama',
+        newString: 'yeni dize',
+        numberOfDays: 'gün sayısı',
+        numberOfHours: 'saat sayısı',
+        numberOfMinutes: 'dakika sayısı',
+        numberOfMonths: 'ay sayısı',
+        numberOfPeriods: 'dönem sayısı',
+        numberOfQuarters: 'çeyrek yıl sayısı',
+        numberOfSeconds: 'saniye sayısı',
+        numberOfYears: 'yıl sayısı',
+        numericField: 'sayısal alan',
+        oldString: 'eski dize',
+        ordering: 'sıralama',
+        power: 'kuvvet',
+        rankType: 'sıralama türü',
+        recycle: 'geri dönüştür',
+        result: 'sonuç',
+        standardDeviation: 'standart sapma',
+        startDate: 'başlangıç tarihi',
+        startPosition: 'başlangıç konumu',
+        text: 'metin',
+        valueIfFalse: 'yanlışsa değer',
+        valueIfTrue: 'doğruysa değer',
+      },
+      AVG: {
+        name: 'Ortalama',
+        description: 'Verilen değerlerin ortalamasını hesaplar.',
+        forms: {
+          '1': 'Toplanmış tüm "alana göre grupla" üyelerinin toplama değerlerinin ortalamasını verir.',
+        },
+      },
+      CONTRIBUTION: {
+        name: 'Katkı',
+        description: 'Toplamın yüzdesini hesaplar.',
+      },
+      CORREL: {
+        name: 'Korelasyon',
+        description: 'İki sayısal alanın korelasyon katsayısını verir.',
+        forms: {
+          '1': 'Başka bir alana göre gruplandırılmış iki sayısal alanın korelasyon katsayısını verir.',
+        },
+      },
+      COUNT: {
+        name: 'Sayım',
+        description: 'Verilen değerler içindeki benzersiz değerlerin sayısını sayar.',
+        forms: {
+          '1': 'Tüm toplu "alana göre grupla" üyelerinden gelen benzersiz toplama değerlerinin sayısını verir.',
+        },
+      },
+      DUPCOUNT: {
+        name: 'Tümünü Say',
+        description:
+          'Kopyalar da dahil olmak üzere belirli bir öğe listesinin gerçek öğe sayısını verir.',
+      },
+      COVARP: {
+        name: 'Kovaryans (Popülasyon)',
+        description: "Sayısal alan A ile sayısal alan B'nin popülasyon kovaryansını verir.",
+        forms: {
+          '1': 'İki toplamanın "alana göre grupla" ile gruplandırılmış popülasyon kovaryansını verir.',
+        },
+      },
+      COVAR: {
+        name: 'Kovaryans (Örnek)',
+        description: "Sayısal alan A ile sayısal alan B'nin örnek kovaryansını verir.",
+        forms: {
+          '1': 'Verilen iki toplamanın "alana göre grupla" ile gruplandırılmış örnek kovaryansını verir.',
+        },
+      },
+      EXPONDIST: {
+        name: 'Üstel Dağılım',
+        description:
+          'Belirli bir değer ve verilen dağılım parametresi lambdası için üstel dağılımı verir. Kümülatif: TRUE = Kümülatif dağılım işlevi, FALSE = Olasılık yoğunluk işlevi.',
+      },
+      INTERCEPT: {
+        name: 'Kesişme',
+        description:
+          'Verilen x- ve y- değerleri serisiyle doğrusal regresyon çizgisinin kesişimini verir.',
+      },
+      LARGEST: {
+        name: 'En büyük',
+        description: "Bir alandaki k'inci en büyük değeri verir.",
+      },
+      MAX: {
+        name: 'Maksimum',
+        description: 'Verilen değerler arasındaki maksimum değeri verir.',
+        forms: {
+          '1': 'Verilen tarihler arasındaki en geç tarihi döndürür.',
+          '2': 'Toplanmış tüm "alana göre grupla" üyelerinden maksimum toplama değerini verir.',
+        },
+      },
+      MEDIAN: {
+        name: 'Medyan',
+        description: 'Verilen değerlerin medyanını hesaplar.',
+      },
+      MIN: {
+        name: 'Minimum',
+        description: 'Verilen değerler arasındaki minimum değeri verir.',
+        forms: {
+          '1': 'Verilen tarihler arasındaki en erken tarihi döndürür.',
+          '2': 'Toplanmış tüm "alana göre grupla" üyelerinden minimum toplama değerini verir.',
+        },
+      },
+      MODE: {
+        name: 'Tepe Değer',
+        description: 'Bir alanda en sık ortaya çıkan değeri verir.',
+      },
+      NORMDIST: {
+        name: 'Normal Dağılım',
+        description:
+          'Belirli bir değer, verilen dağılım ortalaması ve standart sapma için normal dağılımı verir. Kümülatif: TRUE = Kümülatif Normal Dağılım İşlevi, FALSE = Normal Olasılık Yoğunluk İşlevi.',
+      },
+      PERCENTILE: {
+        name: 'Yüzdelik',
+        description:
+          "Verilen alandan k'inci yüzdelik değerini verir. k, 0 ile 1 arasında (dahil) herhangi bir sayıdır.",
+        forms: {
+          '1': 'Toplama değerlerinin "alana göre grupla" üyeleri üzerinden k\'inci yüzdeliğini verir. k, 0 ile 1 arasında (dahil) herhangi bir sayıdır.',
+        },
+      },
+      POISSONDIST: {
+        name: 'Poisson Dağılımı',
+        description:
+          'Belirli bir değer ve verilen dağılım ortalaması için poisson dağılımını verir. Kümülatif: TRUE = Kümülatif dağılım işlevi, FALSE = Olasılık kütle işlevi.',
+      },
+      QUARTILE: {
+        name: 'Çeyrek bölüm',
+        description:
+          "Belirli bir alanın k'inci çeyrek bölümünü verir.\nk = 0, Minimum değeri verir.\nk = 1, ilk çeyrek bölümü verir (25. yüzdelik).\nk = 2, Medyan değerini verir (50. yüzdelik).\nk = 3, üçüncü çeyrek bölümü verir (75. yüzdelik).\nk = 4, Maksimum değeri verir.",
+        forms: {
+          '1': 'Verilen sayısal ifadenin "alana göre grupla" başına k\'inci çeyrek bölümünü verir.',
+        },
+      },
+      RANK: {
+        name: 'Sıra',
+        description:
+          'Değerler listesindeki bir değerin sırasını verir.\n"ASC/DESC" - İsteğe bağlı. Varsayılan olarak sıralama düzeni artandır.\n"sıralama türü" - İsteğe bağlı. Varsayılan olarak tür standart rekabet sıralamasıdır ("1224" sıralaması). Ayrıca değiştirilmiş rekabet sıralamasını ("1334" sıralaması), yoğun sıralamayı ("1223" sıralaması) ve sıra sıralamasını ("1234" sıralaması) da destekler.',
+        forms: {
+          '1': 'Değerler listesindeki bir değerin sırasını verir.\n"ASC/DESC" - İsteğe bağlı. Varsayılan olarak sıralama düzeni artandır.\n"sıralama türü" - İsteğe bağlı. Varsayılan olarak tür standart rekabet sıralamasıdır ("1224" sıralaması). Ayrıca değiştirilmiş rekabet sıralamasını ("1334" sıralaması), yoğun sıralamayı ("1223" sıralaması) ve sıra sıralamasını ("1234" sıralaması) da destekler.\nalana göre grupla 1, alana göre grupla 2, … - Sıralamayı bölümlere ayıran alanlar; her biri aynı zamanda widget\'ın bir boyutu olmalıdır.',
+        },
+      },
+      SKEWP: {
+        name: 'Çarpıklık (Popülasyon)',
+        description:
+          'Popülasyondaki belirli bir değerin dağılımının çarpıklığını verir. Bir "alana göre grupla" verildiğinde, toplamanın bu alanın üyeleri üzerindeki çarpıklığını verir.',
+        forms: {
+          '1': 'Popülasyonda, "alana göre grupla" üyeleri üzerinden toplama değerlerinin dağılımının çarpıklığını döndürür.',
+        },
+      },
+      SKEW: {
+        name: 'Çarpıklık (Örnek)',
+        description:
+          'Belirli bir değerin dağılımının çarpıklığını verir (örnek). Bir "alana göre grupla" verildiğinde, toplamanın bu alanın üyeleri üzerindeki çarpıklığını verir.',
+        forms: {
+          '1': 'Toplama değerlerinin "alana göre grupla" üyeleri üzerinden dağılımının çarpıklığını döndürür.',
+        },
+      },
+      SLOPE: {
+        name: 'Eğim',
+        description:
+          'Verilen x ve y değerleri serisi boyunca doğrusal regresyon çizgisinin eğimini verir.\nNot: Tarih ve Saat veri türleri desteklenmez. Bu türleri özel sayısal alanlara dönüştürün.',
+      },
+      STDEVP: {
+        name: 'Standart Sapma (Popülasyon)',
+        description: 'Verilen değerlerin Standart Sapmasını verir (Popülasyon).',
+      },
+      STDEV: {
+        name: 'Standart Sapma (Örnek)',
+        description: 'Verilen değerlerin Standart Sapmasını verir (Örnek).',
+      },
+      TDIST: {
+        name: 'T Dağılımı',
+        description:
+          'Belirli bir değer ve verilen serbestlik derecesi sayısı (≥ 1 olmalıdır) için Student T dağılımını verir. Kümülatif: TRUE = Kümülatif Dağılım İşlevi, FALSE = Olasılık Yoğunluk İşlevi.',
+      },
+      VARP: {
+        name: 'Varyans (Popülasyon)',
+        description: 'Verilen değerlerin Varyansını verir (Popülasyon).',
+      },
+      VAR: {
+        name: 'Varyans (Örnek)',
+        description: 'Verilen değerlerin Varyansını verir (Örnek).',
+      },
+      CONCAT: {
+        name: 'Birleştir',
+        description: 'İki veya daha fazla ayrı ifadeyi tek bir birleşik ifadede birleştirir.',
+      },
+      CONTAINS: {
+        name: 'İçerir',
+        description:
+          'İfade, metni içeriyorsa true döndürür. Yalnızca IF veya CASE WHEN içinde koşul olarak kullanılabilir.',
+      },
+      ENDSWITH: {
+        name: 'İle Biter',
+        description:
+          'İfade, metin ile bitiyorsa true döndürür. Yalnızca IF veya CASE WHEN içinde koşul olarak kullanılabilir.',
+      },
+      LEFT: {
+        name: 'Sol',
+        description: 'İfade değerinin en soldaki uzunluk kadar karakterini döndürür.',
+      },
+      LENGTH: {
+        name: 'Uzunluk',
+        description: 'İfade değerinin uzunluğunu döndürür.',
+      },
+      LIKE: {
+        name: 'Desenle Eşleşir',
+        description:
+          'İfade, metin içindeki desenle eşleşiyorsa true döndürür. Herhangi sayıda karakter için %, tek bir karakter için _ kullanın. Yalnızca IF veya CASE WHEN içinde koşul olarak kullanılabilir.',
+      },
+      REPLACEALL: {
+        name: 'Tümünü Değiştir',
+        description:
+          'İfade içindeki tüm eski dize geçişlerini yeni dize ile değiştirerek döndürür.',
+      },
+      RIGHT: {
+        name: 'Sağ',
+        description: 'İfade değerinin en sağdaki uzunluk kadar karakterini döndürür.',
+      },
+      STARTSWITH: {
+        name: 'İle Başlar',
+        description:
+          'İfade, metin ile başlıyorsa true döndürür. Yalnızca IF veya CASE WHEN içinde koşul olarak kullanılabilir.',
+      },
+      SUBSTRING: {
+        name: 'Alt Dize',
+        description:
+          'İfade değerinin başlangıç konumundan başlayan karakterlerini döndürür. Uzunluk belirtilmezse sona kadar tüm karakterleri döndürür. İlk karakter 1. konumdadır.',
+      },
+      TOSTRING: {
+        name: 'Dizeye Dönüştür',
+        description:
+          'Giriş değerini dize biçimine dönüştürür. Metin alanları değiştirilmeden döndürülür.',
+      },
+      ABS: {
+        name: 'Mutlak Değer',
+        description: 'Verilen değerin mutlak değerini verir.',
+      },
+      ACOS: {
+        name: 'Acos',
+        description:
+          'Kosinüsü, verilen sayısal ifade olan açıyı radyan cinsinden verir. Arkosin olarak da bilinir.',
+        note: 'ACOS yalnızca -1 ile 1 arasındaki değerleri alır; bu nedenle örnekte toplam yerine maliyetin gelire oranı kullanılır.',
+      },
+      ASIN: {
+        name: 'Ark sinüs',
+        description:
+          'Sinüsü, verilen sayısal ifade olan açıyı radyan cinsinden verir. Ark sinüs olarak da bilinir.',
+        note: 'ASIN yalnızca -1 ile 1 arasındaki değerleri alır; bu nedenle örnekte toplam yerine maliyetin gelire oranı kullanılır.',
+      },
+      ATAN: {
+        name: 'Atan',
+        description:
+          'Tanjantı, verilen sayısal ifade olan açıyı radyan cinsinden verir. Arktanjant olarak da bilinir.',
+      },
+      CEILING: {
+        name: 'Tavan',
+        description: '"1" öğesinin en yakın katına yukarı yuvarlanan sayıyı verir.',
+      },
+      COS: {
+        name: 'Kosinüs',
+        description: 'Belirli bir açının (radyan cinsinden) trigonometrik kosinüsünü verir.',
+      },
+      COSH: {
+        name: 'Cosh',
+        description: 'Verilen değerin hiperbolik kosinüsünü verir.',
+      },
+      COT: {
+        name: 'Kotanjant',
+        description: 'Belirli bir açının (radyan cinsinden) trigonometrik kotanjantını verir.',
+      },
+      EXP: {
+        name: 'Üstel',
+        description: 'Verilen değerin üstel değerini verir.',
+      },
+      FLOOR: {
+        name: 'Taban',
+        description: '"1" öğesinin en yakın katına aşağı yuvarlanan sayıyı verir.',
+      },
+      LN: {
+        name: 'Ln',
+        description: 'Verilen değerin e tabanlı logaritmasını verir.',
+      },
+      LOG10: {
+        name: 'Log10',
+        description: 'Verilen değerin 10 tabanlı logaritmasını verir.',
+      },
+      MOD: {
+        name: 'Mod',
+        description: 'Bir sayı bir bölenle bölündükten sonra kalanı verir.',
+      },
+      POWER: {
+        name: 'Kuvvet',
+        description: 'Verilen değerin verilen kuvvete yükseltilmiş sonuçlarını verir.',
+      },
+      QUOTIENT: {
+        name: 'Bölüm',
+        description: 'Bir bölümün tamsayı kısmını verir.',
+      },
+      ROUND: {
+        name: 'Yuvarla',
+        description: 'Belirtilen sayıda basamağa yuvarlanan sayıyı verir.',
+      },
+      SIN: {
+        name: 'Sinüs',
+        description: 'Verilen açının (radyan cinsinden) trigonometrik sinüsünü verir.',
+      },
+      SINH: {
+        name: 'Sinh',
+        description: 'Verilen değerin hiperbolik sinüsünü verir.',
+      },
+      SQRT: {
+        name: 'Kare kök',
+        description: 'Verilen değerin karekökünü verir.',
+      },
+      SUM: {
+        name: 'Toplam',
+        description: 'Verilen değerlerin toplamını hesaplar.',
+        forms: {
+          '1': 'Toplanmış tüm "alana göre grupla" üyelerinden toplama değerlerinin toplamını verir.',
+        },
+      },
+      TAN: {
+        name: 'Tanjant',
+        description: 'Belirli bir açının (radyan cinsinden) trigonometrik tanjantını verir.',
+      },
+      TANH: {
+        name: 'Tanh',
+        description: 'Verilen değerin hiperbolik tanjantını verir.',
+      },
+      ADDDAYS: {
+        name: 'Gün Ekle',
+        description: 'Belirtilen tarih ve saate gün sayısı eklenmiş değeri döndürür.',
+      },
+      ADDHOURS: {
+        name: 'Saat Ekle',
+        description: 'Belirtilen tarih ve saate saat sayısı eklenmiş değeri döndürür.',
+      },
+      ADDMINUTES: {
+        name: 'Dakika Ekle',
+        description: 'Belirtilen tarih ve saate dakika sayısı eklenmiş değeri döndürür.',
+      },
+      ADDMONTHS: {
+        name: 'Ay Ekle',
+        description: 'Belirtilen tarih ve saate ay sayısı eklenmiş değeri döndürür.',
+      },
+      ADDQUARTERS: {
+        name: 'Çeyrek Yıl Ekle',
+        description: 'Belirtilen tarih ve saate çeyrek yıl sayısı eklenmiş değeri döndürür.',
+      },
+      ADDSECONDS: {
+        name: 'Saniye Ekle',
+        description: 'Belirtilen tarih ve saate saniye sayısı eklenmiş değeri döndürür.',
+      },
+      ADDYEARS: {
+        name: 'Yıl Ekle',
+        description: 'Belirtilen tarih ve saate yıl sayısı eklenmiş değeri döndürür.',
+      },
+      CURRENTDATE: {
+        name: 'Geçerli Tarih',
+        description:
+          'Bugünün tarihini, saat 00:00:00 olarak ayarlanmış şekilde döndürür. Bağımsız değişken almaz.',
+      },
+      DDIFF: {
+        name: 'Gün Farkı',
+        description:
+          'Gün bazında başlangıç tarihi ve bitiş tarihi arasındaki farkı verir.\nBir ölçüde, bunu AVG gibi bir toplamanın içine alın.',
+        calculatedDimension: {
+          description: 'Gün bazında başlangıç tarihi ve bitiş tarihi arasındaki farkı verir.',
+        },
+      },
+      DIFFPASTMONTH: {
+        name: 'DiffPastMonth (From Previous Month)',
+        description:
+          'Bu ayın verileri ile bir önceki ayın verileri arasındaki farkı hesaplar. Kullanılacak zaman boyutu, widget/panodaki zaman çözünürlüğüne göre belirlenir.',
+      },
+      DIFFPASTPERIOD: {
+        name: 'DiffPastPeriod (From Previous Period)',
+        description: 'Geçerli dönem ile önceki dönem arasındaki farkı hesaplar.',
+      },
+      DIFFPASTQUARTER: {
+        name: 'DiffPastQuarter (From Previous Quarter)',
+        description:
+          'Bu çeyrek yıl verileri ile önceki çeyrek yıl verileri arasındaki farkı hesaplar. Kullanılacak zaman boyutu, widget/panodaki zaman çözünürlüğüne göre belirlenir.',
+      },
+      DIFFPASTWEEK: {
+        name: 'DiffPastWeek (From Previous Week)',
+        description:
+          'Bu haftanın verileri ile önceki haftaya ait veriler arasındaki farkı hesaplar. Kullanılacak zaman boyutu, widget/panodaki zaman çözünürlüğüne göre belirlenir.',
+      },
+      DIFFPASTYEAR: {
+        name: 'DiffPastYear (From Previous Year)',
+        description:
+          'Bu yılın verileri ile önceki yıla ait veriler arasındaki farkı hesaplar. Kullanılacak zaman boyutu, widget/panodaki zaman çözünürlüğüne göre belirlenir.',
+      },
+      GETDAY: {
+        name: 'Günü Al',
+        description: 'Belirtilen tarih ve saatin gününü temsil eden bir tam sayı döndürür.',
+      },
+      GETHOUR: {
+        name: 'Saati Al',
+        description: 'Belirtilen tarih ve saatin saatini temsil eden bir tam sayı döndürür.',
+      },
+      GETMINUTE: {
+        name: 'Dakikayı Al',
+        description: 'Belirtilen tarih ve saatin dakikasını temsil eden bir tam sayı döndürür.',
+      },
+      GETMONTH: {
+        name: 'Ayı Al',
+        description: 'Belirtilen tarih ve saatin ayını temsil eden bir tam sayı döndürür.',
+      },
+      GETQUARTER: {
+        name: 'Çeyrek Yılı Al',
+        description: 'Belirtilen tarih ve saatin çeyrek yılını temsil eden bir tam sayı döndürür.',
+      },
+      GETSECOND: {
+        name: 'Saniyeyi Al',
+        description: 'Belirtilen tarih ve saatin saniyesini temsil eden bir tam sayı döndürür.',
+      },
+      GETYEAR: {
+        name: 'Yılı Al',
+        description: 'Belirtilen tarih ve saatin yılını temsil eden bir tam sayı döndürür.',
+      },
+      GROWTH: {
+        name: 'Büyüme',
+        description:
+          "Zaman içindeki büyümeyi hesaplar. Kullanılacak zaman boyutu, widget/panodaki zaman çözünürlüğüne göre belirlenir.\nÖrneğin:\nBu ay değeriniz 12 ve geçen ay 10 ise, bu ayki Büyümeniz %20'dir (0,2).\nHesaplama: (12 - 10) / 10 = 0,2.\nBu yıl değeriniz 80 ve geçen yıl 100 ise, bu yılki Büyümeniz %-20'dir (-0,2).\nHesaplama: (80 - 100) / 100 = -0,2.",
+      },
+      GROWTHPASTMONTH: {
+        name: 'GrowthPastMonth',
+        description:
+          'Geçen aydan geçerli aya uzanan büyümeyi hesaplar. Kullanılacak zaman boyutu, widget/panodaki zaman çözünürlüğüne göre belirlenir.',
+      },
+      GROWTHPASTQUARTER: {
+        name: 'GrowthPastQuarter',
+        description:
+          'Geçen çeyrek yıldan geçerli çeyrek yıla uzanan büyümeyi hesaplar. Kullanılacak zaman boyutu, widget/panodaki zaman çözünürlüğüne göre belirlenir.',
+      },
+      GROWTHPASTWEEK: {
+        name: 'GrowthPastWeek',
+        description:
+          'Geçen haftadan geçerli haftaya uzanan büyümeyi hesaplar. Kullanılacak zaman boyutu, widget/panodaki zaman çözünürlüğüne göre belirlenir.',
+      },
+      GROWTHPASTYEAR: {
+        name: 'GrowthPastYear',
+        description:
+          'Geçen yıldan geçerli yıla uzanan büyümeyi hesaplar. Kullanılacak zaman boyutu, widget/panodaki zaman çözünürlüğüne göre belirlenir.',
+      },
+      GROWTHRATE: {
+        name: 'Büyüme Oranı',
+        description:
+          "Zaman içindeki büyüme oranını hesaplar. Kullanılacak zaman boyutu, widget/panodaki zaman çözünürlüğüne göre belirlenir.\nÖrneğin:\nBu ay değeriniz 12 ve geçen ay 10 ise, bu ayki Büyüme oranınız 12/10 = %120'dir (1,2).\nHesaplama: 12 / 10 = 1,2.\nBu yıl değeriniz 80 ve geçen yıl 100 ise, bu yılki Büyümeniz 80/100 = %80'dir (0,8).\nHesaplama: 80 / 100 = 0,8.",
+      },
+      HDIFF: {
+        name: 'Saat Farkı',
+        description:
+          'Saat bazında başlangıç tarihi ve bitiş tarihi arasındaki farkı verir.\nBir ölçüde, bunu AVG gibi bir toplamanın içine alın.',
+        calculatedDimension: {
+          description: 'Saat bazında başlangıç tarihi ve bitiş tarihi arasındaki farkı verir.',
+        },
+      },
+      MNDIFF: {
+        name: 'Dakika Farkı',
+        description:
+          'Dakika bazında başlangıç tarihi ve bitiş tarihi arasındaki farkı verir.\nBir ölçüde, bunu AVG gibi bir toplamanın içine alın.',
+      },
+      MDIFF: {
+        name: 'Ay Farkı',
+        description:
+          'Ay bazında başlangıç tarihi ve bitiş tarihi arasındaki farkı verir.\nBir ölçüde, bunu AVG gibi bir toplamanın içine alın.',
+        calculatedDimension: {
+          description: 'Ay bazında başlangıç tarihi ve bitiş tarihi arasındaki farkı verir.',
+        },
+      },
+      MTDAVG: {
+        name: 'Ay Başından Bugüne Ortalama',
+        description:
+          'Ay başından geçerli zaman dönemi üyesine kadar geçen ortalamayı verir.\nKullanılacak zaman boyutu, widget/panodaki zaman çözünürlüğüne göre belirlenir.\nEtkin zaman çözünürlüğü yıl ise 0 değerini verir.',
+      },
+      MTDSUM: {
+        name: 'Ay Başından Bugüne Toplam',
+        description:
+          'Ay başından geçerli zaman dönemi üyesine kadar geçen toplamı verir.\nKullanılacak zaman boyutu, widget/panodaki zaman çözünürlüğüne göre belirlenir.\nEtkin zaman çözünürlüğü yıl ise 0 değerini verir.',
+      },
+      NEXT: {
+        name: 'Sonraki',
+        description:
+          'Tarih alanında, geçerli üyeden dönem sayısı kadar sonraki zaman dönemi üyesini verir.\nBu işlev tek başına değil, yalnızca bir kapsam işlevi olarak çalışır.\nÖrnek, geçerli üyeden 2 ay sonraki değeri verir.',
+      },
+      NOW: {
+        name: 'Şimdi',
+        description:
+          'Geçerli zaman aralığının değerini verir. Gün, ay, çeyrek yıl veya yılı destekler. Şimdi işlevi bir tarih boyutu ve düzeyi alır ve o boyuttaki geçerli sorgu yürütme süresiyle eşleşen tüm üyeleri verir.\nNot: Bu işlev tek başına değil, yalnızca bir kapsam işlevi olarak çalışır.\nÖrnek, geçerli günün değerini verir.',
+      },
+      PASTDAY: {
+        name: 'Geçmiş Gün',
+        description: 'Geçmiş (önceki) günün değerini hesaplar.',
+        forms: {
+          '1': 'Geçmiş (önceki) günün tarih değerini döndürür.',
+        },
+      },
+      PASTMONTH: {
+        name: 'Geçmiş Ay',
+        description:
+          'Geçmiş (önceki) ay aynı dönemin değerini hesaplar.\nÖrneğin:\nBelirli bir güne bakıyorsanız, aynı günün bir ay önceki değerini göreceksiniz.',
+        forms: {
+          '1': 'Geçmiş (önceki) ayda aynı dönemin tarih değerini döndürür.',
+        },
+      },
+      PASTQUARTER: {
+        name: 'Geçmiş Çeyrek Yıl',
+        description:
+          'Geçmiş (önceki) çeyrek yılda aynı dönemin değerini hesaplar.\nÖrneğin:\nBelirli bir güne bakıyorsanız, aynı günün bir çeyrek yıl önceki değerini göreceksiniz.\nBelirli bir aya bakıyorsanız, aynı ayın bir çeyrek yıl önceki değerini göreceksiniz.',
+        forms: {
+          '1': 'Geçmiş (önceki) çeyrek yılda aynı dönemin tarih değerini döndürür.',
+        },
+      },
+      PASTWEEK: {
+        name: 'Geçmiş Hafta',
+        description: 'Geçmiş (önceki) hafta aynı dönemin değerini hesaplar.',
+        forms: {
+          '1': 'Geçmiş (önceki) haftada aynı dönemin tarih değerini döndürür.',
+        },
+      },
+      PASTYEAR: {
+        name: 'Geçmiş Yıl',
+        description:
+          'Geçmiş (önceki) yılda aynı dönemin değerini hesaplar.\nÖrneğin:\nBelirli bir güne bakıyorsanız, aynı günün bir yıl önceki değerini göreceksiniz.\nBelirli bir aya bakıyorsanız, aynı ayın bir yıl önceki değerini göreceksiniz.',
+        forms: {
+          '1': 'Geçmiş (önceki) yılda aynı dönemin tarih değerini döndürür.',
+        },
+      },
+      PREV: {
+        name: 'Önceki',
+        description:
+          'Tarih alanında, geçerli üyeden dönem sayısı kadar önceki zaman dönemi üyesini verir. Bu işlev tek başına değil, yalnızca bir kapsam işlevi olarak çalışır.\nÖrnek, 2 ay önceki değeri verir.',
+      },
+      QDIFF: {
+        name: 'Çeyrek Yıl Farkı',
+        description:
+          'Çeyrek yıl bazında başlangıç tarihi ve bitiş tarihi arasındaki farkı verir.\nBir ölçüde, bunu AVG gibi bir toplamanın içine alın.',
+      },
+      QTDAVG: {
+        name: 'Çeyrek Yıldan Bugüne Ortalama',
+        description:
+          'Çeyrek yılın başından geçerli zaman dönemi üyesine kadar geçen ortalamayı verir.\nKullanılacak zaman boyutu, widget/panodaki zaman çözünürlüğüne göre belirlenir.\nEtkin zaman çözünürlüğü yıl ise 0 değerini verir.',
+      },
+      QTDSUM: {
+        name: 'Çeyrek Yıldan Bugüne Toplam',
+        description:
+          'Çeyrek yılın başından geçerli zaman dönemi üyesine kadar geçen toplamı verir.\nKullanılacak zaman boyutu, widget/panodaki zaman çözünürlüğüne göre belirlenir.\nEtkin zaman çözünürlüğü yıl ise 0 değerini verir.',
+      },
+      SDIFF: {
+        name: 'Saniye Farkı',
+        description:
+          'Saniye bazında başlangıç tarihi ve bitiş tarihi arasındaki farkı verir.\nBir ölçüde, bunu AVG gibi bir toplamanın içine alın.',
+      },
+      TODATETIME: {
+        name: 'Tarih ve Saate Dönüştür',
+        description:
+          'Bir metin değerini tarih ve saate dönüştürür.\nKabul edilen biçimler:\nYYYY-MM-DD HH:mm:ss\nYYYY-MM-DD HH:mm:ss:ms\nSaat belirtilmezse 00:00:00 olarak ayarlanır.',
+      },
+      WTDAVG: {
+        name: 'Hafta Başından Bugüne Ortalama',
+        description:
+          'Hafta başından geçerli zaman dönemi üyesine kadar geçen ortalamayı verir.\nKullanılacak zaman boyutu, widget/panodaki zaman çözünürlüğüne göre belirlenir.\nEtkin zaman çözünürlüğü yıl, çeyrek yıl veya ay ise 0 değerini verir.',
+      },
+      WTDSUM: {
+        name: 'Hafta Başından Bugüne Toplam',
+        description:
+          'Hafta başından geçerli zaman dönemi üyesine kadar geçen toplamı verir.\nKullanılacak zaman boyutu, widget/panodaki zaman çözünürlüğüne göre belirlenir.\nEtkin zaman çözünürlüğü yıl, çeyrek yıl veya ay ise 0 değerini verir.',
+      },
+      YDIFF: {
+        name: 'Yıl Farkı',
+        description:
+          'Yıl bazında başlangıç tarihi ve bitiş tarihi arasındaki farkı verir.\nBir ölçüde, bunu AVG gibi bir toplamanın içine alın.',
+        calculatedDimension: {
+          description: 'Yıl bazında başlangıç tarihi ve bitiş tarihi arasındaki farkı verir.',
+        },
+      },
+      YTDAVG: {
+        name: 'Yılbaşından Bugüne Ortalama',
+        description:
+          'Yılbaşından geçerli zaman dönemi üyesine kadar geçen ortalamayı verir.\nKullanılacak zaman boyutu, widget/panodaki zaman çözünürlüğüne göre belirlenir.',
+      },
+      YTDSUM: {
+        name: 'Yılbaşından Bugüne Toplam',
+        description:
+          'Yılbaşından geçerli zaman dönemi üyesine kadar geçen toplamı verir.\nKullanılacak zaman boyutu, widget/panodaki zaman çözünürlüğüne göre belirlenir.',
+      },
+      ALL: {
+        name: 'Tümü',
+        description: 'Boyutta ayarlanan kapsamı yok sayar.',
+        note: 'Örnek, Country filtresinde ne seçili olursa olsun tüm ülkelerdeki satışları okur.',
+      },
+      CASE: {
+        name: 'CASE',
+        description:
+          'Doğru olarak değerlendirilen ilk koşulun sonucunu döndürür.\nHiçbir koşul doğru değilse, tanımlanmışsa ELSE sonucu döndürülür.',
+      },
+      IF: {
+        name: 'If',
+        description:
+          'Koşul doğru olduğunda "doğruysa değer"i ve koşul yanlış olduğunda "yanlışsa değer"i döndürür. İç içe koşullu ifadeler desteklenir.',
+      },
+      ISNULL: {
+        name: 'IsNull',
+        description:
+          'İfade veri içermiyorsa doğru değerini verir (Boş). Koşullu ifadeler yazarken bir koşul olarak kullanılabilir.',
+      },
+      ORDERING: {
+        name: 'Sıralama',
+        description:
+          'Satırlar verilen ifadelere göre artan düzende sıralanmış gibi her satırın konumunu (1, 2, 3…) verir.',
+        note: 'Azalan düzende sıralamak için -1 ile çarpın; eşitlik olduğunda sonraki ifade belirleyici olur. Tüm ifadelerin toplanması gerekir. Çoğunlukla RDOUBLE ve RINT içinde sıralama bağımsız değişkeni olarak kullanılır.',
+      },
+      RDOUBLE: {
+        name: 'Rdouble',
+        description:
+          "Toplamaları R'ye gönderir, R ifadesini bunlar üzerinde çalıştırır ve her satır için bir ondalık sayı döndürür.\nR ifadesinde args[[1]] ilk toplama, args[[2]] ikinci toplamadır ve bu böyle devam eder; kod satır başına bir değer döndürmelidir. ORDERING(…) ile oluşturulan sıralama, satırları R'ye gönderilmeden önce sıralar; isteğe bağlıdır.",
+        forms: {
+          '1': 'geri dönüştür: TRUE önbelleğe alınmış sonucu yeniden kullanır, FALSE R ifadesini yeniden çalıştırır; varsayılan olarak TRUE. R ifadesi rastgele olduğunda FALSE kullanın.',
+        },
+      },
+      RINT: {
+        name: 'Rint',
+        description:
+          "Toplamaları R'ye gönderir, R ifadesini bunlar üzerinde çalıştırır ve her satır için bir tam sayı döndürür.\nR ifadesinde args[[1]] ilk toplama, args[[2]] ikinci toplamadır ve bu böyle devam eder; kod satır başına bir değer döndürmelidir. ORDERING(…) ile oluşturulan sıralama, satırları R'ye gönderilmeden önce sıralar; isteğe bağlıdır.",
+        forms: {
+          '1': 'geri dönüştür: TRUE önbelleğe alınmış sonucu yeniden kullanır, FALSE R ifadesini yeniden çalıştırır; varsayılan olarak TRUE. R ifadesi rastgele olduğunda FALSE kullanın.',
+        },
+      },
+      RSUM: {
+        name: 'Kümülatif Toplam',
+        description:
+          "Ölçünün kümülatif toplamı: widget'taki geçerli sıralama düzenine göre her satır, kendi değerini önceki satırların değerine ekler.\nSatırlar bölümünde iki veya daha fazla boyut varsa toplam, dıştaki boyutun her değeri için, örneğin her yıl, yeniden başlar.",
+        forms: {
+          '1': 'sürekli: TRUE, yeniden başlamak yerine Satırlar bölümündeki tüm boyutlar boyunca biriktirmeye devam eder; varsayılan olarak FALSE.',
+        },
+      },
+    },
     common: {
       cancel: 'İptal',
       close: 'Kapat',
@@ -931,7 +1610,7 @@ const translation: TranslationDictionary = {
       showLess: 'Daha az göster',
       notSet: 'Ayarlanmadı',
       noDescription: 'Açıklama yok',
-      untitled: 'Adsız',
+      untitled: '(Başlıksız)',
       customFormula: 'Özel formül',
     },
     editor: {
@@ -976,7 +1655,7 @@ const translation: TranslationDictionary = {
         title: 'Formül',
         undo: 'Geri al (Ctrl+Z)',
         redo: 'Yinele (Ctrl+Y)',
-        format: 'Formülü biçimlendir (Shift+Alt+F)',
+        format: 'Formülü biçimlendir',
       },
       status: {
         valid: 'Geçerli',
@@ -1022,15 +1701,12 @@ const translation: TranslationDictionary = {
       nextForm: 'Sonraki söz dizimi',
       formOf: '{{current}} / {{total}}',
       example: 'Örnek',
-      valueKind: {
-        number: 'sayı',
-        boolean: 'doğru veya yanlış',
-      },
     },
     preview: {
       title: 'Sonuç önizlemesi',
       placeholder: 'Sonucunu görmek için bir formül girin',
       queryError: 'Formül çalıştırılamadı (veri bağlantısını kontrol edin)',
+      queryErrorReason: 'Formül çalıştırılamadı: {{reason}}',
       noValues: 'Formül hiçbir değer döndürmüyor',
       valueCount_one: '{{count}} değer',
       valueCount_few: '{{count}} değer',
@@ -1228,7 +1904,19 @@ const translation: TranslationDictionary = {
         loading: 'Başvurular yükleniyor',
         loadFailed: 'Bu formüle başvuran öğeler yüklenemedi.',
         notUsed: 'Henüz kullanılmıyor.',
-        showAll: 'Tümünü göster ({{total}})',
+        alerts: 'Uyarılar',
+        hiddenFormulas_one: 'Erişiminiz olmayan {{count}} formül daha',
+        hiddenFormulas_few: 'Erişiminiz olmayan {{count}} formül daha',
+        hiddenFormulas_many: 'Erişiminiz olmayan {{count}} formül daha',
+        hiddenFormulas_other: 'Erişiminiz olmayan {{count}} formül daha',
+        hiddenDashboards_one: 'Erişiminiz olmayan {{count}} pano daha',
+        hiddenDashboards_few: 'Erişiminiz olmayan {{count}} pano daha',
+        hiddenDashboards_many: 'Erişiminiz olmayan {{count}} pano daha',
+        hiddenDashboards_other: 'Erişiminiz olmayan {{count}} pano daha',
+        hiddenAlerts_one: 'Erişiminiz olmayan {{count}} uyarı daha',
+        hiddenAlerts_few: 'Erişiminiz olmayan {{count}} uyarı daha',
+        hiddenAlerts_many: 'Erişiminiz olmayan {{count}} uyarı daha',
+        hiddenAlerts_other: 'Erişiminiz olmayan {{count}} uyarı daha',
       },
       delete: {
         title: 'Paylaşılan formülü sil',

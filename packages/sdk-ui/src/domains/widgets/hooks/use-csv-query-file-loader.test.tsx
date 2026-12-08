@@ -22,11 +22,11 @@ vi.mock('@/domains/query-execution/hooks/use-execute-csv-query/use-execute-csv-q
 
 describe('useCsvQueryFileLoader', () => {
   let lastAnchor: HTMLAnchorElement | null;
-  let lastAnchorClick: ReturnType<typeof vi.fn>;
+  let lastAnchorClick: ReturnType<typeof vi.fn<() => void>>;
 
   beforeEach(() => {
     lastAnchor = null;
-    lastAnchorClick = vi.fn();
+    lastAnchorClick = vi.fn<() => void>();
     csvQueryState.current = { isSuccess: false, isError: false, data: undefined };
     urlDownloadMocks.createObjectURL.mockClear();
     urlDownloadMocks.revokeObjectURL.mockClear();

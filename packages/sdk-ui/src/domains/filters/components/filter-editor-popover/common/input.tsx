@@ -23,7 +23,14 @@ const InputErrorLabel = styled.span`
   white-space: nowrap;
 `;
 
-export const BaseInput = styled.input<Themable>`
+type BaseInputStyleProps = {
+  /** Paints the border in the error color, in every state. */
+  hasError?: boolean;
+};
+
+export const BaseInput = styled('input', {
+  shouldForwardProp: (prop) => prop !== 'hasError',
+})<Themable & BaseInputStyleProps>`
   box-sizing: border-box;
   border-radius: 4px;
   outline: none;
@@ -55,18 +62,35 @@ export const BaseInput = styled.input<Themable>`
     color: inherit;
     opacity: 0.5;
   }
+
+  ${({ hasError }) =>
+    hasError &&
+    `
+    &,
+    &:hover,
+    &:focus {
+      border-color: ${ERROR_COLOR};
+    }
+  `}
+
+  &[type='number'] {
+    padding-right: 0;
+  }
 `;
 
 type InputProps = DetailedHTMLProps<InputHTMLAttributes<HTMLInputElement>, HTMLInputElement> & {
   error?: boolean | string;
-  wrapperStyle?: React.CSSProperties;
   inputRef?: (input: HTMLInputElement) => void;
 };
 
-/** Themed text input with error state support. */
+/**
+ * Themed text input with error state support.
+ *
+ * `className` — and so `styled(Input)` — styles the `<input>` element itself.
+ */
 export function Input(props: InputProps) {
   const { themeSettings } = useThemeContext();
-  const { error, wrapperStyle, inputRef, ...baseInputProps } = props;
+  const { error, inputRef, ...baseInputProps } = props;
 
   const inputElRef = useRef(null);
 
@@ -77,16 +101,12 @@ export function Input(props: InputProps) {
   }, [inputRef]);
 
   return (
-    <InputContainer style={wrapperStyle}>
+    <InputContainer>
       <BaseInput
         theme={themeSettings}
         ref={inputElRef}
+        hasError={Boolean(error)}
         {...baseInputProps}
-        style={{
-          ...baseInputProps.style,
-          ...(error && { borderColor: ERROR_COLOR }),
-          ...(baseInputProps.type === 'number' && { paddingRight: '0' }),
-        }}
       />
       {error && <InputErrorLabel>{error}</InputErrorLabel>}
     </InputContainer>

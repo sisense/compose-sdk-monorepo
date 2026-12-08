@@ -6,7 +6,7 @@ import { isNlqMessage } from './use-chat-session.js';
 /**
  * React hook that returns the last NLQ response from chat history.
  *
- * @chatHistory [ChatMessage[]] - Parameters for the hook
+ * @param chatHistory - Chat messages, oldest first. Only the last message is read.
  */
 export const useLastNlqResponseFromHistory = (chatHistory?: ChatMessage[]) => {
   return useMemo(() => {

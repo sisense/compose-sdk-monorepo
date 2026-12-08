@@ -294,6 +294,38 @@ describe('Create Data Table', () => {
       ]);
     });
 
+    // A live source returns a NULL as `{ data: null }`; `onDataReady` can blank a cell the same way.
+    it('reads a cell with null data as a missing value instead of throwing', () => {
+      const dataWithNullCells = {
+        columns: [
+          { name: 'Months', type: 'datetime' },
+          { name: 'Group', type: 'string' },
+          { name: 'Revenue', type: 'number' },
+        ],
+        rows: [[{ data: null }, { data: null, text: '' }, { data: null, text: '' }]],
+      };
+
+      const dataTable = createDataTableFromData(dataWithNullCells);
+
+      expect(dataTable.rows[0].slice(0, 3)).toEqual([
+        {
+          displayValue: '',
+          rawValue: null,
+          compareValue: expect.objectContaining({ valueUndefined: true, valueIsNaN: true }),
+        },
+        {
+          displayValue: '',
+          rawValue: null,
+          compareValue: expect.objectContaining({ valueUndefined: true }),
+        },
+        {
+          displayValue: '',
+          rawValue: null,
+          compareValue: expect.objectContaining({ valueUndefined: true, valueIsNaN: true }),
+        },
+      ]);
+    });
+
     it('works with aggregate datetime', () => {
       const dataAgg15 = {
         columns: [

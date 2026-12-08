@@ -22,6 +22,21 @@ type Navigator = {
 };
 
 // temp until we formally implement colors
+/**
+ * Builds the Highcharts `navigator` section: the range selector shown under (or beside) the
+ * chart when its categories do not fit. Each X-axis category needs 20 px, so the navigator is
+ * shown only when the categories need at least as much room as the chart has.
+ *
+ * @param type - The Highcharts series type drawn in the navigator preview.
+ * @param enabled - Whether the navigator is enabled in the chart options.
+ * @param xAxisCount - The number of X-axis categories.
+ * @param dimension - The chart size along the X-axis in px: its width, or its height when the
+ *   chart is vertical.
+ * @param isVertical - Whether the X-axis is vertical, as in a bar chart.
+ * @returns The navigator settings, or `{ enabled: false }` when the navigator is disabled, the
+ *   chart is smaller than 200 px (vertical) or 400 px (horizontal), or the categories need
+ *   strictly less room than the chart has.
+ */
 export const getNavigator = (
   type: HighchartsType,
   enabled: boolean,
@@ -76,6 +91,14 @@ export const getNavigator = (
   };
 };
 
+/**
+ * Moves the navigator scroller of a rendered chart to the given range by setting the extremes of
+ * its first X-axis, without redrawing the chart.
+ *
+ * @param chart - The rendered Highcharts chart; it is changed in place.
+ * @param scrollerStart - The start of the range, as an X-axis value.
+ * @param scrollerEnd - The end of the range, as an X-axis value.
+ */
 export function setInitialScrollerPosition(
   chart: Highcharts.Chart,
   scrollerStart: number,

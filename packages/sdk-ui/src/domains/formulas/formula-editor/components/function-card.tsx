@@ -5,6 +5,7 @@ import type { TFunction } from '@sisense/sdk-common';
 
 import { tokenizeFormula } from '../core/formula-highlight';
 import { exampleValues, formExample, splitParams } from '../core/function-catalog';
+import { argumentLabel, argumentNameLabel } from '../core/function-catalog-translation';
 import { SYNTAX_STYLE } from '../engine/codemirror/jaql-language';
 import { useEditorTranslation } from '../hooks/use-editor-translation';
 import { tokens as T } from '../tokens';
@@ -63,15 +64,22 @@ export function FunctionCard(props: FunctionCardProps) {
   const typing = activeArg !== undefined;
 
   return (
-    // The card takes no focus from the formula: a click on the pager while typing must not end the
-    // typing, and the card with it.
-    <CardContent $wide={Boolean(wide)} onMouseDown={(event) => event.preventDefault()}>
+    // A right click keeps the formula's focus, as before the text could be selected: a typing card
+    // would go with it, and the menu with Copy for the word under the pointer.
+    <CardContent
+      $wide={Boolean(wide)}
+      onMouseDown={(event) => {
+        if (event.button !== 0) event.preventDefault();
+      }}
+    >
       <Header>
         {(!typing || count > 1) && (
           <TopRow>
             <FullName>{entry.displayName}</FullName>
             {count > 1 && (
-              <Pager>
+              // The pager takes no focus from the formula: a click on it while typing must not end
+              // the typing, and the card with it. The rest of the card is text to select.
+              <Pager onMouseDown={(event) => event.preventDefault()}>
                 <PageButton
                   type="button"
                   aria-label={t('formulaEditor.functionCard.previousForm')}
@@ -98,6 +106,7 @@ export function FunctionCard(props: FunctionCardProps) {
             <Signature
               name={entry.name}
               params={signature.params}
+              scope={entry.scopeOnly}
               values={exampleValues(entry, shown)}
               activeArg={activeArg}
               argFilled={argFilled}
@@ -106,13 +115,15 @@ export function FunctionCard(props: FunctionCardProps) {
             />
           </SignatureLine>
         )}
-        <Text>{signature?.description ?? entry.description}</Text>
+        <Text data-testid="function-card-description">
+          {signature?.description ?? entry.description}
+        </Text>
         {entry.note && <Note>{entry.note}</Note>}
       </Header>
       {example && (
         <ExampleBand>
           <Overline>{t('formulaEditor.functionCard.example')}</Overline>
-          <BandFormula>
+          <BandFormula data-testid="function-card-example">
             <FormulaText text={clauseLines(example)} />
           </BandFormula>
         </ExampleBand>
@@ -127,7 +138,9 @@ interface SignatureProps {
   name: string;
   /** One form's parameters, in the catalogue's notation. */
   params: string;
-  /** The values the form's example passes, by argument: shown in place of a value's name. */
+  /** Whether the function means anything only inside a scope: the call is shown in one. */
+  scope?: boolean;
+  /** The values the form's example passes, by argument: they colour an argument's name. */
   values?: readonly (string | undefined)[];
   /** The argument to light; past the last part, a `…` part stands for it. */
   activeArg?: number;
@@ -140,23 +153,23 @@ interface SignatureProps {
 }
 
 /**
- * A form as a call, coloured as the editor colours a formula: the function, then each argument — a
- * field the chip it would be in the formula, named for the kind of field it takes, anything else in
- * the catalogue's notation — the argument being typed lit.
+ * A form as a call, coloured as the editor colours a formula: the function, then each argument (see
+ * {@link argument}), the argument being typed lit. A function that means nothing outside a scope is
+ * shown in one: `(aggregation, NEXT([date field], number of periods))`.
  *
  * @param props - The function, its parameters and the argument to light.
  * @returns The call as inline runs.
  */
 function Signature(props: SignatureProps) {
-  const { name, params, values = [], activeArg, argFilled, commaTyped, closed } = props;
+  const { name, params, scope, values = [], activeArg, argFilled, commaTyped, closed } = props;
   const { t } = useEditorTranslation();
   const trimmed = params.trim();
-  // Not a call (` WHEN … END`): read as it is written, its placeholders as chips.
+  // Not a call (` WHEN … END`): read as it is written.
   if (!trimmed.startsWith('(') || !trimmed.endsWith(')')) {
     return (
       <>
         <FormulaText text={`${name} `} />
-        {withChips(trimmed)}
+        {clauses(trimmed, t)}
       </>
     );
   }
@@ -170,7 +183,7 @@ function Signature(props: SignatureProps) {
   const nextComma = filled && typedIn < last && !commaTyped ? typedIn + 1 : -1;
   const closeNext = filled && typedIn === last && !closed;
   const lit = filled ? -1 : typedIn;
-  return (
+  const call = (
     <>
       <FormulaText text={`${name}(`} />
       {parts.map((part, index) => (
@@ -179,11 +192,11 @@ function Signature(props: SignatureProps) {
             (index === nextComma ? (
               <>
                 <LitComma data-lit-comma>
-                  <FormulaText text="," notation />
+                  <FormulaText text="," />
                 </LitComma>{' '}
               </>
             ) : (
-              <FormulaText text=", " notation />
+              <FormulaText text=", " />
             ))}
           {argument(part, index === lit, values[index], t)}
         </span>
@@ -197,95 +210,89 @@ function Signature(props: SignatureProps) {
       )}
     </>
   );
+  if (!scope) return call;
+  // The scope `formatSignature` writes: the aggregation it applies to, then the call.
+  return (
+    <>
+      <FormulaText text="(" />
+      {argument('aggregation', false, undefined, t)}
+      <FormulaText text=", " />
+      {call}
+      <FormulaText text=")" />
+    </>
+  );
 }
 
+/** The colour of what an argument takes, as the formula colours it; `null` for the text colour. */
+type PlaceholderKind = 'fn' | 'number' | 'string' | 'boolean' | null;
+
 /**
- * How a card names the value an argument takes: `2` as `number`, TRUE as `true or false`, and text
- * as the argument's own name in quotes — `"R expression"` — since text is always written quoted.
+ * What an argument takes, read off its name and the value the form's example passes there: an
+ * aggregation, ORDERING's ordering or an expression a function's colour, whatever the example passes
+ * there; text in quotes the string's; a value the example passes that value's — `decimal places` a
+ * number's, `cumulative` TRUE's — anything else none.
  *
- * @param value - The literal, as the example writes it.
- * @param argumentLabel - The argument's name, as the card writes it.
- * @param t - Translates the names of the value kinds.
- * @returns The value's name and the formula's colour for it.
+ * @param part - The argument in the catalogue's notation.
+ * @param value - The value the form's example passes for it, if it passes one.
+ * @returns The kind whose colour the argument's name takes.
  */
-function literalKind(
-  value: string,
-  argumentLabel: string,
-  t: TFunction,
-): { name: string; kind: 'number' | 'string' | 'boolean' } {
-  if (/^["']/.test(value)) return { name: `"${argumentLabel}"`, kind: 'string' };
-  if (/^(?:true|false)$/i.test(value)) {
-    return { name: t('formulaEditor.functionCard.valueKind.boolean'), kind: 'boolean' };
-  }
-  return { name: t('formulaEditor.functionCard.valueKind.number'), kind: 'number' };
+function placeholderKind(part: string, value: string | undefined): PlaceholderKind {
+  if (part.startsWith('"')) return 'string';
+  if (/^(?:aggregation|ordering|expression)\b/.test(part)) return 'fn';
+  if (value === undefined) return null;
+  if (/^["']/.test(value)) return 'string';
+  return /^(?:true|false)$/i.test(value) ? 'boolean' : 'number';
 }
 
 /**
- * One required argument of a form (`<…>`), drawn by what goes there: one the example passes a
- * value for — `<num digits>` as `2` — as the name of that kind of value in the formula's colour for
- * it (`number`, green); anything else — a field, a value, an aggregation — as the chip it becomes in
- * the formula, under its name. An optional part (`[…]`) stays as written. Lit, a chip is drawn as the
- * token with its card open; anything else gets a soft fill.
+ * One argument of a form, drawn by what goes there: a field as the chip it becomes in the formula,
+ * a call the form needs (`MAX([date field])`) as the formula writes it, a `…` as it is, and anything
+ * else by its name in italics, in the colour of what it takes (see {@link placeholderKind}). Lit, a
+ * chip is drawn as the token with its card open; anything else gets a soft fill. The names read in
+ * the user's language; the colour is read off the English name.
  *
  * @param part - The argument in the catalogue's notation.
  * @param lit - Whether the caret is in this argument.
  * @param value - The value the form's example passes for it, if it passes one.
- * @param t - Translates the names of the value kinds.
+ * @param t - The editor's `t`, for the argument's name.
  * @returns The argument's runs.
  */
 function argument(part: string, lit: boolean, value: string | undefined, t: TFunction): ReactNode {
-  const trimmed = part.trim();
-  // An optional argument that brings its own comma — `[<Ordering>,] <R expression>` — runs into
-  // the next one: the optional one first, then the argument after it drawn on its own.
-  const lead = /^(\[[^\]]*,\s*\])\s*(<[^<>]+>)$/.exec(trimmed);
-  if (lead) {
-    return (
-      <>
-        <Optional>{withoutAngles(lead[1])}</Optional> {argument(lead[2], lit, value, t)}
-      </>
-    );
-  }
-  const required = /^<([^<>]+)>$/.exec(trimmed);
-  if (required && value === undefined) {
-    const chip = <FormulaText text={`[${argumentName(required[1])}]`} />;
+  const label = argumentLabel(part, t);
+  if (/^\[[^\]]*\]$/.test(part)) {
+    const chip = <FormulaText text={label} />;
     return lit ? <LitChip data-lit>{chip}</LitChip> : chip;
   }
-  const literal =
-    required && value !== undefined ? literalKind(value, argumentName(required[1]), t) : undefined;
-  let text: ReactNode;
-  if (literal) text = <Literal $kind={literal.kind}>{literal.name}</Literal>;
-  // An optional argument, `[<N>]` or `[ASC/DESC]`: in square brackets, a step quieter.
-  else if (/^\[[\s\S]*\]$/.test(trimmed)) text = <Optional>{withoutAngles(trimmed)}</Optional>;
-  else text = withChips(trimmed);
+  let text: ReactNode = part;
+  if (part.includes('(')) text = <FormulaText text={label} />;
+  else if (part !== '…') {
+    text = <Placeholder $kind={placeholderKind(part, value)}>{label}</Placeholder>;
+  }
   return lit ? <ActiveArg data-lit>{text}</ActiveArg> : text;
 }
 
 /**
- * An argument's name as the card writes it, the same for every function: in lower case, words
- * apart — `Time Field` and `standard_dev` read `time field` and `standard dev`. A capital that is a
- * name in itself (`R`, `N`, `A`, `ASC`) stays.
+ * CASE's notation as it is written, a clause a line — each WHEN after the first, the ELSE and the
+ * END start one — its words in the keywords' colour and the rest, `condition` and `result`,
+ * placeholders.
  *
- * @param raw - The name as the catalogue writes it, without its `< >`.
- * @returns The name the card shows.
+ * @param text - CASE's notation after the keyword.
+ * @param t - The editor's `t`, for the placeholders' names.
+ * @returns The runs.
  */
-function argumentName(raw: string): string {
-  return raw
-    .replace(/_/g, ' ')
-    .trim()
-    .split(/\s+/)
-    .map((word) => (/^[A-Z][a-z]+$/.test(word) ? word.toLowerCase() : word))
-    .join(' ');
-}
-
-/**
- * Text with each `<placeholder>` written as its name: `[<Expression 2>, …]` reads
- * `[expression 2, …]`.
- *
- * @param text - Notation.
- * @returns The text without angle brackets.
- */
-function withoutAngles(text: string): string {
-  return text.replace(/<([^<>]+)>/g, (_, raw: string) => argumentName(raw));
+function clauses(text: string, t: TFunction): ReactNode {
+  return text
+    .replace(/\s+(?=(?:WHEN|ELSE|END)\b)/g, '\n')
+    .split(/(\b(?:WHEN|THEN|ELSE|END)\b|\s+|…)/)
+    .map((piece, index) => {
+      if (/^(?:WHEN|THEN|ELSE|END)$/.test(piece)) return <FormulaText key={index} text={piece} />;
+      if (!piece.trim() || piece === '…') return piece;
+      return (
+        <Placeholder key={index} $kind={null}>
+          {argumentNameLabel(piece, t)}
+        </Placeholder>
+      );
+    });
 }
 
 /**
@@ -311,40 +318,6 @@ function clauseLines(example: string): string {
     }
   });
   return out + breakClauses(code);
-}
-
-/**
- * CASE as it is written, a clause a line: its repeated WHEN, its ELSE and its END each start one.
- * Other notation is left as it is.
- *
- * @param text - Notation.
- * @returns The notation, with line breaks for CASE.
- */
-function onLines(text: string): string {
-  if (!/\bWHEN\b/.test(text)) return text;
-  return text
-    .replace(/\s*\[ … \]/, '\n[ WHEN … THEN … ]')
-    .replace(/\s*\[ ELSE/, '\n[ ELSE')
-    .replace(/\s*\bEND\b/, '\nEND');
-}
-
-/**
- * Notation with each `<placeholder>` as a chip under its name and the words between as written —
- * CASE's `WHEN <condition> THEN <result_expression> … END`.
- *
- * @param text - Notation.
- * @returns The runs.
- */
-function withChips(text: string): ReactNode {
-  return onLines(text)
-    .split(/(<[^<>]+>)/)
-    .map((piece, index) => {
-      const placeholder = /^<([^<>]+)>$/.exec(piece);
-      if (placeholder) {
-        return <FormulaText key={index} text={`[${argumentName(placeholder[1])}]`} />;
-      }
-      return piece ? <FormulaText key={index} text={piece} notation /> : null;
-    });
 }
 
 const CardContent = styled.div<{ $wide: boolean }>`
@@ -409,7 +382,7 @@ const FullName = styled.div`
 `;
 // Chips 20px tall on 24px lines, so a call that wraps keeps its chips apart.
 const SignatureLine = styled.div`
-  /* CASE's clauses each on a line (see onLines). */
+  /* CASE's clauses each on a line (see clauses). */
   white-space: pre-line;
   font-family: ${T.fontCode};
   font-size: 13px;
@@ -423,13 +396,10 @@ const LitComma = styled.span`
   background: ${T.bgSunken};
   font-weight: 700;
 `;
-// An optional argument, in its square brackets, in the secondary text colour.
-const Optional = styled.span`
-  color: ${T.textSecondary};
-`;
-// What kind of value goes in an argument, in the colour the formula gives that kind.
-const Literal = styled.span<{ $kind: 'number' | 'string' | 'boolean' }>`
-  color: ${({ $kind }) => SYNTAX_STYLE[$kind].color};
+// An argument named for what goes there, in italics, in the colour the formula gives that.
+const Placeholder = styled.span<{ $kind: PlaceholderKind }>`
+  font-style: italic;
+  color: ${({ $kind }) => ($kind ? SYNTAX_STYLE[$kind].color : T.textPrimary)};
 `;
 // The chip the caret is in: its name semibold, the chip as it is.
 const LitChip = styled.span`

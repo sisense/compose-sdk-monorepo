@@ -27,6 +27,12 @@ export function getDimensionsFromDataSourceFields(
 /**
  * Given a DataSourceField and the data source title, creates an attribute entry
  * that includes the dimension name, attribute name, and the attribute itself.
+ *
+ * @param field - The data source field (column) to convert.
+ * @param dataSource - The data source, as a name or a data source info object; a name is treated
+ *   as a non-live data source.
+ * @returns The field's table as a dimension definition (`id`, `name`, `description`) and the
+ *   field as an attribute, or as a date dimension for a `datetime` field.
  */
 const createAttributeEntry = (
   field: DataSourceField,
@@ -120,6 +126,10 @@ const RESERVED_DIMENSION_CONFIG_KEYS = new Set([
  * Groups an array of attribute entries by their dimension name.
  * Returns an object whose keys are dimension names and values are configuration objects
  * that can be passed to createDimension.
+ *
+ * @param entries - Attribute entries, each with its dimension definition.
+ * @returns Dimension configs keyed by dimension name; each attribute is keyed by its normalized
+ *   name, or by its expression when that name collides with a reserved dimension config key.
  */
 const groupAttributesByDimension = (
   entries: { dimension: DimensionDefinition; attribute: Attribute }[],

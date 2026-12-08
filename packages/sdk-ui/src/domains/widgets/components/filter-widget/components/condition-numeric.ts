@@ -9,7 +9,7 @@
  * One primary row plus an optional AND/OR chain of unary comparisons (Between is
  * primary-only), published as `filterFactory.intersection` / `union` → JAQL
  * `{ and|or: [] }`. Mapping reuses {@link CRITERIA_FILTER_MAP} / {@link FilterOption}
- * like {@link condition-text.ts}.
+ * like `condition-text.ts`.
  */
 import type {
   Attribute,
@@ -112,7 +112,11 @@ export type NumericConditionDraft = {
 
 let nextRowSeq = 0;
 
-/** Stable id for a new chained row (survives edits; not an index). */
+/**
+ * Stable id for a new chained row (survives edits; not an index).
+ *
+ * @returns A module-unique id such as `row-3`, from a counter shared by every numeric panel.
+ */
 export function newNumericConditionRowId(): string {
   nextRowSeq += 1;
   return `row-${nextRowSeq}`;
@@ -144,14 +148,25 @@ export function numericOperatorOf(op: NumericConditionOp): NumericConditionOpera
   );
 }
 
-/** Unary numeric shapes accept `+ Add condition` (Between is primary-only). */
+/**
+ * Unary numeric shapes accept `+ Add condition` (Between is primary-only).
+ *
+ * @param shape - Shape of the primary operator, or nothing when no operator is resolved.
+ * @returns `true` only for the single-operand `number` shape.
+ */
 export function isNumericConditionChainable(
   shape: NumericConditionShape | null | undefined,
 ): boolean {
   return shape === 'number';
 }
 
-/** Primary row alone is filled — ignores the chain (gates Add / primary error). */
+/**
+ * Primary row alone is filled — ignores the chain (gates Add / primary error).
+ *
+ * @param draft - Draft to check.
+ * @returns `true` when the primary operand (both bounds for Between) is not blank; whether it
+ *   parses as a number is not checked here.
+ */
 export function isNumericConditionPrimaryFilled(draft: NumericConditionDraft): boolean {
   const shape = numericOperatorOf(draft.op).shape;
   if (shape === 'between') {
@@ -160,7 +175,13 @@ export function isNumericConditionPrimaryFilled(draft: NumericConditionDraft): b
   return draft.number.trim() !== '';
 }
 
-/** Whole filter is ready to publish — primary + every chained row with numeric operands. */
+/**
+ * Whole filter is ready to publish — primary + every chained row with numeric operands.
+ *
+ * @param draft - Draft to check.
+ * @returns `true` when every operand of the primary row and of each chained row is a numeric
+ *   string; `false` when a chained row uses Between.
+ */
 export function isNumericConditionComplete(draft: NumericConditionDraft): boolean {
   if (!isNumericConditionPrimaryFilled(draft)) return false;
   const shape = numericOperatorOf(draft.op).shape;
@@ -232,7 +253,14 @@ export function describeNumericCondition(
   return [head, ...draft.extra.map((row) => chainRowLine(row, draft.connector, labelOf, false))];
 }
 
-/** Closed-trigger sentence. Incomplete drafts return `undefined`. */
+/**
+ * Closed-trigger sentence. Incomplete drafts return `undefined`.
+ *
+ * @param draft - Numeric condition draft.
+ * @param labelOf - Resolves the localized operator label.
+ * @returns The {@link describeNumericCondition} lines joined with spaces, or `undefined` for an
+ *   incomplete draft.
+ */
 export function summariseNumericCondition(
   draft: NumericConditionDraft,
   labelOf: (op: NumericConditionOp) => string,
@@ -241,7 +269,15 @@ export function summariseNumericCondition(
   return lines.length === 0 ? undefined : lines.join(' ');
 }
 
-/** Open-panel trigger wording — unfinished rows show `…`. */
+/**
+ * Open-panel trigger wording — unfinished rows show `…`.
+ *
+ * @param draft - Numeric condition draft being edited.
+ * @param labelOf - Resolves the localized operator label.
+ * @returns The sentence for the draft as it stands: the bare operator label when the primary
+ *   operands are blank, and `…` in place of each blank chained operand. Returns `undefined`
+ *   only if the operator label resolves to an empty string.
+ */
 export function summariseNumericConditionDraft(
   draft: NumericConditionDraft,
   labelOf: (op: NumericConditionOp) => string,
@@ -307,6 +343,14 @@ function chainRowToFilter(
 /**
  * Builds a NumericFilter or LogicalAttributeFilter from a complete draft.
  * AND → intersection, OR → union (JAQL `{ and|or: [...] }`).
+ *
+ * @param attribute - Attribute every row filters on.
+ * @param draft - Draft to publish; call {@link isNumericConditionComplete} first, as operands
+ *   are passed through `Number()` unchecked (a non-numeric one becomes `NaN`).
+ * @param config - Filter config (GUID, disabled, …) applied to every leaf and to the logical
+ *   wrapper.
+ * @returns A single numeric filter when the draft has no chained rows, otherwise an
+ *   intersection (`AND`) or union (`OR`) of one numeric filter per row.
  */
 export function numericConditionToFilter(
   attribute: Attribute,
@@ -384,7 +428,12 @@ function logicalChainConnector(
   return null;
 }
 
-/** Checks whether every leaf references the same attribute expression and granularity. */
+/**
+ * Checks whether every leaf references the same attribute expression and granularity.
+ *
+ * @param parts - Leaves of a logical filter.
+ * @returns `true` when every leaf shares the first one's attribute; `false` for an empty list.
+ */
 function logicalLeavesShareAttribute(parts: readonly Filter[]): boolean {
   const [head, ...rest] = parts;
   if (!head) return false;
@@ -396,6 +445,9 @@ function logicalLeavesShareAttribute(parts: readonly Filter[]): boolean {
  * filters yield the default empty draft (closed trigger stays on Set filter).
  * Same forms as {@link isEditableNumericConditionFilter} — Between never appears in a
  * logical chain (it is primary-only and cannot carry AND/OR rows in the panel).
+ *
+ * @param filter - Linked filter, if any.
+ * @returns The draft the panel opens with; chained rows get fresh row ids on every call.
  */
 export function filterToNumericConditionDraft(
   filter: Filter | null | undefined,
@@ -439,6 +491,10 @@ export function filterToNumericConditionDraft(
  * editable; any LogicalAttributeFilter that contains Between is not (the panel hides the
  * chain when Between is selected). Mixed-attribute chains are rejected — Apply would
  * rewrite every leaf onto the widget attribute.
+ *
+ * @param filter - Linked filter, if any.
+ * @returns `true` when {@link filterToNumericConditionDraft} reads the filter into a draft
+ *   instead of falling back to the default one.
  */
 export function isEditableNumericConditionFilter(
   filter: Filter | null | undefined,

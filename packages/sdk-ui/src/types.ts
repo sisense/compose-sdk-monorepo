@@ -18,6 +18,10 @@ import type { Hierarchy, HierarchyId, StyledColumn, StyledMeasureColumn } from '
 import type { GeoDataElement } from './domains/visualizations/components/chart/restructured-charts/areamap-chart/types';
 import type { CalendarDayOfWeek } from './domains/visualizations/components/chart/restructured-charts/highchart-based-charts/calendar-heatmap-chart/utils';
 import type {
+  KpiChartDataOptions,
+  KpiComparison,
+} from './domains/visualizations/core/chart-data-options/types';
+import type {
   DataColorCondition,
   DataColorOptions,
 } from './domains/visualizations/core/chart-data/data-coloring/types';
@@ -57,6 +61,7 @@ import type {
   TableChartType,
   TextStyle,
 } from './domains/visualizations/core/chart-options-processor/translations/types';
+import type { useTheme } from './infra/contexts/theme-provider/use-theme';
 import type { DataPointsEventHandler } from './props';
 import type { GradientColor } from './shared/utils/gradient';
 import type { SoftUnion } from './shared/utils/utility-types';
@@ -137,6 +142,7 @@ export type {
   TabberButtonsWidgetCustomOptions,
 } from '@/domains/widgets/components/tabber-buttons-widget/types';
 
+/** Visibility of a widget's built-in components, reserved for widget style options. */
 export type Components = {
   title: {
     enabled: boolean;
@@ -1981,15 +1987,27 @@ export type KpiComparisonInfo =
     };
 
 /**
- * Data point in a KPI chart — the card represents a single aggregated point.
+ * Data point in a KPI chart: either the card as a whole or one point of its sparkline, as
+ * `origin` tells.
  *
- * Like {@link IndicatorDataPoint}, the whole card is one data point, so every zone is exposed
- * through the standard `entries` structure keyed by the {@link KpiChartDataOptions} field it
- * comes from. `comparison` carries the resolved comparison math on top, since figures such as
- * `deltaPercent` or `toGo` are derived rather than queried and so have no data option of their own.
+ * A click or right-click on the card reports the card itself (`origin: 'card'`). Like
+ * {@link IndicatorDataPoint}, the whole card is then one data point: its headline value, the
+ * bucket that value belongs to, and its comparison. `comparison` carries the resolved comparison
+ * math, since figures such as `deltaPercent` or `toGo` are derived rather than queried and so have
+ * no data option of their own.
+ *
+ * A click or right-click on the sparkline reports the point it lands on (`origin: 'sparkline'`):
+ * on a line, spline or area sparkline, the point under or nearest the pointer (the one
+ * the tooltip shows); on a column sparkline, the column under the pointer. Such a data point describes
+ * that one bucket, its value and its category, and carries no comparison, which describes the
+ * headline rather than a bucket. It goes to the same handler as the card's, and the card's own
+ * event does not fire with it.
+ *
+ * Either way, every zone is exposed through the standard `entries` structure, keyed by the
+ * {@link KpiChartDataOptions} field it comes from.
  *
  * @example
- * Reading the zones of a clicked KPI card:
+ * Reading a clicked KPI card or sparkline point:
  * ```tsx
  * <KpiChart
  *   dataSet={DM.DataSource}
@@ -1998,9 +2016,10 @@ export type KpiComparisonInfo =
  *     category: DM.Commerce.Date.Months,
  *   }}
  *   onDataPointClick={(point) => {
+ *     point.origin; // 'card', or 'sparkline' for a sparkline point
  *     point.entries?.value?.displayValue; // '1.5K'
  *     point.entries?.category?.value; // '2026-03-01T00:00:00'
- *     point.comparison?.label; // 'vs prior month'
+ *     point.comparison?.label; // 'vs prior month' (on the card only)
  *   }}
  * />
  * ```
@@ -2008,25 +2027,37 @@ export type KpiComparisonInfo =
  * @public
  */
 export type KpiDataPoint = {
+  /**
+   * The part of the card the event came from. `'card'`: the card as a whole, reporting the
+   * headline value, its bucket and its comparison. `'sparkline'`: one sparkline point, reporting
+   * that bucket's value and category and no comparison.
+   *
+   * Always set by the KPI chart; optional so that data points built by hand stay valid.
+   */
+  origin?: 'card' | 'sparkline';
   /** Resolved comparison shown on the card, when a comparison is active. */
   comparison?: KpiComparisonInfo;
   /**
    * A collection of data point entries that represents values for all related `dataOptions`.
    */
   entries?: {
-    /** Data point entry for the `value` data option — the headline measure. */
+    /**
+     * Data point entry for the `value` data option: the headline value, or a sparkline point's
+     * own value. Absent for a sparkline point at a gap in the line.
+     */
     value?: DataPointEntry;
     /**
-     * Data point entry for the `category` data option — the bucket the headline value belongs to.
-     * Absent when no category is set, and when `valueMode: 'total'` makes the headline an
-     * aggregate over every bucket rather than one of them.
+     * Data point entry for the `category` data option: the bucket the headline value belongs to,
+     * or the bucket of a sparkline point. Absent when no category is set, and on the card when
+     * `valueMode: 'total'` makes the headline an aggregate over every bucket rather than one of
+     * them.
      */
     category?: DataPointEntry;
     /**
      * Data point entry for the comparison's own measure, carrying that measure's queried value:
      * the baseline of a `'delta'` comparison, the target of a measure-backed `'target'`, or the
      * secondary value of a `'value'` comparison. Absent for `'previous-period'` and fixed-number
-     * `'target'` comparisons, which have no measure of their own.
+     * `'target'` comparisons, which have no measure of their own, and for a sparkline point.
      */
     comparison?: DataPointEntry;
   };
@@ -2089,8 +2120,20 @@ export type KpiRenderOptions = {
    * it is the bucket's position instead (0, 1, 2, …) — dateless values have no place on a time
    * axis — and `categoryDisplayValue` carries that bucket's display text, e.g. 'Female', which
    * is what the sparkline tooltip names the point by.
+   *
+   * `categoryValue` is the bucket's category value as queried, e.g. `'2013-01-01T00:00:00'` or
+   * `'Female'` — what a sparkline point event reports in `entries.category`. A bucket the card
+   * added itself (a missing date bucket drawn as zero) carries its own date, written in the same
+   * form as the buckets around it; in the rare case that form can't be reproduced, it has no
+   * `categoryValue`. With a `category` configured, a point without `categoryValue` is not
+   * clickable: its click and right-click are consumed and no event fires.
    */
-  sparklinePoints?: { x: number; y: number | null; categoryDisplayValue?: string }[];
+  sparklinePoints?: {
+    x: number;
+    y: number | null;
+    categoryDisplayValue?: string;
+    categoryValue?: string | number;
+  }[];
 };
 
 /**
@@ -2276,7 +2319,7 @@ export type KpiValueStyleOptions = {
   textSize?: KpiTextSize;
   /**
    * Typography of the headline value.
-   * @default { fontWeight: '700', fontStyle: 'normal', textTransform: 'none' } with the theme font
+   * @default `{ fontWeight: '700', fontStyle: 'normal', textTransform: 'none' }` with the theme font
    */
   textStyle?: KpiTextStyle;
   /**
@@ -2347,7 +2390,7 @@ export type KpiTitleStyleOptions = {
    *
    * The default uppercase rendering comes with a 0.06em letter-spacing; any other
    * `textTransform` renders with normal letter-spacing.
-   * @default { fontWeight: '600', fontStyle: 'normal', textTransform: 'uppercase' } with the theme font
+   * @default `{ fontWeight: '600', fontStyle: 'normal', textTransform: 'uppercase' }` with the theme font
    */
   textStyle?: KpiTextStyle;
 };
@@ -2429,7 +2472,7 @@ export type KpiComparisonStyleOptions = {
   /**
    * Typography of the comparison's primary readout line (the delta, percent-of-goal, or
    * comparison value). Does not apply to the label line beneath it.
-   * @default { fontWeight: '600', fontStyle: 'normal', textTransform: 'none' } with the theme font
+   * @default `{ fontWeight: '600', fontStyle: 'normal', textTransform: 'none' }` with the theme font
    */
   textStyle?: KpiTextStyle;
 };
@@ -3104,6 +3147,10 @@ export type FilterThemeSettings = {
   };
 };
 
+/**
+ * Interaction state of a themed element, which selects the matching color of an
+ * `ElementStateColors` value.
+ */
 export enum ElementStates {
   DEFAULT = 'default',
   HOVER = 'hover',
@@ -3663,6 +3710,9 @@ export type CustomWidgetStyleOptions = WidgetContainerStyleOptions &
 
 /**
  * Runs type guard check for ThemeOid.
+ *
+ * @param arg - A theme given either as a theme OID or as theme settings.
+ * @returns `true` when `arg` is a string, which narrows it to `ThemeOid`; the OID itself is not validated.
  */
 export function isThemeOid(arg: ThemeOid | ThemeSettings): arg is ThemeOid {
   return typeof arg === 'string';
@@ -4243,20 +4293,24 @@ export type HighchartsPointerEvent = PointerEvent & {
   point: HighchartsPoint;
 };
 
+/** Highcharts event for a range selection made by dragging across the plot area. */
 export type HighchartsSelectEvent = {
   originalEvent: MouseEvent;
   preventDefault: () => void;
   xAxis: HighchartsSelectEventAxis[];
   yAxis: HighchartsSelectEventAxis[];
 };
+/** The selected range on one axis of a {@link HighchartsSelectEvent}. */
 export type HighchartsSelectEventAxis = {
   axis: { series: Series[]; coll: 'xAxis' | 'yAxis' };
   min: number;
   max: number;
 };
+/** A Highcharts series, reduced to its points. */
 export type Series = {
   points: HighchartsPoint[];
 };
+/** A Highcharts point, reduced to the fields the SDK reads from it. */
 export type HighchartsPoint = {
   category: string;
   name?: string;
@@ -4312,11 +4366,13 @@ export type HighchartsPoint = {
   value?: number;
 };
 
+/** Chart options, together with the warnings raised while building them. */
 export type OptionsWithAlerts<T> = {
   options: T;
   alerts: string[];
 };
 
+/** Chart series, together with the warnings raised while building them. */
 export type SeriesWithAlerts<T> = {
   series: T;
   alerts: string[];

@@ -42,8 +42,21 @@ export const CONDITION_PANEL_SIZE: FieldSize = 's';
 
 const SEARCH_THRESHOLD = 8;
 
-/** ✕ that removes a primary or chained condition row. */
-export function ConditionRemoveControl({ onClick }: { onClick: () => void }) {
+type ConditionRemoveControlProps = {
+  onClick: () => void;
+};
+
+/**
+ * ✕ that removes a primary or chained condition row.
+ *
+ * The button keeps focus where it is on mousedown, so a single click removes the row even
+ * when another row's value field (and its hint list) is focused.
+ *
+ * @param props - `onClick`, called to remove the row.
+ * @returns The remove button with its close icon.
+ */
+export function ConditionRemoveControl(props: ConditionRemoveControlProps) {
+  const { onClick } = props;
   const { t } = useTranslation();
   return (
     <RemoveButton

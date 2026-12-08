@@ -7,6 +7,10 @@ import { getApiTokenCommand } from './commands/get-api-token.js';
 import { getDataModelCommand } from './commands/get-data-model.js';
 import { PKG_VERSION } from './package-version.js';
 
+/**
+ * Parses the process arguments and runs the matching CLI command. Prints the help when no known
+ * command is given.
+ */
 export const runCli = () => {
   yargs(hideBin(process.argv))
     .command(getDataModelCommand)

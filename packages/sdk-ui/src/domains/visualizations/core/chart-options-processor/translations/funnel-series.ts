@@ -21,10 +21,13 @@ import { formatSeries, getColorSetting } from './translations-to-highcharts';
 /**
  * Convert categorical chart data into renderable highcharts funnel series. *.
  *
- * @param chartData
- * @param dataOptions
- * @param designOptions
- * @param themeSettings
+ * @param chartData - The categorical chart data to show.
+ * @param dataOptions - The chart data options; their color settings color the slices.
+ * @param designOptions - The funnel design options; `dataLimits.seriesCapacity` caps the number
+ *   of slices.
+ * @param themeSettings - The theme; its palette colors slices that have no color setting.
+ * @returns The funnel series, each point carrying its percentage of the first slice in
+ *   `custom.number1`, plus alerts when slices were dropped to stay within the series capacity.
  */
 export const formatFunnelChartData = (
   chartData: CategoricalChartData,

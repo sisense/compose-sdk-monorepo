@@ -118,7 +118,14 @@ export const fwFallback: Record<keyof FieldPalette, string> = {
 /** Main Shadow. */
 export const fwFieldShadow = '0 0 5px rgba(58, 67, 86, 0.2)';
 
-/** Reads a palette role in a style, falling back to the default theme's value. */
+/**
+ * Reads a palette role in a style, falling back to the default theme's value.
+ *
+ * @param role - The colour or font role to read.
+ * @param fallback - The value used when no ancestor publishes the role — normally its
+ *   `fwFallback` entry.
+ * @returns A CSS `var()` expression for the role's custom property, with the fallback.
+ */
 export const fwVar = (role: keyof FieldPalette, fallback: string) =>
   `var(${VAR[role]}, ${fallback})`;
 

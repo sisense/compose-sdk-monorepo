@@ -1,14 +1,20 @@
 import { startCompletion } from '@codemirror/autocomplete';
 import { undo } from '@codemirror/commands';
 import { EditorView, showTooltip } from '@codemirror/view';
-import { type CalculatedMeasure, createAttribute, measureFactory } from '@sisense/sdk-data';
+import {
+  type CalculatedMeasure,
+  createAttribute,
+  createDateDimension,
+  filterFactory,
+  measureFactory,
+} from '@sisense/sdk-data';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { FormulaUsage } from '../core/formula-usage';
 import { referenceSharedFormula, sharedFormulaOidOf } from '../core/shared-formula-reference';
-import type { FormulaColumn, FormulaDiagnostic } from '../types';
+import type { FormulaColumn, FormulaDiagnostic, FormulaDraft } from '../types';
 import { FormulaEditor, OpenFormulaEditor } from './formula-editor';
 
 vi.mock('../hooks/use-formula-ai', () => ({
@@ -74,18 +80,6 @@ beforeEach(() => {
   permissions.asked = [];
 });
 
-/*
- * Each test drives a large, heavily styled tree through several user interactions, a few hundred
- * ms locally but several times that on a busy CI runner. The tests are kept cheap; this is the
- * backstop against the default 5s limit.
- */
-vi.setConfig({ testTimeout: 15_000 });
-// jsdom lays nothing out: CodeMirror measures the text after a change such as Undo, and throws
-// without it.
-beforeAll(() => {
-  Range.prototype.getClientRects = () => document.body.getClientRects();
-});
-
 const dataSource = { title: 'Sample ECommerce', live: false };
 const cost = createAttribute({
   name: 'Cost',
@@ -97,13 +91,30 @@ const columns: FormulaColumn[] = [
   { name: 'Cost', type: 'numeric', table: 'Commerce', element: cost },
 ];
 const totalCost = { 'Total Cost': measureFactory.sum(cost, 'Total Cost') };
+const date = createDateDimension({
+  name: 'Date',
+  expression: '[Commerce.Date (Calendar)]',
+  dataSource,
+});
+/** A date as a calculated dimension reads it, so as its host stores it: the raw column. */
+const rawDate = {
+  jaql: {
+    title: 'Date',
+    dim: '[Commerce.Date (Calendar)]',
+    datatype: 'datetime',
+    table: 'Commerce',
+    column: 'Date',
+  },
+};
+/** The JAQL a host stores for the formula's `[Date]`. */
+const dateIn = (measure: unknown) => (measure as CalculatedMeasure).context['[Date]'].jaql();
 /** A catalogue of one function, for its cards. */
 const sumOnly = [
   {
     name: 'SUM',
     displayName: 'Sum',
     group: 'statistical' as const,
-    signatures: [{ params: '( <numeric field> )' }],
+    signatures: [{ params: '([numeric field])' }],
     description: 'Adds up the values.',
   },
 ];
@@ -171,7 +182,10 @@ describe('FormulaEditor steps', () => {
     expect(onSaveSharedFormula).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'Cost in thousands', expression: '[Total Cost] / 1000' }),
     );
-    expect(screen.queryByText('Save as shared', { selector: 'div' })).toBeNull();
+    // The step closes once the host's save settles, a promise after the click.
+    await waitFor(() =>
+      expect(screen.queryByText('Save as shared', { selector: 'div' })).toBeNull(),
+    );
   });
 
   it.each([
@@ -326,6 +340,47 @@ describe('FormulaEditor steps', () => {
     expect(onSaveSharedFormula).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'Cost as it is', outputType: 'calculatedDimension' }),
     );
+  });
+
+  describe('a calculated dimension’s date', () => {
+    const nextDay = (props: Partial<React.ComponentProps<typeof FormulaEditor>>) =>
+      render(
+        <FormulaEditor
+          open
+          columns={[
+            ...columns,
+            { name: 'Date', type: 'datetime', table: 'Commerce', element: date },
+          ]}
+          outputType="calculatedDimension"
+          defaultExpression="ADDDAYS([Date], 1)"
+          onCancel={vi.fn()}
+          {...props}
+        />,
+      );
+
+    it('is checked and applied as the raw column, not its year', async () => {
+      const onSubmit = vi.fn();
+      nextDay({ onSubmit });
+
+      // What the preview is given is what the server checks.
+      expect(dateIn(preview.measures.at(-1))).toEqual(rawDate);
+      await userEvent.setup({ delay: null }).click(screen.getByRole('button', { name: 'Apply' }));
+      const [measure] = onSubmit.mock.calls[0] as [CalculatedMeasure];
+      expect(dateIn(measure)).toEqual(rawDate);
+    });
+
+    it('is saved to shared formulas as the raw column', async () => {
+      const onSaveSharedFormula = vi.fn();
+      nextDay({ onSaveSharedFormula });
+      const user = userEvent.setup({ delay: null });
+
+      await user.click(screen.getByRole('button', { name: /save as shared/i }));
+      await user.click(screen.getByLabelText(/name/i));
+      await user.paste('Next day');
+      await user.click(screen.getByRole('button', { name: 'Save' }));
+
+      expect(dateIn(onSaveSharedFormula.mock.calls[0][0].measure)).toEqual(rawDate);
+    });
   });
 
   it('previews the same measure when the host renames the formula, and submits the new name', async () => {
@@ -635,6 +690,21 @@ describe('FormulaEditor steps', () => {
       expect(Object.keys(measure.context)).toEqual(['[Cost 1]']);
     });
 
+    it('keeps square brackets in the new name inside the editor, and sends it without them', async () => {
+      const onSubmit = vi.fn();
+      const { user } = setupManagement({ ...usingCostPerUnit, onSubmit });
+
+      await openManageInTab(user);
+      // user-event reads `[[` as a typed `[`.
+      await renameInDetails(user, 'Unit [[cost]');
+
+      expect(document.querySelector('[data-chip="Unit [cost]"]')).not.toBeNull();
+      await user.click(screen.getByRole('button', { name: 'Apply' }));
+      const [measure] = onSubmit.mock.calls[0] as [CalculatedMeasure];
+      expect(measure.expression).toBe('[Unit (cost)] * 2');
+      expect(Object.keys(measure.context)).toEqual(['[Unit (cost)]']);
+    });
+
     it('leaves a token of another shared formula under the old name alone', async () => {
       const onSubmit = vi.fn();
       const other = referenceSharedFormula(
@@ -840,7 +910,7 @@ describe('FormulaEditor steps', () => {
       const row = screen.getByRole('button', { name: 'Margin' });
 
       await user.hover(row);
-      const card = await screen.findByRole('dialog', { name: 'Margin' }, { timeout: 2000 });
+      const card = await screen.findByRole('dialog', { name: 'Margin' });
       expect(card).toHaveTextContent('Used in (2)');
       expect(card).toHaveTextContent('Revenue by brand');
 
@@ -998,6 +1068,144 @@ describe('FormulaEditor steps', () => {
       await user.click(screen.getByRole('button', { name: 'Delete' }));
       expect(onDeleteSharedFormula).toHaveBeenCalledWith(expect.objectContaining({ oid: 'f1' }));
       await waitFor(() => expect(manageView()).toBeNull());
+    });
+
+    /** The formula with "Cost per unit" put in from the Formulas tab: a reference to it. */
+    const linkedToCostPerUnit = {
+      defaultExpression: '[Cost per unit] * 2',
+      defaultContext: {
+        'Cost per unit': referenceSharedFormula(
+          measureFactory.customFormula('Cost per unit', 'SUM([Cost]) / 12', { Cost: cost }),
+          'f1',
+        ),
+      },
+    };
+    /**
+     * Manage › Delete formula › Delete for "Cost per unit", back on the user's formula, and — given
+     * the host's rerender — the host's list without it, as the host has it once the delete is done.
+     */
+    const deleteCostPerUnit = async (
+      user: ReturnType<typeof userEvent.setup>,
+      rerenderWith?: (next: Partial<React.ComponentProps<typeof FormulaEditor>>) => void,
+    ) => {
+      await openManageInTab(user);
+      await user.click(screen.getByRole('button', { name: 'Delete formula' }));
+      await user.click(screen.getByRole('button', { name: 'Delete' }));
+      await waitFor(() => expect(manageView()).toBeNull());
+      rerenderWith?.({ savedFormulas: [margin] });
+    };
+
+    it('puts the definition of a formula deleted from Manage in place of its tokens in the formula', async () => {
+      const onSubmit = vi.fn();
+      const { user, rerenderWith } = setupManagement({ ...linkedToCostPerUnit, onSubmit });
+
+      await deleteCostPerUnit(user, rerenderWith);
+
+      // As the instance detaches it from the widgets it saved: its definition, bracketed as Detach
+      // brackets it.
+      expect(formulaView().state.doc.toString()).toBe('(SUM([Cost]) / 12) * 2');
+      await user.click(screen.getByRole('button', { name: 'Apply' }));
+      const [measure] = onSubmit.mock.calls[0] as [CalculatedMeasure];
+      expect(measure.expression).toBe('(SUM([Cost]) / 12) * 2');
+      expect(JSON.stringify(measure.jaql())).not.toContain('"oid"');
+    });
+
+    it('reads the deleted formula as a copy of its definition wherever its name comes back', async () => {
+      const onSubmit = vi.fn();
+      const { user, rerenderWith } = setupManagement({ ...linkedToCostPerUnit, onSubmit });
+
+      await deleteCostPerUnit(user, rerenderWith);
+      // The name typed again, as Undo would bring it back.
+      const view = formulaView();
+      act(() =>
+        view.dispatch({
+          changes: { from: 0, to: view.state.doc.length, insert: '[Cost per unit] * 2' },
+        }),
+      );
+      await user.click(screen.getByRole('button', { name: 'Apply' }));
+
+      const [measure] = onSubmit.mock.calls[0] as [CalculatedMeasure];
+      const token = measure.context['[Cost per unit]'] as CalculatedMeasure;
+      expect(token.expression).toBe('SUM([Cost]) / 12');
+      expect(sharedFormulaOidOf(token)).toBeUndefined();
+    });
+
+    it('keeps a formula it deleted out of its list and of what Apply sends, while the host still lists it', async () => {
+      const onSubmit = vi.fn();
+      const { user } = setupManagement({ ...linkedToCostPerUnit, onSubmit });
+
+      await deleteCostPerUnit(user);
+      await user.click(screen.getByRole('tab', { name: 'Formulas' }));
+      expect(within(screen.getByRole('tabpanel')).queryByText('Cost per unit')).toBeNull();
+      // The name typed again: a copy named as a listed formula is linked to it by name on Apply.
+      const view = formulaView();
+      act(() =>
+        view.dispatch({
+          changes: { from: 0, to: view.state.doc.length, insert: '[Cost per unit] * 2' },
+        }),
+      );
+      await user.click(screen.getByRole('button', { name: 'Apply' }));
+
+      const [measure] = onSubmit.mock.calls[0] as [CalculatedMeasure];
+      expect(JSON.stringify(measure.jaql())).not.toContain('"oid"');
+    });
+
+    const brand = createAttribute({
+      name: 'Brand',
+      type: 'text-attribute',
+      expression: '[Brand.Brand]',
+      dataSource,
+    });
+    /** `COUNT([Brand])`, its Brand token filtered to the Top 10 by "Cost per unit". */
+    const brandRankedByCostPerUnit = {
+      columns: [
+        ...columns,
+        { name: 'Brand', type: 'text' as const, table: 'Brand', element: brand },
+      ],
+      defaultExpression: 'COUNT([Brand])',
+      defaultContext: {},
+      defaultColumnFilters: {
+        Brand: filterFactory.topRanking(
+          brand,
+          linkedToCostPerUnit.defaultContext['Cost per unit'],
+          10,
+        ),
+      },
+    };
+
+    it('ranks a token filter by the definition of the formula deleted under it', async () => {
+      const onSubmit = vi.fn();
+      const { user, rerenderWith } = setupManagement({ ...brandRankedByCostPerUnit, onSubmit });
+
+      await deleteCostPerUnit(user, rerenderWith);
+      await user.click(screen.getByRole('button', { name: 'Apply' }));
+
+      const [measure] = onSubmit.mock.calls[0] as [CalculatedMeasure];
+      const sent = JSON.stringify(measure.jaql());
+      expect(sent).not.toContain('"oid"');
+      expect(sent).toContain('SUM([Cost]) / 12');
+    });
+
+    it('previews the formula and hands the host its draft without the deleted formula', async () => {
+      const onChange = vi.fn();
+      const { user } = setupManagement({ ...brandRankedByCostPerUnit, onChange });
+
+      await deleteCostPerUnit(user);
+
+      // The server check reads the previewed measure too.
+      const previewed = preview.measures.at(-1) as CalculatedMeasure;
+      expect(JSON.stringify(previewed.jaql())).not.toContain('"oid"');
+      const [draft] = onChange.mock.calls.at(-1) as [FormulaDraft];
+      const filters = Object.values(draft.columnFilters ?? {}).map((filter) => filter.jaql());
+      expect(JSON.stringify(filters)).not.toContain('"oid"');
+    });
+
+    it('leaves the formula alone when the deleted formula is not in it', async () => {
+      const { user, rerenderWith } = setupManagement();
+
+      await deleteCostPerUnit(user, rerenderWith);
+
+      expect(formulaView().state.doc.toString()).toBe('[Total Cost] / 1000');
     });
 
     it('lists only the shared formulas of its own kind', async () => {
@@ -1445,11 +1653,50 @@ describe('FormulaEditor steps', () => {
         await user.click(screen.getByRole('button', { name: 'Duplicate' }));
 
         expect(onSaveSharedFormula).toHaveBeenCalledWith(
-          expect.objectContaining({ name: 'Copy of Cost per unit' }),
+          expect.objectContaining({ name: 'Copy of Cost per unit', measure }),
         );
         await waitFor(() =>
           expect(screen.queryByRole('region', { name: 'Manage Cost per unit' })).toBeNull(),
         );
+      });
+
+      it('copies a calculated dimension with its date as the raw column, as the editor saves one', async () => {
+        const onSaveSharedFormula = vi.fn().mockResolvedValue(undefined);
+        // A stored calculated dimension reads back with its date on the default level.
+        const measure = measureFactory.customFormula(
+          'Cost per unit',
+          'ADDDAYS([Date], 1)',
+          { Date: date },
+          'yyyy-MM-dd',
+          'The day after.',
+        );
+        const { user } = setupManagement({
+          onSaveSharedFormula,
+          outputType: 'calculatedDimension',
+          defaultExpression: '[Cost]',
+          defaultContext: undefined,
+          savedFormulas: [
+            {
+              ...costPerUnit,
+              expression: 'ADDDAYS([Date], 1)',
+              kind: 'calculated_dimension',
+              measure,
+            },
+          ],
+        });
+
+        await openManage(user);
+        await user.click(screen.getByRole('button', { name: 'Duplicate' }));
+
+        expect(onSaveSharedFormula).toHaveBeenCalledWith(
+          expect.objectContaining({
+            name: 'Copy of Cost per unit',
+            outputType: 'calculatedDimension',
+          }),
+        );
+        const copy = onSaveSharedFormula.mock.calls[0][0].measure as CalculatedMeasure;
+        expect(dateIn(copy)).toEqual(rawDate);
+        expect([copy.getFormat(), copy.description]).toEqual(['yyyy-MM-dd', 'The day after.']);
       });
 
       it('shows a Duplicate in flight only in the Manage of the formula it copies', async () => {
@@ -1787,7 +2034,7 @@ describe('FormulaEditor steps', () => {
     const user = userEvent.setup({ delay: null });
     await user.click(screen.getByRole('tab', { name: 'Functions' }));
     await user.hover(screen.getByRole('button', { name: 'SUM' }));
-    const card = await screen.findByRole('dialog', { name: 'SUM' }, { timeout: 2000 });
+    const card = await screen.findByRole('dialog', { name: 'SUM' });
     // The pointer on the card holds it open: only Escape can close it now.
     await user.hover(card);
 

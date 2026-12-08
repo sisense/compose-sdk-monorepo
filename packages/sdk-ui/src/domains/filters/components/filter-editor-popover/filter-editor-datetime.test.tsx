@@ -233,6 +233,35 @@ describe('FilterEditorDatetime', () => {
       expect(screen.getByRole('switch')).not.toBeChecked();
       expect(within(membersSection).getByLabelText('Searchable single-select')).toBeInTheDocument();
     });
+
+    it('should hide the multiselect toggle for a filter that is not a list of members', async () => {
+      setup(
+        <SisenseContextProvider {...contextProviderProps}>
+          <FilterEditorDatetime
+            filter={filterFactory.dateRange(DM.Commerce.Date.Days, '2013-01-01', '2013-12-31')}
+            onChange={filterChangeHandlerMock}
+          />
+        </SisenseContextProvider>,
+      );
+
+      expect((await findSectionRadio('Datetime range section')).checked).toBeTruthy();
+      expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    });
+
+    it('should keep the toggle state while a section that is not a list is selected', async () => {
+      const { user } = setup(
+        <SisenseContextProvider {...contextProviderProps}>
+          <FilterEditorDatetime filter={includeAllFilter} onChange={filterChangeHandlerMock} />
+        </SisenseContextProvider>,
+      );
+
+      await user.click(await screen.findByRole('switch'));
+      await user.click(await findSectionRadio('Datetime relative section'));
+      expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+
+      await user.click(await findSectionRadio('Members section'));
+      expect(await screen.findByRole('switch')).not.toBeChecked();
+    });
   });
 
   describe('date limits', () => {

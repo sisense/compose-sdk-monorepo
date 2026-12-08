@@ -39,6 +39,8 @@ export function calculateLabelYPosition(cellSize: number): number {
  * @param chartData - The calendar heatmap chart data.
  * @param dateFormatter - Date formatter function.
  * @param startOfWeek - Week start preference.
+ * @param cellSize - Cell size in pixels, used to pick a full or short month name from the
+ *   width the month spans; defaults to `0`, which always picks the short name.
  * @returns X-axis categories array for month positioning.
  */
 export function generateContinuousMonthLabels(

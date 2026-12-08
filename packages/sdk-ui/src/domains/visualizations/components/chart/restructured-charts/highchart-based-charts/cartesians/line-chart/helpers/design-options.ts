@@ -25,6 +25,9 @@ const lineSubtypeToLineType: Record<LineSubtype, LineType> = {
 
 /**
  * Pure function to convert LineWidth to numeric value.
+ *
+ * @param lineWidth - The line width option.
+ * @returns The width in pixels: 1 for `thin`, 3 for `bold`, 5 for `thick`.
  */
 const convertLineWidthToNumber = (lineWidth: LineWidth): number => {
   const widthMap: Record<LineWidth['width'], number> = {
@@ -37,6 +40,10 @@ const convertLineWidthToNumber = (lineWidth: LineWidth): number => {
 
 /**
  * Pure function to convert Markers to internal Marker format.
+ *
+ * @param markers - The markers style option.
+ * @returns The internal marker: `filled` maps to `full`, any other fill to `hollow`, and any size
+ *   other than `small` to `large`.
  */
 const convertMarkersToInternal = (markers: Markers): Marker => ({
   enabled: markers.enabled,
@@ -46,6 +53,11 @@ const convertMarkersToInternal = (markers: Markers): Marker => ({
 
 /**
  * Gets base cartesian design options.
+ *
+ * @param styleOptions - The line chart style options.
+ * @param dataOptionsInternal - The internal data options, used to tell whether a right y-axis
+ *   is needed.
+ * @returns The design options shared by all cartesian charts.
  */
 const getBasicCartesianDesignOptions = (
   styleOptions: LineStyleOptions,
@@ -55,6 +67,10 @@ const getBasicCartesianDesignOptions = (
 
 /**
  * Creates transformer to apply line-specific styles (width and markers).
+ *
+ * @param styleOptions - The line chart style options. `line.width` wins over `lineWidth`, which
+ *   defaults to `bold`; markers default to small, filled and shown.
+ * @returns A transformer that sets `line` and `marker` on the design options.
  */
 const withLineSpecificStyles =
   (styleOptions: LineStyleOptions) =>
@@ -75,6 +91,10 @@ const withLineSpecificStyles =
 
 /**
  * Creates transformer to apply design per series configuration.
+ *
+ * @param styleOptions - The line chart style options, filled in with the defaults.
+ * @param dataOptionsInternal - The internal data options, whose values get one design each.
+ * @returns A transformer that sets `designPerSeries` on the design options.
  */
 const withDesignPerSeries =
   (styleOptions: LineStyleOptions, dataOptionsInternal: CartesianChartDataOptionsInternal) =>
@@ -96,6 +116,9 @@ const withDesignPerSeries =
 
 /**
  * Creates transformer to apply subtype-specific line type.
+ *
+ * @param styleOptions - The line chart style options. The subtype defaults to `line/basic`.
+ * @returns A transformer that sets `lineType`: `smooth` for `line/spline`, `straight` otherwise.
  */
 const withLineTypeFromSubtype =
   (styleOptions: LineStyleOptions) =>
@@ -107,6 +130,10 @@ const withLineTypeFromSubtype =
 
 /**
  * Creates transformer to apply step line configuration.
+ *
+ * @param styleOptions - The line chart style options.
+ * @returns A transformer that sets `step` (default `left`) for the `line/step` subtype, and
+ *   changes nothing otherwise.
  */
 const withStepLineConfiguration =
   (styleOptions: LineStyleOptions) =>
@@ -124,6 +151,10 @@ const withStepLineConfiguration =
 
 /**
  * Translates LineStyleOptions to LineChartDesignOptions using functional composition.
+ *
+ * @param styleOptions - The line chart style options.
+ * @param dataOptionsInternal - The internal data options.
+ * @returns The line chart design options.
  */
 export function translateLineStyleOptionsToDesignOptions(
   styleOptions: LineStyleOptions,
@@ -147,6 +178,9 @@ const VALID_LINE_SUBTYPES: readonly string[] = ['line/basic', 'line/spline', 'li
 /**
  * Type guard to check if chart style options are valid for line charts
  * Uses functional approach without mutations.
+ *
+ * @param styleOptions - The style options of any chart type.
+ * @returns `true` when there is no subtype, or the subtype is a line subtype.
  */
 export function isLineStyleOptions(
   styleOptions: ChartStyleOptions,

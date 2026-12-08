@@ -7,6 +7,7 @@ import type {
   WithoutPreactChartEventProps,
 } from '../../types/chart-event-props';
 import type { DataPointEvent, DataPointsEvent } from '../../types/data-point';
+import type { LineChartComponent } from './line-chart.component';
 
 /**
  * Props of the {@link AreaChartComponent} component.

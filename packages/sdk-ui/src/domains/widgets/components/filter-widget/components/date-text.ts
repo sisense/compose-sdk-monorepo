@@ -55,7 +55,12 @@ const MAX_TOKEN_WIDTH: Record<DateUnit, number> = { month: 2, day: 2, year: 4 };
 /** The three units a mask holds, in the locale's own order. */
 type DateUnitOrder = readonly [DateUnit, DateUnit, DateUnit];
 
-/** Describes one unit as a mask segment. */
+/**
+ * Describes one unit as a mask segment.
+ *
+ * @param unit - The date part the segment holds.
+ * @returns The segment, with the unit's fixed width and its unfilled letters (`MM`, `DD`, `YYYY`).
+ */
 function segmentFor(unit: DateUnit): DateMaskSegment {
   return { unit, width: UNIT_WIDTH[unit], placeholder: UNIT_PLACEHOLDER[unit] };
 }
@@ -64,6 +69,10 @@ function segmentFor(unit: DateUnit): DateMaskSegment {
  * Builds the derived fields — template, starts, length — for an ordered set of units. Takes
  * the order as a tuple so the segments and starts are built as tuples too, and the mask's
  * fixed-length contract holds without an assertion.
+ *
+ * @param order - The three units in the locale's own order.
+ * @param separator - The character placed between segments.
+ * @returns The complete mask for that order and separator.
  */
 function maskFromUnits(order: DateUnitOrder, separator: string): DateMask {
   const segments: DateMask['segments'] = [
@@ -135,12 +144,23 @@ export function dateMaskFromPattern(pattern: string): DateMask {
   return maskFromUnits(order, separators[0]);
 }
 
-/** The mask's index for a unit, so a parsed group can be read back by name. */
+/**
+ * The mask's index for a unit, so a parsed group can be read back by name.
+ *
+ * @param mask - The active date mask.
+ * @param unit - The unit to look up.
+ * @returns The segment position (0–2) holding that unit; every mask holds all three.
+ */
 function unitIndex(mask: DateMask, unit: DateUnit): number {
   return mask.segments.findIndex((segment) => segment.unit === unit);
 }
 
-/** Escapes a separator for use inside a regular expression. */
+/**
+ * Escapes a separator for use inside a regular expression.
+ *
+ * @param separator - The mask's separator, taken literally.
+ * @returns The separator with every regular-expression metacharacter backslash-escaped.
+ */
 function escaped(separator: string): string {
   return separator.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -149,6 +169,9 @@ function escaped(separator: string): string {
  * The complete shape for a mask — one or two digits for month and day, four for the year,
  * in the mask's order. Used both to parse and to tell a malformed entry from an impossible
  * one, so the two can never disagree about what "complete" means.
+ *
+ * @param mask - The active date mask.
+ * @returns An anchored pattern whose three capture groups are the parts in the mask's order.
  */
 function fullDateShape(mask: DateMask): RegExp {
   const groups = mask.segments.map((segment) =>
@@ -158,7 +181,7 @@ function fullDateShape(mask: DateMask): RegExp {
 }
 
 /**
- * Splits a clean masked value (`09/15/2026`, `09//2026`, `09/1`, ``) into its three digit
+ * Splits a clean masked value (`09/15/2026`, `09//2026`, `09/1`, empty) into its three digit
  * groups, each already trimmed to its segment's width. Missing groups come back empty.
  * @param mask - The active date mask.
  * @param masked - The clean masked value.
@@ -177,6 +200,10 @@ export function dateSegments(mask: DateMask, masked: string): [string, string, s
  * Builds the clean masked value for a set of segments — `['09','','2026'] → '09//2026'`.
  * Trailing empty groups (and their separators) fall away, so a half-typed value stays short
  * while a cleared middle keeps its place.
+ *
+ * @param mask - The active date mask.
+ * @param segments - The digit groups in the mask's order; missing entries count as empty.
+ * @returns The clean masked value, without trailing empty groups or their separators.
  */
 function segmentsToMasked(mask: DateMask, segments: readonly string[]): string {
   const parts = [segments[0] ?? '', segments[1] ?? '', segments[2] ?? ''];
@@ -241,12 +268,24 @@ export function dateTemplateString(mask: DateMask, masked: string): string {
     .join('');
 }
 
-/** The template index just past a segment's last cell — where its separator sits. */
+/**
+ * The template index just past a segment's last cell — where its separator sits.
+ *
+ * @param mask - The active date mask.
+ * @param segment - The segment position, 0–2.
+ * @returns The index after the segment; for the last segment, the template's length.
+ */
 function segmentEnd(mask: DateMask, segment: number): number {
   return mask.starts[segment] + mask.segments[segment].width;
 }
 
-/** Whether a template index falls on a separator rather than a digit cell. */
+/**
+ * Whether a template index falls on a separator rather than a digit cell.
+ *
+ * @param mask - The active date mask.
+ * @param index - The template index to test.
+ * @returns `true` when the index is the first character of either separator.
+ */
 function onSeparator(mask: DateMask, index: number): boolean {
   return index === segmentEnd(mask, 0) || index === segmentEnd(mask, 1);
 }
@@ -254,6 +293,11 @@ function onSeparator(mask: DateMask, index: number): boolean {
 /**
  * Locates the part a caret index sits in, and the offset within that part. A caret on a
  * separator or past the end snaps to the nearest digit cell.
+ *
+ * @param mask - The active date mask.
+ * @param caret - The caret index; values outside the template are clamped into it.
+ * @returns The part and the offset within it; `atEnd` is `true` (with the offset at the last
+ *   part's width) when the caret sits past the final cell.
  */
 function locateCaret(
   mask: DateMask,
@@ -274,13 +318,25 @@ function locateCaret(
 /**
  * Resolves the caret index just before a part's cell, advancing over the separator into the
  * next part when the offset runs past the part's width, or to the very end after the last.
+ *
+ * @param mask - The active date mask.
+ * @param segment - The part the offset is measured in.
+ * @param offset - The cell offset within that part.
+ * @returns The template index for that cell, the next part's start, or the template's length.
  */
 function caretIndex(mask: DateMask, segment: 0 | 1 | 2, offset: number): number {
   if (offset < mask.segments[segment].width) return mask.starts[segment] + offset;
   return segment < 2 ? mask.starts[segment + 1] : mask.length;
 }
 
-/** Removes the digit at a part's offset, shifting the rest of that part left. */
+/**
+ * Removes the digit at a part's offset, shifting the rest of that part left.
+ *
+ * @param segments - The digit groups in the mask's order; not mutated.
+ * @param segment - The part to remove from.
+ * @param offset - The offset of the digit within that part.
+ * @returns A new array of groups, unchanged when the part has no digit at that offset.
+ */
 function withoutDigitAt(segments: readonly string[], segment: number, offset: number): string[] {
   const next = [...segments];
   const part = next[segment];
@@ -480,7 +536,12 @@ export function parseDateInput(mask: DateMask, text: string): Date | null {
   );
 }
 
-/** Builds a comparable stamp for a calendar day, with any time-of-day discarded. */
+/**
+ * Builds a comparable stamp for a calendar day, with any time-of-day discarded.
+ *
+ * @param date - The day to stamp; only its local year, month and day are read.
+ * @returns Epoch milliseconds of that day's local midnight, equal for any two times on one day.
+ */
 export function dayKey(date: Date): number {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 }

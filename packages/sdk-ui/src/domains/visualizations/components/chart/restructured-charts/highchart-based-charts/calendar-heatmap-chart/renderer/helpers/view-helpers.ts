@@ -8,11 +8,19 @@ import {
 import type { CalendarHeatmapChartData } from '../../data.js';
 import { ViewType } from '../../types.js';
 
+/**
+ * A calendar month: the full year and the zero-based month index (`0` is January), as returned
+ * by `Date.getMonth()`.
+ */
 export interface MonthData {
   year: number;
   month: number;
 }
 
+/**
+ * A calendar month with its full and short display names, formatted with the app date formatter
+ * (and so localized).
+ */
 export interface MonthInfo extends MonthData {
   monthName: string;
   shortMonthName: string;
@@ -20,6 +28,10 @@ export interface MonthInfo extends MonthData {
 
 /**
  * Creates a Date from MonthData.
+ *
+ * @param monthData - Month to convert.
+ * @returns A local `Date` on the 2nd day of that month (not the 1st, to stay clear of daylight
+ *   saving time shifts that could move the date into the previous month).
  */
 export function convertMonthDataToDate(monthData: MonthData): Date {
   // Use the 2nd day of the month to avoid issues with daylight saving time
@@ -29,6 +41,9 @@ export function convertMonthDataToDate(monthData: MonthData): Date {
 
 /**
  * Creates a MonthData from a Date.
+ *
+ * @param date - Date to convert; its local year and month are used.
+ * @returns The month that contains `date`.
  */
 export function convertDateToMonthData(date: Date): MonthData {
   return {
@@ -39,7 +54,11 @@ export function convertDateToMonthData(date: Date): MonthData {
 
 /**
  * Compares two MonthData objects chronologically.
- * @returns Negative if a < b, positive if a > b, zero if equal.
+ *
+ * @param a - First month.
+ * @param b - Second month.
+ * @returns Negative if `a` is before `b`, positive if `a` is after `b`, zero if they are the
+ *   same month.
  */
 export function compareMonthData(a: MonthData, b: MonthData): number {
   if (a.year !== b.year) return a.year - b.year;
@@ -48,6 +67,11 @@ export function compareMonthData(a: MonthData, b: MonthData): number {
 
 /**
  * Checks if a MonthData is within a range (inclusive).
+ *
+ * @param target - Month to test.
+ * @param start - First month of the range.
+ * @param end - Last month of the range.
+ * @returns `true` when `target` is between `start` and `end`, both included.
  */
 function isMonthInRange(target: MonthData, start: MonthData, end: MonthData): boolean {
   const isAfterStart = compareMonthData(target, start) >= 0;
@@ -58,6 +82,10 @@ function isMonthInRange(target: MonthData, start: MonthData, end: MonthData): bo
 /**
  * Adds/subtracts a specified number of months to a MonthData object
  * Use negative `monthsToAdd` number to subtract months.
+ *
+ * @param monthData - Month to start from; it is not changed.
+ * @param monthsToAdd - Number of months to move, forward when positive, backward when negative.
+ * @returns A new month, with the year rolled over as needed.
  */
 function addMonthsToMonthData(monthData: MonthData, monthsToAdd: number): MonthData {
   let { year, month } = monthData;
@@ -80,6 +108,13 @@ function addMonthsToMonthData(monthData: MonthData, monthsToAdd: number): MonthD
 
 /**
  * Ensures there are at least the minimum required months for the viewType.
+ *
+ * @param months - Months in chronological order.
+ * @param minMonths - Minimum number of months, usually the months per view.
+ * @param dateFormatter - Formatter used for the names of the months added.
+ * @returns `months` itself when it is long enough; otherwise a new list extended with the months
+ *   that follow its last month, or, when `months` is empty, `minMonths` months starting from the
+ *   current month (today's date).
  */
 function ensureMinimumMonths(
   months: MonthInfo[],
@@ -114,6 +149,12 @@ function ensureMinimumMonths(
 
 /**
  * Generates a sequence of months between two MonthData objects (inclusive).
+ *
+ * @param start - First month of the sequence.
+ * @param end - Last month of the sequence.
+ * @param dateFormatter - Formatter used for the full and short month names.
+ * @returns Every month from `start` to `end` in chronological order, or an empty list when `end`
+ *   is before `start`.
  */
 function generateMonthSequence(
   start: MonthData,
@@ -144,6 +185,13 @@ function generateMonthSequence(
 
 /**
  * Adds months before the existing range.
+ *
+ * @param existingMonths - Months in chronological order.
+ * @param target - Month the list must start from.
+ * @param dateFormatter - Formatter used for the names of the months added.
+ * @returns A new list running from `target` to the last existing month without gaps before the
+ *   existing months, `existingMonths` itself when `target` is not before its first month, or just
+ *   `target` when `existingMonths` is empty.
  */
 function addMonthsBefore(
   existingMonths: MonthInfo[],
@@ -174,6 +222,13 @@ function addMonthsBefore(
 
 /**
  * Adds months after the existing range.
+ *
+ * @param existingMonths - Months in chronological order.
+ * @param target - Month the list must reach.
+ * @param dateFormatter - Formatter used for the names of the months added.
+ * @returns A new list extended without gaps after the last existing month up to `target`,
+ *   `existingMonths` itself when `target` is not after its last month, or just `target` when
+ *   `existingMonths` is empty.
  */
 function addMonthsAfter(
   existingMonths: MonthInfo[],
@@ -202,12 +257,25 @@ function addMonthsAfter(
   return [...existingMonths, ...newMonths];
 }
 
-// Helper function to determine if short month names should be used based on calendar size
+/**
+ * Tells whether a month chart of the split subtype is narrow enough to need the short month name
+ * in its title.
+ *
+ * @param width - Width of the month chart, in pixels.
+ * @returns `true` when `width` is at or below the split-layout short month name threshold.
+ */
 export function shouldUseShortMonthNames(width: number): boolean {
   return width <= CALENDAR_HEATMAP_DEFAULTS.SHORT_MONTH_NAME_SPLIT_LAYOUT_WIDTH_THRESHOLD;
 }
 
-// Helper function to generates available months from chart data
+/**
+ * Lists the months that have at least one data point in the chart data.
+ *
+ * @param chartData - Calendar heatmap chart data.
+ * @param dateFormatter - Formatter used for the full and short month names.
+ * @returns The distinct months of the data points in chronological order. Months without data
+ *   between them are not included.
+ */
 export function generateAvailableMonthsFromData(
   chartData: CalendarHeatmapChartData,
   dateFormatter: (date: Date, format: string) => string,
@@ -237,7 +305,19 @@ export function generateAvailableMonthsFromData(
   return months.sort((a, b) => compareMonthData(a, b));
 }
 
-// Helper function to get available months with initialMonth if needed
+/**
+ * Lists the months the calendar heatmap can page through: the months with data, extended without
+ * gaps to reach `initialMonth` when it lies outside the data range (in multi-month views, far
+ * enough to show a full view starting at `initialMonth`), and padded after the last month so
+ * that at least one full view of months exists.
+ *
+ * @param chartData - Calendar heatmap chart data.
+ * @param dateFormatter - Formatter used for the full and short month names.
+ * @param initialMonth - Month in view; when omitted, only the padding is applied.
+ * @param viewType - View type, which sets the months per view; when omitted, one month.
+ * @returns The available months in chronological order. With no data and no `initialMonth`,
+ *   the list starts at the current month.
+ */
 export function getAvailableMonths(
   chartData: CalendarHeatmapChartData,
   dateFormatter: (date: Date, format: string) => string,
@@ -282,7 +362,14 @@ export function getAvailableMonths(
   return ensureMinimumMonths(extendedMonths, monthsPerView, dateFormatter);
 }
 
-// Helper function to find the initial view index based on initialDate
+/**
+ * Finds the position of the month that contains `initialDate` among the available months.
+ *
+ * @param availableMonths - Available months in chronological order.
+ * @param initialDate - Date whose month to look for.
+ * @returns The index of that month, or `0` when `initialDate` is omitted or its month is not
+ *   available.
+ */
 export function getInitialViewIndex(availableMonths: MonthInfo[], initialDate?: Date): number {
   if (!initialDate || availableMonths.length === 0) {
     return 0;
@@ -302,7 +389,13 @@ export function getInitialViewIndex(availableMonths: MonthInfo[], initialDate?: 
   return targetIndex >= 0 ? targetIndex : 0;
 }
 
-// Get number of months to display simultaneously based on viewType
+/**
+ * Gets the number of months a view type shows at once.
+ *
+ * @param viewType - Calendar heatmap view type.
+ * @returns `1` for month, `3` for quarter, `6` for half-year and `12` for year views (`1` for an
+ *   unknown view type).
+ */
 export function getMonthsPerView(viewType: CalendarHeatmapViewType): number {
   switch (viewType) {
     case ViewType.MONTH:
@@ -318,7 +411,13 @@ export function getMonthsPerView(viewType: CalendarHeatmapViewType): number {
   }
 }
 
-// Get grid layout configuration for different view types
+/**
+ * Gets the CSS grid template that lays out the month charts of a view type.
+ *
+ * @param viewType - Calendar heatmap view type.
+ * @returns The `grid-template-columns` (`columns`) and `grid-template-rows` (`rows`) values:
+ *   1×1 for month, 3×1 for quarter, 3×2 for half-year and 4×3 for year views.
+ */
 export function getGridLayout(viewType: CalendarHeatmapViewType) {
   switch (viewType) {
     case ViewType.MONTH:
@@ -335,7 +434,16 @@ export function getGridLayout(viewType: CalendarHeatmapViewType) {
   }
 }
 
-// Get the months to display for the current view based on viewType
+/**
+ * Picks the months shown in the current view.
+ *
+ * @param availableMonths - Available months in chronological order.
+ * @param currentMonth - Month in view; when it is not available, the first available month is
+ *   used instead.
+ * @param viewType - View type, which sets the months per view.
+ * @returns Up to one view of months starting at `currentMonth`. In multi-month views, when fewer
+ *   months follow it, the view is shifted back to end at the last available month.
+ */
 export function getDisplayMonths(
   availableMonths: MonthInfo[],
   currentMonth: MonthData,

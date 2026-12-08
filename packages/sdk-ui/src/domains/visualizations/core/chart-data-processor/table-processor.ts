@@ -9,12 +9,19 @@ import { CategoricalDistribution } from './categorical-distribution';
 import { Distribution } from './distribution';
 import { createCompareValue, RowComparator } from './row-comparator';
 
+/** A comparison that {@link filterBy} applies between a cell and a filter value. */
 export type FilterTypes = 'greater' | 'lesser' | 'equal' | 'contains' | 'not equal';
 
+/** A value cells are compared by. */
 export type Value = string | number;
 
+/** How {@link filterBy} combines the results of several filters. */
 export type BooleanOperator = 'or' | 'and';
 
+/**
+ * The value a cell is sorted and compared by, with flags for empty and unparsable values, which
+ * always sort last. See `createCompareValue`.
+ */
 export type CompareValue = {
   value: Value;
   valueUndefined: boolean;
@@ -22,6 +29,10 @@ export type CompareValue = {
   lowercaseValue?: string;
 };
 
+/**
+ * A cell of a {@link DataTable}: its display text, the value it compares by, its raw value from
+ * the query result, and the blur and color the result set for it.
+ */
 export type ComparableData = {
   readonly displayValue: string;
   compareValue?: CompareValue;
@@ -30,8 +41,13 @@ export type ComparableData = {
   color?: string;
 };
 
+/** A row of a {@link DataTable}, with one cell per column, in column order. */
 export type Row = readonly ComparableData[];
 
+/**
+ * A column of a {@link DataTable}: its name, data type, position in each row and sort direction
+ * (1 ascending, -1 descending, 0 unsorted).
+ */
 export type Column = {
   readonly name: string;
   readonly type: string;
@@ -39,22 +55,29 @@ export type Column = {
   direction: number;
 };
 
+/** The in-memory table that chart data is filtered, grouped and sorted in. */
 export type DataTable = {
   readonly columns: readonly Column[];
   readonly rows: readonly Row[];
 };
 
+/**
+ * An aggregation for {@link groupBy}: the source column name, the aggregation (see `Stat` and
+ * `CategoricalStat`), and the name of the resulting column.
+ */
 export type ColumnMeasure = {
   readonly column: string;
   readonly agg: string;
   readonly title: string;
 };
+/** A {@link ColumnMeasure} with its source column resolved. */
 export type AggregationColumn = {
   readonly aggFunc: string;
   readonly aggName: string;
   readonly column: Column;
 };
 
+/** Rows grouped by the comma-joined values of their index columns. */
 export type IndexedRows = { [key: string]: Row[] };
 
 // methods prefixed with underscore should never be exported
@@ -62,6 +85,14 @@ const _orderBy = (rows: readonly Row[], rowComparator: RowComparator) => {
   return rows.slice(0).sort((a: Row, b: Row) => rowComparator.compare(a, b));
 };
 
+/**
+ * Sorts rows by the given columns and splits them into groups of rows with equal values in those
+ * columns. The input array is not reordered.
+ *
+ * @param rows - The rows to group.
+ * @param separateByColumns - The columns whose values define a group, with their sort directions.
+ * @returns The groups, in sort order; an empty array when there are no rows.
+ */
 export const separateBy = (rows: readonly Row[], separateByColumns: Column[]) => {
   if (!(rows && rows.length > 0)) {
     return [];
@@ -142,6 +173,15 @@ const _getAggregatedValues = (
   return row;
 };
 
+/**
+ * Sorts the rows of a table by the given columns, each in its own direction. The input table is
+ * not mutated.
+ *
+ * @param table - The table to sort.
+ * @param sortColumns - The columns to sort by, in priority order.
+ * @returns A table with the same columns and sorted rows, or an empty table (no columns either)
+ *   when the input has no rows or no columns.
+ */
 export const orderBy = (table: DataTable, sortColumns: readonly Column[]) => {
   if (emptyTable(table)) {
     return { columns: [], rows: [] };
@@ -150,6 +190,17 @@ export const orderBy = (table: DataTable, sortColumns: readonly Column[]) => {
   return { columns: table.columns, rows: _orderBy(table.rows, rowComparator) };
 };
 
+/**
+ * Groups the rows of a table by the given columns and aggregates the other columns per group.
+ * Numeric and datetime columns support every `Stat`; other columns support only the counts.
+ * An aggregation whose source column is not in the table is dropped.
+ *
+ * @param table - The table to group.
+ * @param groupByColumns - The columns whose values define a group.
+ * @param aggregationColumns - The aggregations to compute per group.
+ * @returns A table with one row per group, holding the group columns followed by one number
+ *   column per aggregation, sorted by the group columns; an empty table when the input is empty.
+ */
 export const groupBy = (
   table: DataTable,
   groupByColumns: Column[],
@@ -198,10 +249,24 @@ export const groupBy = (
   };
 };
 
+/**
+ * Finds a column of a table by its name.
+ *
+ * @param table - The table to search.
+ * @param name - The column name.
+ * @returns The first column with that name, or `undefined` when there is none.
+ */
 export const getColumnByName = (table: DataTable, name: string) => {
   return table.columns.find((column) => column.name === name);
 };
 
+/**
+ * Finds several columns of a table by their names.
+ *
+ * @param table - The table to search.
+ * @param names - The column names.
+ * @returns The columns found, in the order of `names`; names with no column are skipped.
+ */
 export const getColumnsByName = (table: DataTable, names: string[]): Column[] => {
   const undefinedColumn = {
     name: 'foo',
@@ -214,6 +279,13 @@ export const getColumnsByName = (table: DataTable, names: string[]): Column[] =>
     .filter((c) => c !== undefinedColumn);
 };
 
+/**
+ * Projects a table onto some of its columns.
+ *
+ * @param table - The table to project.
+ * @param selectColumns - The columns to keep, in the order they should appear.
+ * @returns A table with the selected columns, re-indexed from 0, and the matching cells.
+ */
 export const selectColumns = (table: DataTable, selectColumns: Column[]) => {
   const newRows = table.rows.map((row) => {
     return selectColumns.map((col) => row[col.index]);
@@ -224,6 +296,20 @@ export const selectColumns = (table: DataTable, selectColumns: Column[]) => {
   return { columns: newColumns, rows: newRows };
 };
 
+/**
+ * Keeps the rows of a table that match a set of filters. Filter `i` compares the cell of
+ * `filterColumns[i]` with `filterValues[i]` using `filterTypes[i]`. The input table is not
+ * mutated.
+ *
+ * @param table - The table to filter.
+ * @param filterColumns - The column each filter applies to.
+ * @param filterValues - The value each filter compares with.
+ * @param filterTypes - The comparison each filter applies.
+ * @param caseInsensitive - Whether text values and cells are lowercased before comparing.
+ * @param booleanOperator - `'and'` to keep rows that match every filter, `'or'` to keep rows that
+ *   match at least one.
+ * @returns A table with the same columns and the matching rows.
+ */
 export const filterBy = (
   table: DataTable,
   filterColumns: Column[],
@@ -274,6 +360,14 @@ export const filterBy = (
   };
 };
 
+/**
+ * Reads the compare value of a cell, computing and caching it on the cell when it is missing.
+ * Note that the cache write mutates the row's cell object.
+ *
+ * @param row - The row holding the cell.
+ * @param column - The column of the cell.
+ * @returns The compare value, or `undefined` when the column is past the end of the row.
+ */
 export const getValue = (row: Row, column: Column) => {
   if (!(row && column.index < row.length)) return undefined;
   const data = row[column.index];
@@ -281,10 +375,24 @@ export const getValue = (row: Row, column: Column) => {
   return data.compareValue.value;
 };
 
+/**
+ * Checks whether a cell is blurred, for example because it is outside a highlight filter.
+ *
+ * @param row - The row holding the cell.
+ * @param column - The column of the cell.
+ * @returns The cell's blur flag, or `undefined` when it has none or the cell is missing.
+ */
 export const isBlurred = (row: Row, column: Column): boolean | undefined => {
   return row[column.index]?.blur;
 };
 
+/**
+ * Picks the cells of a row for the given columns.
+ *
+ * @param row - The row to read.
+ * @param columns - The columns to pick.
+ * @returns The cells, in the order of `columns`.
+ */
 export const getValues = (row: Row, columns: readonly Column[]): ComparableData[] => {
   const values = [];
   for (const col of columns) {
@@ -293,12 +401,27 @@ export const getValues = (row: Row, columns: readonly Column[]): ComparableData[
   return values;
 };
 
+/**
+ * Builds a text key from the cells of a row for the given columns.
+ *
+ * @param row - The row to read.
+ * @param columns - The columns to include.
+ * @returns The raw values (or display text when the raw value is falsy) joined with commas.
+ */
 export const getValuesAsString = (row: Row, columns: readonly Column[]) => {
   return getValues(row, columns)
     .map((c) => c.rawValue || c.displayValue)
     .join(',');
 };
 
+/**
+ * Groups rows by the values of the given columns, keyed for lookup.
+ *
+ * @param rows - The rows to group.
+ * @param indexColumns - The columns whose values define a group.
+ * @returns The groups keyed by {@link getValuesAsString} of their first row; an empty object
+ *   when there are no rows.
+ */
 export const getIndexedRows = (rows: readonly Row[], indexColumns: Column[]): IndexedRows => {
   if (!(rows && rows.length > 0)) {
     return {};
@@ -313,6 +436,14 @@ export const getIndexedRows = (rows: readonly Row[], indexColumns: Column[]): In
   return indexedRows;
 };
 
+/**
+ * Builds a table of the distinct value combinations of the given columns.
+ *
+ * @param table - The source table.
+ * @param distinctColumns - The columns to take distinct values of.
+ * @returns A table with those columns, re-indexed from 0, and one row per distinct combination,
+ *   sorted by the columns; an empty table when the input is empty.
+ */
 export const getDistinctTable = (table: DataTable, distinctColumns: Column[]) => {
   if (emptyTable(table)) {
     return { rows: [], columns: [] };
@@ -330,10 +461,12 @@ export const getDistinctTable = (table: DataTable, distinctColumns: Column[]) =>
   return { rows, columns: columns };
 };
 
-export const getColumnValues = (table: DataTable, column: Column) => {
-  return table.rows.map((r) => getValue(r, column));
-};
-
+/**
+ * Checks whether a table has no rows or no columns.
+ *
+ * @param table - The table to check.
+ * @returns `true` when the table has no rows or no columns.
+ */
 export const emptyTable = (table: DataTable) => {
   return !(table.rows && table.columns && table.rows.length > 0 && table.columns.length > 0);
 };

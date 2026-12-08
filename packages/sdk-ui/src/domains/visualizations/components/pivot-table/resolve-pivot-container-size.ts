@@ -1,5 +1,13 @@
 import type { ContainerSize } from '@/shared/components/dynamic-size-container/dynamic-size-container';
 
+/** Pivot padding, in pixels, subtracted from the measured container size. */
+type PivotPadding = {
+  /** Subtracted from the height. */
+  readonly vertical: number;
+  /** Subtracted from the width. */
+  readonly horizontal: number;
+};
+
 /**
  * Resolves the pivot render viewport from the measured container size.
  *
@@ -8,7 +16,7 @@ import type { ContainerSize } from '@/shared/components/dynamic-size-container/d
  * When auto-height is off, holder height follows the container so fixed-height widgets shrink correctly
  * when drilldown breadcrumbs or other top-slot content appears.
  *
- * @param containerSize - Size reported by {@link DynamicSizeContainer}.
+ * @param containerSize - Size reported by `DynamicSizeContainer`.
  * @param padding - Pivot padding subtracted from the container size.
  * @param previousSize - Previously resolved pivot viewport, if any.
  * @param isAutoHeight - Whether the pivot is in auto-height mode.
@@ -16,7 +24,7 @@ import type { ContainerSize } from '@/shared/components/dynamic-size-container/d
  */
 export function resolvePivotContainerSize(
   containerSize: ContainerSize,
-  padding: { readonly vertical: number; readonly horizontal: number },
+  padding: PivotPadding,
   previousSize: ContainerSize | null,
   isAutoHeight: boolean,
 ): ContainerSize {

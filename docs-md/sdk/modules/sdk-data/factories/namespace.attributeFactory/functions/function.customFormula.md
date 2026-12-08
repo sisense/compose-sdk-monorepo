@@ -8,7 +8,8 @@ title: customFormula
   `title`,
   `formula`,
   `context`,
-  `dataType`?): [`Attribute`](../../../interfaces/interface.Attribute.md)
+  `dataType`?,
+  `level`?): [`Attribute`](../../../interfaces/interface.Attribute.md)
 
 Creates a calculated attribute (a formula-based [Attribute](../../../interfaces/interface.Attribute.md)) from a valid custom formula.
 
@@ -30,6 +31,14 @@ filter or highlight on the attribute; the filter editor and value formatting do 
 `dataType`, the attribute is treated as text, so its filter editor offers text conditions and its
 numbers may be shown unformatted.
 
+For a formula that returns a date, such as `AddDays([date], 7)`, pass `'datetime'` and a `level`
+to group the dates by a date level, like a date dimension level (for example
+`DM.Commerce.Date.Months`). Its default date format is the one a date dimension uses at the same
+level. The result is then a [LevelAttribute](../../../interfaces/interface.LevelAttribute.md): cast it with `as LevelAttribute` to pass it to
+the date filters of `filterFactory`, such as `filterFactory.dateRange`. Filters do not support the
+`Hours`, `MinutesRoundTo30`, `MinutesRoundTo15`, `Minutes` and `Seconds` levels, as for a date
+dimension. Support for `Seconds` depends on the data source.
+
 ## Parameters
 
 | Parameter | Type | Description |
@@ -38,12 +47,13 @@ numbers may be shown unformatted.
 | `formula` | `string` | Formula used to compute the attribute's values. |
 | `context` | [`CustomFormulaContext`](../../../interfaces/interface.CustomFormulaContext.md) | Formula context as a map of names to attributes (and, in advanced cases, measures or filters). |
 | `dataType`? | [`CalculatedAttributeDataType`](../../../type-aliases/type-alias.CalculatedAttributeDataType.md) | Optional JAQL data type of the formula's result (`text`, `numeric` or `datetime`); when omitted, the query client resolves it at query time. |
+| `level`? | [`CalculatedAttributeDateLevel`](../../../type-aliases/type-alias.CalculatedAttributeDateLevel.md) | Optional date level to group the dates by; only with the `datetime` data type. |
 
 ## Returns
 
 [`Attribute`](../../../interfaces/interface.Attribute.md)
 
-A calculated attribute instance.
+A calculated attribute instance; a [LevelAttribute](../../../interfaces/interface.LevelAttribute.md) when a level is given.
 
 ## Example
 
@@ -76,4 +86,27 @@ const categoryLength = attributeFactory.customFormula(
   { category: DM.Category.Category },
   'numeric',
 );
+```
+
+Shift the order date by a week and group it by month.
+```ts
+const shiftedMonth = attributeFactory.customFormula(
+  'Order Date + 7 Days',
+  'AddDays([date], 7)',
+  { date: DM.Commerce.Date },
+  'datetime',
+  'Months',
+);
+```
+
+Filter the shifted dates to the first quarter of 2024.
+```ts
+const shiftedDay = attributeFactory.customFormula(
+  'Order Date + 7 Days',
+  'AddDays([date], 7)',
+  { date: DM.Commerce.Date },
+  'datetime',
+  'Days',
+) as LevelAttribute;
+const filter = filterFactory.dateRange(shiftedDay, '2024-01-01', '2024-03-31');
 ```

@@ -71,7 +71,15 @@ interface SpacingResult {
 }
 
 /**
- * Get additional spacing around chart needed for the total labels based on the chart type and design options.
+ * Get additional spacing around chart needed for the total labels based on the chart type and
+ * design options.
+ *
+ * @param chartType - The chart type. Only `bar` gets right spacing, and only `column` and `area`
+ *   get top spacing.
+ * @param chartDesignOptions - The stackable design options; their total labels rotation picks
+ *   the size of the spacing.
+ * @returns The extra right and top spacing, in pixels. Both are 0 unless total labels are enabled
+ *   on a 100% stacked (`stack100`) chart.
  */
 export function getChartSpacingForTotalLabels(
   chartType: ChartType,
@@ -118,6 +126,12 @@ export function getChartSpacingForTotalLabels(
 
 /**
  * Get the shift for the total labels based on the chart type and design options.
+ *
+ * @param chartType - The chart type.
+ * @param chartDesignOptions - The stackable design options.
+ * @returns The offsets to add to the stack labels' position: `topShift` is minus half the top
+ *   spacing reserved for total labels, `rightShift` is a small fixed shift when right spacing is
+ *   reserved. Both are 0 when no total labels spacing is needed.
  */
 function getTotalLabelsShift(
   chartType: ChartType,
@@ -139,6 +153,11 @@ function getTotalLabelsShift(
 
 /**
  * Calculate spacing requirements for axis labels.
+ *
+ * @param config - The chart type, data, design options and x-axis orientation.
+ * @returns The extra right and top spacing, in pixels, for a two-level x-axis: right spacing
+ *   when the x-axis is vertical and the legend is not on the right, top spacing when it is
+ *   horizontal. Both are 0 for a single x-axis.
  */
 function calculateAxisLabelSpacing(config: SpacingConfig): {
   rightSpacing: number;
@@ -167,6 +186,10 @@ function calculateAxisLabelSpacing(config: SpacingConfig): {
 
 /**
  * Calculate total label spacing.
+ *
+ * @param config - The chart type, data, design options and x-axis orientation.
+ * @returns The extra right and top spacing, in pixels, for the total labels; see
+ *   `getChartSpacingForTotalLabels`.
  */
 function calculateTotalLabelSpacing(config: SpacingConfig): {
   rightSpacing: number;
@@ -181,6 +204,11 @@ function calculateTotalLabelSpacing(config: SpacingConfig): {
 
 /**
  * Calculate complete spacing configuration for a cartesian chart.
+ *
+ * @param config - The chart type, data, design options and x-axis orientation.
+ * @returns The top and right values for the Highcharts `chart.spacing` option, in pixels (the
+ *   20-pixel default plus total labels and axis labels spacing), and the shifts to apply to the
+ *   Y-axis stack labels.
  */
 export function calculateChartSpacing(config: SpacingConfig): SpacingResult {
   const axisLabelSpacing = calculateAxisLabelSpacing(config);
@@ -205,6 +233,12 @@ export function calculateChartSpacing(config: SpacingConfig): SpacingResult {
 
 /**
  * Get additional legend settings based on the chart type and data options.
+ *
+ * @param chartType - The chart type.
+ * @param dataOptions - The cartesian data options; the number of x-axis columns matters.
+ * @param chartDesignOptions - The design options, for the legend position and margin.
+ * @returns A `legend.margin` override (the legend's own margin, or 80 pixels) for a bar chart with
+ *   a two-level x-axis and the legend on the right, or `undefined` otherwise.
  */
 export function getAdditionalLegendSettings(
   chartType: ChartType,

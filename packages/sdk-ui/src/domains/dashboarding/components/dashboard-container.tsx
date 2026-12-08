@@ -4,11 +4,14 @@ import styled from '@emotion/styled';
 import type { DataSource } from '@sisense/sdk-data';
 
 import { ContentPanel } from '@/domains/dashboarding/components/content-panel';
+import { DASHBOARD_HEADER_HEIGHT } from '@/domains/dashboarding/components/dashboard-header/constants';
 import { DashboardHeader } from '@/domains/dashboarding/components/dashboard-header/dashboard-header';
 import { DashboardHeaderTargets } from '@/domains/dashboarding/components/dashboard-header/dashboard-header-targets';
 import { createDashboardTitleItem } from '@/domains/dashboarding/components/dashboard-header/dashboard-header-title';
 import { EditableLayout } from '@/domains/dashboarding/components/editable-layout/editable-layout';
 import { HorizontalCollapse } from '@/domains/dashboarding/components/horizontal-collapse';
+import { WidgetsBlockedProvider } from '@/domains/dashboarding/components/pending-changes-cover';
+import { UpdateBall } from '@/domains/dashboarding/components/update-ball';
 import { useDashboardWidgetLinks } from '@/domains/dashboarding/hooks/use-dashboard-widget-links.js';
 import type { DashboardContainerProps } from '@/domains/dashboarding/types';
 import {
@@ -49,6 +52,8 @@ const ContentColumn = styled.div<Themable & { showRightBorder: boolean }>`
   display: flex;
   flex-direction: column;
   max-height: 100%;
+  /* Anchors the overlay and the update ball. */
+  position: relative;
 `;
 
 const ContentPanelWrapper = styled.div<{
@@ -76,6 +81,8 @@ export const DashboardContainer = ({
   onFilterPanelCollapsedChange,
   filterWidgetLinkedIds,
   filterTilePropsMap,
+  updateOnEveryChange,
+  onApplyPendingFilters,
 }: DashboardContainerProps) => {
   const { themeSettings } = useThemeContext();
 
@@ -120,20 +127,33 @@ export const DashboardContainer = ({
           responsive={isLayoutResponsive}
           data-testid="csdk-widgets-panel"
         >
-          {editMode ? (
-            <EditableLayout
-              layout={layout}
-              widgets={linkedWidgets}
-              onLayoutChange={onLayoutChange}
-              config={{
-                showDragHandleIcon: config?.widgetsPanel?.editMode?.showDragHandleIcon,
-                deleteWidgetEnabled: config?.widgetsPanel?.editMode?.deleteWidget?.enabled,
-              }}
-            />
-          ) : (
-            <ContentPanel layout={layout} responsive={isLayoutResponsive} widgets={linkedWidgets} />
-          )}
+          {/* While filter changes wait, every widget but a filter widget covers itself. */}
+          <WidgetsBlockedProvider value={onApplyPendingFilters !== undefined}>
+            {editMode ? (
+              <EditableLayout
+                layout={layout}
+                widgets={linkedWidgets}
+                onLayoutChange={onLayoutChange}
+                config={{
+                  showDragHandleIcon: config?.widgetsPanel?.editMode?.showDragHandleIcon,
+                  deleteWidgetEnabled: config?.widgetsPanel?.editMode?.deleteWidget?.enabled,
+                }}
+              />
+            ) : (
+              <ContentPanel
+                layout={layout}
+                responsive={isLayoutResponsive}
+                widgets={linkedWidgets}
+              />
+            )}
+          </WidgetsBlockedProvider>
         </ContentPanelWrapper>
+        {onApplyPendingFilters && (
+          <UpdateBall
+            top={`calc(${isHeaderVisible ? DASHBOARD_HEADER_HEIGHT : 0}px + min(48px, 12%))`}
+            onClick={onApplyPendingFilters}
+          />
+        )}
       </ContentColumn>
 
       {isFiltersPanelVisible && (
@@ -162,6 +182,7 @@ export const DashboardContainer = ({
                 dataSources={getUniqueDataSources(widgets, defaultDataSource)}
                 filterWidgetLinkedIds={filterWidgetLinkedIds}
                 filterTilePropsMap={filterTilePropsMap}
+                updateOnEveryChange={updateOnEveryChange}
               />
             </ThemeProvider>
           </div>

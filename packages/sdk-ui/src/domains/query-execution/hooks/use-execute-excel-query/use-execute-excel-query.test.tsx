@@ -19,9 +19,11 @@ const exportJaqlToXlsx = vi.hoisted(() =>
 const buildJaqlForExcelExport = vi.hoisted(() => vi.fn(() => ({ jaql: {} })));
 
 vi.mock('@/infra/api/rest-api.js', () => ({
-  RestApi: vi.fn().mockImplementation(() => ({
-    exportJaqlToXlsx,
-  })),
+  RestApi: vi.fn().mockImplementation(function () {
+    return {
+      exportJaqlToXlsx,
+    };
+  }),
 }));
 
 vi.mock('./excel-export/build-jaql-excel-export.js', () => ({

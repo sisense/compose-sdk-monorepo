@@ -67,4 +67,8 @@ export const paginationActionsComponentTheme = createTheme({
   },
 });
 
+/**
+ * Type of `paginationActionsComponentTheme`, the MUI theme that `PaginationActionsComponent`
+ * applies.
+ */
 export type PaginationActionsComponentTheme = typeof paginationActionsComponentTheme;

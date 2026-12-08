@@ -7,7 +7,7 @@ import type {
 } from '@sisense/sdk-data';
 
 import { useSisenseContext } from '../../infra/contexts/sisense-context/sisense-context';
-import { withTracking } from '../../infra/decorators/hook-decorators/with-tracking';
+import { withTracking } from '../../infra/decorators/hook-decorators';
 import { TranslatableError } from '../../infra/translation/translatable-error';
 import type { DataState } from '../../shared/hooks/data-load-state-reducer';
 import { dataLoadStateReducer } from '../../shared/hooks/data-load-state-reducer';

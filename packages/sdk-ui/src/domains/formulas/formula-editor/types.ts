@@ -20,7 +20,13 @@ export type FunctionGroup = 'statistical' | 'text' | 'math' | 'datetime' | 'othe
  * smallest number, the earliest date, or the smallest aggregate per group.
  */
 export interface FunctionSignature {
-  /** The parameters as Fusion writes them: `<…>` required, `[…]` optional. */
+  /**
+   * The parameters as a call writes them, each named for what goes there: a field in square
+   * brackets, as in a formula (`([numeric field])`); a text value in quotes (`"R expression"`); a
+   * call the form needs, as written (`(MAX([date field]))`); anything else by name (`aggregation`,
+   * `decimal places`); a last `…` for any number more. An argument that can be left out is marked
+   * nowhere here: the description says so.
+   */
   params: string;
   /** What this form does, when the forms differ enough to need saying. */
   description?: string;
@@ -36,7 +42,7 @@ export interface FunctionSignature {
  * @sisenseInternal
  */
 export interface FunctionEntry {
-  /** The keyword you type, and what a click inserts — `Avg`, `DupCount`, `Sqrt`. */
+  /** The keyword you type, and what a click inserts — `AVG`, `DUPCOUNT`, `SQRT`. */
   name: string;
   /** What the list reads — `Average`, `Count All`, `Square root`. */
   displayName: string;
@@ -57,17 +63,42 @@ export interface FunctionEntry {
    */
   calculatedDimension?: 'yes' | 'only';
   /**
-   * What the entry says instead in calculated-dimension mode, where Fusion words it differently:
-   * `IF` takes any expression there, not only a number.
+   * What the entry says instead in calculated-dimension mode, where the function works on each row:
+   * `ABS` takes a numeric field there, not an aggregation.
    */
   calculatedDimensionOverride?: Partial<
     Pick<FunctionEntry, 'signatures' | 'description' | 'example' | 'insertAsIs'>
   >;
   /** A click inserts the keyword and a space instead of `name()`, as `CASE` needs. */
   insertAsIs?: boolean;
-  /** Meaningful only inside a scope — `Prev`, `Next`, `Now`. */
+  /**
+   * Meaningful only inside a scope — `NEXT`, `PREV`, `NOW`, `ALL` — so its card shows the call in
+   * one: `(aggregation, NEXT([date field], number of periods))`.
+   */
   scopeOnly?: boolean;
 }
+
+/** A form as the catalogue holds it: the call and its example, without the description. */
+export type FunctionFormDefinition = Omit<FunctionSignature, 'description'>;
+
+/**
+ * A function as the catalogue holds it: the keyword, the forms, the examples and the flags, which
+ * are the formula, without the texts a person reads. Those are in the translation files under
+ * `formulaEditor.functions.<keyword>`, English included; the editor reads them in the user's
+ * language into a {@link FunctionEntry}.
+ */
+export type FunctionDefinition = Omit<
+  FunctionEntry,
+  'displayName' | 'description' | 'note' | 'signatures' | 'calculatedDimensionOverride'
+> & {
+  signatures: FunctionFormDefinition[];
+  /** The forms and example of calculated-dimension mode, where they differ. */
+  calculatedDimensionOverride?: {
+    signatures?: FunctionFormDefinition[];
+    example?: string;
+    insertAsIs?: boolean;
+  };
+};
 
 /**
  * Data type of a selectable column, used for the icon and grouping.
@@ -362,7 +393,10 @@ export interface FormulaEditorProps {
    * preloaded/edited formula (`[Total Quantity]`), keyed by bracket-token name without brackets.
    * Seeds the editor so an existing formula round-trips: its referenced elements resolve (no
    * "unknown token" diagnostics) and its KPI preview computes. Base fields typically come from
-   * `columns`; this covers everything else the expression references.
+   * `columns`; this covers everything else the expression references. A filter kept as the entry
+   * of a token no call aggregates (the filter of a measured value), or as a measured value's filter
+   * on one token's own aggregation, comes in as that token's filter, the way `defaultColumnFilters`
+   * holds one.
    */
   defaultContext?: Record<string, Attribute | Measure | Filter>;
   /**
@@ -444,7 +478,9 @@ export interface FormulaEditorProps {
    * What the formula produces: a `measure` (default) or a `calculatedDimension` — a formula that
    * yields a grouping/attribute rather than an aggregated number. Calculated dimensions offer an
    * attribute-oriented function set (text + logical, not aggregations), validate via
-   * `POST …/calculated-dimension/parse`, and hide the scalar KPI preview.
+   * `POST …/calculated-dimension/parse`, and hide the scalar KPI preview. The measure a calculated
+   * dimension leaves the editor as (`onSubmit`, shared formula saves) carries each date in its
+   * context as the formula reads it: the raw column (`table`/`column`, no `level`).
    */
   outputType?: 'measure' | 'calculatedDimension';
   /**

@@ -11,7 +11,7 @@ import './infra/translation/initialize-i18n';
 import './styles';
 
 /**
- * Main entry point for @sisense/sdk-ui package.
+ * Main entry point for the `@sisense/sdk-ui` package.
  * All exports flow through the public-api gateway which organizes exports by stability level.
  */
 export * from './public-api';

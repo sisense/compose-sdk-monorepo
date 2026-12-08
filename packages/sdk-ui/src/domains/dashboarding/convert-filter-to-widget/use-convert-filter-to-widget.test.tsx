@@ -68,10 +68,11 @@ const widgetIdsOf = (layout: WidgetsPanelColumnLayout): string[] =>
     column.rows.flatMap((row) => row.cells.map((cell) => cell.widgetId)),
   );
 
-type Mocks = { setFilters: ReturnType<typeof vi.fn>; addWidget: ReturnType<typeof vi.fn> };
-
 const setup = (overrides: Partial<UseConvertFilterToWidgetParams> = {}) => {
-  const mocks: Mocks = { setFilters: vi.fn(), addWidget: vi.fn() };
+  const mocks = {
+    setFilters: vi.fn<UseConvertFilterToWidgetParams['setFilters']>(),
+    addWidget: vi.fn<UseConvertFilterToWidgetParams['addWidget']>(),
+  };
   const initial: UseConvertFilterToWidgetParams = {
     enabled: true,
     filters: dashboardFilters(stored('filter-1')),
@@ -103,6 +104,13 @@ const click = (hook: Hook, guid: string, item = menuItemOf(hook, guid)) =>
     if (item.type !== 'action') throw new Error('The item is an action');
     item.onClick?.();
   });
+
+const addedWidgetOf = (hook: Hook) => {
+  const [widget, options] = hook.addWidget.mock.calls[0];
+  if (widget.widgetType !== 'filter') throw new Error('The added widget is a filter widget');
+  if (!options?.widgetsPanelLayout) throw new Error('The widget is added with a layout');
+  return { widget, widgetOptions: options.widgetOptions, layout: options.widgetsPanelLayout };
+};
 
 describe('useConvertFilterToWidget — what is offered', () => {
   it('offers nothing while the action is off', () => {
@@ -221,22 +229,24 @@ describe('useConvertFilterToWidget — a filter that needs no confirmation', () 
     ).toBe(true);
   });
 
-  it('adds a filter widget titled like the filter, first in the layout, ignoring dashboard filters', () => {
+  it('adds an untitled filter widget, first in the layout, ignoring dashboard filters', () => {
     const hook = setup();
 
     click(hook, 'filter-1');
 
-    const [widget, options] = hook.addWidget.mock.calls[0];
+    const { widget, widgetOptions, layout } = addedWidgetOf(hook);
     expect(widget).toMatchObject({
       widgetType: 'filter',
-      title: 'filter-1',
       filterType: 'members',
+      showTitleInViewMode: false,
+      dimensions: [{ attribute: { name: 'filter-1' } }],
     });
+    expect(widget.title).toBeUndefined();
     expect(widget.id).toEqual(expect.any(String));
-    expect(options.widgetOptions).toEqual({
+    expect(widgetOptions).toEqual({
       filtersOptions: { ignoreFilters: { all: true, ids: [] } },
     });
-    expect(widgetIdsOf(options.widgetsPanelLayout)).toEqual([widget.id, 'existing']);
+    expect(widgetIdsOf(layout)).toEqual([widget.id, 'existing']);
   });
 
   it('sizes the new row like any other new filter widget, not like a generic widget', () => {
@@ -244,13 +254,13 @@ describe('useConvertFilterToWidget — a filter that needs no confirmation', () 
 
     click(hook, 'filter-1');
 
-    const [widget, options] = hook.addWidget.mock.calls[0];
-    const [row] = options.widgetsPanelLayout.columns[0].rows;
+    const { widget, layout } = addedWidgetOf(hook);
+    const [row] = layout.columns[0].rows;
     expect(row.cells).toEqual([
       {
         widthPercentage: 100,
         widgetId: widget.id,
-        height: 64,
+        height: 88,
         minHeight: 64,
         maxHeight: 512,
         minWidth: 200,
@@ -258,11 +268,11 @@ describe('useConvertFilterToWidget — a filter that needs no confirmation', () 
       },
     ]);
     // What the dashboard stores for the row: none of the generic fallbacks (500px, 60–1500, 128).
-    const stored = layoutToLayoutDto(options.widgetsPanelLayout);
+    const stored = layoutToLayoutDto(layout);
     expect(stored.columns?.[0].cells?.[0].subcells[0].elements).toEqual([
       {
         widgetid: widget.id,
-        height: 64,
+        height: 88,
         minHeight: 64,
         maxHeight: 512,
         minWidth: 200,

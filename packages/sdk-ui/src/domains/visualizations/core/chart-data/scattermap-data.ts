@@ -15,6 +15,16 @@ import type { ScattermapChartData } from './types.js';
 
 const LOCATION_DEFAULT_VALUE = 1;
 
+/**
+ * Creates the data of a scatter map chart from a data table, with one location per row. Rows
+ * whose location values are all unavailable are dropped. When there are exactly two numeric
+ * location columns, they are read as latitude and longitude.
+ *
+ * @param dataOptions - The internal scatter map chart data options.
+ * @param dataTable - The data table to read.
+ * @returns The scatter map chart data. A location's `value` comes from the size column, or is
+ *   `1` when there is none; its blur is that of the first location column.
+ */
 export const scattermapData = (
   dataOptions: ScattermapChartDataOptionsInternal,
   dataTable: DataTable,

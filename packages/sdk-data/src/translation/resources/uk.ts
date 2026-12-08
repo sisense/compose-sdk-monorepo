@@ -17,6 +17,14 @@ export const translation: TranslationDictionary = {
           "DimensionalBaseMeasure {{measureName}} має мати властивість 'agg' або 'aggregation'",
       },
     },
+    attribute: {
+      calculatedDateLevel: {
+        unknownLevel:
+          "Обчислюваний атрибут '{{title}}': '{{level}}' не є рівнем дати. Використовуйте рівень, який пропонує вимір дати, наприклад 'Months'.",
+        notDatetime:
+          "Обчислюваний атрибут '{{title}}': рівню дати потрібен тип даних 'datetime', а не '{{dataType}}'.",
+      },
+    },
     dataModel: {
       noName: "'name' має бути вказано в конфігурації для DataModel",
       noMetadata: "'metadata' має бути вказано в конфігурації для DataModel",

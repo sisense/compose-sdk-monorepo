@@ -10,11 +10,41 @@ import type { CartesianChartDataOptions, StyledMeasureColumn } from '../../../..
 import type { SeriesType } from './chart-options-service';
 import type { AxisPlotBand, AxisSettings } from './translations/axis-section';
 
+/**
+ * Checks whether a series is a forecast series, by its name prefix.
+ *
+ * @param name - The series name.
+ * @returns `true` when the name starts with the forecast prefix.
+ */
 export const isForecastSeries = (name: string) => name.startsWith(FORECAST_PREFIX);
+/**
+ * Checks whether a series is a trend series, by its name prefix.
+ *
+ * @param name - The series name.
+ * @returns `true` when the name starts with the trend prefix.
+ */
 export const isTrendSeries = (name: string) => name.startsWith(TREND_PREFIX);
 
+/**
+ * Builds the name of the confidence-range series that belongs to a series.
+ *
+ * @param title - The series name.
+ * @returns The name with the ` $range` suffix.
+ */
 export const rangeTitle = (title: string) => `${title} $range`;
 
+/**
+ * Turns a forecast series into a dashed line in the color of the measure it forecasts, hidden
+ * from the legend, and copies the upper and lower bounds of its range onto each point as `high`
+ * and `low`. Its first point before the forecast starts takes the measure's value, so the dashed
+ * line joins the measure's line. Mutates `s` and its points.
+ *
+ * @param s - The forecast series.
+ * @param lowerSeriesHash - Series by name, used for the lower bound and the forecast measure.
+ * @param upperSeriesHash - Series by name, used for the upper bound.
+ * @returns The index of the first forecast point, or `-1` when the series has no data or no valid
+ *   point.
+ */
 export const formatForecastSeries = (
   s: SeriesType,
   lowerSeriesHash: {
@@ -47,6 +77,13 @@ export const formatForecastSeries = (
   return startIndex;
 };
 
+/**
+ * Styles a forecast confidence-range series as a faint area in the color of the measure it
+ * belongs to, hidden from the legend and from mouse tracking. Mutates `s`.
+ *
+ * @param s - The forecast range series.
+ * @param seriesHash - Series by name, used to find the forecast measure.
+ */
 export const formatForecastRangeSeries = (
   s: SeriesType,
   seriesHash: {
@@ -63,6 +100,14 @@ export const formatForecastRangeSeries = (
   s.lineWidth = 0.0;
 };
 
+/**
+ * Starts a forecast range at the measure's last actual value: the point before the first range
+ * point gets the measure's value as both `low` and `high`. Mutates `s`; does nothing when the
+ * series has no data or no valid range point.
+ *
+ * @param s - The forecast range series.
+ * @param seriesHash - Series by name, used to find the forecast measure.
+ */
 export const formatForecastAdjustRangeStart = (
   s: SeriesType,
   seriesHash: {
@@ -82,6 +127,14 @@ export const formatForecastAdjustRangeStart = (
   s.statisticalSeriesRelatesToSeries = measureName;
 };
 
+/**
+ * Shades the forecast period on each x-axis with a light plot band, from the point before the
+ * forecast starts to the last tick. Replaces any plot bands the axes had. Mutates `xAxis`.
+ *
+ * @param xAxis - The x-axis settings to update.
+ * @param forecastStartIndex - The index of the first forecast point.
+ * @param lastTickIndex - The index of the last x-axis tick.
+ */
 export const formatForecastPlotBands = (
   xAxis: AxisSettings[],
   forecastStartIndex: number,
@@ -100,6 +153,14 @@ export const formatForecastPlotBands = (
   );
 };
 
+/**
+ * Turns a trend series into a dotted line in the color of its measure, hidden from the legend,
+ * and attaches the measure's min, max, median and average to each trend point for the tooltip.
+ * Mutates `series` and its points.
+ *
+ * @param series - The trend series.
+ * @param seriesHash - Series by name, used to find the trend's measure.
+ */
 export const formatTrendSeries = (
   series: SeriesType,
   seriesHash: {
@@ -159,6 +220,11 @@ export const formatTrendSeries = (
   // measure.name = `${measure.name} (+${translate('advanced.tooltip.trend')})`;
 };
 
+/**
+ * Formats every trend series in a chart's series list. See {@link formatTrendSeries}.
+ *
+ * @param series - All series of the chart. Trend series in it are mutated.
+ */
 export const formatAdvancedAnalyticsSeries = (series: SeriesType[]) => {
   // post process advanced analytics
   const seriesDataLookup: {

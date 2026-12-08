@@ -51,16 +51,24 @@ export const PAGES_BATCH_SIZE = 10;
 
 /**
  * Component that renders a table with aggregation and pagination.
+ *
+ * @param props - The table props: the data set, data options, style options (row height, paging,
+ *   colors, sizing), filters, whether to show the total row count, the `onDataReady` hook, and
+ *   `onHeightChange`, called with the content height in auto-height mode.
+ * @returns The table with its pagination footer, a loading indicator while data loads, or `null`
+ *   while the data options are not ready.
+ * @throws TranslatableError when `onDataReady` returns something other than table data.
  */
-export const TableComponent = ({
-  dataSet,
-  dataOptions,
-  styleOptions = {},
-  filters,
-  includeTotalRows,
-  onDataReady,
-  onHeightChange,
-}: TableProps) => {
+export const TableComponent = (props: TableProps) => {
+  const {
+    dataSet,
+    dataOptions,
+    styleOptions = {},
+    filters,
+    includeTotalRows,
+    onDataReady,
+    onHeightChange,
+  } = props;
   const {
     rowsPerPage = DEFAULT_TABLE_ROWS_PER_PAGE,
     width,

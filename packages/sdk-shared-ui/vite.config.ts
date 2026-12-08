@@ -151,6 +151,8 @@ export default defineConfig(({ mode }) => ({
         branches: THRESHOLD_BRANCHES,
         statements: THRESHOLD_STATEMENTS,
       },
+      // Also reports files no test loads, as Vitest 3's default `all: true` did.
+      include: ['src/**/*.{ts,tsx}'],
       exclude: [
         ...configDefaults.exclude,
         'scripts/**',
@@ -173,9 +175,7 @@ export default defineConfig(({ mode }) => ({
         'src/lib/Typography/**/*',
         'src/lib/TablePagination/**/*',
         'src/lib/Menu/**/*',
-        '!src/lib/Menu/**/MenuItem/MenuItem.test.tsx',
         'src/lib/Dropdown/**/*',
-        '!src/lib/Dropdown/**/DropdownButtonBody/DropdownButtonBody.test.tsx',
       ],
     },
   },

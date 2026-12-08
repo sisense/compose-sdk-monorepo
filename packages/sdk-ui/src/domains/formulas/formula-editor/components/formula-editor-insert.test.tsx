@@ -14,8 +14,6 @@ vi.mock('../hooks/use-server-validation', () => ({
 }));
 vi.mock('./results-preview', () => ({ ResultsPreview: () => null }));
 
-vi.setConfig({ testTimeout: 15_000 });
-
 const quantity = createAttribute({
   name: 'Quantity',
   type: 'numeric-attribute',

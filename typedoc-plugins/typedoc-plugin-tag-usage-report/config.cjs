@@ -11,6 +11,7 @@
 'use strict';
 
 const path = require('path');
+const process = require('process');
 
 // Absolute path to the repo root (where TypeDoc is run from).
 const REPO_ROOT = process.cwd();
@@ -23,26 +24,26 @@ const TAGS_TO_REPORT = ['@beta', '@alpha', '@sisenseInternal', '@internal'];
 
 // Human-readable description of each tag, shown in the TOC table.
 const TAG_DESCRIPTIONS = {
-  '@beta':            'included in docs - not yet promoted to stable API, may be removed or changed',
-  '@alpha':           'excluded from docs — early feature, may be removed or changed',
+  '@beta': 'included in docs - not yet promoted to stable API, may be removed or changed',
+  '@alpha': 'excluded from docs — early feature, may be removed or changed',
   '@sisenseInternal': 'excluded from docs — used within the Sisense organization',
-  '@internal':        'excluded from docs — used across packages in the monorepo',
+  '@internal': 'excluded from docs — used across packages in the monorepo',
 };
 
 // Stable HTML anchor IDs used in the TOC and section headings.
 const TAG_ANCHOR = {
-  '@beta':            'tag-beta',
-  '@alpha':           'tag-alpha',
+  '@beta': 'tag-beta',
+  '@alpha': 'tag-alpha',
   '@sisenseInternal': 'tag-sisenseinternal',
-  '@internal':        'tag-internal',
+  '@internal': 'tag-internal',
 };
 
 // Filename suffix for per-tag plain-text reports (TAG_USAGE_REPORT_<SUFFIX>.txt).
 const TAG_REPORT_FILE_SUFFIX = {
-  '@beta':            'BETA',
-  '@alpha':           'ALPHA',
+  '@beta': 'BETA',
+  '@alpha': 'ALPHA',
   '@sisenseInternal': 'SISENSE_INTERNAL',
-  '@internal':        'INTERNAL',
+  '@internal': 'INTERNAL',
 };
 
 // Source directories to scan, relative to REPO_ROOT.
@@ -52,6 +53,7 @@ const SOURCE_DIRS = [
   'packages/sdk-ui-preact/src',
   'packages/sdk-ui-angular/src',
   'packages/sdk-ui-vue/src',
+  'packages/sdk-assistant/src',
 ];
 
 module.exports = {

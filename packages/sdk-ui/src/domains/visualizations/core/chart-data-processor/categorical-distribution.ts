@@ -1,5 +1,13 @@
+/**
+ * Name of an aggregation that can be computed over text values: the number of values, or the
+ * number of distinct values.
+ */
 export type CategoricalStat = 'count' | 'countdistinct';
 
+/**
+ * Computes count-style aggregations over a list of text values, for columns that are neither
+ * numeric nor datetime (see `getStat`, which answers `NaN` for any other aggregation name).
+ */
 export class CategoricalDistribution {
   data: string[];
 

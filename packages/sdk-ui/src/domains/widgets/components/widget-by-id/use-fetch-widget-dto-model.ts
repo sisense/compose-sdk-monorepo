@@ -7,27 +7,23 @@ import { useRestApi } from '../../../../infra/api/rest-api.js';
 import type { DashboardDto } from '../../../../infra/api/types/dashboard-dto.js';
 import type { WidgetDto } from './types.js';
 
-/**
- * Fetches a Widget DTO model and, optionally, a Dashboard DTO model.
- *
- * @param {object} options - The options for fetching the DTO models.
- * @param {string} options.widgetOid - The OID of the widget to fetch.
- * @param {string} options.dashboardOid - The OID of the dashboard to which the widget belongs.
- * @param {boolean} [options.includeDashboard] - (Optional) Whether to include the associated dashboard.
- * @param {RestApi} options.api - The RestApi instance to use for fetching.
- * @returns {Promise<{widget: WidgetDto, dashboard?: DashboardDto}>} A promise that resolves to an object containing the Widget DTO and optionally the Dashboard DTO.
- */
-export const fetchWidgetDtoModel = async ({
-  widgetOid,
-  dashboardOid,
-  includeDashboard,
-  api,
-}: {
+type FetchWidgetDtoModelOptions = {
   widgetOid: string;
   dashboardOid: string;
   includeDashboard?: boolean;
   api: RestApi;
-}) => {
+};
+
+/**
+ * Fetches a Widget DTO model and, optionally, a Dashboard DTO model.
+ *
+ * @param options - The options for fetching the DTO models: the OID of the widget (`widgetOid`)
+ *   and of the dashboard it belongs to (`dashboardOid`), whether to also fetch that dashboard
+ *   (`includeDashboard`, off by default), and the RestApi instance to fetch with (`api`).
+ * @returns A promise that resolves to an object containing the Widget DTO and optionally the Dashboard DTO.
+ */
+export const fetchWidgetDtoModel = async (options: FetchWidgetDtoModelOptions) => {
+  const { widgetOid, dashboardOid, includeDashboard, api } = options;
   const [widget, dashboard] = await Promise.all([
     api.getWidget(widgetOid, dashboardOid),
     includeDashboard ? api.getDashboard(dashboardOid) : undefined,
@@ -35,28 +31,21 @@ export const fetchWidgetDtoModel = async ({
   return { widget, dashboard };
 };
 
+type UseFetchWidgetDtoModelOptions = Omit<FetchWidgetDtoModelOptions, 'api'>;
+
 /**
- * Custom hook for fetching Widget DTO and Dashboard DTO models.
+ * Custom hook for fetching Widget DTO and Dashboard DTO models. It fetches once the REST API is
+ * ready, and again whenever an option changes.
  *
- * @param {object} options - The options for fetching the DTO models.
- * @param {string} options.widgetOid - The OID of the widget to fetch.
- * @param {string} options.dashboardOid - The OID of the dashboard to which the widget belongs.
- * @param {boolean} [options.includeDashboard] - (Optional) Whether to include the associated dashboard.
- * @returns {{
- *   widget: WidgetDto,
- *   dashboard?: DashboardDto,
- *   error: Error
- * }} An object containing the Widget DTO, optionally the Dashboard DTO, and an error if fetching fails.
+ * @param options - The options for fetching the DTO models: the OID of the widget (`widgetOid`)
+ *   and of the dashboard it belongs to (`dashboardOid`), and whether to also fetch that dashboard
+ *   (`includeDashboard`, off by default).
+ * @returns An object containing the Widget DTO (`widget`), optionally the Dashboard DTO
+ *   (`dashboard`), and an error if fetching fails (`error`). Both DTOs are `undefined` until the
+ *   fetch completes. An empty widget response is reported as an error.
  */
-export const useFetchWidgetDtoModel = ({
-  widgetOid,
-  dashboardOid,
-  includeDashboard,
-}: {
-  widgetOid: string;
-  dashboardOid: string;
-  includeDashboard?: boolean;
-}) => {
+export const useFetchWidgetDtoModel = (options: UseFetchWidgetDtoModelOptions) => {
+  const { widgetOid, dashboardOid, includeDashboard } = options;
   const [error, setError] = useState<Error | undefined>();
   const { restApi: api, isReady: apiIsReady } = useRestApi();
 

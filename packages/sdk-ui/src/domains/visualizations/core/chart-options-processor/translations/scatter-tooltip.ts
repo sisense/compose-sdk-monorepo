@@ -5,6 +5,7 @@ import { getDataOptionTitle } from '../../chart-data-options/utils';
 import type { HighchartsDataPointContext, TooltipSettings } from './tooltip-utils.js';
 import { formatTooltipValue } from './tooltip-utils.js';
 
+/** HTML fragments of a scatter tooltip, one per data option of the point. */
 export interface ScatterTooltipElements {
   x: string;
   y: string;
@@ -13,6 +14,10 @@ export interface ScatterTooltipElements {
   size: string;
 }
 
+/**
+ * Formatted values a scatter bubble point carries in its Highcharts `custom` options, shown in
+ * data labels and tooltips.
+ */
 export interface ScatterCustomPointOptions {
   maskedX: string;
   maskedY: string;
@@ -21,6 +26,13 @@ export interface ScatterCustomPointOptions {
   maskedSize?: string;
 }
 
+/**
+ * Wraps a tooltip value in a colored HTML span.
+ *
+ * @param value - The formatted value.
+ * @param color - The text color; the current text color when not set.
+ * @returns The HTML span, or an empty string when `value` is an empty string.
+ */
 export const spanSegment = (value: number | string, color?: string): string =>
   value !== ''
     ? `<span style="color:${
@@ -32,6 +44,12 @@ const block = (element: string, title?: string): string => {
   return `${title || ''}${title && element ? '<br />' : ''}${element || ''}`;
 };
 
+/**
+ * Wraps tooltip content in the styled tooltip container and sanitizes the result with DOMPurify.
+ *
+ * @param content - The tooltip content, as HTML.
+ * @returns The sanitized tooltip HTML.
+ */
 export const tooltipWrapper = (content: string) =>
   DOMPurify.sanitize(
     `<div style="min-width: 100px; color: #5B6372; font-size: 13px; line-height: 18px; margin: 4px 6px">
@@ -39,6 +57,11 @@ export const tooltipWrapper = (content: string) =>
   </div>`,
   );
 
+/**
+ * Builds the horizontal rule drawn between tooltip blocks.
+ *
+ * @returns The separator HTML.
+ */
 export const tooltipSeparator = () => '<hr class="csdk-border-t" style="margin: 7px 0px" />';
 
 const buildTooltip = (blocks: string[]): string => {
@@ -100,6 +123,15 @@ const buildBlocks = (
   };
 };
 
+/**
+ * Builds the tooltip of a scatter chart point: one block per data option (X, Y, point, color and
+ * size), each with the data option title and the formatted value, separated by rules.
+ *
+ * @param ctx - The Highcharts context of the hovered point; its `custom` options hold the
+ *   formatted values.
+ * @param dataOptions - The scatter data options; they give the block titles and number formats.
+ * @returns The sanitized tooltip HTML.
+ */
 export const tooltipFormatter = (
   ctx: HighchartsDataPointContext,
   dataOptions: ScatterChartDataOptionsInternal,
@@ -110,6 +142,13 @@ export const tooltipFormatter = (
   return buildTooltip([x, y, breakByPoint, breakByColor, size]);
 };
 
+/**
+ * Builds the Highcharts `tooltip` section of a scatter chart: an HTML tooltip formatted by
+ * {@link tooltipFormatter}.
+ *
+ * @param dataOptions - The scatter data options.
+ * @returns The tooltip settings.
+ */
 export const getScatterTooltipSettings = (
   dataOptions: ScatterChartDataOptionsInternal,
 ): TooltipSettings => ({

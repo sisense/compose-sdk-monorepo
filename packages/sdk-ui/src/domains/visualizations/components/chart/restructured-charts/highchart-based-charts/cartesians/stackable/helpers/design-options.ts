@@ -14,6 +14,17 @@ import type { ChartStyleOptions, StackableStyleOptions, StackableSubtype } from 
 
 import { shouldHaveY2Axis } from '../../helpers/data-options.js';
 
+/**
+ * Translates bar or column chart style options into design options: the cartesian style, one
+ * design per series, the stack type from the subtype, the total labels, and the series padding and
+ * border radius.
+ *
+ * @param chartType - `bar` or `column`, used for the per-series designs.
+ * @param styleOptions - The bar or column chart style options. Without a subtype the stack type is
+ *   the default one. Item padding defaults to 0.01, group padding to 0.1, border radius to 0.
+ * @param dataOptionsInternal - The internal data options.
+ * @returns The stackable chart design options.
+ */
 export function translateStackableStyleOptionsToDesignOptions(
   chartType: 'bar' | 'column',
   styleOptions: StackableStyleOptions,
@@ -54,6 +65,12 @@ const subtypeToStackTypeDictionary: Record<StackableSubtype, StackType> = {
   'column/stackedcolumn100': 'stack100',
 };
 
+/**
+ * Checks whether style options fit a bar or column chart.
+ *
+ * @param styleOptions - The style options of any chart type.
+ * @returns `true` when there is no subtype, or the subtype is a bar or column subtype.
+ */
 export function isStackableStyleOptions(
   styleOptions: ChartStyleOptions,
 ): styleOptions is StackableStyleOptions {

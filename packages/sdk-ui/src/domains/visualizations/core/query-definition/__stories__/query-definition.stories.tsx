@@ -252,3 +252,34 @@ export const CompactPills: Story = {
     },
   },
 };
+
+const genderAttr = createAttribute({
+  name: 'Gender',
+  type: 'text-attribute',
+  expression: '[Commerce.Gender]',
+});
+
+export const PivotTableInput: Story = {
+  args: {
+    query: {
+      dataSource: 'Sample ECommerce',
+      dataOptions: {
+        rows: [{ column: categoryAttr, includeSubTotals: true }, regionAttr],
+        columns: [{ column: genderAttr }],
+        values: [{ column: sumOfSales, dataBars: true }, avgPrice],
+        grandTotals: { rows: true, columns: true },
+      },
+      filters: [filterFactory.members(genderAttr, ['Female', 'Male'])],
+    },
+    maxVisiblePills: 10,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`query` also takes pivot table props, of `PivotTable` (`dataSet`) or of a pivot table widget (`dataSource`): ' +
+          'the values are the measures, the fields on rows and then on columns are the dimensions.',
+      },
+    },
+  },
+};

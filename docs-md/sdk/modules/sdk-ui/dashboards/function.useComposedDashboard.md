@@ -4,7 +4,7 @@ title: useComposedDashboard
 
 # Function useComposedDashboard
 
-> **useComposedDashboard**<`D`>(`initialDashboard`, `options`? = `{}`): [`ComposedDashboardResult`](../type-aliases/type-alias.ComposedDashboardResult.md)\< `D` \>
+> **useComposedDashboard**<`D`>(`initialDashboard`, `options` = `{}`): [`ComposedDashboardResult`](../type-aliases/type-alias.ComposedDashboardResult.md)\< `D` \>
 
 React hook that takes in separate dashboard elements and
 composes them into a coordinated dashboard with change detection, cross filtering, and drill down.
@@ -20,7 +20,7 @@ composes them into a coordinated dashboard with change detection, cross filterin
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
 | `initialDashboard` | `D` | Set of properties for the Dashboard component. |
-| `options`? | [`UseComposedDashboardOptions`](../type-aliases/type-alias.UseComposedDashboardOptions.md) | Options for the composable. |
+| `options` | [`UseComposedDashboardOptions`](../type-aliases/type-alias.UseComposedDashboardOptions.md) | Options for the composable. |
 
 ## Returns
 

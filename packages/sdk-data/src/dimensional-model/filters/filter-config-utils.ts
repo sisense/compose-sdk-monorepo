@@ -11,6 +11,7 @@ import type {
 /**
  * Returns a default configuration for a base filter.
  *
+ * @returns A config with a newly generated 13-character GUID, not disabled and not locked.
  * @internal
  */
 export const getDefaultBaseFilterConfig = (): CompleteBaseFilterConfig => ({
@@ -22,6 +23,8 @@ export const getDefaultBaseFilterConfig = (): CompleteBaseFilterConfig => ({
 /**
  * Returns a default configuration for a members filter.
  *
+ * @returns The default base filter config (with a new GUID) plus including (not excluding)
+ *   members, multi-selection enabled and no deactivated members.
  * @internal
  */
 export const getDefaultMembersFilterConfig = (): CompleteMembersFilterConfig => ({

@@ -5,6 +5,11 @@ import { DateLevels, MetadataTypes, normalizeName } from '@sisense/sdk-data';
 import { prepareDescription } from '../utils/prepare-description.js';
 import { ElementWriter, escapeSpecialChars, NEWLINE, rnt, writeIndented } from './base.js';
 
+/**
+ * Writes a non-date dimension as a `createDimension(...)` call. A top-level dimension becomes an
+ * exported constant, preceded by a dedicated interface when it has more than one attribute or
+ * more than one nested dimension.
+ */
 export class DimensionWriter extends ElementWriter<Dimension> {
   readonly isMultiAtts: boolean;
 
@@ -100,6 +105,11 @@ export class DimensionWriter extends ElementWriter<Dimension> {
   }
 }
 
+/**
+ * Writes a date dimension as a `createDateDimension(...)` call. A top-level date dimension becomes
+ * an exported constant, preceded by a dedicated interface when its levels differ from the
+ * standard date levels.
+ */
 export class DateDimensionWriter extends ElementWriter<DateDimension> {
   //readonly isCompound:boolean;
   readonly isNested: boolean;
@@ -193,6 +203,10 @@ export class DateDimensionWriter extends ElementWriter<DateDimension> {
   }
 }
 
+/**
+ * Writes a dimension attribute as a `createAttribute(...)` call followed by a trailing comma, for
+ * use as a property value inside a dimension definition.
+ */
 export class AttributeWriter extends ElementWriter<Attribute> {
   constructor(attribute: Attribute) {
     super(attribute, normalizeName(attribute.name));
@@ -222,6 +236,10 @@ ${rnt(ident + 1)}}),`,
   }
 }
 
+/**
+ * Writes a date level as a single-line `createAttribute(...)` call with its expression and
+ * granularity, followed by a trailing comma.
+ */
 export class LevelWriter extends ElementWriter<LevelAttribute> {
   constructor(level: LevelAttribute) {
     super(level, normalizeName(level.name));

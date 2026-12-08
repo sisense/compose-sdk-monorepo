@@ -215,7 +215,7 @@ export class DashboardComponent implements AfterViewInit, OnChanges, OnDestroy {
      */
     public customWidgetsService: CustomWidgetsService,
     /**
-     * Angular <-> preact component translator.
+     * Translator between Angular and preact components.
      *
      * @internal
      * @category Constructor

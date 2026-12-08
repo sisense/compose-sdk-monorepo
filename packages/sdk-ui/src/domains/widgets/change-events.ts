@@ -163,7 +163,7 @@ export type CustomWidgetChangeEvent =
  * Persisting is done by the composition-layer middleware that observes the event and
  * calls `DashboardPersistenceManager.updateWidget` (e.g. `useWidgetRenaming` for
  * `title/changed`, `useWidgetUpdatesPersistence` translating
- * `visualizationState/changed` into a {@link WidgetPropsUpdate}). State that no widget
+ * `visualizationState/changed` into a dashboarding `WidgetPropsUpdate`). State that no widget
  * event reports (e.g. navigator scroll position) is wired to `WidgetPropsUpdate` directly.
  */
 export type WidgetChangeEvent =

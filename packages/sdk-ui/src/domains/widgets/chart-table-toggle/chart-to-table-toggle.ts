@@ -111,7 +111,14 @@ export function hasFlattenedTableColumns(dataOptions: unknown): boolean {
   return isPlainObject(dataOptions) && flattenAxisColumns(dataOptions).length > 0;
 }
 
-/** Checks whether the chart-to-table toggle should be shown for a chart. */
+/**
+ * Checks whether the chart-to-table toggle should be shown for a chart.
+ *
+ * @param chartType - The chart's type.
+ * @param dataOptions - The chart's `dataOptions`, of unknown shape.
+ * @returns `true` when the chart type supports the toggle and its data options flatten into at
+ *   least one table column.
+ */
 export function shouldShowChartTableToggle(
   chartType: string | undefined,
   dataOptions: unknown,
@@ -127,6 +134,11 @@ type ChartPropsLike = {
 /**
  * Overlays `chartType: 'table'` and flattened columns when `isTableView` is true.
  * Typed as `T` so callers can spread back into `ChartWidget`.
+ *
+ * @param props - The chart props to override.
+ * @param isTableView - Whether the widget shows the table view.
+ * @returns `props` itself when `isTableView` is false; otherwise a copy with `chartType: 'table'`
+ *   and the flattened columns as data options (no columns when `dataOptions` is not an object).
  */
 export function applyChartTableOverride<T extends ChartPropsLike>(
   props: T,

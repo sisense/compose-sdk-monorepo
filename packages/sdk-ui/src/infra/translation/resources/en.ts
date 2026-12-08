@@ -712,6 +712,16 @@ export const translation = {
       before: 'Before',
       after: 'After',
     },
+    /** Footer text next to Apply / Cancel that says what the edited filter does. */
+    description: {
+      selectedCount_one: '{{count}} selected',
+      selectedCount_few: '{{count}} selected',
+      selectedCount_many: '{{count}} selected',
+      selectedCount_other: '{{count}} selected',
+      accordingToCondition: 'According to the condition',
+      range: 'From {{from}} to {{to}}',
+      showing: 'Showing:',
+    },
   },
   dataBrowser: {
     addFilter: 'Add Filter',
@@ -748,6 +758,12 @@ export const translation = {
       hideFilters: 'Hide Filters',
       columns: 'Columns',
       column: 'Column',
+    },
+    filtersPanel: {
+      updateOnEveryChange: 'Update on Every Change',
+    },
+    updateBall: {
+      caption: 'UPDATE',
     },
   },
   jumpToDashboard: {
@@ -964,6 +980,677 @@ export const translation = {
    * `<name></name>`, `<query></query>`: where the editor puts a name or the search text, in bold.
    */
   formulaEditor: {
+    /**
+     * The function catalogue's texts, by the function's keyword: the catalogue
+     * (`core/function-catalog.ts`) holds the keywords, the forms and the examples, which are the
+     * formula and are never translated. `forms` holds a form's own description by the form's
+     * index, `calculatedDimension` the wording for calculated dimensions, and `args` each argument's
+     * name by the camelCase of the name its form writes (`decimal places` → `decimalPlaces`).
+     */
+    functions: {
+      groups: {
+        statistical: 'Statistical',
+        text: 'Text',
+        math: 'Math',
+        datetime: 'Date & Time',
+        other: 'Other',
+      },
+      args: {
+        rExpression: 'R expression',
+        aggregation: 'aggregation',
+        condition: 'condition',
+        continuous: 'continuous',
+        cumulative: 'cumulative',
+        dateField: 'date field',
+        decimalPlaces: 'decimal places',
+        degreesOfFreedom: 'degrees of freedom',
+        divisor: 'divisor',
+        endDate: 'end date',
+        expression: 'expression',
+        field: 'field',
+        groupByField: 'group by field',
+        lambda: 'lambda',
+        length: 'length',
+        mean: 'mean',
+        newString: 'new string',
+        numberOfDays: 'number of days',
+        numberOfHours: 'number of hours',
+        numberOfMinutes: 'number of minutes',
+        numberOfMonths: 'number of months',
+        numberOfPeriods: 'number of periods',
+        numberOfQuarters: 'number of quarters',
+        numberOfSeconds: 'number of seconds',
+        numberOfYears: 'number of years',
+        numericField: 'numeric field',
+        oldString: 'old string',
+        ordering: 'ordering',
+        power: 'power',
+        rankType: 'rank type',
+        recycle: 'recycle',
+        result: 'result',
+        standardDeviation: 'standard deviation',
+        startDate: 'start date',
+        startPosition: 'start position',
+        text: 'text',
+        valueIfFalse: 'value if false',
+        valueIfTrue: 'value if true',
+      },
+      AVG: {
+        name: 'Average',
+        description: 'Calculates the mean average of the given values.',
+        forms: {
+          '1': 'Returns the average of the aggregation values from all aggregated group by field members.',
+        },
+      },
+      CONTRIBUTION: {
+        name: 'Contribution',
+        description: 'Calculates the percentage of total.',
+      },
+      CORREL: {
+        name: 'Correlation',
+        description: 'Returns the correlation coefficient of two numeric fields.',
+        forms: {
+          '1': 'Returns the correlation coefficient of two numeric fields grouped by another field.',
+        },
+      },
+      COUNT: {
+        name: 'Count',
+        description: 'Counts the number of unique values within the given values.',
+        forms: {
+          '1': 'Returns the number of unique aggregation values from all aggregated group by field members.',
+        },
+      },
+      DUPCOUNT: {
+        name: 'Count All',
+        description:
+          'Returns the actual item count of the given list of items, including duplicates.',
+      },
+      COVARP: {
+        name: 'Covariance (Population)',
+        description: 'Returns the population covariance of numeric field A and numeric field B.',
+        forms: {
+          '1': 'Returns the population covariance of the two aggregations, grouped by the group by field.',
+        },
+      },
+      COVAR: {
+        name: 'Covariance (Sample)',
+        description: 'Returns the sample covariance of numeric field A and numeric field B.',
+        forms: {
+          '1': 'Returns the sample covariance of the two provided aggregations, grouped by the group by field.',
+        },
+      },
+      EXPONDIST: {
+        name: 'Exponential Distribution',
+        description:
+          'Returns the exponential distribution for a given value and a supplied distribution parameter lambda. Cumulative: TRUE = Cumulative distribution function, FALSE = Probability density function.',
+      },
+      INTERCEPT: {
+        name: 'Intercept',
+        description:
+          'Returns the intercept of the linear regression line through a supplied series of x- and y- values.',
+      },
+      LARGEST: {
+        name: 'Largest',
+        description: 'Returns the k-th largest value in a field.',
+      },
+      MAX: {
+        name: 'Maximum',
+        description: 'Returns the maximum value among the given values.',
+        forms: {
+          '1': 'Returns the latest date among the given dates.',
+          '2': 'Returns the maximal aggregation value from all aggregated group by field members.',
+        },
+      },
+      MEDIAN: {
+        name: 'Median',
+        description: 'Calculates the median of the given values.',
+      },
+      MIN: {
+        name: 'Minimum',
+        description: 'Returns the minimum value among the given values.',
+        forms: {
+          '1': 'Returns the earliest date among the given dates.',
+          '2': 'Returns the minimal aggregation value from all aggregated group by field members.',
+        },
+      },
+      MODE: {
+        name: 'Mode',
+        description: 'Returns the most frequently occurring value in a field.',
+      },
+      NORMDIST: {
+        name: 'Normal Distribution',
+        description:
+          'Returns the normal distribution for a given value, a supplied distribution mean and standard deviation. Cumulative: TRUE = Cumulative Normal Distribution Function, FALSE = Normal Probability Density Function.',
+      },
+      PERCENTILE: {
+        name: 'Percentile',
+        description:
+          'Returns the k-th percentile value from the given field. k is any number between 0 and 1 inclusive.',
+        forms: {
+          '1': 'Returns the k-th percentile of the aggregation values over the members of the group-by field. k is any number between 0 and 1 inclusive.',
+        },
+      },
+      POISSONDIST: {
+        name: 'Poisson Distribution',
+        description:
+          'Returns the poisson distribution for a given value and a supplied distribution mean. Cumulative: TRUE = Cumulative distribution function, FALSE = Probability mass function.',
+      },
+      QUARTILE: {
+        name: 'Quartile',
+        description:
+          'Returns the k-th quartile for the given field.\nk = 0 returns the Minimum value.\nk = 1 returns the first quartile (25th percentile).\nk = 2 returns the Median value (50th percentile).\nk = 3 returns the third quartile (75th percentile).\nk = 4 returns the Maximum value.',
+        forms: {
+          '1': 'Returns the k-th quartile for the given numeric expression per group by field.',
+        },
+      },
+      RANK: {
+        name: 'Rank',
+        description:
+          'Returns the rank of a value in a list of values.\n"ASC/DESC" - Optional. By default sort order is ascending.\n"rank type" - Optional. By default the type is standard competition ranking ("1224" ranking). Support also modified competition ranking ("1334" ranking), dense ranking ("1223" ranking) and ordinal ranking ("1234" ranking).',
+        forms: {
+          '1': 'Returns the rank of a value in a list of values.\n"ASC/DESC" - Optional. By default sort order is ascending.\n"rank type" - Optional. By default the type is standard competition ranking ("1224" ranking). Support also modified competition ranking ("1334" ranking), dense ranking ("1223" ranking) and ordinal ranking ("1234" ranking).\ngroup by field 1, group by field 2, … - Rank partitions fields; each must also be a dimension of the widget.',
+        },
+      },
+      SKEWP: {
+        name: 'Skew (Population)',
+        description:
+          'Returns the skewness of the distribution of a given value in the population. With a group-by field, of the aggregation over its members.',
+        forms: {
+          '1': 'Returns the skewness of the distribution of the aggregation values over the members of the group-by field, in the population.',
+        },
+      },
+      SKEW: {
+        name: 'Skew (Sample)',
+        description:
+          'Returns the skewness of the distribution of a given value (sample). With a group-by field, of the aggregation over its members.',
+        forms: {
+          '1': 'Returns the skewness of the distribution of the aggregation values over the members of the group-by field.',
+        },
+      },
+      SLOPE: {
+        name: 'Slope',
+        description:
+          'Returns the slope of a linear regression line through the provided series of x and y values.\nNote: Date and Time data types are not supported. Convert these types to custom numeric fields.',
+      },
+      STDEVP: {
+        name: 'Standard Deviation (Population)',
+        description: 'Returns the Standard Deviation of the given values (Population).',
+      },
+      STDEV: {
+        name: 'Standard Deviation (Sample)',
+        description: 'Returns the Standard Deviation of the given values (Sample).',
+      },
+      TDIST: {
+        name: 'T Distribution',
+        description:
+          "Returns the student's T-distribution for a given value and a supplied number of degrees of freedom (must be ≥ 1). Cumulative: TRUE = Cumulative Distribution Function, FALSE = Probability Density Function.",
+      },
+      VARP: {
+        name: 'Variance (Population)',
+        description: 'Returns the Variance of the given values (Population).',
+      },
+      VAR: {
+        name: 'Variance (Sample)',
+        description: 'Returns the Variance of the given values (Sample).',
+      },
+      CONCAT: {
+        name: 'Concat',
+        description: 'Merges two or more separate expressions into one unified expression.',
+      },
+      CONTAINS: {
+        name: 'Contains',
+        description:
+          'Returns true if expression contains text. Can be used only as a condition in IF or CASE WHEN.',
+      },
+      ENDSWITH: {
+        name: 'Ends With',
+        description:
+          'Returns true if expression ends with text. Can be used only as a condition in IF or CASE WHEN.',
+      },
+      LEFT: {
+        name: 'Left',
+        description: 'Returns the leftmost length characters of an expression.',
+      },
+      LENGTH: {
+        name: 'Length',
+        description: 'Returns the length of an expression.',
+      },
+      LIKE: {
+        name: 'Like',
+        description:
+          'Returns true if expression matches the pattern in text. Use % for any number of characters and _ for one character. Can be used only as a condition in IF or CASE WHEN.',
+      },
+      REPLACEALL: {
+        name: 'ReplaceAll',
+        description:
+          'Returns the expression with every occurrence of the old string replaced by the new string.',
+      },
+      RIGHT: {
+        name: 'Right',
+        description: 'Returns the rightmost length characters of an expression.',
+      },
+      STARTSWITH: {
+        name: 'Starts With',
+        description:
+          'Returns true if expression starts with text. Can be used only as a condition in IF or CASE WHEN.',
+      },
+      SUBSTRING: {
+        name: 'Substring',
+        description:
+          'Returns the characters of an expression starting from the start position. When length is omitted, returns all characters to the end. The first character is at position 1.',
+      },
+      TOSTRING: {
+        name: 'To String',
+        description:
+          'Casts the input value to a string format. Text fields are returned unchanged.',
+      },
+      ABS: {
+        name: 'Abs',
+        description: 'Returns the absolute value of the given value.',
+      },
+      ACOS: {
+        name: 'Acos',
+        description:
+          'Returns the angle, in radians, whose cosine is the given numeric expression. Also referred to as arccosine.',
+        note: 'ACOS takes only values from -1 to 1, so the example uses the ratio of cost to revenue rather than a sum.',
+      },
+      ASIN: {
+        name: 'Asin',
+        description:
+          'Returns the angle, in radians, whose sine is the given numeric expression. Also referred to as arcsine.',
+        note: 'ASIN takes only values from -1 to 1, so the example uses the ratio of cost to revenue rather than a sum.',
+      },
+      ATAN: {
+        name: 'Atan',
+        description:
+          'Returns the angle in radians whose tangent is the given numeric expression. Also referred to as arctangent.',
+      },
+      CEILING: {
+        name: 'Ceiling',
+        description: 'Returns number rounded up to the nearest multiple of "1".',
+      },
+      COS: {
+        name: 'Cos',
+        description: 'Returns the trigonometric cosine of the given angle (in radians).',
+      },
+      COSH: {
+        name: 'Cosh',
+        description: 'Returns the hyperbolic cosine of the given value.',
+      },
+      COT: {
+        name: 'Cot',
+        description: 'Returns the trigonometric cotangent of the given angle (in radians).',
+      },
+      EXP: {
+        name: 'Exponential',
+        description: 'Returns the exponential value of the given value.',
+      },
+      FLOOR: {
+        name: 'Floor',
+        description: 'Returns number rounded down to the nearest multiple of "1".',
+      },
+      LN: {
+        name: 'Ln',
+        description: 'Returns the base-e logarithm of the given value.',
+      },
+      LOG10: {
+        name: 'Log10',
+        description: 'Returns the base-10 logarithm of the given value.',
+      },
+      MOD: {
+        name: 'Mod',
+        description: 'Returns the remainder after a number is divided by a divisor.',
+      },
+      POWER: {
+        name: 'Power',
+        description: 'Returns the results of the given value raised to a supplied power.',
+      },
+      QUOTIENT: {
+        name: 'Quotient',
+        description: 'Returns the integer portion of a division.',
+      },
+      ROUND: {
+        name: 'Round',
+        description: 'Returns number rounded to a specified number of digits.',
+      },
+      SIN: {
+        name: 'Sin',
+        description: 'Returns the trigonometric sine of the given angle (in radians).',
+      },
+      SINH: {
+        name: 'Sinh',
+        description: 'Returns the hyperbolic sine of the given value.',
+      },
+      SQRT: {
+        name: 'Square root',
+        description: 'Returns the square root of the given value.',
+      },
+      SUM: {
+        name: 'Sum',
+        description: 'Calculates the total of the given values.',
+        forms: {
+          '1': 'Returns the total of the aggregation values from all aggregated group by field members.',
+        },
+      },
+      TAN: {
+        name: 'Tan',
+        description: 'Returns the trigonometric tangent of the given angle (in radians).',
+      },
+      TANH: {
+        name: 'Tanh',
+        description: 'Returns the hyperbolic tangent of the given value.',
+      },
+      ADDDAYS: {
+        name: 'Add Days',
+        description: 'Returns the specified datetime plus the number of days.',
+      },
+      ADDHOURS: {
+        name: 'Add Hours',
+        description: 'Returns the specified datetime plus the number of hours.',
+      },
+      ADDMINUTES: {
+        name: 'Add Minutes',
+        description: 'Returns the specified datetime plus the number of minutes.',
+      },
+      ADDMONTHS: {
+        name: 'Add Months',
+        description: 'Returns the specified datetime plus the number of months.',
+      },
+      ADDQUARTERS: {
+        name: 'Add Quarters',
+        description: 'Returns the specified datetime plus the number of quarters.',
+      },
+      ADDSECONDS: {
+        name: 'Add Seconds',
+        description: 'Returns the specified datetime plus the number of seconds.',
+      },
+      ADDYEARS: {
+        name: 'Add Years',
+        description: 'Returns the specified datetime plus the number of years.',
+      },
+      CURRENTDATE: {
+        name: 'Current Date',
+        description: "Returns today's date, with the time set to 00:00:00. Takes no arguments.",
+      },
+      DDIFF: {
+        name: 'Day Difference',
+        description:
+          'Returns the difference between start date and end date in days.\nIn a measure, wrap it in an aggregation, such as AVG.',
+        calculatedDimension: {
+          description: 'Returns the difference between start date and end date in days.',
+        },
+      },
+      DIFFPASTMONTH: {
+        name: 'DiffPastMonth (From Previous Month)',
+        description:
+          "Calculates the difference between this month's data and the data from the previous month. The time dimension to be used is determined by the time resolution in the widget/dashboard.",
+      },
+      DIFFPASTPERIOD: {
+        name: 'DiffPastPeriod (From Previous Period)',
+        description:
+          'Calculates the difference between the current time period and a previous period.',
+      },
+      DIFFPASTQUARTER: {
+        name: 'DiffPastQuarter (From Previous Quarter)',
+        description:
+          "Calculates the difference between this quarter's data and the data from the previous quarter. The time dimension to be used is determined by the time resolution in the widget/dashboard.",
+      },
+      DIFFPASTWEEK: {
+        name: 'DiffPastWeek (From Previous Week)',
+        description:
+          "Calculates the difference between this week's data and the data from the previous week. The time dimension to be used is determined by the time resolution in the widget/dashboard.",
+      },
+      DIFFPASTYEAR: {
+        name: 'DiffPastYear (From Previous Year)',
+        description:
+          "Calculates the difference between this year's data and the data from the previous year. The time dimension to be used is determined by the time resolution in the widget/dashboard.",
+      },
+      GETDAY: {
+        name: 'Get Day',
+        description: 'Returns an integer that represents the day of the specified datetime.',
+      },
+      GETHOUR: {
+        name: 'Get Hour',
+        description: 'Returns an integer that represents the hour of the specified datetime.',
+      },
+      GETMINUTE: {
+        name: 'Get Minute',
+        description: 'Returns an integer that represents the minute of the specified datetime.',
+      },
+      GETMONTH: {
+        name: 'Get Month',
+        description: 'Returns an integer that represents the month of the specified datetime.',
+      },
+      GETQUARTER: {
+        name: 'Get Quarter',
+        description: 'Returns an integer that represents the quarter of the specified datetime.',
+      },
+      GETSECOND: {
+        name: 'Get Second',
+        description: 'Returns an integer that represents the second of the specified datetime.',
+      },
+      GETYEAR: {
+        name: 'Get Year',
+        description: 'Returns an integer that represents the year of the specified datetime.',
+      },
+      GROWTH: {
+        name: 'Growth',
+        description:
+          'Calculates growth over time. The time dimension to be used is determined by the time resolution in the widget/dashboard.\nFor example:\nIf this month your value is 12, and last month it was 10, your Growth for this month is 20% (0.2).\nCalculation: (12 - 10) / 10 = 0.2.\nIf this year your value is 80, and last year it was 100, your Growth for this year is -20% ( -0.2).\nCalculation: (80 - 100) / 100 = -0.2.',
+      },
+      GROWTHPASTMONTH: {
+        name: 'GrowthPastMonth',
+        description:
+          'Calculates the growth from the past month to the current month. The time dimension to be used is determined by the time resolution in the widget/dashboard.',
+      },
+      GROWTHPASTQUARTER: {
+        name: 'GrowthPastQuarter',
+        description:
+          'Calculates the growth from the past quarter to the current quarter. The time dimension to be used is determined by the time resolution in the widget/dashboard.',
+      },
+      GROWTHPASTWEEK: {
+        name: 'GrowthPastWeek',
+        description:
+          'Calculates the growth from the past week to the current week. The time dimension to be used is determined by the time resolution in the widget/dashboard.',
+      },
+      GROWTHPASTYEAR: {
+        name: 'GrowthPastYear',
+        description:
+          'Calculates the growth from the past year to the current year. The time dimension to be used is determined by the time resolution in the widget/dashboard.',
+      },
+      GROWTHRATE: {
+        name: 'Growth Rate',
+        description:
+          'Calculates growth rate over time. The time dimension to be used is determined by the time resolution in the widget/dashboard.\nFor example:\nIf this month your value is 12, and last month it was 10, your Growth rate for this month is 12/10 = 120% (1.2).\nCalculation: 12 / 10 = 1.2.\nIf this year your value is 80, and last year it was 100, your Growth for this year is 80/100 = 80% ( 0.8).\nCalculation: 80 / 100 = 0.8.',
+      },
+      HDIFF: {
+        name: 'Hour Difference',
+        description:
+          'Returns the difference between start date and end date in hours.\nIn a measure, wrap it in an aggregation, such as AVG.',
+        calculatedDimension: {
+          description: 'Returns the difference between start date and end date in hours.',
+        },
+      },
+      MNDIFF: {
+        name: 'Minute Difference',
+        description:
+          'Returns the difference between start date and end date in minutes.\nIn a measure, wrap it in an aggregation, such as AVG.',
+      },
+      MDIFF: {
+        name: 'Month Difference',
+        description:
+          'Returns the difference between start date and end date in months.\nIn a measure, wrap it in an aggregation, such as AVG.',
+        calculatedDimension: {
+          description: 'Returns the difference between start date and end date in months.',
+        },
+      },
+      MTDAVG: {
+        name: 'Month to Date Average',
+        description:
+          'Returns the running average starting from the beginning of the month up to the current time period member.\nThe time dimension to be used is determined by the time resolution in the widget/dashboard.\nReturns 0 if the active time resolution is years.',
+      },
+      MTDSUM: {
+        name: 'Month to Date Sum',
+        description:
+          'Returns the running total starting from the beginning of the month up to the current time period member.\nThe time dimension to be used is determined by the time resolution in the widget/dashboard.\nReturns 0 if the active time resolution is years.',
+      },
+      NEXT: {
+        name: 'Next',
+        description:
+          'Returns the time period member in date field which is the number of periods after the current member.\nThis function only works as a scope function and not by itself.\nThe example returns the value 2 months ahead of the current member.',
+      },
+      NOW: {
+        name: 'Now',
+        description:
+          'Returns the value for the current time period. Supports day, month, quarter or year. The Now function receives a date dimension and its level and returns all the members in that dimension which match the current query execution time.\nNote: This function only works as a scope function and not by itself.\nThe example returns the value for the current day.',
+      },
+      PASTDAY: {
+        name: 'Past Day',
+        description: 'Calculates the value for the past (previous) day.',
+        forms: {
+          '1': 'Returns the date value for the past (previous) day.',
+        },
+      },
+      PASTMONTH: {
+        name: 'Past Month',
+        description:
+          "Calculates the value for the same period in the past (previous) month.\nFor example:\nIf you're looking at a specific day, you will see the value of the same day one month back.",
+        forms: {
+          '1': 'Returns the date value for the same period in the past (previous) month.',
+        },
+      },
+      PASTQUARTER: {
+        name: 'Past Quarter',
+        description:
+          "Calculates the value for the same period in the past (previous) quarter.\nFor example:\nIf you're looking at a specific day, you will see the value of the same day one quarter back.\nIf you're looking at a specific month, you will see the value of the same month one quarter back.",
+        forms: {
+          '1': 'Returns the date value for the same period in the past (previous) quarter.',
+        },
+      },
+      PASTWEEK: {
+        name: 'Past Week',
+        description: 'Calculates the value for the same period in the past (previous) week.',
+        forms: {
+          '1': 'Returns the date value for the same period in the past (previous) week.',
+        },
+      },
+      PASTYEAR: {
+        name: 'Past Year',
+        description:
+          "Calculates the value for the same period in the past (previous) year.\nFor example:\nIf you're looking at a specific day, you will see the value of the same day one year back.\nIf you're looking at a specific month, you will see the value of the same month one year back.",
+        forms: {
+          '1': 'Returns the date value for the same period in the past (previous) year.',
+        },
+      },
+      PREV: {
+        name: 'Prev',
+        description:
+          'Returns the time period member in date field which is the number of periods back from the current member. This function only works as a scope function and not by itself.\nThe example returns the value 2 months back.',
+      },
+      QDIFF: {
+        name: 'Quarter Difference',
+        description:
+          'Returns the difference between start date and end date in quarters.\nIn a measure, wrap it in an aggregation, such as AVG.',
+      },
+      QTDAVG: {
+        name: 'Quarter to Date Average',
+        description:
+          'Returns the running average starting from the beginning of the quarter up to the current time period member.\nThe time dimension to be used is determined by the time resolution in the widget/dashboard.\nReturns 0 if the active time resolution is years.',
+      },
+      QTDSUM: {
+        name: 'Quarter to Date Sum',
+        description:
+          'Returns the running total starting from the beginning of the quarter up to the current time period member.\nThe time dimension to be used is determined by the time resolution in the widget/dashboard.\nReturns 0 if the active time resolution is years.',
+      },
+      SDIFF: {
+        name: 'Second Difference',
+        description:
+          'Returns the difference between start date and end date in seconds.\nIn a measure, wrap it in an aggregation, such as AVG.',
+      },
+      TODATETIME: {
+        name: 'To Date Time',
+        description:
+          'Converts a text value to a datetime.\nAccepted formats are:\nYYYY-MM-DD HH:mm:ss\nYYYY-MM-DD HH:mm:ss:ms\nWhen the time is omitted, it is set to 00:00:00.',
+      },
+      WTDAVG: {
+        name: 'Week to Date Average',
+        description:
+          'Returns the running average starting from the beginning of the week up to the current time period member.\nThe time dimension to be used is determined by the time resolution in the widget/dashboard.\nReturns 0 if the active time resolution is years, quarters or months.',
+      },
+      WTDSUM: {
+        name: 'Week to Date Sum',
+        description:
+          'Returns the running total starting from the beginning of the week up to the current time period member.\nThe time dimension to be used is determined by the time resolution in the widget/dashboard.\nReturns 0 if the active time resolution is years, quarters or months.',
+      },
+      YDIFF: {
+        name: 'Year Difference',
+        description:
+          'Returns the difference between start date and end date in years.\nIn a measure, wrap it in an aggregation, such as AVG.',
+        calculatedDimension: {
+          description: 'Returns the difference between start date and end date in years.',
+        },
+      },
+      YTDAVG: {
+        name: 'Year to Date Average',
+        description:
+          'Returns the running average starting from the beginning of the year up to the current time period member.\nThe time dimension to be used is determined by the time resolution in the widget/dashboard.',
+      },
+      YTDSUM: {
+        name: 'Year to Date Sum',
+        description:
+          'Returns the running total starting from the beginning of the year up to the current time period member.\nThe time dimension to be used is determined by the time resolution in the widget/dashboard.',
+      },
+      ALL: {
+        name: 'All',
+        description: 'Ignores the scope set on the dimension.',
+        note: 'The example reads sales across all countries, whatever the Country filter holds.',
+      },
+      CASE: {
+        name: 'CASE',
+        description:
+          'Returns the result of the first condition evaluated as true.\nWhen no condition is true, the ELSE result is returned if one is defined.',
+      },
+      IF: {
+        name: 'If',
+        description:
+          'Returns "value if true" when the condition is true and "value if false" when the condition is false. Nested conditional statements are supported.',
+      },
+      ISNULL: {
+        name: 'IsNull',
+        description:
+          "Returns true if the expression doesn't contain data (Null). Can be used as a condition when writing conditional statements.",
+      },
+      ORDERING: {
+        name: 'Ordering',
+        description:
+          "Returns each row's position, 1, 2, 3…, as if the rows were sorted by the given expressions in ascending order.",
+        note: 'Multiply by -1 to sort descending; each next expression breaks ties. All expressions must be aggregated. Mostly used as the ordering in RDOUBLE and RINT.',
+      },
+      RDOUBLE: {
+        name: 'Rdouble',
+        description:
+          'Sends the aggregations to R, runs the R expression on them and returns a decimal number for each row.\nIn the R expression, args[[1]] is the first aggregation, args[[2]] the second, and so on; the code must return one value per row. ordering, made with ORDERING(…), sorts the rows before they go to R; it can be left out.',
+        forms: {
+          '1': 'recycle: TRUE reuses the cached result, FALSE runs the R expression again; TRUE by default. Use FALSE when the R expression is random.',
+        },
+      },
+      RINT: {
+        name: 'Rint',
+        description:
+          'Sends the aggregations to R, runs the R expression on them and returns a whole number for each row.\nIn the R expression, args[[1]] is the first aggregation, args[[2]] the second, and so on; the code must return one value per row. ordering, made with ORDERING(…), sorts the rows before they go to R; it can be left out.',
+        forms: {
+          '1': 'recycle: TRUE reuses the cached result, FALSE runs the R expression again; TRUE by default. Use FALSE when the R expression is random.',
+        },
+      },
+      RSUM: {
+        name: 'Running Sum',
+        description:
+          "Running total of the measure: each row adds its value to the rows before it, in the widget's current sort order.\nWith two or more dimensions in Rows, the total starts over for each value of the outer one, e.g. every year.",
+        forms: {
+          '1': 'continuous: TRUE keeps adding up across all dimensions in Rows instead of starting over; FALSE by default.',
+        },
+      },
+    },
     common: {
       cancel: 'Cancel',
       close: 'Close',
@@ -985,7 +1672,8 @@ export const translation = {
       showLess: 'Show less',
       notSet: 'Not set',
       noDescription: 'No description',
-      untitled: 'Untitled',
+      /** A place "Used in" lists with no title of its own, worded as Fusion's own editor lists it. */
+      untitled: '(No title)',
       /** The name a formula gets when it is saved without one; it is stored with the formula. */
       customFormula: 'Custom formula',
     },
@@ -1035,7 +1723,7 @@ export const translation = {
         title: 'Formula',
         undo: 'Undo (Ctrl+Z)',
         redo: 'Redo (Ctrl+Y)',
-        format: 'Format formula (Shift+Alt+F)',
+        format: 'Format formula',
       },
       status: {
         valid: 'Valid',
@@ -1089,16 +1777,13 @@ export const translation = {
       /** The pager over a function's forms. */
       formOf: '{{current}} of {{total}}',
       example: 'Example',
-      /** What kind of value an argument takes, written in the call in place of its name. */
-      valueKind: {
-        number: 'number',
-        boolean: 'true or false',
-      },
     },
     preview: {
       title: 'Results preview',
       placeholder: 'Enter a formula to see its result',
       queryError: "Couldn't run the formula (check the data connection)",
+      /** The query's failure, with the instance's reason for it, as it gave it. */
+      queryErrorReason: "Couldn't run the formula: {{reason}}",
       noValues: 'The formula returns no values',
       /** A calculated dimension's values, all on one page. */
       valueCount_one: '{{count}} value',
@@ -1321,7 +2006,23 @@ export const translation = {
         loading: 'Loading references',
         loadFailed: 'Could not load what references this formula.',
         notUsed: 'Not used yet.',
-        showAll: 'Show all {{total}}',
+        /** A group of rows as a screen reader names it; the formulas take the tab's name. */
+        alerts: 'Alerts',
+        /** Shared formulas the viewer may not open, counted on a row at the end of the formulas. */
+        hiddenFormulas_one: "{{count}} more you can't open",
+        hiddenFormulas_few: "{{count}} more you can't open",
+        hiddenFormulas_many: "{{count}} more you can't open",
+        hiddenFormulas_other: "{{count}} more you can't open",
+        /** Dashboards the viewer may not open (with their widgets), counted on a row of their own. */
+        hiddenDashboards_one: "{{count}} more dashboard you can't open",
+        hiddenDashboards_few: "{{count}} more dashboards you can't open",
+        hiddenDashboards_many: "{{count}} more dashboards you can't open",
+        hiddenDashboards_other: "{{count}} more dashboards you can't open",
+        /** Alerts of other owners, which only they can read, counted on a row at the end of the alerts. */
+        hiddenAlerts_one: "{{count}} more alert you can't open",
+        hiddenAlerts_few: "{{count}} more alerts you can't open",
+        hiddenAlerts_many: "{{count}} more alerts you can't open",
+        hiddenAlerts_other: "{{count}} more alerts you can't open",
       },
       /** Delete, asked in a dialog. */
       delete: {

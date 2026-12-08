@@ -24,7 +24,7 @@ export class AngularComponentAdapter<Props> implements ExternalComponentAdapter<
 
   private isDestroyed = false;
 
-  /** Set of property names declared as @Input() on the component. */
+  /** Set of property names declared as `@Input()` on the component. */
   private inputNames: Set<string>;
 
   constructor(private dynamicRenderer: DynamicRenderer, private componentClass: Type<Props>) {
@@ -55,7 +55,7 @@ export class AngularComponentAdapter<Props> implements ExternalComponentAdapter<
 
   /**
    * Updates the props on the existing Angular component instance.
-   * Uses ComponentRef.setInput() for @Input properties to ensure proper
+   * Uses ComponentRef.setInput() for `@Input` properties to ensure proper
    * change detection, OnPush component marking, and ngOnChanges lifecycle
    * hook execution. Uses direct assignment for non-input properties
    * (e.g., event callbacks).
@@ -112,6 +112,9 @@ export class AngularComponentAdapter<Props> implements ExternalComponentAdapter<
 
   /**
    * Returns whether the adapter has an active component instance.
+   *
+   * @returns `true` once the component is mounted, `false` before mounting and after
+   *   {@link AngularComponentAdapter.destroy | destroy}.
    */
   isActive(): boolean {
     return this.componentRef !== null && !this.isDestroyed;

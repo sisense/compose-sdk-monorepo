@@ -11,6 +11,10 @@ const CALENDAR_DATA_DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
 
 /**
  * Check if a given date is a weekend based on the weekend configuration.
+ *
+ * @param date - Calendar day to test; its local day of week is used.
+ * @param weekendDays - Days of the week configured as weekend.
+ * @returns `true` when the day of week of `date` is one of `weekendDays`.
  */
 function isWeekendDay(date: Date, weekendDays: CalendarDayOfWeek[]): boolean {
   const dayOfWeek = getDayOfWeek(date.getDay());

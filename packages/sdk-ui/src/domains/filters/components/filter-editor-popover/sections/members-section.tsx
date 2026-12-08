@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type {
   Attribute,
@@ -15,6 +15,7 @@ import { SelectableSection } from '../common/selectable-section';
 import { isIncludeMembersFilter } from '../utils';
 import {
   getConfigWithUpdatedDeactivated,
+  getDeactivatedMembers,
   getMembersWithDeactivated,
   getMembersWithoutDeactivated,
 } from './utils';
@@ -43,6 +44,8 @@ export const MembersSection = (props: MembersSectionProps) => {
   const [selectedMembers, setSelectedMembers] = useState(
     isIncludeMembersFilter(filter) ? getMembersWithDeactivated(filter) : [],
   );
+
+  const inactiveMembers = useMemo(() => getDeactivatedMembers(filter), [filter]);
 
   const prevMultiSelectEnabled = usePrevious(multiSelectEnabled);
   const isMultiSelectChanged =
@@ -101,6 +104,7 @@ export const MembersSection = (props: MembersSectionProps) => {
           attribute={filter.attribute}
           multiSelect={multiSelectEnabled}
           selectedMembers={selectedMembers}
+          inactiveMembers={inactiveMembers}
           onChange={handleMembersChange}
         />
       )}

@@ -454,7 +454,7 @@ export const styleOptionsSchema: JsonSchema = {
         "line/basic",
         "line/step"
       ],
-      "description": "Property of  {@link  LineStyleOptions  } .\n\nSubtype of LineChart.\n\n**Values**\n\n- `line/spline` - curved line from point to point.\n- `line/basic` - straight line from point to point.\n- `line/step` - step line where segments create a step-like pattern."
+      "description": "Property of  {@link  LineStyleOptions } .\n\nSubtype of LineChart.\n\n**Values**\n\n- `line/spline` - curved line from point to point.\n- `line/basic` - straight line from point to point.\n- `line/step` - step line where segments create a step-like pattern."
     },
     "LinearGradientColor": {
       "type": "object",

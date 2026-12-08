@@ -88,6 +88,13 @@ export const withStacking =
 
     /**
      * Creates formatter function for stacking labels with proper number formatting.
+     *
+     * @param rawConfig - The number format of the axis the labels belong to.
+     * @param stackingType - The Highcharts stacking; `percent` adds a `%` sign.
+     * @param isTotal - Whether the labels are total (stack) labels. A total label shows the stack
+     *   total, falling back to the value when the total is missing or 0, and adds the total labels'
+     *   prefix and suffix.
+     * @returns A Highcharts label formatter.
      */
     function getStackingLabelsFormatter(
       rawConfig: NumberFormatConfig | undefined,

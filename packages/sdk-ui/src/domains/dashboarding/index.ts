@@ -31,6 +31,8 @@ export type {
   DashboardChangeEvent,
   DashboardFiltersUpdatedEvent,
   DashboardFiltersPanelCollapseChangedEvent,
+  DashboardFiltersPanelUpdateOnEveryChangeChangedEvent,
+  DashboardFiltersPanelPendingChangesChangedEvent,
   DashboardWidgetsPanelLayoutUpdatedEvent,
   DashboardWidgetsPanelIsEditingChangedEvent,
   DashboardWidgetsDeletedEvent,

@@ -1,3 +1,12 @@
+/**
+ * Adds headers to an existing `HeadersInit`, mutating it in place.
+ *
+ * Array headers get new entries appended (an existing name is not replaced); `Headers` instances
+ * and plain records have the value of each name overwritten.
+ *
+ * @param existingHeaders - Headers to add to; this object is modified.
+ * @param additionalHeaders - Header names mapped to the values to add.
+ */
 export const appendHeaders = (
   existingHeaders: HeadersInit,
   additionalHeaders: { [key: string]: string },
@@ -25,6 +34,10 @@ export const appendHeaders = (
 /**
  * Merges query string parameters into a URL using `URLSearchParams.set`, so each provided name
  * replaces any existing query value with the same name.
+ *
+ * @param url - Absolute URL to add the parameters to.
+ * @param params - Query parameter names mapped to their values.
+ * @returns The URL with the parameters set, or `url` unchanged when it is empty or not a string.
  */
 export const addQueryParamsToUrl = (url: string, params: { [key: string]: string }): string => {
   if (!url || typeof url !== 'string') return url;

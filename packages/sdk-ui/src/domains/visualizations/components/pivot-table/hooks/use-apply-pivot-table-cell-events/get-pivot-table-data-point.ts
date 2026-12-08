@@ -8,6 +8,20 @@ import type { DataPointEntry, PivotTableDataPoint } from '@/types';
 import type { ColumnDataNode, PivotTableCellPayload, RowDataNode } from './types';
 import { getTreeNodeByLevel, isGrandTotalTreeNode, isSubTotalTreeNode, safeModulo } from './utils';
 
+/**
+ * Builds the data point passed to the pivot table's click and context-menu handlers.
+ *
+ * It classifies the clicked cell (a value cell, a row or column member header, a caption such as a
+ * corner, total or measure header) and collects the row, column and value entries that identify
+ * it: each entry carries the data option's metadata plus the raw and displayed value read from the
+ * cell or its parent tree nodes. A subtotal keeps only the entries down to its own level, and a
+ * grand total drops the entries of the tree it totals.
+ *
+ * @param cellPayload - The clicked cell, its row, column and measure tree nodes, and the event.
+ * @param dataOptions - The internal pivot data options, used to map tree levels to data options.
+ * @returns The pivot table data point.
+ * @throws Error when a value cell has row data options but no row tree node.
+ */
 export const getPivotTableDataPoint = (
   cellPayload: PivotTableCellPayload,
   dataOptions: PivotTableDataOptionsInternal,

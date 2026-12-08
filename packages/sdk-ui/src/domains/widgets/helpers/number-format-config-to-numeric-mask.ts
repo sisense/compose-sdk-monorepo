@@ -6,6 +6,10 @@ const CURRENCY_POSITION_POST = 'post' as const;
 
 /**
  * Converts Compose {@link NumberFormatConfig} to a Fusion numeric mask for XLSX export metadata.
+ *
+ * @param config - The number format; unset fields take their defaults first.
+ * @returns The numeric mask: a `percent` or `number` type, the abbreviations, decimals, thousand
+ *   separator and currency settings that Fusion's export reads.
  */
 export function numberFormatConfigToNumericMask(
   config: NumberFormatConfig,

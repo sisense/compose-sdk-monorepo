@@ -10,13 +10,15 @@ Translates a [WidgetModel](../../interface.WidgetModel.md) to the props for rend
 
 ## Parameters
 
-| Parameter | Type |
-| :------ | :------ |
-| `widgetModel` | [`WidgetModel`](../../interface.WidgetModel.md) |
+| Parameter | Type | Description |
+| :------ | :------ | :------ |
+| `widgetModel` | [`WidgetModel`](../../interface.WidgetModel.md) | The widget model to translate, for example one loaded with<br />  [WidgetService.getWidgetModel](../../class.WidgetService.md#getwidgetmodel). |
 
 ## Returns
 
 [`ChartProps`](../../../interfaces/interface.ChartProps.md)
+
+The props for the [ChartComponent](../../../charts/class.ChartComponent.md).
 
 ## Example
 

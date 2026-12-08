@@ -81,9 +81,11 @@ describe('createClientApplication', () => {
 
   it('should forward ssoMaxAuthRedirectAttempts and ssoRedirectAttemptsTtlMs to getAuthenticator', async () => {
     (getAuthenticator as Mock).mockReturnValue({});
-    (HttpClient as Mock).mockReturnValue({
-      login: vi.fn().mockResolvedValue(true),
-      get: vi.fn().mockResolvedValue({ tracking: { apiTelemetry: false } }),
+    (HttpClient as Mock).mockImplementation(function () {
+      return {
+        login: vi.fn().mockResolvedValue(true),
+        get: vi.fn().mockResolvedValue({ tracking: { apiTelemetry: false } }),
+      };
     });
     (getAppSettings as Mock).mockResolvedValue({ user: { tenant: { name: 'system' } } });
 
@@ -104,9 +106,11 @@ describe('createClientApplication', () => {
   it('should create HttpClient, PivotQueryClient, and QueryClient instances', async () => {
     const authMock = {};
     const getMock = vi.fn().mockResolvedValue({ tracking: { apiTelemetry: false } });
-    (HttpClient as Mock).mockReturnValue({
-      login: vi.fn().mockResolvedValue(true),
-      get: getMock,
+    (HttpClient as Mock).mockImplementation(function () {
+      return {
+        login: vi.fn().mockResolvedValue(true),
+        get: getMock,
+      };
     });
     (getAppSettings as Mock).mockResolvedValue({ user: { tenant: { name: 'system' } } });
     (getAuthenticator as Mock).mockReturnValue(authMock);
@@ -142,12 +146,14 @@ describe('createClientApplication', () => {
   it('should pass normalized displayNameConfig into getAppSettings for AppSettings merge', async () => {
     const displayNameConfig = { enabled: true, useNewSearchByDisplayNameApi: true };
     // Wire JSON still uses `displayName`; bootstrap normalizes to displayNameConfig.
-    (HttpClient as Mock).mockReturnValue({
-      login: vi.fn().mockResolvedValue(true),
-      get: vi.fn().mockResolvedValue({
-        tracking: { apiTelemetry: false },
-        displayName: displayNameConfig,
-      }),
+    (HttpClient as Mock).mockImplementation(function () {
+      return {
+        login: vi.fn().mockResolvedValue(true),
+        get: vi.fn().mockResolvedValue({
+          tracking: { apiTelemetry: false },
+          displayName: displayNameConfig,
+        }),
+      };
     });
     (getAppSettings as Mock).mockResolvedValue({
       user: { tenant: { name: 'system' } },
@@ -169,9 +175,11 @@ describe('createClientApplication', () => {
   it('should create PivotClient with URL without tenant sub path', async () => {
     const tenantName = 'tenant1';
     const authMock = {};
-    (HttpClient as Mock).mockReturnValue({
-      login: vi.fn().mockResolvedValue(true),
-      get: vi.fn().mockResolvedValue({ tracking: { apiTelemetry: false } }),
+    (HttpClient as Mock).mockImplementation(function () {
+      return {
+        login: vi.fn().mockResolvedValue(true),
+        get: vi.fn().mockResolvedValue({ tracking: { apiTelemetry: false } }),
+      };
     });
     (getAppSettings as Mock).mockResolvedValue({ user: { tenant: { name: tenantName } } });
     (getAuthenticator as Mock).mockReturnValue(authMock);
@@ -192,9 +200,11 @@ describe('createClientApplication', () => {
     } as const;
 
     const setupApp = async (appConfig: ClientApplicationParams['appConfig']) => {
-      (HttpClient as Mock).mockReturnValue({
-        login: vi.fn().mockResolvedValue(true),
-        get: vi.fn().mockResolvedValue({ tracking: { apiTelemetry: false } }),
+      (HttpClient as Mock).mockImplementation(function () {
+        return {
+          login: vi.fn().mockResolvedValue(true),
+          get: vi.fn().mockResolvedValue({ tracking: { apiTelemetry: false } }),
+        };
       });
       (getAppSettings as Mock).mockResolvedValue({ user: { tenant: { name: 'system' } } });
       (getAuthenticator as Mock).mockReturnValue({});
@@ -236,9 +246,11 @@ describe('createClientApplication', () => {
     });
 
     it('passes the same options to the telemetry-enabled HttpClient', async () => {
-      (HttpClient as Mock).mockReturnValue({
-        login: vi.fn().mockResolvedValue(true),
-        get: vi.fn().mockResolvedValue({ tracking: { apiTelemetry: true } }),
+      (HttpClient as Mock).mockImplementation(function () {
+        return {
+          login: vi.fn().mockResolvedValue(true),
+          get: vi.fn().mockResolvedValue({ tracking: { apiTelemetry: true } }),
+        };
       });
       (getAppSettings as Mock).mockResolvedValue({ user: { tenant: { name: 'system' } } });
       (getAuthenticator as Mock).mockReturnValue({});

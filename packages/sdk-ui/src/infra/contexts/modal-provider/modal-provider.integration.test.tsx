@@ -184,13 +184,10 @@ describe('ModalProvider + useModal Integration', () => {
 
       await userEvent.click(backdrop);
 
-      await waitFor(
-        () => {
-          expect(screen.queryByTestId('test-modal-content')).not.toBeInTheDocument();
-          expect(screen.getByTestId('stack-length')).toHaveTextContent('0');
-        },
-        { timeout: 3000 },
-      );
+      await waitFor(() => {
+        expect(screen.queryByTestId('test-modal-content')).not.toBeInTheDocument();
+        expect(screen.getByTestId('stack-length')).toHaveTextContent('0');
+      });
     });
 
     it('should not close modal when clicking on modal content', async () => {

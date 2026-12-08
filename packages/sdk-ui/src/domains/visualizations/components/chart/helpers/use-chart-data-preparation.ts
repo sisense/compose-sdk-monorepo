@@ -31,17 +31,30 @@ type UseChartDataPreparationProps = {
   onDataReady?: (data: Data) => Data;
 };
 
-export function useChartDataPreparation({
-  dataSet,
-  data,
-  chartDataOptions,
-  chartType,
-  isForecastOrTrendChart,
-  attributes,
-  measures,
-  dataColumnNamesMapping,
-  onDataReady,
-}: UseChartDataPreparationProps): ChartData | null {
+/**
+ * Turns loaded data into the chart data the renderer draws.
+ *
+ * It runs `onDataReady` on the data first, then builds a data table from it. Explicit `Data` (not
+ * a data source) is grouped by the chart's attributes and its measures are aggregated; it is not
+ * filtered. The table is then converted for the chart type.
+ *
+ * @param props - The data set, the loaded data and the data options it was loaded for, the chart
+ *   type, the attributes and measures, and `onDataReady`.
+ * @returns The chart data, or `null` while there is no data.
+ * @throws When `onDataReady` returns something that is not `Data`.
+ */
+export function useChartDataPreparation(props: UseChartDataPreparationProps): ChartData | null {
+  const {
+    dataSet,
+    data,
+    chartDataOptions,
+    chartType,
+    isForecastOrTrendChart,
+    attributes,
+    measures,
+    dataColumnNamesMapping,
+    onDataReady,
+  } = props;
   const { app } = useSisenseContext();
   const defaultNumberFormattingEnabled =
     app?.settings?.chartConfig?.defaultNumberFormatting?.enabled ?? true;

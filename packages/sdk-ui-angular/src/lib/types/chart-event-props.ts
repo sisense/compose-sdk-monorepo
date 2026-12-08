@@ -23,6 +23,10 @@ import type {
   ScattermapDataPointEventHandler,
 } from './data-point';
 
+/**
+ * Event props shared by the charts rendered with Highcharts: a callback to adjust the Highcharts
+ * options before the chart renders.
+ */
 export interface HighchartsBasedChartEventProps {
   /**
    * {@inheritDoc @sisense/sdk-ui!ChartProps.onBeforeRender}
@@ -32,6 +36,10 @@ export interface HighchartsBasedChartEventProps {
   beforeRender?: BeforeRenderHandler;
 }
 
+/**
+ * Event props shared by every chart, the table and widgets: a callback to modify the query
+ * result data after it is retrieved and before it is rendered.
+ */
 export interface BaseChartEventProps {
   /**
    * {@inheritDoc @sisense/sdk-ui!ChartProps.onDataReady}
@@ -150,6 +158,10 @@ export interface BoxplotChartEventProps
   dataPointsSelect?: DataPointsEventHandler;
 }
 
+/**
+ * Event props for the indicator chart: an indicator-specific `beforeRender`, and a `dataPointClick`
+ * whose event carries an `IndicatorDataPoint`.
+ */
 export interface IndicatorChartEventProps extends BaseChartEventProps {
   /**
    * {@inheritDoc @sisense/sdk-ui!IndicatorChartProps.onBeforeRender}
@@ -218,6 +230,9 @@ export interface CalendarHeatmapChartEventProps
   dataPointsSelect?: CalendarHeatmapDataPointsEventHandler;
 }
 
+/**
+ * Event props for the pivot table, whose cell events carry a `PivotTableDataPoint`.
+ */
 export interface PivotTableEventProps {
   /**
    * {@inheritDoc @sisense/sdk-ui!PivotTableProps.onDataPointClick}
@@ -233,6 +248,10 @@ export interface PivotTableEventProps {
   dataPointContextMenu?: PivotTableDataPointEventHandler;
 }
 
+/**
+ * Event props for the generic chart, whose handlers accept the data point of any chart type,
+ * since the chart type is chosen at runtime.
+ */
 export interface ChartEventProps extends BaseChartEventProps {
   /**
    * {@inheritDoc @sisense/sdk-ui!ChartProps.onDataPointClick}
@@ -266,6 +285,10 @@ export interface ChartEventProps extends BaseChartEventProps {
     | KpiBeforeRenderHandler;
 }
 
+/**
+ * Removes the `on*` event props of a Preact chart props type, so an Angular component can declare
+ * its own event props (named without the `on` prefix) in their place.
+ */
 export type WithoutPreactChartEventProps<T> = Omit<
   T,
   | 'onBeforeRender'

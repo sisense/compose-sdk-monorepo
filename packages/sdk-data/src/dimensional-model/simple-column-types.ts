@@ -1,5 +1,8 @@
 /**
- * @param type
+ * Checks whether a column type name denotes an integer type (for example `int`, `bigint`, `int64`).
+ *
+ * @param type - Column type name as reported by the data source; matched case-insensitively.
+ * @returns `true` when the type is a known integer type; `false` for an empty or unknown type.
  * @internal
  */
 export const isInteger = (type: string): boolean => {
@@ -25,7 +28,11 @@ export const isInteger = (type: string): boolean => {
 };
 
 /**
- * @param type
+ * Checks whether a column type name denotes a decimal (floating-point or fixed-point) type,
+ * including the `basemeasure` and `calculatedmeasure` measure types.
+ *
+ * @param type - Column type name as reported by the data source; matched case-insensitively.
+ * @returns `true` when the type is a known decimal type; `false` for an empty or unknown type.
  * @internal
  */
 export const isDecimal = (type: string): boolean => {
@@ -49,7 +56,12 @@ export const isDecimal = (type: string): boolean => {
 };
 
 /**
- * @param type
+ * Checks whether a column type name denotes any numeric type: integer, decimal, or
+ * `numeric-attribute`.
+ *
+ * @param type - Column type name as reported by the data source. Integer and decimal names are
+ *   matched case-insensitively; `numeric-attribute` must match exactly.
+ * @returns `true` when the type is numeric.
  * @internal
  */
 export const isNumber = (type: string): boolean => {
@@ -57,7 +69,11 @@ export const isNumber = (type: string): boolean => {
 };
 
 /**
- * @param type
+ * Checks whether a column type name denotes a text type (for example `varchar`, `text`,
+ * `json`, `text-attribute`).
+ *
+ * @param type - Column type name as reported by the data source; matched case-insensitively.
+ * @returns `true` when the type is a known text type; `false` for an empty or unknown type.
  * @internal
  */
 export const isText = (type: string): boolean => {
@@ -84,7 +100,11 @@ export const isText = (type: string): boolean => {
 };
 
 /**
- * @param type
+ * Checks whether a column type name denotes a date, time, or timestamp type, with or without
+ * time zone.
+ *
+ * @param type - Column type name as reported by the data source; matched case-insensitively.
+ * @returns `true` when the type is a known date/time type; `false` for an empty or unknown type.
  * @internal
  */
 export const isDatetime = (type: string): boolean => {
@@ -114,7 +134,10 @@ export const isDatetime = (type: string): boolean => {
 };
 
 /**
- * @param type
+ * Checks whether a column type name denotes a boolean type (`bool`, `boolean`, `bit`, `logical`).
+ *
+ * @param type - Column type name as reported by the data source; matched case-insensitively.
+ * @returns `true` when the type is a known boolean type; `false` for an empty or unknown type.
  * @internal
  */
 export const isBoolean = (type: string): boolean => {
@@ -130,7 +153,11 @@ export const isBoolean = (type: string): boolean => {
 export type SimpleColumnType = 'number' | 'text' | 'datetime' | 'boolean';
 
 /**
- * @param type
+ * Maps a data-source column type name to one of the four simple column types.
+ *
+ * @param type - Column type name as reported by the data source.
+ * @returns The simple column type, checked in the order number, datetime, text, boolean;
+ *   unrecognized types fall back to `'text'`.
  * @internal
  */
 export const simpleColumnType = (type: string): SimpleColumnType => {

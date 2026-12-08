@@ -15,6 +15,10 @@ import type {
   QueryExecutionConfig,
 } from './types.js';
 
+/**
+ * A client that executes queries (regular, count-rows, CSV and pivot) against a Sisense instance
+ * and reads data source metadata.
+ */
 export interface QueryClient {
   executeQuery(params: QueryDescription, config?: QueryExecutionConfig): ExecutingQueryResult;
   executeCountRowsQuery(

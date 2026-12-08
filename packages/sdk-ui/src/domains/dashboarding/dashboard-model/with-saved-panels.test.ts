@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { StyledColumn } from '@/domains/visualizations/core/chart-data-options/types';
+import { normalizeColumn } from '@/domains/visualizations/core/chart-data-options/utils';
+import { daysAndTimeItems } from '@/domains/widgets/components/widget-by-id/__mocks__/days-and-time-mock';
+import {
+  createDataColumn,
+  createPanelItem,
+} from '@/domains/widgets/components/widget-by-id/translate-widget-data-options';
 import type {
   DatetimeMask,
   Panel,
@@ -606,7 +613,8 @@ describe('withSavedPanels', () => {
     });
 
     // An item whose own jaql carries `dateTimeLevel`: Fusion keys and draws its mask under
-    // `dateAndTime`, the SDK reads the granularity key first and falls back to `dateAndTime`.
+    // `dateAndTime`. The SDK reads `dateAndTime` first on a Days & Time item
+    // (`dateTimeLevel: 'minutes'`) and falls back to the granularity key.
     const hours = {
       dim: '[Commerce.Date (Calendar)]',
       datatype: 'datetime',
@@ -615,9 +623,9 @@ describe('withSavedPanels', () => {
     };
 
     it('leaves a sub-day item whose format reached the model through `dateAndTime` untouched', () => {
-      // The reader falls back to `mask.dateAndTime`, the writer puts that value under the
-      // granularity key as well, and the saved mask has no entry there: comparing by the level
-      // key alone would read that as a user edit and clear `isdefault` on an item nobody edited.
+      // The reader takes `mask.dateAndTime`, the writer puts that value under the granularity
+      // key as well, and the saved mask has no entry there: comparing by the level key alone
+      // would read that as a user edit and clear `isdefault` on an item nobody edited.
       const savedHoursMask = { ...savedMask, dateAndTime: 'HH:mm' };
       const saved: Panel[] = [
         { name: 'categories', items: [item(hours, { format: { mask: mask(savedHoursMask) } })] },
@@ -638,8 +646,6 @@ describe('withSavedPanels', () => {
       // Fusion keys a `dateTimeLevel` item's mask under `dateAndTime`, not under the granularity,
       // so the writer fills both keys and the merge must overlay both: handing back the saved
       // `dateAndTime` would draw the format the user replaced.
-      // No Fusion-saved `.dash` fixture in this repo carries `dateTimeLevel`, so this saved item
-      // is built from Fusion's own rule, not from observed data.
       const savedHoursMask = { ...savedMask, minutes: 'HH:mm', dateAndTime: 'HH:mm' };
       const saved: Panel[] = [
         { name: 'categories', items: [item(hours, { format: { mask: mask(savedHoursMask) } })] },
@@ -660,6 +666,42 @@ describe('withSavedPanels', () => {
         minutes: 'HH:mm:ss',
         dateAndTime: 'HH:mm:ss',
         isdefault: false,
+      });
+    });
+
+    describe('a Days & Time item saved by the Fusion UI, read and written back by the SDK', () => {
+      // the written item comes from the real read and write path, so a reader, writer and merge
+      // that disagree on which mask key holds the format fail here
+      const panelsOf = (items: PanelItem[]): Panel[] => [{ name: 'rows', items }];
+      const readAndWrite = (saved: PanelItem, dateFormat?: string): PanelItem => {
+        const column = normalizeColumn(createDataColumn(saved) as StyledColumn);
+        return createPanelItem(dateFormat ? { ...column, dateFormat } : column);
+      };
+
+      it.each([
+        ['Hours, default mask', daysAndTimeItems.hoursDefault],
+        ['15 minutes, custom format', daysAndTimeItems.fifteenMinutesUserMask],
+        ['Seconds, custom format', daysAndTimeItems.secondsUserMask],
+        ['hour of day, default mask', daysAndTimeItems.hourOfDayDefault],
+        ['calculated dimension at Hours, default mask', daysAndTimeItems.calculatedHoursDefault],
+      ])('keeps the saved mask of an unedited %s', (_, saved) => {
+        const merged = withSavedPanels(panelsOf([saved]))(panelsOf([readAndWrite(saved)]));
+
+        expect(merged[0].items[0].format?.mask).toEqual(saved.format?.mask);
+      });
+
+      it('writes an edited format under both keys with isdefault false', () => {
+        const saved = daysAndTimeItems.hoursDefault;
+        const merged = withSavedPanels(panelsOf([saved]))(
+          panelsOf([readAndWrite(saved, 'yyyy-MM-dd HH:mm')]),
+        );
+
+        expect(merged[0].items[0].format?.mask).toEqual({
+          ...saved.format?.mask,
+          minutes: 'yyyy-MM-dd HH:mm',
+          dateAndTime: 'yyyy-MM-dd HH:mm',
+          isdefault: false,
+        });
       });
     });
 

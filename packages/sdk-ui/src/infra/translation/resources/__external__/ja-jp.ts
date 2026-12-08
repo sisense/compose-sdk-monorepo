@@ -676,6 +676,15 @@ const translation: TranslationDictionary = {
       before: '前',
       after: '後',
     },
+    description: {
+      selectedCount_one: '{{count}} 件選択',
+      selectedCount_few: '{{count}} 件選択',
+      selectedCount_many: '{{count}} 件選択',
+      selectedCount_other: '{{count}} 件選択',
+      accordingToCondition: '条件に従う',
+      range: '{{from}} から {{to}}',
+      showing: '表示:',
+    },
   },
   dataBrowser: {
     addFilter: 'フィルターを追加',
@@ -712,6 +721,12 @@ const translation: TranslationDictionary = {
       hideFilters: 'フィルターを非表示',
       columns: '列',
       column: '列',
+    },
+    filtersPanel: {
+      updateOnEveryChange: '変更のたびに更新',
+    },
+    updateBall: {
+      caption: '更新',
     },
   },
   jumpToDashboard: {
@@ -912,6 +927,661 @@ const translation: TranslationDictionary = {
     stdev: '標準偏差',
   },
   formulaEditor: {
+    functions: {
+      groups: {
+        statistical: '統計',
+        text: 'テキスト',
+        math: '数学',
+        datetime: '日時',
+        other: 'その他',
+      },
+      args: {
+        rExpression: 'R 式',
+        aggregation: '集計',
+        condition: '条件',
+        continuous: '続行',
+        cumulative: '累積',
+        dateField: '日付フィールド',
+        decimalPlaces: '小数点以下の桁数',
+        degreesOfFreedom: '自由度',
+        divisor: '除数',
+        endDate: '終了日',
+        expression: '式',
+        field: 'フィールド',
+        groupByField: 'フィールド別グループ分け',
+        lambda: 'λ',
+        length: '長さ',
+        mean: '平均値',
+        newString: '新しい文字列',
+        numberOfDays: '日数',
+        numberOfHours: '時間数',
+        numberOfMinutes: '分数',
+        numberOfMonths: '月数',
+        numberOfPeriods: '期間数',
+        numberOfQuarters: '四半期数',
+        numberOfSeconds: '秒数',
+        numberOfYears: '年数',
+        numericField: '数値フィールド',
+        oldString: '古い文字列',
+        ordering: '並び順',
+        power: '指数',
+        rankType: 'ランクの種類',
+        recycle: 'リサイクル',
+        result: '結果',
+        standardDeviation: '標準偏差',
+        startDate: '開始日',
+        startPosition: '開始位置',
+        text: 'テキスト',
+        valueIfFalse: '偽の場合の値',
+        valueIfTrue: '真の場合の値',
+      },
+      AVG: {
+        name: '平均',
+        description: '所定の値の平均値を計算します。',
+        forms: {
+          '1': '集計されたすべてのフィールド別グループ分けのメンバーから集計値の平均値を返します。',
+        },
+      },
+      CONTRIBUTION: {
+        name: '貢献度',
+        description: '合計の割合（パーセンテージ）を計算します。',
+      },
+      CORREL: {
+        name: '相関',
+        description: '2つの数値フィールドの相関係数を返します。',
+        forms: {
+          '1': '別のフィールドでグループ化された2つの数値フィールドの相関係数を返します。',
+        },
+      },
+      COUNT: {
+        name: 'COUNT',
+        description: '所定の値内の一意の値の数をカウントします。',
+        forms: {
+          '1': '集計されたすべてのフィールド別グループ分けのメンバーから、一意の集計値の数を返します。',
+        },
+      },
+      DUPCOUNT: {
+        name: 'すべてカウント',
+        description: '所定の項目リストの実際の項目数を重複も含めて返します。',
+      },
+      COVARP: {
+        name: '共分散（母集団）',
+        description: '数値フィールド A と数値フィールド B の母集団の共分散を返します。',
+        forms: {
+          '1': '2つの集計の母集団の共分散を、フィールド別グループ分けでグループ化して返します。',
+        },
+      },
+      COVAR: {
+        name: '共分散（標本）',
+        description: '数値フィールド A と数値フィールド B の標本共分散を返します。',
+        forms: {
+          '1': '所定の2つの集計の標本共分散を、フィールド別グループ分けでグループ化して返します。',
+        },
+      },
+      EXPONDIST: {
+        name: '指数分布',
+        description:
+          '所定の値の指数分布と提供される分布パラメータλを返します。累積: TRUE = 累積分布関数、FALSE = 確率密度関数。',
+      },
+      INTERCEPT: {
+        name: 'INTERCEPT',
+        description: 'x 値と y 値の系列から線形回帰線の切片を返します。',
+      },
+      LARGEST: {
+        name: 'k番目に大きい値',
+        description: 'フィールドでk番目に大きい値を返します。',
+      },
+      MAX: {
+        name: '最大',
+        description: '所定の値から最大値を返します。',
+        forms: {
+          '1': '指定した日付のうち最も新しい日付を返します。',
+          '2': '集計されたすべてのフィールド別グループ分けのメンバーから最大の集計値を返します。',
+        },
+      },
+      MEDIAN: {
+        name: '中央値',
+        description: '所定の値の中央値を計算します。',
+      },
+      MIN: {
+        name: '最小',
+        description: '所定の値から最小値を返します。',
+        forms: {
+          '1': '指定した日付のうち最も古い日付を返します。',
+          '2': '集計されたすべてのフィールド別グループ分けのメンバーから最小の集計値を返します。',
+        },
+      },
+      MODE: {
+        name: 'モード',
+        description: 'フィールドで最も発生頻度の高い値を返します。',
+      },
+      NORMDIST: {
+        name: '正規分布',
+        description:
+          '所定の値と、提供された分布の平均値および標準偏差に対する正規分布を返します。累積: TRUE = 累積正規分布関数、FALSE = 正規確率密度関数。',
+      },
+      PERCENTILE: {
+        name: 'パーセンタイル',
+        description:
+          '所定のフィールドからkパーセンタイルの値を返します。k は 0 以上 1 以下の任意の数字です。',
+        forms: {
+          '1': 'フィールド別グループ分けのメンバー全体での集計値のkパーセンタイルを返します。k は 0 以上 1 以下の任意の数字です。',
+        },
+      },
+      POISSONDIST: {
+        name: 'ポアソン分布',
+        description:
+          '所定の値のポアソン分布と提供された分布の平均値を返します。累積: TRUE = 累積分布関数、FALSE = 確率質量関数。',
+      },
+      QUARTILE: {
+        name: '四分位',
+        description:
+          '所定のフィールドのk番目の四分位を返します。\nk = 0 の場合、最小値が返されます。\nk = 1 の場合、第1四分位（25パーセンタイル）が返されます。\nk = 2 の場合、中央値（50パーセンタイル）が返されます。\nk = 3 の場合、第3四分位（75パーセンタイル）が返されます。\nk = 4 の場合、最大値が返されます。',
+        forms: {
+          '1': 'フィールド別グループ分けごとに、所定の数式の第k四分位を返します。',
+        },
+      },
+      RANK: {
+        name: 'Rank',
+        description:
+          '値のリストから値のランクを返します。\n"ASC/DESC" - オプション。デフォルトでは並べ替え順は昇順です。\n"ランクの種類" - オプション。デフォルトの種類は、標準競争ランキング ("1224" ランキング) です。変更した競争ランキング ("1334" ランキング)、順位が飛ばないランキング ("1223" ランキング)、序数ランキング ("1234" ランキング) もサポートされています。',
+        forms: {
+          '1': '値のリストから値のランクを返します。\n"ASC/DESC" - オプション。デフォルトでは並べ替え順は昇順です。\n"ランクの種類" - オプション。デフォルトの種類は、標準競争ランキング ("1224" ランキング) です。変更した競争ランキング ("1334" ランキング)、順位が飛ばないランキング ("1223" ランキング)、序数ランキング ("1234" ランキング) もサポートされています。\nフィールド別グループ分け 1、フィールド別グループ分け 2、… - ランクのパーティションとなるフィールドです。各フィールドはウィジェットのディメンションでもある必要があります。',
+        },
+      },
+      SKEWP: {
+        name: '歪度（母集団）',
+        description:
+          '母集団における所定の値の分布の歪度を返します。フィールド別グループ分けを指定した場合は、そのメンバー全体での集計の分布の歪度を返します。',
+        forms: {
+          '1': 'フィールド別グループ分けのメンバー全体での、母集団における集計値の分布の歪度を返します。',
+        },
+      },
+      SKEW: {
+        name: '歪度（標本）',
+        description:
+          '所定の値の分布の歪度（標本）を返します。フィールド別グループ分けを指定した場合は、そのメンバー全体での集計の分布の歪度を返します。',
+        forms: {
+          '1': 'フィールド別グループ分けのメンバー全体での、集計値の分布の歪度を返します。',
+        },
+      },
+      SLOPE: {
+        name: 'SLOPE',
+        description:
+          'x 値と y 値の系列から線形回帰直線の勾配を返します。\n注: 日付と時刻のデータ型には対応していません。これらの型をカスタム数値フィールドに変換してください。',
+      },
+      STDEVP: {
+        name: '標準偏差（母集団）',
+        description: '所定の値の標準偏差（母集団）を返します。',
+      },
+      STDEV: {
+        name: '標準偏差（標本）',
+        description: '所定の値の標準偏差（標本）を返します。',
+      },
+      TDIST: {
+        name: 'T 分布',
+        description:
+          '所定の値のスチューデントの T 分布と所定の数の自由度を返します（1以上でなければなりません）。累積: TRUE = 累積分布関数、FALSE = 確率密度関数。',
+      },
+      VARP: {
+        name: '分散（母集団）',
+        description: '所定の値の分散（母集団）を返します。',
+      },
+      VAR: {
+        name: '分散（標本）',
+        description: '所定の値の分散（標本）を返します。',
+      },
+      CONCAT: {
+        name: '連結',
+        description: '2 つ以上の個別の式を 1 つの式に結合します。',
+      },
+      CONTAINS: {
+        name: '部分一致',
+        description:
+          '式にテキストが含まれる場合に true を返します。IF または CASE WHEN の条件としてのみ使用できます。',
+      },
+      ENDSWITH: {
+        name: '後方一致',
+        description:
+          '式がテキストで終わる場合に true を返します。IF または CASE WHEN の条件としてのみ使用できます。',
+      },
+      LEFT: {
+        name: '左端',
+        description: '式の左端から長さ分の文字を返します。',
+      },
+      LENGTH: {
+        name: '長さ',
+        description: '式の長さを返します。',
+      },
+      LIKE: {
+        name: 'パターンに一致',
+        description:
+          '式がテキストのパターンに一致する場合に true を返します。任意の数の文字には %、1 文字には _ を使用します。IF または CASE WHEN の条件としてのみ使用できます。',
+      },
+      REPLACEALL: {
+        name: 'すべて置換',
+        description: '式内のすべての古い文字列を新しい文字列に置き換えた結果を返します。',
+      },
+      RIGHT: {
+        name: '右端',
+        description: '式の右端から長さ分の文字を返します。',
+      },
+      STARTSWITH: {
+        name: '前方一致',
+        description:
+          '式がテキストで始まる場合に true を返します。IF または CASE WHEN の条件としてのみ使用できます。',
+      },
+      SUBSTRING: {
+        name: '部分文字列',
+        description:
+          '開始位置から始まる式の文字を返します。長さを省略すると、末尾までのすべての文字を返します。最初の文字の位置は 1 です。',
+      },
+      TOSTRING: {
+        name: '文字列に変換',
+        description: '入力値を文字列形式に変換します。テキストフィールドはそのまま返されます。',
+      },
+      ABS: {
+        name: '絶対値',
+        description: '所定の値の絶対値を返します。',
+      },
+      ACOS: {
+        name: 'ACOS',
+        description: '余弦が所定の数式となる角度をラジアンで返します。逆余弦とも呼ばれます。',
+        note: 'ACOS は -1 から 1 までの値しか受け付けないため、この例では合計ではなく、収益に対する費用の比率を使用しています。',
+      },
+      ASIN: {
+        name: 'ASIN',
+        description: '正弦が所定の数式となる角度をラジアンで返します。逆正弦とも呼ばれます。',
+        note: 'ASIN は -1 から 1 までの値しか受け付けないため、この例では合計ではなく、収益に対する費用の比率を使用しています。',
+      },
+      ATAN: {
+        name: 'ATAN',
+        description: '正接が所定の数式となる角度をラジアンで返します。逆正接とも呼ばれます。',
+      },
+      CEILING: {
+        name: 'CEILING',
+        description: '"1" の倍数に最も近い値に切り上げた数字を返します。',
+      },
+      COS: {
+        name: 'COS',
+        description: '所定の角度の三角関数の余弦を（ラジアンで）返します。',
+      },
+      COSH: {
+        name: 'COSH',
+        description: '所定の値の双曲余弦を返します。',
+      },
+      COT: {
+        name: 'COT',
+        description: '所定の角度の三角関数の余接を（ラジアンで）返します。',
+      },
+      EXP: {
+        name: '指数',
+        description: '所定の値の指数値を返します。',
+      },
+      FLOOR: {
+        name: 'FLOOR',
+        description: '"1" の倍数に最も近い値に切り下げた数字を返します。',
+      },
+      LN: {
+        name: 'LN',
+        description: '所定の値の e を底とする対数を返します。',
+      },
+      LOG10: {
+        name: 'LOG10',
+        description: '所定の値の 10 を底とする対数を返します。',
+      },
+      MOD: {
+        name: 'MOD',
+        description: '数字を除数で割った後の余りを返します。',
+      },
+      POWER: {
+        name: 'POWER',
+        description: '所定の値を指定した指数でべき乗した結果を返します。',
+      },
+      QUOTIENT: {
+        name: 'QUOTIENT',
+        description: '除算の整数部分を返します。',
+      },
+      ROUND: {
+        name: '丸め',
+        description: '指定した桁数に丸めた数字を返します。',
+      },
+      SIN: {
+        name: 'SIN',
+        description: '所定の角度の三角関数の正弦を（ラジアンで）返します。',
+      },
+      SINH: {
+        name: 'SINH',
+        description: '所定の値の双曲線正弦を返します。',
+      },
+      SQRT: {
+        name: '平方根',
+        description: '所定の値の平方根を返します。',
+      },
+      SUM: {
+        name: '合計',
+        description: '所定の値の合計を計算します。',
+        forms: {
+          '1': '集計されたすべてのフィールド別グループ分けのメンバーから集計値の合計を返します。',
+        },
+      },
+      TAN: {
+        name: 'TAN',
+        description: '所定の角度の三角関数の正接を（ラジアンで）返します。',
+      },
+      TANH: {
+        name: 'Tanh',
+        description: '所定の値の双曲正接を返します。',
+      },
+      ADDDAYS: {
+        name: '日を加算',
+        description: '指定した日時に日数を加算した値を返します。',
+      },
+      ADDHOURS: {
+        name: '時間を加算',
+        description: '指定した日時に時間数を加算した値を返します。',
+      },
+      ADDMINUTES: {
+        name: '分を加算',
+        description: '指定した日時に分数を加算した値を返します。',
+      },
+      ADDMONTHS: {
+        name: '月を加算',
+        description: '指定した日時に月数を加算した値を返します。',
+      },
+      ADDQUARTERS: {
+        name: '四半期を加算',
+        description: '指定した日時に四半期数を加算した値を返します。',
+      },
+      ADDSECONDS: {
+        name: '秒を加算',
+        description: '指定した日時に秒数を加算した値を返します。',
+      },
+      ADDYEARS: {
+        name: '年を加算',
+        description: '指定した日時に年数を加算した値を返します。',
+      },
+      CURRENTDATE: {
+        name: '現在の日付',
+        description: '今日の日付を、時刻を 00:00:00 に設定して返します。引数はありません。',
+      },
+      DDIFF: {
+        name: '日の相違',
+        description:
+          '開始日と終了日の差異を日単位で返します。\nメジャーで使用する場合は、AVG などの集計で囲んでください。',
+        calculatedDimension: {
+          description: '開始日と終了日の差異を日単位で返します。',
+        },
+      },
+      DIFFPASTMONTH: {
+        name: 'DiffPastMonth (From Previous Month)',
+        description:
+          '今月のデータと先月のデータの相違を計算します。使用する時間の次元は、ウィジェット/ダッシュボードの期間の精度によって決定されます。',
+      },
+      DIFFPASTPERIOD: {
+        name: 'DiffPastPeriod (From Previous Period)',
+        description: '現行期間と前の期間の相違を計算します。',
+      },
+      DIFFPASTQUARTER: {
+        name: 'DiffPastQuarter (From Previous Quarter)',
+        description:
+          '当四半期のデータと前四半期のデータの相違を計算します。使用する時間の次元は、ウィジェット/ダッシュボードの期間の精度によって決定されます。',
+      },
+      DIFFPASTWEEK: {
+        name: 'DiffPastWeek (From Previous Week)',
+        description:
+          '今週のデータと前週のデータの相違を計算します。使用する時間の次元は、ウィジェット/ダッシュボードの期間の精度によって決定されます。',
+      },
+      DIFFPASTYEAR: {
+        name: 'DiffPastYear (From Previous Year)',
+        description:
+          '今年のデータと前年のデータの相違を計算します。使用する時間の次元は、ウィジェット/ダッシュボードの期間の精度によって決定されます。',
+      },
+      GETDAY: {
+        name: '日を取得',
+        description: '指定した日時の日を表す整数を返します。',
+      },
+      GETHOUR: {
+        name: '時間を取得',
+        description: '指定した日時の時を表す整数を返します。',
+      },
+      GETMINUTE: {
+        name: '分を取得',
+        description: '指定した日時の分を表す整数を返します。',
+      },
+      GETMONTH: {
+        name: '月を取得',
+        description: '指定した日時の月を表す整数を返します。',
+      },
+      GETQUARTER: {
+        name: '四半期を取得',
+        description: '指定した日時の四半期を表す整数を返します。',
+      },
+      GETSECOND: {
+        name: '秒を取得',
+        description: '指定した日時の秒を表す整数を返します。',
+      },
+      GETYEAR: {
+        name: '年を取得',
+        description: '指定した日時の年を表す整数を返します。',
+      },
+      GROWTH: {
+        name: '増加',
+        description:
+          '経時的な増加を計算します。使用する時間の次元は、ウィジェット/ダッシュボードの期間の精度によって決定されます。\n例:\n今月の値が12で先月の値が10だった場合、今月の増加は 20% (0.2)です。\n計算式: (12 - 10) / 10 = 0.2。\n今年の値が80で昨年の値が100だった場合、今年の増加は-20% (-0.2)です。\n計算式: (80 - 100) / 100 = -0.2。',
+      },
+      GROWTHPASTMONTH: {
+        name: 'GrowthPastMonth',
+        description:
+          '前の月から当月までの増加を計算します。使用する時間の次元は、ウィジェット/ダッシュボードの期間の精度によって決定されます。',
+      },
+      GROWTHPASTQUARTER: {
+        name: 'GrowthPastQuarter',
+        description:
+          '前の四半期から当四半期までの増加を計算します。使用する時間の次元は、ウィジェット/ダッシュボードの期間の精度によって決定されます。',
+      },
+      GROWTHPASTWEEK: {
+        name: 'GrowthPastWeek',
+        description:
+          '前の週から今週までの増加を計算します。使用する時間の次元は、ウィジェット/ダッシュボードの期間の精度によって決定されます。',
+      },
+      GROWTHPASTYEAR: {
+        name: 'GrowthPastYear',
+        description:
+          '前の年から今年までの増加を計算します。使用する時間の次元は、ウィジェット/ダッシュボードの期間の精度によって決定されます。',
+      },
+      GROWTHRATE: {
+        name: '増加率',
+        description:
+          '経時的な増加率を計算します。使用する時間の次元は、ウィジェット/ダッシュボードの期間の精度によって決定されます。\n例:\n今月の値が12で先月の値が10だった場合、今月の増加率は 12/10 = 120% (1.2)になります。\n計算式: 12 / 10 = 1.2。\n今年の値が80で昨年の値が100だった場合、今年の増加は80/100 = 80% ( 0.8)です。\n計算式: 80 / 100 = 0.8。',
+      },
+      HDIFF: {
+        name: '時間の相違',
+        description:
+          '開始日と終了日の差異を時間単位で返します。\nメジャーで使用する場合は、AVG などの集計で囲んでください。',
+        calculatedDimension: {
+          description: '開始日と終了日の差異を時間単位で返します。',
+        },
+      },
+      MNDIFF: {
+        name: '分の相違',
+        description:
+          '開始日と終了日の差異を分単位で返します。\nメジャーで使用する場合は、AVG などの集計で囲んでください。',
+      },
+      MDIFF: {
+        name: '月の相違',
+        description:
+          '開始日と終了日の差異を月単位で返します。\nメジャーで使用する場合は、AVG などの集計で囲んでください。',
+        calculatedDimension: {
+          description: '開始日と終了日の差異を月単位で返します。',
+        },
+      },
+      MTDAVG: {
+        name: '今月の初めから今日までの平均',
+        description:
+          'その月の始めから現在までのメンバーの現在までの平均を返します。\n使用する時間の次元は、ウィジェット/ダッシュボードの期間の精度によって決定されます。\n有効な期間の精度が年の場合に0を返します。',
+      },
+      MTDSUM: {
+        name: '今月の初めから今日までの合計',
+        description:
+          'その月の始めから現在までのメンバーの現在までの結果を返します。\n使用する時間の次元は、ウィジェット/ダッシュボードの期間の精度によって決定されます。\n有効な期間の精度が年の場合に0を返します。',
+      },
+      NEXT: {
+        name: '次',
+        description:
+          '日付フィールドのうち、現在のメンバーから期間数分だけ後にある期間メンバーを返します。\nこの関数はそれ自体ではなく、スコープ関数としてのみ機能します。\nこの例では、現在のメンバーから2ヶ月先の値を返します。',
+      },
+      NOW: {
+        name: 'Now',
+        description:
+          '現行期間の値を返します。日、月、四半期、または年をサポートしています。Now 関数は、日付ディメンションとそのレベルを受け取ると、現在のクエリ実行時刻に一致するそのディメンションの全メンバーを返します。\n注: この関数はそれ自体ではなく、スコープ関数としてのみ機能します。\nこの例では、現在の日付の値を返します。',
+      },
+      PASTDAY: {
+        name: '前日',
+        description: '過去（前）の日の値を計算します。',
+        forms: {
+          '1': '過去（前）の日の日付値を返します。',
+        },
+      },
+      PASTMONTH: {
+        name: '前月',
+        description:
+          '過去（前）の月の同じ期間の値を計算します。\n例:\n特定の日を確認すると、1ヶ月前の同じ日の値が表示されます。',
+        forms: {
+          '1': '過去（前）の月の同じ期間の日付値を返します。',
+        },
+      },
+      PASTQUARTER: {
+        name: '前四半期',
+        description:
+          '過去（前）の四半期の同じ期間の値を計算します。\n例:\n特定の日を確認すると、1四半期前の同じ日の値が表示されます。\n特定の月を確認すると、1四半期前の同じ月の値が表示されます。',
+        forms: {
+          '1': '過去（前）の四半期の同じ期間の日付値を返します。',
+        },
+      },
+      PASTWEEK: {
+        name: '前週',
+        description: '過去（前）の週の同じ期間の値を計算します。',
+        forms: {
+          '1': '過去（前）の週の同じ期間の日付値を返します。',
+        },
+      },
+      PASTYEAR: {
+        name: '前年',
+        description:
+          '過去（前）の年の同じ期間の値を計算します。\n例:\n特定の日を確認すると、1年前の同じ日の値が表示されます。\n特定の月を確認すると、1年前の同じ月の値が表示されます。',
+        forms: {
+          '1': '過去（前）の年の同じ期間の日付値を返します。',
+        },
+      },
+      PREV: {
+        name: '前',
+        description:
+          '日付フィールドのうち、現在のメンバーから期間数分だけさかのぼった期間メンバーを返します。この関数はそれ自体ではなく、スコープ関数としてのみ機能します。\nこの例では、2ヶ月前の値を返します。',
+      },
+      QDIFF: {
+        name: '四半期の相違',
+        description:
+          '開始日と終了日の差異を四半期単位で返します。\nメジャーで使用する場合は、AVG などの集計で囲んでください。',
+      },
+      QTDAVG: {
+        name: '当四半期の初めから今日までの平均',
+        description:
+          'その四半期の始めから現在までのメンバーの現在までの平均を返します。\n使用する時間の次元は、ウィジェット/ダッシュボードの期間の精度によって決定されます。\n有効な期間の精度が年の場合に0を返します。',
+      },
+      QTDSUM: {
+        name: '当四半期の初めから今日までの合計',
+        description:
+          'その四半期の始めから現在までのメンバーの現在までの結果を返します。\n使用する時間の次元は、ウィジェット/ダッシュボードの期間の精度によって決定されます。\n有効な期間の精度が年の場合に0を返します。',
+      },
+      SDIFF: {
+        name: '秒の相違',
+        description:
+          '開始日と終了日の差異を秒単位で返します。\nメジャーで使用する場合は、AVG などの集計で囲んでください。',
+      },
+      TODATETIME: {
+        name: '日時に変換',
+        description:
+          'テキスト値を日時に変換します。\n使用できる形式:\nYYYY-MM-DD HH:mm:ss\nYYYY-MM-DD HH:mm:ss:ms\n時刻を省略すると、00:00:00 に設定されます。',
+      },
+      WTDAVG: {
+        name: '週の初めから今日までの平均',
+        description:
+          'その週の始めから現在までのメンバーの現在までの平均を返します。\n使用する時間の次元は、ウィジェット/ダッシュボードの期間の精度によって決定されます。\n有効な期間の精度が年、四半期、月の場合に0を返します。',
+      },
+      WTDSUM: {
+        name: '週の初めから今日までの合計',
+        description:
+          'その週の始めから現在までのメンバーの現在までの結果を返します。\n使用する時間の次元は、ウィジェット/ダッシュボードの期間の精度によって決定されます。\n有効な期間の精度が年、四半期、月の場合に0を返します。',
+      },
+      YDIFF: {
+        name: '年の相違',
+        description:
+          '開始日と終了日の差異を年単位で返します。\nメジャーで使用する場合は、AVG などの集計で囲んでください。',
+        calculatedDimension: {
+          description: '開始日と終了日の差異を年単位で返します。',
+        },
+      },
+      YTDAVG: {
+        name: '今年の初めから今日までの平均',
+        description:
+          'その年の始めから現在までのメンバーの現在までの平均を返します。\n使用する時間の次元は、ウィジェット/ダッシュボードの期間の精度によって決定されます。',
+      },
+      YTDSUM: {
+        name: '今年の初めから今日までの合計',
+        description:
+          'その年の始めから現在までのメンバーの現在までの結果を返します。\n使用する時間の次元は、ウィジェット/ダッシュボードの期間の精度によって決定されます。',
+      },
+      ALL: {
+        name: 'すべて',
+        description: 'このディメンションに対して設定されたスコープを無視します。',
+        note: 'この例では、Country フィルターの内容にかかわらず、すべての国の売上を読み取ります。',
+      },
+      CASE: {
+        name: 'CASE',
+        description:
+          '最初に真と評価された条件の結果を返します。\nどの条件も真でない場合は、ELSE の結果が定義されていればそれが返されます。',
+      },
+      IF: {
+        name: 'If',
+        description:
+          '条件が「真」の場合は「真の場合の値」を、条件が「偽」の場合は「偽の場合の値」を返します。入れ子の条件ステートメントがサポートされています。',
+      },
+      ISNULL: {
+        name: 'IsNull',
+        description:
+          '式にデータ (Null) が含まれていない場合に true を返します。条件付きステートメント作成時に条件として使用できます。',
+      },
+      ORDERING: {
+        name: '並び順',
+        description: '所定の式で行を昇順に並べ替えた場合の、各行の位置 (1、2、3…) を返します。',
+        note: '降順に並べ替えるには -1 を掛けます。値が同じ場合は次の式で順序が決まります。すべての式は集計されている必要があります。主に RDOUBLE と RINT の並び順として使用されます。',
+      },
+      RDOUBLE: {
+        name: 'RDOUBLE',
+        description:
+          '集計を R に送信し、それに対して R 式を実行して、行ごとに小数を返します。\nR 式では、args[[1]] が 1 番目の集計、args[[2]] が 2 番目の集計を表し、以降も同様です。コードは行ごとに 1 つの値を返す必要があります。ORDERING(…) で作成した並び順は、行を R に送信する前に並べ替えます。並び順は省略できます。',
+        forms: {
+          '1': 'リサイクル: TRUE の場合はキャッシュされた結果を再利用し、FALSE の場合は R 式を再度実行します。デフォルトは TRUE です。R 式に無作為性が含まれる場合は FALSE を使用します。',
+        },
+      },
+      RINT: {
+        name: 'RINT',
+        description:
+          '集計を R に送信し、それに対して R 式を実行して、行ごとに整数を返します。\nR 式では、args[[1]] が 1 番目の集計、args[[2]] が 2 番目の集計を表し、以降も同様です。コードは行ごとに 1 つの値を返す必要があります。ORDERING(…) で作成した並び順は、行を R に送信する前に並べ替えます。並び順は省略できます。',
+        forms: {
+          '1': 'リサイクル: TRUE の場合はキャッシュされた結果を再利用し、FALSE の場合は R 式を再度実行します。デフォルトは TRUE です。R 式に無作為性が含まれる場合は FALSE を使用します。',
+        },
+      },
+      RSUM: {
+        name: '現在までの合計',
+        description:
+          'メジャーの現在までの合計: ウィジェットの現在の並べ替え順で、各行の値がそれより前の行の値に加算されます。\n「行」に 2 つ以上のディメンションがある場合、合計は外側のディメンションの値ごと (例: 年ごと) に最初から計算し直されます。',
+        forms: {
+          '1': '続行: TRUE の場合、最初から計算し直さずに「行」のすべてのディメンションにわたって加算を続けます。デフォルトは FALSE です。',
+        },
+      },
+    },
     common: {
       cancel: 'キャンセル',
       close: '閉じる',
@@ -932,7 +1602,7 @@ const translation: TranslationDictionary = {
       showLess: '表示を減らす',
       notSet: '未設定',
       noDescription: '説明なし',
-      untitled: '無題',
+      untitled: '（タイトルなし）',
       customFormula: 'カスタム数式',
     },
     editor: {
@@ -977,7 +1647,7 @@ const translation: TranslationDictionary = {
         title: '数式',
         undo: '元に戻す (Ctrl+Z)',
         redo: 'やり直す (Ctrl+Y)',
-        format: '数式を整形 (Shift+Alt+F)',
+        format: '数式を整形',
       },
       status: {
         valid: '有効',
@@ -1023,15 +1693,12 @@ const translation: TranslationDictionary = {
       nextForm: '次の形式',
       formOf: '{{current}} / {{total}}',
       example: '例',
-      valueKind: {
-        number: '数値',
-        boolean: '真または偽',
-      },
     },
     preview: {
       title: '結果のプレビュー',
       placeholder: '数式を入力すると結果が表示されます',
       queryError: '数式を実行できませんでした（データ接続を確認してください）',
+      queryErrorReason: '数式を実行できませんでした: {{reason}}',
       noValues: '数式は値を返しません',
       valueCount_one: '{{count}} 件の値',
       valueCount_few: '{{count}} 件の値',
@@ -1228,7 +1895,19 @@ const translation: TranslationDictionary = {
         loading: '使用箇所を読み込み中',
         loadFailed: 'この数式の使用箇所を読み込めませんでした。',
         notUsed: 'まだ使用されていません。',
-        showAll: '{{total}} 件すべて表示',
+        alerts: 'アラート',
+        hiddenFormulas_one: 'アクセスできない数式 {{count}} 件',
+        hiddenFormulas_few: 'アクセスできない数式 {{count}} 件',
+        hiddenFormulas_many: 'アクセスできない数式 {{count}} 件',
+        hiddenFormulas_other: 'アクセスできない数式 {{count}} 件',
+        hiddenDashboards_one: 'アクセスできないダッシュボード {{count}} 件',
+        hiddenDashboards_few: 'アクセスできないダッシュボード {{count}} 件',
+        hiddenDashboards_many: 'アクセスできないダッシュボード {{count}} 件',
+        hiddenDashboards_other: 'アクセスできないダッシュボード {{count}} 件',
+        hiddenAlerts_one: 'アクセスできないアラート {{count}} 件',
+        hiddenAlerts_few: 'アクセスできないアラート {{count}} 件',
+        hiddenAlerts_many: 'アクセスできないアラート {{count}} 件',
+        hiddenAlerts_other: 'アクセスできないアラート {{count}} 件',
       },
       delete: {
         title: '共有数式を削除',

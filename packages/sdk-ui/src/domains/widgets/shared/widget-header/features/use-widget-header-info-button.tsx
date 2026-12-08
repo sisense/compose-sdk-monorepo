@@ -31,13 +31,12 @@ const noop = () => {};
  * It reads the widget's errors and warnings from context rather than taking them as params: the item
  * renders inside `WidgetContainer`'s error/warning provider, which is where they are collected, so
  * threading them down from the widget component would only duplicate that channel.
+ *
+ * @param props - The dataset name, description, header style options and refresh callback.
+ * @returns The info button; refreshing does nothing when `onRefresh` is unset.
  */
-const InfoButtonContent = ({
-  dataSetName,
-  description,
-  styleOptions,
-  onRefresh,
-}: UseWidgetHeaderInfoButtonParams) => {
+const InfoButtonContent = (props: UseWidgetHeaderInfoButtonParams) => {
+  const { dataSetName, description, styleOptions, onRefresh } = props;
   const { errors, warnings } = useWidgetErrorsAndWarnings();
 
   return (
@@ -66,8 +65,9 @@ const InfoButtonContent = ({
  */
 export const useWidgetHeaderInfoButton = (
   headerConfig: WidgetHeaderConfig | undefined,
-  { dataSetName, description, styleOptions, onRefresh }: UseWidgetHeaderInfoButtonParams,
+  params: UseWidgetHeaderInfoButtonParams,
 ): WidgetHeaderConfig => {
+  const { dataSetName, description, styleOptions, onRefresh } = params;
   const infoButtonItem = useMemo(
     () =>
       asBuiltInHeaderItem({

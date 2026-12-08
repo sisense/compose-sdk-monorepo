@@ -34,6 +34,9 @@ const areaSubtypeToDesignOptions: Record<
 
 /**
  * Pure function to convert LineWidth to numeric value.
+ *
+ * @param lineWidth - The line width option.
+ * @returns The width in pixels: 1 for `thin`, 3 for `bold`, 5 for `thick`.
  */
 const convertLineWidthToNumber = (lineWidth: LineWidth): number => {
   const widthMap: Record<LineWidth['width'], number> = {
@@ -46,6 +49,10 @@ const convertLineWidthToNumber = (lineWidth: LineWidth): number => {
 
 /**
  * Pure function to convert Markers to internal Marker format.
+ *
+ * @param markers - The markers style option.
+ * @returns The internal marker: `filled` maps to `full`, any other fill to `hollow`, and any size
+ *   other than `small` to `large`.
  */
 const convertMarkersToInternal = (markers: Markers): Marker => ({
   enabled: markers.enabled,
@@ -55,6 +62,11 @@ const convertMarkersToInternal = (markers: Markers): Marker => ({
 
 /**
  * Gets base cartesian design options.
+ *
+ * @param styleOptions - The area chart style options.
+ * @param dataOptionsInternal - The internal data options, used to tell whether a right y-axis
+ *   is needed.
+ * @returns The design options shared by all cartesian charts.
  */
 const getBasicCartesianDesignOptions = (
   styleOptions: AreaStyleOptions,
@@ -64,6 +76,10 @@ const getBasicCartesianDesignOptions = (
 
 /**
  * Creates transformer to apply area-specific styles (width and markers).
+ *
+ * @param styleOptions - The area chart style options. `line.width` wins over `lineWidth`, which
+ *   defaults to `thin`.
+ * @returns A transformer that sets `line` and `marker` on the design options.
  */
 const withAreaSpecificStyles =
   (styleOptions: AreaStyleOptions) =>
@@ -84,6 +100,10 @@ const withAreaSpecificStyles =
 
 /**
  * Creates transformer to apply design per series configuration.
+ *
+ * @param styleOptions - The area chart style options, filled in with the defaults.
+ * @param dataOptionsInternal - The internal data options, whose values get one design each.
+ * @returns A transformer that sets `designPerSeries` on the design options.
  */
 const withDesignPerSeries =
   (styleOptions: AreaStyleOptions, dataOptionsInternal: CartesianChartDataOptionsInternal) =>
@@ -105,6 +125,10 @@ const withDesignPerSeries =
 
 /**
  * Creates transformer to apply subtype-specific line type and stack type.
+ *
+ * @param styleOptions - The area chart style options. The subtype defaults to `area/basic`.
+ * @returns A transformer that sets `lineType` (`smooth` for the spline subtypes) and `stackType`
+ *   (`classic`, `stacked` or `stack100`) from the subtype.
  */
 const withSubtypeBasedDesignOptions =
   (styleOptions: AreaStyleOptions) =>
@@ -123,6 +147,9 @@ const withSubtypeBasedDesignOptions =
 
 /**
  * Creates transformer to apply stacking-specific options.
+ *
+ * @param styleOptions - The area chart style options.
+ * @returns A transformer that sets `totalLabels`, hidden and unrotated by default.
  */
 const withStackingOptions =
   (styleOptions: AreaStyleOptions) =>
@@ -133,6 +160,10 @@ const withStackingOptions =
 
 /**
  * Translates AreaStyleOptions to AreaChartDesignOptions using functional composition.
+ *
+ * @param styleOptions - The area chart style options.
+ * @param dataOptionsInternal - The internal data options.
+ * @returns The area chart design options.
  */
 export function translateAreaStyleOptionsToDesignOptions(
   styleOptions: AreaStyleOptions,
@@ -163,6 +194,9 @@ const VALID_AREA_SUBTYPES: readonly string[] = [
 /**
  * Type guard to check if chart style options are valid for area charts
  * Uses functional approach without mutations.
+ *
+ * @param styleOptions - The style options of any chart type.
+ * @returns `true` when there is no subtype, or the subtype is an area subtype.
  */
 export function isAreaStyleOptions(
   styleOptions: ChartStyleOptions,

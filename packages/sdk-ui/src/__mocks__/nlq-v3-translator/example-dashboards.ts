@@ -277,3 +277,305 @@ export const SAMPLE_MULTI_SOURCE_DASHBOARD: DashboardJSON = {
     },
   ],
 };
+
+/** A layout cell for a filter widget: a short, fixed-height control. */
+const filterWidgetCell = (widgetId: string, widthPercentage: number) => ({
+  widgetId,
+  widthPercentage,
+  height: 96,
+});
+
+/**
+ * Filter widgets dashboard — one filter widget per common filter type above a chart they filter.
+ * The Gender chips and the Years calendar start with a selection, held in the dashboard filters on
+ * their attributes; the other widgets start empty. Brand ranks by revenue.
+ */
+export const SAMPLE_ECOMMERCE_DASHBOARD_FILTER_WIDGETS: DashboardJSON = {
+  id: 'dashboard-filter-widgets',
+  title: 'Filter Widgets',
+  defaultDataSource: SAMPLE_ECOMMERCE_DATA_SOURCE_TITLE,
+  config: {
+    toolbar: { visible: true },
+    filtersPanel: { visible: true, collapsedInitially: false },
+  },
+  layoutOptions: {
+    widgetsPanel: {
+      columns: [
+        {
+          widthPercentage: 100,
+          rows: [
+            {
+              cells: [
+                filterWidgetCell('fw-gender', 25),
+                filterWidgetCell('fw-age-range', 25),
+                filterWidgetCell('fw-years', 25),
+                filterWidgetCell('fw-brand-rank', 25),
+              ],
+            },
+            {
+              cells: [filterWidgetCell('fw-time-frame', 50), filterWidgetCell('fw-condition', 50)],
+            },
+            {
+              cells: [
+                { widgetId: 'widget-revenue-by-age', widthPercentage: 60 },
+                { widgetId: 'widget-revenue-by-brand', widthPercentage: 40 },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  },
+  filters: [
+    { function: 'filterFactory.members', args: ['DM.Commerce.Gender', ['Female']] },
+    {
+      function: 'filterFactory.members',
+      args: ['DM.Commerce.Date.Years', ['2013-01-01T00:00:00']],
+    },
+  ],
+  widgets: [
+    {
+      widgetType: 'filter',
+      id: 'fw-gender',
+      title: 'Gender',
+      dataSource: SAMPLE_ECOMMERCE_DATA_SOURCE_TITLE,
+      attribute: 'DM.Commerce.Gender',
+      filterType: 'chips',
+    },
+    {
+      widgetType: 'filter',
+      id: 'fw-age-range',
+      title: 'Age Range',
+      dataSource: SAMPLE_ECOMMERCE_DATA_SOURCE_TITLE,
+      attribute: 'DM.Commerce.Age Range',
+      filterType: 'members',
+      isMultiselect: true,
+    },
+    {
+      widgetType: 'filter',
+      id: 'fw-years',
+      title: 'Years',
+      dataSource: SAMPLE_ECOMMERCE_DATA_SOURCE_TITLE,
+      attribute: 'DM.Commerce.Date.Years',
+      filterType: 'calendar',
+    },
+    {
+      widgetType: 'filter',
+      id: 'fw-brand-rank',
+      title: 'Top Brands by Revenue',
+      dataSource: SAMPLE_ECOMMERCE_DATA_SOURCE_TITLE,
+      attribute: 'DM.Brand.Brand',
+      filterType: 'rank',
+      rankBy: { function: 'measureFactory.sum', args: ['DM.Commerce.Revenue', 'Total Revenue'] },
+    },
+    {
+      widgetType: 'filter',
+      id: 'fw-time-frame',
+      title: 'Time Frame',
+      dataSource: SAMPLE_ECOMMERCE_DATA_SOURCE_TITLE,
+      attribute: 'DM.Commerce.Date.Months',
+      filterType: 'period',
+      showAsChips: true,
+    },
+    {
+      widgetType: 'filter',
+      id: 'fw-condition',
+      title: 'Condition (new or used only)',
+      dataSource: SAMPLE_ECOMMERCE_DATA_SOURCE_TITLE,
+      attribute: 'DM.Commerce.Condition',
+      filterType: 'members',
+      filters: [
+        { function: 'filterFactory.members', args: ['DM.Commerce.Condition', ['New', 'Used']] },
+      ],
+    },
+    {
+      widgetType: 'chart',
+      id: 'widget-revenue-by-age',
+      title: 'Revenue by Age Range',
+      dataSource: SAMPLE_ECOMMERCE_DATA_SOURCE_TITLE,
+      chartType: 'column',
+      dataOptions: {
+        category: ['DM.Commerce.Age Range'],
+        value: [{ function: 'measureFactory.sum', args: ['DM.Commerce.Revenue', 'Total Revenue'] }],
+        breakBy: ['DM.Commerce.Gender'],
+      },
+    },
+    {
+      widgetType: 'chart',
+      id: 'widget-revenue-by-brand',
+      title: 'Revenue by Brand',
+      dataSource: SAMPLE_ECOMMERCE_DATA_SOURCE_TITLE,
+      chartType: 'bar',
+      dataOptions: {
+        category: ['DM.Brand.Brand'],
+        value: [{ function: 'measureFactory.sum', args: ['DM.Commerce.Revenue', 'Total Revenue'] }],
+        breakBy: [],
+      },
+    },
+  ],
+};
+
+/**
+ * Multi-dimension filter widget dashboard — one filter widget holding a row of three labelled
+ * filters, each its own dashboard filter, above a pivot table.
+ */
+export const SAMPLE_ECOMMERCE_DASHBOARD_MULTI_DIMENSION_FILTER_WIDGET: DashboardJSON = {
+  id: 'dashboard-multi-dimension-filter-widget',
+  title: 'Multi-Dimension Filter Widget',
+  defaultDataSource: SAMPLE_ECOMMERCE_DATA_SOURCE_TITLE,
+  config: {
+    toolbar: { visible: true },
+    filtersPanel: { visible: true, collapsedInitially: false },
+  },
+  layoutOptions: {
+    widgetsPanel: {
+      columns: [
+        {
+          widthPercentage: 100,
+          rows: [
+            { cells: [filterWidgetCell('fw-row', 100)] },
+            { cells: [{ widgetId: 'widget-pivot-by-category', widthPercentage: 100 }] },
+          ],
+        },
+      ],
+    },
+  },
+  filters: [{ function: 'filterFactory.members', args: ['DM.Commerce.Condition', ['New']] }],
+  widgets: [
+    {
+      widgetType: 'filter',
+      id: 'fw-row',
+      title: 'Shopper filters',
+      dataSource: SAMPLE_ECOMMERCE_DATA_SOURCE_TITLE,
+      showTitleInViewMode: true,
+      dimensions: [
+        { attribute: 'DM.Commerce.Gender', label: 'Gender', filterType: 'chips' },
+        { attribute: 'DM.Commerce.Age Range', label: 'Age', filterType: 'members' },
+        { attribute: 'DM.Commerce.Condition', label: 'Condition', filterType: 'chips' },
+      ],
+    },
+    {
+      widgetType: 'pivot',
+      id: 'widget-pivot-by-category',
+      title: 'Revenue by Category and Gender',
+      dataSource: SAMPLE_ECOMMERCE_DATA_SOURCE_TITLE,
+      dataOptions: {
+        rows: ['DM.Category.Category'],
+        columns: ['DM.Commerce.Gender'],
+        values: [
+          { function: 'measureFactory.sum', args: ['DM.Commerce.Revenue', 'Total Revenue'] },
+        ],
+      },
+    },
+  ],
+};
+
+/**
+ * Saved dashboard features — what a Fusion dashboard carries beyond widgets and member filters:
+ * an advanced (custom JAQL) dashboard filter, a chart drilled from Age Range into Gender, a pivot
+ * with a calendar drilldown hierarchy, and Jump to Dashboard on the chart and on the pivot's rows.
+ * The Jump to Dashboard targets are placeholders; point them at dashboards on your instance to try
+ * the jump.
+ */
+export const SAMPLE_ECOMMERCE_DASHBOARD_SAVED_FEATURES: DashboardJSON = {
+  id: 'dashboard-saved-features',
+  title: 'Saved Dashboard Features',
+  defaultDataSource: SAMPLE_ECOMMERCE_DATA_SOURCE_TITLE,
+  config: {
+    toolbar: { visible: true },
+    filtersPanel: { visible: true, collapsedInitially: false },
+  },
+  layoutOptions: {
+    widgetsPanel: {
+      columns: [
+        {
+          widthPercentage: 100,
+          rows: [
+            {
+              cells: [
+                { widgetId: 'widget-drilled-chart', widthPercentage: 50 },
+                { widgetId: 'widget-pivot-jtd', widthPercentage: 50 },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  },
+  filters: [
+    {
+      function: 'filterFactory.customFilter',
+      args: ['DM.Brand.Brand', { or: [{ startsWith: 'A' }, { startsWith: 'B' }] }],
+    },
+  ],
+  widgetsOptions: {
+    'widget-drilled-chart': {
+      jtdConfig: {
+        enabled: true,
+        targets: [{ id: 'replace-with-a-dashboard-oid', caption: 'Revenue details' }],
+        interaction: { triggerMethod: 'rightclick', captionPrefix: 'Jump to', showIcon: true },
+        modal: { width: 85, height: 85, measurementUnit: '%' },
+      },
+    },
+    'widget-pivot-jtd': {
+      jtdConfig: {
+        enabled: true,
+        targets: [
+          {
+            dimension: 'DM.Category.Category',
+            location: 'row',
+            targets: [{ id: 'replace-with-a-dashboard-oid', caption: 'Category details' }],
+          },
+        ],
+        interaction: { triggerMethod: 'click' },
+      },
+    },
+  },
+  widgets: [
+    {
+      widgetType: 'chart',
+      id: 'widget-drilled-chart',
+      title: 'Revenue by Age Range, drilled into 25-34',
+      dataSource: SAMPLE_ECOMMERCE_DATA_SOURCE_TITLE,
+      chartType: 'column',
+      dataOptions: {
+        category: ['DM.Commerce.Age Range'],
+        value: [{ function: 'measureFactory.sum', args: ['DM.Commerce.Revenue', 'Total Revenue'] }],
+        breakBy: [],
+      },
+      drilldownOptions: {
+        drilldownPaths: ['DM.Commerce.Gender', 'DM.Commerce.Condition'],
+        drilldownSelections: [
+          {
+            points: [{ categoryValue: '25-34', categoryDisplayValue: '25-34' }],
+            nextDimension: 'DM.Commerce.Gender',
+          },
+        ],
+      },
+    },
+    {
+      widgetType: 'pivot',
+      id: 'widget-pivot-jtd',
+      title: 'Revenue by Category (click a row to jump)',
+      dataSource: SAMPLE_ECOMMERCE_DATA_SOURCE_TITLE,
+      dataOptions: {
+        rows: ['DM.Category.Category'],
+        values: [
+          { function: 'measureFactory.sum', args: ['DM.Commerce.Revenue', 'Total Revenue'] },
+        ],
+      },
+      drilldownOptions: {
+        drilldownPaths: [
+          {
+            title: 'Calendar Hierarchy',
+            levels: [
+              'DM.Commerce.Date.Years',
+              'DM.Commerce.Date.Quarters',
+              'DM.Commerce.Date.Months',
+            ],
+          },
+        ],
+      },
+    },
+  ],
+};

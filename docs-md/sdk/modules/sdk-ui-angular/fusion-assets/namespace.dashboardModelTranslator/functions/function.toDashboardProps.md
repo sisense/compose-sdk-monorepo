@@ -10,13 +10,15 @@ Translates [DashboardModel](../../interface.DashboardModel.md) to [DashboardProp
 
 ## Parameters
 
-| Parameter | Type |
-| :------ | :------ |
-| `dashboardModel` | [`DashboardModel`](../../interface.DashboardModel.md) |
+| Parameter | Type | Description |
+| :------ | :------ | :------ |
+| `dashboardModel` | [`DashboardModel`](../../interface.DashboardModel.md) | The dashboard model to translate, for example one loaded with<br />  [DashboardService.getDashboardModel](../../class.DashboardService.md#getdashboardmodel). Its widgets and filters are carried over only when<br />  the model was loaded with them. |
 
 ## Returns
 
 [`DashboardProps`](../../../interfaces/interface.DashboardProps.md)
+
+The props for the dashboard component, `csdk-dashboard`.
 
 ## Example
 

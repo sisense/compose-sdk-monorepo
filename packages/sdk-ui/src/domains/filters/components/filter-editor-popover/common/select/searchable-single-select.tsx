@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import React, { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -14,21 +13,31 @@ import type { Themable } from '@/infra/contexts/theme-provider/types';
 import { Popper } from '@/shared/components/popper';
 import { DEFAULT_TEXT_COLOR } from '@/shared/const';
 
-import { ArrowDownIcon } from '../../../icons';
-import { SelectField, SelectLabel } from './base';
+import type { Styleable } from '../types';
+import {
+  anchorWidthStyles,
+  SelectAnchor,
+  SelectArrowIcon,
+  SelectField,
+  SelectRoot,
+  SelectValueLabel,
+} from './base';
 import { SingleSelectItem } from './single-select-item';
 import type { SelectItem } from './types';
 import { getSelectedItemsDisplayValue } from './utils';
 
-const Content = styled.div<Themable>`
+const Content = styled('div', {
+  shouldForwardProp: (prop) => prop !== 'anchorWidth',
+})<Themable & { anchorWidth?: number }>`
   max-height: 294px;
   color: ${({ theme }) => theme.general.popover.input.dropdownList.textColor};
   background-color: ${({ theme }) => theme.general.popover.input.dropdownList.backgroundColor};
   border-radius: ${({ theme }) => theme.general.popover.input.dropdownList.cornerRadius};
   box-shadow: ${({ theme }) => theme.general.popover.input.dropdownList.shadow};
+  ${({ anchorWidth }) => anchorWidthStyles(anchorWidth)}
 `;
 
-type SearchableSingleSelectProps<Value> = {
+type SearchableSingleSelectProps<Value> = Styleable & {
   value?: Value;
   items: SelectItem<Value>[];
   width?: number | string;
@@ -38,10 +47,6 @@ type SearchableSingleSelectProps<Value> = {
   showListLoader?: boolean;
   showSearch?: boolean;
   onSearchUpdate?: (searchValue: string) => void;
-  /** Applies inline styles to the select trigger. */
-  fieldStyle?: CSSProperties;
-  /** Sets the trigger-label color when no value is selected. */
-  placeholderColor?: string;
 };
 
 export const StyledSearchInput = styled(SearchInput)<Themable>`
@@ -70,8 +75,7 @@ export function SearchableSingleSelect<Value = unknown>(props: SearchableSingleS
     showSearch = true,
     onSearchUpdate,
     width,
-    fieldStyle,
-    placeholderColor,
+    className,
   } = props;
   const { t } = useTranslation();
   const { themeSettings } = useThemeContext();
@@ -106,8 +110,8 @@ export function SearchableSingleSelect<Value = unknown>(props: SearchableSingleS
 
   return (
     <ClickAwayListener onClickAway={onClose}>
-      <div style={{ width }}>
-        <div style={{ position: 'relative' }}>
+      <SelectRoot width={width} className={className}>
+        <SelectAnchor>
           <SelectField
             ref={selectElementRef}
             focus={open}
@@ -115,28 +119,18 @@ export function SearchableSingleSelect<Value = unknown>(props: SearchableSingleS
             theme={themeSettings}
             title={triggerTitle}
             aria-label="Searchable single-select"
-            style={fieldStyle}
           >
-            <SelectLabel
+            <SelectValueLabel
               theme={themeSettings}
-              style={
-                value !== undefined
-                  ? undefined
-                  : placeholderColor
-                  ? { color: placeholderColor }
-                  : { opacity: '50%' }
-              }
+              isPlaceholder={value === undefined}
               aria-label="Value"
             >
               {`${getSelectedItemsDisplayValue(items, [value]) || placeholder}`}
-            </SelectLabel>
-            <ArrowDownIcon
+            </SelectValueLabel>
+            <SelectArrowIcon
               aria-label="select-icon"
               fill={themeSettings.general.popover.input.textColor || DEFAULT_TEXT_COLOR}
-              style={{
-                minWidth: '24px',
-                transform: `rotate(${open ? 180 : 0}deg)`,
-              }}
+              open={open}
             />
           </SelectField>
           {showSearch && open && (
@@ -150,7 +144,7 @@ export function SearchableSingleSelect<Value = unknown>(props: SearchableSingleS
               aria-label="Value input"
             />
           )}
-        </div>
+        </SelectAnchor>
         <Popper
           open={open}
           anchorEl={selectElementRef.current}
@@ -160,12 +154,7 @@ export function SearchableSingleSelect<Value = unknown>(props: SearchableSingleS
           <ScrollWrapper onScroll={onListScroll}>
             <Content
               theme={themeSettings}
-              style={{
-                minWidth: selectElementRef.current?.clientWidth,
-                maxWidth:
-                  selectElementRef.current?.clientWidth &&
-                  selectElementRef.current?.clientWidth * 2,
-              }}
+              anchorWidth={selectElementRef.current?.clientWidth}
               aria-label="Searchable single-select content"
             >
               {items.map((item, index) => (
@@ -180,7 +169,7 @@ export function SearchableSingleSelect<Value = unknown>(props: SearchableSingleS
             </Content>
           </ScrollWrapper>
         </Popper>
-      </div>
+      </SelectRoot>
     </ClickAwayListener>
   );
 }

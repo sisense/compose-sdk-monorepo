@@ -1,4 +1,5 @@
 import type { AiFormulaResult, FormulaColumn, FunctionEntry } from '../types';
+import { formatSignature } from './function-catalog';
 
 /**
  * Pure prompt construction and response parsing for AI-assisted formula authoring. Kept engine- and
@@ -39,8 +40,9 @@ const formatFunctions = (catalog: FunctionEntry[]): string => {
   if (catalog.length === 0) return '(none provided)';
   return catalog
     .map((f) => {
-      const forms = f.signatures.map((signature) => `${f.name}${signature.params}`).join('  ·  ');
-      return `- ${forms} — ${f.description}`;
+      const forms = f.signatures.map((_, form) => formatSignature(f, form)).join('  ·  ');
+      // A description's own line breaks (QUARTILE's k values) would split the function's line.
+      return `- ${forms} — ${f.description.replace(/\s*\n\s*/g, ' ')}`;
     })
     .join('\n');
 };

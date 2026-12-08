@@ -37,14 +37,17 @@ type ChartTableToggleButtonProps = {
   labels?: ChartTableToggleLabels;
 };
 
-/** Header icon that switches a chart between its original type and Table. */
-export function ChartTableToggleButton({
-  pressed,
-  onPressedChange,
-  disabled = false,
-  disabledTitle,
-  labels,
-}: ChartTableToggleButtonProps) {
+/**
+ * Header icon that switches a chart between its original type and Table.
+ *
+ * @param props - Whether the table view is on (`pressed`) and the callback that flips it, whether
+ *   the button is disabled and the native title shown then, and optional labels (the translated
+ *   defaults otherwise).
+ * @returns The icon button with a tooltip naming the view it switches to, or, while disabled, the
+ *   button wrapped in a `span` that carries the native `title`.
+ */
+export function ChartTableToggleButton(props: ChartTableToggleButtonProps) {
+  const { pressed, onPressedChange, disabled = false, disabledTitle, labels } = props;
   const { t } = useTranslation();
   const { themeSettings } = useThemeContext();
   const iconColor = themeSettings.widget.header.titleTextColor;

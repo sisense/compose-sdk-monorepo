@@ -8,6 +8,8 @@
 // Dashboard change event for FilterWidget date-granularity changes (referenced
 // by the public DashboardChangeEvent union).
 export type {
+  DashboardFiltersPanelPendingChangesChangedEvent,
+  DashboardFiltersPanelUpdateOnEveryChangeChangedEvent,
   DashboardWidgetDateLevelChangedEvent,
   DashboardWidgetsAddedEvent,
   DashboardWidgetUpdatedEvent,

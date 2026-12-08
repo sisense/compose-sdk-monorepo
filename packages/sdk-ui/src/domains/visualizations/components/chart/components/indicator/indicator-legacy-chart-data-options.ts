@@ -20,6 +20,7 @@ import type { AllowedIndicatorColoringTypes } from './indicator-legacy-chart-opt
 import { getValueColorOptions } from './indicator-legacy-chart-options/override-with-value-color';
 import type { LegacyIndicatorChartTypes } from './types';
 
+/** The indicator data in the shape the legacy canvas renderer reads. */
 export type IndicatorLegacyChartDataOptions = ReturnType<typeof createLegacyChartDataOptions>;
 
 const getValueCustomBackgroundColor = (
@@ -45,6 +46,11 @@ const toThreshold = (expression: string): number =>
 /**
  * Builds the gauge dial segments, renaming each threshold to the `data` key the legacy renderer
  * reads.
+ *
+ * @param chartData - The indicator chart data, whose color condition values resolve the thresholds.
+ * @param dataOptions - The indicator data options, whose value measure carries the color options.
+ * @returns The segments with a finite threshold, or `undefined` when the value is not colored by
+ *   conditions or none of its thresholds is a number.
  */
 const getValueConditions = (
   chartData: IndicatorChartData,
@@ -80,6 +86,19 @@ function usableBound(bound: number | undefined, fallback: number): number {
   return typeof bound === 'number' && Number.isFinite(bound) ? bound : fallback;
 }
 
+/**
+ * Converts the indicator chart data and design options into the data object the legacy canvas
+ * renderer draws: chart type and skin, title, min and max bounds, value and secondary value with
+ * their display texts, the value color or gauge segments, and which components are shown.
+ *
+ * Unusable min and max bounds fall back to 0 and 100.
+ *
+ * @param chartData - The indicator chart data.
+ * @param chartDesignOptions - The indicator design options: type, skin and components.
+ * @param dataOptions - The indicator data options, which give each field its number format and
+ *   the value its color.
+ * @returns The legacy renderer's data object.
+ */
 export const createLegacyChartDataOptions = (
   chartData: IndicatorChartData,
   chartDesignOptions: IndicatorChartDesignOptions,
@@ -161,6 +180,12 @@ const defaultIndicatorData = {
 /**
  * Returns the text an indicator field is rendered with. Availability is checked before the text, so
  * an unavailable value is never displayed as whatever text arrived with it.
+ *
+ * @param value - The field's value: `undefined` when the field is absent, NaN when unavailable.
+ * @param formatConfig - The number format applied when no text came with the value.
+ * @param text - The display text that came with the value, if any.
+ * @returns An empty string for an absent field, the not-available text for an unavailable one,
+ *   otherwise the given text or the formatted value.
  */
 function getValueText(
   value: undefined | number,

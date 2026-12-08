@@ -12,12 +12,12 @@ const ICON_SIZE = 24;
 
 /**
  * Table glyph shown while the visualization is a chart ("Switch to Table").
+ *
+ * @param iconProps - Optional class name, color and size; the size defaults to 24 by 24 pixels.
+ * @returns The decorative SVG, hidden from assistive technology.
  */
-export function SwitchToTableIcon({
-  width = ICON_SIZE,
-  height = ICON_SIZE,
-  ...props
-}: ChartTableToggleIconProps) {
+export function SwitchToTableIcon(iconProps: ChartTableToggleIconProps) {
+  const { width = ICON_SIZE, height = ICON_SIZE, ...props } = iconProps;
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -38,12 +38,12 @@ export function SwitchToTableIcon({
 
 /**
  * Chart glyph shown while the visualization is a table ("Switch to Chart").
+ *
+ * @param iconProps - Optional class name, color and size; the size defaults to 24 by 24 pixels.
+ * @returns The decorative SVG, hidden from assistive technology.
  */
-export function SwitchToChartIcon({
-  width = ICON_SIZE,
-  height = ICON_SIZE,
-  ...props
-}: ChartTableToggleIconProps) {
+export function SwitchToChartIcon(iconProps: ChartTableToggleIconProps) {
+  const { width = ICON_SIZE, height = ICON_SIZE, ...props } = iconProps;
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"

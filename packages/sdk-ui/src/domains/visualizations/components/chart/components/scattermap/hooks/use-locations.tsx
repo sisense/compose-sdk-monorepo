@@ -29,6 +29,17 @@ function decodeNotSupportedLocationName(name: string, encodedWordsMap: EncodedWo
   return encodedWordsMap[name.toLowerCase()] || name;
 }
 
+/**
+ * Resolves the coordinates of the scattermap locations through the geocoding service.
+ *
+ * When any location already has coordinates, the locations are returned as they are, without a
+ * request. A response for locations that have since changed is dropped, and names the service has
+ * no coordinates for are logged as a warning.
+ *
+ * @param locations - The locations to place on the map.
+ * @param locationLevel - The geo level the names are at, passed on to the service.
+ * @returns The locations with the coordinates found; empty until the first response arrives.
+ */
 export const useLocations = (
   locations: ScattermapChartLocation[],
   locationLevel: ScattermapLocationLevel,

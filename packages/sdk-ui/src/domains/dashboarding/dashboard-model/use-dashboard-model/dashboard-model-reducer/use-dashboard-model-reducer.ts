@@ -9,6 +9,7 @@ import type { ContextfulTransformer } from '@/shared/utils/utility-types/transfo
 import type { UseDashboardModelInternalAction, UseDashboardModelState } from './types.js';
 import { UseDashboardModelActionType, UseDashboardModelActionTypeInternal } from './types.js';
 import { appendWidgetToFirstCell, parseAddWidgetPayload } from './utils.js';
+import { withFilterWidgetUpdate } from './with-filter-widget-update.js';
 
 /**
  * Deep-merges a partial `styleOptions` subtree into the widget's existing
@@ -61,6 +62,7 @@ function applyWidgetPropsUpdate(widget: WidgetModel, update: WidgetPropsUpdate):
     withStyleOptions(update.styleOptions),
     withCustomOptions(update.customOptions),
     withTitle(update.title),
+    withFilterWidgetUpdate(update.filterWidget),
   )(widget);
 }
 
@@ -101,6 +103,14 @@ export function dashboardReducer(
         layoutOptions: {
           ...(state as DashboardModel).layoutOptions,
           widgetsPanel: action.payload,
+        },
+      };
+    case UseDashboardModelActionType.UPDATE_ON_EVERY_CHANGE_UPDATE:
+      return {
+        ...(state as DashboardModel),
+        settings: {
+          ...(state as DashboardModel).settings,
+          autoUpdateOnFiltersChange: action.payload,
         },
       };
     case UseDashboardModelActionType.WIDGETS_DELETE:

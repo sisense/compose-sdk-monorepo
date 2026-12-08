@@ -6,4 +6,4 @@ title: RangeChartType
 
 > **RangeChartType**: `"arearange"`
 
-AreaRange chart types
+AreaRange chart types.

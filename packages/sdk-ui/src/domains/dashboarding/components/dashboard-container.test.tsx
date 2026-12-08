@@ -1,5 +1,6 @@
 import { filterFactory } from '@sisense/sdk-data';
 import { fireEvent, render } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { MockedSisenseContextProvider } from '@/__test-helpers__';
 import { revealWidget } from '@/domains/dashboarding/reveal-widget/reveal-widget.js';
@@ -32,6 +33,7 @@ vi.mock('@/domains/filters', () => {
       <div
         data-testid="filter-panel"
         data-tile-props-guids={Object.keys(props.filterTilePropsMap ?? {}).join(',')}
+        data-update-on-every-change={String(props.updateOnEveryChange?.value)}
       >
         <button
           data-testid="filter-panel-button"
@@ -57,7 +59,9 @@ vi.mock('@/domains/widgets/components/widget', () => ({
         <button data-testid="link-c1" onClick={() => props.widgetLinks?.onWidgetLinkClick('c1')} />
       </div>
     ) : (
-      <div data-testid="widget">{props.id}</div>
+      <div data-testid="widget" data-widget-type={props.widgetType}>
+        {props.id}
+      </div>
     ),
 }));
 
@@ -124,6 +128,85 @@ describe('DashboardContainer', () => {
     );
 
     expect(getByTestId('filter-panel')).toHaveAttribute('data-tile-props-guids', 'filter-guid');
+  });
+
+  describe('filter changes waiting to be applied', () => {
+    const renderContainer = (
+      props: Partial<React.ComponentProps<typeof DashboardContainer>> = {},
+    ) =>
+      render(
+        <MockedSisenseContextProvider>
+          <DashboardContainer
+            title="Test Dashboard"
+            editMode={false}
+            layoutOptions={{}}
+            config={{}}
+            widgets={[]}
+            filters={[]}
+            onFiltersChange={vi.fn()}
+            onLayoutChange={vi.fn()}
+            filterPanelCollapsed={false}
+            onFilterPanelCollapsedChange={vi.fn()}
+            {...props}
+          />
+        </MockedSisenseContextProvider>,
+      );
+
+    const widgets = [
+      { id: 'chart-1', widgetType: 'chart' },
+      { id: 'filter-1', widgetType: 'filter' },
+      { id: 'filter-2', widgetType: 'filter' },
+      { id: 'text-1', widgetType: 'text' },
+    ] as unknown as WidgetProps[];
+    const coverOf = (container: HTMLElement, widgetId: string) =>
+      container
+        .querySelector(`[data-widget-id="${widgetId}"]`)
+        ?.querySelector('[data-testid="widget-pending-changes-cover"]');
+
+    it('shows neither the update ball nor a cover when nothing is pending', () => {
+      const { queryByTestId } = renderContainer({ widgets });
+
+      expect(queryByTestId('dashboard-update-ball')).not.toBeInTheDocument();
+      expect(queryByTestId('widget-pending-changes-cover')).not.toBeInTheDocument();
+    });
+
+    it('offers the update ball while changes are pending', async () => {
+      const user = userEvent.setup();
+      const onApplyPendingFilters = vi.fn();
+      const { getByTestId } = renderContainer({ widgets, onApplyPendingFilters });
+
+      await user.click(getByTestId('dashboard-update-ball'));
+
+      expect(onApplyPendingFilters).toHaveBeenCalledOnce();
+    });
+
+    it.each([
+      ['view', false],
+      ['edit', true],
+    ])(
+      'in %s mode covers each widget but the filter widgets while changes are pending',
+      (_, editMode) => {
+        const { container, queryAllByTestId } = renderContainer({
+          widgets,
+          editMode,
+          onApplyPendingFilters: vi.fn(),
+        });
+
+        expect(coverOf(container, 'chart-1')).toBeInTheDocument();
+        expect(coverOf(container, 'text-1')).toBeInTheDocument();
+        expect(coverOf(container, 'filter-1')).not.toBeInTheDocument();
+        expect(coverOf(container, 'filter-2')).not.toBeInTheDocument();
+        expect(queryAllByTestId('widget-pending-changes-cover')).toHaveLength(2);
+      },
+    );
+
+    it('hands the switch to the filters panel', () => {
+      const { getByTestId } = renderContainer({
+        updateOnEveryChange: { value: false, onChange: vi.fn() },
+      });
+
+      expect(getByTestId('filter-panel')).toHaveAttribute('data-update-on-every-change', 'false');
+    });
   });
 
   it('should render without header and filters panel', () => {

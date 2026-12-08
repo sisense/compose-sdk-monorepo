@@ -16,6 +16,11 @@ export type { PreactComponent };
 /**
  * Wraps an Angular component class in a Preact component that drives the Angular component's
  * lifecycle — created once on mount, updated in place on props change, destroyed on unmount.
+ *
+ * @param component - The Angular component class to render.
+ * @param dynamicRenderer - The renderer that creates the Angular component instances.
+ * @returns A new Preact component that renders `component` with the props it receives. Each call
+ *   returns a new function, so callers cache it to keep a stable component identity.
  */
 function wrapInPreactComponent<Props>(
   component: Type<Props>,
@@ -51,13 +56,16 @@ function wrapInPreactComponent<Props>(
 @Injectable({ providedIn: 'root' })
 export class ComponentTranslator {
   /**
-   * Angular component -> its Preact counterpart. Holds both the Preact wrapper created for an
-   * Angular component and the original Preact component behind a Preact-backed Angular wrapper.
+   * Maps an Angular component to its Preact counterpart. Holds both the Preact wrapper created for
+   * an Angular component and the original Preact component behind a Preact-backed Angular wrapper.
    * Values are stored type-erased; each generic method re-applies its own `Props`.
    */
   private readonly preactComponents = new WeakMap<object, PreactComponent<never>>();
 
-  /** Preact component -> its Angular counterpart. The exact mirror of {@link preactComponents}. */
+  /**
+   * Maps a Preact component to its Angular counterpart. The exact mirror of
+   * {@link ComponentTranslator.preactComponents}.
+   */
   private readonly angularComponents = new WeakMap<object, Type<never>>();
 
   constructor(private dynamicRenderer: DynamicRenderer) {}
@@ -65,8 +73,12 @@ export class ComponentTranslator {
   /**
    * Translates an Angular component into a Preact component.
    *
-   * An Angular component produced by {@link fromPreactComponent} is unwrapped back to the Preact
-   * component it stands for, rather than being wrapped a second time.
+   * An Angular component produced by {@link ComponentTranslator.fromPreactComponent} is unwrapped
+   * back to the Preact component it stands for, rather than being wrapped a second time.
+   *
+   * @param component - The Angular component class to translate.
+   * @returns The Preact component that renders it; the same instance on every call for the same
+   *   class.
    */
   toPreactComponent<Props>(component: Type<Props>): PreactComponent<Props> {
     const known = this.preactComponents.get(component);
@@ -83,10 +95,15 @@ export class ComponentTranslator {
   /**
    * Translates a Preact component into an Angular component type.
    *
-   * A Preact wrapper produced by {@link toPreactComponent} is unwrapped back to the Angular
-   * component class it renders. Any other Preact component is wrapped in a Preact-backed Angular
-   * wrapper that stands for it, which `DynamicRenderer` knows how to render — so consumers can
-   * reorder it, remove it, pass it back to the SDK, or hand it to the SDK's renderer.
+   * A Preact wrapper produced by {@link ComponentTranslator.toPreactComponent} is unwrapped back to
+   * the Angular component class it renders. Any other Preact component is wrapped in a
+   * Preact-backed Angular wrapper that stands for it, which `DynamicRenderer` knows how to render —
+   * so consumers can reorder it, remove it, pass it back to the SDK, or hand it to the SDK's
+   * renderer.
+   *
+   * @param component - The Preact component to translate.
+   * @returns The Angular component type that stands for it; the same instance on every call for
+   *   the same component.
    */
   fromPreactComponent<Props>(component: PreactComponent<Props>): Type<Props> {
     const known = this.angularComponents.get(component);
@@ -100,7 +117,12 @@ export class ComponentTranslator {
     return wrapped;
   }
 
-  /** Records a translated pair so either direction resolves it, in either order. */
+  /**
+   * Records a translated pair so either direction resolves it, in either order.
+   *
+   * @param angularComponent - The Angular side of the pair.
+   * @param preactComponent - The Preact side of the pair.
+   */
   private register<Props>(
     angularComponent: Type<Props>,
     preactComponent: PreactComponent<Props>,

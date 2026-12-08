@@ -61,6 +61,15 @@ function formatCategoricalDatetimeLabel(
   return dateFormatter(date, format);
 }
 
+/**
+ * Applies the number formats of a two-category cartesian chart to its axis labels: the inner
+ * category (`x[1]`) formats the x-axis categories and the outer one (`x[0]`) formats the plot band
+ * labels. Only numeric categories are formatted. Other charts are returned as they are.
+ *
+ * @param dataOptions - The chart's internal data options.
+ * @param categoryIndexMapPlotBands - The categories, index map and plot bands to format.
+ * @returns The same structure with formatted category and plot band labels.
+ */
 export const applyNumberFormatToPlotBands = (
   dataOptions: ChartDataOptionsInternal,
   categoryIndexMapPlotBands: CategoryIndexMapPlotBands,
@@ -100,8 +109,10 @@ export const applyNumberFormatToPlotBands = (
  * When no X columns on a chart and it's not stacked the x-axis categories are taken from
  * Y column titles.
  *
- * @param dataOptions -.
- * @param designOptions -.
+ * @param dataOptions - The chart's internal data options.
+ * @param designOptions - The chart's design options, for the stack type.
+ * @returns `true` when the chart has only value columns (and maybe a break by) and is not
+ *   stacked.
  */
 const takeCategoriesFromYColumns = (
   dataOptions: CartesianChartDataOptionsInternal,
@@ -118,7 +129,8 @@ const takeCategoriesFromYColumns = (
  * For more than two xAxisCount is not allowed by UI
  * however code below treats this as single XAxis.
  *
- * @param data -.
+ * @param data - The chart data.
+ * @returns `true` unless the chart has two x-axes and at least one x value.
  */
 const takeCategoriesFromXValues = (data: ChartData): boolean => {
   const { xValues, xAxisCount } = data as CartesianChartData;
@@ -143,11 +155,13 @@ const noPlotBandsSection = (
  * indexMap - tic index to xValue index
  * plotBands - information to create plot bands for X2 axis.
  *
- * @param data -.
- * @param dataOptions -.
- * @param designOptions -.
- * @param continuousDatetimeXAxis -.
- * @param dateFormatter - When set, formats datetime x1/x2 labels from raw values (dual categorical axes).
+ * @param data - The chart data.
+ * @param dataOptions - The chart's internal data options.
+ * @param designOptions - The chart's design options.
+ * @param continuousDatetimeXAxis - Whether the x-axis is a continuous datetime axis.
+ * @param dateFormatter - When set, formats datetime x1/x2 labels from raw values (dual
+ *   categorical axes).
+ * @returns The x-axis categories, the tick-to-x-value index map and the x2 plot bands.
  */
 export const getCategoriesIndexMapAndPlotBands = (
   data: ChartData,

@@ -41,6 +41,14 @@ import {
 type FormatterFn = (value: any) => string;
 
 // todo: move all formatters related logic into a single place
+/**
+ * Creates a function that formats a value of a data option as display text. Numbers use the
+ * data option's number format, dates its date format (or the default for its granularity), and
+ * anything else is converted to a string.
+ *
+ * @param dataOption - The data option whose values are formatted.
+ * @returns A formatter that returns an empty string for `undefined`.
+ */
 export function createFormatter(dataOption: StyledColumn | StyledMeasureColumn) {
   const type = 'type' in dataOption.column ? dataOption.column.type : 'numeric';
   let formatter: FormatterFn = (value: number | string | Date) => `${value}`;
@@ -68,6 +76,14 @@ export function createFormatter(dataOption: StyledColumn | StyledMeasureColumn) 
   };
 }
 
+/**
+ * Builds the metadata part of a data point entry: the data option, its location when given, and
+ * its column as `attribute` when the column is an attribute.
+ *
+ * @param dataOption - The data option the entry is for.
+ * @param dataOptionLocation - Where the data option sits in the chart's data options. Optional.
+ * @returns The metadata fields to spread into a data point entry.
+ */
 export function getDataPointMetadata(
   dataOption: StyledColumn | StyledMeasureColumn,
   dataOptionLocation?: DataOptionLocation,
@@ -484,6 +500,12 @@ type SankeyHighchartsPoint = HighchartsPoint & {
  * A Highcharts Sankey point is either a node (isNode=true, with .id/.name/.sum)
  * or a link (isNode=false/undefined, with .fromNode/.toNode/.weight).
  * We map the clicked node name to a category entry so callers can build filters.
+ *
+ * @param point - The clicked Highcharts Sankey point, a node or a link.
+ * @param dataOptions - The internal Sankey data options.
+ * @returns For a node, a data point with the node's total as the value, a category entry for its
+ *   stage and a value entry. For a link, a data point with its weight as the value and entries for
+ *   both ends and the value.
  */
 const getSankeyDataPoint = (
   point: HighchartsPoint,
@@ -569,6 +591,14 @@ const getSankeyDataPoint = (
   };
 };
 
+/**
+ * Builds the SDK data point of a Highcharts point, for data point event handlers. The Highcharts
+ * chart type picks the builder; types without their own builder use the cartesian one.
+ *
+ * @param point - The Highcharts point.
+ * @param dataOptions - The chart's internal data options.
+ * @returns The data point, with entries for its categories, values and break-by values.
+ */
 export function getDataPoint(
   point: HighchartsPoint,
   dataOptions: ChartDataOptionsInternal,

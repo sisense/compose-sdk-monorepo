@@ -1,6 +1,12 @@
 import type Highcharts from '@sisense/sisense-charts';
 
-import type { SparklinePoint } from './sparkline-options.js';
+import { isHandledBySparkline } from './sparkline-handled-events.js';
+import type {
+  SparklinePoint,
+  SparklinePointEventHandler,
+  SparklinePointEventSource,
+  SparklinePointEventType,
+} from './sparkline-options.js';
 import { buildSparklineOptions, withIsolatedPointMarkers } from './sparkline-options.js';
 
 // Every point here is connected to at least one neighbor (the interior null only breaks the line
@@ -334,6 +340,284 @@ describe('buildSparklineOptions', () => {
       const options = buildSparklineOptions(points, 'line', '#123456');
       expect(options.chart?.width).toBeUndefined();
       expect(options.chart?.height).toBeUndefined();
+    });
+  });
+});
+
+describe('buildSparklineOptions point events', () => {
+  type PointEventFn = (this: unknown, event: unknown) => void;
+
+  /** Reads the series-level point event handler Highcharts would call, failing loudly if unset. */
+  const pointHandlerOf = (options: Highcharts.Options, name: 'click' | 'contextmenu') => {
+    const events = options.plotOptions?.series?.point?.events as
+      | Record<string, PointEventFn | undefined>
+      | undefined;
+    const handler = events?.[name];
+    if (!handler) {
+      throw new Error(`Expected a ${name} point handler`);
+    }
+    return handler;
+  };
+
+  /**
+   * Spies on a native event's `stopPropagation`/`preventDefault`, still calling through.
+   *
+   * @param event - The native event to spy on.
+   * @returns The event and its spies.
+   */
+  const withSpies = <E extends Event>(event: E) => {
+    const nativeEvent: Event = event;
+    return {
+      event,
+      spies: {
+        stopPropagation: vi.spyOn(nativeEvent, 'stopPropagation'),
+        preventDefault: vi.spyOn(nativeEvent, 'preventDefault'),
+      },
+    };
+  };
+
+  /** Highcharts' point event object: the native event, extended in place with `point`. */
+  const fakePointEvent = (index: number, type: 'click' | 'contextmenu' = 'click') =>
+    withSpies(
+      Object.assign(new MouseEvent(type, { bubbles: true, cancelable: true }), {
+        point: { index },
+      }),
+    );
+
+  /** An event source over fixed points and handlers, as `KpiSparkline` builds one over its props. */
+  const sourceOf = (
+    handlers: Partial<Record<SparklinePointEventType, SparklinePointEventHandler>>,
+    sourcePoints: readonly SparklinePoint[] = points,
+  ): SparklinePointEventSource => ({
+    handlerFor: (type) => handlers[type],
+    pointAt: (index) => sourcePoints[index],
+  });
+
+  it('wires no point events and no pointer cursor without an event source', () => {
+    const options = buildSparklineOptions(points, 'line', '#123456');
+
+    expect(options.plotOptions?.series?.point).toBeUndefined();
+    expect(options.plotOptions?.series?.cursor).toBeUndefined();
+  });
+
+  it('forwards a click with the clicked point, marking it handled while letting it propagate', () => {
+    const onClick = vi.fn();
+    const options = buildSparklineOptions(
+      points,
+      'line',
+      '#123456',
+      {},
+      undefined,
+      sourceOf({ click: onClick }),
+    );
+    const { event, spies } = fakePointEvent(1);
+
+    pointHandlerOf(options, 'click').call(undefined, event);
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onClick).toHaveBeenCalledWith(points[1], event);
+    expect(isHandledBySparkline(event)).toBe(true);
+    expect(spies.stopPropagation).not.toHaveBeenCalled();
+    expect(spies.preventDefault).not.toHaveBeenCalled();
+    expect(options.plotOptions?.series?.cursor).toBe('pointer');
+  });
+
+  it('forwards a context menu, suppressing the native menu while letting it propagate', () => {
+    const onContextMenu = vi.fn();
+    const options = buildSparklineOptions(
+      points,
+      'column',
+      '#123456',
+      {},
+      undefined,
+      sourceOf({ contextmenu: onContextMenu }),
+    );
+    const { event, spies } = fakePointEvent(4, 'contextmenu');
+
+    pointHandlerOf(options, 'contextmenu').call(undefined, event);
+
+    expect(onContextMenu).toHaveBeenCalledTimes(1);
+    expect(onContextMenu).toHaveBeenCalledWith(points[4], event);
+    expect(spies.preventDefault).toHaveBeenCalled();
+    expect(isHandledBySparkline(event)).toBe(true);
+    expect(spies.stopPropagation).not.toHaveBeenCalled();
+  });
+
+  it('wires both events even with one handler, since Highcharts adopts point events only once', () => {
+    const options = buildSparklineOptions(
+      points,
+      'line',
+      '#123456',
+      {},
+      undefined,
+      sourceOf({ click: vi.fn() }),
+    );
+
+    expect(pointHandlerOf(options, 'click')).toBeTypeOf('function');
+    expect(pointHandlerOf(options, 'contextmenu')).toBeTypeOf('function');
+  });
+
+  it('leaves an event untouched for the card when no handler is current for its type', () => {
+    const options = buildSparklineOptions(
+      points,
+      'line',
+      '#123456',
+      {},
+      undefined,
+      sourceOf({ click: vi.fn() }),
+    );
+    const { event, spies } = fakePointEvent(1, 'contextmenu');
+
+    pointHandlerOf(options, 'contextmenu').call(undefined, event);
+
+    expect(isHandledBySparkline(event)).toBe(false);
+    expect(spies.stopPropagation).not.toHaveBeenCalled();
+    expect(spies.preventDefault).not.toHaveBeenCalled();
+  });
+
+  it('resolves the handler and the point when the event fires, not when the options are built', () => {
+    // Highcharts keeps the listeners of the first build a point fired an event with, and updates
+    // the chart in place, so a later build's points and handlers must reach the earlier listener.
+    const firstClick = vi.fn();
+    const latest: { handlers: { click?: SparklinePointEventHandler }; points: SparklinePoint[] } = {
+      handlers: { click: firstClick },
+      points,
+    };
+    const source: SparklinePointEventSource = {
+      handlerFor: (type) => (type === 'click' ? latest.handlers.click : undefined),
+      pointAt: (index) => latest.points[index],
+    };
+    const firstBuild = buildSparklineOptions(points, 'line', '#123456', {}, undefined, source);
+
+    const refreshedPoints: SparklinePoint[] = [{ x: 1, y: 999 }];
+    const refreshedClick = vi.fn();
+    latest.handlers = { click: refreshedClick };
+    latest.points = refreshedPoints;
+    const { event } = fakePointEvent(0);
+    pointHandlerOf(firstBuild, 'click').call(undefined, event);
+
+    expect(firstClick).not.toHaveBeenCalled();
+    expect(refreshedClick).toHaveBeenCalledWith(refreshedPoints[0], event);
+  });
+
+  it('leaves an event untouched when its point index is outside the drawn points', () => {
+    const onClick = vi.fn();
+    const options = buildSparklineOptions(
+      points,
+      'line',
+      '#123456',
+      {},
+      undefined,
+      sourceOf({ click: onClick }),
+    );
+    const { event, spies } = fakePointEvent(99);
+
+    pointHandlerOf(options, 'click').call(undefined, event);
+
+    expect(onClick).not.toHaveBeenCalled();
+    expect(isHandledBySparkline(event)).toBe(false);
+    expect(spies.stopPropagation).not.toHaveBeenCalled();
+  });
+
+  describe('clicks on the plot area away from the series', () => {
+    type PlotClickFn = (this: unknown, event: unknown) => void;
+
+    /** Reads the chart-level click listener Highcharts calls for a plot click off the series. */
+    const plotClickListenerOf = (options: Highcharts.Options) => {
+      const listener = options.chart?.events?.click as PlotClickFn | undefined;
+      if (!listener) {
+        throw new Error('Expected a chart click listener');
+      }
+      return listener;
+    };
+
+    /**
+     * A plot click as the `@sisense/sisense-charts` build reports it, for either button: the native
+     * event itself.
+     */
+    const fakePlotEvent = (type: 'click' | 'contextmenu') =>
+      withSpies(new MouseEvent(type, { bubbles: true, cancelable: true }));
+
+    it.each(['line', 'spline', 'area'] as const)(
+      'reports a %s plot click as a click on the point the tooltip shows',
+      (chartType) => {
+        const onClick = vi.fn();
+        const options = buildSparklineOptions(
+          points,
+          chartType,
+          '#123456',
+          {},
+          undefined,
+          sourceOf({ click: onClick }),
+        );
+        const { event, spies } = fakePlotEvent('click');
+
+        plotClickListenerOf(options).call({ hoverPoint: { index: 3 } }, event);
+
+        expect(onClick).toHaveBeenCalledTimes(1);
+        expect(onClick).toHaveBeenCalledWith(points[3], event);
+        expect(isHandledBySparkline(event)).toBe(true);
+        expect(spies.stopPropagation).not.toHaveBeenCalled();
+        expect(spies.preventDefault).not.toHaveBeenCalled();
+      },
+    );
+
+    it('reports a plot right-click as a context menu on the point the tooltip shows', () => {
+      // The `@sisense/sisense-charts` build routes a right-click through the same chart-level
+      // click event, keeping the native event's type.
+      const onContextMenu = vi.fn();
+      const options = buildSparklineOptions(
+        points,
+        'area',
+        '#123456',
+        {},
+        undefined,
+        sourceOf({ contextmenu: onContextMenu }),
+      );
+      const { event, spies } = fakePlotEvent('contextmenu');
+
+      plotClickListenerOf(options).call({ hoverPoint: { index: 1 } }, event);
+
+      expect(onContextMenu).toHaveBeenCalledWith(points[1], event);
+      expect(spies.preventDefault).toHaveBeenCalled();
+      expect(isHandledBySparkline(event)).toBe(true);
+      expect(spies.stopPropagation).not.toHaveBeenCalled();
+    });
+
+    it('leaves a plot click to the card when no point is hovered', () => {
+      const onClick = vi.fn();
+      const options = buildSparklineOptions(
+        points,
+        'line',
+        '#123456',
+        {},
+        undefined,
+        sourceOf({ click: onClick }),
+      );
+      const { event, spies } = fakePlotEvent('click');
+
+      plotClickListenerOf(options).call({ hoverPoint: null }, event);
+
+      expect(onClick).not.toHaveBeenCalled();
+      expect(isHandledBySparkline(event)).toBe(false);
+      expect(spies.stopPropagation).not.toHaveBeenCalled();
+    });
+
+    it('leaves a click between columns to the card, since a column is hit only on its bar', () => {
+      const options = buildSparklineOptions(
+        points,
+        'column',
+        '#123456',
+        {},
+        undefined,
+        sourceOf({ click: vi.fn() }),
+      );
+
+      expect(options.chart?.events).toBeUndefined();
+    });
+
+    it('wires no chart click listener without an event source', () => {
+      expect(buildSparklineOptions(points, 'line', '#123456').chart?.events).toBeUndefined();
     });
   });
 });

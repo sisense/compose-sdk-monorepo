@@ -7,6 +7,7 @@ import { DEFAULT_COLOR } from '../../../../domains/visualizations/core/chart-dat
 import { getUniformColorOptionsFromString } from '../../../../domains/visualizations/core/chart-data-options/coloring/uniform-coloring.js';
 import { getPaletteColor } from '../../../../domains/visualizations/core/chart-data-options/coloring/utils.js';
 import type {
+  DataColorCondition,
   DataColorOptions,
   RangeDataColorOptions,
 } from '../../../../domains/visualizations/core/chart-data/data-coloring/index.js';
@@ -21,7 +22,13 @@ import type {
 } from './types.js';
 
 /**
- * Infers the range mode based on the provided colors and palette.
+ * Infers the range mode based on the provided colors and palette: a color that equals the default
+ * or the color derived from the palette counts as automatic.
+ *
+ * @param options - The range color options to inspect.
+ * @param paletteColors - The palette the automatic colors derive from; its first color is the base.
+ * @returns `'auto'` when both colors are automatic, `'min'` or `'max'` when only that end is
+ *   custom, or `'both'` when both ends are custom.
  */
 const inferRangeMode = (
   options: RangeDataColorOptions,
@@ -40,6 +47,15 @@ const inferRangeMode = (
   return 'both';
 };
 
+/**
+ * Converts a Fusion range color format into range color options. Missing min and max colors
+ * derive from the first palette color. Explicit min, mid and max values are kept only when the
+ * mode is not `'auto'` and the value parses to a non-zero number.
+ *
+ * @param format - The Fusion range color format.
+ * @param paletteColors - The palette the default colors derive from.
+ * @returns The range color options for the data option.
+ */
 const createRangeDataColorOptions = (
   format: PanelColorFormatRange,
   paletteColors?: Color[],
@@ -137,6 +153,15 @@ const createValueColorCondition = (condition: PanelColorFormatCondition) => {
   return { color, operator, expression: condition.expression };
 };
 
+/**
+ * Converts a Fusion panel item color format into Compose SDK data color options.
+ *
+ * @param format - The `format.color` of a panel item, if any.
+ * @param customPaletteColors - The palette that `colorIndex` and the default colors resolve
+ *   against.
+ * @returns The color options, or `undefined` when the item has no color format. An unknown format
+ *   type falls back to the first palette color.
+ */
 export const createValueColorOptions = (
   format?: PanelColorFormat,
   customPaletteColors?: Color[],
@@ -174,6 +199,12 @@ export const createValueColorOptions = (
 export const decodeMemberKey = (key: string): string =>
   key.replace(/%46/g, '.').replace(/%36/g, '$');
 
+/**
+ * Creates a value-to-color map from all panel member colors, hand-picked or not.
+ *
+ * @param membersFormat - Panel member formatting metadata (`format.members`).
+ * @returns A mapping of decoded member values to their colors.
+ */
 export const createValueToColorMap = (membersFormat: PanelMembersFormat): ValueToColorMap => {
   return Object.entries(membersFormat).reduce<ValueToColorMap>((acc, [member, { color }]) => {
     acc[decodeMemberKey(member)] = color;
@@ -206,7 +237,9 @@ export const createHandPickedValueToColorMap = (
  *
  * TODO: basic use cases done for the studio assistant, need more testing with real Fusion widgets.
  *
- * @param options The DataColorOptions to convert.
+ * @param options - The DataColorOptions to convert.
+ * @param paletteColors - The palette used for default colors and to tell automatic range colors
+ *   from custom ones.
  * @returns The corresponding PanelColorFormat.
  */
 export const createPanelColorFormat = (
@@ -281,6 +314,13 @@ export const createPanelColorFormat = (
   }
 };
 
+/**
+ * Creates a value-to-color map per column from the member colors of panel items, keyed by the
+ * normalized item title. Items without `format.members` are skipped.
+ *
+ * @param items - The panel items to read member colors from.
+ * @returns A map from normalized column title to that column's value-to-color map.
+ */
 export const createValueToColorMultiColumnsMap = (
   items: PanelItem[],
 ): MultiColumnValueToColorMap => {

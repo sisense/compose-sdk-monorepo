@@ -37,14 +37,16 @@ describe('PivotCell Component', () => {
 
   const pivotCell = <PivotCell {...defaultProps} />;
   const setStateSpy = vi.spyOn(PivotCell.prototype, 'setState');
-  let getTooltip = vi.spyOn(helpers, 'getTooltip');
+  const getTooltip = vi.spyOn(helpers, 'getTooltip');
 
   beforeAll(() => {
     Object.defineProperty(HTMLElement.prototype, 'offsetWidth', { configurable: true, value: 100 });
   });
 
+  // Re-spying returns the same spy since Vitest 4, so reset the spies' calls per test instead.
   beforeEach(() => {
-    getTooltip = vi.spyOn(helpers, 'getTooltip');
+    getTooltip.mockClear();
+    setStateSpy.mockClear();
   });
 
   test('getTooltip should not be called', () => {

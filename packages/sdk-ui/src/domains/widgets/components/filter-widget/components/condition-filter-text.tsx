@@ -116,29 +116,7 @@ const HINT_MATCH_BY_OP: Partial<
   'not-ends-with': (title, needle) => !title.endsWith(needle),
 };
 
-/**
- * Renders a free-text condition value with inline member suggestions.
- *
- * Uses `Dropdown`'s `hint` mode under the field while typing. Suggestions are
- * optional — the user can enter any text, not only existing members. Arrow keys
- * move the highlight; Enter commits it; Escape clears the highlight.
- * @param props - Entry key, value handlers, member catalogue, and field chrome.
- * @returns The text field and, while typing, the matching member hint list.
- */
-function ConditionTextEntry({
-  entryKey,
-  op,
-  text,
-  onChange,
-  error,
-  radius,
-  controlStyle,
-  members,
-  typingIn,
-  onTypingInChange,
-  placeholder,
-  dataTestId,
-}: {
+type ConditionTextEntryProps = {
   entryKey: string;
   /** Drives which shape the hint list matches against — see {@link HINT_MATCH_BY_OP}. */
   op: TextConditionOp;
@@ -152,7 +130,35 @@ function ConditionTextEntry({
   onTypingInChange: (next: string | null | ((was: string | null) => string | null)) => void;
   placeholder: string;
   dataTestId?: string;
-}) {
+};
+
+/**
+ * Renders a free-text condition value with inline member suggestions.
+ *
+ * Uses `Dropdown`'s `hint` mode under the field while typing. Suggestions are
+ * optional — the user can enter any text, not only existing members. Arrow keys
+ * move the highlight; Enter commits it; Escape clears the highlight.
+ *
+ * @param props - Entry key, value handlers, member catalogue, and field chrome. `entryKey`
+ *   names this field (`primary` or a chained row id); hints show only while `typingIn`
+ *   equals it, and focus changes report it through `onTypingInChange`.
+ * @returns The text field and, while typing, the matching member hint list.
+ */
+function ConditionTextEntry(props: ConditionTextEntryProps) {
+  const {
+    entryKey,
+    op,
+    text,
+    onChange,
+    error,
+    radius,
+    controlStyle,
+    members,
+    typingIn,
+    onTypingInChange,
+    placeholder,
+    dataTestId,
+  } = props;
   const listboxId = `filter-widget-condition-hints-${entryKey}`;
   const hints = useMemo(
     () =>
@@ -261,28 +267,38 @@ function ConditionTextEntry({
 }
 
 /**
- * @param props - Attribute, linked filter, and publish callback.
+ * Renders the filter widget's Condition control for a text attribute.
+ *
+ * The panel edits a draft; Apply validates it and publishes a text filter (or an AND/OR chain
+ * of them) through `onFilterUpdate`, or `null` when nothing is chained and the primary operand
+ * is blank. While a value field is focused and not blank, members matching its text (by the
+ * row's own operator) are queried and offered as hints.
+ *
+ * @param props - Attribute, linked filter, and publish callback, plus `allowChaining`, the data
+ *   source and parent filters for the member-hint query, the empty trigger placeholder, and
+ *   the trigger's field chrome.
  * @returns The Condition trigger and its drill-in panel.
  */
-export function ConditionFilterText({
-  attribute,
-  filter = null,
-  onFilterUpdate,
-  allowChaining = true,
-  dataSource,
-  parentFilters = NO_PARENT_FILTERS,
-  placeholder,
-  id,
-  label,
-  error,
-  disabled,
-  state,
-  size,
-  radius,
-  width,
-  controlStyle,
-  className,
-}: ConditionFilterTextProps) {
+export function ConditionFilterText(props: ConditionFilterTextProps) {
+  const {
+    attribute,
+    filter = null,
+    onFilterUpdate,
+    allowChaining = true,
+    dataSource,
+    parentFilters = NO_PARENT_FILTERS,
+    placeholder,
+    id,
+    label,
+    error,
+    disabled,
+    state,
+    size,
+    radius,
+    width,
+    controlStyle,
+    className,
+  } = props;
   const { t } = useTranslation();
 
   const operatorItems: DropdownItem[] = useMemo(

@@ -7,6 +7,11 @@ type GeoSettings = {
 };
 
 // todo: when those setting would be available globally, take this data from there
+/**
+ * Loads the instance's geo settings (the maps API provider) from the system settings.
+ *
+ * @returns The geo settings, or `null` until they load or when there is no app.
+ */
 export const useGeoSettings = () => {
   const { app } = useSisenseContext();
   const [geoSettings, setGeoSettings] = useState<GeoSettings | null>(null);

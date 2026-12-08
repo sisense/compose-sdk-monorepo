@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 
 import styled from '@emotion/styled';
+import type { TFunction } from '@sisense/sdk-common';
 import type { Attribute, CalculatedMeasure, DataSource } from '@sisense/sdk-data';
 
+import { instanceReason } from '../core/failure-message';
 import { useEditorTranslation } from '../hooks/use-editor-translation';
 import { useFormulaResult } from '../hooks/use-formula-result';
 import { useFormulaValues } from '../hooks/use-formula-values';
@@ -23,6 +25,25 @@ const DEFAULT_PAGE_SIZE = 3;
 
 /** The query's failure, said in the card: its key. */
 const QUERY_ERROR = 'formulaEditor.preview.queryError';
+
+/** The query's failure with the instance's reason for it: its key. */
+const QUERY_ERROR_REASON = 'formulaEditor.preview.queryErrorReason';
+
+/**
+ * What the card says of a failed query: why, in the instance's own words, when it gives a reason —
+ * a function its query engine does not run, say — else only that the formula could not run. The
+ * client's own words, such as a bare HTTP status, are no reason.
+ *
+ * @param error - The query's failure.
+ * @param t - Translates the message.
+ * @returns The message, as text.
+ */
+function queryErrorText(error: Error | undefined, t: TFunction): string {
+  const reason = instanceReason(error)?.trim();
+  return reason
+    ? t(QUERY_ERROR_REASON, { reason, interpolation: { escapeValue: false } })
+    : t(QUERY_ERROR);
+}
 
 /**
  * The preview's value as text, in the reader's locale.
@@ -146,10 +167,10 @@ interface PreviewAnswerProps {
 function PreviewAnswer(props: PreviewAnswerProps) {
   const { dataSource, measure } = props;
   const { t, i18n } = useEditorTranslation();
-  const { value, isLoading, isError } = useFormulaResult(dataSource, measure, true);
+  const { value, isLoading, isError, error } = useFormulaResult(dataSource, measure, true);
 
   if (isLoading) return <Muted>{t(PLACEHOLDER)}</Muted>;
-  if (isError) return <Muted $tone="error">{t(QUERY_ERROR)}</Muted>;
+  if (isError) return <Muted $tone="error">{queryErrorText(error, t)}</Muted>;
   return value === null ? null : <Value>{formatValue(value, i18n.language)}</Value>;
 }
 
@@ -197,7 +218,7 @@ interface ValuesListProps {
 function ValuesList(props: ValuesListProps) {
   const { dataSource, attribute } = props;
   const { t } = useEditorTranslation();
-  const { values, total, complete, isLoading, isError, loadMore } = useFormulaValues(
+  const { values, total, complete, isLoading, isError, error, loadMore } = useFormulaValues(
     dataSource,
     attribute,
     true,
@@ -268,7 +289,7 @@ function ValuesList(props: ValuesListProps) {
   }
 
   let body: React.ReactNode;
-  if (isError) body = <Message $tone="error">{t(QUERY_ERROR)}</Message>;
+  if (isError) body = <Message $tone="error">{queryErrorText(error, t)}</Message>;
   else if (waiting) body = <Message>{t(PLACEHOLDER)}</Message>;
   else if (empty) body = <Message>{t('formulaEditor.preview.noValues')}</Message>;
   else {
@@ -293,6 +314,11 @@ function ValuesList(props: ValuesListProps) {
 }
 
 const Muted = styled.div<{ $tone?: 'error' }>`
+  /* The instance's reason for a failure can run longer than the card: it scrolls, never cut. */
+  max-height: 100%;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  text-align: center;
   font-family: ${T.fontUi};
   font-size: 13px;
   color: ${({ $tone }) => ($tone === 'error' ? T.negative : T.textTertiary)};
@@ -383,8 +409,11 @@ const Message = styled.div<{ $tone?: 'error' }>`
   flex: 1;
   min-height: 0;
   display: flex;
-  align-items: center;
+  /* Safe: a reason taller than the body starts at its top and scrolls, rather than losing its start. */
+  align-items: safe center;
   justify-content: center;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
   padding: 0 12px;
   text-align: center;
   font-family: ${T.fontUi};

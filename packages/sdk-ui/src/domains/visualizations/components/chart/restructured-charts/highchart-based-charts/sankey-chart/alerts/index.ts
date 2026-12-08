@@ -6,6 +6,14 @@ const SANKEY_STAGE_SOFT_LIMIT = 6;
 
 /**
  * Returns alert messages for Sankey charts.
+ *
+ * Side effect: when the chart data was truncated to the links limit, it logs a console warning
+ * with the original link count; that case adds no alert.
+ *
+ * @param ctx - Build context of the Sankey chart; its category data options give the stage count
+ *   and its translate function the alert text.
+ * @returns The translated alerts: a "too many stages" alert when there are more stages than the
+ *   soft limit, otherwise an empty list.
  */
 export function getSankeyChartAlerts(ctx: BuildContext<'sankey'>): string[] {
   const { translate } = ctx.extraConfig;

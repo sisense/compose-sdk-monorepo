@@ -100,7 +100,11 @@ export {
   type DataSuccessState,
   dataLoadStateReducer,
 } from '@/shared/hooks/data-load-state-reducer';
-export { trackHook } from '@/infra/decorators/hook-decorators/with-tracking';
+export {
+  trackHook,
+  withHookTracking,
+  type HookTrackingConfig,
+} from '@/infra/decorators/hook-decorators/with-tracking';
 
 // Dashboarding
 export { useComposedDashboardInternal } from '@/domains/dashboarding/use-composed-dashboard';

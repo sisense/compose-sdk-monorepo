@@ -1,3 +1,7 @@
+/**
+ * Name of an aggregation that can be computed over numeric values. `average`, `mean` and `avg`
+ * are aliases, as are `variance` and `var`.
+ */
 export type Stat =
   | 'sum'
   | 'max'
@@ -11,6 +15,11 @@ export type Stat =
   | 'var'
   | 'stddev';
 
+/**
+ * Computes aggregations (sum, min, max, count, average, sample variance, standard deviation) over
+ * a list of numbers, caching each result on the instance. Every aggregation except the counts
+ * answers `NaN` for an empty list, and `getStat` answers `NaN` for an unknown aggregation name.
+ */
 export class Distribution {
   data: number[];
 

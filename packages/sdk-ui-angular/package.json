@@ -11,7 +11,7 @@
     "Sisense",
     "Compose SDK"
   ],
-  "version": "2.41.0",
+  "version": "2.42.0",
   "author": "Sisense",
   "license": "SEE LICENSE IN LICENSE.md",
   "main": "dist",
@@ -97,7 +97,7 @@
     "ng-packagr": "^19.2.0",
     "prettier": "2.8.4",
     "typescript": "5.5.4",
-    "vitest": "^3.2.4"
+    "vitest": "^4.1.12"
   },
   "volta": {
     "extends": "../../package.json"

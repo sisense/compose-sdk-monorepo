@@ -23,6 +23,10 @@ enum ColumnTotalLabelVerticalSpacing {
 /**
  * Calculate spacing for column chart total labels based on rotation.
  * Column charts only use top spacing as they have horizontal orientation.
+ *
+ * @param chartDesignOptions - The design options; only 100% stacked charts with total labels shown
+ *   get spacing, sized by the label rotation.
+ * @returns The spacing in pixels: `topSpacing` for the total labels, and a `rightSpacing` of 0.
  */
 export function getColumnChartSpacingForTotalLabels(
   chartDesignOptions: StackableChartDesignOptions,

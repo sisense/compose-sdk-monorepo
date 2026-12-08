@@ -35,10 +35,13 @@ export { getSunburstChartOptions } from './sunburst-chart-options';
  * into pure highcharts config data.
  *
  * @param chartData - The data for the chart in an intermediate format.
- * @param chartType -.
- * @param globalDesignOptions -.
- * @param dataOptions -.
- * @param themeSettings -.
+ * @param chartType - The categorical chart type: `pie`, `funnel`, `treemap` or `sunburst`.
+ * @param chartDesignOptions - The design options of that chart type.
+ * @param dataOptions - The categorical data options.
+ * @param translate - Translation function, used by the treemap and sunburst tooltips.
+ * @param themeSettings - The theme, for colors and fonts. Optional.
+ * @returns The Highcharts options from the chart type's builder, with any alerts it raised.
+ * @throws {@link TranslatableError} When `chartType` is not one of the four categorical types.
  */
 export const getCategoricalChartOptions = (
   chartData: CategoricalChartData,

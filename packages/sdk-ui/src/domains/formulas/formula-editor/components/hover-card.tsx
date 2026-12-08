@@ -23,6 +23,61 @@ export const TYPING_CARD_WIDTH = 400;
 const ASSUMED_HEIGHT = 240;
 
 /**
+ * Whether the user selected text in a card: a selection that starts in it.
+ *
+ * @param card - The card's frame.
+ * @returns `true` while text the user selected in the card is selected.
+ */
+function holdsSelection(card: Element): boolean {
+  const selection = card.ownerDocument.getSelection();
+  return Boolean(selection && !selection.isCollapsed && card.contains(selection.anchorNode));
+}
+
+/**
+ * A press on a card's text, where a selection can start; the card still closes as the pointer leaves
+ * it, as every card does. A press that selects nothing in the card gives the focus back to what had
+ * it, the caret where it was: the formula keeps both, as it did before a card's text could be
+ * selected. A press on a control is the control's.
+ *
+ * @param card - The card's frame.
+ * @param press - The press on it.
+ * @returns Whether the press was on the card's text, not on a control.
+ */
+export function pressCardText(
+  card: Element,
+  press: Pick<PointerEvent, 'button' | 'target'>,
+): boolean {
+  const { target } = press;
+  if (press.button !== 0 || !(target instanceof Element) || target.closest('button, a, input')) {
+    return false;
+  }
+  const doc = card.ownerDocument;
+  const focused = doc.activeElement;
+  // An editable field's caret is the document's selection, which the press moves into the card; the
+  // focus given back alone would put the caret at the field's start.
+  const selection = doc.getSelection();
+  const caret =
+    focused instanceof HTMLElement && focused.isContentEditable && selection?.rangeCount
+      ? selection.getRangeAt(0).cloneRange()
+      : null;
+  // The press ends wherever the pointer is let go; a cancelled one gives nothing back.
+  function end(event: Event) {
+    doc.removeEventListener('pointerup', end, true);
+    doc.removeEventListener('pointercancel', end, true);
+    if (event.type !== 'pointerup' || holdsSelection(card)) return;
+    if (!(focused instanceof HTMLElement)) return;
+    focused.focus({ preventScroll: true });
+    if (caret) {
+      selection?.removeAllRanges();
+      selection?.addRange(caret);
+    }
+  }
+  doc.addEventListener('pointerup', end, true);
+  doc.addEventListener('pointercancel', end, true);
+  return true;
+}
+
+/**
  * Props for {@link HoverCard}.
  */
 export interface HoverCardProps {
@@ -31,9 +86,9 @@ export interface HoverCardProps {
   /** Extra styles, for `styled(HoverCard)`; the placement always wins. */
   className?: string;
   /**
-   * The pointer entered the card. With it the card takes the pointer — a card with controls, which
-   * holds itself open while it is used, and reads as a dialog, not a tooltip; without it the pointer
-   * passes through to the rows.
+   * The pointer entered the card. With it the card takes the pointer — a card with controls and
+   * text to select, which holds itself open while it is used, and reads as a dialog, not a tooltip;
+   * without it the pointer passes through to the rows.
    */
   onMouseEnter?: () => void;
   /** What the card is about, which names it for screen readers when it holds controls. */
@@ -109,6 +164,7 @@ export function HoverCard(props: HoverCardProps) {
       $interactive={interactive}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
+      onPointerDown={interactive ? (event) => pressCardText(event.currentTarget, event) : undefined}
     >
       {children}
     </CardRoot>

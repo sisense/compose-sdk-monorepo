@@ -51,6 +51,11 @@ interface SeriesProcessingConfig {
 
 /**
  * Process and format series data for the chart.
+ *
+ * @param config - The chart data, type, data and design options, and the x / y axis metadata
+ *   already built for the chart.
+ * @returns The Highcharts `series` entries, one per data series up to the series capacity, with
+ *   data points, color, y-axis, data labels and per-series line and marker options set.
  */
 export function processSeries(config: SeriesProcessingConfig) {
   const {
@@ -152,6 +157,11 @@ export function processSeries(config: SeriesProcessingConfig) {
 
 /**
  * Get data option for a specific series.
+ *
+ * @param dataOptions - The cartesian data options.
+ * @param seriesName - The series name, matched against the y column names.
+ * @returns The first y data option when the chart has a breakBy (all series share it), else the
+ *   y data option whose column name matches, or `undefined` when none does.
  */
 function getDataOptionForSeries(
   dataOptions: CartesianChartDataOptionsInternal,
@@ -164,6 +174,11 @@ function getDataOptionForSeries(
 
 /**
  * Get design options for a specific series.
+ *
+ * @param chartDesignOptions - The chart design options.
+ * @param seriesId - The series' y column name. Optional.
+ * @returns The `designPerSeries` entry for the series, or the chart-level design options when the
+ *   series has no entry.
  */
 function getSeriesDesignOptions(
   chartDesignOptions: ChartDesignOptions,
@@ -178,6 +193,13 @@ function getSeriesDesignOptions(
 
 /**
  * Get color for a series.
+ *
+ * @param dataOptions - The cartesian data options.
+ * @param seriesName - The series name.
+ * @param themeSettings - The theme, whose palette supplies the fallback color. Optional.
+ * @param index - The series position, used to pick the palette color. Defaults to 0.
+ * @returns The color set on the series' data option, else the theme palette color at `index`
+ *   (the default palette when the theme has none).
  */
 function getSeriesColor(
   dataOptions: CartesianChartDataOptionsInternal,
@@ -256,6 +278,12 @@ function formatSeriesData(config: FormatSeriesDataConfig) {
 
 /**
  * Apply additional series configuration based on chart type.
+ *
+ * @param series - The Highcharts series entries.
+ * @param chartType - The chart type; only `line` adds options.
+ * @param chartDesignOptions - The design options; for a line chart, their `step` setting.
+ * @returns New series entries; for a line chart each gets `step` (default `false`), other chart
+ *   types get unchanged copies.
  */
 export function applySeriesTypeSpecificOptions(
   series: any[],

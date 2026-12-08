@@ -43,7 +43,13 @@ const GRID_KEYS: readonly string[] = [
   'PageDown',
 ];
 
-/** Reports whether the day grid handles a key itself. */
+/**
+ * Reports whether the day grid handles a key itself.
+ *
+ * @param key - A `KeyboardEvent.key` value.
+ * @returns `true` for the arrows, `Home`, `End`, `PageUp` and `PageDown`; `Enter` and `Space`
+ *   are left to the cell button's own click.
+ */
 export function isGridKey(key: string): key is GridKey {
   return GRID_KEYS.includes(key);
 }
@@ -52,7 +58,13 @@ function addDays(date: Date, days: number): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 }
 
-/** Adds months, clamping to the target month's length (Jan 31 → Feb 28). */
+/**
+ * Adds months, clamping to the target month's length (Jan 31 → Feb 28).
+ *
+ * @param date - The day to move from.
+ * @param months - How many months to move; negative moves back.
+ * @returns The same day of the month in the target month, or that month's last day.
+ */
 function addMonthsClamped(date: Date, months: number): Date {
   const first = new Date(date.getFullYear(), date.getMonth() + months, 1);
   const lastDay = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
@@ -63,6 +75,12 @@ function addMonthsClamped(date: Date, months: number): Date {
  * Resolves where a key moves focus from `day` on the day grid (rules 1-4), or null for a
  * key the grid does not handle. `direction` is the sign of travel — what rule 7 steps over
  * blocked days by.
+ *
+ * @param key - The `KeyboardEvent.key` pressed.
+ * @param shiftKey - Whether Shift was held, which turns `PageUp` / `PageDown` into a year.
+ * @param day - The focused day the move starts from.
+ * @param weekStartsOn - The week's first column (0 Sunday, 1 Monday), for `Home` / `End`.
+ * @returns The day the key moves to and the direction of travel, or null for any other key.
  */
 export function dayKeyTarget(
   key: string,
@@ -100,6 +118,11 @@ export function dayKeyTarget(
  * Walks from `target` in `direction` until a day `blocked` does not refuse (rule 7). The
  * walk is bounded, so a grid with nothing pickable that way returns null rather than
  * spinning.
+ *
+ * @param target - The day the key move landed on, tried first.
+ * @param direction - The sign of travel: 1 steps to later days, -1 to earlier ones.
+ * @param blocked - Tells whether a day refuses focus.
+ * @returns The first day `blocked` accepts, or null when none does within 400 days.
  */
 export function firstPickable(
   target: Date,

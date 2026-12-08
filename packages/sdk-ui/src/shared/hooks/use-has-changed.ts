@@ -7,7 +7,7 @@ import { usePrevious } from './use-previous.js';
  *
  * @param value - Value for the current render.
  * @param propNames - Names of keys to compare.
- * @param [compare] - Optional comparison function.
+ * @param compare - Optional comparison function.
  * @returns Has the value changed or not.
  */
 export function useHasChanged<T>(

@@ -59,6 +59,9 @@ export type UseTrackWidgetInitOptions = {
  *
  * `widgetTitle` is emitted as `null` rather than `undefined` when absent, matching the
  * spec's "null or [empty]" wire convention.
+ *
+ * @param options - The widget's type, name, title and entity id for the event, and whether it may
+ *   fire yet.
  */
 export const useTrackWidgetInit = (options: UseTrackWidgetInitOptions): void => {
   const { widgetType, widgetName, widgetTitle, entityId, enabled = true } = options;

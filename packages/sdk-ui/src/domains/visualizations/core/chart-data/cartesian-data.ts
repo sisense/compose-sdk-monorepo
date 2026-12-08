@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 /* eslint-disable sonarjs/no-ignored-return */
-import { isNumber } from '@sisense/sdk-data';
+import type { Attribute } from '@sisense/sdk-data';
+import { convertSortToSortDirection, isNumber, isSortDirection, Sort } from '@sisense/sdk-data';
 
 import { type SortDirection } from '../../../../types';
 import type {
@@ -29,6 +30,7 @@ import {
   selectColumns,
   separateBy,
 } from '../chart-data-processor/table-processor';
+import { isContinuousDatetimeXAxis } from '../chart-options-processor/cartesian/utils/axis/axis-builders';
 import {
   applyFormatPlainText,
   getCompleteNumberFormatConfig,
@@ -37,6 +39,14 @@ import { seriesDataColoringFunction } from './data-coloring';
 import type { CartesianChartData, CategoricalXValues, SeriesValueData } from './types';
 import { isEnabled } from './utils';
 
+/**
+ * Drops the disabled x and y data options, and the break-by options unless exactly one y
+ * column is left, since a chart breaks by series only with a single value. The input is not
+ * mutated.
+ *
+ * @param chartDataOptions - The internal cartesian chart data options.
+ * @returns A copy of the options with only the columns the chart can use.
+ */
 export const validateCartesianChartDataOptions = (
   chartDataOptions: CartesianChartDataOptionsInternal,
 ): CartesianChartDataOptionsInternal => {
@@ -57,8 +67,9 @@ export const validateCartesianChartDataOptions = (
 /**
  * Creates cartesian data for chart like line/area/bar and others given table of data and options.
  *
- * @param chartDataOptions - Internal cartesian chart data options.
+ * @param dataOptions - Internal cartesian chart data options.
  * @param dataTable - Data table.
+ * @param defaultNumberFormattingEnabled - Whether numeric values get the default number format.
  * @returns Cartesian chart data.
  */
 export const cartesianData = (
@@ -76,19 +87,23 @@ export const cartesianData = (
     dataTable,
     dataOptions.x.map(({ column: { name } }) => name),
   );
-  // add direction of sorting
+  // add direction of sorting; a continuous datetime axis needs its points in ascending time order
+  const isContinuousTimeAxis = isContinuousDatetimeXAxis(dataOptions.x);
   xColumns = xColumns.map((c, index) => ({
     ...c,
-    direction: sortDirection(dataOptions.x[index].sortType as SortDirection),
+    direction: sortDirection(
+      isContinuousTimeAxis ? 'sortAsc' : getCategorySortType(dataOptions.x[index]),
+    ),
   }));
   const seriesColumns: Column[] = getColumnsByName(
     dataTable,
     dataOptions.breakBy.map(({ column: { name } }) => name),
   );
 
-  const sortedMeasures = dataOptions.y.filter(
-    ({ sortType }) => sortType && sortType !== 'sortNone',
-  );
+  // a measure sort would reorder a continuous datetime axis out of time order, so it is skipped there
+  const sortedMeasures = isContinuousTimeAxis
+    ? []
+    : dataOptions.y.filter(({ sortType }) => sortType && sortType !== 'sortNone');
 
   const x1Index = xColumns.length > 1 ? 1 : 0;
   const xValuesOrdered = getOrderedXValues(
@@ -122,6 +137,35 @@ export const cartesianData = (
   return cartesianChartData;
 };
 
+const hasSort = (column: object): column is Pick<Attribute, 'getSort'> =>
+  'getSort' in column && typeof column.getSort === 'function';
+
+/**
+ * Resolves the sort a chart applies on the client to the values of a category.
+ *
+ * An explicit `sortType` wins. Otherwise the sort of the category attribute, as set with
+ * `attribute.sort(...)`, applies. With neither, it returns `undefined`, which {@link sortDirection}
+ * treats as ascending.
+ *
+ * @param category - The normalized category column.
+ * @returns The sort type to apply, or `undefined` when none is set.
+ */
+export const getCategorySortType = (category: StyledColumn): SortDirection | undefined => {
+  const { column, sortType } = category;
+  if (isSortDirection(sortType)) {
+    return sortType;
+  }
+  const sort = hasSort(column) ? column.getSort() : Sort.None;
+  return sort === Sort.None ? undefined : convertSortToSortDirection(sort);
+};
+
+/**
+ * Converts a sort type into a {@link Column} sort direction.
+ *
+ * @param sortType - The sort type, or `undefined` when none is set.
+ * @returns `0` for `sortNone` (keep the source order), `-1` for `sortDesc`, and `1` (ascending)
+ *   for `sortAsc` or `undefined`.
+ */
 export const sortDirection = (sortType: SortDirection | undefined) => {
   switch (sortType) {
     case 'sortNone': // retain order from source data
@@ -134,6 +178,20 @@ export const sortDirection = (sortType: SortDirection | undefined) => {
   }
 };
 
+/**
+ * Lists the distinct x-axis values (ticks) of a table in display order. With two x columns,
+ * the ticks are sorted first by the second-level column (the first one in `xColumns`), then by
+ * each sorted measure summed per tick, then by the original row order when `rownumColumnName` is
+ * given, and last by the first-level x column in its own direction.
+ *
+ * @param dataTable - The data table to read the ticks from.
+ * @param sortedMeasures - The y data options whose sum orders the ticks, in priority order.
+ * @param xColumns - The x-axis columns, with their sort directions.
+ * @param rownumColumnName - Name of the row number column to keep the source order by, or
+ *   `undefined` to not take the source order into account.
+ * @returns One entry per tick, keyed by its comma-joined raw values; a single empty tick when
+ *   there are no x columns.
+ */
 export const getOrderedXValues = (
   dataTable: DataTable,
   sortedMeasures: StyledMeasureColumn[],
@@ -228,6 +286,11 @@ export const getOrderedXValues = (
 /**
  * Get single series value for a row
  * taking into account whether the y-axis column is specified.
+ *
+ * @param row - Data table row.
+ * @param xValue - X-axis value of the row.
+ * @param yAggColumn - Y-axis column, if any.
+ * @returns Series value.
  */
 const getSingleSeriesValue = (
   row: Row,
@@ -259,6 +322,7 @@ const getSingleSeriesValue = (
  * @param xValuesOrdered - Ordered x-axis values.
  * @param xColumns - X-axis columns.
  * @param yColumnNames - Y-axis column names.
+ * @param yDataOptions - Y-axis data options.
  * @returns Series data.
  */
 const withMultipleValues = (
@@ -338,6 +402,7 @@ const getSeriesValues = (row: Row, columns: readonly Column[]) => {
  * @param yColumnName - Y-axis column name.
  * @param seriesColumns - Series columns.
  * @param breakBy - Break by category.
+ * @param defaultNumberFormattingEnabled - Whether numeric series names get the default number format.
  * @returns Series data.
  */
 const withBreakBy = (

@@ -35,4 +35,7 @@ export const iconTheme = createTheme({
   },
 });
 
+/**
+ * Type of `iconTheme`, the MUI theme that `Icon` applies.
+ */
 export type IconTheme = typeof iconTheme;

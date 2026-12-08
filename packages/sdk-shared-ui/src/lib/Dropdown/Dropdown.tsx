@@ -14,6 +14,10 @@ import type { DropdownInputProps, DropdownItem } from './types';
 
 const noop = () => {};
 
+/**
+ * Props of `Dropdown`: the items to choose from, the selected item id, a selection handler, and
+ * options for the trigger button, the popover menu and an optional search input.
+ */
 export type DropdownProps = {
   bubblePopoverMouseEvents?: boolean;
   classNameButton?: string;

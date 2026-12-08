@@ -67,8 +67,6 @@ vi.mock('../hooks/use-shared-formulas-enabled', () => ({
   },
 }));
 
-vi.setConfig({ testTimeout: 15_000 });
-
 const dataSource: DataSource = { title: 'Sample ECommerce', type: 'elasticube' };
 const costField = {
   id: '[Commerce.Cost]',

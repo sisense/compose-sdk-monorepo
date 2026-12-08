@@ -13,12 +13,29 @@ import {
  * Relative - each value has a color based on the value and the other values.
  */
 export type ColoringType = 'Static' | 'Absolute' | 'Relative';
+/**
+ * Gives the one color used for every value, or `undefined` for none.
+ */
 export type StaticColoringFunction = () => string | undefined;
+/**
+ * Gives the color of one value from that value alone, or `undefined` for none.
+ */
 export type AbsoluteColoringFunction = (value: number) => string | undefined;
+/**
+ * Takes all values being colored and returns the function that colors one value relative to them,
+ * or gives `undefined` for none.
+ */
 export type RelativeColoringFunction = (
   allValuesForComparison: number[],
 ) => (value: number) => string | undefined;
 
+/**
+ * A coloring strategy built from data color options: its kind, and the matching color function
+ * ({@link StaticColoringFunction}, {@link AbsoluteColoringFunction} or
+ * {@link RelativeColoringFunction}).
+ *
+ * @typeParam Type - The coloring kind, which picks the type of `getColor`.
+ */
 export type ColoringService<Type extends ColoringType = ColoringType> = {
   type: Type;
   getColor: Type extends 'Static'

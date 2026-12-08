@@ -67,8 +67,14 @@ interface WidgetHeaderTitleProps {
  * Renders the widget title as the content of the built-in title header item.
  *
  * Renders the title through the inline editor when renaming is enabled.
+ *
+ * @param props - The title text, the header style options that color it, and the inline editor
+ *   config when renaming is enabled.
+ * @returns The single-line title, ellipsized when it does not fit, or the inline editor (with an
+ *   "Add title" placeholder) when `titleEditor` is set.
  */
-export const WidgetHeaderTitle = ({ title, styleOptions, titleEditor }: WidgetHeaderTitleProps) => {
+export const WidgetHeaderTitle = (props: WidgetHeaderTitleProps) => {
+  const { title, styleOptions, titleEditor } = props;
   const { themeSettings } = useThemeContext();
   const { t } = useTranslation();
 
@@ -112,8 +118,9 @@ export const WidgetHeaderTitle = ({ title, styleOptions, titleEditor }: WidgetHe
  */
 export const useWidgetHeaderTitle = (
   headerConfig: WidgetHeaderConfig | undefined,
-  { title, styleOptions, onChange }: UseWidgetHeaderTitleParams,
+  params: UseWidgetHeaderTitleParams,
 ): WidgetHeaderConfig => {
+  const { title, styleOptions, onChange } = params;
   const renameEnabled = headerConfig?.title?.editing?.enabled ?? false;
 
   const { renameMenuItem, titleEditorConfig } = useTitleRenaming({

@@ -10,6 +10,11 @@ import { getBasicYAxisSettings } from '../../../helpers/highchart-options/y-axis
  * Streamgraphs use:
  * - Standard horizontal X-axis (like area/line charts).
  * - Minimal or hidden Y-axis (values are relative, not absolute).
+ *
+ * @param ctx - Build context; its `designOptions.xAxis` and `designOptions.yAxis` drive the
+ *   grid lines, labels and Y-axis visibility.
+ * @returns The `xAxis` and `yAxis` sections. The Y axes drop the `min` and `max` limits computed
+ *   for area charts and get extra padding for the centered stream.
  */
 export const getAxes = (
   ctx: BuildContext<'streamgraph'>,

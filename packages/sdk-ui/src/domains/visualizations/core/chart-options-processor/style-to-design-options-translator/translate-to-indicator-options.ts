@@ -6,6 +6,14 @@ import type {
   NumericSpecificDesignOptions,
 } from '../translations/design-options';
 
+/**
+ * Translates indicator style options into indicator design options: the base design options plus
+ * the numeric or gauge specific options of the style options' `subtype`.
+ *
+ * @param styleOptions - The indicator style options.
+ * @returns The indicator design options. `indicatorComponents` falls back to the base defaults
+ *   when not set, and `forceTickerView` defaults to `false`.
+ */
 export function getIndicatorChartDesignOptions(
   styleOptions: IndicatorStyleOptions,
 ): IndicatorChartDesignOptions {

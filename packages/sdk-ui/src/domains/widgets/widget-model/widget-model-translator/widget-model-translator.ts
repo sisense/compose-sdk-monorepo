@@ -196,6 +196,8 @@ import { isWidgetDesignEnabled } from './utils';
 /**
  * Translates a {@link WidgetModel} to the parameters for executing a query for the widget.
  *
+ * @param widgetModel - The widget model to translate.
+ * @returns The query parameters: data source, dimensions, measures, filters and highlights.
  * @example
  * ```tsx
  * const {data, isLoading, isError} = useExecuteQuery(widgetModelTranslator.toExecuteQueryParams(widgetModel));
@@ -250,6 +252,9 @@ export function toExecuteQueryParams(widgetModel: WidgetModel): ExecuteQueryPara
 /**
  * Translates a {@link WidgetModel} to the parameters for executing a query for the pivot widget.
  *
+ * @param widgetModel - The widget model to translate.
+ * @returns The pivot query parameters: data source, rows, columns, values, grand totals,
+ *   filters and highlights.
  * @example
  * ```tsx
  * const {data, isLoading, isError} = useExecutePivotQuery(widgetModelTranslator.toExecutePivotQueryParams(widgetModel));
@@ -284,6 +289,8 @@ export function toExecutePivotQueryParams(widgetModel: WidgetModel): ExecutePivo
 /**
  * Translates a {@link WidgetModel} to the props for rendering a chart.
  *
+ * @param widgetModel - The widget model to translate.
+ * @returns The props for the `Chart` component.
  * @example
  * ```tsx
  * <Chart {...widgetModelTranslator.toChartProps(widgetModel)} />
@@ -324,6 +331,8 @@ export function toChartProps(widgetModel: WidgetModel): ChartProps {
 /**
  * Translates a {@link WidgetModel} to the props for rendering a table.
  *
+ * @param widgetModel - The widget model to translate.
+ * @returns The props for the `Table` component.
  * @example
  * ```tsx
  * <Table {...widgetModelTranslator.toTableProps(widgetModel)} />
@@ -350,6 +359,8 @@ export function toTableProps(widgetModel: WidgetModel): TableProps {
 /**
  * Translates a {@link WidgetModel} to the props for rendering a pivot table.
  *
+ * @param widgetModel - The widget model to translate.
+ * @returns The props for the `PivotTable` component.
  * @example
  * ```tsx
  * <PivotTable {...widgetModelTranslator.toPivotTableProps(widgetModel)} />
@@ -377,6 +388,8 @@ export function toPivotTableProps(widgetModel: WidgetModel): PivotTableProps {
 /**
  * Translates a {@link WidgetModel} to the props for rendering a chart widget.
  *
+ * @param widgetModel - The widget model to translate.
+ * @returns The props for the `ChartWidget` component.
  * @example
  * ```tsx
  * <ChartWidget {...widgetModelTranslator.toChartWidgetProps(widgetModel)} />
@@ -414,6 +427,8 @@ export function toChartWidgetProps(widgetModel: WidgetModel): ChartWidgetProps {
 /**
  * Translates a {@link WidgetModel} to the props for rendering a pivot table widget.
  *
+ * @param widgetModel - The widget model to translate.
+ * @returns The props for the `PivotTableWidget` component.
  * @example
  * ```tsx
  * <PivotTableWidget {...widgetModelTranslator.toPivotTableWidgetProps(widgetModel)} />
@@ -444,6 +459,8 @@ export function toPivotTableWidgetProps(widgetModel: WidgetModel): PivotTableWid
 /**
  * Translates a {@link WidgetModel} to the props for rendering a text widget.
  *
+ * @param widgetModel - The widget model to translate.
+ * @returns The props for the `TextWidget` component.
  * @example
  * ```tsx
  * <TextWidget {...widgetModelTranslator.toTextWidgetProps(widgetModel)} />
@@ -485,6 +502,8 @@ export function toNarrativeWidgetProps(widgetModel: WidgetModel): NarrativeWidge
 /**
  * Translates a {@link WidgetModel} to the props for rendering a custom widget.
  *
+ * @param widgetModel - The widget model to translate.
+ * @returns The props for the `CustomWidget` component.
  * @internal
  */
 export function toCustomWidgetProps(widgetModel: WidgetModel): CustomWidgetProps {
@@ -510,6 +529,8 @@ export function toCustomWidgetProps(widgetModel: WidgetModel): CustomWidgetProps
 /**
  * Translates {@link WidgetModel} to {@link CommonWidgetProps}.
  *
+ * @param widgetModel - The widget model to translate.
+ * @returns The props of the widget, tagged with its `widgetType`.
  * @internal
  */
 export function toCommonWidgetProps(widgetModel: WidgetModel): CommonWidgetProps {
@@ -534,6 +555,10 @@ export function toCommonWidgetProps(widgetModel: WidgetModel): CommonWidgetProps
  * Maps a raw DTO `style.filterType` string to the canonical FilterWidgetFilterType.
  * Handles the legacy `'list'` value that was stored before the type was aligned with
  * FilterWidgetFilterType naming (legacy `'list'` → `'members'`).
+ *
+ * @param raw - The `filterType` (or legacy `subtype`) string from the DTO style, if any. A
+ *   `'filter/<type>'` subtype is unwrapped.
+ * @returns The canonical filter type; `'members'` when the value is missing or unknown.
  */
 function normalizeFilterWidgetType(
   raw: FilterWidgetDtoStyle['filterType'],
@@ -843,6 +868,10 @@ function toFilterWidgetDimensionProps(dimension: FilterWidgetDimensionData): Fil
 /**
  * Translates a filter widget model (type: 'filter') to FilterWidgetProps.
  * Reads from the typed filterWidgetData extracted during model building.
+ *
+ * @param widgetModel - The model of a filter widget.
+ * @returns The filter widget props, tagged `widgetType: 'filter'`. The model's own filters become
+ *   both `parentFilters` and `dimensionFilters`, and any `isAutoHeight` style option is dropped.
  */
 function toFilterWidgetProps(widgetModel: WidgetModel): CommonWidgetProps {
   const data = getFilterWidgetData(widgetModel);
@@ -900,6 +929,8 @@ function toFilterWidgetProps(widgetModel: WidgetModel): CommonWidgetProps {
 /**
  * Translates {@link WidgetModel} to {@link WidgetProps}.
  *
+ * @param widgetModel - The widget model to translate.
+ * @returns The props for the `Widget` component, with the widget's `oid` as `id`.
  * @example
  * ```tsx
  * <Widget {...widgetModelTranslator.toWidgetProps(widgetModel)} />
@@ -996,19 +1027,26 @@ const getVariantColors = (themeSettings?: CompleteThemeSettingsInternal): string
   return colors.filter((color): color is string => color !== null);
 };
 
-/**
- * Processes unsupported custom widgets.
- * Pure function that creates data and style options for unknown widget types.
- *
- * @param params - Parameters for processing unsupported custom widget.
- * @returns Object containing fusion type, custom type, data options, and style options.
- */
-const processUnsupportedCustomWidget = (params: {
+type ProcessUnsupportedCustomWidgetParams = {
   originalType: string;
   panels: Panel[];
   widgetStyle: WidgetStyle;
   variantColors: string[];
-}): {
+};
+
+/**
+ * Processes unsupported custom widgets.
+ * Pure function that creates data and style options for unknown widget types.
+ *
+ * @param params - Parameters for processing unsupported custom widget: the DTO widget type, which
+ *   becomes the custom widget type (`originalType`), the panels, the DTO style (`widgetStyle`) and
+ *   the palette (`variantColors`). The style is passed through with its widget design flattened
+ *   in and its narration dropped.
+ * @returns Object containing fusion type, custom type, data options, and style options.
+ */
+const processUnsupportedCustomWidget = (
+  params: ProcessUnsupportedCustomWidgetParams,
+): {
   fusionWidgetType: FusionWidgetType;
   customWidgetType: string;
   dataOptions: GenericDataOptions;
@@ -1029,21 +1067,27 @@ const processUnsupportedCustomWidget = (params: {
   };
 };
 
+type ProcessOfficialCustomWidgetParams = {
+  originalType: string;
+  panels: Panel[];
+  widgetDto: WidgetDto;
+  variantColors: string[];
+};
+
 /**
  * Processes officially supported custom widgets.
  * Pure function that creates data and style options for official custom widgets like TabberButtonsWidget.
  * These widgets use the custom widget infrastructure but have official support.
  * Maps from DTO widget type (e.g., 'WidgetsTabber') to CSDK widget type (e.g., 'tabber-buttons').
  *
- * @param params - Parameters for processing official custom widget.
+ * @param params - Parameters for processing official custom widget: the DTO widget type
+ *   (`originalType`), the panels, the whole DTO (`widgetDto`) and the palette (`variantColors`).
  * @returns Object containing fusion type, custom type, data options, and style options.
+ * @throws If the type is not an officially supported custom widget.
  */
-const processOfficialCustomWidget = (params: {
-  originalType: string;
-  panels: Panel[];
-  widgetDto: WidgetDto;
-  variantColors: string[];
-}): {
+const processOfficialCustomWidget = (
+  params: ProcessOfficialCustomWidgetParams,
+): {
   fusionWidgetType: FusionWidgetType;
   customWidgetType: string;
   dataOptions: GenericDataOptions;
@@ -1059,20 +1103,26 @@ const processOfficialCustomWidget = (params: {
 
   throw new TranslatableError('errors.unsupportedWidgetType', { widgetType: originalType });
 };
-/**
- * Processes standard supported widgets.
- * Pure function that extracts data and style options for standard widgets.
- *
- * @param params - Parameters for processing standard widget.
- * @returns Object containing fusion type, custom type, data options, and style options.
- */
-const processStandardWidget = (params: {
+type ProcessStandardWidgetParams = {
   fusionType: FusionWidgetType;
   panels: Panel[];
   widgetStyle: WidgetStyle;
   widgetDto: WidgetDto;
   variantColors: string[];
-}): {
+};
+
+/**
+ * Processes standard supported widgets.
+ * Pure function that extracts data and style options for standard widgets.
+ *
+ * @param params - Parameters for processing standard widget: the Fusion widget type
+ *   (`fusionType`), the panels, the DTO style (`widgetStyle`), the whole DTO (`widgetDto`, for its
+ *   subtype and style) and the palette (`variantColors`).
+ * @returns Object containing fusion type, custom type, data options, and style options.
+ */
+const processStandardWidget = (
+  params: ProcessStandardWidgetParams,
+): {
   fusionWidgetType: FusionWidgetType;
   customWidgetType: string;
   dataOptions: ChartDataOptions | PivotTableDataOptions | TableDataOptions;
@@ -1103,14 +1153,7 @@ const processStandardWidget = (params: {
   };
 };
 
-/**
- * Applies widget design to style options based on feature flag.
- * Pure function that conditionally merges widget design.
- *
- * @param params - Parameters for applying widget design.
- * @returns Updated style options.
- */
-const applyWidgetDesign = (params: {
+type ApplyWidgetDesignParams = {
   styleOptions:
     | ChartStyleOptions
     | TableStyleOptions
@@ -1119,26 +1162,43 @@ const applyWidgetDesign = (params: {
     | PivotTableWidgetStyleOptions;
   widgetStyle: WidgetStyle;
   isEnabled: boolean;
-}): WidgetStyleOptions => {
+};
+
+/**
+ * Applies widget design to style options based on feature flag.
+ * Pure function that conditionally merges widget design.
+ *
+ * @param params - Parameters for applying widget design: the translated style options, the DTO
+ *   style whose `widgetDesign` is merged in (`widgetStyle`), and whether widget design is enabled
+ *   (`isEnabled`).
+ * @returns Updated style options.
+ */
+const applyWidgetDesign = (params: ApplyWidgetDesignParams): WidgetStyleOptions => {
   const { styleOptions, widgetStyle, isEnabled } = params;
 
   return getStyleWithWidgetDesign(styleOptions, widgetStyle.widgetDesign, isEnabled);
+};
+
+type ProcessWidgetByCategoryParams = {
+  category: WidgetCategory;
+  panels: Panel[];
+  widgetDto: WidgetDto;
+  variantColors: string[];
+  isWidgetDesignEnabled: boolean;
 };
 
 /**
  * Processes widget based on its category.
  * Pure function that delegates to category-specific processors.
  *
- * @param params - Parameters for processing widget.
+ * @param params - Parameters for processing widget: the widget's `category`, the panels, the
+ *   whole DTO (`widgetDto`), the palette (`variantColors`) and whether widget design is enabled
+ *   (`isWidgetDesignEnabled`). Widget design is applied to official custom and standard widgets.
  * @returns Processed widget data.
  */
-const processWidgetByCategory = (params: {
-  category: WidgetCategory;
-  panels: Panel[];
-  widgetDto: WidgetDto;
-  variantColors: string[];
-  isWidgetDesignEnabled: boolean;
-}): {
+const processWidgetByCategory = (
+  params: ProcessWidgetByCategoryParams,
+): {
   fusionWidgetType: FusionWidgetType;
   customWidgetType: string;
   dataOptions: WidgetDataOptions;
@@ -1198,14 +1258,7 @@ const processWidgetByCategory = (params: {
   }
 };
 
-/**
- * Builds the final widget model from processed data.
- * Pure function that constructs the widget model.
- *
- * @param params - Parameters for building widget model.
- * @returns Complete widget model.
- */
-const buildWidgetModel = (params: {
+type BuildWidgetModelParams = {
   widgetDto: WidgetDto;
   fusionWidgetType: FusionWidgetType;
   customWidgetType: string;
@@ -1213,7 +1266,19 @@ const buildWidgetModel = (params: {
   styleOptions: WidgetStyleOptions;
   customOptions?: Record<string, any>;
   panels: Panel[];
-}): WidgetModel => {
+};
+
+/**
+ * Builds the final widget model from processed data.
+ * Pure function that constructs the widget model.
+ *
+ * @param params - Parameters for building widget model: the source DTO (`widgetDto`), the output
+ *   of the category processor (`fusionWidgetType`, `customWidgetType`, `dataOptions`,
+ *   `styleOptions`, `customOptions`) and the panels the drilldown options and widget filters are
+ *   read from.
+ * @returns Complete widget model.
+ */
+const buildWidgetModel = (params: BuildWidgetModelParams): WidgetModel => {
   const {
     widgetDto,
     fusionWidgetType,

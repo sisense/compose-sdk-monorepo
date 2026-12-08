@@ -10,13 +10,15 @@ Facade component that renders a widget within a dashboard based on the widget ty
 
 ## Parameters
 
-| Parameter | Type |
-| :------ | :------ |
-| `props` | [`WidgetProps`](../type-aliases/type-alias.WidgetProps.md) |
+| Parameter | Type | Description |
+| :------ | :------ | :------ |
+| `props` | [`WidgetProps`](../type-aliases/type-alias.WidgetProps.md) | The widget's props; `widgetType` picks the widget to render. |
 
 ## Returns
 
 `Promise`\< `ReactNode` \> \| `ReactNode`
+
+The widget.
 
 ## Example
 

@@ -26,6 +26,14 @@ const createDataLabelsFormatter = (seriesLabels: SeriesLabels | undefined) => {
   };
 };
 
+/**
+ * Builds the Highcharts `plotOptions` of a boxplot chart: data labels for the `series` and
+ * `boxplot` sections, with the series labels' prefix and suffix around the formatted value, and
+ * no data labels on the outlier `scatter` points.
+ *
+ * @param seriesLabels - The series labels design options. Optional.
+ * @returns The `plotOptions` with `series`, `boxplot` and `scatter` sections.
+ */
 export const getBoxplotPlotOptions = (seriesLabels: SeriesLabels | undefined): PlotOptions => {
   const dataLabelsFromDesignOptions = prepareDataLabelsOptions(seriesLabels);
   return {

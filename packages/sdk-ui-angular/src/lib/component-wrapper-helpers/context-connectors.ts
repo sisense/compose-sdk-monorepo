@@ -21,6 +21,8 @@ import type { ThemeService } from '../services/theme.service';
  * Creates theme context connector.
  *
  * @param themeService - The theme service.
+ * @returns A connector for the theme provider, whose props follow every theme settings change of
+ *   the service (or carry its error).
  * @internal
  */
 export const createThemeContextConnector = (
@@ -71,6 +73,9 @@ function getBaseSisenseContext(sisenseContextService: SisenseContextService) {
  * Creates Sisense context connector.
  *
  * @param sisenseContextService - The Sisense context service.
+ * @returns A connector for the Sisense context provider. Its props start with the tracking, error
+ *   box and loading indicator settings from the context config, and gain the Sisense app (or its
+ *   error) once the app is loaded.
  * @internal
  */
 export const createSisenseContextConnector = (
@@ -112,6 +117,8 @@ export const createSisenseContextConnector = (
  * Creates plugin context connector.
  *
  * @param sisenseContextService - The Sisense context service.
+ * @returns A connector for the plugin provider, whose props carry the plugins from the context
+ *   config (an empty list if none) and are refreshed each time the Sisense app is loaded.
  * @internal
  */
 export const createPluginContextConnector = (
@@ -144,6 +151,8 @@ export const createPluginContextConnector = (
  * Creates custom widgets context connector.
  *
  * @param customWidgetsService - The custom widgets service.
+ * @returns A connector for the custom widgets provider, whose props follow every change to the
+ *   service's map of registered custom widgets.
  * @internal
  */
 export const createCustomWidgetsContextConnector = (

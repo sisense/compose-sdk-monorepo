@@ -26,6 +26,13 @@ import { useResolvedWidgetHeaderItems } from '../../shared/widget-header/use-res
 import { WidgetSpaceAround } from '../../shared/widget-style-utils';
 import type { TextWidgetProps } from './types';
 
+/**
+ * Checks whether a value has the shape of text widget props: style options with string `html`,
+ * `bgColor` and `vAlign`.
+ *
+ * @param props - The value to check.
+ * @returns `true` when the value can render a text widget.
+ */
 export function isTextWidgetProps(props: any): props is TextWidgetProps {
   return (
     props !== null &&

@@ -116,12 +116,13 @@ describe('helpers', () => {
   });
 
   describe('rewriteDataModel', () => {
+    // It replaces the metadata of the model it is given, so it gets copies of the shared fixtures.
     it('should clean and group simple data model', () => {
-      expect(rewriteDataModel(fieldsECommerce)).toEqual(dimensionalModelECommerce);
+      expect(rewriteDataModel({ ...fieldsECommerce })).toEqual(dimensionalModelECommerce);
     });
 
     it('should clean and group complex data model', () => {
-      expect(rewriteDataModel(fieldsOrdersDB)).toEqual(dimensionalModelOrdersDB);
+      expect(rewriteDataModel({ ...fieldsOrdersDB })).toEqual(dimensionalModelOrdersDB);
     });
 
     it('should map column identity to name and title when title differs', () => {

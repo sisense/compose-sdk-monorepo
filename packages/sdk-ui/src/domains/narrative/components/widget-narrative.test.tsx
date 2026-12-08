@@ -1,5 +1,5 @@
 import { measureFactory } from '@sisense/sdk-data';
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 
@@ -183,7 +183,7 @@ describe('WidgetNarrative', () => {
     expect(screen.getByLabelText('thumbs-down')).toBeInTheDocument();
   });
 
-  it('renders nothing for unsupported widget types', () => {
+  it('renders nothing for unsupported widget types', async () => {
     const textProps: WidgetProps = {
       id: 'widget-text',
       widgetType: 'text',
@@ -199,16 +199,20 @@ describe('WidgetNarrative', () => {
         <WidgetNarrative widgetProps={textProps} />
       </NarrativeTestWrapper>,
     );
+    // The i18n provider updates a tick after mounting. Outside act, React warns about it after the
+    // test has ended, and as the file's last log that warning can outlive the test worker.
+    await act(async () => {});
 
     expect(container.textContent).toBe('');
   });
 
-  it('renders nothing when enabled is false (opt-out)', () => {
+  it('renders nothing when enabled is false (opt-out)', async () => {
     const { container } = setup(
       <NarrativeTestWrapper>
         <WidgetNarrative widgetProps={mockChartWidgetProps} enabled={false} />
       </NarrativeTestWrapper>,
     );
+    await act(async () => {});
 
     expect(container.textContent).toBe('');
   });

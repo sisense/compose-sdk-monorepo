@@ -5,6 +5,12 @@ import { normalizeName } from '@sisense/sdk-data';
 import { prepareDescription } from '../utils/prepare-description.js';
 import { ElementWriter, escapeSpecialChars, NEWLINE, rnt, writeIndented } from './base.js';
 
+/**
+ * Base class for measure writers. A top-level measure is written as an exported constant ending
+ * with a semicolon; a nested one as the bare definition.
+ *
+ * @typeParam T - Type of the measure being written.
+ */
 export abstract class MeasureWriter<T> extends ElementWriter<T> {
   readonly isNested: boolean;
 
@@ -29,6 +35,10 @@ export abstract class MeasureWriter<T> extends ElementWriter<T> {
   }
 }
 
+/**
+ * Writes a base measure as a `<BaseMeasure>createMeasure(...)` call with its name, expression,
+ * aggregation, and optional title, format and description.
+ */
 export class BaseMeasureWriter extends MeasureWriter<BaseMeasure> {
   constructor(measure: BaseMeasure, isNested: boolean) {
     super(measure, isNested);
@@ -69,6 +79,10 @@ export class BaseMeasureWriter extends MeasureWriter<BaseMeasure> {
 //     }
 // }
 
+/**
+ * Writes a measure template as a `<MeasureTemplate>createMeasure(...)` call with the `*`
+ * aggregation placeholder.
+ */
 export class MeasureTemplateWriter extends MeasureWriter<MeasureTemplate> {
   constructor(measure: MeasureTemplate, isNested: boolean) {
     super(measure, isNested);

@@ -25,6 +25,7 @@ import type { FunctionCall } from '../../types.js';
 import {
   translateFiltersFromJSON,
   translateFiltersFromJSONFunctionCall,
+  translateFiltersFromJSONWithSchemaIndex,
   translateHighlightsFromJSONFunctionCall,
 } from './translate-filters-from-json.js';
 import { translateFiltersToJSON } from './translate-filters-to-json.js';
@@ -518,9 +519,106 @@ describe('translateFilters', () => {
     expect(getErrors(result)[0]).toContain('Invalid filter JSON');
   });
 
-  describe('translateFiltersFromJSON', () => {
-    it('should return empty array when filtersJSON is null', () => {
+  describe('translateFiltersFromJSON (tables context)', () => {
+    const context = {
+      dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
+      tables: MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
+    };
+
+    it('translates independent filters to a Filter[]', () => {
       const result = translateFiltersFromJSON({
+        data: [
+          {
+            function: 'filterFactory.members',
+            args: ['DM.Category.Category', ['Apple Mac Desktops']],
+          },
+          { function: 'filterFactory.members', args: ['DM.Country.Country', ['United States']] },
+        ],
+        context,
+      });
+      const filters = getSuccessData(result) as Filter[];
+      expect(filters).toHaveLength(2);
+      expect(filters.map((filter) => filter.attribute.expression)).toEqual([
+        '[Category.Category]',
+        '[Country.Country]',
+      ]);
+    });
+
+    it('translates a logic.and entry to FilterRelations', () => {
+      const result = translateFiltersFromJSON({
+        data: [
+          {
+            function: 'filterFactory.logic.and',
+            args: [
+              {
+                function: 'filterFactory.members',
+                args: ['DM.Category.Category', ['Apple Mac Desktops']],
+              },
+              {
+                function: 'filterFactory.members',
+                args: ['DM.Country.Country', ['United States']],
+              },
+            ],
+          },
+        ],
+        context,
+      });
+      expect(isFilterRelations(getSuccessData(result))).toBe(true);
+    });
+
+    it('returns an empty list for null or undefined data', () => {
+      expect(getSuccessData(translateFiltersFromJSON({ data: null, context }))).toEqual([]);
+      expect(getSuccessData(translateFiltersFromJSON({ data: undefined, context }))).toEqual([]);
+    });
+
+    it('reports a single function-call object instead of throwing', () => {
+      const result = translateFiltersFromJSON({
+        data: { function: 'filterFactory.members', args: ['DM.Category.Category', []] },
+        context,
+      });
+      expect(result).toMatchObject({ success: false, errors: [{ path: 'filters' }] });
+    });
+
+    it('reports each bad entry at its index, not one error for the array', () => {
+      const result = translateFiltersFromJSON({
+        data: [
+          {
+            function: 'filterFactory.members',
+            args: ['DM.Category.Category', ['Apple Mac Desktops']],
+          },
+          'Apple',
+          { function: 'filterFactory.members', args: ['DM.Nope.Nope', ['x']] },
+        ],
+        context,
+      });
+      expect(result.success).toBe(false);
+      const paths = result.success ? [] : result.errors.map((error) => error.path);
+      expect(paths).toEqual(['filters[1]', 'filters[2]']);
+      expect(result.success ? '' : result.errors[0].message).toBe(
+        "Expected a function call with 'function' and 'args' properties.",
+      );
+    });
+
+    it('returns an error instead of throwing when context.tables is missing', () => {
+      const result = translateFiltersFromJSON({
+        data: [],
+        context: { dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE } as unknown as typeof context,
+      });
+      expect(result).toMatchObject({ success: false, errors: [{ path: 'context.tables' }] });
+    });
+
+    it('reports an unknown column per entry', () => {
+      const result = translateFiltersFromJSON({
+        data: [{ function: 'filterFactory.members', args: ['DM.Nope.Nope', ['x']] }],
+        context,
+      });
+      expect(result).toMatchObject({ success: false, errors: [{ path: 'filters[0]' }] });
+    });
+  });
+
+  describe('translateFiltersFromJSONWithSchemaIndex', () => {
+    it('should return empty array when filtersJSON is null', () => {
+      const result = translateFiltersFromJSONWithSchemaIndex({
         data: null as unknown as FunctionCall[],
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
@@ -532,7 +630,7 @@ describe('translateFilters', () => {
     });
 
     it('should return empty array when filtersJSON is undefined', () => {
-      const result = translateFiltersFromJSON({
+      const result = translateFiltersFromJSONWithSchemaIndex({
         data: undefined as unknown as FunctionCall[],
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
@@ -544,7 +642,7 @@ describe('translateFilters', () => {
     });
 
     it('should return empty array when filtersJSON is false', () => {
-      const result = translateFiltersFromJSON({
+      const result = translateFiltersFromJSONWithSchemaIndex({
         data: false as unknown as FunctionCall[],
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
@@ -556,7 +654,7 @@ describe('translateFilters', () => {
     });
 
     it('should return empty array when filtersJSON is 0', () => {
-      const result = translateFiltersFromJSON({
+      const result = translateFiltersFromJSONWithSchemaIndex({
         data: 0 as unknown as FunctionCall[],
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
@@ -568,7 +666,7 @@ describe('translateFilters', () => {
     });
 
     it('should return empty array when filtersJSON is empty string', () => {
-      const result = translateFiltersFromJSON({
+      const result = translateFiltersFromJSONWithSchemaIndex({
         data: '' as unknown as FunctionCall[],
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
@@ -580,7 +678,7 @@ describe('translateFilters', () => {
     });
 
     it('should translate empty array to empty array', () => {
-      const result = translateFiltersFromJSON({
+      const result = translateFiltersFromJSONWithSchemaIndex({
         data: [],
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
@@ -597,7 +695,7 @@ describe('translateFilters', () => {
         'DM.Brand.Brand',
       ] as unknown as FunctionCall[];
 
-      const result = translateFiltersFromJSON({
+      const result = translateFiltersFromJSONWithSchemaIndex({
         data: invalidFiltersJSON,
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
@@ -616,7 +714,7 @@ describe('translateFilters', () => {
         { args: ['DM.Country.Country', ['United States']] },
       ] as unknown as FunctionCall[];
 
-      const result = translateFiltersFromJSON({
+      const result = translateFiltersFromJSONWithSchemaIndex({
         data: invalidFiltersJSON,
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
@@ -635,7 +733,7 @@ describe('translateFilters', () => {
         { function: 'filterFactory.members' },
       ] as unknown as FunctionCall[];
 
-      const result = translateFiltersFromJSON({
+      const result = translateFiltersFromJSONWithSchemaIndex({
         data: invalidFiltersJSON,
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
@@ -655,7 +753,7 @@ describe('translateFilters', () => {
         'not an object',
       ] as unknown as FunctionCall[];
 
-      const result = translateFiltersFromJSON({
+      const result = translateFiltersFromJSONWithSchemaIndex({
         data: invalidFiltersJSON,
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
@@ -675,7 +773,7 @@ describe('translateFilters', () => {
         null,
       ] as unknown as FunctionCall[];
 
-      const result = translateFiltersFromJSON({
+      const result = translateFiltersFromJSONWithSchemaIndex({
         data: invalidFiltersJSON,
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
@@ -694,7 +792,7 @@ describe('translateFilters', () => {
         { function: 'filterFactory.members', args: ['DM.Country.Country', ['United States']] },
       ];
 
-      const result = translateFiltersFromJSON({
+      const result = translateFiltersFromJSONWithSchemaIndex({
         data: validFiltersJSON,
         context: {
           dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
@@ -797,7 +895,7 @@ describe('translateFilters', () => {
   describe('postProcessFilter config simplification', () => {
     it('should omit config from composeCode when all values match defaults for members filter', () => {
       // Create a filter with default config values
-      // This simulates what happens when translateFiltersFromJSON processes a filter
+      // This simulates what happens when translateFiltersFromJSONWithSchemaIndex processes a filter
       // that was created with merged defaults
       const mockFiltersJSON: FunctionCall[] = [
         {

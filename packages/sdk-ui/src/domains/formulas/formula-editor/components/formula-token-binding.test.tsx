@@ -1,6 +1,11 @@
 import { startCompletion } from '@codemirror/autocomplete';
 import { EditorView } from '@codemirror/view';
-import { createAttribute, filterFactory, measureFactory } from '@sisense/sdk-data';
+import {
+  type CalculatedMeasure,
+  createAttribute,
+  filterFactory,
+  measureFactory,
+} from '@sisense/sdk-data';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -147,7 +152,12 @@ describe('a token in the formula', () => {
     await user.click(getChip());
     const nameField = await screen.findByLabelText('Rename this token');
     await user.click(await screen.findByTitle(/how this token reads the column/i));
-    await user.click(within(await screen.findByRole('menu')).getByText('Average'));
+    // Picked from the keyboard, so the pointer stays on the card. A pointer pick closes the menu
+    // under the pointer, which counts as leaving the card: jsdom never moves the pointer back, and
+    // the card's 250 ms hover close would race the checks below on a slow runner.
+    const menu = await screen.findByRole('menu');
+    act(() => within(menu).getByRole('menuitemradio', { name: 'Average' }).focus());
+    await user.keyboard('{Enter}');
 
     // The pick renames the token, and the change comes back from the editor: the card stays on it.
     expect(chip('Average Cost')).not.toBeNull();
@@ -187,6 +197,67 @@ describe('a token in the formula', () => {
     );
 
     expect(chip()?.querySelector('.cm-field-chip-filter')).not.toBeNull();
+  });
+
+  it('reads a filter kept on a measured value’s own filter token back onto it, and applies it unchanged', async () => {
+    const country = createAttribute({
+      name: 'Country',
+      type: 'text-attribute',
+      expression: '[Commerce.Country]',
+      dataSource,
+    });
+    const unitedStates = filterFactory.members(country, ['United States']);
+    const onSubmit = vi.fn();
+    render(
+      <FormulaEditor
+        open
+        columns={[
+          ...columns,
+          { name: 'Country', type: 'text', table: 'Commerce', element: country },
+        ]}
+        defaultExpression="(SUM([Cost]), [Country])"
+        defaultContext={{ Country: unitedStates }}
+        onSubmit={onSubmit}
+        onCancel={vi.fn()}
+      />,
+    );
+
+    expect(getChip('Country').querySelector('.cm-field-chip-filter')).not.toBeNull();
+    expect(getChip('Cost').querySelector('.cm-field-chip-filter')).toBeNull();
+    await userEvent.setup({ delay: null }).click(screen.getByRole('button', { name: 'Apply' }));
+    const measure = onSubmit.mock.calls[0][0] as CalculatedMeasure;
+    expect(measure.expression).toBe('(SUM([Cost]), [Country])');
+    expect(measure.context['[Country]']).toBe(unitedStates);
+  });
+
+  it('lets a filter the host lifted itself win over the one the formula still holds', async () => {
+    const country = createAttribute({
+      name: 'Country',
+      type: 'text-attribute',
+      expression: '[Commerce.Country]',
+      dataSource,
+    });
+    const held = filterFactory.members(country, ['United States']);
+    const fromHost = filterFactory.members(country, ['Canada']);
+    const onSubmit = vi.fn();
+    render(
+      <FormulaEditor
+        open
+        columns={[
+          ...columns,
+          { name: 'Country', type: 'text', table: 'Commerce', element: country },
+        ]}
+        defaultExpression="(SUM([Cost]), [Country])"
+        defaultContext={{ Country: held }}
+        defaultColumnFilters={{ Country: fromHost }}
+        onSubmit={onSubmit}
+        onCancel={vi.fn()}
+      />,
+    );
+
+    await userEvent.setup({ delay: null }).click(screen.getByRole('button', { name: 'Apply' }));
+    const measure = onSubmit.mock.calls[0][0] as CalculatedMeasure;
+    expect(measure.context['[Country]']).toBe(fromHost);
   });
 
   it('renames just that token, leaving the formula around it alone', async () => {

@@ -20,21 +20,21 @@ Paths below are relative to `packages/sdk-ui/src/domains/filters/` unless they s
 
 ## Entry point
 
-The root barrel (`index.ts:1-3`) re-exports `components/index.ts`, `hooks/index.ts` and the
+The root barrel (`index.ts#index`) re-exports `components/index.ts`, `hooks/index.ts` and the
 `FilterVariant` type.
 
-| What         | Where                                                                                                                                                                                                                                                                                          |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dispatch     | `FilterTile` — `components/filter-tile/filter-tile.tsx:67`                                                                                                                                                                                                                                     |
-| Tiles        | `MemberFilterTile` — `components/member-filter-tile/member-filter-tile.tsx:112`; `CriteriaFilterTile` — `components/criteria-filter-tile/criteria-filter-tile.tsx:99`                                                                                                                          |
-| Date tiles   | `DateRangeFilterTile` — `components/date-filter/date-range-filter-tile/date-range-filter-tile.tsx:134`; `RelativeDateFilterTile` — `components/date-filter/relative-date-filter-tile/relative-date-filter-tile.tsx:89`; `DateFilter` — `components/date-filter/date-filter/date-filter.tsx:98` |
-| Cascading    | `CascadingFilterTile` — `components/cascading-filter-tile/cascading-filter-tile.tsx:58`                                                                                                                                                                                                        |
-| Shell        | `FilterTileContainer` — `components/filter-tile-container.tsx:249`; `CustomFilterTile` — `components/custom-filter-tile.tsx:74`; `UnsupportedFilterTile` — `components/unsupported-filter-tile.tsx:37`                                                                                         |
-| Panel        | `FiltersPanel` — `components/filters-panel/filters-panel.tsx:154`                                                                                                                                                                                                                              |
-| Editor       | `FilterEditorPopover` — `components/filter-editor-popover/filter-editor-popover.tsx:112`; `FilterEditor` — `components/filter-editor-popover/filter-editor.tsx:42`                                                                                                                             |
-| Hooks        | `useGetFilterMembers` — `hooks/use-get-filter-members.ts:404`; `useSynchronizedFilter` — `hooks/use-synchronized-filter.ts:20`                                                                                                                                                                 |
-| Conditions   | `CRITERIA_FILTER_MAP` — `components/criteria-filter-tile/criteria-filter-operations.ts:73`                                                                                                                                                                                                     |
-| Menu targets | `FilterTileMenuTargets` — `components/filter-tile/filter-tile-menu-targets.ts:10`                                                                                                                                                                                                              |
+| What         | Where                                                                                                                                                                                                                                                                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Dispatch     | `FilterTile` — `components/filter-tile/filter-tile.tsx#FilterTile`                                                                                                                                                                                                                                                                         |
+| Tiles        | `MemberFilterTile` — `components/member-filter-tile/member-filter-tile.tsx#MemberFilterTile`; `CriteriaFilterTile` — `components/criteria-filter-tile/criteria-filter-tile.tsx#CriteriaFilterTile`                                                                                                                                         |
+| Date tiles   | `DateRangeFilterTile` — `components/date-filter/date-range-filter-tile/date-range-filter-tile.tsx#DateRangeFilterTile`; `RelativeDateFilterTile` — `components/date-filter/relative-date-filter-tile/relative-date-filter-tile.tsx#RelativeDateFilterTile`; `DateFilter` — `components/date-filter/date-filter/date-filter.tsx#DateFilter` |
+| Cascading    | `CascadingFilterTile` — `components/cascading-filter-tile/cascading-filter-tile.tsx#CascadingFilterTile`                                                                                                                                                                                                                                   |
+| Shell        | `FilterTileContainer` — `components/filter-tile-container.tsx#FilterTileContainer`; `CustomFilterTile` — `components/custom-filter-tile.tsx#CustomFilterTile`; `UnsupportedFilterTile` — `components/unsupported-filter-tile.tsx#UnsupportedFilterTile`                                                                                    |
+| Panel        | `FiltersPanel` — `components/filters-panel/filters-panel.tsx#FiltersPanel`                                                                                                                                                                                                                                                                 |
+| Editor       | `FilterEditorPopover` — `components/filter-editor-popover/filter-editor-popover.tsx#FilterEditorPopover`; `FilterEditor` — `components/filter-editor-popover/filter-editor.tsx#FilterEditor`                                                                                                                                               |
+| Hooks        | `useGetFilterMembers` — `hooks/use-get-filter-members.ts#useGetFilterMembers`; `useSynchronizedFilter` — `hooks/use-synchronized-filter.ts#useSynchronizedFilter`                                                                                                                                                                          |
+| Conditions   | `CRITERIA_FILTER_MAP` — `components/criteria-filter-tile/criteria-filter-operations.ts#CRITERIA_FILTER_MAP`                                                                                                                                                                                                                                |
+| Menu targets | `FilterTileMenuTargets` — `components/filter-tile/filter-tile-menu-targets.ts#FilterTileMenuTargets`                                                                                                                                                                                                                                       |
 
 Public-API level is decided per symbol by which barrel re-exports it
 (`packages/sdk-ui/src/public-api/public.ts`, `alpha.ts`, or the `internal` module barrel). In
@@ -67,53 +67,54 @@ tiles, the panel and the editor.
 ## Cross-cutting invariants
 
 1. **Every tile state change is a cloned filter sent through the change callback.** That
-   includes lock (`shared/clone-filter-and-toggle-locked.ts:10`), expand and collapse
-   (`shared/filter-tile-collapsed.ts:33-40`) and enable and disable
-   (`packages/sdk-ui/src/shared/utils/filters.ts:17`), not only value changes. Clone with
+   includes lock (`shared/clone-filter-and-toggle-locked.ts#cloneFilterAndToggleLocked`), expand and collapse
+   (`shared/filter-tile-collapsed.ts#getFilterTileCollapseProps`) and enable and disable
+   (`packages/sdk-ui/src/shared/utils/filters.ts#cloneFilterAndToggleDisabled`), not only value changes. Clone with
    `cloneFilter`, which restores the prototype after `cloneDeep`
-   (`packages/sdk-ui/src/shared/utils/filters.ts:23`). See
+   (`packages/sdk-ui/src/shared/utils/filters.ts#cloneFilter`). See
    [filter-tile-container](./filter-tile-container.md).
 2. **Expand state lives on the filter.** `config.collapsed` defaults to collapsed
-   (`shared/filter-tile-collapsed.ts:7`), so an expand fires the change callback. Code that
+   (`shared/filter-tile-collapsed.ts#isFilterTileCollapsed`), so an expand fires the change callback. Code that
    compares filters to detect a value change uses `areFiltersEqual`, which ignores `name`, `guid`
-   and `config.collapsed` (`packages/sdk-ui/src/shared/utils/filters-comparator.ts:61-64`).
+   and `config.collapsed`, and compares a cascading filter by its levels with the root
+   `disabled`/`locked` applied (`packages/sdk-ui/src/shared/utils/filters-comparator.ts#areFiltersEqual`).
    `useFilterTileExpandedOnce` defers a tile's queries until its first expansion
-   (`shared/filter-tile-collapsed.ts:50`).
+   (`shared/filter-tile-collapsed.ts#useFilterTileExpandedOnce`).
 3. **Tiles are controlled through one hook.** `useSynchronizedFilter` re-syncs local state from
-   the prop when `filter.name` differs or `config.collapsed` differs (`hooks/use-synchronized-filter.ts:31-45`,
-   `:76-78`) and carries `config.collapsed` over when an editor rebuilds the filter without it
-   (`:49-53`). See
+   the prop when `filter.name` differs or `config.collapsed` differs (`hooks/use-synchronized-filter.ts#prevFilterFromPropsRef`,
+   `#isFiltersEqual`) and carries `config.collapsed` over when an editor rebuilds the filter without it
+   (`#filterToSet`). See
    [filter-members-hooks](./filter-members-hooks.md).
 4. **Filter identity is `config.guid`.** The panel replaces, deletes and reorders by guid
-   (`components/filters-panel/filters-panel.tsx:213-216`); a rebuilt filter that comes back with a
+   (`components/filters-panel/filters-panel.tsx#handleFilterChange`); a rebuilt filter that comes back with a
    new guid matches nothing. Editors therefore pass the edited filter's config back to
    `filterFactory`. See [filters-panel](./filters-panel.md).
 5. **Hidden filters survive write-back.** Panel handlers operate on all filters, not the visible
-   list (`components/filters-panel/filters-panel.tsx:209-212`). See
+   list (`components/filters-panel/filters-panel.tsx#handleFilterChange`). See
    [filters-panel](./filters-panel.md).
 6. **Parent filters are the single restriction channel for member queries.** Cascading levels
    above the edited one and a members filter's `backgroundFilter` become `parentFilters`
-   (`components/filters-panel/hooks/use-existing-filter-editing.tsx:119-134`); search is a
+   (`components/filters-panel/hooks/use-existing-filter-editing.tsx#getParentFilters`); search is a
    `contains` filter appended to the same list. See
    [filter-members-hooks](./filter-members-hooks.md) and
    [cascading-filter-tile](./cascading-filter-tile.md).
 7. **One menu seam, one reserved id.** Every tile except cascading builds its menu with
-   `useFilterTileMenuItems` (`shared/use-filter-tile-menu-items/use-filter-tile-menu-items.ts:21`);
+   `useFilterTileMenuItems` (`shared/use-filter-tile-menu-items/use-filter-tile-menu-items.ts#useFilterTileMenuItems`);
    the lock item's id is `filter-tile-menu-lock`
-   (`components/filter-tile/filter-tile-menu-targets.ts:17`). A tile with a menu item needs a menu
+   (`components/filter-tile/filter-tile-menu-targets.ts#Lock`). A tile with a menu item needs a menu
    provider above it: `useMenu` throws `errors.missingMenuRoot`
-   (`packages/sdk-ui/src/infra/contexts/menu-provider/hooks/use-menu.ts:13-15`), and the lock item
+   (`packages/sdk-ui/src/infra/contexts/menu-provider/hooks/use-menu.ts#useMenu`), and the lock item
    is on by default. See [filter-tile](./filter-tile.md).
 8. **Header, footer, menu, lock and collapse exist only in vertical arrangement.**
    `FilterTileContainer` renders them behind `isVertical(arrangement)`
-   (`components/filter-tile-container.tsx:306`, `:446`). See
+   (`components/filter-tile-container.tsx#FilterTileContainer`, `#FilterTileContainer`). See
    [filter-tile-container](./filter-tile-container.md).
 9. **`CRITERIA_FILTER_MAP` and `getFilterAttributeValueType` are shared registries.** The
-   condition table (`components/criteria-filter-tile/criteria-filter-operations.ts:73`) also
+   condition table (`components/criteria-filter-tile/criteria-filter-operations.ts#CRITERIA_FILTER_MAP`) also
    feeds the editor's condition sections and the filter widget. The value-type classifier
-   (`shared/filter-attribute-value-type.ts:20`) decides both whether the panel offers Edit and
+   (`shared/filter-attribute-value-type.ts#getFilterAttributeValueType`) decides both whether the panel offers Edit and
    which editor renders; a datetime calculated dimension returns `null` and is not editable
-   (`:39-41`). See [criteria-filter-tile](./criteria-filter-tile.md) and
+   (`#getFilterAttributeValueType`). See [criteria-filter-tile](./criteria-filter-tile.md) and
    [filter-editor-popover](./filter-editor-popover.md).
 10. **Members selection semantics are shared with the filter widget.**
     `shared/members-filter-selection.ts` defines select-all and include-all for both the member
@@ -126,36 +127,36 @@ Recorded so nobody copies them; each concept doc carries the detail.
 
 - The change callback is `onChange` on the member, date range and cascading tiles and `onUpdate`
   on the criteria, relative date and custom tiles; `FilterTile` passes both
-  (`components/filter-tile/filter-tile.tsx:82-83`).
+  (`components/filter-tile/filter-tile.tsx#FilterTile`).
 - Rebuilding a filter keeps different parts of its config per tile: criteria passes only `guid`
-  and `disabled` (`components/criteria-filter-tile/criteria-filter-tile.tsx:143-151`),
+  and `disabled` (`components/criteria-filter-tile/criteria-filter-tile.tsx#createFilter`),
   `withMembersFilterSelection` drops `locked` and `disabled`
-  (`shared/members-filter-selection.ts:155-161`), and the `NOT_BETWEEN` condition passes no
-  config (`components/criteria-filter-tile/criteria-filter-operations.ts:131-133`).
+  (`shared/members-filter-selection.ts#withMembersFilterSelection`), and the `NOT_BETWEEN` condition passes no
+  config (`components/criteria-filter-tile/criteria-filter-operations.ts#CRITERIA_FILTER_MAP`).
 - The cascading level dispatcher tests `isMembersFilter` twice and never `isNumericFilter`, so a
   numeric level renders the unsupported tile
-  (`components/cascading-filter-tile/cascading-level-filter.tsx:138-141`).
+  (`components/cascading-filter-tile/cascading-level-filter.tsx#CascadingLevelFilterTile`).
 - `FilterTile` routes a measure filter to `CriteriaFilterTile`
-  (`components/filter-tile/filter-tile.tsx:115-121`), but `filterToOption` has no measure case
-  and throws (`components/criteria-filter-tile/criteria-filter-operations.ts:237-255`).
+  (`components/filter-tile/filter-tile.tsx#FilterTile`), but `filterToOption` has no measure case
+  and throws (`components/criteria-filter-tile/criteria-filter-operations.ts#filterToOption`).
 - `MemberFilterTile` sets `header.hasBackgroundFilter`
-  (`components/member-filter-tile/member-filter-tile.tsx:286-288`) while the shell reads
-  `header.hasBackgroundFilterIcon` (`components/filter-tile-container.tsx:336`), so the
+  (`components/member-filter-tile/member-filter-tile.tsx#design`) while the shell reads
+  `header.hasBackgroundFilterIcon` (`components/filter-tile-container.tsx#FilterTileContainer`), so the
   background-filter icon never shows. The same lodash `merge` mutates its first argument.
 - `CustomFilterTile` re-implements the disabled toggle inline instead of calling
-  `cloneFilterAndToggleDisabled` (`components/custom-filter-tile.tsx:89-94`).
+  `cloneFilterAndToggleDisabled` (`components/custom-filter-tile.tsx#getFilterWithToggledDisabled`).
 - The cascading tile has its own copy of the menu hooks, in a directory spelled
   `use-cascadding-filter-tile-menu-items`.
-- Layering: `filters-panel.tsx:8-9` imports from the dashboarding domain;
-  `filter-tile-container.tsx:24` imports constants from `filters-panel/constants`;
-  `member-filter-tile/member-list.tsx:14-15` imports from the editor's `common/`;
-  `shared/members-filter-selection.ts:3-6` imports types from `components/member-filter-tile`.
-- `helpers.ts:1-13` re-exports the filter-relations functions of `@sisense/sdk-data`, which the
+- Layering: `filters-panel/filters-panel.tsx#getDividerStyle` imports from the dashboarding domain;
+  `filter-tile-container.tsx#FILTER_TILE_MIN_WIDTH` imports constants from `filters-panel/constants`;
+  `member-filter-tile/member-list.tsx#ScrollWrapper` imports from the editor's `common/`;
+  `shared/members-filter-selection.ts#SelectedMember` imports types from `components/member-filter-tile`.
+- `helpers.ts#splitFiltersAndRelations` re-exports the filter-relations functions of `@sisense/sdk-data`, which the
   panel imports through `@/shared/utils/filter-relations` instead: two paths to one set of
   functions.
 - `errors.unsupportedFilter` and `errors.filter.unsupportedDatetimeLevel` are thrown but have no
   entry in `packages/sdk-ui/src/infra/translation/resources/en.ts` (only a top-level
-  `unsupportedFilter` at `:476`).
+  `unsupportedFilter` at `#unsupportedFilter`).
 
 ## Related
 

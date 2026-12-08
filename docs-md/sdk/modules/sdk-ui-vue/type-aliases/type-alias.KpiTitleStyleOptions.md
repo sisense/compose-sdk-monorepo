@@ -95,6 +95,4 @@ The default uppercase rendering comes with a 0.06em letter-spacing; any other
 
 #### Default
 
-```ts
-{ fontWeight: '600', fontStyle: 'normal', textTransform: 'uppercase' } with the theme font
-```
+`{ fontWeight: '600', fontStyle: 'normal', textTransform: 'uppercase' }` with the theme font

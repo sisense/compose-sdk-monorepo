@@ -10,13 +10,15 @@ Translates a [WidgetModel](../../interface.WidgetModel.md) to the props for rend
 
 ## Parameters
 
-| Parameter | Type |
-| :------ | :------ |
-| `widgetModel` | [`WidgetModel`](../../interface.WidgetModel.md) |
+| Parameter | Type | Description |
+| :------ | :------ | :------ |
+| `widgetModel` | [`WidgetModel`](../../interface.WidgetModel.md) | The widget model to translate, for example one loaded with<br />  [WidgetService.getWidgetModel](../../class.WidgetService.md#getwidgetmodel). |
 
 ## Returns
 
 [`PivotTableWidgetProps`](../../../interfaces/interface.PivotTableWidgetProps.md)
+
+The props for the pivot table widget component.
 
 ## Example
 

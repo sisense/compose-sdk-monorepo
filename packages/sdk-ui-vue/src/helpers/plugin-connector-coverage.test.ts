@@ -1,4 +1,5 @@
 /** @vitest-environment jsdom */
+/// <reference types="node" />
 import { CustomPluginContextProvider } from '@sisense/sdk-ui-preact/internal';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';

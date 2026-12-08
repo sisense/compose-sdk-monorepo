@@ -2,6 +2,8 @@
  * Custom processing registry for factory functions that require complex validation
  * and transformation beyond basic argument type checking.
  */
+import { isCalculatedAttributeDateLevel } from '@sisense/sdk-data';
+
 import { type CustomFunctionProcessor, isRecordStringUnknown } from '../../types.js';
 import { resolveCalculatedDimensionDataType } from './custom-formula/infer-calculated-dimension-type.js';
 import { processCustomFormula } from './custom-formula/process-custom-formula.js';
@@ -40,11 +42,12 @@ function withBracketedKeys(formulaContext: Record<string, unknown>): Record<stri
 
 /**
  * Processes attributeFactory.customFormula: validates it like a measure formula without the
- * aggregation requirement, then sets the data type its formula decides, or the given one.
+ * aggregation requirement, then sets the data type its formula decides, or the given one. A date
+ * level is kept as the fifth argument when the resolved data type is `datetime`.
  *
- * @param processedArgs - The title, formula, context and optional data type.
+ * @param processedArgs - The title, formula, context, optional data type and optional date level.
  * @param context - Processing context.
- * @returns Processed args with the resolved data type at index 3.
+ * @returns Processed args with the resolved data type at index 3 and the level at index 4.
  */
 const processCalculatedDimension: CustomFunctionProcessor = (processedArgs, context) => {
   const [title, formula, formulaContext] = processCustomFormula(processedArgs, context, {
@@ -58,7 +61,24 @@ const processCalculatedDimension: CustomFunctionProcessor = (processedArgs, cont
           processedArgs[3],
         )
       : undefined;
-  return dataType ? [title, formula, formulaContext, dataType] : [title, formula, formulaContext];
+  const level = processedArgs[4];
+  if (level === undefined) {
+    return dataType ? [title, formula, formulaContext, dataType] : [title, formula, formulaContext];
+  }
+  const path = `${context.pathPrefix}args[4]`;
+  if (!isCalculatedAttributeDateLevel(level)) {
+    throw new Error(
+      `${path}: '${String(level)}' is not a date level. Use a level a date dimension offers.`,
+    );
+  }
+  // the formula decides the data type, so the check runs on the resolved one
+  if (dataType !== 'datetime') {
+    const reason = dataType
+      ? `, not '${dataType}'`
+      : ". Its result type is not known: pass 'datetime' as the 4th argument";
+    throw new Error(`${path}: a date level needs a formula that returns a date${reason}.`);
+  }
+  return [title, formula, formulaContext, dataType, level];
 };
 
 /**

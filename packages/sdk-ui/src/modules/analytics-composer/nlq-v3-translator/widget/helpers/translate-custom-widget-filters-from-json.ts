@@ -6,7 +6,7 @@ import type {
   NlqTranslationResult,
 } from '../../../types.js';
 import {
-  translateFiltersFromJSON,
+  translateFiltersFromJSONWithSchemaIndex,
   translateHighlightsFromJSON,
 } from '../../constructs/filters/translate-filters-from-json.js';
 import { createSchemaIndex } from '../../shared/utils/schema-index.js';
@@ -33,7 +33,7 @@ export const translateCustomWidgetFiltersFromJSON = (
   const translatedFilters =
     filters && filters.length > 0
       ? collectTranslationErrors(
-          () => translateFiltersFromJSON({ data: filters, context: filterContext }),
+          () => translateFiltersFromJSONWithSchemaIndex({ data: filters, context: filterContext }),
           translationErrors,
         )
       : undefined;

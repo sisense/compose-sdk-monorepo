@@ -113,6 +113,18 @@ export const SAMPLE_ECOMMERCE_TEXT_WIDGET: Extract<WidgetJSON, { widgetType: 'te
   config: SAMPLE_WIDGET_CONFIG,
 };
 
+/** A Rank filter widget: the top brands by revenue, among new items only. */
+export const SAMPLE_ECOMMERCE_FILTER_WIDGET: Extract<WidgetJSON, { widgetType: 'filter' }> = {
+  widgetType: 'filter',
+  id: 'widget-filter',
+  title: 'Top Brands by Revenue',
+  dataSource: SAMPLE_ECOMMERCE_DATA_SOURCE_TITLE,
+  attribute: 'DM.Brand.Brand',
+  filterType: 'rank',
+  rankBy: { function: 'measureFactory.sum', args: ['DM.Commerce.Revenue', 'Total Revenue'] },
+  filters: [{ function: 'filterFactory.members', args: ['DM.Commerce.Condition', ['New']] }],
+};
+
 export const CERTIFIED_DATA_MODEL_FOR_AI_TOP_10_ACCOUNTS_BY_DEPLOYMENTS_COUNT_BAR_CHART_WIDGET: Extract<
   WidgetJSON,
   { widgetType: 'chart' }

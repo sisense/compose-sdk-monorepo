@@ -56,6 +56,8 @@ const MAPPING_FIXTURES: Record<string, (allowed: boolean) => DashboardUserAuth> 
     userAuthWithFilters({ on_off: allowed }),
   'filtersPanel.actions.expandFilter.visible': (allowed) =>
     userAuthWithFilters({ toggle_expansion: allowed }),
+  'filtersPanel.actions.toggleUpdateOnEveryChange.enabled': (allowed) =>
+    userAuthWithFilters({ toggle_auto_update: allowed }),
 };
 
 describe('asPermissionDerivedConfig', () => {

@@ -4,6 +4,7 @@ import {
   createFilterFromJaql,
   filterFactory,
   getFilterListAndRelationsJaql,
+  isCascadingFilter,
 } from '@sisense/sdk-data';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
@@ -83,6 +84,34 @@ describe('isFiltersChanged', () => {
       isFiltersChanged([fusionFilter], [cloneFilterAndSetCollapsed(fusionFilter, false)]),
     ).toBe(false);
     expect(isFiltersChanged([cascadingFilter], [expandedCascadingFilter])).toBe(false);
+  });
+
+  it('should compare cascading filters by their levels with the root config applied', () => {
+    const levels = [
+      filterFactory.members(DM.Category.Category, ['Calculators']),
+      filterFactory.members(DM.Commerce.Gender, ['Female']),
+    ];
+    const lockedCascadingFilter = filterFactory.cascading(levels, {
+      guid: 'cascading',
+      disabled: false,
+      locked: true,
+    });
+    if (!isCascadingFilter(lockedCascadingFilter)) {
+      throw new Error('filterFactory.cascading did not return a cascading filter');
+    }
+    // The cascading tile rebuilds the filter from its levels after a level changes
+    const rebuiltCascadingFilter = filterFactory.cascading(
+      lockedCascadingFilter.filters,
+      lockedCascadingFilter.config,
+    );
+    const unlockedCascadingFilter = filterFactory.cascading(levels, {
+      guid: 'cascading',
+      disabled: false,
+      locked: false,
+    });
+
+    expect(isFiltersChanged([lockedCascadingFilter], [rebuiltCascadingFilter])).toBe(false);
+    expect(isFiltersChanged([lockedCascadingFilter], [unlockedCascadingFilter])).toBe(true);
   });
 
   it('should return false for filters rebuilt from JAQL that differs only in the tile expand state', () => {

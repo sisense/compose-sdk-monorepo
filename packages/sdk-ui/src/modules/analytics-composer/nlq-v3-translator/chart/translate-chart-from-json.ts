@@ -7,7 +7,7 @@ import type { ChartProps } from '@/props.js';
 import type { NlqTranslationError } from '../../types.js';
 import type { NlqTranslationOptions, NlqTranslationResult } from '../../types.js';
 import {
-  translateFiltersFromJSON,
+  translateFiltersFromJSONWithSchemaIndex,
   translateHighlightsFromJSON,
 } from '../constructs/filters/translate-filters-from-json.js';
 import { createSchemaIndex } from '../shared/utils/schema-index.js';
@@ -130,7 +130,7 @@ export const translateChartFromJSON = (
   if (normalized.filters && normalized.filters.length > 0) {
     filters = collectTranslationErrors<Filter[] | FilterRelations>(
       () =>
-        translateFiltersFromJSON({
+        translateFiltersFromJSONWithSchemaIndex({
           data: normalized.filters || [],
           context: { dataSource, schemaIndex },
         }),

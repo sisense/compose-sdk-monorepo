@@ -1,3 +1,5 @@
+import type { WidgetHeaderMenuItem } from './widget-header-config.js';
+
 /**
  * Ids of the built-in widget header menu items.
  *
@@ -18,13 +20,13 @@ export const WidgetHeaderMenuTargets = {
   DistributeEqualWidth: 'widget-header-menu-layout-equal-width',
   /** The "Download" menu group. */
   Download: 'widget-header-menu-download',
-  /** The "Download > CSV File" menu item. */
+  /** The "Download → CSV File" menu item. */
   DownloadCsv: 'widget-header-menu-download-csv',
-  /** The "Download > Excel File" menu item. */
+  /** The "Download → Excel File" menu item. */
   DownloadExcel: 'widget-header-menu-download-excel',
-  /** The "Download > Excel File > Repeat rows" menu item. */
+  /** The "Download → Excel File → Repeat rows" menu item. */
   DownloadExcelRepeatRows: 'widget-header-menu-download-excel-repeat-rows',
-  /** The "Download > Excel File > Merge rows" menu item. */
+  /** The "Download → Excel File → Merge rows" menu item. */
   DownloadExcelMergeRows: 'widget-header-menu-download-excel-merge-rows',
 } as const;
 

@@ -62,12 +62,15 @@ export interface ExternalComponentAdapterElementProps<Props> {
  * This allows external framework components to be efficiently updated in-place
  * rather than being destroyed and recreated on every prop change.
  *
+ * @param props - The factory that creates the adapter (`adapterFactory`, called once on mount;
+ *   later changes are ignored) and the props passed to the external component (`componentProps`).
+ * @returns The container element the external component is mounted into, filling its parent.
  * @internal
  */
-export const ExternalComponentAdapterElement = <Props,>({
-  adapterFactory,
-  componentProps,
-}: ExternalComponentAdapterElementProps<Props>) => {
+export const ExternalComponentAdapterElement = <Props,>(
+  props: ExternalComponentAdapterElementProps<Props>,
+) => {
+  const { adapterFactory, componentProps } = props;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const adapterRef = useRef<ExternalComponentAdapter<Props> | null>(null);
   const isMountedRef = useRef(false);

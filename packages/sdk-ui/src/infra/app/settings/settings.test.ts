@@ -188,6 +188,33 @@ describe('getSettings function', () => {
     );
   });
 
+  it('resolves narrative.hasUserAccess from globals props aiNarrativeAccess', async () => {
+    const clientWithAccess = (aiNarrativeAccess: boolean | undefined) => ({
+      get: vi.fn().mockImplementation((url: string) => {
+        switch (url) {
+          case 'api/globals':
+            return Promise.resolve({
+              ...mockGlobals,
+              props: { ...mockGlobals.props, aiNarrativeAccess },
+            });
+          case 'api/v2/settings/ai':
+            return Promise.resolve({ narration: { enabled: true, sisenseAIEnabled: true } });
+          default:
+            return null;
+        }
+      }),
+      url: 'http://test.com/',
+    });
+
+    const hasUserAccess = async (access: boolean | undefined) =>
+      (await getAppSettings({}, clientWithAccess(access), true)).narrative.hasUserAccess;
+
+    expect(await hasUserAccess(true)).toBe(true);
+    expect(await hasUserAccess(false)).toBe(false);
+    // Servers without per-group feature access omit the prop.
+    expect(await hasUserAccess(undefined)).toBe(true);
+  });
+
   it('resolves pulseAgenticEnabled from globals props', async () => {
     const clientWithFlag = (enabled: boolean | undefined) => ({
       get: vi.fn().mockImplementation((url: string) => {
@@ -215,6 +242,37 @@ describe('getSettings function', () => {
     expect((await getAppSettings({}, clientWithFlag(undefined), true)).pulseAgenticEnabled).toBe(
       false,
     );
+  });
+
+  it('resolves filterWidgetCreateOnSelectionEnabled from globals props', async () => {
+    const clientWithFilterWidget = (filterWidget: unknown) => ({
+      get: vi.fn().mockImplementation((url: string) => {
+        switch (url) {
+          case 'api/globals':
+            return Promise.resolve({
+              ...mockGlobals,
+              props: { ...mockGlobals.props, filterWidget },
+            });
+          case 'api/v2/settings/ai':
+            return Promise.resolve({ narration: { enabled: false, sisenseAIEnabled: false } });
+          default:
+            return null;
+        }
+      }),
+      url: 'http://test.com/',
+    });
+    const resolve = async (filterWidget: unknown) =>
+      (await getAppSettings({}, clientWithFilterWidget(filterWidget), true))
+        .filterWidgetCreateOnSelectionEnabled;
+
+    expect(await resolve({ enabled: true, createOnSelection: { enabled: true } })).toBe(true);
+    expect(await resolve({ enabled: true, createOnSelection: { enabled: false } })).toBe(false);
+    // The switch has no effect while filter widgets are off.
+    expect(await resolve({ enabled: false, createOnSelection: { enabled: true } })).toBe(false);
+    expect(await resolve({ createOnSelection: { enabled: true } })).toBe(false);
+    // An instance that predates the switch does not send it: creation stays off.
+    expect(await resolve({ enabled: true })).toBe(false);
+    expect(await resolve(undefined)).toBe(false);
   });
 
   it('allows consumers to read arbitrary loosely-typed feature flags from ai.featureFlags', async () => {

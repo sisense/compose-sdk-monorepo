@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import type { NlqTranslationError, NlqTranslationResult } from '../../../types.js';
 import { withAxisContext } from '../data-options/adapters.js';
+import { translateWidgetsOptionsToJSON } from './translate-widgets-options.js';
 import {
   collectTranslationErrors,
   stripDelimitersFromJson,
   toNlqErrorInput,
   translateDataSourceToJSON,
-  translateWidgetsOptionsToJSON,
 } from './translation-helpers.js';
 
 describe('toNlqErrorInput', () => {
@@ -65,7 +65,7 @@ describe('translateWidgetsOptionsToJSON', () => {
     });
   });
 
-  it('keeps filtersOptions and partialDtoOptions only', () => {
+  it('keeps filtersOptions, jtdConfig and partialDtoOptions', () => {
     const result = translateWidgetsOptionsToJSON({
       'w-1': {
         filtersOptions: { applyMode: 'filter', shouldAffectFilters: false },
@@ -78,6 +78,7 @@ describe('translateWidgetsOptionsToJSON', () => {
     expect(result).toEqual({
       'w-1': {
         filtersOptions: { applyMode: 'filter', shouldAffectFilters: false },
+        jtdConfig: { targets: [] },
         partialDtoOptions: {
           options: { selector: true, dashboardFiltersMode: 'filter' },
         },

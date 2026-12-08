@@ -9,76 +9,14 @@
       "count": 1
     }
   },
-  "src/dispatcher.ts": {
-    "jsdoc/no-undefined-types": {
-      "count": 2
-    }
-  },
-  "src/helpers/utility-types.ts": {
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    }
-  },
-  "src/interfaces.ts": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/jaql/calculated-dimension-datatype-cache.ts": {
-    "jsdoc/require-returns": {
-      "count": 1
-    }
-  },
   "src/jaql/get-jaql-query-payload.ts": {
     "@typescript-eslint/no-non-null-assertion": {
       "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    },
-    "jsdoc/require-param": {
-      "count": 2
-    },
-    "jsdoc/require-param-description": {
-      "count": 8
-    },
-    "jsdoc/require-returns": {
-      "count": 2
-    },
-    "tsdoc/syntax": {
-      "count": 11
-    }
-  },
-  "src/jaql/metadata/highlights.ts": {
-    "jsdoc/require-jsdoc": {
-      "count": 2
     }
   },
   "src/jaql/pivot/pivot-query-utils.ts": {
     "@typescript-eslint/no-non-null-assertion": {
       "count": 3
-    },
-    "jsdoc/require-param": {
-      "count": 9
-    },
-    "jsdoc/require-returns": {
-      "count": 3
-    }
-  },
-  "src/query-api-dispatcher/query-api-dispatcher.ts": {
-    "jsdoc/no-undefined-types": {
-      "count": 1
-    },
-    "jsdoc/require-param": {
-      "count": 1
-    },
-    "jsdoc/require-returns": {
-      "count": 9
-    }
-  },
-  "src/query-api-dispatcher/types.ts": {
-    "jsdoc/no-undefined-types": {
-      "count": 2
     }
   },
   "src/query-client.test.ts": {
@@ -89,40 +27,6 @@
   "src/query-client.ts": {
     "@typescript-eslint/no-non-null-assertion": {
       "count": 4
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    },
-    "jsdoc/require-param": {
-      "count": 1
-    },
-    "jsdoc/require-returns": {
-      "count": 2
-    }
-  },
-  "src/query-result/get-data-from-query-result.ts": {
-    "jsdoc/require-jsdoc": {
-      "count": 3
-    }
-  },
-  "src/query-task-manager/query-task-passport.ts": {
-    "jsdoc/require-jsdoc": {
-      "count": 2
-    }
-  },
-  "src/translation/initialize-i18n.ts": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/translation/translatable-error.ts": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/types.ts": {
-    "jsdoc/require-jsdoc": {
-      "count": 11
     }
   }
 }

@@ -20,6 +20,11 @@ type XAxisLabelPositioningConfig = {
 
 /**
  * Higher-order function to apply stack label positioning to a Y-axis settings object.
+ *
+ * @param rightShift - Pixels added to the stack labels' `x` offset.
+ * @param topShift - Pixels added to the stack labels' `y` offset.
+ * @returns A transformer that shifts `stackLabels` of one Y-axis, or returns the axis unchanged
+ *   when it has no stack labels.
  */
 const withStackLabelPositioning =
   (rightShift: number, topShift: number) =>
@@ -40,6 +45,13 @@ const withStackLabelPositioning =
 
 /**
  * Higher-order function to apply plot band label positioning to an X-axis settings object.
+ *
+ * @param totalLabelRightSpacing - Right spacing reserved for total labels, in pixels. When
+ *   non-zero, plot band labels move right by it plus 15 pixels.
+ * @param totalLabelTopSpacing - Top spacing reserved for total labels, in pixels. When non-zero,
+ *   plot band labels move up by it plus 15 pixels.
+ * @returns A transformer that shifts the plot band labels of one X-axis, or returns the axis
+ *   unchanged when it has no plot bands.
  */
 const withPlotBandLabelPositioning =
   (totalLabelRightSpacing: number, totalLabelTopSpacing: number) =>
@@ -82,9 +94,14 @@ const withPlotBandLabelPositioning =
  * Higher-order function for Y-axis label positioning adjustments.
  * Returns a function that transforms Y-axis settings without mutating the input parameters.
  *
+ * @param config - The `rightShift` and `topShift` pixel offsets added to every Y-axis'
+ *   stack labels.
+ * @returns A transformer that applies the offsets to each Y-axis that has stack labels.
  * @example
+ * ```ts
  * const positionYAxisLabels = withYAxisLabelPositioning({ rightShift: 10, topShift: 20 });
  * const updatedSettings = positionYAxisLabels(yAxisSettings);
+ * ```
  */
 export function withYAxisLabelPositioning(
   config: YAxisLabelPositioningConfig,
@@ -97,9 +114,17 @@ export function withYAxisLabelPositioning(
  * Higher-order function for X-axis label positioning adjustments.
  * Returns a function that transforms X-axis settings without mutating the input parameters.
  *
+ * @param config - The right and top spacing reserved for total labels, in pixels, which push the
+ *   X-axis plot band labels right and up.
+ * @returns A transformer that applies the offsets to each X-axis that has plot bands.
  * @example
- * const positionXAxisLabels = withXAxisLabelPositioning({ totalLabelRightSpacing: 15, totalLabelTopSpacing: 25 });
+ * ```ts
+ * const positionXAxisLabels = withXAxisLabelPositioning({
+ *   totalLabelRightSpacing: 15,
+ *   totalLabelTopSpacing: 25,
+ * });
  * const updatedSettings = positionXAxisLabels(xAxisSettings);
+ * ```
  */
 export function withXAxisLabelPositioning(
   config: XAxisLabelPositioningConfig,
@@ -112,6 +137,12 @@ export function withXAxisLabelPositioning(
 
 /**
  * Determine chart state information.
+ *
+ * @param chartType - The Compose SDK chart type.
+ * @param chartDesignOptions - The chart design options; a `polarType` in them marks a polar chart.
+ * @param stacking - The stacking mode, or `undefined` when the series are not stacked.
+ * @returns Whether null values become zeros (stacked area charts only), whether the chart is
+ *   polar, and the polar type, which is `undefined` for non-polar charts.
  */
 export function determineChartState(
   chartType: string,

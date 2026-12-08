@@ -190,10 +190,11 @@ describe('useExecuteQueryByWidgetId', () => {
   };
 
   beforeEach(() => {
-    executeQueryMock.mockClear();
-    executePivotQueryMock.mockClear();
-    getWidgetMock.mockClear();
-    getDashboardMock.mockClear();
+    // Reset, not clear: a test's answers, `Once` ones included, must not reach the next test.
+    executeQueryMock.mockReset();
+    executePivotQueryMock.mockReset();
+    getWidgetMock.mockReset();
+    getDashboardMock.mockReset();
     trackProductEventMock.mockClear();
     useSisenseContextMock.mockReturnValue({
       app: {} as ClientApplication,
@@ -427,6 +428,7 @@ describe('useExecuteQueryByWidgetId', () => {
 
     it('should handle query data load error', async () => {
       const mockError = new Error('Data load error');
+      getWidgetMock.mockResolvedValue(mockChartWidget);
       executeQueryMock.mockRejectedValueOnce(mockError);
 
       const { result } = renderHook(() => useExecuteQueryByWidgetId(params));

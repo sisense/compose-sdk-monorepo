@@ -10,13 +10,26 @@ type Item = {
   dataTestId?: string;
 };
 
+/**
+ * Props of `CheckableList`: the items to list, a handler called with the `value` of the clicked
+ * item, and an optional class name for the list container.
+ */
 export type CheckableListProps = {
   items: Item[];
   onChange: (value: string) => void;
   className?: string;
 };
 
-const CheckableList = ({ items, className, onChange }: CheckableListProps) => {
+/**
+ * Renders a list of rows, each with the item name and a check mark when the item is checked.
+ * Clicking a row does not toggle it: it calls `onChange` with the row's `value`, and the caller is
+ * expected to update `checked`.
+ *
+ * @param props - The items to render, the click handler and an optional container class name.
+ * @returns The list container with one row per item.
+ */
+const CheckableList = (props: CheckableListProps) => {
+  const { items, className, onChange } = props;
   return (
     <div className={className}>
       {items.map((item) => (

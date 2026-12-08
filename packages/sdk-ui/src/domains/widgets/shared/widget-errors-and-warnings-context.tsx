@@ -13,9 +13,14 @@ const WidgetErrorsAndWarningsContext = createContext<WidgetErrorsAndWarnings | u
   undefined,
 );
 
-export const WidgetErrorsAndWarningsProvider: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
+/**
+ * Holds a widget's error and warning messages for the components inside it.
+ *
+ * @param props - The children that can read and set the messages.
+ * @returns The context provider around `children`, starting with no errors or warnings.
+ */
+export const WidgetErrorsAndWarningsProvider: React.FC<{ children: React.ReactNode }> = (props) => {
+  const { children } = props;
   const [errors, setErrors] = useState<string[]>([]);
   const [warnings, setWarnings] = useState<string[]>([]);
 
@@ -31,6 +36,12 @@ export const WidgetErrorsAndWarningsProvider: React.FC<{ children: React.ReactNo
   );
 };
 
+/**
+ * Reads the widget's errors and warnings and the functions that set and clear them.
+ *
+ * @returns The context value. Outside a {@link WidgetErrorsAndWarningsProvider} it has no errors or
+ *   warnings, and its setters only log a console warning.
+ */
 export const useWidgetErrorsAndWarnings = () => {
   const context = useContext(WidgetErrorsAndWarningsContext);
   if (!context) {

@@ -8,14 +8,12 @@ import {
   FRI,
   getDefaultDateMask,
   JAN,
-  JUL,
   MON,
   SAT,
   SUN,
   THU,
   TUE,
   WED,
-  YEARS,
 } from './apply-date-format.js';
 import type { DateConfig } from './apply-date-format.js';
 
@@ -270,60 +268,6 @@ describe('when the fiscal year feature flag is disabled', () => {
       },
     );
   });
-});
-
-describe.skip('when the fiscal year feature flag is enabled', () => {
-  const UTC = 'UTC';
-
-  test.each([
-    {
-      date: dec292009,
-      fiscalMonth: JUL,
-      weekFirstDay: MON,
-      level: YEARS,
-      zone: UTC,
-      expected: 'TODO',
-    },
-    {
-      date: apr142012,
-      fiscalMonth: JUL,
-      weekFirstDay: MON,
-      level: YEARS,
-      zone: UTC,
-      expected: 'TODO',
-    },
-    {
-      date: feb292020,
-      fiscalMonth: JUL,
-      weekFirstDay: MON,
-      level: YEARS,
-      zone: UTC,
-      expected: 'TODO',
-    },
-    {
-      date: aug220013,
-      fiscalMonth: JUL,
-      weekFirstDay: MON,
-      level: YEARS,
-      zone: UTC,
-      expected: 'TODO',
-    },
-  ])(
-    'Date: $date | Fiscal Month: $fiscalMonth | Week 1st Day: $weekFirstDay | Level: $selectedDateLevel | Zone: $zone | Expected: $expected',
-    ({ date, fiscalMonth, weekFirstDay, level, zone, expected }) => {
-      const cfg: DateConfig = {
-        isFiscalOn: true,
-        fiscalMonth,
-        weekFirstDay,
-        selectedDateLevel: level,
-        timeZone: zone,
-      };
-      const locale = enUS;
-      const format = `'FY' yyyy. Q. 'Week' ww. MMMM d HH:mm A Z`;
-      const actual = formatDateValue(date, format, locale, cfg);
-      expect(actual).toBe(expected);
-    },
-  );
 });
 
 describe('behavior that is the same regardless of fiscal year settings', () => {

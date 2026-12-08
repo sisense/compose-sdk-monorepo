@@ -1,4 +1,9 @@
-import type { Filter, FilterRelations } from '@sisense/sdk-data';
+import {
+  type Filter,
+  type FilterRelations,
+  isFilterRelations,
+  splitFiltersAndRelations,
+} from '@sisense/sdk-data';
 
 import type { WidgetsOptions } from '@/domains/dashboarding/dashboard-model/types.js';
 import type { DashboardProps } from '@/domains/dashboarding/types.js';
@@ -10,12 +15,17 @@ import type {
   NlqTranslationOptions,
   NlqTranslationResult,
 } from '../../types.js';
-import { translateFiltersFromJSON } from '../constructs/filters/translate-filters-from-json.js';
-import { mapTranslationErrors, withWidgetsArrayPath } from '../shared/utils/error-path.js';
+import { translateFiltersFromJSONWithSchemaIndex } from '../constructs/filters/translate-filters-from-json.js';
+import {
+  mapTranslationErrors,
+  prefixPath,
+  withWidgetsArrayPath,
+} from '../shared/utils/error-path.js';
 import { mergeTranslatedFilters } from '../shared/utils/merge-translated-filters.js';
 import { createSchemaIndex, type SchemaIndex } from '../shared/utils/schema-index.js';
-import type { DashboardInput } from '../types.js';
-import { isDashboardFilterWithDataSource } from '../types.js';
+import { translateJtdConfigFromJSON } from '../shared/utils/translate-jtd-config.js';
+import type { DashboardInput, WidgetsOptionsJSON } from '../types.js';
+import { isDashboardFilterWithDataSource, isRecordStringUnknown } from '../types.js';
 import { translateWidgetFromJSON } from '../widget/translate-widget-from-json.js';
 
 /**
@@ -56,6 +66,134 @@ function resolveDataSchemaContext(
   return contexts.length === 1 ? contexts[0] : undefined;
 }
 
+/** What the widget options of dashboard JSON are read against. */
+type WidgetsOptionsSources = {
+  /** The data schema context of a widget, by its id. */
+  contextOf: (widgetId: string) => DataSchemaContext | undefined;
+  /** Whether a widget is a pivot table, by its id. */
+  isPivot: (widgetId: string) => boolean;
+  /** The dashboard filters translated from the JSON: every leaf, when they are combined. */
+  filters: readonly Filter[];
+  /** The filter each JSON entry became, by its index. */
+  entryFilters: ReadonlyArray<Filter | undefined>;
+  /** How many entries the dashboard JSON `filters` holds. */
+  entryCount: number;
+};
+
+/**
+ * Checks a filter widget's link in JSON: a list holding, per dimension, `null` or the integer
+ * index of a dashboard filter entry. Each problem is reported with its path.
+ *
+ * @param links - The `filterWidgetOptions` JSON.
+ * @param path - Its path, `widgetsOptions.<widgetId>.filterWidgetOptions`.
+ * @param entryCount - How many entries the dashboard JSON `filters` holds.
+ * @returns The errors found.
+ */
+const validateFilterLinks = (
+  links: unknown,
+  path: string,
+  entryCount: number,
+): NlqTranslationError[] => {
+  if (!isRecordStringUnknown(links) || !Array.isArray(links.filterIndexes)) {
+    return [
+      {
+        path: `${path}.filterIndexes`,
+        input: links,
+        message: 'filterWidgetOptions.filterIndexes must be a list of filter indexes or null.',
+      },
+    ];
+  }
+  return links.filterIndexes.flatMap((index: unknown, position) =>
+    index === null ||
+    (Number.isInteger(index) && (index as number) >= 0 && (index as number) < entryCount)
+      ? []
+      : [
+          {
+            path: `${path}.filterIndexes[${position}]`,
+            input: index,
+            message: `Expected null or the index of a dashboard filter (0 to ${entryCount - 1}).`,
+          },
+        ],
+  );
+};
+
+/**
+ * Reads the widget options of dashboard JSON. They are JSON already, except two settings:
+ *
+ * - A Jump to Dashboard config: its pivot targets and extra filters are read against the data
+ *   source of the widget they belong to, and a pivot's config is read as a pivot's even when it
+ *   lists no target.
+ * - A filter widget's link to its dashboard filters: the JSON names each filter by its index in
+ *   the dashboard JSON `filters`, and the props name it by the guid of the filter that entry
+ *   became. A link to a filter the merge of dashboard filters dropped is read as `null`, so the
+ *   widget falls back to matching by attribute.
+ *
+ * An entry that is not an object is reported as an error at `widgetsOptions.<widgetId>`.
+ *
+ * @param widgetsOptionsJSON - The widget options of the dashboard JSON.
+ * @param sources - What the options are read against.
+ * @param translationErrors - The errors found so far, added to.
+ * @returns The widget options.
+ */
+function translateWidgetsOptionsFromJSON(
+  widgetsOptionsJSON: WidgetsOptionsJSON,
+  sources: WidgetsOptionsSources,
+  translationErrors: NlqTranslationError[],
+): WidgetsOptions {
+  const { contextOf, isPivot, filters, entryFilters } = sources;
+  const guidAt = (index: number | null): string | null => {
+    const filter = typeof index === 'number' ? entryFilters[index] : undefined;
+    return filter && filters.includes(filter) ? filter.config.guid : null;
+  };
+  const widgetsOptions: WidgetsOptions = {};
+  for (const [widgetId, optionsJSON] of Object.entries(widgetsOptionsJSON)) {
+    if (!isRecordStringUnknown(optionsJSON)) {
+      translationErrors.push({
+        path: `widgetsOptions.${widgetId}`,
+        input: optionsJSON,
+        message: 'Widget options must be an object.',
+      });
+      continue;
+    }
+    const { jtdConfig, filterWidgetOptions, ...rest } = optionsJSON;
+    // The JSON's partialDtoOptions is the loose Record shape of the saved DTO slice, as before.
+    const widgetOptions: WidgetsOptions[string] = { ...(rest as WidgetsOptions[string]) };
+    widgetsOptions[widgetId] = widgetOptions;
+    let filterIds: Array<string | null> = [];
+    if (filterWidgetOptions !== undefined) {
+      const linkErrors = validateFilterLinks(
+        filterWidgetOptions,
+        `widgetsOptions.${widgetId}.filterWidgetOptions`,
+        sources.entryCount,
+      );
+      translationErrors.push(...linkErrors);
+      if (linkErrors.length === 0) filterIds = filterWidgetOptions.filterIndexes.map(guidAt);
+    }
+    if (filterIds.some((guid) => guid !== null)) {
+      widgetOptions.filterWidgetOptions = { filterId: filterIds[0] ?? '', filterIds };
+    }
+    if (jtdConfig === undefined) continue;
+
+    const context = contextOf(widgetId);
+    if (!context) {
+      translationErrors.push({
+        path: `widgetsOptions.${widgetId}.jtdConfig`,
+        input: jtdConfig,
+        message: `No data schema context found for the widget '${widgetId}'.`,
+      });
+      continue;
+    }
+    const jtdResult = translateJtdConfigFromJSON(
+      jtdConfig,
+      { dataSource: context.dataSource, schemaIndex: createSchemaIndex(context.tables) },
+      { isPivot: isPivot(widgetId) },
+    );
+    if (jtdResult.success) widgetOptions.jtdConfig = jtdResult.data;
+    else translationErrors.push(...jtdResult.errors.map(prefixPath(`widgetsOptions.${widgetId}`)));
+  }
+  return widgetsOptions;
+}
+
 /**
  * Translates NLQ DashboardJSON format to CSDK DashboardProps.
  * Direction: JSON → CSDK.
@@ -89,6 +227,9 @@ export const translateDashboardFromJSON = (
 
   // Translate each widget — id is required, translateWidgetFromJSON errors if missing
   const widgets: WidgetProps[] = [];
+  // The context each widget was translated against, for its dashboard-level options.
+  const contextByWidgetId = new Map<string, DataSchemaContext>();
+  const pivotWidgetIds = new Set<string>();
   if (!Array.isArray(dashboardJSON.widgets)) {
     translationErrors.push({
       path: 'widgets',
@@ -113,6 +254,8 @@ export const translateDashboardFromJSON = (
         return;
       }
 
+      contextByWidgetId.set(widgetJSON.id, context);
+      if (widgetJSON.widgetType === 'pivot') pivotWidgetIds.add(widgetJSON.id);
       const widgetResult = translateWidgetFromJSON({ data: widgetJSON, context }, options);
       if (!widgetResult.success) {
         translationErrors.push(
@@ -127,10 +270,13 @@ export const translateDashboardFromJSON = (
   // Translate dashboard-level filters — each tile independently, then merged, since a filter
   // panel can span multiple data sources just like the widgets above.
   let filters: Filter[] | FilterRelations | null = null;
+  // The filter each JSON entry became, by its index, for the links of filter widgets.
+  let entryFilters: Array<Filter | undefined> = [];
   if (dashboardJSON.filters && dashboardJSON.filters.length > 0) {
     const schemaIndexByContext = new Map<DataSchemaContext, SchemaIndex>();
     let merged: Filter[] | FilterRelations = [];
     let hasFilterErrors = false;
+    entryFilters = [];
 
     dashboardJSON.filters.forEach((entry, filterIndex) => {
       const tagged = isDashboardFilterWithDataSource(entry);
@@ -158,7 +304,7 @@ export const translateDashboardFromJSON = (
       }
 
       const functionCall = tagged ? entry.filter : entry;
-      const result = translateFiltersFromJSON({
+      const result = translateFiltersFromJSONWithSchemaIndex({
         data: [functionCall],
         context: { dataSource: context.dataSource, schemaIndex },
       });
@@ -169,10 +315,43 @@ export const translateDashboardFromJSON = (
         );
         return;
       }
+      if (Array.isArray(result.data)) entryFilters[filterIndex] = result.data[0];
       merged = mergeTranslatedFilters(merged, result.data);
     });
 
     filters = hasFilterErrors ? null : merged;
+  }
+
+  let widgetsOptions: WidgetsOptions | undefined;
+  if (dashboardJSON.widgetsOptions !== undefined) {
+    if (isRecordStringUnknown(dashboardJSON.widgetsOptions)) {
+      // A link may name a leaf of combined relations, so membership is checked against the leaves.
+      const leaves =
+        filters === null
+          ? []
+          : isFilterRelations(filters)
+          ? splitFiltersAndRelations(filters).filters
+          : filters;
+      widgetsOptions = translateWidgetsOptionsFromJSON(
+        dashboardJSON.widgetsOptions,
+        {
+          contextOf: (widgetId) =>
+            contextByWidgetId.get(widgetId) ??
+            resolveDataSchemaContext(contexts, dashboardJSON.defaultDataSource),
+          isPivot: (widgetId) => pivotWidgetIds.has(widgetId),
+          filters: leaves,
+          entryFilters,
+          entryCount: dashboardJSON.filters?.length ?? 0,
+        },
+        translationErrors,
+      );
+    } else {
+      translationErrors.push({
+        path: 'widgetsOptions',
+        input: dashboardJSON.widgetsOptions,
+        message: 'widgetsOptions must be an object, by widget id.',
+      });
+    }
   }
 
   if (translationErrors.length > 0) {
@@ -192,9 +371,7 @@ export const translateDashboardFromJSON = (
       defaultDataSource: dashboardJSON.defaultDataSource,
     }),
     ...(dashboardJSON.styleOptions !== undefined && { styleOptions: dashboardJSON.styleOptions }),
-    ...(dashboardJSON.widgetsOptions !== undefined && {
-      widgetsOptions: dashboardJSON.widgetsOptions as WidgetsOptions,
-    }),
+    ...(widgetsOptions !== undefined && { widgetsOptions }),
   };
 
   return { success: true, data: result };

@@ -76,6 +76,7 @@ export const createFilterIncludeAll = (attribute: Attribute, guid: string): Filt
  * @param attribute - Attribute.
  * @param specificItemsFilterJaql - Specific Items Filter Jaql.
  * @param guid - GUID for the filter.
+ * @param multiSelection - Whether the filter allows selecting several members; defaults to `true`.
  * @returns Filter object.
  */
 export const createFilterFromSpecificItemsFilterJaql = (
@@ -216,6 +217,43 @@ export const createFilterFromCustomFilterJaql = (
 };
 
 /**
+ * Checks that a value is a members list holding only the NULL member.
+ *
+ * @param members - Value of a JAQL `members` key.
+ * @returns `true` for `[null]`.
+ */
+const isNullMemberOnly = (members: unknown): boolean =>
+  Array.isArray(members) && members.length === 1 && members[0] === null;
+
+/**
+ * Rebuilds `filterFactory.isEmpty` / `isNotEmpty` on a numeric attribute from the JAQL its
+ * `EmptyFilter` emits, `{ members: [null] }` or `{ exclude: { members: [null] } }`, which
+ * `MembersFilter` cannot hold because it rejects a `null` member. A nested `filter` (turned-off
+ * members or a background filter) is not part of those forms, so such JAQL is left alone.
+ *
+ * @param attribute - Attribute the filter JAQL belongs to.
+ * @param filterJaql - The `filter` part of the JAQL.
+ * @param guid - GUID for the filter.
+ * @returns The empty filter, or `undefined` when the JAQL is not one of those forms.
+ */
+const createNumericEmptyFilter = (
+  attribute: Attribute,
+  filterJaql: FilterJaqlInternal['filter'],
+  guid: string,
+): Filter | undefined => {
+  if (attribute.type !== MetadataTypes.NumericAttribute || !filterJaql) return undefined;
+  const { members, exclude, filter } = filterJaql as {
+    members?: unknown;
+    exclude?: { members?: unknown };
+    filter?: unknown;
+  };
+  if (filter !== undefined) return undefined;
+  if (isNullMemberOnly(members)) return filterFactory.isEmpty(attribute, { guid });
+  if (isNullMemberOnly(exclude?.members)) return filterFactory.isNotEmpty(attribute, { guid });
+  return undefined;
+};
+
+/**
  * Creates a filter from a filter JAQL object.
  *
  * @param jaql - The filter JAQL object.
@@ -242,6 +280,11 @@ export const createFilterFromJaqlInternal = (jaql: FilterJaqlInternal, guid: str
     // A CD filter always filters on its attribute, never on a measure, so skip
     // measure detection to route conditions through the attribute filter path.
     const measure = isCalculatedDimension ? undefined : createMeasureFromFilterJaql(jaql);
+
+    const numericEmptyFilter = measure
+      ? undefined
+      : createNumericEmptyFilter(attribute, jaql.filter, guid);
+    if (numericEmptyFilter) return numericEmptyFilter;
 
     switch (filterType) {
       case FILTER_TYPES.INCLUDE_ALL:

@@ -20,15 +20,22 @@ import { getRangeTooltipSettings } from './translations/range/tooltip-range';
 import type { ChartDesignOptions } from './translations/types';
 
 /**
- * Convert intermediate chart data, data options, and design options
- * into pure highcharts config data.
+ * Convert intermediate chart data, data options, and design options into pure highcharts config
+ * data for an area range chart, or a cartesian chart with a forecast.
+ *
+ * It builds the cartesian options twice, once from the upper and once from the lower bound of each
+ * range, and combines them into `arearange` series on a single y-axis.
  *
  * @param chartData - The data for the chart in an intermediate format.
- * @param chartType -.
- * @param chartDesignOptions -.
- * @param dataOptions -.
- * @param themeSettings -.
- * @param dateFormatter
+ * @param chartType - The chart type.
+ * @param chartDesignOptions - The resolved design options of the chart.
+ * @param dataOptions - The internal range data options.
+ * @param translate - Translation function.
+ * @param themeSettings - The theme, for colors and fonts. Optional.
+ * @param dateFormatter - Formats a date with a format string, for date axes and tooltips.
+ *   Optional.
+ * @returns The combined Highcharts options, with the alerts raised while building the upper-bound
+ *   options.
  */
 export const getRangeChartOptions = (
   chartData: RangeChartData,

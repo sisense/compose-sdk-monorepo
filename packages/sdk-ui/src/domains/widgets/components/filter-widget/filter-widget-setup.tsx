@@ -45,12 +45,13 @@ type FilterWidgetSetupProps = {
 
 /**
  * "Set up filter" button shown on the dashboard when the widget has no dimension yet.
+ *
+ * @param props - The setup callback (the button is disabled without one), the control style
+ *   options that color the button, and the attribute value type mirrored for tests.
+ * @returns The centered setup button.
  */
-export const FilterWidgetSetup: FunctionComponent<FilterWidgetSetupProps> = ({
-  onSetup,
-  controlStyleOptions,
-  attributeValueType,
-}) => {
+export const FilterWidgetSetup: FunctionComponent<FilterWidgetSetupProps> = (props) => {
+  const { onSetup, controlStyleOptions, attributeValueType } = props;
   const { t } = useTranslation();
   const palette = useFieldPalette(controlStyleOptions);
   const emptySetup = filterWidgetDesign.emptySetup;

@@ -5,6 +5,20 @@ import type { CategoricalChartData } from '../../../chart-data/types';
 import type { SeriesPointStructure } from '../translations-to-highcharts';
 import { getColorSetting } from '../translations-to-highcharts';
 
+/**
+ * Builds the Highcharts points of a treemap series: one parent point per member of every category
+ * level except the last, then one leaf point per data row, linked by `id` / `parent` ids made of
+ * the raw member values joined with `_`.
+ *
+ * Points of the first colored category get a color: the one set for the member in the data
+ * options, else a palette color.
+ *
+ * @param chartData - The categorical chart data; only the first series is read.
+ * @param dataOptions - The categorical data options, for the coloring.
+ * @param themeSettings - The theme, whose palette supplies member colors. Optional.
+ * @returns The parent points followed by the leaf points, or an empty array when there is no
+ *   series.
+ */
 export function prepareTreemapDataItems(
   chartData: CategoricalChartData,
   dataOptions: CategoricalChartDataOptionsInternal,

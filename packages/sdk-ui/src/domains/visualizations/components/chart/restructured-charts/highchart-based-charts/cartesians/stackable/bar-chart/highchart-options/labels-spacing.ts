@@ -23,6 +23,10 @@ enum BarTotalLabelHorizontalSpacing {
 /**
  * Calculate spacing for bar chart total labels based on rotation.
  * Bar charts only use horizontal spacing as they have vertical orientation.
+ *
+ * @param chartDesignOptions - The design options; only 100% stacked charts with total labels shown
+ *   get spacing, sized by the label rotation.
+ * @returns The spacing in pixels: `rightSpacing` for the total labels, and a `topSpacing` of 0.
  */
 export function getBarChartSpacingForTotalLabels(chartDesignOptions: StackableChartDesignOptions): {
   rightSpacing: number;

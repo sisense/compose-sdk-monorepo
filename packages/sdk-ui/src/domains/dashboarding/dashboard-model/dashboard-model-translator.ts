@@ -41,7 +41,9 @@ export function toDashboardProps(dashboardModel: DashboardModel): DashboardProps
     config,
     styleOptions,
     userAuth,
+    settings,
   } = dashboardModel;
+  const permissionDerivedConfig = asPermissionDerivedConfig(userAuth);
   return {
     id: oid,
     title,
@@ -51,7 +53,16 @@ export function toDashboardProps(dashboardModel: DashboardModel): DashboardProps
     config: {
       // Defaults implied by the dashboard's permissions. They sit below the developer's props, which
       // the `Dashboard` component merges on top, so props keep the highest precedence.
-      ...asPermissionDerivedConfig(userAuth),
+      ...permissionDerivedConfig,
+      // The dashboard's own "Update on Every Change" setting; a dashboard that never set it updates on every change.
+      ...(settings?.autoUpdateOnFiltersChange === undefined
+        ? {}
+        : {
+            filtersPanel: {
+              ...permissionDerivedConfig.filtersPanel,
+              updateOnEveryChange: settings.autoUpdateOnFiltersChange,
+            },
+          }),
       tabbers: config.tabbers,
     },
     filters,

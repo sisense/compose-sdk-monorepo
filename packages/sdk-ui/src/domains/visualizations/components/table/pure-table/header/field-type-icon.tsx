@@ -9,7 +9,15 @@ type Props = {
   columnType: string;
 };
 
-export const FieldTypeIcon = ({ columnType }: Props) => {
+/**
+ * Renders the small icon in a table column header that shows the column's data type: number,
+ * date, text or boolean.
+ *
+ * @param props - The column's data type (`columnType`), which picks the icon.
+ * @returns The icon element.
+ */
+export const FieldTypeIcon = (props: Props) => {
+  const { columnType } = props;
   return (
     <div
       className={classnames(styles.icon, {

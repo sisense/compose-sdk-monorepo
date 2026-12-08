@@ -159,34 +159,66 @@ export const FormatIcon = (props: IconProps) => {
 };
 
 /**
- * "fx" mark — an f with a small x — that marks a function (or a shared formula) in the catalog lists.
+ * "fx" mark — Sisense Design System 2.0's fx icon — that marks a function or a formula: in the
+ * catalog lists, the cards, the suggestions and wherever a formula is named. The design system
+ * draws it in two sizes: from 24px up its 24px variant, below that its 16px one.
  *
  * @param props - Icon props; `size` defaults to 16.
  * @returns The icon as an inline SVG element.
  */
 export const FxIcon = (props: IconProps) => {
   const { size = 16, color = 'currentColor', className } = props;
+  const isLarge = size >= 24;
+  const strokes: readonly string[] = isLarge ? FX_ICON_24_STROKES : FX_ICON_STROKES;
   return (
-    <svg {...stroke(size, color, className)}>
-      {FX_ICON_STROKES.map((d) => (
-        <path key={d} d={d} />
+    <svg
+      width={size}
+      height={size}
+      viewBox={isLarge ? FX_ICON_24_VIEW_BOX : FX_ICON_VIEW_BOX}
+      fill="none"
+      stroke={color}
+      strokeWidth={FX_ICON_STROKE_WIDTH}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      {strokes.map((d) => (
+        <path key={d} d={d} style={FX_ICON_PATH_STYLE} />
       ))}
     </svg>
   );
 };
 
 /**
- * {@link FxIcon}'s strokes on its 24px grid — the f's stem and bar, then the x — so the formula's
+ * Inline, so a container's `svg path { fill }` rule — the data browser's, a host's — cannot fill
+ * the open f: the mark is lines only.
+ */
+const FX_ICON_PATH_STYLE = { fill: 'none' } as const;
+
+/**
+ * {@link FxIcon}'s strokes on its 16px grid — the f, its bar, then the x — so the formula's
  * autocomplete, which draws plain DOM, draws the same mark.
  */
 export const FX_ICON_STROKES = [
-  'M7.5 20c1.9 0 2.6-1 2.6-2.8V9.4c0-2 .9-3.1 2.9-3.1',
-  'M5.8 11.4h6.4',
-  'M13.8 12.6l5.4 6.4M19.2 12.6l-5.4 6.4',
+  'M2 13.5901C3.6602 14.8671 6.1036 14.0328 6.3335 11.9554L6.8702 7.0175L7.1848 4.1228C7.413 2.0455 10.0455 1.1686 11.7056 2.4456',
+  'M2.9535 7.0175H10.1051',
+  'M11.024 9.7419L13.8675 14.8501M14.4294 9.7419L10.462 14.8501',
 ] as const;
 
-/** {@link FxIcon}'s stroke width, for the same mark drawn as plain DOM. */
-export const FX_ICON_STROKE_WIDTH = 1.7;
+/** {@link FxIcon}'s grid, for the same mark drawn as plain DOM. */
+export const FX_ICON_VIEW_BOX = '0 0 16 16';
+
+/** {@link FxIcon}'s 24px variant, on its own 24px grid: the mark the design system draws for a 24px slot. */
+const FX_ICON_24_STROKES = [
+  'M4.3101 18.52C6.2601 20.02 9.1301 19.04 9.4001 16.6L10.0305 10.8L10.4001 7.4C10.6681 4.96 13.7601 3.93 15.7101 5.43',
+  'M5.4301 10.8H13.8301',
+  'M14.9999 14L18.3399 20M18.9999 14L14.3399 20',
+] as const;
+
+const FX_ICON_24_VIEW_BOX = '0 0 24 24';
+
+/** {@link FxIcon}'s stroke width: the design system's 1.1px line, the same in both variants. */
+export const FX_ICON_STROKE_WIDTH = 1.1;
 
 /**
  * Four-point sparkle that marks the AI features: the prompt bar, Generate, Explain and AI

@@ -4,6 +4,7 @@ import type { RefObject } from 'react';
 import { createNarrativeToggleItem } from '@/domains/narrative/components/narrative-toggle-header-item';
 import { WidgetNarrative } from '@/domains/narrative/components/widget-narrative';
 import { getWidgetNarrativeConfigFromWidgetProps } from '@/domains/narrative/core/get-widget-narrative-from-widget-props.js';
+import { isWidgetNarrativeAvailable } from '@/domains/narrative/core/is-widget-narrative-available.js';
 import { getCompleteWidgetNarrativeConfig } from '@/domains/narrative/core/widget-narrative-config';
 import type { HeaderItem } from '@/domains/shared/header';
 import type { WithCommonWidgetProps } from '@/domains/widgets/components/widget/types';
@@ -33,11 +34,16 @@ type UseChartWidgetNarrativeReturn = {
 /**
  * Encapsulates all narrative-related logic for ChartWidget:
  * options resolution, visibility state, trigger-button contribution, and height constraints.
+ *
+ * @param params - The chart widget props, with drilldown already applied, that the narrative
+ *   describes, and the widget style options (currently unused).
+ * @returns The content-area ref, the narrative toggle header item, and the narrative element for
+ *   whichever slot the display location picks (the other slots are `null`).
  */
-export function useChartWidgetNarrative({
-  propsWithDrilldown,
-  styleOptions,
-}: UseChartWidgetNarrativeParams): UseChartWidgetNarrativeReturn {
+export function useChartWidgetNarrative(
+  params: UseChartWidgetNarrativeParams,
+): UseChartWidgetNarrativeReturn {
+  const { propsWithDrilldown } = params;
   const { app } = useSisenseContext();
 
   const completeNarrativeConfig = useMemo(
@@ -46,15 +52,12 @@ export function useChartWidgetNarrative({
     [propsWithDrilldown],
   );
 
-  const canGenerateNarrativeViaAI = app?.settings?.narrative?.canGenerateNarrativeViaAI ?? false;
+  const isNarrativeAvailable = isWidgetNarrativeAvailable(app?.settings);
 
   const [narrativeVisible, setNarrativeVisible] = useState(false);
 
   const showNarrativeTrigger =
-    !!app?.settings?.narrativeConfig?.enabled &&
-    canGenerateNarrativeViaAI &&
-    completeNarrativeConfig.enabled &&
-    !completeNarrativeConfig.autoShow;
+    isNarrativeAvailable && completeNarrativeConfig.enabled && !completeNarrativeConfig.autoShow;
 
   // Contributed as a built-in header item, so it keeps a reserved id that `position` /
   // `onBeforeRender` can address like any other built-in.
@@ -70,8 +73,7 @@ export function useChartWidgetNarrative({
   );
 
   const narrativeShouldShow =
-    !!app?.settings?.narrativeConfig?.enabled &&
-    canGenerateNarrativeViaAI &&
+    isNarrativeAvailable &&
     completeNarrativeConfig.enabled &&
     (completeNarrativeConfig.autoShow || narrativeVisible);
 

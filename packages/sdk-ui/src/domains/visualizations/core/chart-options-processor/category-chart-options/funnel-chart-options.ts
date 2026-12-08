@@ -17,6 +17,8 @@ import { determineHighchartsChartType } from '../translations/translations-to-hi
  * @param chartDesignOptions - Funnel chart specific design options.
  * @param dataOptions - Chart data options.
  * @param themeSettings - Theme settings.
+ * @returns The Highcharts options (series, legend, `plotOptions.funnel` and tooltip), with alerts
+ *   raised when the data is sliced to the series capacity.
  */
 export const getFunnelChartOptions = (
   chartData: CategoricalChartData,

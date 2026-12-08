@@ -6,4 +6,4 @@ title: ScatterChartType
 
 > **ScatterChartType**: `"scatter"`
 
-Scatter chart types
+Scatter chart types.

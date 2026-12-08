@@ -6,4 +6,4 @@ title: BoxplotChartType
 
 > **BoxplotChartType**: `"boxplot"`
 
-Boxplot chart types
+Boxplot chart types.

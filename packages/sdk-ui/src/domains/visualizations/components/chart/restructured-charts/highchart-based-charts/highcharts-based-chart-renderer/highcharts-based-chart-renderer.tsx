@@ -18,6 +18,9 @@ import { buildHighchartsOptions } from './build-highchart-options.js';
 import { useExtraConfig } from './use-extra-config.js';
 import { isHighchartsBasedChart } from './utils.js';
 
+/**
+ * Props of the renderer component that {@link createHighchartsBasedChartRenderer} creates.
+ */
 export type HighchartsBasedChartRendererProps<CT extends HighchartBasedChartTypes> = {
   chartData: TypedChartData<CT>;
   dataOptions: TypedDataOptionsInternal<CT>;
@@ -36,17 +39,9 @@ export type HighchartsBasedChartRendererProps<CT extends HighchartBasedChartType
 };
 
 /**
- * Creates a specific highcharts based chart renderer component
- * with memoized highcharts options builder and alerts builder.
- *
- * @param highchartsOptionsBuilder - The highcharts options builder.
- * @param getAlerts - The function to get the alerts.
- * @returns The highcharts based chart renderer component.
+ * Chart type pieces that {@link createHighchartsBasedChartRenderer} builds a renderer from.
  */
-export function createHighchartsBasedChartRenderer<CT extends HighchartBasedChartTypes>({
-  highchartsOptionsBuilder,
-  getAlerts,
-}: {
+type HighchartsBasedChartRendererParams<CT extends HighchartBasedChartTypes> = {
   /**
    * The builder of highcharts options for specific chart type.
    */
@@ -55,7 +50,21 @@ export function createHighchartsBasedChartRenderer<CT extends HighchartBasedChar
    * The function to get the alerts for specific chart type.
    */
   getAlerts: (ctx: BuildContext<CT>) => string[];
-}): React.FC<HighchartsBasedChartRendererProps<CT>> {
+};
+
+/**
+ * Creates a specific highcharts based chart renderer component
+ * with memoized highcharts options builder and alerts builder.
+ *
+ * @param params - Chart type pieces: `highchartsOptionsBuilder` builds the Highcharts options
+ *   sections, and `getAlerts` returns the alerts shown above the chart.
+ * @returns The highcharts based chart renderer component. It renders the chart sized to the
+ *   container, with an alert box when `getAlerts` returns any alerts.
+ */
+export function createHighchartsBasedChartRenderer<CT extends HighchartBasedChartTypes>(
+  params: HighchartsBasedChartRendererParams<CT>,
+): React.FC<HighchartsBasedChartRendererProps<CT>> {
+  const { highchartsOptionsBuilder, getAlerts } = params;
   return function HighchartsBasedChartRenderer({
     chartData,
     dataOptions,
@@ -140,8 +149,10 @@ export function createHighchartsBasedChartRenderer<CT extends HighchartBasedChar
 
 /**
  * Type guard to check if a value is a valid props object for the HighchartsBasedChartRenderer component.
- * @param value - The value to check.
- * @returns True if the value is a valid HighchartsBasedChartRendererProps, false otherwise.
+ *
+ * @param props - Chart renderer props of any chart type.
+ * @returns `true` when the props carry chart data and a Highcharts-based chart type, `false`
+ *   otherwise.
  */
 export function isHighchartsBasedChartRendererProps<CT extends HighchartBasedChartTypes>(
   props: ChartRendererProps,

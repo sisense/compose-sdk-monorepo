@@ -87,8 +87,12 @@ const defaultContainerProps = {
  * This component wraps the `HighchartsReact` component and ensures efficient re-renders
  * by detecting key changes that require chart re-initialization.
  * It also handles cases where Highcharts mutates input options by making deep clone.
+ *
+ * @param props - The Highcharts options and the `onReady` paint callback.
+ * @returns The Highcharts chart.
  */
-export const HighchartsRenderer = ({ options, onReady }: HighchartsRendererProps) => {
+export const HighchartsRenderer = (props: HighchartsRendererProps) => {
+  const { options, onReady } = props;
   const prevOptions = usePrevious(options);
   const onChartCreated = useCallback(
     (chart: Highcharts.Chart) => {

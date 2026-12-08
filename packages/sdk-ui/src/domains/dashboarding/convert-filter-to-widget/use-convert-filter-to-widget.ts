@@ -66,12 +66,12 @@ type Pending = { guid: string; plan: FilterToWidgetPlan };
 const NEW_WIDGET_OPTIONS = { filtersOptions: { ignoreFilters: { all: true, ids: [] } } };
 
 /**
- * The size of the new widget's row: a filter widget is a single control, so its row is as tall as
- * a control (and may grow up to 512). Without it the row takes the generic widget sizes and the
- * widget comes out several times too tall.
+ * The size of the new widget's row: a filter widget is a label over a single control, so its row is
+ * as tall as the two (and may grow up to 512). Without it the row takes the generic widget sizes
+ * and the widget comes out several times too tall.
  */
-const FILTER_WIDGET_CELL_SIZE = {
-  height: 64,
+export const FILTER_WIDGET_CELL_SIZE = {
+  height: 88,
   minHeight: 64,
   maxHeight: 512,
   minWidth: 200,

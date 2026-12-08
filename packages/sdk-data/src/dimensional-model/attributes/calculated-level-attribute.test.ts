@@ -1,5 +1,7 @@
 import { createDimensionalElementFromJaql } from '../../utils.js';
+import { DimensionalDateDimension } from '../dimensions/dimensions.js';
 import { create } from '../factory.js';
+import * as filterFactory from '../filters/factory.js';
 import { getAttributeCompareId, getFilterCompareId } from '../filters/filter-relations.js';
 import { isDateRangeFilter, isMembersFilter } from '../filters/filters.js';
 import { createFilterFromJaqlInternal } from '../filters/utils/filter-from-jaql-util.js';
@@ -10,9 +12,11 @@ import {
   isLevelAttribute,
   type LevelAttribute,
 } from '../interfaces.js';
+import { parseComposeCodeToFunctionCall } from '../parse-compose-code.js';
 import type { FormulaJaql } from '../types.js';
 import { DateLevels, MetadataTypes, Sort } from '../types.js';
 import {
+  asCalculatedLevelAttribute,
   createAttribute,
   createCalculatedAttribute,
   DimensionalCalculatedAttribute,
@@ -20,6 +24,7 @@ import {
   isDimensionalCalculatedAttribute,
   isDimensionalCalculatedLevelAttribute,
 } from './attributes.js';
+import { customFormula } from './factory.js';
 
 // A datetime calculated dimension as Fusion stores it on a widget panel item. FormulaJaql has no
 // date level fields, so the stored shape is asserted; the level fields themselves are typed.
@@ -333,5 +338,92 @@ describe('only a datetime calculated dimension reads a level from JAQL', () => {
 
     expect(isDimensionalCalculatedLevelAttribute(rebuilt)).toBe(true);
     expect((rebuilt as LevelAttribute).granularity).toBe(DateLevels.Months);
+  });
+});
+
+describe('compose code of a leveled calculated dimension read from JSON', () => {
+  const lastArgs = (attribute: Attribute) =>
+    parseComposeCodeToFunctionCall(attribute.composeCode ?? '').args.slice(3);
+
+  it('names the level read from a Fusion widget item', () => {
+    expect(lastArgs(yearsCd())).toEqual(['datetime', 'Years']);
+    const hours = createDimensionalElementFromJaql(
+      cdJaql('A1', { dateTimeLevel: 'minutes', bucket: '60' }),
+    ) as Attribute;
+    expect(lastArgs(hours)).toEqual(['datetime', 'Hours']);
+  });
+
+  it('names the level read from filter JAQL', () => {
+    expect(lastArgs(createCalculatedAttribute(cdJaql('A1', { level: 'days' })))).toEqual([
+      'datetime',
+      'Days',
+    ]);
+  });
+
+  it('leaves out a date part the factory does not accept, so the code still runs', () => {
+    const weekOfYear = createCalculatedAttribute(cdJaql('A1', { dateTimePart: 'weeks' }));
+
+    expect((weekOfYear as LevelAttribute).granularity).toBe(DateLevels.WeekOfYear);
+    expect(lastArgs(weekOfYear)).toEqual(['datetime']);
+  });
+
+  it('rebuilds the code of a serialized element, so an older code without a level gets one', () => {
+    const serialized = {
+      ...(yearsCd() as DimensionalCalculatedLevelAttribute).serialize(),
+      composeCode:
+        "attributeFactory.customFormula('Plus month', 'AddMonths([A1],[B2])', {}, 'datetime')",
+    };
+
+    expect(lastArgs(create(serialized) as Attribute)).toEqual(['datetime', 'Years']);
+  });
+
+  it('gives a leveled calculated dimension with no data type the datetime type in JAQL and code', () => {
+    const leveled = asCalculatedLevelAttribute(
+      new DimensionalCalculatedAttribute('t', 'Now()', {}),
+      DateLevels.Months,
+    );
+
+    expect(leveled.dataType).toBe('datetime');
+    expect(leveled.jaql(true).datatype).toBe('datetime');
+    expect(lastArgs(leveled)).toEqual(['datetime', 'Months']);
+  });
+
+  it('names the new level after a level change', () => {
+    const months = asCalculatedLevelAttribute(
+      yearsCd() as DimensionalCalculatedLevelAttribute,
+      DateLevels.Months,
+    );
+
+    expect(lastArgs(months)).toEqual(['datetime', 'Months']);
+    expect(lastArgs((yearsCd() as LevelAttribute).setGranularity(DateLevels.Days))).toEqual([
+      'datetime',
+      'Days',
+    ]);
+  });
+});
+
+describe('a code-built and a Fusion-read leveled calculated dimension', () => {
+  const date = new DimensionalDateDimension('Date', '[Commerce.Date]');
+  const quantity = createAttribute({
+    name: 'Quantity',
+    type: 'numeric-attribute',
+    expression: '[Commerce.Quantity]',
+  });
+  const codeBuilt = (level: 'Years' | 'Days') =>
+    customFormula('Plus month', 'AddMonths([d],[q])', { d: date, q: quantity }, 'datetime', level);
+
+  it('build filters with the same compare id at the same level', () => {
+    const members = ['2013-01-01T00:00:00'];
+    const fusionRead = createFilterFromJaqlInternal(
+      { ...cdJaql('A1', { level: 'years' }), filter: { members } } as unknown as FilterJaqlInternal,
+      'g1',
+    );
+
+    expect(getFilterCompareId(filterFactory.members(codeBuilt('Years'), members))).toBe(
+      getFilterCompareId(fusionRead),
+    );
+    expect(getFilterCompareId(filterFactory.members(codeBuilt('Days'), members))).not.toBe(
+      getFilterCompareId(fusionRead),
+    );
   });
 });

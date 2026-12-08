@@ -102,24 +102,30 @@ export type KpiComparisonProps = {
  *   {@link buildDeltaCaption}).
  * - `'target'`: `'82% of goal'` + `'$250K to go'` (percent sign baked into the interpolation).
  * - `'value'`: the label plus the comparison's own formatted number.
+ *
+ * @param props - The comparison to show and how to show it: color, number format, display mode,
+ * arrow and conditional icon, typography, label and target-text overrides, the role (`scale`) it
+ * plays, single-line mode, alignment, auto-fit height budget, and the ref its box is measured by.
+ * @returns The comparison readout.
  */
-export function KpiComparison({
-  comparison,
-  color,
-  numberFormatConfig,
-  display,
-  showIcon,
-  conditionalIcon,
-  textStyle,
-  labelOverride,
-  targetTextOverrides,
-  scale,
-  compact,
-  textAlign = 'left',
-  onColor,
-  maxHeightPx,
-  areaRef,
-}: KpiComparisonProps) {
+export function KpiComparison(props: KpiComparisonProps) {
+  const {
+    comparison,
+    color,
+    numberFormatConfig,
+    display,
+    showIcon,
+    conditionalIcon,
+    textStyle,
+    labelOverride,
+    targetTextOverrides,
+    scale,
+    compact,
+    textAlign = 'left',
+    onColor,
+    maxHeightPx,
+    areaRef,
+  } = props;
   const { t } = useTranslation();
   const { themeSettings } = useThemeContext();
   const internalRef = useRef<HTMLDivElement>(null);

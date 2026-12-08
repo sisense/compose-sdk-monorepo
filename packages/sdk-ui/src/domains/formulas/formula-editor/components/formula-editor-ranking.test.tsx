@@ -1,11 +1,19 @@
 import { EditorView } from '@codemirror/view';
-import { createAttribute, type Filter, isRankingFilter, type Measure } from '@sisense/sdk-data';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import {
+  type CalculatedMeasure,
+  createAttribute,
+  type Filter,
+  isRankingFilter,
+  type Measure,
+  measureFactory,
+} from '@sisense/sdk-data';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { RankingMeasureHost } from '@/domains/filters/components/filter-editor-popover/types';
 
+import { referenceSharedFormula } from '../core/shared-formula-reference';
 import type { FormulaColumn, FormulaDraft } from '../types';
 import { FormulaEditor } from './formula-editor';
 
@@ -16,6 +24,13 @@ vi.mock('../hooks/use-server-validation', () => ({
   useServerValidation: () => ({ isValidating: false, serverDiagnostic: null }),
 }));
 vi.mock('./results-preview', () => ({ ResultsPreview: () => null }));
+// Manage on a shared formula: nothing uses it, and the user may delete it.
+vi.mock('../hooks/use-formula-usage', () => ({
+  useFormulaUsage: () => ({ usage: { total: 0, unknown: false, groups: [] }, isLoading: false }),
+}));
+vi.mock('../hooks/use-formula-permissions', () => ({
+  useFormulaPermissions: () => ({ canEdit: true, canDelete: true, isLoading: false }),
+}));
 
 // The filter editor and the data browser are CSDK's own and tested with them; here the filter
 // editor only has to hand its Ranked by field to the editor, and the data browser a pick or fx.
@@ -90,8 +105,6 @@ vi.mock('@/domains/data-browser/add-measure-popover/add-measure-data-browser', a
     ),
   };
 });
-
-vi.setConfig({ testTimeout: 15_000 });
 
 const dataSource = { title: 'Sample ECommerce', live: false };
 const cost = createAttribute({
@@ -354,4 +367,110 @@ describe('FormulaEditor: a token filter ranked by a field or a formula', () => {
 
     expect(screen.getByRole('dialog', { name: 'Brand Name filter' })).toBeInTheDocument();
   });
+
+  // Two editors, one over the other: a slow CI node needs more than the default 15 s.
+  it('lets go of a shared formula deleted in the formula for Ranked by, in the formula under it too', async () => {
+    const costPerUnit = referenceSharedFormula(
+      measureFactory.customFormula('Cost per unit', 'SUM([Cost]) / 12', { Cost: cost }),
+      'f1',
+    );
+    const onSubmit = vi.fn();
+    const onDeleteSharedFormula = vi.fn();
+    render(
+      <FormulaEditor
+        open
+        columns={columns}
+        dataSource="Sample ECommerce"
+        defaultExpression="[Cost per unit] + COUNT([Brand])"
+        defaultContext={{ 'Cost per unit': costPerUnit }}
+        savedFormulas={[{ name: 'Cost per unit', expression: 'SUM([Cost]) / 12', oid: 'f1' }]}
+        onDeleteSharedFormula={onDeleteSharedFormula}
+        onSubmit={onSubmit}
+        onCancel={vi.fn()}
+      />,
+    );
+    const user = userEvent.setup({ delay: null });
+    const chip = document.querySelector<HTMLElement>('[data-chip="Brand"]');
+    if (!chip) throw new Error('expected a chip for "Brand"');
+    await user.click(chip);
+    await user.click(await screen.findByRole('button', { name: 'Add filter' }));
+    await user.click(screen.getByRole('button', { name: 'The Ranked by field' }));
+    await user.click(screen.getByRole('button', { name: 'fx' }));
+
+    // Deleted from Manage of the formula for Ranked by.
+    await user.click(screen.getByRole('tab', { name: 'Formulas' }));
+    const panel = screen.getByRole('tabpanel');
+    await user.hover(within(panel).getByText('Cost per unit'));
+    await user.click(within(panel).getByRole('button', { name: 'Manage Cost per unit' }));
+    await user.click(screen.getByRole('button', { name: 'Delete formula' }));
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('region', { name: 'Manage Cost per unit' })).toBeNull(),
+    );
+    expect(onDeleteSharedFormula).toHaveBeenCalledTimes(1);
+
+    // The user's formula, under it, reads the definition too.
+    await goTo(user, 'Your formula');
+    await user.click(screen.getByRole('button', { name: 'Apply' }));
+    const [measure] = onSubmit.mock.calls[0] as [CalculatedMeasure];
+    expect(measure.expression).toBe('(SUM([Cost]) / 12) + COUNT([Brand])');
+    expect(JSON.stringify(measure.jaql())).not.toContain('"oid"');
+  }, 30000);
+
+  // An edit session, then two editors over it: a slow CI node needs more than the default 15 s.
+  it('lets go of a shared formula deleted from Ranked by in an edit session, in the formula it holds aside', async () => {
+    const costPerUnit = referenceSharedFormula(
+      measureFactory.customFormula('Cost per unit', 'SUM([Cost]) / 12', { Cost: cost }),
+      'f1',
+    );
+    const onSubmit = vi.fn();
+    render(
+      <FormulaEditor
+        open
+        columns={columns}
+        dataSource="Sample ECommerce"
+        defaultExpression="[Cost per unit] * 2"
+        defaultContext={{ 'Cost per unit': costPerUnit }}
+        savedFormulas={[
+          { name: 'Cost per unit', expression: 'SUM([Cost]) / 12', oid: 'f1' },
+          { name: 'Brand count', expression: 'COUNT([Brand])', oid: 'f2' },
+        ]}
+        onUpdateSharedFormula={vi.fn()}
+        onDeleteSharedFormula={vi.fn()}
+        onSubmit={onSubmit}
+        onCancel={vi.fn()}
+      />,
+    );
+    const user = userEvent.setup({ delay: null });
+    const manage = async (name: string) => {
+      await user.click(screen.getByRole('tab', { name: 'Formulas' }));
+      const panel = screen.getByRole('tabpanel');
+      await user.hover(within(panel).getByText(name));
+      await user.click(within(panel).getByRole('button', { name: `Manage ${name}` }));
+    };
+
+    // Edit shared formula on "Brand count", which holds the user's formula aside.
+    await manage('Brand count');
+    await user.click(screen.getByRole('button', { name: 'Edit shared formula' }));
+    // Its Brand filter ranked by a new formula, from whose Manage "Cost per unit" is deleted.
+    const chip = document.querySelector<HTMLElement>('[data-chip="Brand"]');
+    if (!chip) throw new Error('expected a chip for "Brand"');
+    await user.click(chip);
+    await user.click(await screen.findByRole('button', { name: 'Add filter' }));
+    await user.click(screen.getByRole('button', { name: 'The Ranked by field' }));
+    await user.click(screen.getByRole('button', { name: 'fx' }));
+    await manage('Cost per unit');
+    await user.click(screen.getByRole('button', { name: 'Delete formula' }));
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('region', { name: 'Manage Cost per unit' })).toBeNull(),
+    );
+
+    // Back on the user's own formula: it reads the definition as well.
+    await goTo(user, 'Your formula');
+    await user.click(screen.getByRole('button', { name: 'Apply' }));
+    const [measure] = onSubmit.mock.calls[0] as [CalculatedMeasure];
+    expect(measure.expression).toBe('(SUM([Cost]) / 12) * 2');
+    expect(JSON.stringify(measure.jaql())).not.toContain('"oid"');
+  }, 30000);
 });

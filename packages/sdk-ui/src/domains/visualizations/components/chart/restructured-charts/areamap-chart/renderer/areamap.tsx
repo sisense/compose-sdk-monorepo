@@ -18,6 +18,9 @@ import { AreamapMap } from './areamap-map.js';
 import { getAreamapDataPoint } from './areamap-utils.js';
 import { useGeoJson } from './use-geo-json.js';
 
+/**
+ * Props of {@link Areamap}.
+ */
 export type AreamapProps = {
   chartData: AreamapData;
   dataOptions: AreamapChartDataOptionsInternal;
@@ -25,12 +28,17 @@ export type AreamapProps = {
   onDataPointClick?: AreamapDataPointEventHandler;
 };
 
-export const Areamap: React.FC<AreamapProps> = ({
-  chartData,
-  dataOptions,
-  designOptions,
-  onDataPointClick,
-}) => {
+/**
+ * Renders the areamap chart: loads the GeoJSON of the map type and draws each area filled with its
+ * data color.
+ *
+ * Without a `color` data option, every area with data gets the theme's first palette color.
+ *
+ * @param props - The chart data, data and design options, and the click handler.
+ * @returns The map, once its GeoJSON has loaded.
+ */
+export const Areamap: React.FC<AreamapProps> = (props) => {
+  const { chartData, dataOptions, designOptions, onDataPointClick } = props;
   const { themeSettings } = useThemeContext();
   const { geoJson } = useGeoJson(designOptions.mapType);
 
@@ -72,6 +80,12 @@ export const Areamap: React.FC<AreamapProps> = ({
   );
 };
 
+/**
+ * Checks whether chart data is areamap data.
+ *
+ * @param chartData - The chart data.
+ * @returns `true` for areamap data with geo data.
+ */
 export const isAreamapData = (chartData: ChartData): chartData is AreamapData => {
   return chartData.type === 'areamap' && 'geoData' in chartData;
 };
@@ -88,6 +102,13 @@ const isAreamapChartDesignOptions = (
   return 'mapType' in designOptions;
 };
 
+/**
+ * Checks whether chart renderer props are areamap props: areamap data, data options with `geo` and
+ * design options with a map type.
+ *
+ * @param props - The chart renderer props.
+ * @returns `true` when the props can render an {@link Areamap}.
+ */
 export const isAreamapProps = (props: ChartRendererProps): props is AreamapProps =>
   !!props.chartData &&
   isAreamapData(props.chartData) &&

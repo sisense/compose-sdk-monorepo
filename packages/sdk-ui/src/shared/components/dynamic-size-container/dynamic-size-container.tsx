@@ -60,7 +60,7 @@ const calculateContentSize = (
  *   Therefore, the default size will be applied when the parent element's size is set to "0px".
  *
  * @param {DynamicSizeContainerProps} props - DynamicSizeContainer properties.
- * @returns {JSX.Element} The DynamicSizeContainer component.
+ * @returns The DynamicSizeContainer component.
  */
 export const DynamicSizeContainer = ({
   children,

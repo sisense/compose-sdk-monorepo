@@ -37,6 +37,14 @@ const flatResults = (dimensions: string[], sourceTable: DataTable): DataTable =>
   return selectColumns(sourceTable, tableColumns);
 };
 
+/**
+ * Reads the sort of a table data option as a {@link DataTableColumn} sort direction. When the
+ * column has a `getSort` method (an attribute or measure), its own sort wins over `sortType`.
+ *
+ * @param styledColumn - The table data option.
+ * @returns `1` for ascending, `-1` for descending, and `0` for unsorted or a derived result
+ *   column, which has no sort of its own.
+ */
 export const unifySortToDirection = (
   styledColumn: StyledColumn | StyledMeasureColumn | DerivedResultColumn,
 ): number => {
@@ -59,6 +67,14 @@ export const unifySortToDirection = (
   }
 };
 
+/**
+ * Copies the sort of the first sorted table data option onto the matching data table column.
+ * Note that this mutates that column of the given table in place.
+ *
+ * @param chartDataOptions - The internal table data options.
+ * @param dataTable - The data table to update.
+ * @returns The same data table.
+ */
 export const syncDataTableWithDataOptionsSort = (
   chartDataOptions: TableDataOptionsInternal,
   dataTable: DataTable,
@@ -103,6 +119,11 @@ export const updateStyledColumnSortForTable = (
 /**
  * Returns the sorted column based on the sort type
  * If the column is not sortable, it returns the column as is.
+ *
+ * @param column - The column to sort.
+ * @param sortType - The sort to apply.
+ * @returns A copy of the column with the sort applied, or the column itself when it has no
+ *   `sort` method.
  */
 function getSortedColumn(
   column: Column | MeasureColumn | CalculatedMeasureColumn,
@@ -113,6 +134,10 @@ function getSortedColumn(
 
 /**
  * Sorts the column based on the sort type.
+ *
+ * @param column - The column to sort.
+ * @param sortType - The sort to apply.
+ * @returns The sorted copy of the column; a measure keeps its original title.
  */
 function sortColumn(column: SortableColumn, sortType: Sort): SortableColumn {
   const sortedColumn: SortableColumn = column.sort(sortType);
@@ -131,6 +156,9 @@ type SortableColumn = (Column | MeasureColumn | CalculatedMeasureColumn) & {
 
 /**
  * Type guard to check if the column is sortable.
+ *
+ * @param column - The column to check.
+ * @returns `true` when the column has a `sort` method.
  */
 function isSortableColumn(
   column: Column | MeasureColumn | CalculatedMeasureColumn,
@@ -138,6 +166,17 @@ function isSortableColumn(
   return 'sort' in column && typeof (column as Attribute).sort === 'function';
 }
 
+/**
+ * Applies a click on a table column header to the table data options: the clicked column
+ * toggles to descending when it was ascending and to ascending otherwise, and every other column
+ * becomes unsorted. Derived result columns are left as they are.
+ *
+ * Note that this also sets `sortType` on the style objects of the given options in place.
+ *
+ * @param dataOptions - The internal table data options.
+ * @param sortColumn - The data table column that was clicked.
+ * @returns New table data options whose columns carry the new sorts.
+ */
 export const updateInnerDataOptionsSort = (
   dataOptions: TableDataOptionsInternal,
   sortColumn: DataTableColumn,
@@ -164,7 +203,14 @@ export const updateInnerDataOptionsSort = (
   };
 };
 
-// Given table of data and options, table data
+/**
+ * Creates the data of a table chart: the data table projected onto the data option columns, in
+ * their order, with the sort of the first sorted column copied onto its table column.
+ *
+ * @param chartDataOptions - The internal table data options.
+ * @param dataTable - The data table to read.
+ * @returns The projected table; an empty table when the source is empty.
+ */
 export const tableData = (
   chartDataOptions: TableDataOptionsInternal,
   dataTable: DataTable,

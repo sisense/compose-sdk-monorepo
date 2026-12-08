@@ -1,5 +1,6 @@
 import { attributeFactory, filterFactory, type MembersFilter } from '@sisense/sdk-data';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setTimeout } from 'timers/promises';
 import { expect } from 'vitest';
@@ -21,9 +22,6 @@ const contextProviderProps: SisenseContextProviderProps = {
     trackingConfig: { enabled: false },
   },
 };
-
-// The members load on the first expand; a loaded CI runner can exceed the 1 s default wait
-const QUERY_WAIT = { timeout: 3000 };
 
 describe('MemberFilterTile', () => {
   it('should render a MemberFilterTile component', async () => {
@@ -78,7 +76,7 @@ describe('MemberFilterTile', () => {
     // The members query runs on the first expand; its error box replaces the members list
     fireEvent.click(await screen.findByTestId('expand-collapse-button'));
 
-    expect(await screen.findByLabelText('error-box', {}, QUERY_WAIT)).toBeInTheDocument();
+    expect(await screen.findByLabelText('error-box')).toBeInTheDocument();
   });
 
   it('should render a MemberFilterTile component with excluded members', async () => {
@@ -182,7 +180,7 @@ describe('MemberFilterTile', () => {
       expect(container.querySelectorAll('input[type="radio"]').length).toBe(
         jaqlAgeRange.values.length,
       );
-    }, QUERY_WAIT);
+    });
 
     const radio = container.querySelectorAll('input[type="radio"]');
 
@@ -229,11 +227,39 @@ describe('MemberFilterTile', () => {
 
     // The tile renders a contained error box and keeps its header, rather than
     // crashing (a thrown hooks-order error would replace the whole tile).
-    const errorBox = await screen.findByLabelText('error-box', {}, QUERY_WAIT);
+    const errorBox = await screen.findByLabelText('error-box');
     expect(screen.getByText(filterTitle)).toBeInTheDocument();
 
     fireEvent.mouseEnter(errorBox);
     expect(errorBox.textContent ?? '').not.toMatch(/Rendered fewer hooks|early return statement/i);
+  });
+
+  it('shows which members apply on a linked tile, and keeps the pills read-only', async () => {
+    const onChange = vi.fn();
+    const filter = filterFactory.members(DM.Commerce.AgeRange, ['0-18', '65+'], {
+      deactivatedMembers: ['65+'],
+    }) as MembersFilter;
+    render(
+      <SisenseContextProvider {...contextProviderProps}>
+        <MemberFilterTile
+          title="Age Range"
+          dataSource={'Some datasource'}
+          attribute={DM.Commerce.AgeRange}
+          filter={filter}
+          onChange={onChange}
+          linked
+        />
+      </SisenseContextProvider>,
+    );
+
+    const applied = await screen.findByRole('button', { name: '0-18' });
+    const turnedOff = screen.getByRole('button', { name: '65+' });
+    expect(getComputedStyle(applied).backgroundColor).not.toBe(
+      getComputedStyle(turnedOff).backgroundColor,
+    );
+    // the tile is inert, so a user's click never reaches the pill
+    await expect(userEvent.setup().click(applied)).rejects.toThrow(/pointer-events: none/);
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('should not have a delete button by default', () => {
@@ -389,7 +415,7 @@ describe('MemberFilterTile', () => {
 
       const expandButton = screen.getByTestId('expand-collapse-button');
       fireEvent.click(expandButton);
-      expect(await screen.findByText('19-24', {}, QUERY_WAIT)).toBeInTheDocument();
+      expect(await screen.findByText('19-24')).toBeInTheDocument();
 
       fireEvent.click(expandButton);
       fireEvent.click(expandButton);
@@ -405,7 +431,7 @@ describe('MemberFilterTile', () => {
         }) as MembersFilter,
       );
 
-      expect(await screen.findByText('19-24', {}, QUERY_WAIT)).toBeInTheDocument();
+      expect(await screen.findByText('19-24')).toBeInTheDocument();
       expect(jaqlRequestCount).toBe(1);
     });
   });

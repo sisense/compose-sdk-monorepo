@@ -1,4 +1,5 @@
 import type {
+  FilterWidgetPropsUpdate,
   OnWidgetUpdate,
   WidgetPropsUpdate,
 } from '@/domains/dashboarding/persistence/update-types';
@@ -23,7 +24,7 @@ export type LooseWidgetDelta = {
     readonly columns?: { readonly widths?: ReadonlyArray<number> } & Record<string, unknown>;
   } & Record<string, unknown>;
   readonly customOptions?: Record<string, unknown>;
-};
+} & FilterWidgetPropsUpdate;
 
 /**
  * Persistence of one widget family: which runtime-state callbacks emit persistable updates, which

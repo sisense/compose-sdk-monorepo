@@ -12,15 +12,10 @@ import type { TypedDataOptionsInternal, TypedDesignOptions } from '../../types.j
 import type { TypedChartData } from '../../types.js';
 import type { BuildContext, HighchartBasedChartTypes, HighchartsOptionsBuilder } from '../types.js';
 
-export const buildHighchartsOptions = <CT extends HighchartBasedChartTypes>({
-  highchartsOptionsBuilder: builder,
-  chartData,
-  dataOptions,
-  designOptions,
-  extraConfig,
-  dataPointsEventHandlers,
-  onBeforeRender,
-}: {
+/**
+ * Inputs of {@link buildHighchartsOptions}.
+ */
+type BuildHighchartsOptionsParams<CT extends HighchartBasedChartTypes> = {
   highchartsOptionsBuilder: HighchartsOptionsBuilder<CT>;
   chartData: TypedChartData<CT>;
   dataOptions: TypedDataOptionsInternal<CT>;
@@ -32,7 +27,33 @@ export const buildHighchartsOptions = <CT extends HighchartBasedChartTypes>({
   };
   extraConfig: BuildContext<CT>['extraConfig'];
   onBeforeRender?: BeforeRenderHandler;
-}): HighchartsOptionsInternal => {
+};
+
+/**
+ * Builds the final Highcharts options of a Highcharts-based chart.
+ *
+ * Each section comes from the chart type's options builder (`chart`, `series`, axes, `legend`,
+ * `plotOptions`, `tooltip` and the extras); the result then gets the common options, the data
+ * point event handlers, the theme options and, last, the user's `onBeforeRender` customization.
+ *
+ * @param params - Build inputs: the chart type's `highchartsOptionsBuilder`; the `chartData`,
+ *   internal `dataOptions` and `designOptions` it reads; the `extraConfig` (theme, translation,
+ *   date formatting, accessibility and number formatting settings); the
+ *   `dataPointsEventHandlers` to attach; and the optional `onBeforeRender` customization.
+ * @returns The Highcharts options ready to render, before the container size is applied.
+ */
+export const buildHighchartsOptions = <CT extends HighchartBasedChartTypes>(
+  params: BuildHighchartsOptionsParams<CT>,
+): HighchartsOptionsInternal => {
+  const {
+    highchartsOptionsBuilder: builder,
+    chartData,
+    dataOptions,
+    designOptions,
+    extraConfig,
+    dataPointsEventHandlers,
+    onBeforeRender,
+  } = params;
   const builderContext: BuildContext<CT> = {
     chartData,
     dataOptions,

@@ -80,8 +80,8 @@ describe('planFilterConversion — the widget for a filter', () => {
   });
 });
 
-describe('planFilterConversion — the widget dimension and title', () => {
-  it('titles the widget like the filter, so the title the editor generated carries over', () => {
+describe('planFilterConversion — the widget dimension and its name', () => {
+  it('names the dimension like the filter, so the title the editor generated carries over', () => {
     const jaql = dateJaql(
       { last: { count: 3, offset: 1 } },
       { level: 'months', title: 'Months in Date' },

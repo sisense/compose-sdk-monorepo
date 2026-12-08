@@ -1,3 +1,4 @@
+import type { KpiComparison } from '@/domains/visualizations/core/chart-data-options/types';
 import type { ChartData } from '@/domains/visualizations/core/chart-data/types';
 import type { NumberFormatConfig } from '@/types';
 
@@ -51,7 +52,7 @@ export type KpiChartData = {
   valuePeriodMs?: number;
   /**
    * Raw value of the category cell the headline was read from (e.g. `'2013-01-01T00:00:00'`),
-   * as opposed to {@link valuePeriodMs}'s parsed epoch. This is the form every other chart's
+   * as opposed to {@link KpiChartData.valuePeriodMs | valuePeriodMs}'s parsed epoch. This is the form every other chart's
    * `entries.category` carries, so it's what downstream filter builders (cross-filtering, JTD)
    * can parse. Set only when the headline is a single bucket — so not for a `valueMode: 'total'`
    * aggregate, barring the marker-less fallback below, which reads the last bucket after all.
@@ -59,8 +60,8 @@ export type KpiChartData = {
   categoryValue?: string | number;
   /**
    * Display text of the category cell the headline was read from — the caption's stand-in for
-   * {@link valuePeriodMs} when the category isn't a date, and therefore set only in that case.
-   * Follows {@link categoryValue}'s single-bucket rule otherwise.
+   * {@link KpiChartData.valuePeriodMs | valuePeriodMs} when the category isn't a date, and therefore set only in that case.
+   * Follows {@link KpiChartData.categoryValue | categoryValue}'s single-bucket rule otherwise.
    */
   categoryDisplayValue?: string;
   numberFormatConfig?: NumberFormatConfig;
@@ -69,13 +70,23 @@ export type KpiChartData = {
    * `null` points are gaps in the sparkline (`getKpiChartData` draws them as `0` when the value's
    * `treatNullDataAsZeros` is set). `x` is the bucket's epoch for a date category and its plain
    * ordinal otherwise, in which case `categoryDisplayValue` carries the bucket's own label — see
-   * `getKpiChartData`.
+   * `getKpiChartData`. `categoryValue` is the bucket's unparsed category cell; a zero-filled bucket
+   * carries its date in its neighbors' form instead, or nothing when that form can't be reproduced
+   * (see `withMissingDateBucketsAsZeros`).
    */
-  sparklinePoints?: { x: number; y: number | null; categoryDisplayValue?: string }[];
+  sparklinePoints?: {
+    x: number;
+    y: number | null;
+    categoryDisplayValue?: string;
+    categoryValue?: string | number;
+  }[];
 };
 
 /**
  * Checks whether the given generic chart data is shaped as {@link KpiChartData}.
+ *
+ * @param chartData - The chart data of any chart type.
+ * @returns `true` when its `type` is `kpi`.
  */
 export const isKpiChartData = (chartData: ChartData): chartData is KpiChartData =>
   chartData.type === 'kpi';

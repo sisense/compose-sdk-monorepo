@@ -1,14 +1,14 @@
-import type { Attribute, Filter } from '@sisense/sdk-data';
+import type { Attribute, Filter, Measure } from '@sisense/sdk-data';
 import {
   filterFactory,
   isIncludeAllMembersFilter,
   isMembersFilter,
   isRankingFilter,
-  isRelativeDateFilter,
 } from '@sisense/sdk-data';
 
-import { isEditableNumberRangeFilter } from '@/domains/widgets/components/filter-widget/components/number-range.js';
-import { isInclusiveDateRangeFilter } from '@/domains/widgets/components/filter-widget/components/range-date.js';
+import { resolveFollowedFilterType } from '@/domains/dashboarding/convert-filter-to-widget/resolve-followed-filter-type.js';
+import { toRawDashboardFilter } from '@/domains/dashboarding/convert-filter-to-widget/to-raw-dashboard-filter.js';
+import { isReadableAdoption } from '@/domains/widgets/components/filter-widget/readable-filter.js';
 import type {
   FilterWidgetFilterType,
   FilterWidgetProps,
@@ -29,51 +29,6 @@ function canAdoptFilter(existing: Filter, incoming: Filter): boolean {
   const existingMembers = isMembersFilter(existing);
   const incomingMembers = isMembersFilter(incoming);
   return existingMembers === incomingMembers;
-}
-
-/**
- * Whether a same-attribute filter may be handed to this widget on the read path.
- *
- * List / Calendar only adopt members (or include-all). Condition only adopts a non-members
- * expression (or include-all). Without the split, a new List on Weeks adopted "This Week"
- * from Condition, then empty Apply / clear reset that guid to include-all and both widgets
- * showed Set filter against one panel tile.
- *
- * Range is narrower than Condition's catch-all "any non-members": it only ever renders an
- * inclusive `DateRangeFilter` (see `isInclusiveDateRangeFilter`), so a candidate that is
- * merely non-members but not that exact shape — a text/numeric Condition expression, or a
- * date Condition's exclusive Before/After anchor (`fromNotEqual`/`toNotEqual`) — is not
- * something Range can display and must not be adopted. An exclusive anchor is a real
- * `DateRangeFilter` too, and its `.from`/`.to` getters read the same regardless of operator;
- * adopting it and republishing through Range's inclusive `filterFactory.dateRange` would
- * silently change what the filter excludes.
- *
- * On a numeric attribute Range adopts only an inclusive `NumericFilter` — `between`,
- * `≥` or `≤` — never `<` / `>` / `=` or an AND / OR chain, which only numeric Condition shows.
- *
- * Time Frame ('period') publishes a `RelativeDateFilter` and nothing else, so it only
- * adopts that exact shape — without this branch the default falls through to
- * `isMembersFilter`, so a persisted Time Frame selection reloads as a stranger tile
- * (unlinked, no selection in the widget) even though widget attribute and filter attribute
- * match on expression + granularity.
- *
- * Rank publishes a `RankingFilter` and nothing else, so it adopts only that exact shape (or
- * include-all). Condition's "any non-members" excludes a `RankingFilter` for the same reason in
- * reverse: Condition cannot show a ranking, and adopting one would let its next Apply or clear
- * overwrite a ranking some other hand created.
- */
-function isReadableAdoption(
-  candidate: Filter,
-  filterType: FilterWidgetFilterType | undefined,
-): boolean {
-  if (isIncludeAllMembersFilter(candidate)) return true;
-  if (filterType === 'range') {
-    return isInclusiveDateRangeFilter(candidate) || isEditableNumberRangeFilter(candidate);
-  }
-  if (filterType === 'period') return isRelativeDateFilter(candidate);
-  if (filterType === 'rank') return isRankingFilter(candidate);
-  if (filterType === 'condition') return !isMembersFilter(candidate) && !isRankingFilter(candidate);
-  return isMembersFilter(candidate);
 }
 
 /** One dimension's link to its backing filter. */
@@ -120,7 +75,41 @@ export function withFilterWidgetLinkAt(
 type ResolveFilterWidgetFilterOptions = {
   /** Widget render mode — gates which same-attribute filters may be adopted. */
   filterType?: FilterWidgetFilterType;
+  /**
+   * Whether another filter widget dimension holds the filter with this guid. Given, a dimension
+   * that holds no filter follows a same-attribute filter no other dimension holds, whatever its
+   * type; omitted, it never does.
+   */
+  isClaimedElsewhere?: (guid: string) => boolean;
 };
+
+/** The filter type a dimension takes to show the filter it follows. */
+export type FollowedFilterWidgetType = {
+  filterType: FilterWidgetFilterType;
+  /** The measure the followed ranking filter ranks by, for a Rank. */
+  rankBy?: Measure;
+};
+
+/**
+ * The type a dimension takes to show `filter`, when its own type cannot: the mapping of a
+ * dashboard filter into a filter widget, read from the filter's stored form.
+ *
+ * @param filter - The filter the dimension resolves.
+ * @param filterType - The dimension's own filter type.
+ * @returns The type to take, or `null` when its own type shows the filter or no type can.
+ */
+function followedTypeOf(
+  filter: Filter,
+  filterType: FilterWidgetFilterType | undefined,
+): FollowedFilterWidgetType | null {
+  const stored = toRawDashboardFilter(filter);
+  const followed = stored ? resolveFollowedFilterType(filterType, stored) : null;
+  if (!followed) return null;
+  return {
+    filterType: followed.filterType,
+    ...(isRankingFilter(filter) ? { rankBy: filter.measure } : {}),
+  };
+}
 
 /**
  * Resolves the dashboard filter backing a FilterWidget.
@@ -150,6 +139,11 @@ export function resolveFilterWidgetFilter(
    * previous filter behind as a second tile.
    */
   ownFilterAtOtherLevel: Filter | null;
+  /**
+   * The type the dimension takes to show `filter` when its own type cannot — something other
+   * than the widget changed the filter, a selection in a chart for one — or `null`.
+   */
+  followedType: FollowedFilterWidgetType | null;
 } {
   const filterByLink: Filter | null = link?.filterId
     ? filters.find((f) => f.config.guid === link.filterId) ?? null
@@ -171,6 +165,22 @@ export function resolveFilterWidgetFilter(
   const ownFilterAtOtherLevel =
     isLinkStale && filterByLink.attribute.expression === attribute.expression ? filterByLink : null;
 
+  /* A dimension that holds nothing else follows a same-attribute filter its type cannot show —
+     one a selection in a chart or a restored default wrote — as long as no other dimension holds
+     it. Links are runtime state only, so after a reload the other dimensions hold their filters
+     by attribute match alone, and only the caller, which sees every filter widget, can say which
+     filters those are. */
+  const isClaimedElsewhere = options?.isClaimedElsewhere;
+  const followCandidate: Filter | null =
+    isClaimedElsewhere && !validLinkGuid && !ownFilterAtOtherLevel && !adoptionCandidate
+      ? filters.find(
+          (f) =>
+            isSameAttribute(f.attribute, attribute) &&
+            !isClaimedElsewhere(f.config.guid) &&
+            followedTypeOf(f, options?.filterType) !== null,
+        ) ?? null
+      : null;
+
   /* Own before adopted, matching the write path: the widget's own filter is handed back even
      though its `attribute` names another level, because the level that filter carries IS the
      level the widget committed. A host whose copy of the widget lags (the widget metadata
@@ -179,10 +189,12 @@ export function resolveFilterWidgetFilter(
      commit walked back a level: `2010` at Years returning as `Q1 2010`. Resolving an adoption
      candidate first would show the widget a stranger's selection at the level it happens to
      have moved to, while the write path replaced its own filter. */
+  const filter = linkedFilter ?? ownFilterAtOtherLevel ?? adoptionCandidate ?? followCandidate;
   return {
-    filter: linkedFilter ?? ownFilterAtOtherLevel ?? adoptionCandidate,
+    filter,
     validLinkGuid,
     ownFilterAtOtherLevel,
+    followedType: filter ? followedTypeOf(filter, options?.filterType) : null,
   };
 }
 
@@ -200,13 +212,122 @@ export function resolveFilterWidgetDimensionFilters(
   filters: readonly Filter[],
   dimensions: ReadonlyArray<Pick<FilterWidgetProps, 'attribute' | 'filterType'>>,
   links: FilterWidgetLinks | undefined,
+  isClaimedElsewhereAt?: (index: number) => (guid: string) => boolean,
 ): Array<Filter | null> {
   return dimensions.map(
     (dimension, index) =>
       resolveFilterWidgetFilter(filters, dimension.attribute, filterWidgetLinkAt(links, index), {
         filterType: dimension.filterType,
+        isClaimedElsewhere: isClaimedElsewhereAt?.(index),
       }).filter,
   );
+}
+
+/** A filter widget of the dashboard, as the claims on its filters see it. */
+export type FilterWidgetPeer = {
+  widgetId: string;
+  dimensions: ReadonlyArray<Pick<FilterWidgetProps, 'attribute' | 'filterType'>>;
+  links: FilterWidgetLinks | undefined;
+};
+
+/** The filter one dimension of a filter widget holds. */
+export type FilterWidgetClaim = { widgetId: string; index: number; guid: string };
+
+/**
+ * The filters the dimensions of the dashboard's filter widgets hold: first those they hold without
+ * following — by link, as their own at another level, or by attribute match with a type that shows
+ * them — then, in the widgets' order, the one each remaining dimension follows. A filter only one
+ * dimension follows: the first that can, so two dimensions on one attribute never share it, and
+ * removing the other widget keeps it. A filter on this list is not another dimension's to follow.
+ *
+ * @param filters - The dashboard's filters.
+ * @param peers - Every filter widget of the dashboard, in the dashboard's order.
+ * @returns One claim per dimension that holds or follows a filter.
+ */
+export function claimFilterWidgetFilters(
+  filters: readonly Filter[],
+  peers: readonly FilterWidgetPeer[],
+): FilterWidgetClaim[] {
+  const held = peers.flatMap(({ widgetId, dimensions, links }) =>
+    resolveFilterWidgetDimensionFilters(filters, dimensions, links).flatMap((filter, index) =>
+      filter ? [{ widgetId, index, guid: filter.config.guid }] : [],
+    ),
+  );
+  return peers.reduce<FilterWidgetClaim[]>(
+    (claims, { widgetId, dimensions, links }) =>
+      dimensions.reduce<FilterWidgetClaim[]>((current, dimension, index) => {
+        if (current.some((claim) => claim.widgetId === widgetId && claim.index === index)) {
+          return current;
+        }
+        const { filter } = resolveFilterWidgetFilter(
+          filters,
+          dimension.attribute,
+          filterWidgetLinkAt(links, index),
+          {
+            filterType: dimension.filterType,
+            isClaimedElsewhere: isClaimedElsewhereBy(current, widgetId, index),
+          },
+        );
+        return filter ? [...current, { widgetId, index, guid: filter.config.guid }] : current;
+      }, claims),
+    held,
+  );
+}
+
+/** The type one dimension of a filter widget takes to show the filter it follows. */
+export type FilterWidgetFollow = {
+  widgetId: string;
+  index: number;
+  followedType: FollowedFilterWidgetType;
+};
+
+/**
+ * The dimensions of the dashboard's filter widgets whose filter something else changed into one
+ * their type cannot show, each with the type that shows it. A dimension that holds no filter
+ * follows one on its attribute that no other dimension holds.
+ *
+ * @param filters - The dashboard's filters.
+ * @param peers - Every filter widget of the dashboard, with its stored types.
+ * @returns One entry per dimension that takes another type.
+ */
+export function followFilterWidgetFilters(
+  filters: readonly Filter[],
+  peers: readonly FilterWidgetPeer[],
+): FilterWidgetFollow[] {
+  const claims = claimFilterWidgetFilters(filters, peers);
+  return peers.flatMap(({ widgetId, dimensions, links }) =>
+    dimensions.flatMap((dimension, index) => {
+      const { followedType } = resolveFilterWidgetFilter(
+        filters,
+        dimension.attribute,
+        filterWidgetLinkAt(links, index),
+        {
+          filterType: dimension.filterType,
+          isClaimedElsewhere: isClaimedElsewhereBy(claims, widgetId, index),
+        },
+      );
+      return followedType ? [{ widgetId, index, followedType }] : [];
+    }),
+  );
+}
+
+/**
+ * Whether a dimension other than the given one holds a filter.
+ *
+ * @param claims - The claims of the dashboard's filter widgets.
+ * @param widgetId - The widget the dimension belongs to.
+ * @param index - The dimension's place in it.
+ * @returns A predicate over a filter's guid.
+ */
+export function isClaimedElsewhereBy(
+  claims: readonly FilterWidgetClaim[],
+  widgetId: string,
+  index: number,
+): (guid: string) => boolean {
+  return (guid) =>
+    claims.some(
+      (claim) => claim.guid === guid && (claim.widgetId !== widgetId || claim.index !== index),
+    );
 }
 
 /**
@@ -267,11 +388,15 @@ type ConnectorInput = {
   setFilters: (filters: Filter[]) => void;
   link: FilterWidgetLink | undefined;
   setLink: (link: FilterWidgetLink) => void;
+  /** Whether another dimension holds a filter; given, the dimension may follow one nobody holds. */
+  isClaimedElsewhere?: (guid: string) => boolean;
 };
 
 type FilterWidgetConnection = {
   filter: Filter | null;
   onChange: (filter: Filter | null) => void;
+  /** The type the dimension takes to show `filter`, when its own type cannot. */
+  followedType: FollowedFilterWidgetType | null;
 };
 
 /**
@@ -284,7 +409,9 @@ type FilterWidgetConnection = {
  * filter was re-leveled externally) is treated as absent.
  *
  * Read path: resolves the widget's current filter by validated guid link, falling back
- * to attribute match (adoption). Never mutates filter objects or calls setters during read.
+ * to attribute match (adoption) and, given `isClaimedElsewhere`, to a filter on the attribute no
+ * other dimension holds (following); reports the type that shows the filter when the widget's own
+ * type cannot. Never mutates filter objects or calls setters during read.
  *
  * Write path: establishes or repairs the link on selection (adopting an existing
  * same-attribute filter's guid, or using the new filter's auto-generated guid), then
@@ -295,15 +422,11 @@ export function connectFilterWidgetToProps(
 ): (widgetProps: Pick<FilterWidgetProps, 'attribute' | 'filterType'>) => FilterWidgetConnection {
   return (widgetProps) => {
     const { attribute, filterType } = widgetProps;
-    const { filters, setFilters, link, setLink } = input;
+    const { filters, setFilters, link, setLink, isClaimedElsewhere } = input;
 
     // --- Read path (pure — no mutations, no setter calls) ---
-    const { filter, validLinkGuid, ownFilterAtOtherLevel } = resolveFilterWidgetFilter(
-      filters,
-      attribute,
-      link,
-      { filterType },
-    );
+    const { filter, validLinkGuid, ownFilterAtOtherLevel, followedType } =
+      resolveFilterWidgetFilter(filters, attribute, link, { filterType, isClaimedElsewhere });
 
     /* What a selection replaces, in order of how strongly the filter is this widget's own:
        the validly linked one, then its own filter at another level (the level moved, so no
@@ -313,6 +436,7 @@ export function connectFilterWidgetToProps(
        happened to sit at the level the widget moved TO was claimed while the widget's own filter
        stayed behind in the array as a second linked tile. */
     const ownFilterElsewhere = validLinkGuid ? null : ownFilterAtOtherLevel;
+    // A filter the widget follows is claimed the same way: it is the filter the widget shows.
     const adoptionCandidate = validLinkGuid || ownFilterElsewhere ? null : filter;
 
     // --- Write path ---
@@ -366,6 +490,6 @@ export function connectFilterWidgetToProps(
       }
     };
 
-    return { filter, onChange };
+    return { filter, onChange, followedType };
   };
 }

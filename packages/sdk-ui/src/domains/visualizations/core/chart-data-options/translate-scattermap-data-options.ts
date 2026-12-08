@@ -13,6 +13,12 @@ const locationLevelPriorityMap = {
   auto: 1,
 } as const;
 
+/**
+ * Picks the most specific geo level set on the location columns (city, then state, then country).
+ *
+ * @param locationDataOptions - The scattermap's `geo` columns.
+ * @returns The most specific `geoLevel` found, or `'auto'` when none is set.
+ */
 export function getLocationLevel(locationDataOptions: ScattermapChartDataOptions['geo']) {
   const locationLevels = locationDataOptions
     .filter((option) => 'geoLevel' in option && option.geoLevel)
@@ -26,6 +32,12 @@ export function getLocationLevel(locationDataOptions: ScattermapChartDataOptions
   }, 'auto');
 }
 
+/**
+ * Translates scattermap data options to the internal shape.
+ *
+ * @param scattermap - Scattermap data options as the user passed them.
+ * @returns Internal options with normalized columns and the resolved location level.
+ */
 export function translateScattermapChartDataOptions(
   scattermap: ScattermapChartDataOptions,
 ): ScattermapChartDataOptionsInternal {

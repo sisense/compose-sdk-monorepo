@@ -9,6 +9,9 @@ type MarkerStyle = {
   blur?: boolean;
 };
 
+/**
+ * Where to place a scattermap marker and how to draw it.
+ */
 export type MarkerConfig = {
   coordinates: {
     lat: number;
@@ -55,7 +58,14 @@ function prepareMarkerOptions(style: MarkerStyle) {
   };
 }
 
-export function createMarker({ coordinates, style }: MarkerConfig): leaflet.CircleMarker {
+/**
+ * Creates a Leaflet circle marker that highlights itself on hover.
+ *
+ * @param config - The marker's coordinates and style.
+ * @returns The marker, not yet added to a map.
+ */
+export function createMarker(config: MarkerConfig): leaflet.CircleMarker {
+  const { coordinates, style } = config;
   const marker = new leaflet.CircleMarker(
     {
       lat: coordinates.lat,
@@ -102,6 +112,11 @@ function onMouseOut(event: leaflet.LeafletMouseEvent) {
   marker.setStyle(prepareMarkerOptions(style));
 }
 
+/**
+ * Removes the markers from their map.
+ *
+ * @param markers - The markers to remove.
+ */
 export function removeMarkers(markers: leaflet.CircleMarker[]) {
   markers.forEach((marker) => marker.remove());
 }

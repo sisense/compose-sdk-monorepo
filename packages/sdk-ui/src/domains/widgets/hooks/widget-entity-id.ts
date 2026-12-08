@@ -14,7 +14,12 @@ import type { WidgetType } from '../components/widget/types';
 /** Union of every widget's `dataOptions` shape (chart, pivot, custom). */
 type WidgetDataOptions = ChartDataOptions | PivotTableDataOptions | GenericDataOptions;
 
-/** Returns the underlying column name for either a bare or a styled column. */
+/**
+ * Returns the underlying column name for either a bare or a styled column.
+ *
+ * @param column - A bare or styled column.
+ * @returns The column's name.
+ */
 const getColumnName = (column: AnyColumn): string =>
   isStyledColumn(column) ? column.column.name : column.name;
 
@@ -22,6 +27,9 @@ const getColumnName = (column: AnyColumn): string =>
  * Narrows a data-options object to a column reference. A column is either styled (carries a
  * `column` field) or bare (carries a `name` field); other data-options objects (styles, totals,
  * callbacks) have neither. Non-object values are filtered out by the caller before this runs.
+ *
+ * @param value - A non-null object from a data-options property.
+ * @returns `true` when the object has a `column` or a `name` field.
  */
 const isAnyColumn = (value: object): value is AnyColumn => 'column' in value || 'name' in value;
 
@@ -29,6 +37,9 @@ const isAnyColumn = (value: object): value is AnyColumn => 'column' in value || 
  * Collects every column name referenced by a widget's `dataOptions`, regardless of widget type.
  * Each data-options property is either a single column, an array of columns, or non-column
  * configuration (styles, totals, callbacks); only the column references contribute a name.
+ *
+ * @param dataOptions - The widget's data options.
+ * @returns The column names, in property order, with duplicates kept.
  */
 const collectColumnNames = (dataOptions: WidgetDataOptions): string[] => {
   const names: string[] = [];
@@ -57,6 +68,11 @@ const collectColumnNames = (dataOptions: WidgetDataOptions): string[] => {
  * Typed with a generic + intersection so callers pass their concrete widget prop type while the
  * optional `id` / `dataOptions` / `dataSource` are read uniformly (e.g. `TextWidgetProps` declares
  * none of them).
+ *
+ * @param props - The widget's props; only `id`, `title`, `dataOptions` and `dataSource` are read.
+ * @param widgetType - The widget's type, part of the hash.
+ * @param widgetName - The widget's tracking name (for example the chart type), part of the hash.
+ * @returns The widget's `id`, or `hash:` followed by the hash of its identity.
  */
 export const getWidgetEntityId = <P extends object>(
   props: P & {

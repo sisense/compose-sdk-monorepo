@@ -31,9 +31,11 @@ vi.mock('./helpers.js', () => ({
 const mockGetContent = vi.fn();
 
 vi.mock('@octokit/rest', () => ({
-  Octokit: vi.fn(() => ({
-    rest: { repos: { getContent: mockGetContent } },
-  })),
+  Octokit: vi.fn(function () {
+    return {
+      rest: { repos: { getContent: mockGetContent } },
+    };
+  }),
 }));
 
 vi.mock('replace-in-file', () => ({

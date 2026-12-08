@@ -39,7 +39,7 @@ export interface JumpToDashboardConfig
   /**
    * {@inheritDoc @sisense/sdk-ui!JumpToDashboardConfig.targetDashboardConfig}
    *
-   * @default {}
+   * @default `{}`
    */
   targetDashboardConfig?: DashboardConfig;
 }
@@ -56,7 +56,7 @@ export interface JumpToDashboardConfigForPivot
   /**
    * {@inheritDoc @sisense/sdk-ui!JumpToDashboardConfig.targetDashboardConfig}
    *
-   * @default {}
+   * @default `{}`
    */
   targetDashboardConfig?: DashboardConfig;
 }

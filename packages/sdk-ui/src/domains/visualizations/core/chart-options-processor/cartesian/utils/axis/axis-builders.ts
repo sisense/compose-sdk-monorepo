@@ -115,6 +115,9 @@ export const isContinuousDatetimeXAxis = (
 /**
  * Returns true when every X-axis dimension is a datetime column.
  * Used to decide whether multi-granularity date charts can still show the navigator.
+ *
+ * @param xDataOptions - The x-axis data options.
+ * @returns True when every x-axis column is a datetime column, including when there is none.
  */
 export const areAllDatetimeXAxes = (
   xDataOptions: CartesianChartDataOptionsInternal['x'],
@@ -163,6 +166,8 @@ export const getXAxisOrientation = (
  * @param dataOptions - Chart data options.
  * @param designOptions - Chart design options.
  * @param isContinuous - Whether X-axis is continuous.
+ * @param dateFormatter - When set, formats datetime x1/x2 category labels from raw values.
+ *   Optional.
  * @returns Categories metadata object.
  */
 export const buildCategoriesMeta = (
@@ -195,25 +200,21 @@ export const buildCategoriesMeta = (
 /**
  * Builds X-axis settings based on whether it's continuous datetime or categorical.
  *
- * @param params - Parameters object containing all required data.
- * @param params.designOptions - Chart design options.
- * @param params.dataOptions - Chart data options.
- * @param params.chartData - Chart data.
- * @param params.categoriesMeta - Categories metadata.
- * @param params.orientation - X-axis orientation.
- * @param params.isContinuous - Whether X-axis is continuous.
- * @param params.dateFormatter - Optional date formatter function.
+ * @param params - The chart's design options, data options and data, the categories metadata,
+ *   the x-axis orientation, whether the x-axis is a continuous datetime axis, and an optional date
+ *   formatter for it.
  * @returns X-axis settings array.
  */
-export const buildXAxisSettings = ({
-  designOptions,
-  dataOptions,
-  chartData,
-  categoriesMeta,
-  orientation,
-  isContinuous,
-  dateFormatter,
-}: BuildXAxisSettingsParams): AxisSettings[] => {
+export const buildXAxisSettings = (params: BuildXAxisSettingsParams): AxisSettings[] => {
+  const {
+    designOptions,
+    dataOptions,
+    chartData,
+    categoriesMeta,
+    orientation,
+    isContinuous,
+    dateFormatter,
+  } = params;
   if (isContinuous) {
     return getXAxisDatetimeSettings(
       designOptions.xAxis,
@@ -303,7 +304,6 @@ export const withYAxisNormalizationForPolar = (
  * @param primaryMinMax - Primary axis min/max values.
  * @param secondaryMinMax - Secondary axis min/max values (optional).
  * @param stackingMeta - Stacking configuration.
- * @param totalLabelRotation - Total label rotation angle.
  * @param dataOptions - Chart data options.
  * @param themeSettings - Theme settings (optional).
  * @returns Y-axis settings and clipping information.

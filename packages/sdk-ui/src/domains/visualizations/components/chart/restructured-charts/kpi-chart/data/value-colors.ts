@@ -89,6 +89,12 @@ export function resolveSeriesColor(styledColumn: StyledColumn | undefined): stri
  *   compounds this: with the (common) population-derived min/max, the metric always equals both
  *   bounds, so the interpolator collapses to its fixed midpoint color regardless of the metric's
  *   actual sign or magnitude -- a range-colored comparison that can never visibly vary.
+ *
+ * @param colorOptions - The comparison's color options (`designOptions.comparison.color`), or
+ * `undefined` for the sign-based default.
+ * @param metric - The number the color is chosen by: `deltaPercent` for a delta-shaped
+ * comparison, `percentOfTarget` for a `'target'` one.
+ * @returns The resolved color, or `undefined` to leave the readout in the default text color.
  */
 export function resolveComparisonColor(
   colorOptions: DataColorOptions | undefined,

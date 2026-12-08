@@ -64,11 +64,16 @@ const DEFAULT_CHART_SPACING = 20;
  * into pure highcharts config data.
  *
  * @param chartData - The data for the chart in an intermediate format.
- * @param chartType -.
- * @param chartDesignOptions -.
- * @param dataOptions -.
- * @param themeSettings -.
- * @param dateFormatter
+ * @param chartType - The Compose SDK chart type, such as `column`, `line` or `polar`.
+ * @param chartDesignOptions - The design options translated from the chart style options.
+ * @param dataOptions - The cartesian data options (x, y and breakBy columns).
+ * @param translate - The i18n function used for the tooltip texts.
+ * @param themeSettings - The theme, for colors and fonts. Optional.
+ * @param dateFormatter - Formats a date with a format string, for date axes and tooltips.
+ *   Optional.
+ * @returns The Highcharts options, plus alerts for data that exceeds the categories or series
+ *   capacity and was sliced.
+ * @throws {@link TranslatableError} When `chartData` is not cartesian data.
  */
 export const getCartesianChartOptions = (
   chartData: ChartData,

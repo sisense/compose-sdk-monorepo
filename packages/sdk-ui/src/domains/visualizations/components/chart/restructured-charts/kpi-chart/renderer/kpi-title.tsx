@@ -34,16 +34,13 @@ export type KpiTitleProps = {
 /**
  * Renders the KPI card's header: the title text and, when present, the current-period caption.
  * Renders nothing when there's neither a title to show nor a period caption.
+ *
+ * @param props - The title text and whether to show it, the period caption, the alignment and
+ * typography, whether the card has a custom background, and the ref the title row is measured by.
+ * @returns The title row, or `null` when there is neither title text to show nor a period caption.
  */
-export function KpiTitle({
-  title,
-  showText,
-  period,
-  onColor,
-  align,
-  textStyle,
-  areaRef,
-}: KpiTitleProps) {
+export function KpiTitle(props: KpiTitleProps) {
+  const { title, showText, period, onColor, align, textStyle, areaRef } = props;
   const { themeSettings } = useThemeContext();
 
   if (!showText && !period) {

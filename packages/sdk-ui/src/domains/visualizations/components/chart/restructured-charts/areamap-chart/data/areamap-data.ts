@@ -20,10 +20,29 @@ const defaultAreamapColorOptions = createValueColorOptions({
   rangeMode: 'auto',
 })!;
 
+/** Options of {@link getAreamapData}. */
+type GetAreamapDataOptions = {
+  /** Whether numbers without their own format get the default number format; defaults to `true`. */
+  defaultNumberFormattingEnabled?: boolean;
+};
+
+/**
+ * Builds the areamap chart data: one geo data element per row, with its formatted value and, when
+ * the chart has a `color` data option, a fill color.
+ *
+ * Without a `color` data option the geo column also serves as the value column, and no colors are
+ * set.
+ *
+ * @param dataOptions - The chart's internal data options.
+ * @param dataTable - The loaded data.
+ * @param options - Number formatting options.
+ * @returns The areamap chart data.
+ * @throws When the data has no geo or color column.
+ */
 export const getAreamapData = (
   dataOptions: AreamapChartDataOptionsInternal,
   dataTable: DataTable,
-  options?: { defaultNumberFormattingEnabled?: boolean },
+  options?: GetAreamapDataOptions,
 ): AreamapData => {
   const geoColumn = getColumnByName(dataTable, dataOptions.geo.column.name);
   const colorColumn = getColumnByName(

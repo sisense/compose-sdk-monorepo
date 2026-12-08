@@ -1,14 +1,21 @@
 import { TranslatableError } from '../../translation/translatable-error.js';
+import { createDimensionalElementFromJaql } from '../../utils.js';
 import {
+  asCalculatedLevelAttribute,
   DimensionalAttribute,
   DimensionalCalculatedAttribute,
   DimensionalLevelAttribute,
 } from '../attributes/attributes.js';
 import * as attributeFactory from '../attributes/factory.js';
 import { createDateDimension } from '../dimensions/index.js';
-import type { FilterRelations, FilterRelationsJaql, FilterRelationsModel } from '../interfaces.js';
+import type {
+  Attribute,
+  FilterRelations,
+  FilterRelationsJaql,
+  FilterRelationsModel,
+} from '../interfaces.js';
 import * as measureFactory from '../measures/factory.js';
-import { DateLevels, Sort } from '../types.js';
+import { DateLevels, type Jaql, Sort } from '../types.js';
 import * as filterFactory from './factory.js';
 import type { FilterRelationsRule } from './filter-relations.js';
 import {
@@ -18,9 +25,11 @@ import {
   convertFilterRelationsModelToRelationRules,
   filterRelationRulesToFilterRelationsModel,
   findFilterByGuid,
+  getAttributeCompareId,
   getFilterCompareId,
   getFilterRelationsFromJaql,
   getFiltersArray,
+  getJaqlElementCompareId,
   getMeasureCompareId,
   getRelationsWithReplacedFilter,
   isFilterRelations,
@@ -1007,6 +1016,55 @@ describe('filter-relations', () => {
         expect(getFilterCompareId(a)).toBe(getFilterCompareId(b));
         expect(getFilterCompareId(a)).toBe('Length({Left({[Category.Category]}, 3)})');
       });
+
+      describe('a date dimension in the context', () => {
+        const date = createDateDimension({ name: 'Date', expression: '[Commerce.Date]' });
+        const idOf = (key: string, entry: unknown) =>
+          getFilterCompareId(
+            filterFactory.members(
+              new DimensionalCalculatedAttribute('D', `AddDays(${key}, 7)`, { [key]: entry }),
+              ['1'],
+            ),
+          );
+        const fusionEntry = { dim: '[Commerce.Date]', datatype: 'datetime', level: 'days' };
+
+        it('should match its own levels and the same column read from Fusion', () => {
+          expect(idOf('[d]', date)).toBe('AddDays({[Commerce.Date]}, 7)');
+          expect(idOf('[d]', date)).toBe(idOf('[x]', date.Days));
+          expect(idOf('[d]', date)).toBe(idOf('[5A1C2-0B3]', fusionEntry));
+        });
+
+        it('should match in its serialized form', () => {
+          expect(idOf('[d]', date.serialize())).toBe('AddDays({[Commerce.Date]}, 7)');
+        });
+
+        it('should keep date dimensions on different columns apart', () => {
+          const orderDate = createDateDimension({ name: 'Date', expression: '[Orders.Date]' });
+          expect(idOf('[d]', date)).not.toBe(idOf('[d]', orderDate));
+        });
+
+        it('should still resolve a raw date level entry, nested or not, by its column', () => {
+          expect(idOf('[k]', fusionEntry)).toBe('AddDays({[Commerce.Date]}, 7)');
+          const nested = {
+            type: 'calculated_dimension',
+            formula: 'AddDays([K1], 7)',
+            context: { '[K1]': fusionEntry },
+          };
+          expect(
+            getFilterCompareId(
+              filterFactory.members(
+                new DimensionalCalculatedAttribute('Y', 'GetYear([n])', { '[n]': nested }),
+                ['2013'],
+              ),
+            ),
+          ).toBe('GetYear({AddDays({[Commerce.Date]}, 7)})');
+        });
+
+        it('should resolve a date dimension entry without an expression by its dim', () => {
+          const dimOnly = { type: 'datedimension', dim: '[Commerce.Date]' };
+          expect(idOf('[d]', dimOnly)).toBe('AddDays({[Commerce.Date]}, 7)');
+        });
+      });
     });
 
     it('should generate distinct IDs for two different calculated-dimension filters', () => {
@@ -1131,6 +1189,82 @@ describe('filter-relations', () => {
         right: { instanceid: 'gender' },
       });
     });
+  });
+});
+
+describe('getJaqlElementCompareId', () => {
+  const admissionTime = {
+    dim: '[Admissions.Admission_Time]',
+    datatype: 'datetime',
+    title: 'Admission_Time',
+    table: 'Admissions',
+  };
+  /** A datetime calculated dimension as Fusion stores it in a widget: its own random context key. */
+  const fusionDateCd = (key: string, level: string) =>
+    ({
+      type: 'calculated_dimension',
+      title: 'Admission + 7',
+      formula: `adddays([${key}],7)`,
+      context: { [`[${key}]`]: admissionTime },
+      datatype: 'datetime',
+      level,
+    } as unknown as Jaql);
+
+  it('should match the attribute read from a copy whose context keys differ', () => {
+    const widgetItem = fusionDateCd('B6453-605', 'years');
+    const filterAttribute = createDimensionalElementFromJaql(
+      fusionDateCd('7FCC4-314', 'years'),
+    ) as Attribute;
+    expect(getJaqlElementCompareId(widgetItem)).toBe(getAttributeCompareId(filterAttribute));
+    expect(getJaqlElementCompareId(widgetItem)).toBe(
+      `adddays({[Admissions.Admission_Time]},7)${DateLevels.Years}`,
+    );
+  });
+
+  it('should match a code-built calculated dimension at the same level', () => {
+    const codeBuilt = asCalculatedLevelAttribute(
+      attributeFactory.customFormula(
+        'Admission + 7',
+        'adddays([d],7)',
+        { d: createDateDimension({ name: 'Admission_Time', expression: admissionTime.dim }).Days },
+        'datetime',
+      ) as DimensionalCalculatedAttribute,
+      DateLevels.Months,
+    );
+    expect(getJaqlElementCompareId(fusionDateCd('C1595-DAC', 'months'))).toBe(
+      getAttributeCompareId(codeBuilt),
+    );
+  });
+
+  it('should match a code-built calculated dimension over a bare date dimension', () => {
+    const codeBuilt = attributeFactory.customFormula(
+      'Admission + 7',
+      'adddays([d],7)',
+      { d: createDateDimension({ name: 'Admission_Time', expression: admissionTime.dim }) },
+      'datetime',
+      'Months',
+    );
+    expect(getJaqlElementCompareId(fusionDateCd('C1595-DAC', 'months'))).toBe(
+      getAttributeCompareId(codeBuilt),
+    );
+    expect(getJaqlElementCompareId(codeBuilt.jaql(true) as Jaql)).toBe(
+      getAttributeCompareId(codeBuilt),
+    );
+  });
+
+  it('should keep the same calculated dimension at another level apart', () => {
+    expect(getJaqlElementCompareId(fusionDateCd('B6453-605', 'years'))).not.toBe(
+      getJaqlElementCompareId(fusionDateCd('7FCC4-314', 'months')),
+    );
+  });
+
+  it('should identify a regular column by its dim and level', () => {
+    expect(
+      getJaqlElementCompareId({ ...dateYearsAttribute.jaql(true), datatype: 'datetime' } as Jaql),
+    ).toBe(getAttributeCompareId(dateYearsAttribute));
+    expect(getJaqlElementCompareId(categoryAttribute.jaql(true) as Jaql)).toBe(
+      getAttributeCompareId(categoryAttribute),
+    );
   });
 });
 

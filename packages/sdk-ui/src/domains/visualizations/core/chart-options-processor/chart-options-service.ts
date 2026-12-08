@@ -88,13 +88,19 @@ export type HighchartsOptions = Pick<Options, keyof Options>;
  * Convert intermediate chart data, data options, and design options
  * into pure highcharts config data.
  *
- * @param chartData - The data for the chart in an intermediate format.
- * @param chartType -.
- * @param chartDesignOptions -.
- * @param dataOptions -.
+ * Forecast cartesian charts are built as range charts. Trend series are formatted afterwards.
+ *
+ * @param chartData - The data for the chart in an intermediate format. Its `type` picks the
+ *   builder.
+ * @param chartType - The chart type.
+ * @param chartDesignOptions - The resolved design options of the chart.
+ * @param dataOptions - The internal data options of the chart.
  * @param translate - Translation function.
- * @param themeSettings -.
- * @param dateFormatter
+ * @param themeSettings - The theme, for colors and fonts. Optional.
+ * @param dateFormatter - Formats a date with a format string, for date axes and tooltips.
+ *   Optional.
+ * @returns The Highcharts options, with any alerts raised while building them.
+ * @throws A {@link TranslatableError} when the chart data type is not supported.
  */
 export const highchartsOptionsService = (
   chartData: ChartData,
@@ -175,6 +181,10 @@ export const highchartsOptionsService = (
   }
 };
 
+/**
+ * A Highcharts series as the chart options builders produce it: the series values plus the
+ * Highcharts series settings they set.
+ */
 export type SeriesType = HighchartsSeriesValues & {
   /**
    * Name of the series that this series is related to.
@@ -237,8 +247,15 @@ type ChartPlotOptions = {
   tooltip?: TooltipSettings;
 };
 
+/**
+ * Highcharts stacking mode: `normal` stacks values, `percent` stacks them to 100%, and `stream`
+ * centers the stack around the axis, for a streamgraph.
+ */
 export type Stacking = 'normal' | 'percent' | 'stream';
 
+/**
+ * The Highcharts `plotOptions` section the chart options builders produce.
+ */
 export type PlotOptions = {
   series: {
     lineWidth?: number;

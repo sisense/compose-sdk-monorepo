@@ -31,6 +31,11 @@ export type CategoricalFusionLabels = {
   yOffset?: number | null;
 };
 
+/**
+ * Fusion funnel/pie `style.labels` as written back to the DTO: every field is present, filled
+ * from `DEFAULT_CATEGORICAL_FUSION_LABEL_FORMATTING` when neither the SDK model nor the original
+ * DTO sets it.
+ */
 export type CategoricalFusionLabelsDto = {
   enabled: boolean;
   categories: boolean;

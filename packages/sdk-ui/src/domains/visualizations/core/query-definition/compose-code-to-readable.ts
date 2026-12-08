@@ -1,5 +1,6 @@
 import type { Attribute, Filter, FilterRelations, Measure, MeasureColumn } from '@sisense/sdk-data';
 
+import type { QueryPill } from './query-pill';
 import type { QueryPillCategory, QueryPillItem } from './types';
 
 /**
@@ -10,6 +11,9 @@ import type { QueryPillCategory, QueryPillItem } from './types';
  * True when `composeCode` is a single dimensional path (`DM...`) and not a factory/call (`(`).
  * Paths may include `[[Segment With Spaces]]` (sdk-data normalization for non-identifier names);
  * parentheses inside `[[...]]` are ignored for the call-syntax check (e.g. `[[Revenue (USD)]]`).
+ *
+ * @param composeCode - Compose code of a pill source.
+ * @returns `true` for a bare `DM.` attribute path, `false` for a factory call or any other code.
  */
 function isDmAttributePath(composeCode: string): boolean {
   const t = composeCode.trim();
@@ -22,6 +26,9 @@ function isDmAttributePath(composeCode: string): boolean {
 
 /**
  * Unwraps `[[Name]]` tokens (sdk-data normalization for non-identifier segments) for readable tooltips.
+ *
+ * @param path - Attribute path that may contain `[[...]]` segments.
+ * @returns The path with each `[[Name]]` replaced by `Name`.
  */
 function unwrapDoubleBracketSegments(path: string): string {
   return path.replace(/\[\[([^\]]+)\]\]/g, '$1');
@@ -30,6 +37,9 @@ function unwrapDoubleBracketSegments(path: string): string {
 /**
  * When `composeCode` is a DM attribute path, returns that path with the leading `DM.` module prefix removed
  * once and `[[...]]` unwrapped. Inner `DM.` segments (e.g. in display names) are left unchanged.
+ *
+ * @param composeCode - Compose code that is a DM attribute path.
+ * @returns The path without its leading `DM.` and with `[[...]]` segments unwrapped.
  */
 function stripDmModulePrefixFromPath(composeCode: string): string {
   const trimmed = composeCode.trim();
@@ -56,6 +66,9 @@ export type TooltipModel = {
  * Strips `measureFactory.`, `filterFactory.`, and `DM.` from compose code for tooltip display.
  * Preserves the rest of the string (including quoted literals). Rare titles containing `DM.`
  * inside quotes may be altered.
+ *
+ * @param composeCode - Compose code of a pill source.
+ * @returns The trimmed code without the factory and `DM.` prefixes.
  */
 export function simplifyComposeCodeForTooltip(composeCode: string): string {
   const trimmed = composeCode.trim();
@@ -111,6 +124,9 @@ function computeShowFormulaInTooltip(column: string, formula: string): boolean {
 /**
  * Builds the structured tooltip model rendered by {@link QueryPill} from a {@link QueryPillItem}.
  * Returns `null` when the item has no tooltip-eligible data (e.g. operator pills or pills without `tooltipData`).
+ *
+ * @param item - The pill to describe.
+ * @returns The tooltip model, or `null` when the pill has no tooltip.
  */
 export function getQueryPillTooltipModel(item: QueryPillItem): TooltipModel | null {
   if (

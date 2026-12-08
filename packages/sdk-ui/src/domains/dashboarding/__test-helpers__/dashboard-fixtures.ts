@@ -5,7 +5,7 @@ import type { DashboardProps } from '@/domains/dashboarding/types';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 
 /** A single-column layout with one full-width row per widget id. */
-const singleColumnLayout = (widgetIds: readonly string[]) => ({
+export const singleColumnLayout = (widgetIds: readonly string[]) => ({
   columns: [
     {
       widthPercentage: 100,

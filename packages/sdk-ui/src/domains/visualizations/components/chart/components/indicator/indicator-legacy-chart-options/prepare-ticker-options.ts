@@ -6,6 +6,14 @@ import type {
   LegacyIndicatorChartOptions,
 } from '@/domains/visualizations/components/chart/components/indicator/types';
 
+/**
+ * Builds the ticker drawing options from the ticker defaults, taking the font, colors and ticker
+ * settings of the indicator being drawn.
+ *
+ * @param container - The element the indicator is drawn in; a forced ticker takes its height.
+ * @param options - The drawing options of the indicator.
+ * @returns The ticker drawing options.
+ */
 export function prepareTickerOptions(container: HTMLElement, options: LegacyIndicatorChartOptions) {
   const tickerOptions = cloneDeep(defaultTickerOptions);
 

@@ -9,6 +9,8 @@ import type { AiService } from '../services/ai.service';
  * Creates AI context connector.
  *
  * @param aiService - The AI service.
+ * @returns A connector whose props observer receives the AI chat API once it is resolved, or the
+ *   error if resolving it fails.
  */
 export const createAiContextConnector = (
   aiService: AiService,

@@ -12,6 +12,11 @@ function resolveSankeyOrientation(styleOptions: SankeyStyleOptions): 'horizontal
 
 /**
  * Translates SankeyStyleOptions to SankeyChartDesignOptions.
+ *
+ * @param styleOptions - Sankey style options, already merged with the defaults.
+ * @returns The base design options extended with the Sankey settings: orientation (horizontal
+ *   unless `vertical` is set), the curve, link and node settings passed through as given, and the
+ *   legend (disabled when not set).
  */
 function translateStyleOptionsToDesignOptions(
   styleOptions: SankeyStyleOptions,
@@ -31,6 +36,9 @@ function translateStyleOptionsToDesignOptions(
 
 /**
  * Type guard: returns true only for plain (non-null, non-array) objects.
+ *
+ * @param styleOptions - Style options of any chart type.
+ * @returns `true` for any plain object; it does not check Sankey-specific fields.
  */
 function isCorrectStyleOptions(
   styleOptions: ChartStyleOptions,
@@ -40,6 +48,8 @@ function isCorrectStyleOptions(
 
 /**
  * Default style options for SankeyChart.
+ *
+ * @returns A deep copy of the Sankey style defaults, safe for the caller to change.
  */
 function getDefaultStyleOptions(): SankeyStyleOptions {
   return cloneDeep(SANKEY_STYLE_DEFAULTS);

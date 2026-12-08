@@ -61,6 +61,9 @@ export class QueryApiDispatcher {
    *
    * @param dataSource - Datasource title or info object.
    * @param options - Paging, search term, live flag, displayNameConfig and availableFor.
+   * @returns The matching fields of the data source, or `undefined` when the server returns no
+   * body. The promise rejects with a "data source not found" translatable error when the field
+   * search request fails for any reason.
    */
   public async getDataSourceFields(
     dataSource: DataSource,
@@ -120,7 +123,7 @@ export class QueryApiDispatcher {
    *
    * Uses `sharedWith=r,w` so viewers (read share) and editors (write share) both
    * appear. Do not confuse this with manage/schema permissions — see
-   * {@link getDataSourceByTitle}.
+   * {@link QueryApiDispatcher.getDataSourceByTitle}.
    *
    * A `null`, empty or whitespace-only `displayName` is dropped, so consumers can
    * fall back to `title` whenever `displayName` is absent.
@@ -190,6 +193,9 @@ export class QueryApiDispatcher {
 
   /**
    * Returns the schema of a data source by its name.
+   *
+   * @param dataSourceName - The title of the data source (data model).
+   * @returns The data model schema, or `undefined` when the server returns no body.
    */
   public getDataSourceSchema(dataSourceName: string) {
     const url = withQueryParams(`${API_DATAMODELS_BASE_PATH}/schema`, { title: dataSourceName });
@@ -224,6 +230,7 @@ export class QueryApiDispatcher {
    *
    * @param dataSource - The data source of the query.
    * @param jaqlPayload - The JAQL payload of the query to count rows for.
+   * @returns The pending `countrows` response and a function that aborts the HTTP request.
    */
   public sendCountRowsRequest(dataSource: DataSource, jaqlPayload: JaqlQueryPayload) {
     const url = getCountRowsUrl(dataSource);
@@ -261,6 +268,7 @@ export class QueryApiDispatcher {
    *
    * @param guid - The guid of the query to cancel.
    * @param dataSource - The datasource of where query sent.
+   * @returns A promise that resolves once the cancel request succeeds.
    */
   public sendCancelJaqlQueryRequest(guid: QueryGuid, dataSource: DataSource): Promise<void> {
     return this.sendCancelMultipleJaqlQueriesRequest([guid], dataSource);
@@ -271,6 +279,8 @@ export class QueryApiDispatcher {
    *
    * @param guids - The guids of the queries to cancel.
    * @param dataSource - The datasource of where queries sent.
+   * @returns A promise that resolves once the cancel request succeeds. A 404 on the regular cancel
+   * URL is retried on the live one; any other error rejects the promise.
    */
   public async sendCancelMultipleJaqlQueriesRequest(
     guids: QueryGuid[],
@@ -312,6 +322,7 @@ export function shouldUseSearchByDisplayName(displayNameConfig?: DisplayNameConf
  * Returns the URL for canceling queries for a regular (non-live) datasource.
  *
  * @param dataSource - The data source of the query.
+ * @returns The relative `cancel_queries` URL under `api/datasources/localhost/`.
  */
 function getRegularCancelQueryUrl(dataSource: DataSource): string {
   const datasourcePath = encodeURIComponent(getDataSourceName(dataSource));
@@ -323,6 +334,7 @@ function getRegularCancelQueryUrl(dataSource: DataSource): string {
  * Live datasources require a different URL for canceling queries.
  *
  * @param dataSource - The data source of the query.
+ * @returns The relative `cancel_queries` URL under `api/datasources/live/`.
  */
 function getLiveCancelQueryUrl(dataSource: DataSource): string {
   const datasourcePath = encodeURIComponent(getDataSourceName(dataSource));
@@ -333,6 +345,7 @@ function getLiveCancelQueryUrl(dataSource: DataSource): string {
  * Returns the URL for sending a JAQL request.
  *
  * @param dataSource - The data source of the query.
+ * @returns The relative `jaql` URL of the data source, with its name URI-encoded.
  */
 function getJaqlUrl(dataSource: DataSource): string {
   const dataSourcePath = encodeURIComponent(getDataSourceName(dataSource));
@@ -343,6 +356,7 @@ function getJaqlUrl(dataSource: DataSource): string {
  * Returns the URL for sending a Download CSV request.
  *
  * @param dataSource - The data source of the query.
+ * @returns The JAQL URL of the data source with `/csv` appended.
  */
 function getDownloadCsvUrl(dataSource: DataSource): string {
   return `${getJaqlUrl(dataSource)}/csv`;
@@ -352,6 +366,7 @@ function getDownloadCsvUrl(dataSource: DataSource): string {
  * Returns the URL for sending a count rows request.
  *
  * @param dataSource - The data source of the query.
+ * @returns The JAQL URL of the data source with `/countrows` appended.
  */
 function getCountRowsUrl(dataSource: DataSource): string {
   return `${getJaqlUrl(dataSource)}/countrows`;

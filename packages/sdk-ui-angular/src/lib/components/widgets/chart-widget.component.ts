@@ -23,6 +23,7 @@ import type {
   ChartDataPointsEvent,
 } from '../../types/data-point';
 import type { Arguments } from '../../types/utility-types';
+import type { ChartComponent } from '../charts/chart.component';
 import { type ChartWidgetConfig } from './widget-config';
 
 /**

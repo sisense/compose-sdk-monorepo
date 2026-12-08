@@ -12,7 +12,14 @@ type I18NextInstanceConfig = {
   namespace: string;
   language: string;
 };
+/**
+ * An i18next instance.
+ */
 export type I18NextInstance = i18n;
+/**
+ * The i18next instance created for a namespace, with a promise that resolves to it once it is
+ * initialized and set to the requested language.
+ */
 export type I18NextInitResult = {
   i18nextInstance: I18NextInstance;
   initPromise: Promise<I18NextInstance>;
@@ -20,8 +27,6 @@ export type I18NextInitResult = {
 
 /**
  * Basic i18next instance with default resources.
- *
- * @type {I18NextInstance}
  */
 export const basicI18nextInstance: I18NextInstance = i18next.createInstance({
   defaultNS: PACKAGE_NAMESPACE,

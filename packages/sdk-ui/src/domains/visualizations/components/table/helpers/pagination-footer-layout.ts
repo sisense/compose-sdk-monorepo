@@ -36,7 +36,13 @@ export const TOTAL_ROWS_FONT_SIZE = 12;
  */
 const AVERAGE_CHARACTER_WIDTH_RATIO = 0.6;
 
-/** Rough rendered width of a label. Deliberately an estimate: measuring would need a layout pass. */
+/**
+ * Rough rendered width of a label. Deliberately an estimate: measuring would need a layout pass.
+ *
+ * @param text - The label text.
+ * @param fontSize - The label's font size, in pixels.
+ * @returns The estimated width, in pixels.
+ */
 const estimateLabelWidth = (text: string, fontSize: number): number =>
   text.length * fontSize * AVERAGE_CHARACTER_WIDTH_RATIO;
 
@@ -50,8 +56,13 @@ const DEFAULT_SIBLING_COUNT = 1;
 /** Dropping the sibling links is the narrowest the control gets while still offering every jump. */
 const COMPACT_SIBLING_COUNT = 0;
 
+/** Size of the MUI pagination control: `small` is the compact variant for narrow tables. */
 export type PaginationSize = 'medium' | 'small';
 
+/**
+ * What the pagination footer renders with: the MUI pagination size, boundary and sibling counts,
+ * and whether the total-rows and row-range labels fit.
+ */
 export type PaginationFooterLayout = {
   paginationSize: PaginationSize;
   boundaryCount: number;
@@ -73,13 +84,13 @@ type PaginationWidthOptions = {
  * Mirrors the item list MUI's `usePagination` builds: every page at once for a short table,
  * otherwise previous and next, both boundaries, the current page with its siblings, and one item
  * bridging each remaining gap.
+ *
+ * @param options - The page count, and the boundary count, sibling count and item size the control
+ *   renders with.
+ * @returns The control's widest width, in pixels.
  */
-const getPaginationWidth = ({
-  pagesCount,
-  boundaryCount,
-  siblingCount,
-  size,
-}: PaginationWidthOptions): number => {
+const getPaginationWidth = (options: PaginationWidthOptions): number => {
+  const { pagesCount, boundaryCount, siblingCount, size } = options;
   const maxItemCount = 2 * boundaryCount + 2 * siblingCount + 5;
   const itemWidth = size === 'small' ? PAGINATION_ITEM_WIDTH.small : PAGINATION_ITEM_WIDTH.medium;
   return Math.min(pagesCount + 2, maxItemCount) * itemWidth;
@@ -110,12 +121,10 @@ type PaginationFooterLayoutOptions = {
  * @param options - Table width, page count and whether the total row count is known.
  * @returns The pagination props and label visibility the footer should render with.
  */
-export const getPaginationFooterLayout = ({
-  width,
-  pagesCount,
-  widestRowsRangeText,
-  totalRowsText,
-}: PaginationFooterLayoutOptions): PaginationFooterLayout => {
+export const getPaginationFooterLayout = (
+  options: PaginationFooterLayoutOptions,
+): PaginationFooterLayout => {
+  const { width, pagesCount, widestRowsRangeText, totalRowsText } = options;
   const availableWidth = width - 2 * PAGINATION_FOOTER_PADDING;
   const fullBoundaryCount =
     totalRowsText !== undefined ? BOUNDARY_COUNT_WITH_ROW_COUNT : DEFAULT_BOUNDARY_COUNT;

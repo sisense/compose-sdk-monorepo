@@ -3,9 +3,15 @@ import { dashboardModelTranslator as dashboardModelTranslatorPreact } from '@sis
 import { type DashboardModel } from '../components/dashboard/dashboard-model';
 import { type DashboardProps } from '../components/dashboard/dashboard.component';
 import * as fromPreact from '../helpers/dashboard-props-preact-translator';
+import type { DashboardService } from '../services/dashboard.service';
 
 /**
  * Translates {@link DashboardModel} to {@link DashboardProps}.
+ *
+ * @param dashboardModel - The dashboard model to translate, for example one loaded with
+ *   {@link DashboardService.getDashboardModel}. Its widgets and filters are carried over only when
+ *   the model was loaded with them.
+ * @returns The props for the dashboard component, `csdk-dashboard`.
  *
  * @example
  * ```html

@@ -1,0 +1,4 @@
+# Every MR adds a knowledge log entry at the same spot; keep both sides instead of conflicting.
+# GitLab honors this on merge too (Gitaly reads attributes from HEAD). Safe only because
+# scripts/check-knowledge.sh keeps the file append-only: an edited line would survive twice.
+knowledge/log.md merge=union

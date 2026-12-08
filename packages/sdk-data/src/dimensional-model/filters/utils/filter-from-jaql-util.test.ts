@@ -276,6 +276,70 @@ describe('filter-from-jaql-util', () => {
       });
     });
 
+    describe('EmptyFilter', () => {
+      const numericJaql = (filter: FilterJaqlInternal['filter']): FilterJaqlInternal => ({
+        table: 'Commerce',
+        column: 'Cost',
+        dim: '[Commerce.Cost]',
+        datatype: 'numeric',
+        filter,
+        title: 'Cost',
+      });
+
+      it('should restore isEmpty on a numeric attribute from a NULL member', () => {
+        const jaql = numericJaql({ members: [null] } as FilterJaqlInternal['filter']);
+        const attribute = createAttributeFromFilterJaql(jaql);
+        expectEqualFilters(
+          createFilterFromJaqlInternal(jaql, guid),
+          filterFactory.isEmpty(attribute, { guid }),
+        );
+      });
+
+      it('should restore isNotEmpty on a numeric attribute from an excluded NULL member', () => {
+        const jaql = numericJaql({ exclude: { members: [null] } } as FilterJaqlInternal['filter']);
+        const attribute = createAttributeFromFilterJaql(jaql);
+        expectEqualFilters(
+          createFilterFromJaqlInternal(jaql, guid),
+          filterFactory.isNotEmpty(attribute, { guid }),
+        );
+      });
+
+      it('should restore the filter a numeric isEmpty/isNotEmpty emits', () => {
+        const attribute = createAttributeFromFilterJaql(numericJaql(undefined));
+        [
+          filterFactory.isEmpty(attribute, { guid }),
+          filterFactory.isNotEmpty(attribute, { guid }),
+        ].forEach((original) => {
+          const restored = createFilterFromJaqlInternal(
+            numericJaql(original.filterJaql() as FilterJaqlInternal['filter']),
+            guid,
+          );
+          expectEqualFilters(restored, original);
+        });
+      });
+
+      it.each([
+        ['turned-off members', { turnedOff: true, exclude: { members: [null] } }],
+        ['a background filter', { members: [null] }],
+      ])('should not turn a NULL member with %s into an empty filter', (_, nestedFilter) => {
+        const jaql = numericJaql({
+          members: [null],
+          filter: nestedFilter,
+        } as unknown as FilterJaqlInternal['filter']);
+        const filter = createFilterFromJaqlInternal(jaql, guid);
+        expect(filter).not.toHaveProperty('__serializable', 'EmptyFilter');
+      });
+
+      it('should not turn a NULL member on a text attribute into an empty filter', () => {
+        const jaql: FilterJaqlInternal = {
+          ...numericJaql({ members: [null] } as FilterJaqlInternal['filter']),
+          datatype: 'text',
+        };
+        const filter = createFilterFromJaqlInternal(jaql, guid);
+        expect(filter).not.toHaveProperty('__serializable', 'EmptyFilter');
+      });
+    });
+
     describe('NumericFilter', () => {
       test('should handle unary operator for number', () => {
         [

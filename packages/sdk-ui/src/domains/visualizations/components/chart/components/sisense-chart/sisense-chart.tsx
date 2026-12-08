@@ -30,23 +30,30 @@ import type { SisenseChartProps, SisenseChartType } from './types.js';
 const defaultOnBeforeRender = (options: HighchartsOptions) => options;
 
 /**
- * Component that renders charts drawn by the Sisense chart engine.
+ * Component that renders the Highcharts-based chart types (cartesian, categorical, scatter,
+ * boxplot and range charts).
  *
- * @param root0 - The component props.
+ * It turns the chart data and options into Highcharts options, applies the common options, event
+ * handlers and theme, then passes them through `onBeforeRender`. Alerts raised while building the
+ * options are shown above the chart, but only on the render that builds them: a re-render that
+ * reuses the memoized options, such as a `size` change, drops them.
+ *
+ * @param props - The chart type, data, data and design options, event handlers and optional size.
  * @returns The rendered chart element.
  */
-export const SisenseChart = ({
-  chartType,
-  chartData,
-  dataOptions,
-  designOptions,
-  onDataPointClick,
-  onDataPointContextMenu,
-  onDataPointsSelected,
-  onBeforeRender = defaultOnBeforeRender,
-  onReady,
-  size,
-}: SisenseChartProps) => {
+export const SisenseChart = (props: SisenseChartProps) => {
+  const {
+    chartType,
+    chartData,
+    dataOptions,
+    designOptions,
+    onDataPointClick,
+    onDataPointContextMenu,
+    onDataPointsSelected,
+    onBeforeRender = defaultOnBeforeRender,
+    onReady,
+    size,
+  } = props;
   const { app } = useSisenseContext();
   const { t: translate } = useTranslation();
 

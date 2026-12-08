@@ -10,9 +10,11 @@ import { RestApi, useRestApi } from './rest-api';
 
 const httpGetMock = vi.fn();
 const httpPostMock = vi.fn();
+const httpPutMock = vi.fn();
 const httpClientMock = {
   get: httpGetMock,
   post: httpPostMock,
+  put: httpPutMock,
 } as unknown as HttpClient;
 
 vi.mock('../contexts/sisense-context/sisense-context', async () => {
@@ -213,6 +215,35 @@ describe('Rest API', () => {
       const dashboardId = '123';
       await restApi.addWidgetToDashboard(dashboardId, {} as any);
       expect(httpPostMock).toHaveBeenCalledWith(`api/v1/dashboards/${dashboardId}/widgets?`, {});
+    });
+  });
+
+  describe('updateWidgetInDashboardLegacy', () => {
+    const body = {
+      metadata: { panels: [] },
+      style: { createdByCrossFiltering: true },
+    } as Parameters<RestApi['updateWidgetInDashboardLegacy']>[2];
+
+    it('should put the metadata and style to the legacy widget endpoint', async () => {
+      await restApi.updateWidgetInDashboardLegacy('dash-1', 'widget-1', body);
+      expect(httpPutMock).toHaveBeenCalledWith('api/dashboards/dash-1/widgets/widget-1?', body);
+    });
+
+    it('should add sharedMode to the query when the dashboard is in shared mode', async () => {
+      await restApi.updateWidgetInDashboardLegacy('dash-1', 'widget-1', body, true);
+      expect(httpPutMock).toHaveBeenCalledWith(
+        'api/dashboards/dash-1/widgets/widget-1?sharedMode=true',
+        body,
+      );
+    });
+
+    it('should resolve with the widget the server returns', async () => {
+      const saved = { oid: 'widget-1' };
+      httpPutMock.mockResolvedValueOnce(saved);
+      await expect(
+        restApi.updateWidgetInDashboardLegacy('dash-1', 'widget-1', body, false),
+      ).resolves.toBe(saved);
+      expect(httpPutMock).toHaveBeenCalledWith('api/dashboards/dash-1/widgets/widget-1?', body);
     });
   });
 

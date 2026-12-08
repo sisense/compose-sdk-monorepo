@@ -65,13 +65,19 @@ interface CalendarPaginationProps {
   labelStyle?: TextStyle;
 }
 
-export const CalendarPagination: React.FC<CalendarPaginationProps> = ({
-  value: currentMonth,
-  availableMonths,
-  viewType,
-  onChange,
-  labelStyle,
-}) => {
+/**
+ * Renders the month navigation bar of a calendar heatmap: first / previous / next / last buttons,
+ * previous-group and next-group buttons in multi-month views, and a title with the month and
+ * year (single-month view) or the year range in view. Shown by `CalendarHeatmap` above the
+ * month charts when pagination is enabled in the design options.
+ *
+ * @param props - The month in view (`value`) and the available months, the view type (which
+ *   sets how many months a group step moves), the `onChange` callback that receives the month to
+ *   show next, and an optional text style for the title.
+ * @returns The navigation bar.
+ */
+export const CalendarPagination: React.FC<CalendarPaginationProps> = (props) => {
+  const { value: currentMonth, availableMonths, viewType, onChange, labelStyle } = props;
   const { themeSettings } = useThemeContext();
   const { t } = useTranslation();
 

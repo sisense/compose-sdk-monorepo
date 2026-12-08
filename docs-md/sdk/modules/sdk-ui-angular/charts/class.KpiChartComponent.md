@@ -186,7 +186,10 @@ before the card is rendered. The returned options are used for painting.
 
 > **dataPointClick**: `EventEmitter`\< [`KpiDataPointEvent`](../type-aliases/type-alias.KpiDataPointEvent.md) \>
 
-Click handler callback for the KPI card.
+Click handler callback for the KPI card and its sparkline points.
+
+A click on the sparkline reports the point it lands on (`origin: 'sparkline'`) instead of the
+card (`origin: 'card'`); see `KpiDataPoint`.
 
 ***
 
@@ -194,7 +197,10 @@ Click handler callback for the KPI card.
 
 > **dataPointContextMenu**: `EventEmitter`\< [`KpiDataPointEvent`](../type-aliases/type-alias.KpiDataPointEvent.md) \>
 
-Context menu handler callback for the KPI card.
+Context menu handler callback for the KPI card and its sparkline points.
+
+A right-click on the sparkline reports the point it lands on (`origin: 'sparkline'`) instead
+of the card (`origin: 'card'`); see `KpiDataPoint`.
 
 ***
 

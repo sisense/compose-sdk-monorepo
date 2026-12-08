@@ -205,35 +205,191 @@ export interface SharedFormulaUsageListProps {
   /** Builds a dashboard URL, so every reference can be opened in a new tab. */
   dashboardHref?: (oid: string) => string;
   /**
-   * How many places show before *Show all N*, as the shared formula's card has it; every place when
-   * left out. Show all lists the rest, scrolling past {@link USAGE_ROWS_OPEN} rows.
-   */
-  limit?: number;
-  /**
    * Every place, in a list that scrolls past this many rows — the shared formula's card, which has
-   * no room to grow. Takes the place of {@link SharedFormulaUsageListProps.limit}.
+   * no room to grow. Every place at full height when left out, as Manage has it.
    */
   maxRows?: number;
 }
 
-/** Places a list opened by *Show all* holds before it scrolls. */
-export const USAGE_ROWS_OPEN = 7;
+/** One row of the Used in list. */
+interface Place {
+  kind: UsageGroupKey;
+  item: UsageItem;
+  /** Its React key, which stays with it when places come, go or sort anew. */
+  key: string;
+}
 
 /**
- * Where a shared formula is used — the list, not the count. One list sorted by kind (dashboards,
- * widgets, shared formulas, alerts): each row is its kind's icon, the name across the row and, for a
- * place on a dashboard, a link that opens the dashboard in a new tab. No tooltip: a name too long for
- * its row slides across it under the pointer, to its end and back.
+ * A key for each name that stays with its item when others come, go or sort anew: the name, and
+ * which of the items of that name it is.
+ *
+ * @param names - The items' names, in their order.
+ * @returns One key per name, unique among them.
+ */
+function occurrenceKeys(names: string[]): string[] {
+  const seen = new Map<string, number>();
+  return names.map((name) => {
+    const nth = seen.get(name) ?? 0;
+    seen.set(name, nth + 1);
+    return `${name}#${nth}`;
+  });
+}
+
+/** A run of rows the list sets apart from the one before with a line. */
+interface PlaceGroup {
+  /** Its React key. */
+  id: string;
+  /** What a screen reader calls the group; widgets with no dashboard have no name. */
+  label?: string;
+  places: Place[];
+  /** Places of the group's kind the viewer may not open, counted on a row at the group's end. */
+  hidden?: HiddenPlaces;
+}
+
+/** Places of one kind the viewer may not open: counted, never named. */
+interface HiddenPlaces {
+  kind: 'formulas' | 'dashboards' | 'alerts';
+  count: number;
+}
+
+/** What the row of places the viewer may not open says, by their kind. */
+const HIDDEN_TEXT_KEYS: Record<HiddenPlaces['kind'], string> = {
+  formulas: 'formulaEditor.sharedFormulas.usedIn.hiddenFormulas',
+  dashboards: 'formulaEditor.sharedFormulas.usedIn.hiddenDashboards',
+  alerts: 'formulaEditor.sharedFormulas.usedIn.hiddenAlerts',
+};
+
+/**
+ * The list's groups, top to bottom: each dashboard's row with its widgets' rows right under it, the
+ * dashboards the viewer may not open as one counted row, the widgets with no dashboard, the alerts,
+ * then the shared formulas — each group by name, a place with no title last. A widget names its
+ * dashboard, so one the list leaves out still heads its widgets.
+ *
+ * @param usage - The formula's usage.
+ * @param t - Names the groups.
+ * @param compare - Orders two names in the language in force.
+ * @returns The groups that have rows, in that order.
+ */
+function groupsOf(
+  usage: FormulaUsage,
+  t: TFunction,
+  compare: (a: string, b: string) => number,
+): PlaceGroup[] {
+  const itemsOf = (key: UsageGroupKey) =>
+    usage.groups.find((group) => group.key === key)?.items ?? [];
+  const sorted = (items: UsageItem[]) =>
+    [...items].sort((a, b) => Number(!a.name) - Number(!b.name) || compare(a.name, b.name));
+  const placesOf = (kind: UsageGroupKey, items: UsageItem[]) => {
+    const inOrder = sorted(items);
+    const keys = occurrenceKeys(inOrder.map((item) => item.name));
+    return inOrder.map((item, index): Place => ({ kind, item, key: `${kind}-${keys[index]}` }));
+  };
+  const widgets = itemsOf('widgets');
+  const dashboards = itemsOf('dashboards');
+  const listed = new Set(dashboards.map((dashboard) => dashboard.dashboardOid));
+  const unlisted = new Map<string, UsageItem>();
+  for (const { dashboardOid, where } of widgets) {
+    if (dashboardOid && !listed.has(dashboardOid) && !unlisted.has(dashboardOid)) {
+      unlisted.set(dashboardOid, { name: where ?? '', dashboardOid });
+    }
+  }
+  const untitled = t('formulaEditor.common.untitled');
+  const heads = sorted([...dashboards, ...unlisted.values()]);
+  const headKeys = occurrenceKeys(heads.map((dashboard) => dashboard.name));
+  const groups: PlaceGroup[] = [
+    ...heads.map((dashboard, index) => ({
+      // A dashboard is known by its id; one with none by its name.
+      id: dashboard.dashboardOid
+        ? `dashboard-${dashboard.dashboardOid}`
+        : `dashboard-named-${headKeys[index]}`,
+      label: dashboard.name || untitled,
+      places: [
+        { kind: 'dashboards' as const, item: dashboard, key: 'dashboard' },
+        ...placesOf(
+          'widgets',
+          widgets.filter(
+            (widget) => !!widget.dashboardOid && widget.dashboardOid === dashboard.dashboardOid,
+          ),
+        ),
+      ],
+    })),
+    {
+      // Dashboards the viewer may not open, with their widgets: counted, never named.
+      id: 'hidden-dashboards',
+      label: t(KINDS.dashboards.nameKey),
+      places: [],
+      ...(usage.hiddenDashboards
+        ? { hidden: { kind: 'dashboards' as const, count: usage.hiddenDashboards } }
+        : {}),
+    },
+    {
+      id: 'widgets',
+      places: placesOf(
+        'widgets',
+        widgets.filter((widget) => !widget.dashboardOid),
+      ),
+    },
+    {
+      id: 'alerts',
+      label: t('formulaEditor.sharedFormulas.usedIn.alerts'),
+      places: placesOf('alerts', itemsOf('alerts')),
+      ...(usage.hiddenAlerts
+        ? { hidden: { kind: 'alerts' as const, count: usage.hiddenAlerts } }
+        : {}),
+    },
+    {
+      id: 'formulas',
+      label: t('formulaEditor.catalog.tabs.sharedFormulas'),
+      places: placesOf('formulas', itemsOf('formulas')),
+      ...(usage.hiddenFormulas
+        ? { hidden: { kind: 'formulas' as const, count: usage.hiddenFormulas } }
+        : {}),
+    },
+  ];
+  return groups.filter((group) => group.places.length > 0 || !!group.hidden);
+}
+
+/** Props of {@link HiddenPlacesRow}. */
+interface HiddenPlacesRowProps {
+  /** The places the viewer may not open that use this formula. */
+  hidden: HiddenPlaces;
+}
+
+/**
+ * The places of one kind the viewer may not open: one quiet row, counted but not named, with
+ * nothing to open.
+ *
+ * @param props - Component props.
+ * @returns The row.
+ */
+function HiddenPlacesRow(props: HiddenPlacesRowProps) {
+  const { kind, count } = props.hidden;
+  const { t } = useEditorTranslation();
+  const kindName = t(KINDS[kind].nameKey);
+  const text = t(HIDDEN_TEXT_KEYS[kind], { count });
+  return (
+    <Row>
+      <MutedKind role="img" aria-label={kindName} title={kindName}>
+        {KINDS[kind].glyph}
+      </MutedKind>
+      <MutedName title={text}>{text}</MutedName>
+    </Row>
+  );
+}
+
+/**
+ * Where a shared formula is used — the list, not the count. Each dashboard's row with its widgets'
+ * rows right under it, then the alerts, then the shared formulas, each group by name and set apart
+ * from the one before by a line lighter than the panel's own rules. Each row is its kind's icon, the
+ * name across the row and, for a place on a dashboard, a link that opens the dashboard in a new tab.
+ * No tooltip: a name too long for its row slides across it under the pointer, to its end and back.
  *
  * @param props - Component props.
  * @returns The list, a spinner while it loads, or a line saying why there is none.
  */
 export function SharedFormulaUsageList(props: SharedFormulaUsageListProps) {
-  const { usage, isLoading, dashboardHref, limit, maxRows } = props;
-  const { t } = useEditorTranslation();
-  const [showAll, setShowAll] = useState(false);
-  // Show all takes its own button away: a focus on that button moves to the list it opened.
-  const focusOpened = useRef(false);
+  const { usage, isLoading, dashboardHref, maxRows } = props;
+  const { t, i18n } = useEditorTranslation();
   if (isLoading) {
     return (
       <Loading>
@@ -245,61 +401,27 @@ export function SharedFormulaUsageList(props: SharedFormulaUsageListProps) {
   if (usage.total === 0) {
     return <Hint>{t('formulaEditor.sharedFormulas.usedIn.notUsed')}</Hint>;
   }
-  // The groups come in the kinds' order (normalizeUsage), so one pass keeps the list sorted by kind.
-  const places = usage.groups.flatMap((group) =>
-    group.items.map((item, index) => ({ kind: group.key, item, index })),
-  );
-  const cut = maxRows === undefined && limit !== undefined && !showAll && places.length > limit;
-  const rows = (cut ? places.slice(0, limit) : places).map(({ kind, item, index }) => (
-    <UsageRow
-      key={`${kind}-${item.name}-${index}`}
-      kind={kind}
-      item={item}
-      dashboardHref={dashboardHref}
-    />
+  // The same order for everyone: names as the editor's language sorts them, numbers by value.
+  const collator = new Intl.Collator(i18n.language, { numeric: true, sensitivity: 'base' });
+  const compare = (a: string, b: string) => collator.compare(a, b);
+  const groups = groupsOf(usage, t, compare).map(({ id, label, places, hidden }) => (
+    // A group with no name is no group to a screen reader, only a run of rows.
+    <Group key={id} role={label ? 'group' : undefined} aria-label={label}>
+      {places.map(({ kind, item, key }) => (
+        <UsageRow key={key} kind={kind} item={item} dashboardHref={dashboardHref} />
+      ))}
+      {!!hidden && <HiddenPlacesRow hidden={hidden} />}
+    </Group>
   ));
-  if (maxRows !== undefined) {
-    return (
-      <ScrollRows
-        role="group"
-        aria-label={t('formulaEditor.sharedFormulas.usedIn.title')}
-        $rows={maxRows}
-      >
-        {rows}
-      </ScrollRows>
-    );
-  }
+  if (maxRows === undefined) return <div>{groups}</div>;
   return (
-    <div>
-      {showAll ? (
-        <OpenRows
-          ref={(node) => {
-            if (node && focusOpened.current) {
-              focusOpened.current = false;
-              node.focus();
-            }
-          }}
-          role="group"
-          aria-label={t('formulaEditor.sharedFormulas.usedIn.title')}
-          tabIndex={-1}
-        >
-          {rows}
-        </OpenRows>
-      ) : (
-        rows
-      )}
-      {cut && (
-        <ShowAll
-          type="button"
-          onClick={(event) => {
-            focusOpened.current = event.currentTarget === document.activeElement;
-            setShowAll(true);
-          }}
-        >
-          {t('formulaEditor.sharedFormulas.usedIn.showAll', { total: places.length })}
-        </ShowAll>
-      )}
-    </div>
+    <ScrollRows
+      role="group"
+      aria-label={t('formulaEditor.sharedFormulas.usedIn.title')}
+      $rows={maxRows}
+    >
+      {groups}
+    </ScrollRows>
   );
 }
 
@@ -681,31 +803,31 @@ const Row = styled.div`
     overflow-wrap: anywhere;
   }
 `;
+// A group of rows: each after the first starts under a 1px line, lighter than the panel's own rules,
+// set in to the icons' edge (the rows' 8px margin and 6px padding), with 6px above and below it.
+const Group = styled.div`
+  & + & {
+    position: relative;
+    margin-top: 13px;
+  }
+  & + &::before {
+    content: '';
+    position: absolute;
+    top: -7px;
+    left: 14px;
+    right: 14px;
+    height: 1px;
+    background: ${T.borderSubtle};
+  }
+`;
 // Every place, scrolling past the rows it has room for.
 const ScrollRows = styled.div<{ $rows: number }>`
   max-height: ${({ $rows }) => $rows * ROW_HEIGHT}px;
   overflow-y: auto;
   ${scrollArea}
 `;
-// Open, the list holds USAGE_ROWS_OPEN rows and scrolls.
-const OpenRows = styled.div`
-  max-height: ${USAGE_ROWS_OPEN * ROW_HEIGHT}px;
-  overflow-y: auto;
-  ${scrollArea}
-`;
-const ShowAll = styled.button`
-  display: block;
-  padding: 8px 16px;
-  border: none;
-  background: transparent;
-  font-family: ${T.fontUi};
-  font-size: 13px;
-  line-height: 16px;
-  color: ${T.textLink};
-  cursor: pointer;
-  &:hover {
-    text-decoration: underline;
-  }
+const MutedKind = styled(Kind)`
+  color: ${T.textSecondary};
 `;
 const UsageName = styled.span`
   flex: 1;
@@ -716,6 +838,10 @@ const UsageName = styled.span`
   font-family: ${T.fontDisplay};
   font-size: 13px;
   color: ${T.textPrimary};
+`;
+const MutedName = styled(UsageName)`
+  font-style: italic;
+  color: ${T.textSecondary};
 `;
 // To the name's end, a pause, and back: `--fe-slide` is how far, set from the width the row cuts off.
 // The pause at the start (the first 15%) is for the way back; the first slide skips it (see SlidingName).

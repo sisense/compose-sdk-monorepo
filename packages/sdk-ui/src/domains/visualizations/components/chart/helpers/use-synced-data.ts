@@ -8,13 +8,19 @@ import type {
   FilterRelations,
   Measure,
 } from '@sisense/sdk-data';
-import { isDataSource } from '@sisense/sdk-data';
+import { isDataSource, isFilter } from '@sisense/sdk-data';
 import { getFilterListAndRelationsJaql } from '@sisense/sdk-data';
 import isEqual from 'lodash-es/isEqual';
+import isEqualWith from 'lodash-es/isEqualWith';
+import isObject from 'lodash-es/isObject';
+import keys from 'lodash-es/keys';
+import keysIn from 'lodash-es/keysIn';
+import toPlainObject from 'lodash-es/toPlainObject';
 
 import { useSisenseContext } from '../../../../../infra/contexts/sisense-context/sisense-context';
 import { useSetError } from '../../../../../infra/error-boundary/use-set-error';
 import {
+  areFiltersEqual,
   isFiltersChanged,
   isRelationsChanged,
 } from '../../../../../shared/utils/filters-comparator';
@@ -45,7 +51,21 @@ const isFilterQueryChanged = (
 const isDataSetChanged = (previous: DataSet, next: DataSet): boolean =>
   !(isDataSource(previous) && isDataSource(next) && isEqual(previous, next));
 
-const isDeepChanged = <T>(previous: T, next: T): boolean => !isEqual(previous, next);
+const hasInheritedProps = (value: unknown): boolean =>
+  isObject(value) && keysIn(value).length > keys(value).length;
+
+// A data option built by `safeMerge` keeps its measure as its prototype, which `isEqual` skips, so
+// a measure with the same title and another formula would not reload the chart. A filter in a
+// formula is compared without its guid, as the chart filters are.
+const isEqualDataOption = (previous: unknown, next: unknown): boolean | undefined => {
+  if (isFilter(previous) && isFilter(next)) return areFiltersEqual(previous, next);
+  return hasInheritedProps(previous) || hasInheritedProps(next)
+    ? isEqualWith(toPlainObject(previous), toPlainObject(next), isEqualDataOption)
+    : undefined;
+};
+
+const isDeepChanged = <T>(previous: T, next: T): boolean =>
+  !isEqualWith(previous, next, isEqualDataOption);
 
 /**
  * Keeps the previous value until the next one makes a different query. A host that rebuilds its
@@ -84,19 +104,33 @@ type UseSyncedDataProps = {
   enabled?: boolean;
   loadData: LoadDataFunction;
 };
-export const useSyncedData = ({
-  dataSet,
-  chartDataOptions,
-  chartType,
-  attributes,
-  measures,
-  dataColumnNamesMapping,
-  filters,
-  highlights,
-  refreshCounter,
-  enabled = true,
-  loadData,
-}: UseSyncedDataProps) => {
+/**
+ * Loads a chart's data and keeps it together with the data options it was loaded for.
+ *
+ * For a data source it runs `loadData` when the data set, data options, filters, highlights or
+ * `refreshCounter` change (compared by query-relevant content, not identity). Explicit `Data` is
+ * validated against the data options instead. Both get the app's date formats applied. Query
+ * failures are rethrown during render, for the error boundary.
+ *
+ * @param props - The data set, data options, attributes and measures, filters and highlights,
+ *   `enabled`, `refreshCounter` and the loader.
+ * @returns `isLoading`, and the loaded `data` with the `dataOptions` it belongs to; `data` is
+ *   `undefined` until the first load of the chart family finishes.
+ */
+export const useSyncedData = (props: UseSyncedDataProps) => {
+  const {
+    dataSet,
+    chartDataOptions,
+    chartType,
+    attributes,
+    measures,
+    dataColumnNamesMapping,
+    filters,
+    highlights,
+    refreshCounter,
+    enabled = true,
+    loadData,
+  } = props;
   const setError = useSetError();
   const [isLoading, setIsLoading] = useState(false);
 

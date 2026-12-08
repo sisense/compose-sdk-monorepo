@@ -37,6 +37,7 @@ Resolved comparison shown on the card, when a comparison is configured and compu
 
 **sparklinePoints**?: \{
   `categoryDisplayValue?`: `string`;
+  `categoryValue?`: `number` \| `string`;
   `x`: `number`;
   `y`: `null` \| `number`;
  }[]
@@ -48,6 +49,13 @@ a gap in the line and is never rendered as zero.
 it is the bucket's position instead (0, 1, 2, …) — dateless values have no place on a time
 axis — and `categoryDisplayValue` carries that bucket's display text, e.g. 'Female', which
 is what the sparkline tooltip names the point by.
+
+`categoryValue` is the bucket's category value as queried, e.g. `'2013-01-01T00:00:00'` or
+`'Female'` — what a sparkline point event reports in `entries.category`. A bucket the card
+added itself (a missing date bucket drawn as zero) carries its own date, written in the same
+form as the buckets around it; in the rare case that form can't be reproduced, it has no
+`categoryValue`. With a `category` configured, a point without `categoryValue` is not
+clickable: its click and right-click are consumed and no event fires.
 
 ***
 

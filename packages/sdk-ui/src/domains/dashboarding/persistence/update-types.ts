@@ -1,3 +1,5 @@
+import type { FilterWidgetProps } from '@/domains/widgets/components/filter-widget/types';
+
 /**
  * Narrow, props-shaped slice of widget state that can be persisted through the
  * unified `DashboardPersistenceManager.updateWidget` channel. Intentionally
@@ -41,7 +43,22 @@ export type WidgetPropsUpdate = {
    * survive the DTO round-trip.
    */
   readonly customOptions?: Readonly<Record<string, unknown>>;
+  /**
+   * A filter widget's dimensions and their settings: a dimension a selection added, the type a
+   * dimension took to show its filter. Saved as the widget's whole dimension panel and style.
+   */
+  readonly filterWidget?: FilterWidgetPropsUpdate;
 };
+
+/** The filter widget props a {@link WidgetPropsUpdate} carries. */
+export type FilterWidgetPropsUpdate = Readonly<
+  Partial<
+    Pick<
+      FilterWidgetProps,
+      'attribute' | 'dimensions' | 'filterType' | 'rankBy' | 'dimensionFilters'
+    >
+  >
+>;
 
 /**
  * Callback signature used internally by `useWidgetUpdatesPersistence` to emit

@@ -82,7 +82,8 @@ such as incorrect configuration, invalid authentication, or network-related issu
 Boolean flag to show or hide run-time errors that involve Sisense context in the UI.
 Example errors include incorrect Sisense URL or invalid authentication.
 Note that this flag does not hide run-time errors in the console.
-If disabled - it's recommended to specify an [onError](interface.SisenseContextProviderProps.md#onerror) callback to handle errors.
+If disabled - it's recommended to specify an
+[onError](interface.SisenseContextProviderProps.md#onerror) callback to handle errors.
 
 If not specified, the default value is `true`.
 

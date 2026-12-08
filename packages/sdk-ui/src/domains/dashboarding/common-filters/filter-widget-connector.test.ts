@@ -6,7 +6,10 @@ import * as DM from '@/__test-helpers__/sample-ecommerce';
 import type { FilterWidgetFilterType } from '@/domains/widgets/components/filter-widget/types';
 
 import {
+  claimFilterWidgetFilters,
   connectFilterWidgetToProps,
+  followFilterWidgetFilters,
+  isClaimedElsewhereBy,
   resolveFilterWidgetFilter,
 } from './filter-widget-connector.js';
 
@@ -895,5 +898,190 @@ describe('connectFilterWidgetToProps — Chips adoption (AC-15)', () => {
     const updated = setFilters.mock.calls[0][0] as Filter[];
     expect(updated).toHaveLength(1);
     expect(updated[0].config.guid).toBe(memberFilter.config.guid);
+  });
+});
+
+describe('connectFilterWidgetToProps — following the filter something else changed', () => {
+  const nobodyElse = () => false;
+  const revenue = measureFactory.sum(DM.Commerce.Revenue);
+  const ranking = () => filterFactory.topRanking(attr, revenue, 5);
+
+  it('follows a members filter its Condition type cannot show, when no other dimension holds it', () => {
+    const selection = filterFactory.members(attr, ['France']);
+
+    const { filter, followedType } = resolveFilterWidgetFilter([selection], attr, undefined, {
+      filterType: 'condition',
+      isClaimedElsewhere: nobodyElse,
+    });
+
+    expect(filter).toBe(selection);
+    expect(followedType).toEqual({ filterType: 'members' });
+  });
+
+  it('leaves a filter another dimension holds to that dimension', () => {
+    const selection = filterFactory.members(attr, ['France']);
+
+    const { filter, followedType } = resolveFilterWidgetFilter([selection], attr, undefined, {
+      filterType: 'condition',
+      isClaimedElsewhere: (guid) => guid === selection.config.guid,
+    });
+
+    expect(filter).toBeNull();
+    expect(followedType).toBeNull();
+  });
+
+  it('does not follow without knowing what the other dimensions hold', () => {
+    const selection = filterFactory.members(attr, ['France']);
+
+    const { filter } = resolveFilterWidgetFilter([selection], attr, undefined, {
+      filterType: 'condition',
+    });
+
+    expect(filter).toBeNull();
+  });
+
+  // A selection writes under the guid of the filter already on its attribute, so a dimension's own
+  // linked filter is the one that changes.
+  it('takes the List type for its own linked ranking filter turned into members', () => {
+    const own = ranking();
+    const selection = filterFactory.members(attr, ['France'], { guid: own.config.guid });
+
+    const { filter, followedType } = resolveFilterWidgetFilter(
+      [selection],
+      attr,
+      { filterId: own.config.guid },
+      { filterType: 'rank' },
+    );
+
+    expect(filter).toBe(selection);
+    expect(followedType).toEqual({ filterType: 'members' });
+  });
+
+  it('takes the Rank type with the ranking measure for a ranking filter a List cannot show', () => {
+    const rankingFilter = ranking();
+
+    const { followedType } = resolveFilterWidgetFilter([rankingFilter], attr, undefined, {
+      filterType: 'members',
+      isClaimedElsewhere: nobodyElse,
+    });
+
+    expect(followedType?.filterType).toBe('rank');
+    expect(followedType?.rankBy).toBe(revenue);
+  });
+
+  it.each(['members', 'calendar', 'chips'] as FilterWidgetFilterType[])(
+    'keeps the %s type for members it shows as they are',
+    (filterType) => {
+      const selection = filterFactory.members(attr, ['France', 'Italy']);
+
+      const { filter, followedType } = resolveFilterWidgetFilter([selection], attr, undefined, {
+        filterType,
+        isClaimedElsewhere: nobodyElse,
+      });
+
+      expect(filter).toBe(selection);
+      expect(followedType).toBeNull();
+    },
+  );
+
+  it('keeps its type for an include-all filter', () => {
+    const own = ranking();
+    const cleared = filterFactory.members(attr, [], { guid: own.config.guid });
+
+    const { followedType } = resolveFilterWidgetFilter(
+      [cleared],
+      attr,
+      { filterId: own.config.guid },
+      { filterType: 'rank' },
+    );
+
+    expect(followedType).toBeNull();
+  });
+
+  it('replaces the filter it follows on its next change, so the attribute keeps one filter', () => {
+    const selection = filterFactory.members(attr, ['France']);
+    const next = filterFactory.members(attr, ['Italy']);
+    const setFilters = vi.fn();
+    const setLink = vi.fn();
+
+    const { onChange } = connectFilterWidgetToProps({
+      filters: [selection],
+      setFilters,
+      link: undefined,
+      setLink,
+      isClaimedElsewhere: nobodyElse,
+    })({ attribute: attr, filterType: 'condition' });
+
+    onChange(next);
+
+    const updatedFilters = setFilters.mock.calls[0][0] as Filter[];
+    expect(updatedFilters).toHaveLength(1);
+    expect(updatedFilters[0].config.guid).toBe(selection.config.guid);
+    expect(setLink).toHaveBeenCalledWith({ filterId: selection.config.guid });
+  });
+});
+
+describe('claimFilterWidgetFilters', () => {
+  const countries = filterFactory.members(attr, ['France']);
+  const brands = filterFactory.members(brandAttr, ['Nike']);
+  const peers = [
+    {
+      widgetId: 'list',
+      dimensions: [{ attribute: attr, filterType: 'members' as const }],
+      links: undefined,
+    },
+    {
+      widgetId: 'multi',
+      dimensions: [
+        { attribute: brandAttr, filterType: 'members' as const },
+        { attribute: attr, filterType: 'condition' as const },
+      ],
+      links: undefined,
+    },
+  ];
+
+  it('lists the filter every dimension holds without following', () => {
+    expect(claimFilterWidgetFilters([countries, brands], peers)).toEqual([
+      { widgetId: 'list', index: 0, guid: countries.config.guid },
+      { widgetId: 'multi', index: 0, guid: brands.config.guid },
+    ]);
+  });
+
+  it('tells a dimension which filters the others hold', () => {
+    const claims = claimFilterWidgetFilters([countries, brands], peers);
+
+    expect(isClaimedElsewhereBy(claims, 'multi', 1)(countries.config.guid)).toBe(true);
+    expect(isClaimedElsewhereBy(claims, 'list', 0)(countries.config.guid)).toBe(false);
+    expect(isClaimedElsewhereBy(claims, 'multi', 1)(brands.config.guid)).toBe(true);
+    expect(isClaimedElsewhereBy(claims, 'multi', 0)(brands.config.guid)).toBe(false);
+  });
+
+  describe('a filter two dimensions could follow', () => {
+    // Neither a Condition nor a Rank shows a members filter, so both could follow it.
+    const followers = [
+      {
+        widgetId: 'condition',
+        dimensions: [{ attribute: attr, filterType: 'condition' as const }],
+        links: undefined,
+      },
+      {
+        widgetId: 'rank',
+        dimensions: [{ attribute: attr, filterType: 'rank' as const }],
+        links: undefined,
+      },
+    ];
+
+    it('is followed by the first dimension in the dashboard order only', () => {
+      expect(followFilterWidgetFilters([countries], followers)).toEqual([
+        { widgetId: 'condition', index: 0, followedType: { filterType: 'members' } },
+      ]);
+    });
+
+    it('is held by that dimension, so removing the other widget keeps it', () => {
+      const claims = claimFilterWidgetFilters([countries], followers);
+
+      expect(claims).toEqual([{ widgetId: 'condition', index: 0, guid: countries.config.guid }]);
+      expect(isClaimedElsewhereBy(claims, 'rank', 0)(countries.config.guid)).toBe(true);
+    });
   });
 });

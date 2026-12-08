@@ -7,6 +7,7 @@ import { getChartBuilder } from '../restructured-charts/chart-builder-factory.js
 import { isRestructuredChartType } from '../restructured-charts/utils.js';
 
 type UseChartOnReadyInput = {
+  /** The chart type; only types with a chart builder take part. */
   chartType: ChartType;
   /** Whether a query / data sync is in progress. */
   isLoading: boolean;
@@ -35,14 +36,12 @@ type UseChartOnReadyResult = {
  * Readiness lives here rather than in the renderer because `onReady` must still fire
  * for the empty / no-results case, where RegularChart shows a terminal overlay and the
  * renderer never mounts.
+ *
+ * @param input - The chart type, loading and data state, and the consumer `onReady` callback.
+ * @returns The paint signal handler to pass to the renderer.
  */
-export function useChartOnReady({
-  chartType,
-  isLoading,
-  hasNoDimensions,
-  chartData,
-  onReady,
-}: UseChartOnReadyInput): UseChartOnReadyResult {
+export function useChartOnReady(input: UseChartOnReadyInput): UseChartOnReadyResult {
+  const { chartType, isLoading, hasNoDimensions, chartData, onReady } = input;
   const readinessCheck = isRestructuredChartType(chartType)
     ? getChartBuilder(chartType).renderer.isReady
     : undefined;

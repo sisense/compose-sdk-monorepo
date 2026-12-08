@@ -4,6 +4,7 @@ import styled from '@emotion/styled';
 import isNumber from 'lodash-es/isNumber';
 import isUndefined from 'lodash-es/isUndefined';
 
+import { PendingChangesCover } from '@/domains/dashboarding/components/pending-changes-cover';
 import type { WidgetsPanelLayout } from '@/domains/dashboarding/dashboard-model';
 import {
   checkForAutoHeight,
@@ -184,13 +185,16 @@ export const ContentPanel = ({ layout, responsive, widgets }: ContentPanelProps)
                       dividerColor={themeSettings.dashboard.dividerLineColor}
                     >
                       {widgetProps && (
-                        <Widget
-                          {...withOptionallyDisabledAutoHeight(
-                            widgetProps,
-                            !rowWithAutoHeight,
-                            widgetRegistry,
-                          )}
-                        />
+                        <>
+                          <Widget
+                            {...withOptionallyDisabledAutoHeight(
+                              widgetProps,
+                              !rowWithAutoHeight,
+                              widgetRegistry,
+                            )}
+                          />
+                          <PendingChangesCover widget={widgetProps} />
+                        </>
                       )}
                     </Subcell>
                   );

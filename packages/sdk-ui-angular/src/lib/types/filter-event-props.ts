@@ -46,6 +46,10 @@ export type FilterDeleteEventHandler = () => void;
  */
 export type FiltersPanelChangeEventHandler = (event: FiltersPanelChangeEvent) => void;
 
+/**
+ * Event props shared by filter tiles: callbacks for when the filter is changed, edited or
+ * deleted from the tile.
+ */
 export interface BaseFilterTileEventProps {
   /**
    * {@inheritDoc FilterChangeEventHandler}

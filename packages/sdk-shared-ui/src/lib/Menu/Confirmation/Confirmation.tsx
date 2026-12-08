@@ -9,17 +9,23 @@ import styles from './Confirmation.module.scss';
 
 // import messages from './translation';
 
-export const Confirmation = ({
-  message,
-  title,
-  onCancel,
-  onConfirm,
-}: {
+type ConfirmationProps = {
   message: string;
   title: string;
   onCancel: () => void;
   onConfirm: () => void;
-}) => {
+};
+
+/**
+ * Renders a yes/no confirmation panel, which `Menu` opens for an item with a non-inline
+ * `confirmation`. The button labels are fixed English text ("Yes" and "No").
+ *
+ * @param props - The `title` and `message` of the panel, and the `onConfirm` and `onCancel`
+ * handlers.
+ * @returns The confirmation panel.
+ */
+export const Confirmation = (props: ConfirmationProps) => {
+  const { message, title, onCancel, onConfirm } = props;
   const confirmClasses = ClassNames(styles.button, styles.confirm);
   const cancelClasses = ClassNames(styles.button, styles.cancel);
 

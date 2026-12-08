@@ -37,6 +37,16 @@ const boxWhiskerOutliers = (target: Attribute, type: BoxWhiskerType): Attribute 
   return undefined;
 };
 
+/**
+ * Builds the six box-and-whisker measures (box min, median, box max, whisker min, whisker max,
+ * outlier count) and, when enabled, the outliers attribute for a target column. The target's style is
+ * copied onto each of them.
+ *
+ * @param targetValue - The column whose distribution the box plot shows.
+ * @param boxType - How whiskers and outliers are computed (`'iqr'` or `'standardDeviation'`).
+ * @param outliersEnabled - Whether to build the outliers attribute.
+ * @returns The six measures, and the outliers attribute or `undefined`.
+ */
 export const generateBoxplotValues = (
   targetValue: Column | StyledColumn,
   boxType: BoxWhiskerType,
@@ -84,6 +94,14 @@ const emptyBoxplotChartDataOptionsInternal = (): BoxplotChartDataOptionsInternal
   valueTitle: '',
 });
 
+/**
+ * Translates box-plot data options to the internal shape. With one value, the six measures and the
+ * outliers are generated from it; with more than one, they are taken as given, in order (box min,
+ * median, box max, whisker min, whisker max, outlier count).
+ *
+ * @param boxplotDataOptions - Box-plot data options, generated or custom.
+ * @returns Internal options, or only an empty `valueTitle` when there is no value.
+ */
 export const translateBoxplotDataOptions = (
   boxplotDataOptions: BoxplotChartDataOptions | BoxplotChartCustomDataOptions,
 ): BoxplotChartDataOptionsInternal => {

@@ -116,7 +116,8 @@ export type IconProps = {
  * @param props - Which glyph, and the box to centre it in.
  * @returns The glyph, hidden from assistive technology.
  */
-export function Icon({ name, box, className }: IconProps) {
+export function Icon(props: IconProps) {
+  const { name, box, className } = props;
   const glyph: Glyph = GLYPHS[name];
   const side = box ? `${box}px` : spacing.iconM;
 

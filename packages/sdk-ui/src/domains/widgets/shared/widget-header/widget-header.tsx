@@ -15,6 +15,7 @@ import {
 import type { WidgetHeaderConfig } from './types.js';
 import { useResolvedWidgetHeaderItems } from './use-resolved-widget-header-items.js';
 
+/** Props of {@link WidgetHeader}. */
 export interface WidgetHeaderProps {
   /** Style options for the widget header. */
   styleOptions?: WidgetContainerStyleOptions['header'];
@@ -35,11 +36,12 @@ type WidgetHeaderStyleable = {
  * Pure layout: {@link useResolvedWidgetHeaderItems} orders the widget's items into the header's slots
  * and applies the consumer's {@link WidgetHeaderConfig}, and this draws the result as a single row
  * plus the divider underneath.
+ *
+ * @param props - The header style options and the header config.
+ * @returns The header row, followed by a divider when the style options or the theme ask for one.
  */
-export const WidgetHeader: React.FC<WidgetHeaderProps> = ({
-  styleOptions,
-  config,
-}: WidgetHeaderProps) => {
+export const WidgetHeader: React.FC<WidgetHeaderProps> = (props) => {
+  const { styleOptions, config } = props;
   const { themeSettings } = useThemeContext();
   const showDivider = get(styleOptions, 'dividerLine', themeSettings.widget.header.dividerLine);
 

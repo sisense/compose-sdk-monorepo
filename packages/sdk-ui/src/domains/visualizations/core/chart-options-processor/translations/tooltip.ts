@@ -31,6 +31,11 @@ function getRoundedPercentageString(percentage: number | undefined): string | un
  * Compares against {@link getDataOptionTitle}, the same resolution the series name itself is built
  * from, so a styled column's optional `name` override still resolves. Matching `column.title`
  * instead would miss such a series, leaving the value unformatted and dropped from the tooltip.
+ *
+ * @param cartesian - The cartesian chart data options.
+ * @param seriesName - The name of the hovered series.
+ * @returns With a break-by, the first enabled Y data option (every series belongs to it);
+ *   otherwise the Y data option whose title is the series name, or `undefined` when none matches.
  */
 function resolveCartesianYDataOption(
   cartesian: CartesianChartDataOptionsInternal,
@@ -122,6 +127,15 @@ function parseForecastConfidencePercentLabel(expression: string | undefined): st
 
 /**
  * One line of tooltip body: optional translated label prefix and a colored value span.
+ *
+ * @param value - The formatted value.
+ * @param labelPrefix - The translation key of the label shown before the value.
+ * @param color - The color of the value.
+ * @param translate - The translation function; with none, the label is left out.
+ * @param isForecastSeriesPoint - Whether the point is on a forecast series.
+ * @param isTrendSeriesPoint - Whether the point is on a trend series.
+ * @returns The line HTML, starting with a line break; the label is shown only on a forecast or
+ *   trend point. An empty string when there is no value.
  */
 function buildCartesianTooltipValueRowHtml(
   value: string | undefined,
@@ -270,6 +284,16 @@ function buildStandardCartesianTooltipHtml(params: {
  `);
 }
 
+/**
+ * Builds the tooltip HTML of a hovered cartesian chart point: the series name, the formatted value
+ * (with its percentage of the total where the series type supports it), the range high and low
+ * values, and the X-axis values. Trend and forecast points get their own tooltip layouts.
+ *
+ * @param highchartsDataPoint - The Highcharts context of the hovered point.
+ * @param chartDataOptions - The chart data options; they are read as cartesian data options.
+ * @param translate - The translation function for the trend and forecast labels.
+ * @returns The sanitized tooltip HTML; an empty string for a trend point with no trend data.
+ */
 export const cartesianDataFormatter = function (
   highchartsDataPoint: HighchartsDataPointContext,
   chartDataOptions: ChartDataOptionsInternal,
@@ -343,6 +367,14 @@ export const cartesianDataFormatter = function (
   });
 };
 
+/**
+ * Builds the Highcharts `tooltip` section of a cartesian chart: an HTML tooltip formatted by
+ * {@link cartesianDataFormatter}.
+ *
+ * @param chartDataOptions - The chart data options.
+ * @param translate - The translation function for the trend and forecast labels.
+ * @returns The tooltip settings.
+ */
 export const getCartesianTooltipSettings = (
   chartDataOptions: ChartDataOptionsInternal,
   translate?: TFunction,

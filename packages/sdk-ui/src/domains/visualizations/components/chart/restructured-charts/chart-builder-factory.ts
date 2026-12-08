@@ -31,6 +31,13 @@ export const chartBuildersMap: { [K in SupportedChartType]: ChartBuilder<K> } = 
   kpi: kpiChartBuilder,
 };
 
+/**
+ * Gets the chart builder of a restructured chart type.
+ *
+ * @param chartType - The chart type.
+ * @returns The chart type's builder.
+ * @throws When the chart type has no builder.
+ */
 export function getChartBuilder<CT extends SupportedChartType>(chartType: CT): ChartBuilder<CT> {
   const chartBuilder = chartBuildersMap[chartType];
   if (chartBuilder) {

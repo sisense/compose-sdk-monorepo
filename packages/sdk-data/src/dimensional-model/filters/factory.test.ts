@@ -254,6 +254,22 @@ describe('filterFactory', () => {
     const f2 = filterFactory.isNotEmpty(textAttr, config);
     testConfig(f2, `filterFactory.isNotEmpty(DM.Table.Text, { disabled: true, locked: true })`);
   });
+  test('filterFactory.isEmpty()/isNotEmpty() on a numeric attribute match its NULL member', () => {
+    const empty = filterFactory.isEmpty(numAttr);
+    expect(empty).toHaveProperty('not', false);
+    expect(empty.filterJaql()).toEqual({ members: [null] });
+
+    const notEmpty = filterFactory.isNotEmpty(numAttr);
+    expect(notEmpty).toHaveProperty('not', true);
+    expect(notEmpty.filterJaql()).toEqual({ exclude: { members: [null] } });
+  });
+  test('filterFactory.isEmpty()/isNotEmpty() on a numeric attribute keep their JAQL after a round trip', () => {
+    [filterFactory.isEmpty(numAttr), filterFactory.isNotEmpty(numAttr)].forEach((original) => {
+      const restored = createFilter(original.serialize());
+      expect(restored).toBeInstanceOf(EmptyFilter);
+      expect(restored.filterJaql()).toEqual(original.filterJaql());
+    });
+  });
   test('filterFactory.isEmpty()/isNotEmpty() round-trip through serialize/createFilter', () => {
     [filterFactory.isEmpty(textAttr), filterFactory.isNotEmpty(textAttr)].forEach((original) => {
       const restored = createFilter(original.serialize());
@@ -485,6 +501,22 @@ describe('filterFactory', () => {
       `filterFactory.dateRange(DM.Table.Date.Years, '2020-02-02T00:00:00Z', '2021-02-02T00:00:00Z', { disabled: true, locked: true })`,
     );
   });
+  test.each([
+    ['dateBefore', filterFactory.dateBefore, 'toNotEqual'],
+    ['dateAfter', filterFactory.dateAfter, 'fromNotEqual'],
+  ] as const)(
+    'filterFactory.%s() keeps its exclusive bound through serialize/createFilter',
+    (_name, build, jaqlKey) => {
+      const original = build(dateDim.Days, '2026-09-11');
+
+      const restored = createFilter(original.serialize());
+
+      expect(restored).toBeInstanceOf(DateRangeFilter);
+      expect(restored.filterJaql()).toHaveProperty(jaqlKey, '2026-09-11');
+      expect(restored.jaql()).toStrictEqual(original.jaql());
+    },
+  );
+
   test('filterFactory.dateRelative()', () => {
     const f = filterFactory.dateRelative(dateDim.Years, 0, 1);
     expect(f).toBeInstanceOf(RelativeDateFilter);

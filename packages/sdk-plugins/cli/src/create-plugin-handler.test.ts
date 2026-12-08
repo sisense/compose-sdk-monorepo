@@ -45,12 +45,14 @@ const mockGetContent = vi.fn();
 const mockGetBranch = vi.fn();
 const mockGetTree = vi.fn();
 vi.mock('@octokit/rest', () => ({
-  Octokit: vi.fn(() => ({
-    rest: {
-      repos: { getContent: mockGetContent, getBranch: mockGetBranch },
-      git: { getTree: mockGetTree },
-    },
-  })),
+  Octokit: vi.fn(function () {
+    return {
+      rest: {
+        repos: { getContent: mockGetContent, getBranch: mockGetBranch },
+        git: { getTree: mockGetTree },
+      },
+    };
+  }),
 }));
 
 vi.mock('replace-in-file', () => ({

@@ -1,3 +1,5 @@
+import { isDatetime } from '@sisense/sdk-data';
+
 import type {
   KpiChartDataOptionsInternal,
   KpiComparisonInternal,
@@ -22,6 +24,7 @@ import type {
 } from '@/types.js';
 
 import type { KpiChartData, KpiComparisonData } from '../types.js';
+import type { SparklinePoint } from './sparkline-options.js';
 
 /**
  * Caps the displayed percent difference so a near-zero baseline doesn't blow up the readout.
@@ -42,6 +45,10 @@ export type KpiTranslateFn = (key: string, options?: Record<string, unknown>) =>
  * `KpiComparisonStyleOptions.ofGoalText`). Uses i18next's `{{...}}` placeholder syntax so
  * override templates read the same as the built-in locale strings, but interpolates directly --
  * an override is a literal string, not a translation key. Unknown placeholders are left as-is.
+ *
+ * @param template - Consumer-supplied template text containing `{{name}}` placeholders.
+ * @param vars - Already-formatted replacement text, keyed by placeholder name.
+ * @returns The template with each known placeholder replaced by its value.
  */
 export function interpolateTemplate(template: string, vars: Record<string, string>): string {
   return template.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, name: string) => vars[name] ?? match);
@@ -56,6 +63,10 @@ export function interpolateTemplate(template: string, vars: Record<string, strin
  * (its first unit is a digit, not a letter), matching what CSS paints. CSS's Unicode word
  * boundaries differ in rare edge cases; that gap only affects measurement, never rendering, since
  * the painted `capitalize` always comes from CSS, not from this function's output.
+ *
+ * @param text - Source text, before any transform.
+ * @param transform - The `text-transform` value the element is styled with.
+ * @returns The text as the browser will paint it; `'none'` returns it unchanged.
  */
 export function applyTextTransform(text: string, transform: KpiTextTransform): string {
   switch (transform) {
@@ -75,6 +86,10 @@ export function applyTextTransform(text: string, transform: KpiTextTransform): s
 
 /**
  * Formats a KPI number through the shared number-format pipeline (plain text, no markup).
+ *
+ * @param value - Number to format.
+ * @param config - Number format to apply; missing fields take the pipeline's defaults.
+ * @returns The formatted number, e.g. `'1.2K'` or `'$35.34M'`.
  */
 export function formatKpiValue(value: number, config?: NumberFormatConfig): string {
   return applyFormat(getCompleteNumberFormatConfig(config), value);
@@ -99,6 +114,11 @@ const PERCENT_OF_TARGET_FORMAT: NumberFormatConfig = {
  * Renders an already-formatted percent magnitude through the locale's `kpi.percentFormat`
  * template, which owns the percent sign's placement (suffix in English `82%`, prefix in Turkish
  * `%82`, spaced in French `82 %`) instead of a `%` hardcoded in TS.
+ *
+ * @param t - Translate function that resolves the `kpi.percentFormat` template.
+ * @param value - The formatted percent magnitude, without a sign or a percent sign.
+ * @param sign - Sign to show in front of the magnitude; empty (the default) shows none.
+ * @returns The localized percent text, e.g. `'+20.00%'`.
  */
 export function formatPercentText(
   t: KpiTranslateFn,
@@ -113,6 +133,10 @@ export function formatPercentText(
  * the shared number-format pipeline — the same formatting path the indicator chart uses — instead
  * of hardcoded integer rounding. The percent sign's placement is locale-driven (see
  * {@link formatPercentText}).
+ *
+ * @param percentOfTarget - The headline as a percentage of the target (`100` means on target).
+ * @param t - Translate function that resolves the locale's percent template.
+ * @returns The localized percent text, e.g. `'83.33%'`.
  */
 export function formatPercentOfTarget(percentOfTarget: number, t: KpiTranslateFn): string {
   return formatPercentText(t, formatKpiValue(percentOfTarget, PERCENT_OF_TARGET_FORMAT));
@@ -124,6 +148,9 @@ export function formatPercentOfTarget(percentOfTarget: number, t: KpiTranslateFn
  * `'previous-period'`, or no comparison at all). `'value'`-type comparisons intentionally return
  * `undefined` here — their config is resolved in the data layer
  * (`KpiComparisonData.numberFormatConfig`) alongside their measure-driven color.
+ *
+ * @param comparison - Internal comparison config, if the card has a comparison.
+ * @returns The comparison measure's number format, or `undefined` when there is none to honor.
  */
 export function comparisonMeasureNumberFormatConfig(
   comparison: KpiComparisonInternal | undefined,
@@ -151,6 +178,11 @@ export function comparisonMeasureNumberFormatConfig(
  * available height -- see `use-auto-fit-font-size.ts`'s `maxHeightPxOverride` TSDoc for why this
  * indirection is needed at all. Clamped to 0 so a not-yet-measured (0-height) `BodyArea` -- or a
  * compact sibling briefly taller than `BodyArea` mid-resize -- never yields a negative budget.
+ *
+ * @param bodyHeightPx - Measured height of `BodyArea`, in CSS pixels.
+ * @param compactSiblingHeightPx - Measured height of the content-sized sibling, in CSS pixels.
+ * @param gapPx - Gap between the headline element and its sibling, in CSS pixels.
+ * @returns The height available to the headline element, in CSS pixels, never below 0.
  */
 export function computeHeadlineMaxHeightPx(
   bodyHeightPx: number,
@@ -164,6 +196,10 @@ export function computeHeadlineMaxHeightPx(
  * Formats a percent difference with an explicit sign, capped at {@link MAX_DISPLAY_PERCENT_DIFF}.
  * The sign rides through the locale's `kpi.percentFormat` template as its own placeholder, so a
  * percent-sign-prefix locale renders `+%20` rather than `%+20`.
+ *
+ * @param percentDiff - Percent difference, where `20` means 20%.
+ * @param t - Translate function that resolves the locale's percent template.
+ * @returns The signed percent with two decimals, e.g. `'+20.00%'` or `'-3.50%'`.
  */
 export function formatPercentDiff(percentDiff: number, t: KpiTranslateFn): string {
   const capped = Math.max(
@@ -175,6 +211,9 @@ export function formatPercentDiff(percentDiff: number, t: KpiTranslateFn): strin
 
 /**
  * A percent diff is only worth displaying when it's a finite, non-extreme number.
+ *
+ * @param percentDiff - Percent difference, or `undefined` when it couldn't be computed.
+ * @returns Whether it is finite and within {@link MAX_DISPLAY_PERCENT_DIFF} of zero.
  */
 export function isMeaningfulPercentDiff(percentDiff: number | undefined): percentDiff is number {
   return (
@@ -186,6 +225,10 @@ export function isMeaningfulPercentDiff(percentDiff: number | undefined): percen
 
 /**
  * Formats a delta value with an explicit sign, e.g. `+$1.2K` / `-$3.4K`.
+ *
+ * @param deltaValue - Absolute difference from the baseline.
+ * @param config - Number format to apply.
+ * @returns The formatted delta; zero gets a `+`, and a negative keeps the formatter's own `-`.
  */
 export function formatDeltaValue(deltaValue: number, config?: NumberFormatConfig): string {
   const sign = deltaValue >= 0 ? '+' : '';
@@ -195,6 +238,10 @@ export function formatDeltaValue(deltaValue: number, config?: NumberFormatConfig
 /**
  * Resolves the first icon condition matching `value` (first-match-wins), or `undefined` when
  * nothing matches or an input is missing.
+ *
+ * @param conditions - Icon conditions in priority order; a non-numeric threshold never matches.
+ * @param value - The number the conditions are tested against.
+ * @returns The first matching condition, or `undefined`.
  */
 export function resolveConditionalIcon(
   conditions: KpiIconCondition[] | undefined,
@@ -241,13 +288,28 @@ function matchesCondition(
   }
 }
 
+/** The delta figures {@link formatDelta} reads from a comparison. */
+type DeltaFigures = {
+  /** The absolute difference from the baseline, in the value's units. */
+  deltaValue: number;
+  /** The difference as a percentage of the baseline (`20` means 20%), when it can be computed. */
+  deltaPercent?: number;
+};
+
 /**
  * Builds the readout text for a delta-shaped comparison (`'previous-period'`/`'delta'`),
  * honoring `display`. `deltaValue` is guaranteed on this shape, so every branch always resolves
  * to a string (falling back to the formatted absolute delta when the percent isn't meaningful).
+ *
+ * @param comparison - The delta to show: its absolute `deltaValue` and, when the baseline was
+ *   non-zero, its `deltaPercent` (where `20` means 20%).
+ * @param display - Which form to show: the percent, the absolute value, or both.
+ * @param t - Translate function that resolves the locale's percent template.
+ * @param numberFormatConfig - Number format for the absolute delta.
+ * @returns The readout text, e.g. `'+20.00% (+$1.2K)'`; never `null` in practice.
  */
 export function formatDelta(
-  comparison: { deltaValue: number; deltaPercent?: number },
+  comparison: DeltaFigures,
   display: 'percent' | 'value' | 'both',
   t: KpiTranslateFn,
   numberFormatConfig?: NumberFormatConfig,
@@ -269,6 +331,16 @@ export function formatDelta(
   }
 }
 
+/** The comparison fields {@link buildDeltaCaption} reads. */
+type DeltaCaptionComparison = {
+  /** The comparison type. */
+  type: 'previous-period' | 'delta';
+  /** The value the headline is compared with. */
+  baseline: number;
+  /** The comparison's display label. */
+  label: string;
+};
+
 /**
  * Builds the caption line of a delta-shaped comparison (`'previous-period'` / `'delta'`): the
  * relation to the baseline plus the baseline's own formatted value, e.g.
@@ -284,9 +356,16 @@ export function formatDelta(
  *
  * Shared by the visible readout (`kpi-comparison.tsx`) and the aria summary
  * ({@link summarizeComparisonForAria}) so assistive tech hears exactly the displayed caption.
+ *
+ * @param comparison - The delta-shaped comparison: its `type`, the `baseline` value it is
+ *   measured against, and its display `label`.
+ * @param numberFormatConfig - Number format for the baseline value.
+ * @param t - Translate function that resolves the `kpi.comparison.*` templates.
+ * @param labelOverride - Consumer caption that replaces the built one verbatim, when set.
+ * @returns The caption text.
  */
 export function buildDeltaCaption(
-  comparison: { type: 'previous-period' | 'delta'; baseline: number; label: string },
+  comparison: DeltaCaptionComparison,
   numberFormatConfig: NumberFormatConfig | undefined,
   t: KpiTranslateFn,
   labelOverride?: string,
@@ -305,6 +384,18 @@ export function buildDeltaCaption(
   return t('kpi.comparison.withBaseline', { label: relation, baseline: baselineText });
 }
 
+/** The comparison fields {@link metricFor} reads. */
+type ComparisonMetrics = {
+  /** The comparison type. */
+  type: string;
+  /** The absolute difference from the baseline, for delta comparisons. */
+  deltaValue?: number;
+  /** The difference as a percentage of the baseline, for delta comparisons. */
+  deltaPercent?: number;
+  /** The headline as a percentage of the target, for target comparisons. */
+  percentOfTarget?: number;
+};
+
 /**
  * Picks the metric a comparison's color (and conditional icon) should be evaluated against, per
  * the contract documented on {@link KpiComparisonInfo} / `KpiComparisonStyleOptions.color`:
@@ -316,13 +407,12 @@ export function buildDeltaCaption(
  * condition (e.g. `> 5` meaning 5%), and sign-based default coloring would misapply too.
  * `undefined` means "no metric to evaluate against", which `resolveComparisonColor` /
  * `resolveConditionalIcon` both already treat as no color / no icon.
+ *
+ * @param comparison - The comparison, read by its `type`; only its `deltaPercent` and
+ *   `percentOfTarget` can be returned (`deltaValue` is deliberately never used).
+ * @returns The metric as a percentage, or `undefined` when there is none to evaluate.
  */
-export function metricFor(comparison: {
-  type: string;
-  deltaValue?: number;
-  deltaPercent?: number;
-  percentOfTarget?: number;
-}): number | undefined {
+export function metricFor(comparison: ComparisonMetrics): number | undefined {
   switch (comparison.type) {
     case PREVIOUS_PERIOD:
     case 'delta':
@@ -339,6 +429,10 @@ export function metricFor(comparison: {
  * shape exposed to `onBeforeRender`/`onDataPointClick` consumers, resolving `'previous-period'`'s
  * `labelKey` to display text via `t()`. Internal-only rendering metadata (`color`,
  * `numberFormatConfig`) is intentionally dropped -- it's not part of the public contract.
+ *
+ * @param comparison - Internal comparison data computed from the query result.
+ * @param t - Translate function that resolves a `'previous-period'` `labelKey`.
+ * @returns The public comparison info.
  */
 export function toKpiComparisonInfo(
   comparison: KpiComparisonData,
@@ -382,6 +476,10 @@ export function toKpiComparisonInfo(
  * Builds the public {@link KpiRenderOptions} passed to `onBeforeRender`, translating the
  * comparison's `labelKey` (when present) to display text up front -- this always runs, whether
  * or not a consumer supplied `onBeforeRender`, so the label is resolved exactly once per render.
+ *
+ * @param chartData - Internal KPI chart data computed from the query result.
+ * @param t - Translate function that resolves the comparison's `labelKey`.
+ * @returns The render options a consumer's `onBeforeRender` receives.
  */
 export function toKpiRenderOptions(
   chartData: KpiChartData,
@@ -460,6 +558,32 @@ function toMeasureEntry(measure: StyledMeasureColumn, value: number): DataPointE
 }
 
 /**
+ * Builds the `entries.category` of a KPI data point: the category column's metadata, the raw
+ * category value, and that value formatted the way the category formats it.
+ *
+ * A date category formats a numeric value as an epoch: the datetime formatter parses only ISO
+ * strings and dates, and throws on a number, which would escape the click handler with no event
+ * reported. Query results carry dates as strings, but `categoryValue` is typed `string | number`,
+ * so an `onBeforeRender` consumer can supply one.
+ *
+ * @param category - The category data option.
+ * @param value - The raw category value of the bucket.
+ * @returns The category entry.
+ */
+function toCategoryEntry(
+  category: NonNullable<KpiChartDataOptionsInternal['category']>,
+  value: string | number,
+): DataPointEntry {
+  const formattable =
+    typeof value === 'number' && isDatetime(category.column.type) ? new Date(value) : value;
+  return {
+    ...getDataPointMetadata(category),
+    value,
+    displayValue: createFormatter(category)(formattable),
+  };
+}
+
+/**
  * Builds the click/context-menu payload: the standard `entries` structure, keyed by the
  * `KpiChartDataOptions` field each zone comes from, plus the resolved `comparison` math.
  *
@@ -485,11 +609,7 @@ export function toKpiDataPoint(
   }
 
   if (dataOptions.category && categoryValue !== undefined) {
-    entries.category = {
-      ...getDataPointMetadata(dataOptions.category),
-      value: categoryValue,
-      displayValue: createFormatter(dataOptions.category)(categoryValue),
-    };
+    entries.category = toCategoryEntry(dataOptions.category, categoryValue);
   }
 
   // Guarded on the type still matching, same rule as `toComparisonDisplay`: an `onBeforeRender`
@@ -505,9 +625,60 @@ export function toKpiDataPoint(
   }
 
   return {
+    origin: 'card',
     comparison: renderOptions.comparison,
     entries,
   };
+}
+
+/**
+ * Builds the public {@link KpiDataPoint} reported when one sparkline point is clicked or
+ * right-clicked: that bucket's value and category, marked `origin: 'sparkline'`.
+ *
+ * Carries no comparison. A comparison describes the headline (its baseline, target or secondary
+ * value), not an individual bucket. A gap (`null` `y`) has no value entry. A zero-filled bucket
+ * has a category entry like any other, its date written as its neighbors write theirs; a point
+ * without a `categoryValue` has none, and is not reported at all when the card has a category (see
+ * {@link isReportableSparklinePoint}).
+ *
+ * @param point - The sparkline point the event landed on, as drawn.
+ * @param dataOptions - Internal KPI data options supplying each entry's column metadata.
+ * @returns The public data point passed to click/context-menu handlers.
+ */
+export function toKpiSparklineDataPoint(
+  point: SparklinePoint,
+  dataOptions: KpiChartDataOptionsInternal,
+): KpiDataPoint {
+  const entries: NonNullable<KpiDataPoint['entries']> = {};
+
+  if (point.y !== null) {
+    entries.value = toMeasureEntry(dataOptions.value, point.y);
+  }
+
+  if (dataOptions.category && point.categoryValue !== undefined) {
+    entries.category = toCategoryEntry(dataOptions.category, point.categoryValue);
+  }
+
+  return { origin: 'sparkline', entries };
+}
+
+/**
+ * Checks whether a sparkline point event may report the point. With a category configured, a
+ * point must carry its `categoryValue`: without one it names no bucket, and a filter builder
+ * (cross-filtering, Jump to Dashboard) would read it as a point with no category at all, i.e. one
+ * that filters nothing. Such a point is not clickable: its click and right-click are consumed and
+ * no event fires. That covers a zero-filled bucket whose date form the card cannot reproduce (see
+ * `withMissingDateBucketsAsZeros`) and any point a consumer's `onBeforeRender` rebuilt without it.
+ *
+ * @param point - The sparkline point an event landed on.
+ * @param dataOptions - Internal KPI data options.
+ * @returns Whether the point may be reported.
+ */
+export function isReportableSparklinePoint(
+  point: SparklinePoint,
+  dataOptions: KpiChartDataOptionsInternal,
+): boolean {
+  return !dataOptions.category || point.categoryValue !== undefined;
 }
 
 /**
@@ -546,6 +717,10 @@ export type KpiComparisonDisplay =
  * card can display a consumer's numeric/label override without losing its coloring/formatting.
  * The metadata is only carried over when the type is unchanged -- if a consumer's callback swaps
  * the comparison type entirely, there's no matching original metadata to reuse.
+ *
+ * @param original - Internal comparison data from before `onBeforeRender`, if any.
+ * @param publicInfo - The comparison info to display, possibly changed by `onBeforeRender`.
+ * @returns The comparison to display, uncolored and with the default format when the type changed.
  */
 export function toComparisonDisplay(
   original: KpiComparisonData | undefined,
@@ -597,6 +772,18 @@ export type KpiTargetTextOverrides = {
   toGoText?: string;
 };
 
+/** The target comparison fields {@link buildTargetReadout} reads. */
+type TargetFigures = {
+  /** The target value. */
+  target: number;
+  /** The headline as a percentage of the target, when it can be computed. */
+  percentOfTarget?: number;
+  /** How much is left to reach the target. */
+  toGo: number;
+  /** The target's display label. */
+  label: string;
+};
+
 /**
  * Builds the two display strings of a `'target'` comparison -- the percent-of-goal line (e.g.
  * `'82% of goal ($1M)'`, absent when the percent isn't computable) and the amount-to-go line (e.g.
@@ -605,9 +792,17 @@ export type KpiTargetTextOverrides = {
  * label), `{{goalValue}}` (the target formatted with `numberFormatConfig`) and `{{value}}` (the
  * amount to go). Shared by the visible readout (`kpi-comparison.tsx`) and the aria summary
  * ({@link summarizeComparisonForAria}) so assistive tech always hears exactly the displayed wording.
+ *
+ * @param comparison - The target comparison: the `target` value, the headline's
+ *   `percentOfTarget` (absent when the target is zero), the `toGo` amount (only its magnitude is
+ *   shown) and the target's display `label`.
+ * @param numberFormatConfig - Number format for the target and the amount to go.
+ * @param t - Translate function that resolves the `kpi.target.*` and percent templates.
+ * @param overrides - Consumer templates that replace the localized ones, when set.
+ * @returns The percent-of-goal text (absent without a percent) and the amount-to-go text.
  */
 export function buildTargetReadout(
-  comparison: { target: number; percentOfTarget?: number; toGo: number; label: string },
+  comparison: TargetFigures,
   numberFormatConfig: NumberFormatConfig | undefined,
   t: KpiTranslateFn,
   overrides?: KpiTargetTextOverrides,
@@ -651,6 +846,15 @@ export function buildTargetReadout(
  * line, `'both'` reads both; an unavailable percent falls back to the amount-to-go line.
  * `labelOverride` (`KpiComparisonStyleOptions.label`) applies exactly as in the readout: it is the
  * whole delta caption, the `{{goal}}` name of a target, or the label of a `'value'` comparison.
+ *
+ * @param comparison - The comparison as displayed.
+ * @param numberFormatConfig - Number format for the delta, baseline, target and amount to go; a
+ *   `'value'` comparison uses its own format instead.
+ * @param t - Translate function that resolves the comparison templates.
+ * @param display - Which form the readout shows; defaults to `'percent'`.
+ * @param targetTextOverrides - Consumer templates for the `'target'` strings, when set.
+ * @param labelOverride - Consumer label (`KpiComparisonStyleOptions.label`), when set.
+ * @returns The spoken comparison text.
  */
 export function summarizeComparisonForAria(
   comparison: KpiComparisonDisplay,

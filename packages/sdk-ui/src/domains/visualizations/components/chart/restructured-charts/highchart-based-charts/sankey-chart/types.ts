@@ -36,9 +36,18 @@ export type SankeyChartData = {
   totalLinksBeforeTruncation?: number;
 };
 
+/**
+ * Type guard that tells whether chart data is Sankey chart data.
+ *
+ * @param chartData - Chart data of any chart type.
+ * @returns `true` when the chart data has the `sankey` type.
+ */
 export const isSankeyChartData = (chartData: ChartData): chartData is SankeyChartData =>
   chartData.type === 'sankey';
 
 export type { SankeyChartDataOptionsInternal };
 export type { SankeyChartDesignOptions };
+/**
+ * Style options of the Sankey chart, an alias of the public `SankeyStyleOptions`.
+ */
 export type SankeyChartStyleOptions = SankeyStyleOptions;

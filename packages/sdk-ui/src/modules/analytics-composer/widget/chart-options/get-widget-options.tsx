@@ -6,6 +6,7 @@ import { normalizeAnyColumn } from '@/domains/visualizations/core/chart-data-opt
 import { getDefaultStyleOptions } from '@/domains/visualizations/core/chart-options-processor/chart-options-service';
 import type { ChartSubtype } from '@/domains/visualizations/core/chart-options-processor/subtype-to-design-options';
 import { isCartesian } from '@/domains/visualizations/core/chart-options-processor/translations/types';
+import { readDatetimeMaskFormat } from '@/domains/widgets/components/widget-by-id/translate-widget-data-options';
 import type {
   AxesMapping,
   ChartRecommendations,
@@ -118,10 +119,7 @@ export const getChartDataOptions = (
             }
 
             if (isDatetime(column.type)) {
-              const levelKey = m.jaql.dateTimeLevel || m.jaql.level;
-              const dateFormat: string | undefined = levelKey
-                ? (m.format?.mask as Record<string, string> | undefined)?.[levelKey]
-                : undefined;
+              const dateFormat = readDatetimeMaskFormat(m.jaql, m.format?.mask);
               if (dateFormat) {
                 return {
                   ...nColumn,

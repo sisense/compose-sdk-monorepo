@@ -36,6 +36,18 @@ import {
 } from './translate-to-highcharts-options';
 import { getIndicatorChartDesignOptions } from './translate-to-indicator-options';
 
+/**
+ * Legacy translator from chart style options to design options, for chart types that are not
+ * restructured yet. It picks the per-chart-type translator, then overlays the design options of
+ * the style options' `subtype` (`line/basic` when unset).
+ *
+ * @param chartType - The chart type; selects the translator.
+ * @param styleOptions - The style options, already merged with the defaults.
+ * @param dataOptions - The internal data options; a y column with `showOnRightAxis` enables the
+ *   secondary y-axis for area and line charts.
+ * @returns The design options of the chart.
+ * @throws {@link TranslatableError} When the chart type is not supported by this translator.
+ */
 export const translateStyleOptionsToDesignOptions = (
   chartType: ChartType,
   styleOptions: ChartStyleOptions,

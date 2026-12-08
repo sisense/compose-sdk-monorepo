@@ -96,6 +96,7 @@ if (process.env.TYPEDOC_MODE === 'PUBLIC') {
     ...baseConfig,
     name: 'Compose SDK [INTERNAL]',
     entryPoints: [
+      'packages/sdk-assistant',
       'packages/sdk-cli',
       'packages/sdk-data',
       'packages/sdk-modeling',

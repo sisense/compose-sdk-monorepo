@@ -3,6 +3,18 @@ import { useCallback, useEffect, useState } from 'react';
 
 import type { DropdownInputProps, DropdownItem } from '../../types';
 
+/**
+ * Manages the search input of a dropdown trigger. Each time the dropdown opens, it resets the input
+ * to the caption of the selected item and selects the text. While the dropdown is closed, including
+ * on mount, it calls `searchInputProps.onChange('')` to clear the search.
+ *
+ * @param isOpen - Whether the dropdown is open.
+ * @param selectedItem - The selected item, whose caption seeds the input.
+ * @param searchInputProps - The caller's search input props; `onChange` receives each search term.
+ * @param ref - The element that contains the search `input`, used to select its text.
+ * @returns The current input props, and the handlers: `handleOnSearchInputClick` stops the click
+ * from propagating, and `handleOnSearchInputChange` reports and stores the new term.
+ */
 export const useDropdownButtonSearch = (
   isOpen: boolean,
   selectedItem?: DropdownItem,

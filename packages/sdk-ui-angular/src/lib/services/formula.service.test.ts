@@ -16,11 +16,13 @@ vi.mock('@sisense/sdk-ui-preact/internal', async (importOriginal) => {
   return {
     ...actual,
     useGetSharedFormulaInternal: vi.fn(),
-    HookAdapter: vi.fn().mockImplementation(() => ({
-      subscribe: vi.fn(),
-      run: vi.fn(),
-      destroy: vi.fn(),
-    })),
+    HookAdapter: vi.fn().mockImplementation(function () {
+      return {
+        subscribe: vi.fn(),
+        run: vi.fn(),
+        destroy: vi.fn(),
+      };
+    }),
   };
 });
 
@@ -66,19 +68,18 @@ describe('FormulaService', () => {
       };
 
       let capturedParams: any;
-      MockHookAdapter.mockImplementation(
-        () =>
-          ({
-            subscribe: vi.fn((callback) => {
-              setTimeout(() => callback(mockResult), 0);
-              return { unsubscribe: vi.fn() };
-            }),
-            run: vi.fn((params) => {
-              capturedParams = params;
-            }),
-            destroy: vi.fn(),
-          } as any),
-      );
+      MockHookAdapter.mockImplementation(function () {
+        return {
+          subscribe: vi.fn((callback) => {
+            setTimeout(() => callback(mockResult), 0);
+            return { unsubscribe: vi.fn() };
+          }),
+          run: vi.fn((params) => {
+            capturedParams = params;
+          }),
+          destroy: vi.fn(),
+        } as any;
+      });
 
       const params: GetSharedFormulaParams = {
         oid: 'test-oid-123',
@@ -107,18 +108,17 @@ describe('FormulaService', () => {
       };
 
       // Mock HookAdapter behavior
-      MockHookAdapter.mockImplementation(
-        () =>
-          ({
-            subscribe: vi.fn((callback) => {
-              // Simulate immediate callback with result
-              setTimeout(() => callback(mockResult), 0);
-              return { unsubscribe: vi.fn() };
-            }),
-            run: vi.fn(),
-            destroy: vi.fn(),
-          } as any),
-      );
+      MockHookAdapter.mockImplementation(function () {
+        return {
+          subscribe: vi.fn((callback) => {
+            // Simulate immediate callback with result
+            setTimeout(() => callback(mockResult), 0);
+            return { unsubscribe: vi.fn() };
+          }),
+          run: vi.fn(),
+          destroy: vi.fn(),
+        } as any;
+      });
 
       const params: GetSharedFormulaParams = {
         oid: 'd61c337b-fabc-4e9e-b4cc-a30116857153',
@@ -140,17 +140,16 @@ describe('FormulaService', () => {
         status: 'success' as const,
       };
 
-      MockHookAdapter.mockImplementation(
-        () =>
-          ({
-            subscribe: vi.fn((callback) => {
-              setTimeout(() => callback(mockResult), 0);
-              return { unsubscribe: vi.fn() };
-            }),
-            run: vi.fn(),
-            destroy: vi.fn(),
-          } as any),
-      );
+      MockHookAdapter.mockImplementation(function () {
+        return {
+          subscribe: vi.fn((callback) => {
+            setTimeout(() => callback(mockResult), 0);
+            return { unsubscribe: vi.fn() };
+          }),
+          run: vi.fn(),
+          destroy: vi.fn(),
+        } as any;
+      });
 
       const params: GetSharedFormulaParams = {
         oid: 'non-existent-oid',
@@ -173,18 +172,17 @@ describe('FormulaService', () => {
       };
 
       // Mock HookAdapter behavior for error case
-      MockHookAdapter.mockImplementation(
-        () =>
-          ({
-            subscribe: vi.fn((callback) => {
-              // Simulate immediate callback with error
-              setTimeout(() => callback(mockResult), 0);
-              return { unsubscribe: vi.fn() };
-            }),
-            run: vi.fn(),
-            destroy: vi.fn(),
-          } as any),
-      );
+      MockHookAdapter.mockImplementation(function () {
+        return {
+          subscribe: vi.fn((callback) => {
+            // Simulate immediate callback with error
+            setTimeout(() => callback(mockResult), 0);
+            return { unsubscribe: vi.fn() };
+          }),
+          run: vi.fn(),
+          destroy: vi.fn(),
+        } as any;
+      });
 
       const params: GetSharedFormulaParams = {
         oid: 'invalid-oid',
@@ -209,17 +207,16 @@ describe('FormulaService', () => {
       };
 
       const destroySpy = vi.fn();
-      MockHookAdapter.mockImplementation(
-        () =>
-          ({
-            subscribe: vi.fn((callback) => {
-              setTimeout(() => callback(mockResult), 0);
-              return { unsubscribe: vi.fn() };
-            }),
-            run: vi.fn(),
-            destroy: destroySpy,
-          } as any),
-      );
+      MockHookAdapter.mockImplementation(function () {
+        return {
+          subscribe: vi.fn((callback) => {
+            setTimeout(() => callback(mockResult), 0);
+            return { unsubscribe: vi.fn() };
+          }),
+          run: vi.fn(),
+          destroy: destroySpy,
+        } as any;
+      });
 
       const params: GetSharedFormulaParams = {
         oid: 'test-oid',
@@ -242,17 +239,16 @@ describe('FormulaService', () => {
       };
 
       const destroySpy = vi.fn();
-      MockHookAdapter.mockImplementation(
-        () =>
-          ({
-            subscribe: vi.fn((callback) => {
-              setTimeout(() => callback(mockResult), 0);
-              return { unsubscribe: vi.fn() };
-            }),
-            run: vi.fn(),
-            destroy: destroySpy,
-          } as any),
-      );
+      MockHookAdapter.mockImplementation(function () {
+        return {
+          subscribe: vi.fn((callback) => {
+            setTimeout(() => callback(mockResult), 0);
+            return { unsubscribe: vi.fn() };
+          }),
+          run: vi.fn(),
+          destroy: destroySpy,
+        } as any;
+      });
 
       const params: GetSharedFormulaParams = {
         oid: 'test-oid',

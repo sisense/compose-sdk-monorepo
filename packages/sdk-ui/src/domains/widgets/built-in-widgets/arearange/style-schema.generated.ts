@@ -69,7 +69,7 @@ export const styleOptionsSchema: JsonSchema = {
         "arearange/spline",
         "arearange/basic"
       ],
-      "description": "Property of  {@link  AreaRangeStyleOptions  } .\n\nSubtype of AreaRangeChart.\n\n**Values**\n\n- `arearange/spline` - curved line from point to point.\n- `arearange/basic` - straight line from point to point."
+      "description": "Property of  {@link  AreaRangeStyleOptions } .\n\nSubtype of AreaRangeChart.\n\n**Values**\n\n- `arearange/spline` - curved line from point to point.\n- `arearange/basic` - straight line from point to point."
     },
     "AxisLabel": {
       "type": "object",

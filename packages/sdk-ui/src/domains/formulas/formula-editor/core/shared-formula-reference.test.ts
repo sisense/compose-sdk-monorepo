@@ -2,6 +2,8 @@ import {
   type CalculatedMeasure,
   createAttribute,
   DimensionalCalculatedMeasure,
+  filterFactory,
+  isRankingFilter,
   measureFactory,
 } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
@@ -11,6 +13,7 @@ import {
   referenceSharedFormulas,
   sharedFormulaOidOf,
   sharedFormulaOutputType,
+  withoutSharedFormula,
   withSavedSharedFormula,
 } from './shared-formula-reference';
 
@@ -177,6 +180,65 @@ describe('withSavedSharedFormula', () => {
     expect(withSavedSharedFormula(context, { name: 'Elsewhere', oid: 'f-9' }, redefined)).toBe(
       context,
     );
+  });
+});
+
+describe('withoutSharedFormula', () => {
+  it('turns each reference to the deleted formula into a copy of it, also inside another formula', () => {
+    const deleted = referenceSharedFormula(myFormula, 'f-1');
+    const outer = referenceSharedFormula(
+      measureFactory.customFormula('Outer', '[My Formula] * 2', { 'My Formula': deleted }),
+      'f-2',
+    );
+
+    const context = withoutSharedFormula(
+      { 'My Formula': deleted, Outer: outer, Cost: cost },
+      'f-1',
+    );
+
+    // The definition stays, with the context it reads; only the link to the deleted formula goes.
+    const definition = { expression: 'SUM([Cost])', context: { '[Cost]': cost } };
+    expect(context['My Formula']).toMatchObject(definition);
+    expect(sharedFormulaOidOf(context['My Formula'])).toBeUndefined();
+    expect(context.Outer).toMatchObject({
+      expression: '[My Formula] * 2',
+      context: { '[My Formula]': definition },
+    });
+    expect(sharedFormulaOidOf(context.Outer)).toBe('f-2');
+    expect(context.Outer).not.toBe(outer);
+    expect(
+      sharedFormulaOidOf((context.Outer as CalculatedMeasure).context['[My Formula]']),
+    ).toBeUndefined();
+    expect(context.Cost).toBe(cost);
+  });
+
+  it('returns the same context when nothing in it refers to the deleted formula', () => {
+    const context = { Outer: referenceSharedFormula(myFormula, 'f-2'), Cost: cost };
+
+    expect(withoutSharedFormula(context, 'f-1')).toBe(context);
+  });
+
+  it('ranks a Top or Bottom filter by a copy, also one inside what another filter ranks by', () => {
+    const brand = createAttribute({
+      name: 'Brand',
+      type: 'text-attribute',
+      expression: '[Brand.Brand]',
+    });
+    const ranking = measureFactory.customFormula('Ranking', '(SUM([Cost]), [csdkFilter0])', {
+      Cost: cost,
+      csdkFilter0: filterFactory.topRanking(brand, referenceSharedFormula(myFormula, 'f-1'), 5),
+    });
+    const outer = filterFactory.bottomRanking(brand, ranking, 10);
+
+    const { Brand } = withoutSharedFormula({ Brand: outer }, 'f-1');
+
+    // The same filter — a Bottom 10 on Brand — ranked by a copy of what it ranked by.
+    expect(isRankingFilter(Brand)).toBe(true);
+    expect(Brand).toMatchObject({ attribute: brand, count: 10 });
+    const sent = JSON.stringify(Brand.jaql());
+    expect(sent).toContain('"bottom":10');
+    expect(sent).not.toContain('"oid"');
+    expect(sent).toContain('SUM([Cost])');
   });
 });
 

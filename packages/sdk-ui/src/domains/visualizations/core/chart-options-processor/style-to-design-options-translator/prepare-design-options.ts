@@ -22,6 +22,21 @@ import type {
 import { translateStyleOptionsToDesignOptions as legacyTranslateStyleOptionsToDesignOptions } from './translate-style-to-design-options.js';
 import { getSeriesChartDesignOptions } from './translate-to-highcharts-options.js';
 
+/**
+ * Resolves the design options of a chart from its style options, filling unset style options from
+ * the defaults first.
+ *
+ * Restructured chart types use their chart builder's translation, defaults and validation; other
+ * chart types use the legacy translator.
+ *
+ * @param chartType - The chart type; selects the translator.
+ * @param dataOptionsInternal - The internal data options of the chart.
+ * @param styleOptions - The style options set on the chart. Optional.
+ * @returns The design options used to build the Highcharts options.
+ * @throws {@link TranslatableError} When the style options or the internal data options of a
+ *   restructured chart type fail its builder's validation, or when the legacy translator does not
+ *   support the chart type.
+ */
 export function prepareChartDesignOptions(
   chartType: ChartType,
   dataOptionsInternal: ChartDataOptionsInternal,
@@ -60,6 +75,14 @@ export function prepareChartDesignOptions(
   }
 }
 
+/**
+ * Deep-merges style options over defaults. Arrays in `styleOptions` replace the default arrays
+ * rather than being concatenated.
+ *
+ * @param styleOptions - The style options; they take precedence.
+ * @param defaults - The default style options.
+ * @returns A new style options object; neither input is mutated.
+ */
 export function extendStyleOptionsWithDefaults(
   styleOptions: ChartStyleOptions,
   defaults: ChartStyleOptions,
@@ -75,6 +98,13 @@ export function extendStyleOptionsWithDefaults(
 
 /**
  * Get design options per series for cartesian charts.
+ *
+ * @param dataOptionsInternal - The cartesian data options; only y columns with
+ *   `seriesStyleOptions` get an entry.
+ * @param chartType - The cartesian chart type, used to translate each series' style options.
+ * @param styleOptions - The chart-level style options that each series' style options extend.
+ * @returns The `line` and `marker` design options of each styled series, keyed by the series' y
+ *   column name.
  */
 export function getDesignOptionsPerSeries(
   dataOptionsInternal: CartesianChartDataOptionsInternal,

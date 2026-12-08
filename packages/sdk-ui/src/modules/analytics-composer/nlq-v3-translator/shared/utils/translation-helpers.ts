@@ -10,11 +10,8 @@ import type {
 } from '@sisense/sdk-data';
 import { isFilterRelations } from '@sisense/sdk-data';
 
-import type { WidgetsOptions } from '@/domains/dashboarding/dashboard-model/types.js';
-import { withoutSavedPanelsInAll } from '@/domains/dashboarding/dashboard-model/without-saved-panels.js';
-
 import type { NlqTranslationError, NlqTranslationResult } from '../../../types.js';
-import type { DataSourceJSON, SpecificWidgetOptionsJSON, WidgetsOptionsJSON } from '../../types.js';
+import type { DataSourceJSON } from '../../types.js';
 
 type WithOptionalToJSON = {
   toJSON?: () => JSONObject;
@@ -32,35 +29,6 @@ type WithOptionalToJSON = {
  */
 export function translateDataSourceToJSON(dataSource: DataSource): DataSourceJSON {
   return typeof dataSource === 'string' ? dataSource : dataSource.title;
-}
-
-/**
- * Extracts JSON-serializable widget options from dashboard `widgetsOptions`.
- * Omits `jtdConfig` and other non-JSON-safe fields.
- *
- * @param widgetsOptions - Dashboard widget options map.
- * @returns Widget options safe for NLQ JSON, or `undefined` when empty.
- */
-export function translateWidgetsOptionsToJSON(
-  widgetsOptions: WidgetsOptions,
-): WidgetsOptionsJSON | undefined {
-  const result: WidgetsOptionsJSON = {};
-
-  // The saved panels snapshot is a persistence detail; it stays out of the JSON.
-  for (const [widgetId, options] of Object.entries(withoutSavedPanelsInAll(widgetsOptions))) {
-    const jsonOptions: SpecificWidgetOptionsJSON = {};
-    if (options.filtersOptions !== undefined) {
-      jsonOptions.filtersOptions = options.filtersOptions;
-    }
-    if (options.partialDtoOptions !== undefined) {
-      jsonOptions.partialDtoOptions = options.partialDtoOptions;
-    }
-    if (Object.keys(jsonOptions).length > 0) {
-      result[widgetId] = jsonOptions;
-    }
-  }
-
-  return Object.keys(result).length > 0 ? result : undefined;
 }
 
 export function toNlqErrorInput(value: WithOptionalToJSON | unknown): unknown {

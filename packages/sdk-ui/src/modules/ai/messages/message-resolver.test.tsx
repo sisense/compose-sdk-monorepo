@@ -78,6 +78,8 @@ describe('MessageResolver', () => {
   });
 
   it('aligns TextMessage to the left when message role is not user', () => {
+    isNlqMessage.mockReturnValue(false);
+    isTextMessage.mockReturnValue(true);
     const message: ChatMessage = { content: JSON.stringify(textMessage), role: 'assistant' };
 
     const { getByTestId } = render(<MessageResolver message={message} />);

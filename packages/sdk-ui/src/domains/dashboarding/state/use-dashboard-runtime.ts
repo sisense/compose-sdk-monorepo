@@ -37,7 +37,10 @@ export type UseDashboardRuntimeOptions = {
   onChange?: (event: DashboardChangeEvent) => void;
   /** Receives the filters of every `filters/updated` event (headless consumers). */
   onFiltersChange?: (filters: Filter[] | FilterRelations) => void;
-  /** Receives the controller when it is ready and `null` when it is disposed. */
+  /**
+   * Receives the controller when it is ready and `null` when it is disposed. A new callback on a live
+   * dashboard receives the same controller, once.
+   */
   onControllerReady?: (controller: DashboardController | null) => void;
   /** The current user's rights on the dashboard. */
   userAuth?: DashboardUserAuth;
@@ -65,6 +68,12 @@ type Slot = {
   controller: DashboardController;
   /** Only an owned slot syncs props, announces readiness and disposes. */
   owned?: OwnedRuntime;
+};
+
+/** The slot whose controller was announced, and the callback it was announced to. */
+type Announcement = {
+  slot: Slot;
+  callback: UseDashboardRuntimeOptions['onControllerReady'];
 };
 
 /**
@@ -121,8 +130,8 @@ function createRuntimeSlot(
 
 /**
  * Owns the state of one dashboard instance: creates its store and controller, keeps the store in
- * sync with the props ("props win"), announces the controller through `onControllerReady`, and
- * disposes it on unmount or when the dashboard identity (`props.id`) changes. With
+ * sync with the props ("props win"), announces the controller through `onControllerReady` (again to
+ * each new callback), and disposes it on unmount or when the dashboard identity (`props.id`) changes. With
  * `options.controller` it reuses that controller's store and does none of this.
  *
  * @param props - The dashboard props.
@@ -184,6 +193,9 @@ export function useDashboardRuntime(
     widgetRegistry,
   ]);
 
+  // The slot whose controller was announced, and the callback it was announced to.
+  const announcedRef = useRef<Announcement | null>(null);
+
   // Ready / dispose. The previous slot is disposed (and `null` announced) before the next one is
   // announced.
   useEffect(() => {
@@ -195,7 +207,10 @@ export function useDashboardRuntime(
       setSlot(createRuntimeSlot(key, owned.getDeps()));
       return undefined;
     }
-    owned.getDeps().onControllerReady?.(controller);
+    // The layout effect above has already stored this render's callback in the deps.
+    const callback = owned.getDeps().onControllerReady;
+    announcedRef.current = { slot: current, callback };
+    callback?.(controller);
     return () => {
       owned.dispose();
       owned.port.dispose().catch((error: unknown) => {
@@ -204,6 +219,19 @@ export function useDashboardRuntime(
       owned.getDeps().onControllerReady?.(null);
     };
   }, [current]);
+
+  // A new callback on a live, announced dashboard receives the same controller, once. Nothing goes
+  // to the callback it replaces: when one callback moves between two dashboards, the `null` of the
+  // one that lost it could run after the announcement of the one that got it (effects run in tree
+  // order) and undo it. On a new identity the ready effect has already recorded the new slot and
+  // its callback, so this one does nothing.
+  useEffect(() => {
+    const announced = announcedRef.current;
+    if (current.controller.isDisposed || announced?.slot !== current) return;
+    if (announced.callback === onControllerReady) return;
+    announcedRef.current = { slot: current, callback: onControllerReady };
+    onControllerReady?.(current.controller);
+  }, [current, onControllerReady]);
 
   usePropsSync(current, syncedSlicesOf(props, userAuth));
 

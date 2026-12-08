@@ -18,14 +18,12 @@ type GroupedFilterTooltipProps = {
 /**
  * Grouped-filter tooltip body: bold column names, collapse after 10 rows.
  *
- * @param lines - Filter rows to list (`column` bold, then value).
- * @param open - Whether the hosting pill tooltip is open; expansion resets when this becomes false.
+ * @param props - The filter rows to list (`lines`: `column` bold, then value) and whether the
+ *   hosting pill tooltip is `open`; the expansion resets when it closes.
  * @returns Tooltip body, or `null` when `lines` is empty.
  */
-export const GroupedFilterTooltip: FunctionComponent<GroupedFilterTooltipProps> = ({
-  lines,
-  open,
-}) => {
+export const GroupedFilterTooltip: FunctionComponent<GroupedFilterTooltipProps> = (props) => {
+  const { lines, open } = props;
   const { t } = useTranslation();
   const { themeSettings } = useThemeContext();
   const [expanded, setExpanded] = useState(false);

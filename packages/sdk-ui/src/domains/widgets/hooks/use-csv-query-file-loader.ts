@@ -9,11 +9,13 @@ import {
 
 const DEFAULT_CSV_FILENAME = 'data.csv';
 
+/** Parameters of a CSV download: the query to run and the downloaded file's name. */
 export type CsvExecuteParams = Omit<ExecuteCsvQueryParams, 'enabled'> & {
   /** Filename for the downloaded CSV file. Defaults to `data.csv`. */
   filename?: string;
 };
 
+/** Result of {@link useCsvQueryFileLoader}. */
 export type UseCsvQueryLoaderResult = {
   /** Triggers CSV query execution and browser file download with the given params. */
   execute: (params: CsvExecuteParams) => void;

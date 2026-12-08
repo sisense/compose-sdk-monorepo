@@ -17,6 +17,7 @@ const WIDGET_ENVELOPE_OMIT_KEYS = [
   'dataSource',
   'config',
   'highlightSelectionDisabled',
+  'drilldownOptions',
 ] as const;
 
 type WidgetEnvelopeJSON = {

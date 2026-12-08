@@ -76,25 +76,32 @@ function Caret({
   );
 }
 
+/**
+ * Props of {@link QueryPillBubbleTooltip}.
+ */
 export interface QueryPillBubbleTooltipProps {
   children: ReactNode;
   content: ReactNode;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** When `true`, prefer below the pill (>3 lines of JSON); default is above. */
+  /** When `true`, prefer below the pill (for more than 3 lines of content); default is above. */
   preferBelow?: boolean;
   /** Tooltip stays inside this box (e.g. widget / story panel); intersects with viewport. */
   boundaryElement?: HTMLElement | null;
 }
 
-export const QueryPillBubbleTooltip: FunctionComponent<QueryPillBubbleTooltipProps> = ({
-  children,
-  content,
-  open,
-  onOpenChange,
-  preferBelow = false,
-  boundaryElement,
-}) => {
+/**
+ * Hover tooltip for a query pill: a speech bubble with a caret, rendered in a portal and kept inside
+ * `boundaryElement` and the viewport. It asks to open on hover or focus of the trigger and to close
+ * 120 ms after the pointer or focus leaves it, so the pointer can move into the bubble; leaving the
+ * bubble closes it at once.
+ *
+ * @param props - The trigger (`children`), the bubble `content`, the controlled `open` state with its
+ *   `onOpenChange` callback, and the placement settings.
+ * @returns The trigger, plus the bubble in a portal while open.
+ */
+export const QueryPillBubbleTooltip: FunctionComponent<QueryPillBubbleTooltipProps> = (props) => {
+  const { children, content, open, onOpenChange, preferBelow = false, boundaryElement } = props;
   const { themeSettings } = useThemeContext();
   const triggerRef = useRef<HTMLSpanElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);

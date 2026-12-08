@@ -26,6 +26,10 @@ import type {
 export const QUERY_DEFAULT_LIMIT = 20000;
 const UNSPECIFIED_REASON = 'Unspecified reason';
 
+/**
+ * The default {@link QueryClient}: turns dimensional query descriptions into JAQL, sends them to a
+ * Sisense instance through a task manager, and delegates pivot queries to a pivot query client.
+ */
 export class DimensionalQueryClient implements QueryClient {
   private taskManager: QueryTaskManager;
 
@@ -52,7 +56,7 @@ export class DimensionalQueryClient implements QueryClient {
    * @param queryDescription - All options that describe query.
    * @param config - Query execution configuration.
    * @returns Object with a promise that resolves to query result data and a cancel function that can be used to cancel sent query.
-   * @throws Error if query description is invalid.
+   * The `resultPromise` rejects when the query description is invalid; the call itself does not throw.
    */
   public executeQuery(
     queryDescription: QueryDescription,
@@ -88,7 +92,7 @@ export class DimensionalQueryClient implements QueryClient {
    * @param queryDescription - All options that describe the query.
    * @param config - Query execution configuration.
    * @returns Object with a promise that resolves to the total row count and a cancel function that can be used to cancel sent query.
-   * @throws Error if query description is invalid.
+   * The `resultPromise` rejects when the query description is invalid; the call itself does not throw.
    */
   public executeCountRowsQuery(
     queryDescription: QueryDescription,
@@ -144,7 +148,7 @@ export class DimensionalQueryClient implements QueryClient {
    * @param pivotQueryDescription - All options that describe the pivot query.
    * @param config - Query execution configuration.
    * @returns Object with a promise that resolves to pivot query result data and a cancel function that can be used to cancel sent query.
-   * @throws Error if query description is invalid.
+   * The `resultPromise` rejects when the query description is invalid; the call itself does not throw.
    */
   public executePivotQuery(
     pivotQueryDescription: PivotQueryDescription,
@@ -180,6 +184,9 @@ export class DimensionalQueryClient implements QueryClient {
 
   /**
    * Returns the schema of a data source by its name.
+   *
+   * @param datasourceName - The title of the data source (data model).
+   * @returns The data model schema, or `undefined` when the server returns no body.
    */
   public getDataSourceSchema(datasourceName: string) {
     return this.queryApi.getDataSourceSchema(datasourceName);
@@ -187,6 +194,9 @@ export class DimensionalQueryClient implements QueryClient {
 
   /**
    * Returns a list of data sources.
+   *
+   * @returns The data sources the current user can query, or an empty array when the server
+   * returns no body.
    */
   public async getDataSourceList() {
     const dataSourceList = await this.queryApi.getDataSourceList();

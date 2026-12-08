@@ -113,4 +113,40 @@ highest precedence, and will override any defaults.
 > >
 > >
 >
+> ##### `actions.toggleUpdateOnEveryChange`
+>
+> **toggleUpdateOnEveryChange**?: `object`
+>
+> Configuration for the "Update on Every Change" switch in the panel footer, which lets the
+> user choose between applying filter changes as they are made and applying them together.
+>
+> ###### Example
+>
+> Show the switch in the filters panel of a dashboard:
+> ```ts
+> const dashboardConfig: DashboardConfig = {
+> filtersPanel: {
+> actions: {
+> toggleUpdateOnEveryChange: {
+> enabled: true,
+> },
+> },
+> },
+> };
+> ```
+>
+> > ###### `toggleUpdateOnEveryChange.enabled`
+> >
+> > **enabled**?: `boolean`
+> >
+> > Determines whether the switch is shown. When the dashboard is built from a dashboard
+> > model, it is derived from the user's `toggle_auto_update` permission; the host can also
+> > set it from its own rules.
+> >
+> > ###### Default
+> >
+> > `false` when no permission-derived value is available
+> >
+> >
+>
 >

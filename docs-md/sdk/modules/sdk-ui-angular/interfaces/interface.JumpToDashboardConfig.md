@@ -210,9 +210,7 @@ such targets — see [JtdTarget](../../sdk-ui/type-aliases/type-alias.JtdTarget.
 
 #### Default
 
-```ts
-{}
-```
+`{}`
 
 ***
 

@@ -17,6 +17,7 @@ import {
 import { SisenseContextService } from '../../services/sisense-context.service';
 import { ThemeService } from '../../services/theme.service';
 import type { BaseChartEventProps, WithoutPreactChartEventProps } from '../../types';
+import type { ChartWidgetComponent } from './chart-widget.component';
 import { type WidgetConfig } from './widget-config';
 
 /**
@@ -203,7 +204,12 @@ export class WidgetByIdComponent implements AfterViewInit, OnChanges, OnDestroy 
     }
   }
 
-  /** @internal */
+  /**
+   * Collects the current inputs into props for the underlying preact `WidgetById`.
+   *
+   * @returns The preact props, with the `dataReady` output callback passed as `onDataReady`.
+   * @internal
+   */
   private getPreactComponentProps(): WidgetByIdPropsPreact {
     return {
       widgetOid: this.widgetOid,

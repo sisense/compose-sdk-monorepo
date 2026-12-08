@@ -21,6 +21,7 @@ export const DefaultPieSeriesLabels: PieSeriesLabels = {
   },
 };
 
+/** Data label switches of a pie chart: what each slice label shows and whether it is shown. */
 export type PieLabels = {
   enabled: boolean;
   showCategories: boolean;
@@ -31,8 +32,13 @@ export type PieLabels = {
 
 export const DefaultPieType: PieType = 'classic';
 export const pieTypes = ['classic', 'donut', 'ring'] as const;
+/**
+ * Pie chart subtype: a full pie (`'classic'`), or a hole of 40% (`'donut'`) or 80% (`'ring'`)
+ * of the pie size.
+ */
 export type PieType = (typeof pieTypes)[number];
 
+/** Highcharts `plotOptions.pie` section built for a pie chart. */
 export type PieOptions = {
   allowPointSelect: boolean;
   cursor?: string;
@@ -76,6 +82,7 @@ const defaultSeriesOptions = (): PlotOptions['series'] => ({
   },
 });
 
+/** Input of {@link getPiePlotOptions}. */
 export type GetPiePlotOptionsParams = {
   pieType?: PieType;
   seriesLabels?: PieSeriesLabels;
@@ -85,14 +92,25 @@ export type GetPiePlotOptionsParams = {
   defaultNumberFormattingEnabled?: boolean;
 };
 
-export const getPiePlotOptions = ({
-  pieType = DefaultPieType,
-  seriesLabels = DefaultPieSeriesLabels,
-  chartDataOptions,
-  themeSettings,
-  semiCircle,
-  defaultNumberFormattingEnabled = true,
-}: GetPiePlotOptionsParams): PlotOptions => {
+/**
+ * Builds the Highcharts `plotOptions.pie` and `plotOptions.series` sections of a pie chart: the
+ * hole size from the pie type, the slice labels (category, value and percentage) from the series
+ * labels, the label font from the theme, and half-circle angles when `semiCircle` is set.
+ *
+ * @param params - The pie type, series labels, chart data options (the number format of the
+ *   first value formats the label values), theme settings, whether to draw a half circle, and
+ *   whether values with no number format get the default number formatting.
+ * @returns The plot options, with the `pie` and `series` sections set.
+ */
+export const getPiePlotOptions = (params: GetPiePlotOptionsParams): PlotOptions => {
+  const {
+    pieType = DefaultPieType,
+    seriesLabels = DefaultPieSeriesLabels,
+    chartDataOptions,
+    themeSettings,
+    semiCircle,
+    defaultNumberFormattingEnabled = true,
+  } = params;
   const pieOptions = defaultPieOptions();
   const seriesOptions = defaultSeriesOptions();
   pieOptions.innerSize = pieTypeToInnerSize[pieType];

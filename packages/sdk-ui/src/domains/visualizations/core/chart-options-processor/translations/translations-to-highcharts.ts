@@ -27,16 +27,27 @@ import { isPolarChartDesignOptions } from './design-options';
 import type { DesignOptions } from './types';
 import { isPolar } from './types';
 
+/** Line shape of a line or area chart: straight segments, or a smoothed spline. */
 export type LineType = 'straight' | 'smooth';
+/**
+ * Stacking of a bar, column or area chart: side by side (`'classic'`), stacked, or stacked to
+ * 100%.
+ */
 export type StackType = 'classic' | 'stacked' | 'stack100';
 
+/**
+ * Highcharts series type a chart is drawn with: a Compose SDK chart type, or one of the
+ * Highcharts types some of them map to (see {@link determineHighchartsChartType}).
+ */
 export type HighchartsType = ChartType | 'spline' | 'areaspline' | 'bubble' | 'heatmap';
+/** One Highcharts series: its name, its points, and the level options of hierarchical charts. */
 export type HighchartsSeriesValues = {
   name: string;
   data: SeriesPointStructure[];
   levels?: any;
 };
 
+/** One Highcharts series point, with the custom values Compose SDK attaches to it. */
 export type SeriesPointStructure = {
   name?: string;
   y?: number | null;
@@ -74,6 +85,10 @@ export type SeriesPointStructure = {
   };
 };
 
+/**
+ * Whether the user set an explicit minimum or maximum on a Y-axis, so the bounds must not be
+ * moved to fit the data.
+ */
 export type AxisClipped = { minClipped: boolean; maxClipped: boolean };
 
 /**
@@ -101,6 +116,19 @@ export const determineHighchartsChartType = (
   }
 };
 
+/**
+ * Resolves the Highcharts `stacking` mode and the total labels of a chart from its stack type.
+ * Only area, bar, column and polar charts stack; a polar chart stacks when it draws columns or
+ * areas, and never shows total labels.
+ *
+ * @param chartType - The chart type.
+ * @param designOptions - The design options: polar design options for a polar chart, stackable
+ *   design options otherwise.
+ * @returns `'normal'` stacking for a stacked chart, `'percent'` for a chart stacked to 100%, no
+ *   stacking otherwise; total labels are disabled unless set on a stacked chart.
+ * @throws `TranslatableError` when a polar chart gets non-polar design options, or another
+ *   stackable chart gets polar design options.
+ */
 export const addStackingIfSpecified = (
   chartType: ChartType,
   designOptions: StackableChartDesignOptions | PolarChartDesignOptions,
@@ -154,8 +182,9 @@ export const addStackingIfSpecified = (
  * This method returns the indexMap for the series with the index
  * for a series with one data, index map has -1 for all x-axis locations except where the series lands.
  *
- * @param categories -.
- * @param index -.
+ * @param categories - The X-axis categories.
+ * @param index - The index of the category this series is shown at.
+ * @returns The index map: `0` (the only data point of the series) at `index`, `-1` elsewhere.
  */
 export const indexMapWhenOnlyY = (categories: string[], index: number) =>
   categories.map((c, categoryIndex) => (index === categoryIndex ? 0 : -1));
@@ -321,6 +350,21 @@ const translateNumbersContinuousXAxis = (
   return handleIsolatedYAxisPointsMarker(seriesDataWithNulls);
 };
 
+/**
+ * Formats one series of values into a Highcharts series, placing each point at its X-axis
+ * position. Without categories, isolated points get a visible marker so they are not hidden
+ * between gaps.
+ *
+ * @param series - The series values.
+ * @param indexMap - Maps each X-axis position to an index in the series data, or `-1` for an
+ *   empty position, which becomes a `null` point.
+ * @param treatNullDataAsZeros - Whether missing values render as zero instead of a gap.
+ * @param categories - The category name of each data index, for charts that name their points
+ *   (such as pie and funnel); highlighted points are then marked as selected.
+ * @param categoryColors - The color of each data index, used when a value has no color of its own.
+ * @param convertValuesToAbsolute - Whether negative values are turned positive, as a pie needs.
+ * @returns The Highcharts series, named by the series title when there is one.
+ */
 export const formatSeries = (
   series: CategoricalSeriesValues,
   indexMap: number[],
@@ -413,10 +457,11 @@ const translateNumbersToSeriesPointStructure = (
 /**
  * Adds extra space to the min and max values to display totals.
  *
- * @param min
- * @param max
- * @param minPadding
- * @returns {{min: number, max: number}}
+ * @param min - The axis minimum.
+ * @param max - The axis maximum.
+ * @param minPadding - The extra space as a fraction of the axis range, half of it added on each
+ *   side.
+ * @returns The padded bounds: a negative minimum is lowered and a non-negative maximum raised.
  */
 const addPaddingForValueLabels = (min: number, max: number, minPadding = 0.1) => {
   const range = Math.abs(max - min);
@@ -428,6 +473,16 @@ const addPaddingForValueLabels = (min: number, max: number, minPadding = 0.1) =>
   };
 };
 
+/**
+ * Moves the automatic Y-axis bounds so they stay valid next to an explicit bound: when the
+ * explicit minimum is at or above the automatic maximum, the maximum is moved past it, and when
+ * the explicit maximum is at or below the automatic minimum, the minimum is moved below it. An
+ * explicit bound of `0` is ignored.
+ *
+ * @param explicitAxis - The bounds set on the axis by the user.
+ * @param autoMinMax - The bounds computed from the data.
+ * @returns A copy of the automatic bounds, adjusted where needed.
+ */
 export const adjustMinMaxWhenInvalid = (explicitAxis: AxisMinMax, autoMinMax: AxisMinMax) => {
   const adjustedAutoMinMax = { ...autoMinMax };
   // adjust so that min will not greater or equal to max
@@ -440,6 +495,15 @@ export const adjustMinMaxWhenInvalid = (explicitAxis: AxisMinMax, autoMinMax: Ax
   return adjustedAutoMinMax;
 };
 
+/**
+ * Starts the Y-axis of a column or bar chart at zero when all its values are positive, so bars
+ * keep their true length.
+ *
+ * @param chartType - The chart type.
+ * @param autoMinMax - The bounds computed from the data.
+ * @returns A copy of the bounds, with the minimum set to `0` for a column or bar chart whose
+ *   minimum is above zero.
+ */
 export const adjustMinWhenColumnBar = (chartType: ChartType, autoMinMax: AxisMinMax) => {
   const adjustedAutoMinMax = { ...autoMinMax };
 
@@ -455,6 +519,20 @@ export const adjustMinWhenColumnBar = (chartType: ChartType, autoMinMax: AxisMin
   return adjustedAutoMinMax;
 };
 
+/**
+ * Computes the bounds of one Y-axis from the values of the series shown on it. A stacked chart
+ * uses the stacked totals of each category (and adds room for value labels when they are on); a
+ * chart stacked to 100% always spans 0 to 100.
+ *
+ * @param chartType - The chart type.
+ * @param chartData - The cartesian chart data.
+ * @param designOptions - The design options: stacking, the explicit bounds of the Y-axes, and the
+ *   value labels.
+ * @param yAxisSide - The axis side of each series: `0` for the left axis, `1` for the right one.
+ * @param yTreatNullDataAsZeros - Whether each series renders missing values as zero.
+ * @param side - The axis to compute: `0` for the left axis, `1` for the right one.
+ * @returns The axis bounds; infinite when the axis has no values and is not stacked.
+ */
 export const autoCalculateYAxisMinMax = (
   chartType: ChartType,
   chartData: CartesianChartData,
@@ -556,6 +634,10 @@ export const autoCalculateYAxisMinMax = (
 
 /**
  * Determines if chart type should be ignored based on y column configuration.
+ *
+ * @param yColumns - The Y data options.
+ * @returns `true` when there is at most one Y data option, or at most one is enabled, so a
+ *   per-value series type has nothing to differ from.
  */
 const shouldIgnoreSeriesChartType = (yColumns: readonly StyledMeasureColumn[]): boolean => {
   if (yColumns.length <= 1) {
@@ -568,6 +650,11 @@ const shouldIgnoreSeriesChartType = (yColumns: readonly StyledMeasureColumn[]): 
 
 /**
  * Converts y column chart type to HighchartsType or undefined.
+ *
+ * @param yColumn - The Y data option.
+ * @param shouldIgnoreChartType - Whether per-value series types are ignored for this chart.
+ * @returns The series type set on the data option, or `undefined` when it is not set, is
+ *   `'auto'`, or is ignored, so the series takes the chart type.
  */
 const getSeriesChartType = (
   yColumn: StyledMeasureColumn,
@@ -581,21 +668,36 @@ const getSeriesChartType = (
 
 /**
  * Determines axis side (0 = left, 1 = right) for a y column.
+ *
+ * @param showOnRightAxis - Whether the Y data option is shown on the right axis.
+ * @returns `1` for the right axis, `0` for the left one.
  */
 const getAxisSide = (showOnRightAxis?: boolean): number => (showOnRightAxis ? 1 : 0);
 
 /**
  * Converts boolean flags to strict booleans.
+ *
+ * @param flag - The optional flag.
+ * @returns `false` when the flag is not set, otherwise the flag.
  */
 const toBooleanFlag = (flag?: boolean): boolean => !!flag;
 
 /**
  * Creates arrays by repeating a value for each series.
+ *
+ * @typeParam T - The type of the repeated value.
+ * @param value - The value of every entry.
+ * @param seriesCount - The number of series, which is the array length.
+ * @returns An array holding `value` once per series.
  */
 const createSeriesArray = <T>(value: T, seriesCount: number): T[] => Array(seriesCount).fill(value);
 
 /**
  * Handles the case when there are no breakBy values.
+ *
+ * @param yColumns - The Y data options; each one becomes a series with its own settings.
+ * @returns The axis side, series type, null-as-zero flag and connect-nulls flag of each series;
+ *   one left-axis series with default settings when there is no Y data option.
  */
 const determineYAxisOptionsWithoutBreakBy = (
   yColumns: readonly StyledMeasureColumn[],
@@ -621,6 +723,12 @@ const determineYAxisOptionsWithoutBreakBy = (
 
 /**
  * Handles the case when there are breakBy values.
+ *
+ * @param yColumns - The Y data options; only the first one is used, as every series belongs to it.
+ * @param seriesCount - The number of series, one per break-by value.
+ * @returns The axis side, series type (always `undefined`), null-as-zero flag and connect-nulls
+ *   flag of each series, all taken from the first Y data option; the flags are `undefined` when
+ *   there is no Y data option.
  */
 const determineYAxisOptionsWithBreakBy = (
   yColumns: readonly StyledMeasureColumn[],
@@ -667,6 +775,16 @@ export const determineYAxisOptions = (
     : determineYAxisOptionsWithoutBreakBy(yColumns);
 };
 
+/**
+ * Looks up the color set for a series. Without a break-by, each Y data option is a series and its
+ * color option applies; with a break-by, the color is read from `seriesToColorMap`.
+ *
+ * @param dataOptions - The chart data options.
+ * @param key - The series key: the column name of a Y data option without a break-by, or the
+ *   break-by value with one.
+ * @returns The series color; silver when there is neither a break-by nor a Y data option;
+ *   `undefined` when no color is set for the series.
+ */
 export const getColorSetting = (
   dataOptions: CartesianChartDataOptionsInternal | CategoricalChartDataOptionsInternal,
   key: string,

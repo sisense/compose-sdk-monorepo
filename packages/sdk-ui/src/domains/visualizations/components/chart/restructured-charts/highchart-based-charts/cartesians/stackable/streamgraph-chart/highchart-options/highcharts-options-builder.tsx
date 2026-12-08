@@ -16,6 +16,10 @@ import { getPlotOptions } from './plot-options.js';
 export const streamgraphHighchartsOptionsBuilder: HighchartsOptionsBuilder<'streamgraph'> = {
   /**
    * Build chart-level configuration.
+   *
+   * @param ctx - Build context of the streamgraph chart.
+   * @returns The `chart` section of the legacy area chart options, with `type` set to
+   *   `streamgraph`.
    */
   getChart: function (ctx) {
     const legacyOptions = getLegacyCartesianChartOptions(ctx, 'area');
@@ -29,6 +33,9 @@ export const streamgraphHighchartsOptionsBuilder: HighchartsOptionsBuilder<'stre
    * Build series data configuration.
    *
    * Streamgraph series are similar to area series but with streamgraph type.
+   *
+   * @param ctx - Build context of the streamgraph chart.
+   * @returns The `series` section, built by the legacy area chart options.
    */
   getSeries: function (ctx) {
     return getLegacyCartesianChartOptions(ctx, 'area').series;
@@ -46,6 +53,9 @@ export const streamgraphHighchartsOptionsBuilder: HighchartsOptionsBuilder<'stre
    *
    * Legends can be overwhelming with many series in streamgraphs,
    * so series labels are often preferred.
+   *
+   * @param ctx - Build context; its `designOptions.legend` drives the result.
+   * @returns The `legend` section.
    */
   getLegend: function (ctx) {
     return getBasicCartesianLegend(ctx.designOptions.legend);
@@ -63,6 +73,10 @@ export const streamgraphHighchartsOptionsBuilder: HighchartsOptionsBuilder<'stre
 
   /**
    * Any additional Highcharts options.
+   *
+   * @param ctx - Build context of the streamgraph chart.
+   * @returns The legacy area chart options without the sections the other getters build
+   *   (`chart`, `series`, `xAxis`, `yAxis`, `legend`, `plotOptions` and `tooltip`).
    */
   getExtras: function (ctx) {
     const options = getLegacyCartesianChartOptions(ctx, 'area');

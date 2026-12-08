@@ -61,18 +61,30 @@ const getSelectedSection = (filter: Filter | null) => {
   return FilterSections.CONDITION;
 };
 
+/**
+ * Whether the section picks from the list of members ("All" or a members list).
+ * The multi-select toggle applies only there, so other sections hide it.
+ *
+ * @param section - The selected section, `null` before one is chosen.
+ * @returns `true` if the multi-select toggle should be shown for the section.
+ */
+const isListSection = (section: FilterSections | null) =>
+  section === null || section === FilterSections.ALL || section === FilterSections.MEMBERS;
+
 type FilterEditorDatetimeProps = {
   filter: Filter;
   onChange?: (filter: Filter | null) => void;
   showMultiselectToggle?: boolean;
 };
 
-/** Filter editor for datetime attributes. */
-export const FilterEditorDatetime = ({
-  filter,
-  onChange,
-  showMultiselectToggle = true,
-}: FilterEditorDatetimeProps) => {
+/**
+ * Filter editor for datetime attributes.
+ *
+ * @param props - Filter editor props: the `filter` to edit, the `onChange` callback and whether to show the multi-selection toggle.
+ * @returns The datetime filter editor element.
+ */
+export const FilterEditorDatetime = (props: FilterEditorDatetimeProps) => {
+  const { filter, onChange, showMultiselectToggle = true } = props;
   const { themeSettings } = useThemeContext();
   const { defaultDataSource, parentFilters, membersOnlyMode } = useFilterEditorContext();
   const [editedFilter, setEditedFilter] = useState<Filter | null>(filter ?? null);
@@ -151,7 +163,7 @@ export const FilterEditorDatetime = ({
           onChange={handleIncludeAllSectionChange}
         />
 
-        {showMultiselectToggle && (
+        {showMultiselectToggle && isListSection(selectedSection) && (
           <MultiSelectControl enabled={multiSelectEnabled} onChange={setMultiSelectEnabled} />
         )}
       </Stack>

@@ -100,7 +100,16 @@ const translateTrendModelTypeToDto = (
   }
 };
 
-/** Applies forecast and trend statistical models to a measure column data option. */
+/**
+ * Applies forecast and trend statistical models to a measure column data option. A model is
+ * applied only when it is enabled and not disabled for viewers.
+ *
+ * @param dataOption - The measure column data option to extend. It is not mutated.
+ * @param statisticalModels - The `statisticalModels` of the panel item, if any.
+ * @returns A shallow copy of the data option with `forecast` and/or `trend` set for each model
+ *   applied. The copy is returned even when no model is applied; the same data option is
+ *   returned only when `statisticalModels` is absent.
+ */
 export function applyStatisticalModels(
   dataOption: StyledMeasureColumn,
   statisticalModels?: StatisticalModels,
@@ -151,7 +160,12 @@ export function applyStatisticalModels(
 }
 
 /**
- * Create statistical models from styled measure column.
+ * Create statistical models from styled measure column. The forecast bounds are saved as enabled
+ * flags only: their values are not stored in the DTO.
+ *
+ * @param column - The measure column data option to read `forecast` and `trend` from.
+ * @returns The `statisticalModels` of the panel item, or `undefined` when the column has neither
+ *   a forecast nor a trend.
  */
 export function createStatisticalModels(
   column: StyledMeasureColumn,

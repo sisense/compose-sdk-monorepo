@@ -280,6 +280,14 @@ function extractAreamapUnsupported(style: WidgetStyle): UnsupportedStyleOptions 
   return legend ? { legend } : {};
 }
 
+// The mark of a filter widget created by cross-filtering: the widget model has no field for it, so
+// it is kept here and written back with the widget on every save.
+function extractFilterWidgetUnsupported(style: WidgetStyle): UnsupportedStyleOptions {
+  return (style as unknown as Bag).createdByCrossFiltering === true
+    ? { createdByCrossFiltering: true }
+    : {};
+}
+
 const EXTRACTORS: Partial<
   Record<WidgetDto['type'], (style: WidgetStyle) => UnsupportedStyleOptions>
 > = {
@@ -300,6 +308,7 @@ const EXTRACTORS: Partial<
   heatmap: (s) => extractCalendarHeatmapUnsupported(s as CalendarHeatmapWidgetStyle),
   'map/scatter': (s) => extractScattermapUnsupported(s as ScattermapWidgetStyle),
   'map/area': extractAreamapUnsupported,
+  filter: extractFilterWidgetUnsupported,
 };
 
 /**

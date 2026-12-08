@@ -12,6 +12,11 @@ import type { ChartStyleOptions, PolarStyleOptions } from '@/types';
 
 /**
  * Translates style options to design options for polar charts.
+ *
+ * @param styleOptions - The polar chart style options. The subtype defaults to `polar/column`.
+ * @param dataOptionsInternal - The internal data options, whose values get one design each.
+ * @returns The polar chart design options: the cartesian style with no right y-axis, the polar type
+ *   from the subtype, one design per series, and the y-axis title turned off.
  */
 export function translateStyleOptionsToDesignOptions(
   styleOptions: PolarStyleOptions,
@@ -46,6 +51,9 @@ export function translateStyleOptionsToDesignOptions(
 
 /**
  * Checks if the style options are correct for polar charts.
+ *
+ * @param styleOptions - The style options of any chart type.
+ * @returns `true` when there is no subtype, or the subtype starts with `polar/`.
  */
 export function isCorrectStyleOptions(
   styleOptions: ChartStyleOptions,

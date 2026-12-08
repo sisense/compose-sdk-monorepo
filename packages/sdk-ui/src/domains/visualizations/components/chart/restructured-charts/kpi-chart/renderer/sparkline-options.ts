@@ -16,6 +16,8 @@ import {
 import { applyOpacity } from '@/shared/utils/color/color-interpolation.js';
 import type { NumberFormatConfig } from '@/types.js';
 
+import { markHandledBySparkline } from './sparkline-handled-events.js';
+
 /**
  * Opacity of the area gradient's top stop (near-opaque fill) and bottom stop (fully transparent,
  * fading into the card background). Resolved through {@link applyOpacity} (rather than
@@ -38,6 +40,13 @@ export type SparklinePoint = {
    * what the tooltip labels the point with in a formatted date's place.
    */
   categoryDisplayValue?: string;
+  /**
+   * The bucket's category value as queried (e.g. `'2013-01-01T00:00:00'`), which point events
+   * report in `entries.category`. A bucket the card synthesized (a zero-filled missing date bucket)
+   * carries its date in the form of the buckets around it, or nothing when that form can't be
+   * reproduced.
+   */
+  categoryValue?: string | number;
 };
 
 /**
@@ -82,6 +91,126 @@ export type SparklineFormatting = {
   valueColor?: string;
 };
 
+/** Receives the sparkline point an event landed on, and the native mouse event. */
+export type SparklinePointEventHandler = (point: SparklinePoint, nativeEvent: MouseEvent) => void;
+
+/** A sparkline point event: a click, or a right-click (`contextmenu`). */
+export type SparklinePointEventType = 'click' | 'contextmenu';
+
+/**
+ * Where the sparkline's listeners look up, when an event fires, the handler to call and the point
+ * the event landed on.
+ *
+ * Both are read at event time rather than captured when the options are built. Highcharts adopts a
+ * point's listeners once, on the point's first event, and `HighchartsReact` updates the chart in
+ * place, so a listener from an earlier build keeps firing after a data refresh or a handler change
+ * replaced the options it came with.
+ */
+export type SparklinePointEventSource = {
+  /** The current handler for the event type, or `undefined` when there is none. */
+  handlerFor: (type: SparklinePointEventType) => SparklinePointEventHandler | undefined;
+  /** The current point at the series index Highcharts reports, or `undefined` when there is none. */
+  pointAt: (index: number) => SparklinePoint | undefined;
+};
+
+/**
+ * The point event object Highcharts passes: the native browser event with the point attached.
+ * The `contextmenu` point event comes from the `@sisense/sisense-charts` build, and the Highcharts
+ * typings don't declare it, hence this local shape (see also `apply-event-handlers.ts`).
+ */
+type SparklinePointEventObject = MouseEvent & { point: { index: number } };
+
+/**
+ * Point event options the sparkline sets: Highcharts' own `click` plus the `contextmenu` event
+ * the `@sisense/sisense-charts` build fires.
+ */
+type SparklinePointEventsOptions = {
+  click: (event: SparklinePointEventObject) => void;
+  contextmenu: (event: SparklinePointEventObject) => void;
+};
+
+/**
+ * Builds the listener for one event type: it looks up the current handler and point, and reports
+ * the point when both exist.
+ *
+ * A reported event is marked as handled by the sparkline (see `sparkline-handled-events.ts`): the
+ * card wraps the sparkline and fires its own card-level event on click/right-click, and skips a
+ * marked event so a point event doesn't also trigger that one. The event is not stopped: it keeps
+ * propagating to every listener above the card, such as a popper's click-away listener or a
+ * consumer's own handler around the card. `contextmenu` also suppresses the browser's native menu,
+ * as every Highcharts-based renderer does (`apply-event-handlers.ts`). An event with no current
+ * handler, or no point, is left untouched and unmarked, so the card's own handler still gets it.
+ *
+ * @param source - Where the current handler and point are looked up.
+ * @param type - The event type the listener reports.
+ * @returns The listener, taking the native event and the series index of the point.
+ */
+function toPointEventListener(
+  source: SparklinePointEventSource,
+  type: SparklinePointEventType,
+): (event: MouseEvent, index: number) => void {
+  return (event, index) => {
+    const handler = source.handlerFor(type);
+    const point = source.pointAt(index);
+    if (!handler || !point) {
+      return;
+    }
+    markHandledBySparkline(event);
+    if (type === 'contextmenu') {
+      event.preventDefault();
+    }
+    handler(point, event);
+  };
+}
+
+/**
+ * Builds the Highcharts point event options. Both events are always registered, whichever handlers
+ * exist when the options are built: a point that has already adopted its listeners never picks up
+ * an event type added later, so a handler that appears afterwards still needs its listener there.
+ *
+ * @param source - Where the current handlers and points are looked up.
+ * @returns The point event options.
+ */
+function toPointEventsOptions(source: SparklinePointEventSource): SparklinePointEventsOptions {
+  const onClick = toPointEventListener(source, 'click');
+  const onContextMenu = toPointEventListener(source, 'contextmenu');
+  return {
+    click: (event) => onClick(event, event.point.index),
+    contextmenu: (event) => onContextMenu(event, event.point.index),
+  };
+}
+
+/**
+ * Builds the chart-level click listener that turns a click or right-click anywhere in the plot of a
+ * line, spline or area sparkline into an event on the point the tooltip shows (the chart's hover
+ * point, the one nearest the pointer).
+ *
+ * Highcharts fires a point event only for a click on the series' tracker, a narrow band around the
+ * line, and a click elsewhere in the plot as the chart's own `click` event. The
+ * `@sisense/sisense-charts` build routes right-clicks the same way, keeping the native event's
+ * `type`, so this one listener covers both. With no hover point, the event is left to the card.
+ *
+ * Not used for `'column'`: a column is hit only on its bar, so a click between bars reaches the
+ * card.
+ *
+ * @param source - Where the current handlers and points are looked up.
+ * @returns The chart click listener.
+ */
+function toPlotClickListener(
+  source: SparklinePointEventSource,
+): Highcharts.ChartClickCallbackFunction {
+  const onClick = toPointEventListener(source, 'click');
+  const onContextMenu = toPointEventListener(source, 'contextmenu');
+  return function (this: Highcharts.Chart, event: Highcharts.PointerEventObject) {
+    const { hoverPoint } = this;
+    if (!hoverPoint) {
+      return;
+    }
+    const listener = event.type === 'contextmenu' ? onContextMenu : onClick;
+    listener(event, hoverPoint.index);
+  };
+}
+
 const noMarker = {
   enabled: false,
   radius: 0,
@@ -104,6 +233,8 @@ const ISOLATED_POINT_MARKER_RADIUS = 2.5;
  *
  * A factory rather than a shared constant: Highcharts adopts each data object as the point's own
  * `options`, so no two points (or chart instances) should alias one marker object.
+ *
+ * @returns A new marker for one isolated point.
  */
 const isolatedPointMarker = (): Highcharts.PointMarkerOptionsObject => ({
   enabled: true,
@@ -111,7 +242,12 @@ const isolatedPointMarker = (): Highcharts.PointMarkerOptionsObject => ({
   symbol: 'circle',
 });
 
-/** Whether a point exists and holds a real value, i.e. can anchor a line segment. */
+/**
+ * Checks whether a point exists and holds a real value, i.e. can anchor a line segment.
+ *
+ * @param point - The point, or `undefined` past either end of the series.
+ * @returns Whether the point is drawable.
+ */
 function isDrawable(point: SparklinePoint | undefined): boolean {
   return typeof point?.y === 'number';
 }
@@ -134,6 +270,10 @@ function isDrawable(point: SparklinePoint | undefined): boolean {
  *
  * `'column'` is left untouched: a column series draws its own bar for a lone point, so it is
  * already visible and markers don't apply to it.
+ *
+ * @param points - The sparkline points.
+ * @param chartType - The series type the points are drawn as.
+ * @returns The points, each isolated one carrying its own marker.
  */
 export function withIsolatedPointMarkers(
   points: SparklinePoint[],
@@ -147,6 +287,14 @@ export function withIsolatedPointMarkers(
       : point,
   );
 }
+
+/** The sparkline's pixel size. */
+type SparklineSize = {
+  /** Width, in px. */
+  width: number;
+  /** Height, in px. */
+  height: number;
+};
 
 /**
  * Builds the Highcharts options for the KPI card's inline sparkline.
@@ -166,6 +314,11 @@ export function withIsolatedPointMarkers(
  * hardcoded 600x400 default instead of the cell's actual (often much smaller) size. Omitted
  * before the cell has been measured, letting Highcharts fall back to its own auto-detection for
  * the very first paint.
+ * @param pointEvents - Where point click / context-menu events look up their handler and point when
+ * they fire; see {@link SparklinePointEventSource}. Omitted when there are no handlers at all, in
+ * which case no event and no pointer cursor are wired. A line, spline or area sparkline also
+ * reports a click anywhere in its plot as one on the point the tooltip shows; see
+ * {@link toPlotClickListener}.
  * @returns Highcharts options for the sparkline, with mouse tracking and a tooltip enabled.
  */
 export function buildSparklineOptions(
@@ -173,10 +326,14 @@ export function buildSparklineOptions(
   chartType: SparklineChartType,
   color: string,
   formatting: SparklineFormatting = {},
-  size?: { width: number; height: number },
+  size?: SparklineSize,
+  pointEvents?: SparklinePointEventSource,
 ): Highcharts.Options {
   const { numberFormatConfig, formatDate, valueTitle, valueColor = color } = formatting;
   const completeNumberFormatConfig = getCompleteNumberFormatConfig(numberFormatConfig);
+  const pointEventsOptions = pointEvents && toPointEventsOptions(pointEvents);
+  const plotClickListener =
+    pointEvents && chartType !== 'column' ? toPlotClickListener(pointEvents) : undefined;
 
   return {
     chart: {
@@ -186,6 +343,7 @@ export function buildSparklineOptions(
       backgroundColor: 'transparent',
       animation: false,
       ...(size && { width: size.width, height: size.height }),
+      ...(plotClickListener && { events: { click: plotClickListener } }),
     },
     title: { text: undefined },
     subtitle: { text: undefined },
@@ -248,6 +406,14 @@ export function buildSparklineOptions(
         enableMouseTracking: true,
         states: { hover: { enabled: true } },
         marker: noMarker,
+        // `contextmenu` is an event of the `@sisense/sisense-charts` build that
+        // `Highcharts.PointEventsOptionsObject` doesn't declare; see `SparklinePointEventsOptions`.
+        // `as const`: a conditional spread loses the contextual type, which would widen the
+        // literal to `string` and fail Highcharts' `CursorValue`.
+        ...(pointEventsOptions && {
+          cursor: 'pointer' as const,
+          point: { events: pointEventsOptions },
+        }),
       },
       area: { fillOpacity: 0.25, lineWidth: 1.5, marker: noMarker },
       line: { lineWidth: 1.5, marker: noMarker },

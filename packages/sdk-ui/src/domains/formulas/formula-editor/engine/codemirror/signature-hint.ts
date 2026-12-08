@@ -17,6 +17,7 @@ import {
   type TooltipView,
 } from '@codemirror/view';
 
+import { readFormulaToken } from '../../core/formula-highlight';
 import { callArguments, callForm, callSpan, splitParams } from '../../core/function-catalog';
 import type { FormulaColumn, FunctionEntry } from '../../types';
 import {
@@ -35,10 +36,18 @@ const setFocused = StateEffect.define<boolean>();
 export const setOtherCard = StateEffect.define<boolean>();
 
 /** Escape closed the typing card: it stays closed until the text changes or the caret leaves the call. */
-const dismissCard = StateEffect.define<null>();
+export const dismissCard = StateEffect.define<null>();
 
 /**
- * Finds the function call that encloses the cursor by walking the text before it.
+ * The user pressed on the typing card's text (`true`), which takes the formula's focus, or the
+ * pointer left the card after it (`false`): the card stays up in between.
+ */
+const holdCard = StateEffect.define<boolean>();
+
+/**
+ * Finds the function call that encloses the cursor by reading the text before it as the editor
+ * colours it: a parenthesis inside a string or a `[…]` token opens and closes nothing —
+ * `RDOUBLE("nchar('(')", …` and `[Cost (USD)]` included.
  *
  * @param before - The document text from its start up to the cursor.
  * @returns The name of the innermost unclosed call, the offset its name starts at and the offset of
@@ -47,26 +56,20 @@ const dismissCard = StateEffect.define<null>();
 export function findEnclosingCall(
   before: string,
 ): { name: string; from: number; open: number } | null {
-  let depth = 0;
-  let i = before.length - 1;
-  for (; i >= 0; i--) {
-    const ch = before[i];
-    // A `[…]` token is a name, whatever it holds: `[Cost (USD)]` opens and closes no call.
-    if (ch === ']' && before.lastIndexOf('[', i) >= 0) i = before.lastIndexOf('[', i);
-    else if (ch === ')') depth++;
-    else if (ch === '(') {
-      if (depth === 0) break;
-      depth--;
-    }
+  const open: { name: string; from: number; open: number }[] = [];
+  // A function's name: the next `(` is its call's, as the tokenizer reads a name only before one.
+  let named: { name: string; from: number } | null = null;
+  for (let pos = 0; pos < before.length; ) {
+    const { kind, end } = readFormulaToken(before, pos);
+    if (kind === 'fn') named = { name: before.slice(pos, end), from: pos };
+    else if (kind === 'paren' && before[pos] === '(') {
+      open.push({ name: named?.name ?? '', from: named?.from ?? pos, open: pos });
+      named = null;
+    } else if (kind === 'paren' && before[pos] === ')') open.pop();
+    pos = end;
   }
-  if (i < 0) return null;
-  // read the identifier immediately before the "("
-  let j = i - 1;
-  while (j >= 0 && /\s/.test(before[j])) j--;
-  const end = j + 1;
-  while (j >= 0 && /[A-Za-z0-9_]/.test(before[j])) j--;
-  const name = before.slice(j + 1, end);
-  return name ? { name, from: j + 1, open: i } : null;
+  const call = open[open.length - 1];
+  return call?.name ? call : null;
 }
 
 /** What the hint reads its functions and columns from, and renders its card with. */
@@ -83,6 +86,8 @@ const hintConfig = Facet.define<HintConfig, HintConfig | null>({
 /** The hint's state: the focus, and the card it shows, at the name of the call it describes. */
 interface HintState {
   focused: boolean;
+  /** The user is at the card's text, the pointer on it: it stays up without the focus. */
+  held: boolean;
   /** The host shows a card of its own over the formula. */
   otherCard: boolean;
   card: { pos: number; spec: FunctionCardSpec } | null;
@@ -139,22 +144,27 @@ const otherCardUp = (state: EditorState, otherCard: boolean) =>
 const hint = StateField.define<HintState>({
   create: () => ({
     focused: false,
+    held: false,
     otherCard: false,
     card: null,
     tooltip: null,
     dismissedAt: null,
   }),
   update(value, tr) {
-    let { focused, otherCard } = value;
+    let { focused, held, otherCard } = value;
     let dismissed = false;
     for (const effect of tr.effects) {
       if (effect.is(setFocused)) focused = effect.value;
       if (effect.is(setOtherCard)) otherCard = effect.value;
       if (effect.is(dismissCard)) dismissed = true;
+      if (effect.is(holdCard)) held = effect.value;
     }
+    // The focus back in the formula ends the hold: a press that selected nothing gives it back.
+    if (focused && !value.focused) held = false;
     if (
       !dismissed &&
       focused === value.focused &&
+      held === value.held &&
       !tr.docChanged &&
       !tr.selection &&
       otherCardUp(tr.state, otherCard) === otherCardUp(tr.startState, value.otherCard)
@@ -165,7 +175,7 @@ const hint = StateField.define<HintState>({
     // Read with or without the focus, so a card Escape closed stays closed across a blur.
     const call = config ? cardAt(tr.state, config) : null;
     // One card at a time: the typing card is back once the other one has gone.
-    const found = focused && !otherCardUp(tr.state, otherCard) ? call : null;
+    const found = (focused || held) && !otherCardUp(tr.state, otherCard) ? call : null;
     // Escape closes the card of the call the caret is in, even one hidden under the pointer's card. It
     // stays closed while the caret moves inside that call and nothing is typed, another card opening
     // and closing over it included.
@@ -175,6 +185,8 @@ const hint = StateField.define<HintState>({
     // One `create` for every card, so CodeMirror keeps the box and the card in it as you type.
     return {
       focused,
+      // A card gone takes its selection with it: no hold is left to bring it back without the focus.
+      held: held && card !== null,
       otherCard,
       card,
       tooltip: card ? { pos: card.pos, create: createCard } : null,
@@ -199,7 +211,13 @@ function createCard(view: EditorView): TooltipView {
   // The field shows a card only with a config, so the host is there.
   const { host } = view.state.facet(hintConfig) as HintConfig;
   return {
-    ...functionCardView(host, specOf(view.state), specOf),
+    ...functionCardView(host, specOf(view.state), specOf, {
+      press: () => view.dispatch({ effects: holdCard.of(true) }),
+      release: (escape) =>
+        view.dispatch({
+          effects: escape ? [holdCard.of(false), dismissCard.of(null)] : holdCard.of(false),
+        }),
+    }),
     getCoords: (pos) => {
       const caret = view.coordsAtPos(view.state.selection.main.head);
       if (!caret) return NOWHERE;
@@ -241,6 +259,8 @@ function syncFocus(view: EditorView) {
  * fits the call so far, the argument the caret is in lit. One card shows at a time: it goes while
  * the suggestions are open — they come first while something is typed — or a card the pointer
  * opened is up, a function's or the host's (see {@link setOtherCard}), and is back once they close.
+ * A press on its text takes the focus off the formula, but the card stays while the pointer is on
+ * it, so its text can be selected and copied; like a hover card, it goes once the pointer leaves.
  *
  * @param getCatalog - Returns the current function catalogue; read whenever the hint is rebuilt, so
  *   it never goes stale.

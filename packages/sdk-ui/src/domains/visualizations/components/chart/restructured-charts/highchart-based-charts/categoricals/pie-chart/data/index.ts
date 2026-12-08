@@ -14,6 +14,10 @@ export const dataTranslators = {
 
   /**
    * Transforms data table to pie chart data.
+   *
+   * @param dataOptions - Internal pie chart data options.
+   * @param dataTable - Query result table.
+   * @returns The categorical chart data the pie slices are built from.
    */
   getChartData: (dataOptions: PieChartDataOptionsInternal, dataTable: DataTable): PieChartData => {
     return getCategoricalChartDataFromTable(dataOptions, dataTable);

@@ -28,6 +28,15 @@ function resolveResultColumnType(column: ResultColumnMetadata): SimpleColumnType
   return isDateMeasure(column) ? 'datetime' : simpleColumnType(column.type);
 }
 
+/**
+ * Converts a JAQL response to query result data: typed columns and rows of cells with numbers
+ * formatted and highlight `blur` flags set.
+ *
+ * @param result - The JAQL response from the server. Its cells are mutated: see
+ * `getQueryResultValues`.
+ * @param metadata - The metadata of the result columns, in response column order.
+ * @returns The columns (name, title and type) and rows of the query result.
+ */
 export const getDataFromQueryResult = (
   result: JaqlResponse,
   metadata: readonly ResultColumnMetadata[],
@@ -36,6 +45,13 @@ export const getDataFromQueryResult = (
   return prepareResultAsColsAndRows(values, metadata);
 };
 
+/**
+ * Builds query result data from rows of data cells and the column metadata.
+ *
+ * @param data - The rows of data cells.
+ * @param metadata - The metadata of the result columns, in data column order.
+ * @returns The columns (name, title and type) and the rows with highlight `blur` flags set.
+ */
 export function prepareResultAsColsAndRows(
   data: DataCell[][],
   metadata: readonly ResultColumnMetadata[],
@@ -95,7 +111,21 @@ export function setCellsBlur(rows: DataCell[][]): Cell[][] {
   });
 }
 
-export function getQueryResultValues({ values = [], metadata = [] }: JaqlResponse): DataCell[][] {
+/**
+ * Reads the rows of cells from a JAQL response.
+ *
+ * A single-row response (e.g. a measures-only query) arrives as a flat array of cells and is
+ * wrapped into one row. A cell in a column with a `format.number` pattern gets its `text`
+ * overwritten with the value formatted by that pattern; this mutates the response cells in place.
+ *
+ * @param response - The JAQL response from the server: its `values` (the rows of cells, or a flat
+ * array of cells for a single row) and its `metadata` (the response columns, carrying the number
+ * formats). Both default to empty arrays when missing.
+ * @returns The rows of data cells, an empty array when the response has no values.
+ */
+export function getQueryResultValues(response: JaqlResponse): DataCell[][] {
+  let { values = [] } = response;
+  const { metadata = [] } = response;
   // fixing measures query result
   if (values[0] && !Array.isArray(values[0])) {
     values = [values as Cell[]];

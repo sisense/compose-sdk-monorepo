@@ -15,6 +15,7 @@ import type {
 } from '@/types';
 
 import type { ChartWidgetConfig } from '../widget/widget-config';
+import type { ChartWidget } from './chart-widget';
 
 export type { ChartWidgetChangeEvent, ChartWidgetDrilldownSelectionsChangedEvent };
 

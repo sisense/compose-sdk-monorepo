@@ -11,6 +11,7 @@ import { Dashboard } from '@/domains/dashboarding/dashboard';
 import * as dashboardModelTranslator from '@/domains/dashboarding/dashboard-model/dashboard-model-translator';
 import type { DashboardId } from '@/domains/dashboarding/dashboard-model/types';
 import { useDashboardModel } from '@/domains/dashboarding/dashboard-model/use-dashboard-model/use-dashboard-model';
+import { SelectionAddsFilterWidgetsProvider } from '@/domains/dashboarding/selection-adds-filter-widgets';
 import type { DashboardConfig, DashboardProps } from '@/domains/dashboarding/types';
 import { withErrorBoundary } from '@/infra/decorators/component-decorators/with-error-boundary';
 import { withTracking } from '@/infra/decorators/component-decorators/with-tracking';
@@ -180,16 +181,23 @@ export const JtdDashboard = withTracking({ componentName: 'JtdDashboard', config
         throw error;
       }
 
+      // A filter widget a selection would add is a change to the layout, discarded with the popup.
       if (shouldLoadDashboard) {
         return (
-          <LoadingOverlay isVisible={isLoading}>
-            {finalDashboardProps && <Dashboard {...finalDashboardProps} config={dashboardConfig} />}
-          </LoadingOverlay>
+          <SelectionAddsFilterWidgetsProvider value={false}>
+            <LoadingOverlay isVisible={isLoading}>
+              {finalDashboardProps && (
+                <Dashboard {...finalDashboardProps} config={dashboardConfig} />
+              )}
+            </LoadingOverlay>
+          </SelectionAddsFilterWidgetsProvider>
         );
       }
 
       return finalDashboardProps ? (
-        <Dashboard {...finalDashboardProps} config={dashboardConfig} />
+        <SelectionAddsFilterWidgetsProvider value={false}>
+          <Dashboard {...finalDashboardProps} config={dashboardConfig} />
+        </SelectionAddsFilterWidgetsProvider>
       ) : null;
     },
   ),

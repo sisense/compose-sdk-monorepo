@@ -235,9 +235,9 @@ describe('kpi - getKpiChartData', () => {
 
       expect(result.value).toBe(310);
       expect(result.sparklinePoints).toEqual([
-        { x: JAN, y: 100 },
-        { x: FEB, y: 120 },
-        { x: MAR, y: 90 },
+        { x: JAN, y: 100, categoryValue: String(JAN) },
+        { x: FEB, y: 120, categoryValue: String(FEB) },
+        { x: MAR, y: 90, categoryValue: String(MAR) },
       ]);
       // valueMode 'total' has no single "current" bucket, so no period caption -- and no
       // category value to identify the headline with either
@@ -271,9 +271,9 @@ describe('kpi - getKpiChartData', () => {
       expect(result.value).toBe(90);
       expect(result.valuePeriodMs).toBe(MAR);
       expect(result.sparklinePoints).toEqual([
-        { x: JAN, y: 100 },
-        { x: FEB, y: 120 },
-        { x: MAR, y: 90 },
+        { x: JAN, y: 100, categoryValue: String(JAN) },
+        { x: FEB, y: 120, categoryValue: String(FEB) },
+        { x: MAR, y: 90, categoryValue: String(MAR) },
       ]);
     });
 
@@ -304,8 +304,8 @@ describe('kpi - getKpiChartData', () => {
       expect(result.value).toBeUndefined();
       expect(result.valuePeriodMs).toBeUndefined();
       expect(result.sparklinePoints).toEqual([
-        { x: JAN, y: 100 },
-        { x: FEB, y: 120 },
+        { x: JAN, y: 100, categoryValue: String(JAN) },
+        { x: FEB, y: 120, categoryValue: String(FEB) },
       ]);
     });
 
@@ -361,8 +361,8 @@ describe('kpi - getKpiChartData', () => {
       const result = getKpiChartData(dataOptions, table);
 
       expect(result.sparklinePoints).toEqual([
-        { x: JAN, y: null },
-        { x: FEB, y: 120 },
+        { x: JAN, y: null, categoryValue: String(JAN) },
+        { x: FEB, y: 120, categoryValue: String(FEB) },
       ]);
     });
   });
@@ -733,9 +733,9 @@ describe('kpi - getKpiChartData', () => {
       const result = getKpiChartData(dataOptions, table);
 
       expect(result.sparklinePoints).toEqual([
-        { x: JAN, y: 100 },
-        { x: FEB, y: null },
-        { x: MAR, y: 90 },
+        { x: JAN, y: 100, categoryValue: String(JAN) },
+        { x: FEB, y: null, categoryValue: String(FEB) },
+        { x: MAR, y: 90, categoryValue: String(MAR) },
       ]);
     });
 
@@ -758,8 +758,8 @@ describe('kpi - getKpiChartData', () => {
       const result = getKpiChartData(dataOptions, table);
 
       expect(result.sparklinePoints).toEqual([
-        { x: 0, y: 120, categoryDisplayValue: 'Male' },
-        { x: 1, y: 90, categoryDisplayValue: 'Female' },
+        { x: 0, y: 120, categoryDisplayValue: 'Male', categoryValue: 'Male' },
+        { x: 1, y: 90, categoryDisplayValue: 'Female', categoryValue: 'Female' },
       ]);
     });
 
@@ -785,8 +785,8 @@ describe('kpi - getKpiChartData', () => {
       const result = getKpiChartData(dataOptions, table);
 
       expect(result.sparklinePoints).toEqual([
-        { x: 0, y: 120, categoryDisplayValue: '6' },
-        { x: 1, y: 90, categoryDisplayValue: '7' },
+        { x: 0, y: 120, categoryDisplayValue: '6', categoryValue: '6' },
+        { x: 1, y: 90, categoryDisplayValue: '7', categoryValue: '7' },
       ]);
     });
 
@@ -813,9 +813,9 @@ describe('kpi - getKpiChartData', () => {
         });
 
         expect(getKpiChartData(dataOptions, monthsTable).sparklinePoints).toEqual([
-          { x: JAN, y: 100 },
-          { x: FEB, y: null },
-          { x: MAY, y: 90 },
+          { x: JAN, y: 100, categoryValue: String(JAN) },
+          { x: FEB, y: null, categoryValue: String(FEB) },
+          { x: MAY, y: 90, categoryValue: String(MAY) },
         ]);
       });
 
@@ -826,11 +826,11 @@ describe('kpi - getKpiChartData', () => {
         });
 
         expect(getKpiChartData(dataOptions, monthsTable).sparklinePoints).toEqual([
-          { x: JAN, y: 100 },
-          { x: FEB, y: 0 },
+          { x: JAN, y: 100, categoryValue: String(JAN) },
+          { x: FEB, y: 0, categoryValue: String(FEB) },
           { x: MAR, y: 0 },
           { x: APR, y: 0 },
-          { x: MAY, y: 90 },
+          { x: MAY, y: 90, categoryValue: String(MAY) },
         ]);
       });
 
@@ -885,8 +885,8 @@ describe('kpi - getKpiChartData', () => {
         );
 
         expect(getKpiChartData(dataOptions, table).sparklinePoints).toEqual([
-          { x: 0, y: 0, categoryDisplayValue: 'Male' },
-          { x: 1, y: 90, categoryDisplayValue: 'Female' },
+          { x: 0, y: 0, categoryDisplayValue: 'Male', categoryValue: 'Male' },
+          { x: 1, y: 90, categoryDisplayValue: 'Female', categoryValue: 'Female' },
         ]);
       });
     });
@@ -896,6 +896,75 @@ describe('kpi - getKpiChartData', () => {
       const table = makeTable([{ name: revenue.name, type: 'number' }], [[100]]);
 
       expect(getKpiChartData(dataOptions, table).sparklinePoints).toBeUndefined();
+    });
+  });
+
+  describe('sparkline point category values', () => {
+    it("carries each date bucket's unparsed category value", () => {
+      const dataOptions = translateKpiChartDataOptions({
+        value: revenue,
+        category: DM.Commerce.Date.Months,
+      });
+      const table = makeTable(
+        [
+          { name: DM.Commerce.Date.Months.name, type: 'datetime' },
+          { name: revenue.name, type: 'number' },
+        ],
+        [
+          [{ value: JAN, displayValue: '2026-01-01T00:00:00' }, 100],
+          [{ value: FEB, displayValue: '2026-02-01T00:00:00' }, 120],
+        ],
+      );
+
+      expect(getKpiChartData(dataOptions, table).sparklinePoints).toEqual([
+        { x: JAN, y: 100, categoryValue: '2026-01-01T00:00:00' },
+        { x: FEB, y: 120, categoryValue: '2026-02-01T00:00:00' },
+      ]);
+    });
+
+    it("carries each non-date bucket's category value next to its display text", () => {
+      const dataOptions = translateKpiChartDataOptions({
+        value: revenue,
+        category: DM.Commerce.Gender,
+      });
+      const table = makeTable(
+        [
+          { name: DM.Commerce.Gender.name, type: 'text' },
+          { name: revenue.name, type: 'number' },
+        ],
+        [
+          ['Female', 100],
+          ['Male', 120],
+        ],
+      );
+
+      expect(getKpiChartData(dataOptions, table).sparklinePoints).toEqual([
+        { x: 0, y: 100, categoryDisplayValue: 'Female', categoryValue: 'Female' },
+        { x: 1, y: 120, categoryDisplayValue: 'Male', categoryValue: 'Male' },
+      ]);
+    });
+
+    it("gives a zero-filled bucket its date as category value, in its neighbors' form", () => {
+      const dataOptions = translateKpiChartDataOptions({
+        value: { column: revenue, treatNullDataAsZeros: true },
+        category: DM.Commerce.Date.Months,
+      });
+      const table = makeTable(
+        [
+          { name: DM.Commerce.Date.Months.name, type: 'datetime' },
+          { name: revenue.name, type: 'number' },
+        ],
+        [
+          [{ value: JAN, displayValue: '2026-01-01T00:00:00' }, 100],
+          [{ value: MAR, displayValue: '2026-03-01T00:00:00' }, 90],
+        ],
+      );
+
+      expect(getKpiChartData(dataOptions, table).sparklinePoints).toEqual([
+        { x: JAN, y: 100, categoryValue: '2026-01-01T00:00:00' },
+        { x: FEB, y: 0, categoryValue: '2026-02-01T00:00:00' },
+        { x: MAR, y: 90, categoryValue: '2026-03-01T00:00:00' },
+      ]);
     });
   });
 

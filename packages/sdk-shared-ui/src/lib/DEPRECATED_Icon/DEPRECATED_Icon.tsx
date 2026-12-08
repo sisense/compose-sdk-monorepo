@@ -5,6 +5,10 @@ import classNames from 'classnames';
 
 import styles from './DEPRECATED_Icon.module.scss';
 
+/**
+ * Props of `DEPRECATED_Icon`: the sprite symbol `name`, an optional `hoverSuffix` appended to the
+ * name while hovered, handlers, and native `span` attributes.
+ */
 // eslint-disable-next-line @typescript-eslint/naming-convention
 export type DEPRECATED_IconProps = {
   className?: string;
@@ -21,6 +25,14 @@ export type DEPRECATED_IconProps = {
 
 const noop = () => {};
 
+/**
+ * Renders the legacy styleguide icon: a `span` with an SVG that references the sprite symbol
+ * `name`. Only two symbols are defined inline; the others must come from a sprite on the page.
+ * While hovered and enabled, it shows the symbol named `name + hoverSuffix` instead.
+ *
+ * @param props - The symbol name, hover suffix, handlers and native `span` attributes.
+ * @returns The icon element.
+ */
 // eslint-disable-next-line @typescript-eslint/naming-convention
 const DEPRECATED_Icon = (props: DEPRECATED_IconProps) => {
   const [isHovered, setIsHovered] = useState(false);

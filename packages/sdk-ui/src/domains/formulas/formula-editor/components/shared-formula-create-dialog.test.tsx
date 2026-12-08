@@ -93,8 +93,6 @@ vi.mock('../hooks/use-shared-formulas-enabled', () => ({
   },
 }));
 
-vi.setConfig({ testTimeout: 15_000 });
-
 const ecommerce: DataSourceInfo = { title: 'Sample ECommerce', type: 'elasticube' };
 const oracle: DataSourceInfo = { title: 'OracleLive', type: 'live' };
 

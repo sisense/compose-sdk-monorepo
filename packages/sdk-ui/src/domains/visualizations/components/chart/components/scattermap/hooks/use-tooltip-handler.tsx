@@ -21,6 +21,9 @@ import { createScattermapTooltip, TooltipShowDetails } from '../utils/tooltip.js
 const TOOLTIP_DETAILS_LOADING_MINIMAL_DELAY = 600;
 const TOOLTIP_DETAILS_QUERY_COUNT = 11;
 
+/**
+ * Tooltip content for a location.
+ */
 export type TooltipOptions = {
   content: string;
   postponedContent?: Promise<string>;
@@ -28,15 +31,30 @@ export type TooltipOptions = {
 
 type TooltipHandler = (location: ScattermapChartLocation) => TooltipOptions;
 
-export const useTooltipHandler = ({
-  dataOptions,
-  dataSource,
-  filters = [],
-}: {
+/** Input of {@link useTooltipHandler}. */
+type UseTooltipHandlerOptions = {
+  /** The chart's internal data options. */
   dataOptions: ScattermapChartDataOptionsInternal;
+  /**
+   * The data source a non-measure `details` query runs against; without it, `details` is not shown.
+   */
   dataSource: DataSource | null;
+  /** The chart's filters, applied to the `details` query along with the location's own filters. */
   filters?: Filter[];
-}): TooltipHandler => {
+};
+
+/**
+ * Returns a handler that builds a location's tooltip.
+ *
+ * A measure `details` value is shown at once. A dimension `details` is queried (up to 11 members,
+ * filtered to the location) and the handler returns a loading tooltip plus `postponedContent`,
+ * which resolves no sooner than 600 ms.
+ *
+ * @param options - The data options, data source and filters.
+ * @returns The tooltip handler.
+ */
+export const useTooltipHandler = (options: UseTooltipHandlerOptions): TooltipHandler => {
+  const { dataOptions, dataSource, filters = [] } = options;
   const { app } = useSisenseContext();
 
   const loadTooltipDetails = useCallback(

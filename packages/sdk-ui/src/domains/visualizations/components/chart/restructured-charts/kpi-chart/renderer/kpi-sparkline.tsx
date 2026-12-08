@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import Highcharts from '@sisense/sisense-charts';
 import HighchartsReact from 'highcharts-react-official';
@@ -7,7 +7,12 @@ import { useDateFormatter } from '@/shared/hooks/useDateFormatter.js';
 import type { NumberFormatConfig } from '@/types.js';
 
 import { SparklineArea } from './kpi-card-styles.js';
-import type { SparklineChartType, SparklinePoint } from './sparkline-options.js';
+import type {
+  SparklineChartType,
+  SparklinePoint,
+  SparklinePointEventHandler,
+  SparklinePointEventSource,
+} from './sparkline-options.js';
 import { buildSparklineOptions } from './sparkline-options.js';
 import { useElementSize } from './use-element-size.js';
 
@@ -32,7 +37,7 @@ export type KpiSparklineProps = {
   /**
    * Date format for the tooltip's category value, taken from the category data option's
    * `dateFormat`. Falls back to {@link DEFAULT_TOOLTIP_DATE_FORMAT} when unset. Ignored unless
-   * {@link isDateCategory} is set.
+   * `isDateCategory` is set.
    */
   dateFormat?: string;
   /**
@@ -43,10 +48,47 @@ export type KpiSparklineProps = {
   /**
    * Color of the tooltip's value, defaulting to `color`. The theme accent belongs here: `color` is
    * dimmed or flipped to white for contrast against the card, which the tooltip's own white body
-   * doesn't share -- see {@link SparklineFormatting.valueColor}.
+   * doesn't share -- see `SparklineFormatting.valueColor`.
    */
   tooltipValueColor?: string;
+  /**
+   * Called when a sparkline point is clicked, with the point as drawn. Point events (and a pointer
+   * cursor over the points) are wired only when this or `onPointContextMenu` is given.
+   */
+  onPointClick?: SparklinePointEventHandler;
+  /** Called when a sparkline point is right-clicked, with the point as drawn. */
+  onPointContextMenu?: SparklinePointEventHandler;
 };
+
+/** What a sparkline point event is resolved against: the points and handlers of the latest render. */
+type LatestPointEventTargets = Pick<
+  KpiSparklineProps,
+  'points' | 'onPointClick' | 'onPointContextMenu'
+>;
+
+/**
+ * Creates a {@link SparklinePointEventSource} that resolves every event against the targets last
+ * passed to `update`, so listeners built from any earlier options keep reporting current data to
+ * current handlers.
+ *
+ * @param initial - The targets to resolve against until the first `update`.
+ * @returns The event source, and the function that replaces its targets.
+ */
+function createLatestPointEventSource(initial: LatestPointEventTargets): {
+  source: SparklinePointEventSource;
+  update: (latest: LatestPointEventTargets) => void;
+} {
+  let latest = initial;
+  return {
+    source: {
+      handlerFor: (type) => (type === 'click' ? latest.onPointClick : latest.onPointContextMenu),
+      pointAt: (index) => latest.points[index],
+    },
+    update: (next) => {
+      latest = next;
+    },
+  };
+}
 
 /**
  * Tooltip date format used when the category data option carries no `dateFormat` of its own.
@@ -63,20 +105,37 @@ const DEFAULT_TOOLTIP_DATE_FORMAT = 'MMM d, yyyy';
  * {@link useElementSize}'s `ResizeObserver`), re-applied whenever the cell resizes -- see
  * {@link buildSparklineOptions}'s `size` param for why this is needed instead of relying on
  * Highcharts' own container auto-detection.
+ *
+ * @param props - The {@link KpiSparklineProps} of the sparkline.
+ * @returns The sparkline area.
  */
-export function KpiSparkline({
-  points,
-  chartType,
-  color,
-  numberFormatConfig,
-  isDateCategory = false,
-  dateFormat,
-  valueTitle,
-  tooltipValueColor,
-}: KpiSparklineProps) {
+export function KpiSparkline(props: KpiSparklineProps) {
+  const {
+    points,
+    chartType,
+    color,
+    numberFormatConfig,
+    isDateCategory = false,
+    dateFormat,
+    valueTitle,
+    tooltipValueColor,
+    onPointClick,
+    onPointContextMenu,
+  } = props;
   const dateFormatter = useDateFormatter();
   const areaRef = useRef<HTMLDivElement>(null);
   const { width, height } = useElementSize(areaRef);
+
+  // The latest points and handlers, for listeners Highcharts may have adopted from an earlier
+  // options build (see `SparklinePointEventSource`). Written after each commit, never during
+  // render, so they are current before any pointer event can reach a listener.
+  const [pointEvents] = useState(() =>
+    createLatestPointEventSource({ points, onPointClick, onPointContextMenu }),
+  );
+  useLayoutEffect(() => {
+    pointEvents.update({ points, onPointClick, onPointContextMenu });
+  }, [pointEvents, points, onPointClick, onPointContextMenu]);
+  const hasPointEvents = !!onPointClick || !!onPointContextMenu;
 
   const options = useMemo(
     () =>
@@ -98,6 +157,7 @@ export function KpiSparkline({
         // Not yet measured (0x0) -- omit the size and let Highcharts auto-detect for the very
         // first paint rather than explicitly sizing it to nothing.
         width > 0 && height > 0 ? { width, height } : undefined,
+        hasPointEvents ? pointEvents.source : undefined,
       ),
     [
       points,
@@ -111,12 +171,20 @@ export function KpiSparkline({
       dateFormatter,
       width,
       height,
+      hasPointEvents,
+      pointEvents,
     ],
   );
 
   return (
     <SparklineArea ref={areaRef} data-kpi-area="sparkline" aria-hidden="true">
       <HighchartsReact
+        // A fresh chart whenever point events are switched on or off: a point that fired an event
+        // while none were wired has adopted its (empty) listeners for good, and would never report
+        // a handler added afterwards. The chart type is part of the key too: only line, spline and
+        // area charts carry a chart-level click listener, and Highcharts never unregisters it on
+        // an in-place switch to column, where a gap click would still fire a point event.
+        key={`${chartType}-${hasPointEvents ? 'with' : 'without'}-point-events`}
         highcharts={Highcharts}
         options={options}
         containerProps={{ style: { width: '100%', height: '100%' } }}

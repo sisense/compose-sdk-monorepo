@@ -19,13 +19,6 @@ vi.mock('./use-date-mask', () => ({
   useDateMask: () => ({ mask: DEFAULT_DATE_MASK, locale: 'en-US' }),
 }));
 
-/*
- * Each test drives a large, heavily styled tree through several user interactions, a few hundred
- * ms locally but several times that on a busy CI runner. The tests are kept cheap; this is the
- * backstop against the default 5s limit.
- */
-vi.setConfig({ testTimeout: 15_000 });
-
 const years = new DimensionalLevelAttribute(
   'Years',
   '[Commerce.Date (Calendar)]',

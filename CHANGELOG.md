@@ -1,5 +1,35 @@
 # Changelog
 
+## [2.42.0] - 2026-12-08
+
+### Added
+- Add "Update on Every Change" support to the dashboard filters panel (beta):
+  - Add `filtersPanel.updateOnEveryChange` option to `DashboardConfig` to hold filter changes until the user applies them
+  - Add `filtersPanel.actions.toggleUpdateOnEveryChange` option to show the "Update on Every Change" switch in the panel
+  - Add `filtersPanel/pendingChanges/changed` and `filtersPanel/updateOnEveryChange/changed` events to `Dashboard` `onChange`
+- Support clicks on `KpiChart` sparkline points in `onDataPointClick` and `onDataPointContextMenu`
+- Support date levels on datetime calculated dimensions via the new `level` parameter of `attributeFactory.customFormula`
+- Add a summary of the edited filter to the filter editor footer
+
+### Changed
+- Filter fixes:
+  - Fix `filterFactory.isEmpty` and `filterFactory.isNotEmpty` failing on numeric attributes
+  - Fix date range filters losing their exclusive bounds when serialized and restored
+  - Fix a dashboard filter on a calculated dimension filtering highlight-mode widgets instead of highlighting them
+  - Fix pivot clicks on calculated dimension rows highlighting the wrong rows
+  - Fix the filter editor showing the multi-select toggle for condition, range and relative filters
+  - Improve filter editor member lists to show deactivated members checked and dimmed
+- Fix measures with population standard deviation, population variance or mode aggregations being calculated as sums
+- Fix charts ignoring the sort of a category attribute
+- Fix charts keeping stale data when a measure is replaced by one with the same title
+- Fix charts failing to render when a data cell holds `null` data
+- Fix labels of hour and minute date levels showing the time without the date
+- Fix widgets saved to a Fusion dashboard showing numbers in a different format
+- Fix chart and pivot widgets showing an empty error box when Narrative is turned off for the user
+- Fix the dashboard narrative widget staying on its loading placeholder under React StrictMode
+- Improve formula editor with translated functions, named-argument function syntax and width-based formatting (internal testing)
+
+
 ## [2.41.0] - 2026-11-24
 
 ### Added

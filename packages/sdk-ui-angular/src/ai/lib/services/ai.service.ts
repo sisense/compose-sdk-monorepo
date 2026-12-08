@@ -1,5 +1,6 @@
 import { Inject, Injectable, InjectionToken, Optional } from '@angular/core';
 import { SisenseContextService, TrackableService, type WidgetProps } from '@sisense/sdk-ui-angular';
+import type { QueryService, SdkUiModule, SisenseContextConfig } from '@sisense/sdk-ui-angular';
 import type {
   AiContextProviderProps,
   GetNlgInsightsResponse,
@@ -16,6 +17,8 @@ import {
   prepareGetNlqResultPayload,
   widgetComposer,
 } from '@sisense/sdk-ui-preact/ai';
+
+import type { SdkAiModule } from '../sdk-ai.module';
 
 /** @public */
 export interface AiContextConfig extends Omit<AiContextProviderProps, 'children'> {}
@@ -89,7 +92,12 @@ export class AiService {
     @Optional() @Inject(AI_CONTEXT_CONFIG_TOKEN) private aiContextConfig?: AiContextConfig,
   ) {}
 
-  /** @internal */
+  /**
+   * Creates a client for the Sisense AI chat REST API, bound to the current Sisense app.
+   *
+   * @returns A promise of the API client, resolved once the Sisense app is ready.
+   * @internal
+   */
   getApi(): Promise<ChatRestApi> {
     return this.sisenseContextService
       .getApp()

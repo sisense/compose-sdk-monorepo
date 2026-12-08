@@ -40,6 +40,17 @@ const DEFAULT_TREEMAP_OPTIONS: HighchartsOptionsInternal = {
   series: [],
 };
 
+/**
+ * Builds the Highcharts options of a treemap chart: one treemap series, named after the first
+ * measure, with its points and levels, plus the tooltip.
+ *
+ * @param chartData - The categorical chart data.
+ * @param dataOptions - The categorical data options.
+ * @param designOptions - The treemap design options, for the levels and the tooltip.
+ * @param translate - Translation function for the tooltip labels.
+ * @param themeSettings - The theme, for the palette and the label font. Optional.
+ * @returns The Highcharts options of the chart.
+ */
 export function prepareTreemapOptions(
   chartData: CategoricalChartData,
   dataOptions: CategoricalChartDataOptionsInternal,

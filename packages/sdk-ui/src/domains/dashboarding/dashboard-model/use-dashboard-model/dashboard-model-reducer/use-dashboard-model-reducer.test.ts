@@ -237,6 +237,22 @@ describe('dashboardReducer', () => {
     });
   });
 
+  describe('UPDATE_ON_EVERY_CHANGE_UPDATE', () => {
+    it("should set the setting and keep the dashboard's other settings", () => {
+      const model = { ...baseModel, settings: { useAcceleration: true } };
+
+      const result = dashboardReducer(model, {
+        type: UseDashboardModelActionType.UPDATE_ON_EVERY_CHANGE_UPDATE,
+        payload: false,
+      });
+
+      expect(result).toEqual({
+        ...model,
+        settings: { useAcceleration: true, autoUpdateOnFiltersChange: false },
+      });
+    });
+  });
+
   describe('WIDGETS_DELETE', () => {
     it('should remove widgets by oid', () => {
       const widget1 = createWidgetModel('w1');

@@ -327,7 +327,8 @@ export interface DataPanelConfig {
    * `'hierarchyLevel'`: the selection input holds the levels of one hierarchy, so the clicked
    * level selects and every other level is cleared. `'identifyingPath'`: a point is identified by
    * the full path of its selection inputs when it carries a measure entry, and by the deepest
-   * entry of each of them when it does not.
+   * entry of each of them when it does not. A click whose identifying entries include a
+   * calculated dimension selects nothing.
    *
    * A host ignores a value it does not know and reads the widget type as `'items'`, so a later
    * version can add a mode without breaking it.

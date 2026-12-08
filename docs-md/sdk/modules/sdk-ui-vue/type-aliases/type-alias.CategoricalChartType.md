@@ -6,4 +6,4 @@ title: CategoricalChartType
 
 > **CategoricalChartType**: `"funnel" | "pie" | "sunburst" | "treemap"`
 
-Categorical family of chart types
+Categorical family of chart types.

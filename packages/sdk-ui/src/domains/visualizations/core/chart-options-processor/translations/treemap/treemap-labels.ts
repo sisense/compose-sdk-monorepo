@@ -65,6 +65,21 @@ treemapPrototype.squarifiedWithTopSpacing = function (
     : result;
 };
 
+/**
+ * Builds the Highcharts `levels` of the treemap series, one per category level (up to three).
+ *
+ * Level 1 uses the custom `squarifiedWithTopSpacing` layout, which reserves room for a header
+ * label on top of each first-level rectangle. With a single category, level 1 uses the `strip`
+ * layout and the level 2 labels instead. A colored category adds a brightness variation to
+ * levels 2 and 3.
+ *
+ * @param dataOptions - The categorical data options: the number of categories and which of them
+ *   is colored.
+ * @param chartDesignOptions - The treemap design options: per-level category label visibility and
+ *   series labels (one setting for all levels, or an array with one per level).
+ * @param themeSettings - The theme, whose font family the labels use. Optional.
+ * @returns The three level options.
+ */
 export function prepareTreemapLevels(
   dataOptions: CategoricalChartDataOptionsInternal,
   chartDesignOptions: TreemapChartDesignOptions,
@@ -123,6 +138,17 @@ export function prepareTreemapLevels(
   return levels;
 }
 
+/**
+ * Creates the data labels formatter of one treemap level. A label shows the point name between
+ * the series labels' prefix and suffix, and is hidden when the rectangle is too small for it.
+ * First-level rectangles of a multi-level treemap get a header label on a background bar; other
+ * labels are white or dark depending on the rectangle color, unless a text color is set.
+ *
+ * @param level - The zero-based level index, used to pick the entry of an array `seriesLabels`.
+ * @param seriesLabels - The treemap series labels: one setting for all levels, or one per level.
+ * @returns A Highcharts `dataLabels.formatter` that returns the label HTML, or an empty string
+ *   when the label does not fit.
+ */
 export function prepareTreemapLabelFormatter(level: number, seriesLabels: TreemapSeriesLabels) {
   const seriesLabelsOptions = Array.isArray(seriesLabels) ? seriesLabels[level] : seriesLabels;
   const {

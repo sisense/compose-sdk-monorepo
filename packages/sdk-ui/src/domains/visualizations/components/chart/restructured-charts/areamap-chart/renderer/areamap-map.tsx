@@ -24,20 +24,29 @@ import { createFeatureStylesDictionary } from './feature-styles-dictionary.js';
 // This is a known Webpack/module issue: https://github.com/kartena/Proj4Leaflet/pull/147
 const Proj4CRS = (proj4 as unknown as { CRS: typeof Leaflet.Proj.CRS }).CRS;
 
+/** Props of {@link AreamapMap}. */
 export type AreamapProps = {
+  /** The map's areas. */
   geoJson: GeoJsonFeatureCollection;
+  /** The data of each area, with its fill color. */
   geoData: GeoDataElement[];
+  /** The value title shown in the tooltip, and the area click handler. */
   dataOptions: {
     originalValueTitle: string;
     onAreaClick?: (geoDataElement: GeoDataElement, clickEvent: MouseEvent) => void;
   };
+  /** The map type, which picks the projection. */
   mapType: AreamapType;
 };
 
 /**
  * Component that renders a map with areas (countries or states) for using in Areamap chart.
+ *
+ * @param props - The GeoJSON, the geo data, the tooltip title and click handler, and the map type.
+ * @returns The map container.
  */
-export const AreamapMap: React.FC<AreamapProps> = ({ geoJson, geoData, dataOptions, mapType }) => {
+export const AreamapMap: React.FC<AreamapProps> = (props) => {
+  const { geoJson, geoData, dataOptions, mapType } = props;
   const { themeSettings } = useThemeContext();
   const mapContainer = useRef<HTMLDivElement | null>(null);
   const mapInstance = useRef<Leaflet.Map | null>(null);
@@ -195,6 +204,11 @@ function createMap(element: HTMLElement, mapType: AreamapType): Leaflet.Map {
 
 /**
  * Remove Antarctica from world map if there is no data for it.
+ *
+ * @param geoJson - The map's GeoJSON.
+ * @param featureStylesDictionary - The drawing info of each feature, which says whether Antarctica
+ *   has data.
+ * @returns The GeoJSON without the `ATA` feature, or as it was when Antarctica has data.
  */
 function excludeUselessAntarcticaFromGeoJson(
   geoJson: GeoJsonFeatureCollection,

@@ -16,6 +16,19 @@ import { getPivotDataOptionByJaqlIndex } from '../utils';
 const DEFAULT_MIN_COLOR = '#000000';
 const DEFAULT_MAX_COLOR = '#ffffff';
 
+/**
+ * Creates the pivot data-cell formatter that applies the conditional background color and the
+ * data-bar color of each measure.
+ *
+ * The returned formatter mutates the cell: it merges `backgroundColor` / `databarColor` into
+ * `cell.style`, and for range (`Relative`) coloring stores the interpolator setup on `cell.store`
+ * so the pivot renderer can color the cell against the column's min/max. Subtotal and grand-total
+ * cells are left uncolored, and a date measure keeps only static colors.
+ *
+ * @param dataOptions - The pivot data options, used to find the measure behind each cell.
+ * @param themeSettings - The theme; its first variant color seeds the default range colors.
+ * @returns A data-cell formatter, run on the data service's cell-format event.
+ */
 export function createDataCellColorFormatter(
   dataOptions: PivotTableDataOptions,
   themeSettings: CompleteThemeSettingsInternal,

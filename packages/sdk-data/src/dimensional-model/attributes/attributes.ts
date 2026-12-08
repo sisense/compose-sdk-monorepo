@@ -1,3 +1,5 @@
+import omit from 'lodash-es/omit.js';
+
 import {
   asCalculatedDimensionContextEntry,
   createDimensionalElementFromJaql,
@@ -11,11 +13,18 @@ import {
 } from '../base.js';
 import { stringifyHelper } from '../compose-code-utils.js';
 import { DATA_MODEL_MODULE_NAME } from '../consts.js';
+import type { createDateDimension, createDimension } from '../dimensions/dimensions.js';
 import { create } from '../factory.js';
 import type { Attribute, AttributeContext, DateLevelJaql, LevelAttribute } from '../interfaces.js';
 import { simpleColumnType } from '../simple-column-types.js';
 import type { AnyObject, DateLevel, JaqlDataSource, JSONObject } from '../types.js';
-import { CALCULATED_DIMENSION_JAQL_TYPE, DateLevels, MetadataTypes, Sort } from '../types.js';
+import {
+  CALCULATED_DIMENSION_JAQL_TYPE,
+  DateLevels,
+  isCalculatedAttributeDateLevel,
+  MetadataTypes,
+  Sort,
+} from '../types.js';
 import {
   getLevelIdSuffix,
   getLevelMaskKey,
@@ -26,6 +35,10 @@ import {
 } from './date-level-jaql.js';
 
 /**
+ * Maps a data-source column type name to the JAQL `datatype` of an attribute.
+ *
+ * @param datatype - Column type name as reported by the data source.
+ * @returns `numeric`, `datetime`, `text` or `boolean`; unrecognized types fall back to `text`.
  * @internal
  */
 export const jaqlSimpleColumnType = (datatype: string) =>
@@ -92,6 +105,8 @@ export class DimensionalAttribute extends DimensionalElement implements Attribut
 
   /**
    * Gets the element's ID.
+   *
+   * @returns The attribute's expression, e.g. `[Commerce.Revenue]`.
    */
   get id(): string {
     return this.expression;
@@ -132,6 +147,8 @@ export class DimensionalAttribute extends DimensionalElement implements Attribut
    * Gets the JAQL representation of this instance.
    *
    * @param nested - Defines whether the JAQL is nested within parent JAQL statement or a root JAQL element.
+   * @returns With `nested` set to `true`, the inner JAQL object (`dim`, `datatype`, `title`, `sort`);
+   *   otherwise the `{ jaql }` element, plus `panel` when set.
    */
   jaql(nested?: boolean): any {
     const result = {
@@ -154,6 +171,9 @@ export class DimensionalAttribute extends DimensionalElement implements Attribut
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns The base element JSON plus `expression`, and `sort`, `panel`, `indexed` and `merged`
+   *   when set.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -181,6 +201,11 @@ export class DimensionalAttribute extends DimensionalElement implements Attribut
 }
 
 /**
+ * Checks whether the given value is a {@link DimensionalAttribute}.
+ *
+ * @param v - The value to check.
+ * @returns `true` when the value's `__serializable` marker is `'DimensionalAttribute'`; `false`
+ *   for subclasses such as {@link DimensionalLevelAttribute}, whose marker differs.
  * @internal
  */
 export const isDimensionalAttribute = (v: AnyObject): v is DimensionalAttribute => {
@@ -251,6 +276,8 @@ export class DimensionalLevelAttribute extends DimensionalAttribute implements L
 
   /**
    * Gets the element's ID.
+   *
+   * @returns The expression followed by the level suffix, e.g. `[Commerce.Date]_years`.
    */
   get id(): string {
     return `${this.expression}${getLevelIdSuffix(this.translateGranularityToJaql())}`;
@@ -345,6 +372,8 @@ export class DimensionalLevelAttribute extends DimensionalAttribute implements L
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns The attribute JSON plus `granularity`, and `format` when set.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -361,6 +390,8 @@ export class DimensionalLevelAttribute extends DimensionalAttribute implements L
    * Gets the JAQL representation of this instance.
    *
    * @param nested - Defines whether the JAQL is nested within parent JAQL statement or a root JAQL element.
+   * @returns With `nested` set to `true`, the inner JAQL object (`dim`, `datatype`, level fields,
+   *   `sort`); otherwise the `{ jaql }` element, plus `panel` and the level's `format.mask` when set.
    */
   jaql(nested?: boolean): any {
     const r = {
@@ -390,6 +421,9 @@ export class DimensionalLevelAttribute extends DimensionalAttribute implements L
 
   /**
    * Obtain the JAQL representation of the level that depends on the granularity.
+   *
+   * @returns The JAQL level fields (`level`, or `dateTimeLevel`/`dateTimePart` with `bucket`) for
+   *   this attribute's granularity.
    */
   translateGranularityToJaql(): DateLevelJaql {
     return translateGranularityToJaql(this.granularity);
@@ -437,6 +471,10 @@ export class DimensionalLevelAttribute extends DimensionalAttribute implements L
 }
 
 /**
+ * Checks whether the given value is a {@link DimensionalLevelAttribute}.
+ *
+ * @param v - The value to check.
+ * @returns `true` when the value's `__serializable` marker is `'DimensionalLevelAttribute'`.
  * @internal
  */
 export const isDimensionalLevelAttribute = (v: AnyObject): v is DimensionalLevelAttribute => {
@@ -449,6 +487,41 @@ export const isDimensionalLevelAttribute = (v: AnyObject): v is DimensionalLevel
  * calendar dimension needs an explicit table/column reference to stay resolvable.
  */
 const CALENDAR_DIM_SUFFIX = '(Calendar)';
+
+/** The JAQL fields that read a date at a granularity rather than as its raw value. */
+const DATE_GRANULARITY_KEYS: readonly string[] = ['level', 'dateTimeLevel', 'bucket'];
+
+/**
+ * A calculated dimension's context entry as its formula reads it: a date as the raw column value.
+ *
+ * A date entry otherwise carries a granularity (e.g. `level: 'years'`, a date dimension's implicit
+ * default when no granularity is chosen), which truncates the date before the formula runs and
+ * silently changes the result, diverging from the Sisense UI, which references the raw column. So,
+ * matching the UI, the granularity is dropped.
+ *
+ * A calendar date dimension (`[Table.Column (Calendar)]`) only resolves when the JAQL gives it
+ * either a level or an explicit `table`/`column`, so the raw `table`/`column` reference is added in
+ * the level's place, the way the UI does. A calendar dimension that arrives with no granularity at
+ * all, as a raw date operand is rebuilt when a Fusion widget or filter is translated, gets it too,
+ * so the dimension is described the same way whichever path built it.
+ *
+ * @param entry - A context entry's JAQL, as its element's `jaql(true)` returns it, or a raw context
+ *   value.
+ * @returns A copy of a date entry without its granularity and with the `table` and `column` its
+ *   `dim` names; any other entry as it is, non-date entries carrying no granularity keys.
+ * @internal
+ */
+export function asRawColumnJaql<T>(entry: T): T | Record<string, unknown> {
+  if (typeof entry !== 'object' || entry === null) return entry;
+  const dim = 'dim' in entry ? entry.dim : undefined;
+  const hasDateGranularity = DATE_GRANULARITY_KEYS.some((key) => key in entry);
+  const isCalendarDim = typeof dim === 'string' && dim.includes(CALENDAR_DIM_SUFFIX);
+  if (!hasDateGranularity && !isCalendarDim) return entry;
+  return {
+    ...omit(entry, DATE_GRANULARITY_KEYS),
+    ...(typeof dim === 'string' ? parseExpression(dim) : {}),
+  };
+}
 
 /**
  * Represents a Calculated Attribute (a calculated dimension) in a Dimensional Model.
@@ -540,6 +613,8 @@ export class DimensionalCalculatedAttribute extends DimensionalElement implement
 
   /**
    * Gets the element's ID.
+   *
+   * @returns The calculated attribute's formula.
    */
   get id(): string {
     return this.expression;
@@ -579,6 +654,9 @@ export class DimensionalCalculatedAttribute extends DimensionalElement implement
 
   /**
    * Gets a serializable representation of the element.
+   *
+   * @returns The base element JSON plus `expression` and the serialized `context`, and `sort`,
+   *   `datatype`, `panel`, `indexed` and `merged` when set.
    */
   serialize(): JSONObject {
     const result = super.serialize();
@@ -620,53 +698,18 @@ export class DimensionalCalculatedAttribute extends DimensionalElement implement
    * Gets the JAQL representation of this instance.
    *
    * @param nested - Defines whether the JAQL is nested within parent JAQL statement or a root JAQL element.
+   * @returns With `nested` set to `true`, the inner `calculated_dimension` JAQL object (`formula`,
+   *   `context`, `datatype`, `sort`); otherwise the `{ jaql }` element, plus `panel` when set. Date
+   *   granularity is stripped from the context entries so the formula runs on raw column values.
    */
   jaql(nested?: boolean): any {
     const context: Record<string, any> = {};
     Object.getOwnPropertyNames(this.context).forEach((key) => {
       const value = this.context[key];
-      let entry = value && typeof value.jaql === 'function' ? value.jaql(true) : value;
-
-      // A calculated-dimension formula must operate on the raw column value. A date attribute in
-      // the context otherwise serializes with a level (e.g. `level: 'years'` — the implicit default
-      // when no granularity is chosen), which truncates the date before the formula runs and
-      // silently changes the result (and diverges from the Sisense UI, which references the raw
-      // column). So, matching the UI, drop the date granularity from the context entry.
-      //
-      // A calendar date dimension (`[Table.Column (Calendar)]`) only resolves when the JAQL gives
-      // it either a level or an explicit `table`/`column`. Removing the level alone would make it
-      // unresolvable ("dimension not found"), so we add the raw `table`/`column` reference instead
-      // (the way the UI does). Non-date attributes carry no granularity keys, so they are untouched.
-      //
-      // A calendar dimension can also arrive with no granularity at all — that is how a raw date
-      // operand is rebuilt when a Fusion widget or filter is translated. There is no level to strip
-      // then, but the reference is still needed, so that the dimension is described the same way
-      // whichever path built it.
-      const isObjectEntry = entry && typeof entry === 'object';
-      const hasDateGranularity =
-        isObjectEntry && ('level' in entry || 'dateTimeLevel' in entry || 'bucket' in entry);
-      const isCalendarDim =
-        isObjectEntry && typeof entry.dim === 'string' && entry.dim.includes(CALENDAR_DIM_SUFFIX);
-      if (hasDateGranularity || isCalendarDim) {
-        // When the entry is the raw context object (no `jaql()` method), clone it before mutating
-        // so the consumer-provided input is never modified. Objects returned by `jaql(true)` are
-        // already fresh, so they can be mutated in place.
-        if (entry === value) {
-          entry = { ...entry };
-        }
-
-        delete entry.level;
-        delete entry.dateTimeLevel;
-        delete entry.bucket;
-
-        if (typeof entry.dim === 'string') {
-          const { table, column } = parseExpression(entry.dim);
-          entry.table = table;
-          entry.column = column;
-        }
-      }
-
-      context[key] = entry;
+      // The formula runs on the raw column value: a date's granularity would truncate it first.
+      context[key] = asRawColumnJaql(
+        value && typeof value.jaql === 'function' ? value.jaql(true) : value,
+      );
     });
 
     const result = {
@@ -698,6 +741,11 @@ export class DimensionalCalculatedAttribute extends DimensionalElement implement
 }
 
 /**
+ * Checks whether the given value is a {@link DimensionalCalculatedAttribute}.
+ *
+ * @param v - The value to check.
+ * @returns `true` when the value's `__serializable` marker is `'DimensionalCalculatedAttribute'`;
+ *   `false` for a {@link DimensionalCalculatedLevelAttribute}, whose marker differs.
  * @internal
  */
 export const isDimensionalCalculatedAttribute = (
@@ -710,15 +758,15 @@ export const isDimensionalCalculatedAttribute = (
  * A datetime calculated dimension grouped at a date level, the way Fusion stores one with a
  * `level` (or `dateTimeLevel`/`dateTimePart` and `bucket`) and a `format.mask`.
  *
- * It is created only when the stored form has a level; a calculated dimension without one stays a
- * plain {@link DimensionalCalculatedAttribute}.
+ * It is created by `attributeFactory.customFormula` with a `level`, or when the stored form has a
+ * level; a calculated dimension without one stays a plain {@link DimensionalCalculatedAttribute}.
  *
  * Its element `type` is {@link MetadataTypes.DateLevel}, like a date column at a level, so code
  * that treats elements by type handles it as a date. Code that needs to know it is a calculated
  * dimension uses {@link MetadataTypes.isCalculatedAttribute}.
  *
- * Known limitation: its `composeCode` is the plain calculated dimension's
- * (`attributeFactory.customFormula(...)`), so generated code carries no level.
+ * Its `composeCode` carries the level as the fifth `attributeFactory.customFormula` argument (see
+ * {@link asCalculatedLevelAttribute}).
  *
  * @internal
  */
@@ -792,16 +840,26 @@ export class DimensionalCalculatedLevelAttribute
   private copy(
     changes: Partial<Pick<LevelAttribute, 'granularity'> & { sort: Sort; format: string }>,
   ): DimensionalCalculatedLevelAttribute {
+    const granularity = changes.granularity ?? this.granularity;
     return new DimensionalCalculatedLevelAttribute(
       this.name,
       this.expression,
       this.context,
-      changes.granularity ?? this.granularity,
+      granularity,
       'format' in changes ? changes.format : this._format,
       this.description,
       changes.sort ?? this._sort,
       this.dataSource,
-      this.composeCode,
+      // the compose code names the level, so a new level needs new code
+      granularity === this.granularity
+        ? this.composeCode
+        : getCalculatedAttributeComposeCode(
+            this.title,
+            this.expression,
+            this.context,
+            this.dataType,
+            granularity,
+          ),
       this.panel,
       this.indexed,
       this.merged,
@@ -910,7 +968,34 @@ export const isDimensionalCalculatedLevelAttribute = (
 };
 
 /**
- * Places a calculated dimension at a date level, keeping every other field (compose code included).
+ * Builds the compose code of a calculated dimension: an `attributeFactory.customFormula` call with
+ * the title, formula, context and known data type. At a date level that `customFormula` accepts,
+ * the data type is `'datetime'` and the level is the fifth argument. A level it does not accept (a
+ * date part, such as `WeekOfYear`) is left out, so the code still runs.
+ *
+ * @param title - Title of the calculated dimension.
+ * @param expression - Formula.
+ * @param context - Formula context.
+ * @param dataType - Data type of the formula's result.
+ * @param granularity - Date level, if any.
+ * @returns The compose code.
+ */
+function getCalculatedAttributeComposeCode(
+  title: string,
+  expression: string,
+  context: AttributeContext,
+  dataType: string | undefined,
+  granularity?: string,
+): string {
+  const args = isCalculatedAttributeDateLevel(granularity)
+    ? [title, expression, context, 'datetime', granularity]
+    : [title, expression, context, dataType].filter((arg) => arg !== undefined);
+  return `attributeFactory.customFormula(${args.map((arg) => stringifyHelper(arg)).join(', ')})`;
+}
+
+/**
+ * Places a calculated dimension at a date level, keeping every other field. Its data type is
+ * `datetime` when it had none, and its compose code is rebuilt so it names the level.
  *
  * @param attribute - The calculated dimension.
  * @param granularity - Date granularity.
@@ -922,8 +1007,9 @@ export const asCalculatedLevelAttribute = (
   attribute: DimensionalCalculatedAttribute,
   granularity: string,
   format?: string,
-): DimensionalCalculatedLevelAttribute =>
-  new DimensionalCalculatedLevelAttribute(
+): DimensionalCalculatedLevelAttribute => {
+  const dataType = attribute.dataType ?? 'datetime';
+  return new DimensionalCalculatedLevelAttribute(
     attribute.name,
     attribute.expression,
     attribute.context,
@@ -932,13 +1018,20 @@ export const asCalculatedLevelAttribute = (
     attribute.description,
     attribute.getSort(),
     attribute.dataSource,
-    attribute.composeCode,
+    getCalculatedAttributeComposeCode(
+      attribute.title,
+      attribute.expression,
+      attribute.context,
+      dataType,
+      granularity,
+    ),
     attribute.panel,
     attribute.indexed,
     attribute.merged,
     attribute.title,
-    attribute.dataType,
+    dataType,
   );
+};
 
 /**
  * Creates an Attribute instance from the given JSON object.
@@ -992,6 +1085,8 @@ export function createAttribute(json: any): Attribute {
  * Creates a LevelAttribute instance from the given JSON object.
  *
  * @param json - JSON object representing the level attribute.
+ * @returns A {@link DimensionalLevelAttribute} built from the JSON's expression (`attribute`,
+ *   `expression` or `dim`), granularity and format.
  * @internal
  */
 export function createLevel(json: any): LevelAttribute {
@@ -1048,10 +1143,7 @@ export function createCalculatedAttribute(json: any): Attribute {
   // trust a stored compose code only on a serialized element, not on raw dashboard JAQL
   const composeCode =
     (json.__serializable && json.composeCode) ||
-    `attributeFactory.customFormula(${[title ?? name, expression, context, json.datatype]
-      .filter((arg) => arg !== undefined)
-      .map((arg) => stringifyHelper(arg))
-      .join(', ')})`;
+    getCalculatedAttributeComposeCode(title ?? name, expression, context, json.datatype);
 
   const attribute = new DimensionalCalculatedAttribute(
     name,

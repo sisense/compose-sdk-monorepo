@@ -34,19 +34,24 @@ const KEYWORD = /^(?:case|when|then|else|end|and|or|not)$/i;
 const OPERATOR = /^[-+*/%<>=!^&|]+/;
 
 /**
- * Offset just past a run that ends at `close` or at the line's end.
+ * Offset just past the `[…]` token whose `[` is at `open`. Square brackets inside a token nest, as
+ * they do in Fusion's own editor, so `[Sales [EU]]` is one token, named `Sales [EU]`. A token cannot
+ * span lines.
  *
- * @param text - The text being read.
- * @param from - Where the run's body starts.
- * @param close - The character that ends the run, consumed with it.
- * @returns The offset after `close`, or of the line's end when it never comes.
+ * @param text - The formula text.
+ * @param open - Offset of the token's `[`.
+ * @returns The offset after its closing `]`, or -1 when it is not closed on its line.
  */
-function endOfRun(text: string, from: number, close: string): number {
-  for (let i = from; i < text.length; i += 1) {
-    if (text[i] === close) return i + 1;
-    if (text[i] === '\n') return i;
+export function fieldEnd(text: string, open: number): number {
+  let depth = 0;
+  for (let i = open; i < text.length && text[i] !== '\n'; i += 1) {
+    if (text[i] === '[') depth += 1;
+    else if (text[i] === ']') {
+      depth -= 1;
+      if (depth === 0) return i + 1;
+    }
   }
-  return text.length;
+  return -1;
 }
 
 /**
@@ -76,14 +81,11 @@ function endOfString(text: string, from: number): number {
  *
  * @param text - The formula, or one line of it.
  * @param pos - Offset of the token's first character.
- * @param notation - Reads the catalogue's notation instead of a formula: `<…>` placeholders and
- *   `[…]` optional parts are text, not operators and fields.
  * @returns The token's kind (`null` for text) and the offset just past it, always beyond `pos`.
  */
 export function readFormulaToken(
   text: string,
   pos: number,
-  notation = false,
 ): { kind: FormulaTokenKind | null; end: number } {
   const rest = text.slice(pos);
   const ch = rest[0];
@@ -91,9 +93,13 @@ export function readFormulaToken(
 
   const space = run(SPACE.exec(rest));
   if (space > 0) return { kind: null, end: space };
-  if (notation && ch === '<') return { kind: null, end: endOfRun(text, pos + 1, '>') };
-  if (notation && (ch === '[' || ch === ']')) return { kind: null, end: pos + 1 };
-  if (ch === '[') return { kind: 'field', end: endOfRun(text, pos + 1, ']') };
+  if (ch === '[') {
+    // A token not closed on its line runs to the line's end: a name still being typed.
+    const end = fieldEnd(text, pos);
+    if (end > 0) return { kind: 'field', end };
+    const lineEnd = text.indexOf('\n', pos);
+    return { kind: 'field', end: lineEnd < 0 ? text.length : lineEnd };
+  }
   if (ch === '"' || ch === "'") return { kind: 'string', end: endOfString(text, pos) };
 
   const integer = run(INTEGER.exec(rest));
@@ -129,14 +135,13 @@ function wordKind(word: string): FormulaTokenKind | null {
  * in a hover card, a tooltip, a preview — reads exactly as it does inside it.
  *
  * @param text - The formula.
- * @param notation - Reads the catalogue's notation instead (see {@link readFormulaToken}).
  * @returns The runs in order; neighbouring text runs are merged.
  */
-export function tokenizeFormula(text: string, notation = false): FormulaSegment[] {
+export function tokenizeFormula(text: string): FormulaSegment[] {
   const segments: FormulaSegment[] = [];
   let pos = 0;
   while (pos < text.length) {
-    const { kind, end } = readFormulaToken(text, pos, notation);
+    const { kind, end } = readFormulaToken(text, pos);
     const last = segments[segments.length - 1];
     if (kind === null && last?.kind === null) {
       segments[segments.length - 1] = { ...last, text: last.text + text.slice(pos, end) };
@@ -158,7 +163,8 @@ export function tokenizeFormula(text: string, notation = false): FormulaSegment[
  */
 export function fieldParts(run: string): { open: string; name: string; close: string } {
   const open = run.startsWith('[') ? '[' : '';
-  const close = run.length > open.length && run.endsWith(']') ? ']' : '';
+  // Closed only by the bracket that closes the opening one: `[Sales [EU]` is still being typed.
+  const close = open && fieldEnd(run, 0) === run.length ? ']' : '';
   return { open, name: run.slice(open.length, run.length - close.length), close };
 }
 

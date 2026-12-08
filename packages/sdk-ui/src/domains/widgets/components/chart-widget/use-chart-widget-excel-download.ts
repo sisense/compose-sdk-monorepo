@@ -18,6 +18,7 @@ import {
 } from '@/domains/widgets/helpers/export-map-dimensions-measures.js';
 import { useExcelQueryFileLoader } from '@/domains/widgets/hooks/use-excel-query-file-loader.js';
 import { useWithExcelDownloadMenuItem } from '@/domains/widgets/hooks/use-with-excel-download-menu-item.js';
+import type { WidgetContainer } from '@/domains/widgets/shared/widget-container/widget-container.js';
 import type { WidgetHeaderConfig } from '@/domains/widgets/shared/widget-header/types.js';
 import { isBuiltInChartKey } from '@/domains/widgets/widget-identity';
 
@@ -51,6 +52,10 @@ const chartExportColumns = (
     ? getTranslatedDataOptions(dataOptions, chartType)
     : NO_EXPORT_COLUMNS;
 
+/**
+ * Input of {@link useChartWidgetExcelDownload}: the chart widget props the Excel query needs, plus
+ * the header config to extend.
+ */
 export type UseChartWidgetExcelDownloadParams = Pick<
   ChartWidgetProps,
   'title' | 'dataOptions' | 'chartType' | 'config' | 'dataSource' | 'filters' | 'id'
@@ -58,6 +63,9 @@ export type UseChartWidgetExcelDownloadParams = Pick<
   baseHeaderConfig: WidgetHeaderConfig;
 };
 
+/**
+ * Result of {@link useChartWidgetExcelDownload}.
+ */
 export type UseChartWidgetExcelDownloadResult = {
   headerConfig: WidgetHeaderConfig;
 };
@@ -65,7 +73,7 @@ export type UseChartWidgetExcelDownloadResult = {
 /**
  * Enhances a chart widget header with Excel download menu items.
  * Excel menu is shown only when the widget/dashboard allows download.
- * **Repeat rows** sets `mergeRows: false`; **Merge rows** sets `mergeRows: true`).
+ * **Repeat rows** sets `mergeRows: false`; **Merge rows** sets `mergeRows: true`.
  *
  * @param props - Chart data/config plus `baseHeaderConfig`. `id` is optional; when present it is forwarded as `widgetId` without validation.
  * @returns Header config for {@link WidgetContainer}.

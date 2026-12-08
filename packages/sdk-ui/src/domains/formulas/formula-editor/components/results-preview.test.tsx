@@ -9,7 +9,12 @@ import { ResultsPreview } from './results-preview';
 
 // What the preview's query answers, as the tests set it.
 const query = vi.hoisted(() => ({
-  state: { value: null as number | null, isLoading: false, isError: false },
+  state: {
+    value: null as number | null,
+    isLoading: false,
+    isError: false,
+    error: undefined as Error | undefined,
+  },
 }));
 const useFormulaResult = vi.hoisted(() => vi.fn(() => query.state));
 vi.mock('../hooks/use-formula-result', () => ({ useFormulaResult }));
@@ -22,9 +27,13 @@ const values = vi.hoisted(() => ({
     complete: false,
     isLoading: false,
     isError: false,
+    error: undefined as Error | undefined,
     loadMore: () => {},
   },
 }));
+
+/** A query the instance refused, as the query client rejects it: the server's own reason. */
+const refused = new Error('COVAR is not supported');
 const useFormulaValues = vi.hoisted(() => vi.fn(() => values.state));
 vi.mock('../hooks/use-formula-values', () => ({ useFormulaValues }));
 
@@ -41,7 +50,7 @@ const measure = measureFactory.customFormula('Total', 'SUM([Cost])', { Cost: cos
 
 describe('ResultsPreview', () => {
   beforeEach(() => {
-    query.state = { value: 42, isLoading: false, isError: false };
+    query.state = { value: 42, isLoading: false, isError: false, error: undefined };
     useFormulaResult.mockClear();
   });
 
@@ -87,7 +96,7 @@ describe('ResultsPreview', () => {
   });
 
   it('shows the placeholder while the query runs, with no loader, then the result', () => {
-    query.state = { value: null, isLoading: true, isError: false };
+    query.state = { value: null, isLoading: true, isError: false, error: undefined };
     const preview = () => (
       <ResultsPreview dataSource={dataSource} measure={measure} hasErrors={false} isEmpty={false} />
     );
@@ -96,7 +105,7 @@ describe('ResultsPreview', () => {
     expect(screen.getByText(PLACEHOLDER)).toBeInTheDocument();
     expect(screen.queryByText(/recalculating/i)).toBeNull();
 
-    query.state = { value: 42, isLoading: false, isError: false };
+    query.state = { value: 42, isLoading: false, isError: false, error: undefined };
     rerender(preview());
 
     expect(screen.getByText('42')).toBeInTheDocument();
@@ -104,7 +113,7 @@ describe('ResultsPreview', () => {
   });
 
   it('says so when the preview’s query fails', () => {
-    query.state = { value: null, isLoading: false, isError: true };
+    query.state = { value: null, isLoading: false, isError: true, error: undefined };
     render(
       <ResultsPreview
         dataSource={dataSource}
@@ -114,8 +123,64 @@ describe('ResultsPreview', () => {
       />,
     );
 
-    expect(screen.getByText(/couldn.t run the formula/i)).toBeInTheDocument();
+    expect(
+      screen.getByText("Couldn't run the formula (check the data connection)"),
+    ).toBeInTheDocument();
     expect(screen.queryByText(PLACEHOLDER)).toBeNull();
+  });
+
+  it('says why the query failed when the instance gives its reason', () => {
+    query.state = { value: null, isLoading: false, isError: true, error: refused };
+    render(
+      <ResultsPreview
+        dataSource={dataSource}
+        measure={measure}
+        hasErrors={false}
+        isEmpty={false}
+      />,
+    );
+
+    expect(
+      screen.getByText("Couldn't run the formula: COVAR is not supported"),
+    ).toBeInTheDocument();
+  });
+
+  it('reads the reason an HTTP error carries beside its status', () => {
+    // As the Sisense HTTP client rejects: its message names the status, the answer's sits beside it.
+    const httpError = Object.assign(new Error('Request failed with status 400 Bad Request.'), {
+      interpolationOptions: { status: '400', errorMessage: "Unexpected token ''" },
+    });
+    query.state = { value: null, isLoading: false, isError: true, error: httpError };
+    render(
+      <ResultsPreview
+        dataSource={dataSource}
+        measure={measure}
+        hasErrors={false}
+        isEmpty={false}
+      />,
+    );
+
+    expect(screen.getByText("Couldn't run the formula: Unexpected token ''")).toBeInTheDocument();
+  });
+
+  it('keeps the general text for an HTTP error that names only its status', () => {
+    // The client's own words, not the instance's: no reason to give.
+    const statusOnly = Object.assign(new Error('Request failed with status 400 Bad Request.'), {
+      interpolationOptions: { status: '400', errorMessage: '' },
+    });
+    query.state = { value: null, isLoading: false, isError: true, error: statusOnly };
+    render(
+      <ResultsPreview
+        dataSource={dataSource}
+        measure={measure}
+        hasErrors={false}
+        isEmpty={false}
+      />,
+    );
+
+    expect(
+      screen.getByText("Couldn't run the formula (check the data connection)"),
+    ).toBeInTheDocument();
   });
 });
 
@@ -145,6 +210,7 @@ describe('ResultsPreview for a calculated dimension', () => {
       complete: true,
       isLoading: false,
       isError: false,
+      error: undefined,
       loadMore: vi.fn(),
     };
     useFormulaValues.mockClear();
@@ -189,8 +255,16 @@ describe('ResultsPreview for a calculated dimension', () => {
       isError: true,
     };
     rerender(preview());
-    expect(screen.getByText(/couldn.t run the formula/i)).toBeInTheDocument();
+    expect(
+      screen.getByText("Couldn't run the formula (check the data connection)"),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
+
+    values.state = { ...values.state, error: refused };
+    rerender(preview());
+    expect(
+      screen.getByText("Couldn't run the formula: COVAR is not supported"),
+    ).toBeInTheDocument();
   });
 
   it('keeps the placeholder for a broken formula, and queries nothing', () => {

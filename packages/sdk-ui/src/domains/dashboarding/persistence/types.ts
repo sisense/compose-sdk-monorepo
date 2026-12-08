@@ -76,7 +76,13 @@ export type DashboardPersistenceManager = {
    * issued without being awaited, and the reducer then applies the update to the
    * canonical `WidgetModel`, so the model does not wait for the server.
    *
+   * A filter widget's update is saved as the whole widget's dimension panel and style; the result
+   * then carries the widget DTO as written, for a host that mirrors the widget.
+   *
    * @sisenseInternal
    */
-  updateWidget: (widgetOid: string, update: WidgetPropsUpdate) => Promise<void>;
+  updateWidget: (
+    widgetOid: string,
+    update: WidgetPropsUpdate,
+  ) => Promise<{ widgetDto?: WidgetDto } | undefined | void>;
 };

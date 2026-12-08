@@ -7,6 +7,7 @@ import { getElementStateColor } from '@/infra/contexts/theme-provider/utils';
 import { DEFAULT_TEXT_COLOR } from '@/shared/const';
 import { ElementStates } from '@/types';
 
+import { ArrowDownIcon } from '../../../icons/index.js';
 import type { Focusable } from './types.js';
 
 const StyledSelectField = styled.div<Focusable & Themable>`
@@ -77,9 +78,15 @@ export const SelectLabel = styled.span<Themable>`
   color: ${({ theme }) => theme.general.popover.input.textColor};
 `;
 
+/* A label marked `data-inactive` (a selected but deactivated filter member) is dimmed, as the
+   member filter tile dims its inactive members. */
 export const DropdownSelectLabel = styled(SelectLabel)<Themable>`
   color: ${({ theme }) => theme.general.popover.input.dropdownList.textColor};
   font-family: ${({ theme }) => theme.typography.fontFamily};
+
+  &[data-inactive] {
+    opacity: 0.5;
+  }
 `;
 
 export const SelectIconContainer = styled.span`
@@ -87,3 +94,39 @@ export const SelectIconContainer = styled.span`
   margin-left: -4px;
   display: inline-flex;
 `;
+
+/**
+ * Root box of a select, `width` wide when given.
+ * `width` sizes the box rather than reaching the DOM as an attribute.
+ */
+export const SelectRoot = styled('div', {
+  shouldForwardProp: (prop) => prop !== 'width',
+})<{ width?: number | string }>(({ width }) => ({ width }));
+
+/** Containing block for the search overlay placed over a select trigger. */
+export const SelectAnchor = styled.div`
+  position: relative;
+`;
+
+/** Trigger label of a select whose placeholder is dimmed while nothing is selected. */
+export const SelectValueLabel = styled(SelectLabel, {
+  shouldForwardProp: (prop) => prop !== 'isPlaceholder',
+})<{ isPlaceholder: boolean }>(({ isPlaceholder }) => (isPlaceholder ? { opacity: '50%' } : {}));
+
+/** Chevron of a select trigger, turned upside down while the select is open. */
+export const SelectArrowIcon = styled(ArrowDownIcon, {
+  shouldForwardProp: (prop) => prop !== 'open',
+})<{ open: boolean }>(({ open }) => ({
+  minWidth: '24px',
+  transform: `rotate(${open ? 180 : 0}deg)`,
+}));
+
+/**
+ * Sizes a dropdown list against the width of the trigger it opens from: at least as wide as the
+ * trigger, and at most twice as wide.
+ *
+ * @param anchorWidth - Width of the trigger in px, or `undefined` before the trigger is mounted.
+ * @returns The CSS declarations, or an empty string before the trigger is mounted.
+ */
+export const anchorWidthStyles = (anchorWidth: number | undefined): string =>
+  anchorWidth === undefined ? '' : `min-width: ${anchorWidth}px; max-width: ${anchorWidth * 2}px;`;

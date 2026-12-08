@@ -74,30 +74,31 @@ const TrailingEnd = styled(Trailing)`
  * @param props - The masked text, the open state and the calendar to anchor.
  * @returns The entry, with its calendar anchored beneath it.
  */
-export function DateEntry({
-  mask,
-  value = '',
-  onChange,
-  onCommit,
-  onSubmit,
-  open,
-  onOpenChange,
-  clearable = true,
-  onClear,
-  id,
-  popover,
-  inputRef: inputRefProp,
-  dataTestId,
-  label,
-  error,
-  disabled,
-  state,
-  size,
-  radius,
-  width,
-  controlStyle,
-  className,
-}: DateEntryProps) {
+export function DateEntry(props: DateEntryProps) {
+  const {
+    mask,
+    value = '',
+    onChange,
+    onCommit,
+    onSubmit,
+    open,
+    onOpenChange,
+    clearable = true,
+    onClear,
+    id,
+    popover,
+    inputRef: inputRefProp,
+    dataTestId,
+    label,
+    error,
+    disabled,
+    state,
+    size,
+    radius,
+    width,
+    controlStyle,
+    className,
+  } = props;
   const { t } = useTranslation();
   const fieldId = useFieldId(id);
   const { hovered, handlers } = useHover(disabled);
@@ -155,7 +156,12 @@ export function DateEntry({
     if (open && !disabled) inputRef.current?.focus({ preventScroll: true });
   }, [open, disabled]);
 
-  /** Whether focus has moved to something the control still owns, panel included. */
+  /**
+   * Whether focus has moved to something the control still owns, panel included.
+   *
+   * @param next - The element focus is moving to — a blur's `relatedTarget`, null when none.
+   * @returns `true` when it sits inside the field or its portaled calendar panel.
+   */
   const ownsFocus = (next: EventTarget | null) =>
     next instanceof Node &&
     (Boolean(anchorRef.current?.contains(next)) || Boolean(overlayRef.current?.contains(next)));

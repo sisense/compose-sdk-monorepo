@@ -37,7 +37,12 @@ export interface WidgetContainerProps {
   contentAreaRef?: RefObject<HTMLDivElement | null>;
 }
 
-/** Widget container that provides the errors-and-warnings context to the raw container. */
+/**
+ * Widget container that provides the errors-and-warnings context to the raw container.
+ *
+ * @param props - The container props, passed to {@link RawWidgetContainer} unchanged.
+ * @returns The raw container inside a fresh errors-and-warnings provider.
+ */
 export const WidgetContainer: React.FC<WidgetContainerProps> = (props) => {
   return (
     <WidgetErrorsAndWarningsProvider>
@@ -46,15 +51,16 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = (props) => {
   );
 };
 
-/** Widget container with header, slots and style options, themed from the theme context. */
-export const RawWidgetContainer: React.FC<WidgetContainerProps> = ({
-  styleOptions,
-  headerConfig,
-  topSlot,
-  bottomSlot,
-  children,
-  contentAreaRef,
-}: WidgetContainerProps) => {
+/**
+ * Widget container with header, slots and style options, themed from the theme context.
+ *
+ * @param props - The widget style options, the resolved header config, the content above and
+ *   below the body, the body itself, and an optional ref to the content area.
+ * @returns The widget frame: the header (unless `styleOptions.header.hidden`), then the top slot,
+ *   the body under the widget's background color, and the bottom slot.
+ */
+export const RawWidgetContainer: React.FC<WidgetContainerProps> = (props) => {
+  const { styleOptions, headerConfig, topSlot, bottomSlot, children, contentAreaRef } = props;
   const { themeSettings } = useThemeContext();
 
   const contentTheme = useMemo(

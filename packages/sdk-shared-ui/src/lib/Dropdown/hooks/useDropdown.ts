@@ -2,6 +2,15 @@ import { useState } from 'react';
 
 import type { MenuItemConfig } from '../../Menu';
 
+/**
+ * Holds the open state of a `Dropdown`.
+ *
+ * @param onSelectItem - Called with the menu item the user selects.
+ * @param open - The initial open state; later changes are ignored.
+ * @param disabled - Whether the dropdown is disabled; clicks then do not toggle it.
+ * @returns The current `isOpen` state, and the handlers: `handleDropdownClick` toggles the
+ * dropdown, and `handleOnSelectItem` calls `onSelectItem` and then toggles it closed.
+ */
 export const useDropdown = (
   onSelectItem: (item: MenuItemConfig) => void,
   open: boolean,

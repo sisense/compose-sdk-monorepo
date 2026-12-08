@@ -2,6 +2,7 @@ import type { HeaderItem } from '@/domains/shared/header';
 
 import type { WidgetProps } from '../components/widget/types';
 import type { WidgetHeaderConfig, WidgetHeaderItemsTransform } from '../shared/widget-header/types';
+import type { WidgetHeaderTargets } from '../shared/widget-header/widget-header-targets';
 
 /**
  * Transformer: appends items to a header config's `items` (pure, non-mutating).

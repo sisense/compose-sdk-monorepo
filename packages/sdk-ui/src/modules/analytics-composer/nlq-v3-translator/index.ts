@@ -10,6 +10,8 @@ export * from './widget/translate-widget-to-json.js';
 export * from './dashboard/translate-dashboard-from-json.js';
 export * from './dashboard/translate-dashboard-to-json.js';
 export { translateFiltersToJSON } from './constructs/filters/translate-filters-to-json.js';
+export { translateFiltersFromJSON } from './constructs/filters/translate-filters-from-json.js';
+export { getFactoryFunctionSchemas } from './shared/expression/factory-function-schemas.js';
 
 // JAQL translation functionality
 export * from './query/translate-query-to-jaql.js';
@@ -42,6 +44,9 @@ export type {
   WidgetConfigJSON,
   QueryJSON,
   QueryInput,
+  FiltersTranslationInput,
+  ArgSchema,
+  ArgType,
   DimensionItemJSON,
   MeasureItemJSON,
   FunctionCall,

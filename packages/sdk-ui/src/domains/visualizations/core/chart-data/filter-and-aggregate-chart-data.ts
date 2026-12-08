@@ -19,8 +19,23 @@ import {
   orderBy,
 } from '../chart-data-processor/table-processor';
 
-// when user supplies chart data, ensure only
-// one measure value exists per row of unique attributes
+/**
+ * Aggregates user-supplied chart data so that only one measure value exists per row of unique
+ * attribute values. Rows are grouped by the attribute columns found in the table, and each
+ * measure is aggregated with its own `aggregation` (sum when it has none). Filtering is not
+ * implemented yet.
+ *
+ * @param sourceTable - The data table built from the supplied data. It must have the
+ *   `$rownum` column that `createDataTableFromData` adds.
+ * @param attributes - The attribute columns to group by.
+ * @param measures - The measure columns to aggregate.
+ * @param dataColumnNamesMapping - Maps a measure name to the name of the data column it reads,
+ *   for measures whose name differs from their source column.
+ * @returns A table with one row per attribute combination, holding the attribute columns, one
+ *   column per measure (named after the measure) and the row number column, in the order the
+ *   combinations first appear in the source; an empty table when the source is empty.
+ * @throws A {@link TranslatableError} when the source table has no row number column.
+ */
 export const filterAndAggregateChartData = (
   sourceTable: DataTable,
   attributes: (Column | CalculatedColumn)[],

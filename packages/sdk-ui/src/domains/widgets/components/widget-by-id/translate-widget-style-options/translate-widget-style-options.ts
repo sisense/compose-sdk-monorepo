@@ -95,6 +95,12 @@ import { extractTabberButtonsWidgetStyleOptions } from './tabber.js';
 
 /**
  * Helper function to extract axis style options from WidgetDto.
+ *
+ * Keeps `min` and `max` only when they are numbers (Fusion may store other values there), and
+ * copies `title` and `labels.enabled` only when the DTO has them.
+ *
+ * @param widgetAxisStyleOptions - Fusion style of one axis, if any.
+ * @returns The CSDK options for that axis; every field is `undefined` when the axis is missing.
  */
 function extractAxisStyleOptions(widgetAxisStyleOptions?: AxisStyle): AxisLabel {
   const {
@@ -127,6 +133,17 @@ type AxisStyleOptions = Pick<BaseAxisStyleOptions, 'xAxis' | 'yAxis' | 'y2Axis'>
 
 /**
  * Helper function to extract cartesian chart axis options from WidgetDto.
+ *
+ * With two x-axis panel items, Fusion `title` (top axis) and `x2Title` (bottom axis) are swapped
+ * to match the CSDK meaning. A title the style leaves without text falls back to the JAQL title
+ * of the related panel item: the last x-axis item for `title`, the first for `x2Title`, and the
+ * value item for `yAxis` / `y2Axis` when exactly one value sits on that axis.
+ *
+ * @param widgetType - Fusion widget type; line and area charts read the `x-axis` panel, the
+ * other cartesian types read `categories`.
+ * @param widgetStyle - Fusion cartesian widget style.
+ * @param panels - Widget metadata panels, used for the axis title fallbacks.
+ * @returns The `xAxis`, `yAxis` and `y2Axis` style options.
  */
 function extractCartesianChartAxisOptions(
   widgetType: FusionWidgetType,
@@ -213,6 +230,13 @@ function extractCartesianChartAxisOptions(
 
 /**
  * Helper function to extract polar chart axis options from WidgetDto.
+ *
+ * The x-axis title falls back to the JAQL title of the first `categories` panel item; the y-axis
+ * title is always disabled.
+ *
+ * @param widgetStyle - Fusion polar widget style (its `categories` and `axis` styles).
+ * @param panels - Widget metadata panels, used for the x-axis title fallback.
+ * @returns The `xAxis` and `yAxis` style options.
  */
 function extractPolarChartAxisOptions(
   widgetStyle: PolarWidgetStyle,
@@ -283,6 +307,13 @@ function extractScatterChartAxisOptions(
 
 /**
  * Helper function to extract boxplot chart axis options from WidgetDto.
+ *
+ * An axis title the style leaves without text falls back to the JAQL title of the first
+ * `category` (x-axis) or `value` (y-axis) panel item.
+ *
+ * @param widgetStyle - Fusion boxplot widget style.
+ * @param panels - Widget metadata panels, used for the axis title fallbacks.
+ * @returns The `xAxis` and `yAxis` style options.
  */
 function extractBoxplotChartAxisOptions(
   widgetStyle: BoxplotWidgetStyle,
@@ -323,6 +354,9 @@ function extractBoxplotChartAxisOptions(
 /**
  * Resolves effective value-label rotation from Fusion DTO.
  * Reads customRotation (Fusion design panel) or preset rotation token.
+ *
+ * @param seriesLabels - Fusion `style.seriesLabels`, if any.
+ * @returns Rotation in degrees: `customRotation` when set, else the preset `rotation`, else `0`.
  */
 function getFusionSeriesLabelsRotation(
   seriesLabels?: CartesianWidgetStyle['seriesLabels'],
@@ -336,6 +370,14 @@ function getFusionSeriesLabelsRotation(
 
 /**
  * Helper function to extract values (series labels) chart labels options from WidgetDto.
+ *
+ * On stacked subtypes the value is shown only when the Fusion `relative` label type is on, and on
+ * 100% stacked subtypes only when `count` is on; percentages are shown on 100% stacked subtypes
+ * only.
+ *
+ * @param widgetSubtype - Fusion widget subtype, which decides the stacking rules above.
+ * @param widgetStyle - Fusion widget style holding `seriesLabels`.
+ * @returns `seriesLabels`, plus `totalLabels` when Fusion total labels are enabled.
  */
 function extractValueLabelsOptions(
   widgetSubtype: WidgetSubtype,
@@ -384,6 +426,10 @@ function extractValueLabelsOptions(
 
 /**
  * Helper function to extract chart subtype.
+ *
+ * @param widgetSubtype - Fusion widget subtype.
+ * @returns `subtype` set to the matching CSDK chart subtype, or an empty object when the Fusion
+ * subtype has no CSDK match.
  */
 function extractChartSubtype(widgetSubtype: WidgetSubtype): { subtype?: string } {
   const chartSubtype = getChartSubtype(widgetSubtype);
@@ -392,6 +438,11 @@ function extractChartSubtype(widgetSubtype: WidgetSubtype): { subtype?: string }
 
 /**
  * Helper function to extract navigator options with scroller location from WidgetDto.
+ *
+ * @param widgetStyle - Fusion widget style; only styles with a `navigator` field yield options.
+ * @param widgetOptions - Widget DTO options, read for the saved `previousScrollerLocation`.
+ * @returns `navigator` with its `enabled` flag and, when valid, the saved scroller location; an
+ * empty object when the style has no navigator.
  */
 function extractNavigatorOptions(
   widgetStyle: WidgetStyle,
@@ -414,6 +465,10 @@ function extractNavigatorOptions(
 
 /**
  * Helper function to extract legend options from WidgetDto.
+ *
+ * @param widgetStyle - Fusion widget style.
+ * @returns `legend` with `enabled`, `position` and, when Fusion sets any, the item text style; an
+ * empty object when the style has no legend.
  */
 function extractLegendOptions(widgetStyle: WidgetStyle): Pick<BaseStyleOptions, 'legend'> {
   if ('legend' in widgetStyle && widgetStyle.legend) {
@@ -434,6 +489,10 @@ function extractLegendOptions(widgetStyle: WidgetStyle): Pick<BaseStyleOptions, 
 
 /**
  * Helper function to extract data limits options from WidgetDto.
+ *
+ * @param widgetStyle - Fusion widget style.
+ * @returns `dataLimits` with the series and categories capacities, or an empty object when the
+ * style has none.
  */
 function extractDataLimitsOptions(
   widgetStyle: WidgetStyle,
@@ -453,6 +512,10 @@ function extractDataLimitsOptions(
 
 /**
  * Helper function to extract line width options from WidgetDto.
+ *
+ * @param widgetStyle - Fusion cartesian widget style.
+ * @returns `lineWidth` with the Fusion width preset, or an empty object when the style has no
+ * `lineWidth`.
  */
 function extractLineWidthOptions(
   widgetStyle: CartesianWidgetStyle,
@@ -468,6 +531,10 @@ function extractLineWidthOptions(
 /**
  * Helper function to extract custom line width (px) from WidgetDto.
  * Reads CSDK-shaped `style.line.width` or Fusion `style.lineWidth.customWidth`.
+ *
+ * @param widgetStyle - Fusion cartesian widget style.
+ * @returns `line.width` in pixels, taken from the first source holding a positive width, or an
+ * empty object when neither does.
  */
 function extractLineCustomWidthOptions(
   widgetStyle: CartesianWidgetStyle,
@@ -487,6 +554,10 @@ function extractLineCustomWidthOptions(
 
 /**
  * Merges CSDK/Fusion line stroke options (dashStyle + custom width) into styleOptions.line.
+ *
+ * @param widgetStyle - Fusion cartesian widget style.
+ * @returns `line` with whichever of `dashStyle` and `width` were found, or an empty object when
+ * neither was.
  */
 function extractLineOptions(widgetStyle: CartesianWidgetStyle): Pick<LineStyleOptions, 'line'> {
   const line = {
@@ -524,6 +595,9 @@ function isDashStyle(value: string): value is DashStyle {
 /**
  * Helper function to extract line dash options from WidgetDto.
  * Reads CSDK-shaped `style.line.dashStyle` or Fusion `style.lineStyle.lineType`.
+ *
+ * @param widgetStyle - Fusion cartesian widget style.
+ * @returns `line.dashStyle`, or an empty object when neither source holds a known dash style.
  */
 function extractLineDashOptions(widgetStyle: CartesianWidgetStyle): Pick<LineStyleOptions, 'line'> {
   const dashFromLine = widgetStyle.line?.dashStyle;
@@ -541,6 +615,10 @@ function extractLineDashOptions(widgetStyle: CartesianWidgetStyle): Pick<LineSty
 
 /**
  * Helper function to extract markers options from WidgetDto.
+ *
+ * @param widgetStyle - Fusion cartesian widget style.
+ * @returns `markers` with `enabled`, `size` and `fill`, or an empty object when the style has no
+ * markers.
  */
 function extractMarkersOptions(
   widgetStyle: CartesianWidgetStyle,
@@ -594,6 +672,12 @@ const extractFunnelLabelsOptions = (
 
 /**
  * Common function to extract base cartesian chart style options (without navigator).
+ *
+ * @param widgetType - Fusion widget type, which picks the x-axis panel.
+ * @param widgetSubtype - Fusion widget subtype, which sets the chart subtype and value labels.
+ * @param widgetStyle - Fusion cartesian widget style.
+ * @param panels - Widget metadata panels, used for the axis title fallbacks.
+ * @returns Subtype, legend, axis, value label and data limit style options.
  */
 function extractBaseCartesianStyleOptions(
   widgetType: FusionWidgetType,
@@ -612,6 +696,9 @@ function extractBaseCartesianStyleOptions(
 
 /**
  * Extract style options for line charts.
+ *
+ * @param widget - Fusion line chart widget DTO.
+ * @returns Line chart style options, including navigator, line width, line and marker options.
  */
 function extractLineChartStyleOptions(widget: WidgetDto): CartesianStyleOptions {
   const widgetSubtype = widget.subtype as WidgetSubtype;
@@ -634,6 +721,9 @@ function extractLineChartStyleOptions(widget: WidgetDto): CartesianStyleOptions 
 
 /**
  * Extract style options for area charts.
+ *
+ * @param widget - Fusion area chart widget DTO.
+ * @returns Area chart style options, including navigator, line width, line and marker options.
  */
 function extractAreaChartStyleOptions(widget: WidgetDto): CartesianStyleOptions {
   const widgetSubtype = widget.subtype as WidgetSubtype;
@@ -656,6 +746,9 @@ function extractAreaChartStyleOptions(widget: WidgetDto): CartesianStyleOptions 
 
 /**
  * Extract style options for bar charts.
+ *
+ * @param widget - Fusion bar chart widget DTO.
+ * @returns Bar chart style options, including navigator options.
  */
 function extractBarChartStyleOptions(widget: WidgetDto): CartesianStyleOptions {
   const widgetSubtype = widget.subtype as WidgetSubtype;
@@ -674,6 +767,9 @@ function extractBarChartStyleOptions(widget: WidgetDto): CartesianStyleOptions {
 
 /**
  * Extract style options for column charts.
+ *
+ * @param widget - Fusion column chart widget DTO.
+ * @returns Column chart style options, including navigator options.
  */
 function extractColumnChartStyleOptions(widget: WidgetDto): CartesianStyleOptions {
   const widgetSubtype = widget.subtype as WidgetSubtype;
@@ -706,6 +802,11 @@ function extractPolarChartStyleOptions(
 
 /**
  * Helper function to extract scatter chart style options from WidgetDto.
+ *
+ * @param widgetSubtype - Fusion widget subtype.
+ * @param widgetStyle - Fusion scatter widget style.
+ * @param panels - Widget metadata panels, used for the axis title fallbacks.
+ * @returns Scatter chart style options; `markerSize` is set only when the style has one.
  */
 function extractScatterChartStyleOptions(
   widgetSubtype: WidgetSubtype,
@@ -731,6 +832,9 @@ function extractScatterChartStyleOptions(
 
 /**
  * Helper function to extract table chart style options from WidgetDto.
+ *
+ * @param widgetStyle - Fusion table widget style.
+ * @returns Table style options; `isAutoHeight` is `true` unless Fusion explicitly turns it off.
  */
 export function extractTableChartStyleOptions(widgetStyle: TableWidgetStyle): TableStyleOptions {
   return {
@@ -790,6 +894,11 @@ function withTableBorders(widgetStyle: TableWidgetStyle): Pick<TableStyleOptions
 
 /**
  * Helper function to extract funnel chart style options from WidgetDto.
+ *
+ * @param widgetSubtype - Fusion widget subtype.
+ * @param widgetStyle - Fusion funnel widget style.
+ * @returns Funnel style options with subtype, legend, labels and the size, type and direction
+ * presets.
  */
 function extractFunnelChartStyleOptions(
   widgetSubtype: WidgetSubtype,
@@ -832,6 +941,16 @@ function extractPieChartStyleOptions(
   };
 }
 
+/**
+ * Builds the subtype-specific part of indicator style options from a Fusion indicator widget.
+ *
+ * A gauge gets the Fusion skin as a number. Any other indicator becomes numeric: `numericBar`
+ * when the Fusion style subtype is `bar`, else `numericSimple` with the Fusion skin.
+ *
+ * @param widgetSubtype - Fusion widget subtype, mapped to the CSDK indicator subtype.
+ * @param widgetStyle - Fusion indicator widget style.
+ * @returns Gauge, numeric bar or numeric simple indicator style options.
+ */
 export const getIndicatorTypeSpecificOptions = (
   widgetSubtype: WidgetSubtype,
   widgetStyle: IndicatorWidgetStyle,
@@ -861,6 +980,13 @@ export const getIndicatorTypeSpecificOptions = (
 
 /**
  * Helper function to extract indicator chart style options from WidgetDto.
+ *
+ * @param widgetSubtype - Fusion widget subtype.
+ * @param widgetStyle - Fusion indicator widget style.
+ * @param panels - Widget metadata panels; the first `value` and `secondary` items give the
+ * title and secondary title texts.
+ * @returns Indicator style options with the subtype-specific options and the visibility and text
+ * of the title, secondary title, ticks and labels.
  */
 function extractIndicatorChartStyleOptions(
   widgetSubtype: WidgetSubtype,
@@ -893,6 +1019,10 @@ function extractIndicatorChartStyleOptions(
 
 /**
  * Helper function to extract treemap chart style options from WidgetDto.
+ *
+ * @param widgetStyle - Fusion treemap widget style.
+ * @returns Treemap style options; each of the three category level labels, and the value tooltip
+ * mode, is on unless Fusion turns it off.
  */
 function extractTreemapChartStyleOptions(widgetStyle: TreemapWidgetStyle): TreemapStyleOptions {
   return {
@@ -911,6 +1041,9 @@ function extractTreemapChartStyleOptions(widgetStyle: TreemapWidgetStyle): Treem
 
 /**
  * Helper function to extract sankey chart style options from WidgetDto.
+ *
+ * @param widgetStyle - Fusion sankey widget style.
+ * @returns Sankey style options, copied field by field from the style.
  */
 function extractSankeyChartStyleOptions(widgetStyle: SankeyWidgetStyle): SankeyStyleOptions {
   return {
@@ -944,6 +1077,10 @@ function extractKpiChartStyleOptions(widgetStyle: KpiWidgetStyle): KpiStyleOptio
 
 /**
  * Helper function to extract sunburst chart style options from WidgetDto.
+ *
+ * @param widgetStyle - Fusion sunburst widget style.
+ * @returns Sunburst legend options and tooltip mode; the tooltip shows the value unless Fusion
+ * turns it off.
  */
 function extractSunburstChartStyleOptions(widgetStyle: SunburstWidgetStyle): SunburstStyleOptions {
   return {
@@ -959,6 +1096,9 @@ function extractSunburstChartStyleOptions(widgetStyle: SunburstWidgetStyle): Sun
 
 /**
  * Helper function to extract boxplot chart style options from WidgetDto.
+ *
+ * @param widget - Fusion boxplot widget DTO.
+ * @returns Boxplot style options, including navigator options.
  */
 function extractBoxplotChartStyleOptions(widget: WidgetDto): BoxplotStyleOptions {
   const widgetSubtype = widget.subtype as WidgetSubtype;
@@ -976,6 +1116,10 @@ function extractBoxplotChartStyleOptions(widget: WidgetDto): BoxplotStyleOptions
 
 /**
  * Helper function to extract scattermap chart style options from WidgetDto.
+ *
+ * @param widgetSubtype - Fusion widget subtype.
+ * @param widgetStyle - Fusion scattermap widget style; `markers` and `markers.size` must be set.
+ * @returns Scattermap style options with the marker fill and default, min and max sizes.
  */
 function extractScattermapChartStyleOptions(
   widgetSubtype: WidgetSubtype,
@@ -997,6 +1141,10 @@ function extractScattermapChartStyleOptions(
 
 /**
  * Helper function to extract areamap chart style options from WidgetDto.
+ *
+ * @param widgetSubtype - Fusion widget subtype, `areamap/world` or `areamap/usa`.
+ * @returns The `mapType` style option.
+ * @throws {@link TranslatableError} When the subtype is not one of the two above.
  */
 function extractAreamapChartStyleOptions(widgetSubtype: WidgetSubtype): AreamapStyleOptions {
   let mapType: AreamapType;
@@ -1017,6 +1165,10 @@ function extractAreamapChartStyleOptions(widgetSubtype: WidgetSubtype): AreamapS
 
 /**
  * Helper function to extract calendar heatmap chart style options from WidgetDto.
+ *
+ * @param widgetStyle - Fusion calendar heatmap widget style.
+ * @returns Calendar heatmap style options; anything Fusion does not set falls back to
+ * `CALENDAR_HEATMAP_DEFAULTS`.
  */
 function extractCalendarHeatmapChartStyleOptions(
   widgetStyle: CalendarHeatmapWidgetStyle,
@@ -1085,6 +1237,10 @@ function extractCalendarHeatmapChartStyleOptions(
 
 /**
  * Helper function to extract pivot table chart style options from WidgetDto.
+ *
+ * @param widget - Fusion pivot widget DTO.
+ * @returns Pivot table style options; `highlightClickableCells` is on only for a selector widget
+ * in select dashboard filter mode.
  */
 export function extractPivotTableStyleOptions(widget: WidgetDto): PivotTableStyleOptions {
   const widgetStyle = widget.style as PivotWidgetStyle;
@@ -1106,6 +1262,13 @@ export function extractPivotTableStyleOptions(widget: WidgetDto): PivotTableStyl
 
 /**
  * Helper function to extract style options from WidgetDto.
+ *
+ * @param widgetType - Fusion widget type, which picks the translator.
+ * @param widget - Fusion widget DTO.
+ * @returns The CSDK style options for that widget type; an empty object for filter widgets,
+ * whose props are built straight from the DTO elsewhere.
+ * @throws {@link TranslatableError} When the widget type, or an area map subtype, is not
+ * supported.
  */
 export function extractStyleOptions<WType extends FusionWidgetType>(
   widgetType: WType,
@@ -1183,6 +1346,15 @@ export function extractStyleOptions<WType extends FusionWidgetType>(
   }
 }
 
+/**
+ * Flattens a Fusion widget design into CSDK widget container style options.
+ *
+ * Spacing, corner radius, shadow and title alignment are legacy Fusion tokens, mapped through
+ * `LEGACY_DESIGN_TYPES`.
+ *
+ * @param widgetDesign - Fusion widget design.
+ * @returns Background, spacing, corner radius, shadow, border and header style options.
+ */
 export const getFlattenWidgetDesign = (widgetDesign: WidgetDesign) => {
   return {
     backgroundColor: widgetDesign.widgetBackgroundColor,

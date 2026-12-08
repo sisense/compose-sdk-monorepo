@@ -5,8 +5,7 @@ import type { MonthData } from './view-helpers.js';
  * Filters and extends chart data for a specific month.
  *
  * @param chartData - Original chart data (may have missing days).
- * @param targetYear - Target year.
- * @param targetMonth - Target month (0-based).
+ * @param targetMonth - Target month: its year and 0-based month.
  * @returns Chart data with all days in the month included.
  */
 function filterAndExtendChartForMonth(
@@ -56,7 +55,15 @@ function filterAndExtendChartForMonth(
   };
 }
 
-// Helper function to filter chart data for a specific month and extend with all days
+/**
+ * Prepares the chart data of one month chart: keeps only the data points of `targetMonth` and
+ * fills every day of the month that has no data point with a value-less placeholder.
+ *
+ * @param chartData - Calendar heatmap chart data of all months.
+ * @param targetMonth - Month to prepare.
+ * @returns New chart data with exactly one entry per day of `targetMonth`, in day order. When
+ *   several data points fall on the same day, the last one is kept.
+ */
 export function prepareChartDataForMonth(
   chartData: CalendarHeatmapChartData,
   targetMonth: MonthData,

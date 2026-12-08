@@ -16,6 +16,12 @@ import { join } from 'node:path';
 import tseslint from 'typescript-eslint';
 
 import rulesdir from './eslint-rules/index.js';
+import tsdocSyntax from './eslint-rules/tsdoc-syntax.cjs';
+
+// `tsdoc/syntax` that accepts TypeDoc's `@sisense/<pkg>!Name` cross-package references (see
+// `eslint-rules/tsdoc-syntax.cjs`). It keeps the plugin's rule id, so the baselines stay keyed
+// the same.
+const tsdocWithTypeDocReferences = { ...tsdoc, rules: { ...tsdoc.rules, syntax: tsdocSyntax } };
 
 // No-op rule used to keep a few `@typescript-eslint` rule ids resolvable that were
 // renamed/removed in typescript-eslint v8 but are still referenced by `eslint-disable`
@@ -86,6 +92,17 @@ const toBinarySeverity = (rules) =>
  *   - `no-var-requires`    -> `no-require-imports`
  *   - `lines-between-class-members` -> removed (stylistic; handled by Prettier)
  */
+
+/**
+ * The function nodes `jsdoc/require-param` and `jsdoc/require-returns` check by default
+ * (eslint-plugin-jsdoc `enforcedContexts`), except an arrow function inside a tagged template.
+ */
+const functionContextsOutsideTaggedTemplates = [
+  'ArrowFunctionExpression:not(TaggedTemplateExpression ArrowFunctionExpression)',
+  'FunctionDeclaration',
+  'FunctionExpression',
+  'TSDeclareFunction',
+];
 
 /** Production source rules — port of the shared config + root-level overrides. */
 const baseRules = {
@@ -646,7 +663,7 @@ export default [
       security,
       jsdoc,
       i18next,
-      tsdoc,
+      tsdoc: tsdocWithTypeDocReferences,
       rulesdir,
     },
     settings: {
@@ -696,8 +713,14 @@ export default [
           contexts: ['TSInterfaceDeclaration', 'TSTypeAliasDeclaration', 'TSEnumDeclaration'],
         },
       ],
-      'jsdoc/require-param': ['error', { enableFixer: false }],
-      'jsdoc/require-returns': ['error'],
+      // jsdoc hands the doc block of a tagged template (an Emotion `styled.x` component) to every
+      // arrow function interpolated in it, then asks that block for `@param root0` / `@returns`.
+      // These contexts are the rules' defaults minus arrows inside a tagged template.
+      'jsdoc/require-param': [
+        'error',
+        { enableFixer: false, contexts: functionContextsOutsideTaggedTemplates },
+      ],
+      'jsdoc/require-returns': ['error', { contexts: functionContextsOutsideTaggedTemplates }],
       'tsdoc/syntax': ['error'],
       'jsdoc/require-description-complete-sentence': [
         'error',

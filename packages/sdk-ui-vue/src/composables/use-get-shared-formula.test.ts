@@ -13,11 +13,13 @@ vi.mock('@sisense/sdk-ui-preact/internal', async (importOriginal) => {
   return {
     ...actual,
     useGetSharedFormulaInternal: vi.fn(),
-    HookAdapter: vi.fn().mockImplementation(() => ({
-      subscribe: vi.fn(),
-      run: vi.fn(),
-      destroy: vi.fn(),
-    })),
+    HookAdapter: vi.fn().mockImplementation(function () {
+      return {
+        subscribe: vi.fn(),
+        run: vi.fn(),
+        destroy: vi.fn(),
+      };
+    }),
   };
 });
 
@@ -66,14 +68,13 @@ describe('useGetSharedFormula', () => {
     mockRun = vi.fn();
     mockDestroy = vi.fn();
 
-    MockHookAdapter.mockImplementation(
-      () =>
-        ({
-          subscribe: mockSubscribe,
-          run: mockRun,
-          destroy: mockDestroy,
-        } as any),
-    );
+    MockHookAdapter.mockImplementation(function () {
+      return {
+        subscribe: mockSubscribe,
+        run: mockRun,
+        destroy: mockDestroy,
+      } as any;
+    });
   });
 
   afterEach(() => {

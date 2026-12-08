@@ -43,7 +43,7 @@ const ROW_JUSTIFY: Record<FilterWidgetControlAlignHorizontal, CSSProperties['jus
 /**
  * Each filter's room in the row: a dropdown is 200px at every
  * width; a range 400px, the widget's width when that is less; chips as wide as their values,
- * never under 200px (or the widget), taking the rest of a line they share.
+ * never under 200px (or the widget), and never wider, so no empty space follows them.
  *
  * @param kind - How the filter takes room.
  * @returns The filter's box style.
@@ -54,7 +54,7 @@ function rowItemStyle(kind: FilterWidgetRowItemKind): CSSProperties {
     return { ...base, flex: `0 1 ${FILTER_WIDGET_ROW_RANGE_WIDTH}px` };
   }
   if (kind === 'chips') {
-    return { ...base, flex: '1 1 auto', minWidth: `min(${FILTER_WIDGET_ROW_FIELD_WIDTH}px, 100%)` };
+    return { ...base, flex: '0 1 auto', minWidth: `min(${FILTER_WIDGET_ROW_FIELD_WIDTH}px, 100%)` };
   }
   return { ...base, flex: `0 0 ${FILTER_WIDGET_ROW_FIELD_WIDTH}px` };
 }
@@ -210,6 +210,10 @@ export function FilterWidgetRow(props: FilterWidgetRowProps) {
     whiteSpace: 'nowrap',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
+    /* No width of its own to offer: the filter's box is as wide as its control needs, never as
+       wide as a long name, which ends with an ellipsis at the control's width. */
+    width: 0,
+    minWidth: '100%',
   };
 
   const items: ReactNode[] = dimensions.map((dimension, index) => {

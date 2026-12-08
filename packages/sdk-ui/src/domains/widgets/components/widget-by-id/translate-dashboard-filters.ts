@@ -1,5 +1,5 @@
 import type { BackgroundFilterJaql, BaseJaql, IncludeAllFilterJaql } from '@sisense/sdk-data';
-import { createFilterFromJaql } from '@sisense/sdk-data';
+import { createFilterFromJaql, getJaqlElementCompareId, MetadataTypes } from '@sisense/sdk-data';
 
 import type {
   CascadingFilterDto,
@@ -37,9 +37,9 @@ export function extractCombinedFilters(dashboard: DashboardDto, widget: WidgetDt
 /**
  * Extracts dashboard filters applicable to a widget.
  *
- * @param {DashboardDto} dashboard - The dashboard containing the filters.
- * @param {WidgetDto} widget - The widget to extract filters from.
- * @returns {object} An object containing an array of filters and an array of highlights.
+ * @param dashboard - The dashboard containing the filters.
+ * @param widget - The widget to extract filters from.
+ * @returns An object containing an array of filters and an array of highlights.
  */
 export function extractDashboardFiltersForWidget(dashboard: DashboardDto, widget: WidgetDto) {
   const filtersIgnoringRules = widget.metadata.ignore;
@@ -59,8 +59,8 @@ export function extractDashboardFiltersForWidget(dashboard: DashboardDto, widget
 /**
  * Splits cascading dashboard filters into individual filters.
  *
- * @param {Array<FilterDto | CascadingFilterDto>} dashboardFilters - The array of dashboard filters.
- * @returns {FilterDto[]} An array of individual filters.
+ * @param dashboardFilters - The array of dashboard filters.
+ * @returns An array of individual filters.
  */
 function splitCascadingDashboardFilters(dashboardFilters: Array<FilterDto | CascadingFilterDto>) {
   const splitDashboardFilters: FilterDto[] = [];
@@ -148,9 +148,11 @@ export function getDashboardBackgroundFilters(
 /**
  * Groups dashboard filters into filters and highlights based on widget configuration.
  *
- * @param {FilterDto[]} dashboardFilters - The array of dashboard filters.
- * @param {WidgetDto} widget - The widget that filters are applied to.
- * @returns {object} An object containing an array of filters and an array of highlights.
+ * @param dashboardFilters - The array of dashboard filters.
+ * @param dashboardBackgroundFilters - The background filters split off the dashboard filters.
+ *   They always go to the filters, never to the highlights.
+ * @param widget - The widget that filters are applied to.
+ * @returns An object containing an array of filters and an array of highlights.
  */
 function groupDashboardFilters(
   dashboardFilters: FilterDto[],
@@ -179,43 +181,57 @@ function groupDashboardFilters(
 }
 
 /**
- * Checks if a highlight filter is applicable to a widget.
+ * Checks if a highlight filter is applicable to a widget: the widget shows the filter's element in
+ * a panel that allows highlights.
  *
- * @param {FilterDto} filter - The filter to be checked.
- * @param {WidgetDto} widget - The widget that filters are applied to.
- * @returns {boolean} `true` if the filter is applicable; otherwise, `false`.
+ * @param filter - The filter to be checked.
+ * @param widget - The widget that filters are applied to.
+ * @returns `true` if the filter is applicable; otherwise, `false`.
  */
 function isHighlightFilterApplicableToWidget(filter: FilterDto, widget: WidgetDto) {
-  const allowedAttributes = getAllowedWidgetHighlightAttributes(widget);
+  if ((filter.jaql.filter as IncludeAllFilterJaql).all) {
+    return false;
+  }
+  const filterElementId = getHighlightElementId(filter.jaql);
   return (
-    allowedAttributes.includes(filter.jaql.dim) && !(filter.jaql.filter as IncludeAllFilterJaql).all
+    filterElementId !== undefined &&
+    getAllowedWidgetHighlightJaqls(widget).some(
+      (jaql) => getHighlightElementId(jaql) === filterElementId,
+    )
   );
 }
 
 /**
- * Retrieves a list of attributes allowed for widget highlight filters.
+ * Gets the identity a highlight is matched by: the `dim` of a regular element, or the compare id of
+ * a calculated dimension (formula with resolved context keys, plus level), which has no `dim` and
+ * whose context keys differ in every copy Fusion stores.
  *
- * @param {WidgetDto} widgetDto - The widget to retrieve highlight attributes from.
- * @returns {string[]} An array of allowed attributes for highlight filters.
+ * @param jaql - The JAQL of a filter or a panel item.
+ * @returns The identity, or `undefined` when the element has none.
  */
-function getAllowedWidgetHighlightAttributes(widgetDto: WidgetDto) {
-  const highlightsAllowedPanelNames = getHighlightsAllowedPanelNames(widgetDto.type);
-  const allowedAttributes: string[] = [];
+function getHighlightElementId(jaql: BaseJaql): string | undefined {
+  return MetadataTypes.isCalculatedAttribute(jaql) ? getJaqlElementCompareId(jaql) : jaql.dim;
+}
 
-  for (const panelName of highlightsAllowedPanelNames) {
-    const panelItems = getEnabledPanelItems(widgetDto.metadata.panels, panelName);
-    const panelAttributes = panelItems.map((item: PanelItem) => (item.jaql as BaseJaql).dim);
-    allowedAttributes.push(...panelAttributes);
-  }
-
-  return allowedAttributes;
+/**
+ * Retrieves the JAQL of the widget's panel items that allow highlight filters.
+ *
+ * @param widgetDto - The widget to retrieve the panel items from.
+ * @returns The JAQL of the panel items that allow highlight filters.
+ */
+function getAllowedWidgetHighlightJaqls(widgetDto: WidgetDto): BaseJaql[] {
+  return getHighlightsAllowedPanelNames(widgetDto.type).flatMap((panelName) =>
+    getEnabledPanelItems(widgetDto.metadata.panels, panelName).map(
+      (item: PanelItem) => item.jaql as BaseJaql,
+    ),
+  );
 }
 
 /**
  * Gets the panel names allowed for highlight filters based on the widget type.
  *
- * @param {FusionWidgetType} widgetType - The type of the widget.
- * @returns {string[]} An array of panel names allowed for highlight filters.
+ * @param widgetType - The type of the widget.
+ * @returns An array of panel names allowed for highlight filters.
  */
 function getHighlightsAllowedPanelNames(widgetType: FusionWidgetType) {
   switch (widgetType) {

@@ -1,7 +1,13 @@
-import { createAttribute, DimensionalLevelAttribute, filterFactory } from '@sisense/sdk-data';
-import type { Attribute, MembersFilter } from '@sisense/sdk-data';
+import {
+  createAttribute,
+  createDimensionalElementFromJaql,
+  DimensionalLevelAttribute,
+  filterFactory,
+} from '@sisense/sdk-data';
+import type { Attribute, Jaql, MembersFilter } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
+import { isSameColumn } from './data-option-location/get-data-option-location.js';
 import { clearMembersFilter, isSameAttribute } from './filters.js';
 
 /**
@@ -88,6 +94,53 @@ describe('isSameAttribute — identity-key contract vectors (mirrored in PWC)', 
     it(`${name} → ${same ? 'same' : 'different'} key`, () => {
       expect(isSameAttribute(attributeFromJaql(a), attributeFromJaql(b))).toBe(same);
     });
+  });
+});
+
+describe('isSameAttribute with calculated dimensions', () => {
+  /** A datetime calculated dimension as Fusion stores it: each copy has its own context key. */
+  const fusionDateCd = (key: string, level: string, formula = `adddays([${key}],7)`) =>
+    createDimensionalElementFromJaql({
+      type: 'calculated_dimension',
+      title: 'Admission + 7',
+      formula,
+      context: {
+        [`[${key}]`]: {
+          dim: '[Admissions.Admission_Time]',
+          datatype: 'datetime',
+          title: 'Admission_Time',
+          table: 'Admissions',
+        },
+      },
+      datatype: 'datetime',
+      level,
+    } as unknown as Jaql) as Attribute;
+
+  it('treats copies with different context keys as the same attribute', () => {
+    expect(
+      isSameAttribute(fusionDateCd('B6453-605', 'years'), fusionDateCd('7FCC4-314', 'years')),
+    ).toBe(true);
+  });
+
+  it('keeps the same calculated dimension at another level apart', () => {
+    expect(
+      isSameAttribute(fusionDateCd('B6453-605', 'years'), fusionDateCd('7FCC4-314', 'months')),
+    ).toBe(false);
+  });
+
+  it('keeps another formula on the same column apart', () => {
+    expect(
+      isSameAttribute(
+        fusionDateCd('B6453-605', 'years'),
+        fusionDateCd('7FCC4-314', 'years', 'adddays([7FCC4-314],8)'),
+      ),
+    ).toBe(false);
+  });
+
+  it('keeps the raw compare in isSameColumn, so each copy keeps its own location', () => {
+    expect(
+      isSameColumn(fusionDateCd('B6453-605', 'years'), fusionDateCd('7FCC4-314', 'years')),
+    ).toBe(false);
   });
 });
 

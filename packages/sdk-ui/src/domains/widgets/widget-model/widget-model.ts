@@ -9,6 +9,7 @@ import type {
   ChartDataOptions,
   PivotTableDataOptions,
 } from '@/domains/visualizations/core/chart-data-options/types';
+import type { widgetModelTranslator } from '@/domains/widgets/widget-model';
 import type { EmptyObject } from '@/shared/utils/utility-types';
 import type {
   ChartType,
@@ -182,6 +183,13 @@ export type FilterWidgetDimensionData = {
   rankBy?: Measure;
 };
 
+/**
+ * Checks whether a value looks like a {@link WidgetModel}. Only the presence of `oid` and
+ * `widgetType` is checked, not the rest of the shape.
+ *
+ * @param widget - The value to check.
+ * @returns `true` when the value has a non-empty `oid` and `widgetType`.
+ */
 export const isWidgetModel = (widget: any): widget is WidgetModel => {
   return !!(widget?.oid && widget?.widgetType);
 };

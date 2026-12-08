@@ -54,9 +54,11 @@ describe('PivotTable', () => {
   });
   it('should render empty pivot table', async () => {
     executePivotQueryMock.mockResolvedValue(EMPTY_PIVOT_QUERY_RESULT_DATA);
-    const { container, findByRole } = render(<PivotTable {...mockPivotTableProps} />);
+    const { container, findByRole, findByTestId } = render(<PivotTable {...mockPivotTableProps} />);
     const pivotTable = await findByRole('region', { name: 'Pivot table' });
     expect(pivotTable).toBeTruthy();
+    // The mocked pivot draws its body on a timer; without this wait the snapshot races it.
+    await findByTestId('mock-pivot-element');
     expect(container).toMatchSnapshot();
   });
 

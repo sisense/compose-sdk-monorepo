@@ -42,7 +42,7 @@ The "Download" menu group.
 
 **`readonly`** **DownloadCsv**: `"widget-header-menu-download-csv"` = `'widget-header-menu-download-csv'`
 
-The "Download > CSV File" menu item.
+The "Download → CSV File" menu item.
 
 ***
 
@@ -50,7 +50,7 @@ The "Download > CSV File" menu item.
 
 **`readonly`** **DownloadExcel**: `"widget-header-menu-download-excel"` = `'widget-header-menu-download-excel'`
 
-The "Download > Excel File" menu item.
+The "Download → Excel File" menu item.
 
 ***
 
@@ -58,7 +58,7 @@ The "Download > Excel File" menu item.
 
 **`readonly`** **DownloadExcelMergeRows**: `"widget-header-menu-download-excel-merge-rows"` = `'widget-header-menu-download-excel-merge-rows'`
 
-The "Download > Excel File > Merge rows" menu item.
+The "Download → Excel File → Merge rows" menu item.
 
 ***
 
@@ -66,7 +66,7 @@ The "Download > Excel File > Merge rows" menu item.
 
 **`readonly`** **DownloadExcelRepeatRows**: `"widget-header-menu-download-excel-repeat-rows"` = `'widget-header-menu-download-excel-repeat-rows'`
 
-The "Download > Excel File > Repeat rows" menu item.
+The "Download → Excel File → Repeat rows" menu item.
 
 ***
 

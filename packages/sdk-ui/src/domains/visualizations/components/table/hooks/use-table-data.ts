@@ -21,6 +21,7 @@ import {
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 import { useSetError } from '@/infra/error-boundary/use-set-error';
 import { TranslatableError } from '@/infra/translation/translatable-error';
+import type { TableProps } from '@/props';
 
 import {
   executeQueryWithCache,
@@ -66,6 +67,13 @@ type UseTableDataResult = {
   rowCount?: number;
 };
 
+/**
+ * Splits the table's columns into the attributes and measures to query. Derived result columns
+ * (such as a forecast's confidence bounds) are skipped: they come back in their measure's result.
+ *
+ * @param dataOptions - The internal table data options.
+ * @returns The `attributes` and `measures` of the table query, in column order.
+ */
 export const getTableAttributesAndMeasures = (dataOptions: TableDataOptionsInternal) => {
   const attributes: Attribute[] = [];
   const measures: Measure[] = [];
@@ -86,16 +94,29 @@ export const getTableAttributesAndMeasures = (dataOptions: TableDataOptionsInter
   return { attributes, measures };
 };
 
-export const useTableData = ({
-  dataSet,
-  dataOptions: originalDataOptions,
-  dataColumnNamesMapping: originalDataColumnNamesMapping,
-  filters,
-  filterRelations,
-  count,
-  offset,
-  includeTotalRows,
-}: UseDataProps): UseTableDataResult => {
+/**
+ * Loads the rows a table shows. Static data is passed through as is. For a data source, it queries
+ * `count` rows from `offset` (asking for one extra row to tell whether more data exists), and
+ * appends the result to the loaded rows when it starts where they end, or replaces them otherwise.
+ * Query errors go to the error boundary.
+ *
+ * @param props - The data set (static data or a data source), the internal data options and their
+ *   column names mapping, the filters and filter relations, the page `count` and `offset`, and
+ *   whether to request the total row count.
+ * @returns The loaded data (`null` while a query runs), the data options and column names mapping
+ *   that match it, the absolute row range it covers, and the total row count when requested.
+ */
+export const useTableData = (props: UseDataProps): UseTableDataResult => {
+  const {
+    dataSet,
+    dataOptions: originalDataOptions,
+    dataColumnNamesMapping: originalDataColumnNamesMapping,
+    filters,
+    filterRelations,
+    count,
+    offset,
+    includeTotalRows,
+  } = props;
   const setError = useSetError();
   const [data, setData] = useState(isDataSource(dataSet) ? null : dataSet);
   const [isLoading, setIsLoading] = useState(false);

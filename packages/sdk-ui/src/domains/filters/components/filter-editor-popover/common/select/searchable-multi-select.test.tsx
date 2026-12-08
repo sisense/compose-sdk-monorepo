@@ -113,3 +113,45 @@ describe('SearchableMultiSelect', () => {
     });
   });
 });
+
+describe('SearchableMultiSelect inactive items', () => {
+  it('should render an inactive item checked with a dimmed label', async () => {
+    const onChange = vi.fn();
+    const { user } = setup(
+      <SearchableMultiSelect<string>
+        items={[{ value: 'Alpha', inactive: true }, { value: 'Beta' }]}
+        values={['Alpha', 'Beta']}
+        onChange={onChange}
+      />,
+    );
+
+    await user.click(screen.getByLabelText('Searchable multi-select'));
+    const content = await screen.findByLabelText('Searchable multi-select content');
+    const inactiveLabel = within(content).getByText('Alpha');
+    const activeLabel = within(content).getByText('Beta');
+    const checkboxes = within(content).getAllByRole<HTMLInputElement>('checkbox');
+
+    expect(checkboxes.map((checkbox) => checkbox.checked)).toEqual([true, true]);
+    expect(inactiveLabel).toHaveStyle({ opacity: '0.5' });
+    expect(inactiveLabel).toHaveAttribute('data-inactive', 'true');
+    expect(activeLabel).not.toHaveAttribute('data-inactive');
+    expect(activeLabel).not.toHaveStyle({ opacity: '0.5' });
+  });
+
+  it('should deselect an inactive item when it is clicked', async () => {
+    const onChange = vi.fn();
+    const { user } = setup(
+      <SearchableMultiSelect<string>
+        items={[{ value: 'Alpha', inactive: true }, { value: 'Beta' }]}
+        values={['Alpha', 'Beta']}
+        onChange={onChange}
+      />,
+    );
+
+    await user.click(screen.getByLabelText('Searchable multi-select'));
+    const content = await screen.findByLabelText('Searchable multi-select content');
+    await user.click(within(content).getByText('Alpha'));
+
+    expect(onChange).toHaveBeenCalledWith(['Beta']);
+  });
+});

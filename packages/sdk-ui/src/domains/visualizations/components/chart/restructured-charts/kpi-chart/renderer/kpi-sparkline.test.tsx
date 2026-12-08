@@ -5,16 +5,28 @@ import type Highcharts from '@sisense/sisense-charts';
 import { act, render } from '@testing-library/react';
 
 import { KpiSparkline } from './kpi-sparkline.js';
+import { isHandledBySparkline } from './sparkline-handled-events.js';
 import type { SparklinePoint } from './sparkline-options.js';
 
 const optionsSpy = vi.fn();
 
-vi.mock('highcharts-react-official', () => ({
-  default: (props: { options: Highcharts.Options; containerProps?: { style?: CSSProperties } }) => {
-    optionsSpy(props.options);
-    return <div data-testid="mock-highcharts-container" style={props.containerProps?.style} />;
-  },
-}));
+const mountSpy = vi.fn();
+
+vi.mock('highcharts-react-official', async () => {
+  const { useEffect } = await import('react');
+  return {
+    default: function MockHighchartsReact(props: {
+      options: Highcharts.Options;
+      containerProps?: { style?: CSSProperties };
+    }) {
+      optionsSpy(props.options);
+      useEffect(() => {
+        mountSpy();
+      }, []);
+      return <div data-testid="mock-highcharts-container" style={props.containerProps?.style} />;
+    },
+  };
+});
 
 const points: SparklinePoint[] = [
   { x: 1, y: 100 },
@@ -44,6 +56,7 @@ const pointLabeled = (categoryDisplayValue: string) =>
 describe('KpiSparkline', () => {
   beforeEach(() => {
     optionsSpy.mockClear();
+    mountSpy.mockClear();
     vi.mocked(ResizeObserver).mockClear();
   });
 
@@ -188,6 +201,121 @@ describe('KpiSparkline', () => {
     expect(getByTestId('mock-highcharts-container')).toHaveStyle({
       width: '100%',
       height: '100%',
+    });
+  });
+
+  describe('point events', () => {
+    type PointEventFn = (event: unknown) => void;
+
+    /** The point listener a given options build handed Highcharts, failing loudly if unset. */
+    const pointListenerOf = (options: Highcharts.Options | undefined, name: string) => {
+      const events = options?.plotOptions?.series?.point?.events as
+        | Record<string, PointEventFn | undefined>
+        | undefined;
+      const listener = events?.[name];
+      if (!listener) {
+        throw new Error(`Expected a ${name} point listener`);
+      }
+      return listener;
+    };
+
+    const pointEvent = (index: number) =>
+      Object.assign(new MouseEvent('click'), { point: { index } });
+
+    it('reports the latest point to the latest handler through a listener from an earlier build', () => {
+      // Highcharts adopts a point's listeners once, on its first event, and `HighchartsReact`
+      // updates the chart in place: after a data refresh, the first build's listener is the one
+      // that still fires.
+      const firstClick = vi.fn();
+      const { rerender } = render(
+        <KpiSparkline points={points} chartType="line" color="#123456" onPointClick={firstClick} />,
+      );
+      const firstListener = pointListenerOf(optionsSpy.mock.calls.at(-1)?.[0], 'click');
+
+      const refreshedPoints: SparklinePoint[] = [
+        { x: 1, y: 555, categoryValue: 'a' },
+        { x: 2, y: 666, categoryValue: 'b' },
+      ];
+      const refreshedClick = vi.fn();
+      rerender(
+        <KpiSparkline
+          points={refreshedPoints}
+          chartType="line"
+          color="#123456"
+          onPointClick={refreshedClick}
+        />,
+      );
+      const event = pointEvent(1);
+      firstListener(event);
+
+      expect(firstClick).not.toHaveBeenCalled();
+      expect(refreshedClick).toHaveBeenCalledTimes(1);
+      expect(refreshedClick).toHaveBeenCalledWith(refreshedPoints[1], event);
+      expect(isHandledBySparkline(event)).toBe(true);
+    });
+
+    it('stops reporting a context menu once its handler is removed, leaving it to the card', () => {
+      const onPointContextMenu = vi.fn();
+      const { rerender } = render(
+        <KpiSparkline
+          points={points}
+          chartType="line"
+          color="#123456"
+          onPointClick={vi.fn()}
+          onPointContextMenu={onPointContextMenu}
+        />,
+      );
+      const firstListener = pointListenerOf(optionsSpy.mock.calls.at(-1)?.[0], 'contextmenu');
+
+      rerender(
+        <KpiSparkline points={points} chartType="line" color="#123456" onPointClick={vi.fn()} />,
+      );
+      const event = Object.assign(new MouseEvent('contextmenu', { cancelable: true }), {
+        point: { index: 0 },
+      });
+      firstListener(event);
+
+      expect(onPointContextMenu).not.toHaveBeenCalled();
+      expect(event.defaultPrevented).toBe(false);
+      expect(isHandledBySparkline(event)).toBe(false);
+    });
+
+    it('wires no point events without handlers', () => {
+      render(<KpiSparkline points={points} chartType="line" color="#123456" />);
+
+      const options = optionsSpy.mock.calls.at(-1)?.[0] as Highcharts.Options;
+      expect(options.plotOptions?.series?.point).toBeUndefined();
+      expect(options.plotOptions?.series?.cursor).toBeUndefined();
+    });
+
+    it('remounts the chart when handlers first appear, since Highcharts never adopts listeners added later', () => {
+      const { rerender } = render(
+        <KpiSparkline points={points} chartType="line" color="#123456" />,
+      );
+      expect(mountSpy).toHaveBeenCalledTimes(1);
+
+      rerender(
+        <KpiSparkline points={points} chartType="line" color="#123456" onPointClick={vi.fn()} />,
+      );
+      expect(mountSpy).toHaveBeenCalledTimes(2);
+
+      // Swapping one handler for another needs no remount: the listeners read the latest handler.
+      rerender(
+        <KpiSparkline points={points} chartType="line" color="#123456" onPointClick={vi.fn()} />,
+      );
+      expect(mountSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it('remounts the chart when the chart type changes, so a stale chart-level click listener is dropped', () => {
+      const { rerender } = render(
+        <KpiSparkline points={points} chartType="line" color="#123456" onPointClick={vi.fn()} />,
+      );
+      expect(mountSpy).toHaveBeenCalledTimes(1);
+
+      rerender(
+        <KpiSparkline points={points} chartType="column" color="#123456" onPointClick={vi.fn()} />,
+      );
+      expect(mountSpy).toHaveBeenCalledTimes(2);
     });
   });
 });

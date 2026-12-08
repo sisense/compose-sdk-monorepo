@@ -22,6 +22,15 @@ export const SANKEY_LINKS_LIMIT = 1000;
  * Example: categories=[Gender, Condition, AgeRange], value=Revenue
  *   - Gender→Condition links: group rows by (Gender, Condition), sum Revenue.
  *   - Condition→AgeRange links: group rows by (Condition, AgeRange), sum Revenue.
+ *
+ * @param dataOptions - Internal Sankey data options: the category columns (stages, in order), the
+ *   value column (link weight) and the optional `seriesToColorMap` for node colors.
+ * @param dataTable - Query result with one column per category and the value column.
+ * @returns The links (weights summed per adjacent-stage pair, with negative and non-numeric
+ *   values counted as `0`, and rows with an empty category skipped) and the nodes they reference.
+ *   Node ids are `<stage index>__<display value>`. Links beyond `SANKEY_LINKS_LIMIT` are dropped,
+ *   in stage order, so later stages lose their links first; `totalLinksBeforeTruncation` is then
+ *   set to the original count.
  */
 function getSankeyChartData(
   dataOptions: SankeyChartDataOptionsInternal,

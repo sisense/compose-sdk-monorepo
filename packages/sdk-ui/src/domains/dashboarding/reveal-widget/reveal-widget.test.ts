@@ -11,7 +11,7 @@ type Animate = ReturnType<typeof vi.fn<(keyframes: Keyframe[], options?: unknown
 let animate: Animate;
 let cancels: ReturnType<typeof vi.fn>[];
 let runs: Partial<Animation>[];
-let scrollIntoView: ReturnType<typeof vi.fn>;
+let scrollIntoView: ReturnType<typeof vi.fn<Element['scrollIntoView']>>;
 
 /** The element methods the tests replace, as the environment defines them (jsdom has no `animate`). */
 const nativeMethods = (['animate', 'scrollIntoView'] as const).map(
@@ -50,7 +50,7 @@ beforeEach(() => {
     runs.push(animation);
     return animation as Animation;
   });
-  scrollIntoView = vi.fn();
+  scrollIntoView = vi.fn<Element['scrollIntoView']>();
   Element.prototype.animate = animate;
   Element.prototype.scrollIntoView = scrollIntoView;
   vi.stubGlobal('innerHeight', VIEWPORT_PX);

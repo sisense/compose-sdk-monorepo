@@ -123,9 +123,7 @@ comparison value). Does not apply to the label line beneath it.
 
 #### Default
 
-```ts
-{ fontWeight: '600', fontStyle: 'normal', textTransform: 'none' } with the theme font
-```
+`{ fontWeight: '600', fontStyle: 'normal', textTransform: 'none' }` with the theme font
 
 ***
 

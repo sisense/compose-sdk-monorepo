@@ -20,10 +20,13 @@ import type {
   ScatterDataTable,
 } from './types.js';
 
+/** The cell used for a missing x or y value of a scatter point: the value `0`. */
 export const defaultScatterDataValue: ComparableData = { displayValue: '0' };
 
+/** The field of a {@link ScatterDataRow} that holds an axis value. */
 export type AxisColumnName = 'xAxis' | 'yAxis';
 
+/** The position in each table row of every scatter data option, or `-1` when it is not set. */
 export interface DataOptionsIndexes {
   x: number;
   y: number;
@@ -62,6 +65,13 @@ const defineIndexes = (
 const defineValue = (index: number, row: Row): ComparableData =>
   row[index] || defaultScatterDataValue;
 
+/**
+ * Lists the distinct display values of an axis, for a category axis.
+ *
+ * @param data - The scatter rows.
+ * @param axisColumnName - The axis to read.
+ * @returns The distinct values, in order of first appearance.
+ */
 export const buildCategories = (
   data: ScatterDataTable,
   axisColumnName: AxisColumnName,
@@ -88,6 +98,14 @@ const getCategories = (
 
 const mapTo = (value: string, index: number): [string, number] => [value, index];
 
+/**
+ * Indexes the categories of both axes, to look up the position of a category on its axis.
+ *
+ * @param xCategories - The x-axis categories, or `undefined` for a numeric axis.
+ * @param yCategories - The y-axis categories, or `undefined` for a numeric axis.
+ * @returns For each axis, a map from category to its zero-based position; empty for a numeric
+ *   axis.
+ */
 export const createCategoriesMap = (
   xCategories?: ScatterCategories,
   yCategories?: ScatterCategories,
@@ -101,6 +119,18 @@ export const createCategoriesMap = (
   };
 };
 
+/**
+ * Turns the rows of a data table into scatter rows, one per table row. Numeric break-by values
+ * get their display text formatted when number formatting applies to them.
+ *
+ * @param dataOptions - The internal scatter chart data options.
+ * @param dataTable - The data table to read.
+ * @param defaultNumberFormattingEnabled - Whether numeric break-by values without an explicit
+ *   number format get the default one.
+ * @returns The scatter rows. A missing x or y value becomes {@link defaultScatterDataValue}; when
+ *   a break-by option is not set, its field is an empty object, and `size` is `undefined` when the
+ *   size option is not set.
+ */
 export const groupData = (
   dataOptions: ScatterChartDataOptionsInternal,
   dataTable: DataTable,
@@ -153,8 +183,10 @@ export const groupData = (
 /**
  * Creates data for scatter charts given chart data table and data options.
  *
- * @param chartDataOptions - Data options for scatter chart.
+ * @param dataOptions - Data options for scatter chart.
  * @param dataTable - Chart data table.
+ * @param defaultNumberFormattingEnabled - Whether numeric break-by values without an explicit
+ *   number format get the default one.
  * @returns Scatter chart data.
  */
 export const scatterData = (

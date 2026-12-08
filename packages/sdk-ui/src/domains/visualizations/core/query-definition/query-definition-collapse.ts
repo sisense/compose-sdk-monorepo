@@ -1,3 +1,4 @@
+import type { QueryDefinitionProps } from './query-definition';
 import { type ConnectorItem, isPillItem, type QueryDefinitionViewModel } from './types';
 
 /**

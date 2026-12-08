@@ -4,8 +4,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { fieldChips, visibleLines } from './field-chip';
 
-let view: EditorView | undefined;
-afterEach(() => view?.destroy());
+// Every editor a test opens: `chips()` reads the whole document, so none may outlive its test.
+const views: EditorView[] = [];
+afterEach(() => views.splice(0).forEach((view) => view.destroy()));
 
 /** An editor holding `doc` with the caret at `caret`, where every name `known` accepts is a column. */
 function open(
@@ -13,7 +14,7 @@ function open(
   caret: number,
   known: (name: string) => boolean = () => true,
 ): EditorView {
-  view = new EditorView({
+  const view = new EditorView({
     state: EditorState.create({
       doc,
       selection: { anchor: caret },
@@ -26,6 +27,7 @@ function open(
     }),
     parent: document.body,
   });
+  views.push(view);
   return view;
 }
 
@@ -67,12 +69,12 @@ describe('field chips', () => {
 
   it('leaves brackets inside a text value as text: no chip, and Backspace takes one character', () => {
     const doc = "IF([Tags] = '[]', 0, 1)";
-    open(doc, 0);
+    const drawn = open(doc, 0);
 
     expect(chips()).toEqual(['[Tags]']);
     expect(document.querySelectorAll('.cm-field-chip-editing')).toHaveLength(0);
 
-    view?.destroy();
+    drawn.destroy();
     const editor = open(doc, doc.indexOf("[]'") + 2);
     const handled = runScopeHandlers(
       editor,

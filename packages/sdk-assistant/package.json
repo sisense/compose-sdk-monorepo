@@ -1,0 +1,80 @@
+{
+  "name": "@sisense/sdk-assistant",
+  "homepage": "https://developer.sisense.com/guides/sdk/",
+  "description": "Compose SDK package containing the AI Assistant React component",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sisense/compose-sdk-monorepo",
+    "directory": "packages/sdk-assistant"
+  },
+  "keywords": [
+    "Sisense",
+    "Compose SDK"
+  ],
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "license": "SEE LICENSE IN LICENSE.md",
+  "author": "Sisense",
+  "scripts": {
+    "build": "vite build",
+    "build:prod": "vite build --mode production",
+    "type-check": "tsc --noEmit",
+    "clean": "rm -rf dist coverage tsconfig.tsbuildinfo",
+    "format": "run -T prettier --write .",
+    "format:check": "run -T prettier --check .",
+    "lint": "run -T eslint .",
+    "lint:prune": "run -T eslint . --prune-suppressions",
+    "lint:fix": "run lint --fix",
+    "vitest": "run -T vitest",
+    "test": "run vitest run",
+    "test:watch": "run vitest watch",
+    "test:coverage": "run vitest run --coverage",
+    "public-api-check": "node ./scripts/public-api-check.cjs"
+  },
+  "dependencies": {
+    "@sisense/sdk-assistant-internal": "0.45.0-rc.0",
+    "zod": "^4.1.8"
+  },
+  "devDependencies": {
+    "@sisense/sdk-common": "workspace:^",
+    "@sisense/sdk-data": "workspace:^",
+    "@sisense/sdk-rest-client": "workspace:^",
+    "@sisense/sdk-ui": "workspace:^",
+    "@testing-library/dom": "10.4.0",
+    "@testing-library/jest-dom": "^6.6.0",
+    "@testing-library/react": "^16.0.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/react": "19.1.8",
+    "jsdom": "^22.1.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "typescript": "5.5.4",
+    "vite": "^5",
+    "vite-plugin-dts": "^5",
+    "vitest": "^4.1.12"
+  },
+  "peerDependencies": {
+    "@sisense/sdk-common": "workspace:^",
+    "@sisense/sdk-data": "workspace:^",
+    "@sisense/sdk-rest-client": "workspace:^",
+    "@sisense/sdk-ui": "workspace:^",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "sisense": {
+    "minFusionVersion": "2026.4.2"
+  },
+  "volta": {
+    "extends": "../../package.json"
+  }
+}

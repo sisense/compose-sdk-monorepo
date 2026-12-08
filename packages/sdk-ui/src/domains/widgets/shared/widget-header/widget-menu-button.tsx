@@ -6,6 +6,7 @@ import { MenuButton } from '@/shared/components/menu/menu-button.js';
 import type { MenuItem } from '@/shared/types/menu-item';
 import { convertMenuItemToLegacySectionItem } from '@/shared/utils/menu-item-converters.js';
 
+/** Props of {@link WidgetMenuButton}. */
 export interface WidgetMenuButtonProps {
   /** Resolved menu items to show when the button is clicked. */
   menuItems: MenuItem[];
@@ -15,8 +16,13 @@ export interface WidgetMenuButtonProps {
 
 /**
  * Renders the widget header's "⋮" menu button, opening the resolved menu items on click.
+ *
+ * @param props - The resolved menu items and the button size.
+ * @returns The menu button; a click opens the menu below its right edge, and does nothing when
+ *   there are no items.
  */
-export const WidgetMenuButton = ({ menuItems, size }: WidgetMenuButtonProps) => {
+export const WidgetMenuButton = (props: WidgetMenuButtonProps) => {
+  const { menuItems, size } = props;
   const { themeSettings } = useThemeContext();
   const { openMenu } = useMenu();
   const handleClick = useCallback(

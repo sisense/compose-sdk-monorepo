@@ -15,7 +15,10 @@ import {
 } from '../chart-options-processor/translations/types';
 import { isRange } from './../chart-options-processor/translations/types';
 import { withTrendForecastColumns } from './advanced-analytics-table-columns';
-import type { AdaptMeasuresForQueryOptions } from './apply-styled-options-to-query';
+import type {
+  adaptMeasuresForQuery,
+  AdaptMeasuresForQueryOptions,
+} from './apply-styled-options-to-query';
 import { getColorConditionMeasures } from './coloring/conditional-coloring';
 import { translateBoxplotDataOptions } from './translate-boxplot-data-options';
 import { translateRangeChartDataOptions } from './translate-range-data-options';
@@ -53,6 +56,14 @@ import {
 import type { DataColumnNamesMapping } from './validate-data-options';
 import { applyUniqueDataColumnsNames } from './validate-data-options';
 
+/**
+ * Translates user chart data options to the internal shape of the chart type's family.
+ *
+ * @param chartType - The chart type the options are for.
+ * @param dataOptions - Data options as the user passed them.
+ * @returns The internal data options.
+ * @throws TranslatableError `errors.unexpectedChartType` for a chart type with no translator here.
+ */
 export function translateChartDataOptions(
   chartType: ChartType,
   dataOptions: ChartDataOptions,
@@ -76,6 +87,13 @@ export function translateChartDataOptions(
   } else throw new TranslatableError('errors.unexpectedChartType', { chartType });
 }
 
+/**
+ * Translates categorical (pie, funnel, treemap, sunburst) data options to the internal shape:
+ * `value` becomes `y` and `category` becomes `breakBy`.
+ *
+ * @param categorical - Categorical data options as the user passed them.
+ * @returns The internal data options.
+ */
 export const translateCategoricalChartDataOptions = (
   categorical: CategoricalChartDataOptions,
 ): CategoricalChartDataOptionsInternal => {
@@ -108,7 +126,7 @@ const translateIndicatorChartDataOptions = (
 /**
  * Returns a function that applies the default aggregation to the passed value.
  *
- * @param defaultAggregation - The name of the aggregate function to use as the default. For example, 'sum', 'count', etc. *.
+ * @param defaultAggregation - The name of the aggregate function to use as the default. For example, `'sum'` or `'count'`.
  * @returns A function that applies the default aggregation to the passed value if the aggregation is not specified.
  */
 const withDefaultAggregation =
@@ -139,6 +157,11 @@ const translateScatterChartDataOptions = (
 /**
  * `ChartDataOptionsInternal` is a union without a string index; keys are resolved per chart type.
  * Normalizes optional single columns to a one-element array (e.g. scatter).
+ *
+ * @typeParam T - The column type stored under `key`.
+ * @param dataOptions - Internal data options of any chart family.
+ * @param key - The data option key to read, e.g. `'x'` or `'breakBy'`.
+ * @returns The columns under `key`, as an array; empty when the key is missing.
  */
 function getChartDataOptionValuesForKey<T>(
   dataOptions: ChartDataOptionsInternal,
@@ -151,6 +174,10 @@ function getChartDataOptionValuesForKey<T>(
 
 /**
  * Styled dimension columns used by charts for the same axes as {@link getAttributes}.
+ *
+ * @param dataOptions - Internal data options.
+ * @param chartType - The chart type, which decides the keys to read.
+ * @returns The dimension columns, measure columns left out.
  */
 export function getStyledDimensionColumns(
   dataOptions: ChartDataOptionsInternal,
@@ -175,6 +202,10 @@ export function getStyledDimensionColumns(
 
 /**
  * Styled measure columns used by charts for the same axes as {@link getMeasures}.
+ *
+ * @param dataOptions - Internal data options.
+ * @param chartType - The chart type, which decides the keys to read.
+ * @returns The measure columns, dimension columns left out.
  */
 export function getStyledMeasureColumns(
   dataOptions: ChartDataOptionsInternal,
@@ -208,6 +239,13 @@ export function getStyledMeasureColumns(
     .filter(isMeasureColumn);
 }
 
+/**
+ * Lists the attributes a chart queries, from the same keys as {@link getStyledDimensionColumns}.
+ *
+ * @param dataOptions - Internal data options.
+ * @param chartType - The chart type, which decides the keys to read.
+ * @returns The attributes, without their styles.
+ */
 export function getAttributes(
   dataOptions: ChartDataOptionsInternal,
   chartType: ChartType,
@@ -217,6 +255,13 @@ export function getAttributes(
   );
 }
 
+/**
+ * Lists the measures a chart queries, from the same keys as {@link getStyledMeasureColumns}.
+ *
+ * @param dataOptions - Internal data options.
+ * @param chartType - The chart type, which decides the keys to read.
+ * @returns The measures, without their styles.
+ */
 export function getMeasures(
   dataOptions: ChartDataOptionsInternal,
   chartType: ChartType,
@@ -235,6 +280,8 @@ export function getMeasures(
  * columns (reusing {@link adaptMeasuresForQuery} — the same synthesis the narrative path uses).
  * Pass `includeTrendAndForecast: false` to leave `.trend`/`.forecast` unexpanded, e.g. for a
  * caller that wants to decide separately whether/how to expand them.
+ *
+ * @returns The internal table data options.
  */
 export function translateTableDataOptions(
   dataOptions: TableDataOptions,
@@ -252,11 +299,14 @@ export function translateTableDataOptions(
 
 /**
  * Returns a shallow copy of the table data options whose measure columns carry
- * unique alias names, paired with the unique-name -> original-name mapping.
+ * unique alias names, paired with the mapping from each unique name to the original name.
  *
  * Pure: neither the input data options nor the user's measure refs are
  * mutated. Each renamed column wraps a fresh measure clone whose prototype is
  * the original measure (so methods like `jaql()` keep working).
+ *
+ * @param dataOptions - Internal table data options.
+ * @returns The new data options, and the mapping of alias names back to the original names.
  */
 export function withUniqueMeasureNames(dataOptions: TableDataOptionsInternal): {
   dataOptions: TableDataOptionsInternal;
@@ -281,6 +331,9 @@ export function withUniqueMeasureNames(dataOptions: TableDataOptionsInternal): {
 
 /**
  * Translates pivot table data options to the internal structure.
+ *
+ * @param dataOptions - Pivot table data options as the user passed them.
+ * @returns The internal pivot data options, with every column normalized.
  */
 export function translatePivotTableDataOptions(
   dataOptions: PivotTableDataOptions,

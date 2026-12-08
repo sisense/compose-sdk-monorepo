@@ -217,6 +217,10 @@ type CellStyleProps = {
  * continuous block per row rather than a string of pills. A lone day is both ends, so
  * every corner rounds. One shorthand — TL TR BR BL — so the longhand corners never fight
  * it across a re-render.
+ *
+ * @param style - The cell's band flags: whether it is chosen, and whether it starts or ends
+ *   its run on this row.
+ * @returns A `border-radius` shorthand — the full pill for a cell outside any band.
  */
 function cellRadius(style: Pick<CellStyleProps, '$inBand' | '$bandStart' | '$bandEnd'>): string {
   if (!style.$inBand) return DAY_RADIUS;
@@ -317,7 +321,14 @@ function pad(day: number): string {
   return String(day).padStart(2, '0');
 }
 
-/** Builds six rows always, so the panel keeps one height across months. */
+/**
+ * Builds six rows always, so the panel keeps one height across months.
+ *
+ * @param month - The first day of the month to lay out; the grid starts on the week holding
+ *   this day, so a mid-month date would start from its own week instead.
+ * @param weekStartsOn - The column the week starts on: 0 for Sunday, 1 for Monday.
+ * @returns Six weeks of seven consecutive local days, padded with neighbouring-month days.
+ */
 function buildWeeks(month: Date, weekStartsOn: 0 | 1): Date[][] {
   const offset = (month.getDay() - weekStartsOn + 7) % 7;
   const first = addDays(month, -offset);
@@ -354,19 +365,20 @@ function asDates(value: Date | readonly Date[] | null | undefined): Date[] {
  * @param props - Mode, the chosen day(s), the data bounds and the visible month.
  * @returns The quick chips and one month grid.
  */
-export function CalendarGrid({
-  mode,
-  value,
-  onChange,
-  month,
-  onMonthChange,
-  earliestData,
-  latestData,
-  weekStartsOn = 0,
-  today,
-  locale,
-  className,
-}: CalendarGridProps) {
+export function CalendarGrid(props: CalendarGridProps) {
+  const {
+    mode,
+    value,
+    onChange,
+    month,
+    onMonthChange,
+    earliestData,
+    latestData,
+    weekStartsOn = 0,
+    today,
+    locale,
+    className,
+  } = props;
   const { t, i18n } = useTranslation();
   const resolvedLocale = locale ?? i18n.language;
   const now = today ?? new Date();

@@ -15,6 +15,14 @@ export const translation = {
           "DimensionalBaseMeasure {{measureName}} must have 'agg' or 'aggregation' property",
       },
     },
+    attribute: {
+      calculatedDateLevel: {
+        unknownLevel:
+          "Calculated attribute '{{title}}': '{{level}}' is not a date level. Use a level a date dimension offers, such as 'Months'.",
+        notDatetime:
+          "Calculated attribute '{{title}}': a date level needs the 'datetime' data type, not '{{dataType}}'.",
+      },
+    },
     dataModel: {
       noName: "'name' must be specified in config for DataModel",
       noMetadata: "'metadata' must be specified in config for DataModel",

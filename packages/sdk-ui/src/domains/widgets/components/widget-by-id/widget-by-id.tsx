@@ -12,6 +12,7 @@ import { useGetDashboardModelInternal } from '@/domains/dashboarding/dashboard-m
 import type { DashboardProps } from '@/domains/dashboarding/types.js';
 import { useComposedDashboardInternal } from '@/domains/dashboarding/use-composed-dashboard.js';
 import { useDashboardThemeInternal } from '@/domains/dashboarding/use-dashboard-theme.js';
+import type { ChartWidget } from '@/domains/widgets/components/chart-widget/chart-widget.js';
 import { Widget } from '@/domains/widgets/components/widget';
 import { useWidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
 import { widgetKeyOf, widgetMetadataOfKey } from '@/domains/widgets/widget-identity';

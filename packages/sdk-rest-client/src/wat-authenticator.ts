@@ -12,6 +12,15 @@ interface WebSessionTokenResponse {
   initialiser: string;
 }
 
+/**
+ * Authenticates with a web access token (WAT) by exchanging it at the `api/v1/wat/sessionToken`
+ * endpoint for a web session token, then sends that token and its initialiser as the
+ * `Authorization` and `Initialiser` headers.
+ *
+ * The exchange is made only once. If it fails on the network or while reading the response, the
+ * `authenticate()` call that made it rejects with a `TranslatableError`; every other call,
+ * concurrent or later, resolves to `false`.
+ */
 export class WatAuthenticator extends BaseAuthenticator {
   private _initialiser: string | undefined;
 
@@ -75,6 +84,7 @@ export class WatAuthenticator extends BaseAuthenticator {
 /**
  * Checks if an authenticator is a WatAuthenticator.
  * @param authenticator - The authenticator to check.
+ * @returns `true` when the authenticator's `type` is `'wat'`.
  * @internal
  */
 export function isWatAuthenticator(

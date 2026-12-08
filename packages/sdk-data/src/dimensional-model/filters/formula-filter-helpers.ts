@@ -54,6 +54,9 @@ export type FormulaFilterMatcher = Filter | Attribute | ((filter: Filter, key: s
 /**
  * Returns the attribute identity of a filter, or `undefined` for filters (e.g. cascading)
  * that do not target a single attribute.
+ *
+ * @param filter - The filter whose target attribute to identify.
+ * @returns The attribute compare ID, or `undefined` when the filter has no single attribute.
  */
 function filterAttributeCompareId(filter: Filter): string | undefined {
   return filter.attribute ? getAttributeCompareId(filter.attribute) : undefined;
@@ -64,6 +67,10 @@ function filterAttributeCompareId(filter: Filter): string | undefined {
  *
  * Both the attribute and the filter-instance branches resolve identity through
  * {@link getAttributeCompareId}, so targeting by attribute and by filter agree.
+ *
+ * @param match - The matcher to normalize.
+ * @returns A predicate that is `true` for filters the matcher targets.
+ * @throws Error when `match` is not a filter, an attribute, or a function.
  */
 function toPredicate(match: FormulaFilterMatcher): (filter: Filter, key: string) => boolean {
   if (typeof match === 'function') {
@@ -89,6 +96,9 @@ function toPredicate(match: FormulaFilterMatcher): (filter: Filter, key: string)
 /**
  * Returns the `[key, filter]` entries of a formula context, keeping only those whose value is a
  * filter (a context may also hold attributes, measures, or raw strings).
+ *
+ * @param measure - The calculated measure whose context to read.
+ * @returns The bracketed-key/filter pairs, in context insertion order.
  */
 function getFilterContextEntries(measure: Readonly<CalculatedMeasure>): Array<[string, Filter]> {
   return Object.entries(measure.context).filter(([, value]) =>
@@ -99,6 +109,14 @@ function getFilterContextEntries(measure: Readonly<CalculatedMeasure>): Array<[s
 /**
  * Rebuilds a calculated measure with a new expression and context, preserving its title, format,
  * description, sort, and data source.
+ *
+ * The original compose code is dropped, since it describes the pre-transform formula. For a
+ * measure that is not a `DimensionalCalculatedMeasure`, format and sort are not carried over.
+ *
+ * @param measure - The measure to rebuild; it is not mutated.
+ * @param expression - The formula expression of the new measure.
+ * @param context - The formula context of the new measure.
+ * @returns A new calculated measure with the given expression and context.
  */
 function rebuildMeasure(
   measure: Readonly<CalculatedMeasure>,
@@ -139,6 +157,11 @@ function rebuildMeasure(
 /**
  * Generates a unique, bracketed context key (e.g. `[categoryFilter]`) derived from a base name,
  * avoiding collisions with existing keys.
+ *
+ * @param context - The formula context whose keys must not be reused.
+ * @param baseName - The name to derive the key from; `filter` is used when it normalizes to empty.
+ * @returns The bracketed key, with a numeric suffix (`1`, `2` and so on) when the plain one is
+ * already taken.
  */
 function generateContextKey(context: MeasureContext, baseName: string): string {
   const normalized = normalizeName(baseName) || 'filter';
@@ -160,6 +183,10 @@ function generateContextKey(context: MeasureContext, baseName: string): string {
  * the caller can leave the filter in place rather than corrupt the formula. Parentheses left
  * redundantly wrapping the whole expression are stripped, so repeated add/remove cycles do not
  * accrete them and `add` then `remove` round-trips to the original expression.
+ *
+ * @param expression - The formula expression to remove the reference from.
+ * @param bracketKey - The bracketed context key of the filter, e.g. `[categoryFilter]`.
+ * @returns The expression without the reference, or `null` when removal would be unsafe.
  */
 function removeMeasuredValueFilterReference(expression: string, bracketKey: string): string | null {
   // ReDoS-safe dynamic regex: `escapeRegExp` neutralizes every regex metacharacter in `bracketKey`
@@ -196,6 +223,9 @@ function removeMeasuredValueFilterReference(expression: string, bracketKey: stri
  * Only a genuinely redundant pair is removed: one that spans the whole expression and whose inner
  * content has no top-level comma, so a measured-value group like `(measure, [filter])` (whose
  * parentheses are load-bearing) is never unwrapped.
+ *
+ * @param expression - The formula expression to unwrap.
+ * @returns The trimmed expression with every redundant outer parenthesis pair removed.
  */
 function unwrapRedundantParens(expression: string): string {
   let result = expression.trim();
@@ -210,6 +240,9 @@ function unwrapRedundantParens(expression: string): string {
  * opening paren matches the closing paren at the final character, and the wrapped content is not a
  * measured-value argument list (no top-level comma). String literals are skipped so quoted
  * parentheses or commas don't mislead the scan.
+ *
+ * @param expression - The trimmed formula expression to check.
+ * @returns `true` when the outer parenthesis pair can be removed without changing the meaning.
  */
 function isWrappedInRedundantParens(expression: string): boolean {
   if (!expression.startsWith('(') || !expression.endsWith(')')) {

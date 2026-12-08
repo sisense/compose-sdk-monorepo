@@ -35,15 +35,28 @@ const isSelectionAllowedForChart = (
   );
 };
 
-export function useHighlightSelection({
-  chartType,
-  dataOptions,
-  enabled,
-}: {
+/** Parameters of {@link useHighlightSelection}. */
+type UseHighlightSelectionParams = {
   chartType: ChartType;
   dataOptions: ChartDataOptions;
   enabled: boolean;
-}) {
+};
+
+/**
+ * Keeps the data points a user selected or clicked in a chart widget highlighted, and dims the
+ * rest.
+ *
+ * Applies only when `enabled` and the chart allows it: a cartesian chart with exactly one category,
+ * or a scatter chart. The returned `onBeforeRender` marks every point outside the selection as
+ * `selected` (which the widget renders dimmed) and clears the selection on a click on the chart
+ * background.
+ *
+ * @param params - The chart type and data options, and whether highlighting is enabled.
+ * @returns The `onBeforeRender`, `onDataPointsSelected` and `onDataPointClick` handlers to pass to
+ *   the chart.
+ */
+export function useHighlightSelection(params: UseHighlightSelectionParams) {
+  const { chartType, dataOptions, enabled } = params;
   const [selectedDataPoints, setSelectedDataPoints] = useState<ChartDataPoints>([]);
   // Use a ref to avoid handlers updating (chart re-rendering) when the enabled flag changes
   const isSelectionAllowedRef = useRef<boolean>(

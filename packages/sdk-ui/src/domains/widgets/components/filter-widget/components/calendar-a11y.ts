@@ -12,6 +12,9 @@ import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from 'react';
  * so focus lands before the frame paints and a screen reader announces the new cell
  * rather than the old one. The ref goes on the grid's root; the cell is found by its
  * marker attribute, so the hook needs nothing else from the markup.
+ *
+ * @returns `ref`, for the grid's root, and `request`, which a key handler calls after moving
+ *   the home so focus follows it on the next render.
  */
 export function useRovingFocus<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -69,6 +72,10 @@ function listenForModality(): void {
  *
  * `suppressOnce` marks a close that drops focus on purpose, so settling the field with
  * Enter is not mistaken for focus lost to an unmounted control.
+ *
+ * @param open - Whether the popover is open; the hook acts on its change to closed.
+ * @param target - The control focus returns to — usually the field's own input.
+ * @returns `suppressOnce`, to call just before a close that should leave focus where it falls.
  */
 export function useRestoreFocusOnClose(open: boolean, target: RefObject<HTMLElement | null>) {
   const wasOpen = useRef(open);
@@ -107,6 +114,10 @@ export function useRestoreFocusOnClose(open: boolean, target: RefObject<HTMLElem
  *
  * Returns true when it moved focus, so a nested panel can stop the event before an outer
  * one sees it.
+ *
+ * @param root - The panel whose buttons and grid home cell are the stops.
+ * @param event - The key event; prevented and stopped only when focus moves.
+ * @returns `true` when focus moved to another stop, `false` when the event was left alone.
  */
 export function panelArrowNav(root: HTMLElement, event: ReactKeyboardEvent): boolean {
   const { key } = event;
@@ -184,6 +195,9 @@ export function panelArrowNav(root: HTMLElement, event: ReactKeyboardEvent): boo
  * the reader presses the down arrow, following the ARIA Authoring Practices date-picker
  * combobox pattern. Only a grid answers, so a list popover keeps the down arrow for its
  * own active-option walk.
+ *
+ * @param root - The open popover to look for a grid in, or null while there is none.
+ * @param event - The key event from the field; prevented only when focus moves into the grid.
  */
 export function focusGridFromInput(root: HTMLElement | null, event: ReactKeyboardEvent): void {
   if (event.key !== 'ArrowDown' || !root) return;

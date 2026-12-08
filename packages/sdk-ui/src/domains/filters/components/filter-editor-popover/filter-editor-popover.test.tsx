@@ -117,6 +117,54 @@ describe('FilterEditorPopover', () => {
     expect(await screen.findByLabelText('Select ranked by measure')).toBeDisabled();
   });
 
+  describe('footer description', () => {
+    const renderPopover = (popoverFilter: typeof filter) =>
+      setup(
+        <SisenseContextProvider {...contextProviderProps}>
+          <FilterEditorPopover
+            filter={popoverFilter}
+            position={{ anchorEl: document.body }}
+            defaultDataSource={''}
+          />
+        </SisenseContextProvider>,
+      );
+
+    it('should show how many members are selected', async () => {
+      renderPopover(filterFactory.members(DM.Commerce.AgeRange, ['0-18', '19-24']));
+
+      expect(await screen.findByTestId('csdk-filter-editor-description')).toHaveTextContent(
+        '2 selected',
+      );
+    });
+
+    it('should format the range bounds for the active locale', async () => {
+      renderPopover(filterFactory.between(DM.Commerce.Revenue, 1234.5, 20000));
+
+      expect(await screen.findByTestId('csdk-filter-editor-description')).toHaveTextContent(
+        'From 1,234.5 to 20,000',
+      );
+    });
+
+    it('should show nothing when every value is included', async () => {
+      renderPopover(filterFactory.members(DM.Commerce.AgeRange, []));
+
+      await screen.findByTestId('csdk-filter-editor-apply-button');
+      expect(screen.queryByTestId('csdk-filter-editor-description')).not.toBeInTheDocument();
+    });
+
+    it('should introduce a date condition as what the filter shows', async () => {
+      renderPopover(
+        filterFactory.members(DM.Commerce.Date.Years, ['2013-01-01T00:00:00'], {
+          excludeMembers: true,
+        }),
+      );
+
+      expect(await screen.findByTestId('csdk-filter-editor-description')).toHaveTextContent(
+        'Showing:According to the condition',
+      );
+    });
+  });
+
   it('should execute "onClose" callback when cancel button is clicked', async () => {
     const onCloseMock = vi.fn();
     const { user } = setup(

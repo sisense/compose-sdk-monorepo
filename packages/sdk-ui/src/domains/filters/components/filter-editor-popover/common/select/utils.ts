@@ -52,3 +52,17 @@ export function getSelectedItemsDisplayValue<Value>(
     .map(({ value, displayValue }) => displayValue ?? value)
     .join(', ');
 }
+
+/**
+ * Marks the items whose value is in `inactiveValues` as inactive.
+ *
+ * @param items - Select items to mark.
+ * @param inactiveValues - Values of the items to render as inactive.
+ * @returns New items, each with `inactive` set to whether its value is in `inactiveValues`.
+ */
+export function withInactiveItems<Value>(
+  items: SelectItem<Value>[],
+  inactiveValues: readonly Value[],
+): SelectItem<Value>[] {
+  return items.map((item) => ({ ...item, inactive: inactiveValues.includes(item.value) }));
+}

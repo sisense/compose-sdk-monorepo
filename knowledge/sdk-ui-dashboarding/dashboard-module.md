@@ -12,21 +12,21 @@ tags: [sdk-ui, dashboarding, module]
 
 ## Entry point
 
-| What                                      | Where                                                                                                                                                                                                                                                                                                                                            |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Name                                      | `DASHBOARD_MODULE_NAME = 'dashboard'` (not exported) — `packages/sdk-ui/src/domains/dashboarding/dashboard-module/dashboard-module.ts:6`                                                                                                                                                                                                         |
-| Module (@sisenseInternal)                 | `DashboardModule: Module<DashboardModuleApiDefinition>` — `dashboard-module.ts:32`; `modules/sisense-internal/public-api/sisense-internal.ts:162`                                                                                                                                                                                                |
-| API schema (not exported)                 | `DashboardModuleApiDefinition` — `dashboard-module.ts:11`                                                                                                                                                                                                                                                                                        |
-| Contributor contract (@sisenseInternal)   | `DashboardModuleApi = ApiContract<DashboardModuleApiDefinition>` — `dashboard-module.ts:50`; `sisense-internal.ts:163`                                                                                                                                                                                                                           |
-| Middleware type (@sisenseInternal)        | `DashboardCustomization` — `dashboard-module/types.ts:27`; `sisense-internal.ts:166`                                                                                                                                                                                                                                                             |
-| State API (@sisenseInternal, @deprecated) | `DashboardStateApi` — `dashboard-module/types.ts:11`; `sisense-internal.ts:167`                                                                                                                                                                                                                                                                  |
-| Apply site                                | `useModuleApiRegistry(DashboardModule, 'customizations')` → `reduce` — `packages/sdk-ui/src/domains/dashboarding/use-composed-dashboard.tsx:562-579`                                                                                                                                                                                             |
-| Auto-registration                         | `[DashboardModule, QueryModule, ...(modules ?? [])]` — `packages/sdk-ui/src/infra/contexts/sisense-context/sisense-context-provider.tsx:155-158`, `<ModuleProvider>` `:181`; `custom-sisense-context-provider.tsx:56`                                                                                                                            |
-| Generic module system                     | `packages/sdk-ui/src/infra/modules` — `Module` (`types.ts:42`, @beta), `ApiField` (`:4`), `ApiContract` (`:111`, not exported), `buildModuleGraph` (`build-module-graph.ts:206`), `buildModuleRegistry` (`build-module-registry.ts:115`), `useModuleApiRegistry` (`modules-context.tsx:23`, @alpha), `ModuleProvider` (`module-provider.tsx:23`) |
+| What                                      | Where                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Name                                      | `DASHBOARD_MODULE_NAME = 'dashboard'` (not exported) — `packages/sdk-ui/src/domains/dashboarding/dashboard-module/dashboard-module.ts#DASHBOARD_MODULE_NAME`                                                                                                                                                                                                                                                                                 |
+| Module (@sisenseInternal)                 | `DashboardModule: Module<DashboardModuleApiDefinition>` — `dashboard-module.ts#DashboardModule`; `modules/sisense-internal/public-api/sisense-internal.ts#DashboardModule`                                                                                                                                                                                                                                                                   |
+| API schema (not exported)                 | `DashboardModuleApiDefinition` — `dashboard-module.ts#DashboardModuleApiDefinition`                                                                                                                                                                                                                                                                                                                                                          |
+| Contributor contract (@sisenseInternal)   | `DashboardModuleApi = ApiContract<DashboardModuleApiDefinition>` — `dashboard-module.ts#DashboardModuleApi`; `sisense-internal.ts#DashboardModuleApi`                                                                                                                                                                                                                                                                                        |
+| Middleware type (@sisenseInternal)        | `DashboardCustomization` — `dashboard-module/types.ts#DashboardCustomization`; `sisense-internal.ts#DashboardCustomization`                                                                                                                                                                                                                                                                                                                  |
+| State API (@sisenseInternal, @deprecated) | `DashboardStateApi` — `dashboard-module/types.ts#DashboardStateApi`; `sisense-internal.ts#DashboardStateApi`                                                                                                                                                                                                                                                                                                                                 |
+| Apply site                                | `useModuleApiRegistry(DashboardModule, 'customizations')` → `reduce` — `packages/sdk-ui/src/domains/dashboarding/use-composed-dashboard.tsx#customizedDashboard`                                                                                                                                                                                                                                                                             |
+| Auto-registration                         | `[DashboardModule, QueryModule, ...(modules ?? [])]` — `packages/sdk-ui/src/infra/contexts/sisense-context/sisense-context-provider.tsx#modulesWithDefaults`, `<ModuleProvider>` `#ModuleProvider`; `custom-sisense-context-provider.tsx#modules`                                                                                                                                                                                            |
+| Generic module system                     | `packages/sdk-ui/src/infra/modules` — `Module` (`infra/modules/types.ts#Module`, @beta), `ApiField` (`#ApiField`), `ApiContract` (`#ApiContract`, not exported), `buildModuleGraph` (`build-module-graph.ts#buildModuleGraph`), `buildModuleRegistry` (`build-module-registry.ts#buildModuleRegistry`), `useModuleApiRegistry` (`modules-context.tsx#useModuleApiRegistry`, @alpha), `ModuleProvider` (`module-provider.tsx#ModuleProvider`) |
 
 ## Contract
 
-### Registry (`dashboard-module.ts:32-43`, verbatim)
+### Registry (`dashboard-module.ts#DashboardModule`, verbatim)
 
 ```ts
 export const DashboardModule: Module<DashboardModuleApiDefinition> = {
@@ -43,7 +43,7 @@ export const DashboardModule: Module<DashboardModuleApiDefinition> = {
 };
 ```
 
-`customizations: ApiField<DashboardCustomization[], DashboardCustomization[]>` (`:16`) — the registry is a flat array, contributions are concatenated in topological module order (`build-module-registry.ts:78-105`).
+`customizations: ApiField<DashboardCustomization[], DashboardCustomization[]>` (`#customizations`) — the registry is a flat array, contributions are concatenated in topological module order (`build-module-registry.ts#applyIntegrations`).
 
 ### Middleware (`dashboard-module/types.ts`)
 
@@ -51,13 +51,13 @@ export const DashboardModule: Module<DashboardModuleApiDefinition> = {
 type DashboardCustomization = (
   dashboard: Readonly<DashboardProps>,
   controller: DashboardController,
-) => DashboardProps; // :27-38
+) => DashboardProps;
 
 /** @deprecated Use DashboardController; customizations receive it as their second argument. */
-type DashboardStateApi = Pick<DashboardController, 'addWidget' | 'setFilters' | 'setWidgetsLayout'>; // :11-14
+type DashboardStateApi = Pick<DashboardController, 'addWidget' | 'setFilters' | 'setWidgetsLayout'>;
 ```
 
-The second argument is the dashboard's `DashboardController` — "stable for the dashboard's lifetime, for reading and changing its state" (`:20-21`); see [Dashboard store and DashboardController](./dashboard-controller.md). Code typed against `DashboardStateApi` keeps compiling, but its methods now return promises: `addWidget` resolves `{ widgetId }` (the persisted id) and rejects with `DashboardControllerError` `code: 'persistenceFailed'` instead of logging, so callers add `.catch` (the demo modules do). Required properties: pure with respect to `dashboard` and idempotent, "since they are re-applied on every render" (`:22-23`).
+The second argument is the dashboard's `DashboardController` — "stable for the dashboard's lifetime, for reading and changing its state" (`#DashboardCustomization`); see [Dashboard store and DashboardController](./dashboard-controller.md). Code typed against `DashboardStateApi` keeps compiling, but its methods now return promises: `addWidget` resolves `{ widgetId }` (the persisted id) and rejects with `DashboardControllerError` `code: 'persistenceFailed'` instead of logging, so callers add `.catch` (the demo modules do). Required properties: pure with respect to `dashboard` and idempotent, "since they are re-applied on every render" (`#DashboardCustomization`).
 
 ### Contributing module
 
@@ -71,30 +71,30 @@ const myModule: Module = {
 <SisenseContextProvider modules={[myModule]} … />              // DashboardModule is already there
 ```
 
-Shape taken from the `Module` TSDoc example (`infra/modules/types.ts:30-37`) and the demo modules under `packages/sdk-ui/src/__demo__/pages/dashboards/dashboard-module-demo/modules/`. The canonical header-item customization is `withHeaderItem(item)(dashboard)` (`dashboard-helpers.ts:355`) — see [Dashboard header](./dashboard-header.md).
+Shape taken from the `Module` TSDoc example (`infra/modules/types.ts#Module`) and the demo modules under `packages/sdk-ui/src/__demo__/pages/dashboards/dashboard-module-demo/modules/`. The canonical header-item customization is `withHeaderItem(item)(dashboard)` (`dashboard-helpers.ts#withHeaderItem`) — see [Dashboard header](./dashboard-header.md).
 
 ### How `Dashboard` applies customizations
 
-1. `useComposedDashboardInternal` assembles `composedDashboard` from the store document after the whole widget pipeline (`use-composed-dashboard.tsx:564-571`).
-2. `customizations.reduce((current, customize) => customize(current, controller), composedDashboard)`, each call in `try/catch`; a throw is `console.error`-ed and that middleware's output discarded (`:563-570`).
-3. `Dashboard` renders from the customized result: `config` and `styleOptions` → theme and container config (`dashboard.tsx:293-296`), `header` → `headerConfig` (`:370`), `title`, `widgets`, `layoutOptions`, `filters` (`:254-267`).
+1. `useComposedDashboardInternal` assembles `composedDashboard` from the store document after the whole widget pipeline (`dashboarding/use-composed-dashboard.tsx#composedDashboard`).
+2. `customizations.reduce((current, customize) => customize(current, controller), composedDashboard)`, each call in `try/catch`; a throw is `console.error`-ed and that middleware's output discarded (`#composedDashboard`).
+3. `Dashboard` renders from the customized result: `config` and `styleOptions` → theme and container config (`dashboarding/dashboard.tsx#Dashboard`), `header` → `headerConfig` (`#headerConfig`), `title`, `widgets`, `layoutOptions`, `filters` (`#filters`).
 
 ## How it connects
 
-- The controller comes from the dashboard runtime that [useComposedDashboard](./composed-dashboard.md) creates or reuses (`use-composed-dashboard.tsx:263`); the same instance is returned as `controller` and announced through `onControllerReady`. `controller.addWidget` resolves a missing data source with the widget registry (`getWidgetRegistry`, so `data: 'none'` widgets get none) and persists through the [persistence manager](./persistence-manager.md) when one is configured, before committing.
-- `ModuleProvider` builds one registry per provider instance (`buildModuleRegistry`, fresh `createRegistry` each build, `build-module-registry.ts:35-51`) and exposes it via `ModulesContext` (`module-provider.tsx:27-30`).
-- Graph validation at boot (`build-module-graph.ts`): `includes` flattened and deduped by name (`:47-76`), hard `requires` must exist and satisfy `requiredVersion` (`:78-107`), every `integrations` target must be in `requires` (`:121`) and name a known `api` field (`:147`), topological sort rejects cycles (`:158-192`).
-- `CoreModule` (`infra/modules/core-module.ts:29`) is the sibling producer: its `providers` field mounts React providers; `DashboardModule` is the second built-in producer.
+- The controller comes from the dashboard runtime that [useComposedDashboard](./composed-dashboard.md) creates or reuses (`dashboarding/use-composed-dashboard.tsx#useComposedDashboardInternal`); the same instance is returned as `controller` and announced through `onControllerReady`. `controller.addWidget` resolves a missing data source with the widget registry (`getWidgetRegistry`, so `data: 'none'` widgets get none) and persists through the [persistence manager](./persistence-manager.md) when one is configured, before committing.
+- `ModuleProvider` builds one registry per provider instance (`buildModuleRegistry`, fresh `createRegistry` each build, `build-module-registry.ts#createModulesApiRegistry`) and exposes it via `ModulesContext` (`module-provider.tsx#ModuleProvider`).
+- Graph validation at boot (`build-module-graph.ts`): `includes` flattened and deduped by name (`#flattenModules`), hard `requires` must exist and satisfy `requiredVersion` (`#requiredVersion`), every `integrations` target must be in `requires` (`#requires`) and name a known `api` field (`#validateIntegrations`), topological sort rejects cycles (`#topologicallySort`).
+- `CoreModule` (`infra/modules/core-module.ts#CoreModule`) is the sibling producer: its `providers` field mounts React providers; `DashboardModule` is the second built-in producer.
 
 ## Invariants and traps
 
-1. Only `SisenseContextProvider` / `CustomSisenseContextProvider` register `DashboardModule`; under a bare `ModuleProvider` without it, `useModuleApiRegistry(DashboardModule, 'customizations')` throws `"dashboard" is not registered…` (`modules-context.tsx:31-36`), which breaks every `Dashboard`.
-2. `version` is `__PACKAGE_VERSION__` (`dashboard-module.ts:34`): two bundled copies of sdk-ui at different versions registering `'dashboard'` throw `Conflicting versions` at boot (`build-module-graph.ts:54-57`).
-3. The `modules` prop is memoized by reference (`sisense-context-provider.tsx:155-158`, `module-provider.tsx:27`); an inline array literal rebuilds the registry and re-runs every `register` on each render — hoist or memoize it.
-4. Customizations run every render, un-memoized, after all other transforms (`use-composed-dashboard.tsx:563`): appending without an id check duplicates header items; mutating `dashboard` in place leaks into the host's props because `composedDashboard` spreads `initialDashboard` shallowly (`:565`).
-5. Config changes made by a customization do not feed back into the hook's own gating (duplicate/rename/download/convert-filter-to-widget read `initialDashboard.config`, `:360-544`); they affect only what `Dashboard` renders.
+1. Only `SisenseContextProvider` / `CustomSisenseContextProvider` register `DashboardModule`; under a bare `ModuleProvider` without it, `useModuleApiRegistry(DashboardModule, 'customizations')` throws `"dashboard" is not registered…` (`modules-context.tsx#useModuleApiRegistry`), which breaks every `Dashboard`.
+2. `version` is `__PACKAGE_VERSION__` (`dashboard-module.ts#version`): two bundled copies of sdk-ui at different versions registering `'dashboard'` throw `Conflicting versions` at boot (`build-module-graph.ts#visit`).
+3. The `modules` prop is memoized by reference (`sisense-context-provider.tsx#modulesWithDefaults`, `module-provider.tsx#ModuleProvider`); an inline array literal rebuilds the registry and re-runs every `register` on each render — hoist or memoize it.
+4. Customizations run every render, un-memoized, after all other transforms (`dashboarding/use-composed-dashboard.tsx#customizedDashboard`): each render starts again from the composed dashboard, so a pure customization appends its header item once per render; it duplicates only when its input already holds the item (the host's own config, or another customization that adds it), so append with an id check; mutating `dashboard` in place leaks into the host's props because `composedDashboard` spreads `initialDashboard` shallowly (`#composedDashboard`).
+5. Config changes made by a customization do not feed back into the hook's own gating (duplicate/rename/download/convert-filter-to-widget read `initialDashboard.config`, `#config`); they affect only what `Dashboard` renders.
 6. Both `controller.setWidgetsLayout` and `addWidget` work on the pre-tabber layout of the store, so tabbers keep deriving from it; a customization must not call controller methods during render (only from later user interaction), since every call commits and re-renders.
-7. Every exported symbol here is `@sisenseInternal` (stripped from public docs); the generic `Module` / `ModuleRequirement` types are `@beta` (`public-api/beta.ts:17`) and `useModuleApiRegistry` is `@alpha` (`public-api/alpha.ts:49`) — a third party can write a module today but cannot type its customization without the `@sisense/sdk-ui/sisense-internal` entry point.
+7. Every exported symbol here is `@sisenseInternal` (stripped from public docs); the generic `Module` / `ModuleRequirement` types are `@beta` (`public-api/beta.ts#Module`) and `useModuleApiRegistry` is `@alpha` (`public-api/alpha.ts#useModuleApiRegistry`) — a third party can write a module today but cannot type its customization without the `@sisense/sdk-ui/sisense-internal` entry point.
 
 ## Related
 

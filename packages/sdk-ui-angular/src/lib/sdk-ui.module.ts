@@ -41,6 +41,7 @@ import {
   WidgetComponent,
 } from './components';
 import { DecoratorsModule } from './decorators/decorators.module';
+import type { SisenseContextConfig } from './services/sisense-context.service';
 
 /**
  * SDK UI Module, which is a container for components.

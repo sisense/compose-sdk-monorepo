@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { isFilterWidgetProps } from '@/domains/widgets/components/widget-by-id/utils';
+import {
+  fromWidgetProps,
+  toWidgetDto,
+} from '@/domains/widgets/widget-model/widget-model-translator';
 
 import {
   datasource,
@@ -12,6 +16,13 @@ import {
 import { planFilterConversion } from './plan-filter-conversion';
 import { plannedWidgetToProps } from './planned-widget-to-props';
 import type { PlannedWidget } from './types';
+
+const datasourceForDto = {
+  title: datasource.title,
+  id: 'localhost_aSampleIAAaECommerce',
+  address: 'LocalHost',
+  live: false,
+};
 
 const plannedWidget = (...args: Parameters<typeof regular>): PlannedWidget => {
   const plan = planFilterConversion(regular(...args), {});
@@ -34,8 +45,34 @@ describe('plannedWidgetToProps — List', () => {
     expect(props(widget, 'abc')).toMatchObject({ id: 'abc', widgetType: 'filter' });
   });
 
-  it('is titled like the filter', () => {
-    expect(props(widget).title).toBe('Product group');
+  it('has no title of its own, as a new filter widget made any other way', () => {
+    expect(props(widget).title).toBeUndefined();
+  });
+
+  it('is a multi-dimension widget of one dimension, labelled by the filter title', () => {
+    const result = props(widget);
+
+    expect(result.dimensions).toHaveLength(1);
+    expect(result.dimensions?.[0]).toMatchObject({
+      filterType: 'members',
+      isMultiselect: true,
+      attribute: { expression: '[Category.Category]', name: 'Product group' },
+    });
+  });
+
+  it('hides the title bar in view mode', () => {
+    expect(props(widget).showTitleInViewMode).toBe(false);
+  });
+
+  it('is saved as the dimension item with its own settings and a title bar that is off', () => {
+    const dto = toWidgetDto(fromWidgetProps(props(widget)), datasourceForDto);
+
+    expect(dto.title).toBe('');
+    expect(dto.style).toMatchObject({ showTitle: false, filterType: 'members' });
+    expect(dto.metadata.panels[0].items[0].filterWidget).toMatchObject({
+      filterType: 'members',
+      multiSelection: true,
+    });
   });
 
   it('is built on the filter dimension', () => {

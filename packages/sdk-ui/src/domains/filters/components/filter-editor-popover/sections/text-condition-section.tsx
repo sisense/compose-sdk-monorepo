@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import styled from '@emotion/styled';
 import type { Filter, Measure } from '@sisense/sdk-data';
 
 import { usePrevious } from '@/shared/hooks/use-previous.js';
@@ -32,6 +33,7 @@ import {
 import {
   createExcludeMembersFilter,
   getConfigWithUpdatedDeactivated,
+  getDeactivatedMembers,
   getMembersWithDeactivated,
   getMembersWithoutDeactivated,
 } from './utils.js';
@@ -53,6 +55,17 @@ const TextCondition = {
 } as const;
 
 type TextConditionType = (typeof TextCondition)[keyof typeof TextCondition];
+
+const ConditionSelect = styled(SingleSelect<TextConditionType>, {
+  shouldForwardProp: (prop) => prop !== 'hasRankingControls',
+})<{ hasRankingControls: boolean }>`
+  width: 168px;
+  margin-right: ${({ hasRankingControls }) => (hasRankingControls ? '0' : '8px')};
+`;
+
+const ValueInput = styled(Input)`
+  width: 300px;
+`;
 
 const onlyMembersConditionItems = [
   { value: TextCondition.EXCLUDE, displayValue: 'filterEditor.conditions.exclude' },
@@ -169,6 +182,7 @@ export const TextConditionSection = ({
   const [selectedMembers, setSelectedMembers] = useState(
     isExcludeMembersFilter(filter) ? getMembersWithDeactivated(filter) : [],
   );
+  const inactiveMembers = useMemo(() => getDeactivatedMembers(filter), [filter]);
   const initialRankingState = getRankingStateFromFilter(filter);
   const [rankingCount, setRankingCount] = useState(initialRankingState.count);
   const [rankingMeasure, setRankingMeasure] = useState<Measure | null>(initialRankingState.measure);
@@ -381,18 +395,15 @@ export const TextConditionSection = ({
       onSelect={handleSectionSelect}
       aria-label="Text condition section"
     >
-      <SingleSelect
-        style={{ width: '168px', marginRight: showRankingControls ? '0' : '8px' }}
+      <ConditionSelect
+        hasRankingControls={showRankingControls}
         value={condition}
         items={translatedConditionItems}
         onChange={handleConditionChange}
         aria-label="Condition select"
       />
       {showInput && (
-        <Input
-          style={{
-            width: '300px',
-          }}
+        <ValueInput
           placeholder={t('filterEditor.placeholders.enterEntry')}
           value={value}
           onChange={handleValueChange}
@@ -414,6 +425,7 @@ export const TextConditionSection = ({
           attribute={filter.attribute}
           multiSelect={multiSelectEnabled}
           selectedMembers={selectedMembers}
+          inactiveMembers={inactiveMembers}
           onChange={handleMembersChange}
         />
       )}

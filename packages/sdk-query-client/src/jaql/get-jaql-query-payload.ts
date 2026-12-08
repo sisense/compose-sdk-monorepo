@@ -36,6 +36,15 @@ import {
 const JAQL_BY_CSDK = 'ComposeSDK';
 
 /**
+ * Converts a query description to a JAQL query payload.
+ *
+ * @param queryDescription - The attributes, measures, filters, highlights, data source and paging
+ * options of the query.
+ * @param shouldSkipHighlightsWithoutAttributes - When `true`, a highlight whose attribute is not
+ * among the query attributes is dropped with a console warning; when `false`, it is sent as a
+ * regular filter.
+ * @returns The JAQL payload: the metadata items, the query options and, when set, the filter
+ * relations.
  * @internal
  */
 export function getJaqlQueryPayload(
@@ -125,8 +134,8 @@ function prepareFilterMetadata(
  * This helps maintain compatibility with analytic functions that expect
  * numeric input for aggregation.
  *
- * @param {MetadataItem} metadataItem - The metadata item to check and adjust.
- * @returns {MetadataItem} A cloned and modified metadata item if needed, or the original one.
+ * @param metadataItem - The metadata item to check and adjust.
+ * @returns A cloned and modified metadata item if needed, or the original one.
  *
  * @internal
  */
@@ -172,6 +181,17 @@ function prepareQueryMetadata(
   return [...attributesMetadata, ...measuresMetadata, ...filtersMetadata];
 }
 
+/**
+ * Builds the options part of the JAQL payload for a regular query.
+ *
+ * Each call generates a new `queryGuid`.
+ *
+ * @param dataSource - The data source to query.
+ * @param count - The maximum number of rows to return; omitted from the payload when unset or `0`.
+ * @param offset - The number of rows to skip; omitted from the payload when not set or `0`.
+ * @param includeUngroup - When `true`, adds `ungroup: true` so the rows are not aggregated.
+ * @returns The JAQL query options, tagged as sent by Compose SDK.
+ */
 export function prepareQueryOptions(
   dataSource: DataSource,
   count?: number,
@@ -191,8 +211,11 @@ export function prepareQueryOptions(
 /**
  * Converts a pivot query description to a JAQL query payload.
  *
- * @param pivotQueryDescription
- * @param shouldSkipHighlightsWithoutAttributes
+ * @param pivotQueryDescription - The rows, columns, measures, filters, highlights, grand totals,
+ * data source and paging options of the pivot query.
+ * @param shouldSkipHighlightsWithoutAttributes - When `true`, a highlight whose attribute is not
+ * among the rows or columns is dropped with a console warning; when `false`, it is sent as a
+ * regular filter.
  * @returns Jaql query payload.
  */
 export function getPivotJaqlQueryPayload(
@@ -371,8 +394,11 @@ function jaqlPivotMeasure(m: Measure | PivotMeasure, panel: string, index: numbe
 /**
  * Prepares the metadata part of the JAQL payload for a pivot query.
  *
- * @param pivotMetadataDescription
- * @param shouldSkipHighlightsWithoutAttributes
+ * @param pivotMetadataDescription - The rows, columns, measures, filters, highlights and filter
+ * relations of the pivot query.
+ * @param shouldSkipHighlightsWithoutAttributes - When `true`, a highlight whose attribute is not
+ * among the rows or columns is dropped with a console warning; when `false`, it is sent as a
+ * regular filter.
  * @returns Array of metadata items of the JAQL payload.
  */
 function preparePivotQueryMetadata(
@@ -420,10 +446,13 @@ function preparePivotQueryMetadata(
 /**
  * Prepares the options part of the JAQL payload for a pivot query.
  *
- * @param dataSource
- * @param grandTotals
- * @param count
- * @param offset
+ * Each call generates a new `queryGuid`.
+ *
+ * @param dataSource - The data source to query.
+ * @param grandTotals - The grand totals to show, merged over the default (no row or column totals).
+ * @param count - The maximum number of rows to return; omitted from the payload when unset or `0`.
+ * @param offset - The number of rows to skip; omitted from the payload when not set or `0`.
+ * @returns The JAQL query options for the `pivot` format, tagged as sent by Compose SDK.
  */
 function preparePivotQueryOptions(
   dataSource: DataSource,

@@ -9,6 +9,10 @@ import { styleguideConstants } from '../constants/styleguideConstants';
 import { type TooltipTheme, tooltipTheme } from './themes';
 import styles from './Tooltip.module.scss';
 
+/**
+ * Props of `Tooltip`: MUI `Tooltip` props, plus an optional full MUI theme that replaces (is not
+ * merged with) the default `tooltipTheme`.
+ */
 export type TooltipProps = MuiTooltipProps & { theme?: TooltipTheme };
 
 const Tooltip = forwardRef(

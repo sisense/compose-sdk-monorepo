@@ -29,14 +29,49 @@ const { paintLog, sparklineOptionsSpy, dateFormatterMock } = vi.hoisted(() => ({
 vi.mock('highcharts-react-official', async () => {
   // The real HighchartsReact creates and updates its chart from a LAYOUT effect; the mock keeps
   // that timing so the paint-order assertion tests the same effect ordering production relies on.
-  const { useLayoutEffect } = await import('react');
+  const { useLayoutEffect, useRef } = await import('react');
+  type PointListener = (event: MouseEvent & { point: { index: number } }) => void;
   return {
     default: function MockSparkline(props: { options: Highcharts.Options }) {
       sparklineOptionsSpy(props.options);
+      const { options } = props;
+      const pointsRef = useRef<HTMLDivElement>(null);
       useLayoutEffect(() => {
         paintLog.push('sparkline');
       });
-      return <div>Mock Sparkline</div>;
+      // One element per drawn point, carrying a NATIVE listener that calls the point listener the
+      // options hold, with the native event extended with `point` -- as Highcharts calls it from its
+      // own native listener on the chart container. Native, not a React prop, so the event reaches
+      // the card's React handlers, and every listener above the card, through real DOM propagation.
+      useLayoutEffect(() => {
+        const pointElements = Array.from(pointsRef.current?.children ?? []);
+        const events = options.plotOptions?.series?.point?.events as
+          | Record<string, PointListener | undefined>
+          | undefined;
+        const unsubscribes = pointElements.flatMap((element, index) =>
+          (['click', 'contextmenu'] as const).map((type) => {
+            const listener = (event: Event) => {
+              if (event instanceof MouseEvent) {
+                events?.[type]?.(Object.assign(event, { point: { index } }));
+              }
+            };
+            element.addEventListener(type, listener);
+            return () => element.removeEventListener(type, listener);
+          }),
+        );
+        return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
+      }, [options]);
+      const data = (options.series?.[0] as Highcharts.SeriesLineOptions | undefined)?.data ?? [];
+      return (
+        <div>
+          Mock Sparkline
+          <div ref={pointsRef}>
+            {data.map((_, index) => (
+              <div key={index} data-testid={`mock-sparkline-point-${index}`} />
+            ))}
+          </div>
+        </div>
+      );
     },
   };
 });
@@ -1618,8 +1653,8 @@ describe('KpiChartRenderer', () => {
         labelKey: 'kpi.comparison.vsPriorMonth',
       },
       sparklinePoints: [
-        { x: 1, y: 100 },
-        { x: 2, y: 90 },
+        { x: 1, y: 100, categoryValue: '1970-01-01T00:00:00.001' },
+        { x: 2, y: 90, categoryValue: '1970-01-01T00:00:00.002' },
       ],
     };
 
@@ -1689,6 +1724,7 @@ describe('KpiChartRenderer', () => {
       fireEvent.click(getByRole('figure'));
       expect(onDataPointClick).toHaveBeenCalledWith(
         {
+          origin: 'card',
           comparison: {
             type: 'previous-period',
             baseline: 100,
@@ -1751,6 +1787,190 @@ describe('KpiChartRenderer', () => {
       );
       fireEvent.contextMenu(getByRole('figure'));
       expect(onDataPointContextMenu).toHaveBeenCalledTimes(1);
+    });
+
+    it('fires onDataPointClick once for a clicked sparkline point, marked as a sparkline point', () => {
+      const onDataPointClick = vi.fn();
+      const { getByTestId } = render(
+        <KpiChartRenderer
+          chartData={chartData}
+          dataOptions={dataOptionsWithDate}
+          designOptions={translateKpiStyleOptionsToDesignOptions({}, dataOptionsWithDate)}
+          onDataPointClick={onDataPointClick}
+        />,
+      );
+      const pointElement = getByTestId('mock-sparkline-point-0');
+      const event = createEvent.click(pointElement);
+
+      fireEvent(pointElement, event);
+
+      // Exactly once: the click still reaches the card, whose own handler skips it as one a
+      // sparkline point already handled.
+      expect(onDataPointClick).toHaveBeenCalledTimes(1);
+      const [point, nativeEvent] = onDataPointClick.mock.calls[0];
+      expect(nativeEvent).toBe(event);
+      expect(point.origin).toBe('sparkline');
+      expect(point.entries.value).toMatchObject({ value: 100 });
+      expect(point.entries.category).toMatchObject({ value: '1970-01-01T00:00:00.001' });
+      expect(point).not.toHaveProperty('comparison');
+    });
+
+    it('fires onDataPointContextMenu once for a right-clicked sparkline point, with the native event', () => {
+      const onDataPointContextMenu = vi.fn();
+      const { getByTestId } = render(
+        <KpiChartRenderer
+          chartData={chartData}
+          dataOptions={dataOptionsWithDate}
+          designOptions={translateKpiStyleOptionsToDesignOptions({}, dataOptionsWithDate)}
+          onDataPointContextMenu={onDataPointContextMenu}
+        />,
+      );
+      const pointElement = getByTestId('mock-sparkline-point-1');
+      const event = createEvent.contextMenu(pointElement);
+
+      fireEvent(pointElement, event);
+
+      expect(onDataPointContextMenu).toHaveBeenCalledTimes(1);
+      const [point, nativeEvent] = onDataPointContextMenu.mock.calls[0];
+      expect(nativeEvent).toBe(event);
+      expect(point.origin).toBe('sparkline');
+      expect(point.entries.value).toMatchObject({ value: 90 });
+      expect(event.defaultPrevented).toBe(true);
+    });
+
+    it.each(['click', 'contextMenu'] as const)(
+      'lets a sparkline point %s reach listeners above the card, reporting only the point',
+      (eventName) => {
+        // A popper's click-away listener (on `document`) and a consumer's own handler wrapping the
+        // card must both still see a click that landed on a sparkline point.
+        const onDataPointClick = vi.fn();
+        const onDataPointContextMenu = vi.fn();
+        const onAncestorEvent = vi.fn();
+        const onDocumentEvent = vi.fn();
+        const nativeType = eventName === 'click' ? 'click' : 'contextmenu';
+        document.addEventListener(nativeType, onDocumentEvent);
+        try {
+          const { getByTestId } = render(
+            <div
+              onClick={eventName === 'click' ? onAncestorEvent : undefined}
+              onContextMenu={eventName === 'contextMenu' ? onAncestorEvent : undefined}
+            >
+              <KpiChartRenderer
+                chartData={chartData}
+                dataOptions={dataOptionsWithDate}
+                designOptions={translateKpiStyleOptionsToDesignOptions({}, dataOptionsWithDate)}
+                onDataPointClick={onDataPointClick}
+                onDataPointContextMenu={onDataPointContextMenu}
+              />
+            </div>,
+          );
+          const pointElement = getByTestId('mock-sparkline-point-0');
+          const event = createEvent[eventName](pointElement);
+
+          fireEvent(pointElement, event);
+
+          const handler = eventName === 'click' ? onDataPointClick : onDataPointContextMenu;
+          expect(handler).toHaveBeenCalledTimes(1);
+          expect(handler.mock.calls[0][0].origin).toBe('sparkline');
+          expect(onAncestorEvent).toHaveBeenCalledTimes(1);
+          expect(onDocumentEvent).toHaveBeenCalledTimes(1);
+          expect(onDocumentEvent).toHaveBeenCalledWith(event);
+        } finally {
+          document.removeEventListener(nativeType, onDocumentEvent);
+        }
+      },
+    );
+
+    it('leaves a right-click on a point to the card when only onDataPointClick is provided', () => {
+      // Both point events are registered, but the context-menu one finds no handler at event time
+      // and lets the event through untouched: the browser's native menu stays available.
+      const onDataPointClick = vi.fn();
+      const { getByTestId } = render(
+        <KpiChartRenderer
+          chartData={chartData}
+          dataOptions={dataOptionsWithDate}
+          designOptions={translateKpiStyleOptionsToDesignOptions({}, dataOptionsWithDate)}
+          onDataPointClick={onDataPointClick}
+        />,
+      );
+      const pointElement = getByTestId('mock-sparkline-point-0');
+      const event = createEvent.contextMenu(pointElement);
+
+      fireEvent(pointElement, event);
+
+      expect(onDataPointClick).not.toHaveBeenCalled();
+      expect(event.defaultPrevented).toBe(false);
+    });
+
+    it('consumes a click on a point that names no bucket, reporting neither the point nor the card', () => {
+      // A zero-filled bucket whose neighbors' date form the card can't reproduce has no category
+      // value; reported, it would reach a filter builder as a point that filters nothing.
+      const onDataPointClick = vi.fn();
+      const { getByTestId } = render(
+        <KpiChartRenderer
+          chartData={{
+            ...chartData,
+            sparklinePoints: [{ x: 0, y: 0 }, ...(chartData.sparklinePoints ?? [])],
+          }}
+          dataOptions={dataOptionsWithDate}
+          designOptions={translateKpiStyleOptionsToDesignOptions({}, dataOptionsWithDate)}
+          onDataPointClick={onDataPointClick}
+        />,
+      );
+
+      const onDocumentClick = vi.fn();
+      document.addEventListener('click', onDocumentClick);
+      try {
+        fireEvent.click(getByTestId('mock-sparkline-point-0'));
+      } finally {
+        document.removeEventListener('click', onDocumentClick);
+      }
+
+      expect(onDataPointClick).not.toHaveBeenCalled();
+      // Consumed for the card only: listeners above it still see the click.
+      expect(onDocumentClick).toHaveBeenCalledTimes(1);
+    });
+
+    it('consumes a right-click on a point that names no bucket, reporting neither the point nor the card', () => {
+      // Same rule as the click: a right-click on a zero-filled bucket with no category value would
+      // hand Jump to Dashboard a point that filters nothing.
+      const onDataPointContextMenu = vi.fn();
+      const { getByTestId } = render(
+        <KpiChartRenderer
+          chartData={{
+            ...chartData,
+            sparklinePoints: [{ x: 0, y: 0 }, ...(chartData.sparklinePoints ?? [])],
+          }}
+          dataOptions={dataOptionsWithDate}
+          designOptions={translateKpiStyleOptionsToDesignOptions({}, dataOptionsWithDate)}
+          onDataPointContextMenu={onDataPointContextMenu}
+        />,
+      );
+
+      const onDocumentContextMenu = vi.fn();
+      document.addEventListener('contextmenu', onDocumentContextMenu);
+      try {
+        fireEvent.contextMenu(getByTestId('mock-sparkline-point-0'));
+      } finally {
+        document.removeEventListener('contextmenu', onDocumentContextMenu);
+      }
+
+      expect(onDataPointContextMenu).not.toHaveBeenCalled();
+      // Consumed for the card only: listeners above it still see the right-click.
+      expect(onDocumentContextMenu).toHaveBeenCalledTimes(1);
+    });
+
+    it('builds the sparkline without point events when no handler is provided', () => {
+      render(
+        <KpiChartRenderer
+          chartData={chartData}
+          dataOptions={dataOptionsWithDate}
+          designOptions={translateKpiStyleOptionsToDesignOptions({}, dataOptionsWithDate)}
+        />,
+      );
+
+      const options = sparklineOptionsSpy.mock.calls.at(-1)?.[0] as Highcharts.Options;
+      expect(options.plotOptions?.series?.point).toBeUndefined();
     });
 
     it('suppresses the native browser context menu when onDataPointContextMenu is provided', () => {

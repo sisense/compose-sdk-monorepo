@@ -8,6 +8,10 @@ import { deepmerge } from '@mui/utils';
 import { EmotionCacheProvider } from '../common/emotion-cache-provider';
 import { type ButtonsTheme, buttonsTheme } from './themes';
 
+/**
+ * Props of `Button`: MUI `Button` props and native button attributes, plus an optional `MuiButton`
+ * theme override that is deep-merged over the default `buttonsTheme`.
+ */
 export type ButtonProps = {
   theme?: ButtonsTheme;
 } & MuiButtonProps &

@@ -1,5 +1,15 @@
 import leaflet from 'leaflet';
 
+/**
+ * Adds the tile provider's attribution (Mapbox or OpenStreetMap, picked from the tile URL) to the
+ * map.
+ *
+ * For any other tile URL the control is created but not added.
+ *
+ * @param map - The Leaflet map.
+ * @param mapUrl - The tile URL template the map uses.
+ * @returns The attribution control.
+ */
 export function addCopyright(map: leaflet.Map, mapUrl: string) {
   const mapBoxCopyright = `
       © <a href='https://www.mapbox.com/about/maps/'>Mapbox</a>

@@ -6,12 +6,14 @@ import type dayjs from 'dayjs';
 import { CalendarDateSelector } from '@/domains/filters/components/date-filter/date-filter/calendar-date-selector';
 import { Popper } from '@/shared/components/popper';
 
+import type { Styleable } from '../../types';
+import { SelectRoot } from '../base';
 import { CalendarSelectField } from './calendar-select-field';
 import type { CalendarSelectLimits } from './types';
 import { CalendarSelectTypes } from './types';
 import { getCalendarDateSelectorMode, toLocalCalendarDate, toUtcCalendarDate } from './utils';
 
-type BaseCalendarSelectProps = {
+type BaseCalendarSelectProps = Styleable & {
   limits?: CalendarSelectLimits;
   placeholder?: string;
   width?: number | string;
@@ -32,7 +34,7 @@ type CalendarMultiSelectProps = BaseCalendarSelectProps & {
 type CalendarSelectProps = CalendarSingleSelectProps | CalendarMultiSelectProps;
 
 export function CalendarSelect(props: CalendarSelectProps) {
-  const { value, type, limits, placeholder, onChange, width, ...rest } = props;
+  const { value, type, limits, placeholder, onChange, width, className, ...rest } = props;
   const [open, setOpen] = useState(false);
   const selectElementRef = useRef<HTMLDivElement | null>(null);
 
@@ -85,7 +87,7 @@ export function CalendarSelect(props: CalendarSelectProps) {
 
   return (
     <ClickAwayListener onClickAway={() => setOpen(false)}>
-      <div style={{ width }}>
+      <SelectRoot width={width} className={className}>
         <CalendarSelectField
           ref={selectElementRef}
           values={valuesToDisplay}
@@ -109,7 +111,7 @@ export function CalendarSelect(props: CalendarSelectProps) {
             onDatesChanged={handleDatesChange}
           />
         </Popper>
-      </div>
+      </SelectRoot>
     </ClickAwayListener>
   );
 }

@@ -33,6 +33,19 @@ import { scatterData } from './scatter-data';
 import { scattermapData } from './scattermap-data';
 import type { ChartData } from './types';
 
+/**
+ * Creates the intermediate chart data of a chart from its data options and data table, using the
+ * data builder of the chart's family. A cartesian chart with forecast series also gets the
+ * forecast confidence ranges.
+ *
+ * @param chartType - The chart type, which selects the chart family.
+ * @param chartDataOptions - The internal data options of the chart.
+ * @param dataTable - The data table to read.
+ * @param defaultNumberFormattingEnabled - Whether numeric categories and series names without an
+ *   explicit number format get the default one.
+ * @returns The chart data of the chart's family.
+ * @throws A {@link TranslatableError} when the chart type belongs to no supported family.
+ */
 export const chartDataService = (
   chartType: ChartType,
   chartDataOptions: ChartDataOptionsInternal,

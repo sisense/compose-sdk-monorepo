@@ -31,6 +31,15 @@ import type { SankeyNode } from '../types.js';
  * a color for one node would shift the palette for every node that appears
  * after it — causing unrelated nodes to change color whenever the user
  * customises one. Reserving the slot up front keeps the mapping stable.
+ *
+ * @param node - Sankey node to color.
+ * @param paletteIndexByDisplayName - Palette slot per node display name, shared across all nodes
+ *   of one chart. MUTATED: a new display name is added with the next free slot, so nodes with the
+ *   same display name in different stages share a palette color.
+ * @param dataOptions - Internal Sankey data options; their category columns and
+ *   `seriesToColorMap` give the explicit colors.
+ * @param paletteColors - Theme or custom palette; when omitted or empty, the default palette.
+ * @returns The CSS color of the node.
  */
 function resolveSankeyNodeColor(
   node: SankeyNode,

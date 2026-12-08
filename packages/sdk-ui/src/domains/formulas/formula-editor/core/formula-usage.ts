@@ -13,6 +13,13 @@
  *    "usedByFormulas": [], "usedByAlerts": [] }]
  * ```
  *
+ * The instance builds `usedByDashboards` out of the widgets, names the formulas only by title, and
+ * once formula permissions apply leaves out the formulas the caller may not open, sending their
+ * number as `hiddenFormulasCount`. It leaves out, the same way, the dashboards the caller may not
+ * open and their widgets, sending their numbers as `hiddenDashboardsCount` and
+ * `hiddenWidgetsCount`, and the alerts of other owners, which only they can read, sending their
+ * number as `hiddenAlertsCount`.
+ *
  * {@link normalizeUsage} stays tolerant around that: the array may also arrive keyed by id or as a
  * bare record, and items as strings or objects. Anything it cannot recognize degrades to
  * {@link UNKNOWN_USAGE} — never to "no references", because a wrong guess must not tell the user
@@ -23,7 +30,7 @@ import type { TFunction } from '@sisense/sdk-common';
 import { i18nextInstance } from '@/infra/translation/initialize-i18n';
 
 /** The kinds of thing that can reference a shared formula, in the order the design lists them. */
-export const USAGE_GROUPS = ['dashboards', 'widgets', 'formulas', 'alerts'] as const;
+export const USAGE_GROUPS = ['dashboards', 'widgets', 'alerts', 'formulas'] as const;
 
 /** Key of a group of places where a formula is used. */
 export type UsageGroupKey = (typeof USAGE_GROUPS)[number];
@@ -32,7 +39,7 @@ export type UsageGroupKey = (typeof USAGE_GROUPS)[number];
  * One thing that references the formula.
  */
 export interface UsageItem {
-  /** Empty when the instance names none: a list shows it as Untitled, in its language. */
+  /** Empty when the instance names none: a list shows it as "(No title)", in its language. */
   name: string;
   /** The dashboard it sits in — widgets and alerts have no address of their own. */
   where?: string;
@@ -48,8 +55,24 @@ export interface UsageGroup {
 
 /** Summary of everything that references a formula. */
 export interface FormulaUsage {
+  /**
+   * How many places hold the formula: widgets, alerts and shared formulas, those the viewer may not
+   * open included. A dashboard is used through its widgets, so one that holds widgets of the list is
+   * not a place of its own.
+   */
   total: number;
   groups: UsageGroup[];
+  /**
+   * Shared formulas that use this one which the viewer may not open — counted, never named. The
+   * instance sends their number once formula permissions apply.
+   */
+  hiddenFormulas?: number;
+  /** Widgets on dashboards the viewer may not open — counted, never named. */
+  hiddenWidgets?: number;
+  /** Dashboards the viewer may not open — counted, never named. */
+  hiddenDashboards?: number;
+  /** Alerts of other owners, which only they can read — counted, never named. */
+  hiddenAlerts?: number;
   /**
    * True when the usage could not be determined (request failed / shape unrecognized). Callers must
    * treat this as "might be in use", never as "not used".
@@ -98,25 +121,37 @@ function pick(source: Record<string, unknown>, keys: string[]): unknown {
  * Coerces one raw entry — a bare string, or an object under any of the usual name keys.
  *
  * @param raw - One element of a `usedBy*` array, as the server sent it.
+ * @param key - The group it belongs to: only a dashboard is named by its `dashboardTitle`.
  * @returns The usage item; an entry with no usable name keeps an empty one, and is still counted,
  *   so a formula that only untitled widgets use does not look unused.
  */
-function toItem(raw: unknown): UsageItem {
+function toItem(raw: unknown, key: UsageGroupKey): UsageItem {
   if (typeof raw === 'string') return { name: raw.trim() ? raw : '' };
   if (!isRecord(raw)) return { name: '' };
 
+  // A widget's `dashboardTitle` is its host's: as its name, its row would read as the dashboard's.
+  const names =
+    key === 'dashboards'
+      ? [raw.title, raw.name, raw.dashboardTitle]
+      : [raw.title, raw.name, raw.widgetTitle];
   const name =
-    [raw.title, raw.name, raw.dashboardTitle, raw.widgetTitle].find(
+    names.find(
       (candidate): candidate is string => typeof candidate === 'string' && candidate.trim() !== '',
     ) ?? '';
 
+  // A widget keeps its dashboard's title even when it reads as the widget's own name: a list heads
+  // the widget with that dashboard's row. A dashboard's own title is no `where`.
   const where = [raw.dashboardTitle, raw.dashboard, raw.parentTitle].find(
     (candidate): candidate is string =>
-      typeof candidate === 'string' && candidate.trim() !== '' && candidate !== name,
+      typeof candidate === 'string' &&
+      candidate.trim() !== '' &&
+      (key === 'widgets' || candidate !== name),
   );
-  // The DASHBOARD's id, never the item's own `oid` — a widget's oid does not address a dashboard.
-  // The API spells it `dashboardid`; accept the camelCase variants too.
-  const dashboardOid = [raw.dashboardid, raw.dashboardOid, raw.dashboardId].find(
+  // The DASHBOARD's id, never a widget's or an alert's own `oid` — theirs does not address a
+  // dashboard; a dashboard's own does. The API spells it `dashboardid`; accept the camelCase variants
+  // too.
+  const ownOid = key === 'dashboards' ? raw.oid : undefined;
+  const dashboardOid = [raw.dashboardid, raw.dashboardOid, raw.dashboardId, ownOid].find(
     (candidate): candidate is string => typeof candidate === 'string' && candidate.trim() !== '',
   );
 
@@ -162,6 +197,28 @@ export function normalizeUsage(raw: unknown, oid?: string): FormulaUsage {
 }
 
 /**
+ * How many places hold the formula. The instance makes its dashboards out of its widgets, so a
+ * dashboard that holds widgets of the list is counted through them — a formula in two widgets of one
+ * dashboard is used in 2 places, not 3. A dashboard with none of its widgets listed still counts.
+ *
+ * @param groups - The formula's usage, by kind.
+ * @returns The places.
+ */
+function countPlaces(groups: UsageGroup[]): number {
+  const itemsOf = (key: UsageGroupKey) => groups.find((group) => group.key === key)?.items ?? [];
+  const hosts = new Set(itemsOf('widgets').map((widget) => widget.dashboardOid));
+  return groups.reduce(
+    (count, { key, items }) =>
+      count +
+      (key === 'dashboards'
+        ? items.filter((dashboard) => !dashboard.dashboardOid || !hosts.has(dashboard.dashboardOid))
+            .length
+        : items.length),
+    0,
+  );
+}
+
+/**
  * Reads the `usedBy*` groups out of one formula's usage record.
  *
  * @param source - One formula's usage record.
@@ -170,7 +227,6 @@ export function normalizeUsage(raw: unknown, oid?: string): FormulaUsage {
  */
 function fromRecord(source: Record<string, unknown>): FormulaUsage {
   const groups: UsageGroup[] = [];
-  let total = 0;
   let recognized = false;
 
   for (const key of USAGE_GROUPS) {
@@ -179,25 +235,64 @@ function fromRecord(source: Record<string, unknown>): FormulaUsage {
     recognized = true;
     // A known key holding something else is not "no references": it must not read as unused.
     if (!Array.isArray(value)) return UNKNOWN_USAGE;
-    const items = value.map(toItem);
-    total += items.length;
+    const items = value.map((raw) => toItem(raw, key));
     if (items.length > 0) groups.push({ key, items });
   }
+  if (!recognized) return UNKNOWN_USAGE;
 
-  return recognized ? { total, groups, unknown: false } : UNKNOWN_USAGE;
+  // What the viewer may not open comes as a number alone; anything else is no count.
+  const hiddenFormulas = countOf(source.hiddenFormulasCount);
+  const hiddenWidgets = countOf(source.hiddenWidgetsCount);
+  const hiddenDashboards = countOf(source.hiddenDashboardsCount);
+  const hiddenAlerts = countOf(source.hiddenAlertsCount);
+  // A hidden dashboard is a place through its hidden widgets, as a listed one is through its own;
+  // only one that holds none of them counts by itself.
+  const hiddenPlaces = hiddenWidgets > 0 ? hiddenWidgets : hiddenDashboards;
+  return {
+    total: countPlaces(groups) + hiddenFormulas + hiddenPlaces + hiddenAlerts,
+    groups,
+    unknown: false,
+    ...(hiddenFormulas > 0 ? { hiddenFormulas } : {}),
+    ...(hiddenWidgets > 0 ? { hiddenWidgets } : {}),
+    ...(hiddenDashboards > 0 ? { hiddenDashboards } : {}),
+    ...(hiddenAlerts > 0 ? { hiddenAlerts } : {}),
+  };
 }
 
 /**
- * "6 widgets, 4 dashboards and 2 other shared formulas" — the groups in descending size.
+ * Reads a count the instance sends.
+ *
+ * @param value - The raw value.
+ * @returns The count, or 0 when it is no positive whole number.
+ */
+function countOf(value: unknown): number {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : 0;
+}
+
+/**
+ * "6 widgets, 4 dashboards and 2 other shared formulas" — the groups in descending size. The
+ * formulas, widgets, dashboards and alerts the viewer may not open count among their kind: they keep
+ * a copy too.
  *
  * @param usage - The usage whose groups to list.
  * @param t - Translates the groups and the words that join them.
  * @returns The groups as one list, or an empty string when there are none.
  */
 function listGroups(usage: FormulaUsage, t: TFunction): string {
-  const parts = [...usage.groups]
-    .sort((a, b) => b.items.length - a.items.length)
-    .map(({ key, items }) => t(GROUP_PHRASES[key], { count: items.length }));
+  const hidden: Partial<Record<UsageGroupKey, number>> = {
+    formulas: usage.hiddenFormulas ?? 0,
+    widgets: usage.hiddenWidgets ?? 0,
+    dashboards: usage.hiddenDashboards ?? 0,
+    alerts: usage.hiddenAlerts ?? 0,
+  };
+  const counts = USAGE_GROUPS.map((key) => ({
+    key,
+    count:
+      (usage.groups.find((group) => group.key === key)?.items.length ?? 0) + (hidden[key] ?? 0),
+  })).filter(({ count }) => count > 0);
+  const parts = counts
+    .sort((a, b) => b.count - a.count)
+    .map(({ key, count }) => t(GROUP_PHRASES[key], { count }));
   if (parts.length === 0) return '';
   // Each group joins the list with a comma, the last one with "and".
   const [first, ...rest] = parts;

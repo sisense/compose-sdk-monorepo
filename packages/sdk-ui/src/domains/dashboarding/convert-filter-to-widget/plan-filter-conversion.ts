@@ -22,8 +22,8 @@ const nameFromDim = (dim: string): string => {
   return dot < 0 ? path : path.slice(dot + 1);
 };
 
-// The widget is titled like the filter. The filter's title is already the name the filter editor
-// generated for its dimension and date level, or the one the user gave it by renaming.
+// The dimension is named like the filter, which labels it in the widget. The filter's title is already
+// the name the filter editor generated for its dimension and date level, or the one the user gave it.
 const planDimension = (
   jaql: DashboardFilterJaql,
   { defaultDataSource }: FilterConversionOptions,

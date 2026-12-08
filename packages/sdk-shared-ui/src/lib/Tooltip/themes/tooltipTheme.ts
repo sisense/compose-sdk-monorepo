@@ -28,4 +28,8 @@ export const tooltipTheme = createTheme({
   },
 });
 
+/**
+ * Type of the full MUI theme that `Tooltip` accepts in its `theme` prop, in place of
+ * `tooltipTheme`.
+ */
 export type TooltipTheme = typeof tooltipTheme;

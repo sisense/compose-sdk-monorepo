@@ -67,36 +67,40 @@ const Root = styled.div`
  * and every selection change goes back out through the callbacks, which route through
  * the selection state machine. Immediate-apply, as today — a flat list has nothing to
  * abandon, so it needs no footer.
- * @param props - The member page, the current selection, and the callbacks that mutate it.
+ *
+ * @param props - The member page, the current selection, and the callbacks that mutate it,
+ *   plus the search term and its handler, the loading flag, the total member count for the
+ *   trigger label, the list's maximum height in pixels (default 240), and field chrome.
  * @returns The trigger and its option list.
  */
-export function FilterSelect({
-  members,
-  selectedMembers,
-  excludeMembers,
-  enableMultiSelection,
-  isMembersLoading = false,
-  searchValue = '',
-  onSearchValueChange,
-  showSearch = true,
-  onSelectMember,
-  onSelectAll,
-  onClearAll,
-  onListScroll,
-  placeholder,
-  totalMembersCount,
-  maxHeight = 240,
-  id,
-  label,
-  error,
-  disabled,
-  state,
-  size,
-  radius,
-  width,
-  controlStyle,
-  className,
-}: FilterSelectProps) {
+export function FilterSelect(props: FilterSelectProps) {
+  const {
+    members,
+    selectedMembers,
+    excludeMembers,
+    enableMultiSelection,
+    isMembersLoading = false,
+    searchValue = '',
+    onSearchValueChange,
+    showSearch = true,
+    onSelectMember,
+    onSelectAll,
+    onClearAll,
+    onListScroll,
+    placeholder,
+    totalMembersCount,
+    maxHeight = 240,
+    id,
+    label,
+    error,
+    disabled,
+    state,
+    size,
+    radius,
+    width,
+    controlStyle,
+    className,
+  } = props;
   const { t } = useTranslation();
   const fieldId = useFieldId(id);
   const listboxId = `${fieldId}-listbox`;

@@ -2,6 +2,7 @@ import { type FunctionComponent, useCallback, useMemo, useState } from 'react';
 
 import { getDataSourceName } from '@sisense/sdk-data';
 
+import type { DrilldownWidget } from '@/domains/drilldown/components/drilldown-widget/drilldown-widget';
 import { UnsupportedWidgetBox } from '@/domains/widgets/shared/unsupported-widget-box';
 import { useWidgetHeaderInfoButton } from '@/domains/widgets/shared/widget-header/features/use-widget-header-info-button';
 import { useWidgetHeaderMenu } from '@/domains/widgets/shared/widget-header/features/use-widget-header-menu';

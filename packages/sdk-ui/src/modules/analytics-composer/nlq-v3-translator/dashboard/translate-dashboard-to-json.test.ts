@@ -1,6 +1,14 @@
-import { createAttribute, type JaqlDataSourceForDto } from '@sisense/sdk-data';
+import {
+  createAttribute,
+  createFilterFromJaql,
+  type Filter,
+  filterFactory,
+  type FilterJaql,
+  type JaqlDataSourceForDto,
+} from '@sisense/sdk-data';
 
 import type { DashboardProps } from '@/domains/dashboarding/types.js';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types.js';
 
 import {
   MOCK_CUSTOM_WIDGET_TYPE,
@@ -16,7 +24,10 @@ import { asCustomWidgetJSON } from '../__test-helpers__/custom-widget.js';
 import { getSuccessData } from '../shared/utils/translation-helpers.js';
 import { type DashboardJSON, isDashboardFilterWithDataSource, type WidgetJSON } from '../types.js';
 import { translateDashboardFromJSON } from './translate-dashboard-from-json.js';
-import { translateDashboardToJSON } from './translate-dashboard-to-json.js';
+import {
+  translateDashboardToJSON,
+  translateDashboardToPartialJSON,
+} from './translate-dashboard-to-json.js';
 
 const ecommerceContext = {
   dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
@@ -449,5 +460,265 @@ describe('translateDashboardToJSON — widget metadata options', () => {
     expect(asCustomWidgetJSON(json.widgets[1]).dataOptions).toEqual(
       JSON.parse(JSON.stringify({ category: [{ column: country }] })) as Record<string, unknown>,
     );
+  });
+});
+
+describe('translateDashboardToPartialJSON', () => {
+  const loadDashboard = (): DashboardProps =>
+    getSuccessData(translateDashboardFromJSON({ data: dashboardJSON, context }));
+
+  /** A column chart whose category has no compose code: translateWidgetToJSON rejects it. */
+  const brokenWidget = (id = 'w-broken'): WidgetProps => {
+    const ageRange = createAttribute({
+      name: 'Age Range',
+      type: 'text-attribute',
+      expression: '[Commerce.Age Range]',
+    });
+    ageRange.composeCode = undefined;
+    return {
+      widgetType: 'chart',
+      id,
+      title: 'Broken',
+      chartType: 'column',
+      dataOptions: { category: [ageRange], value: [], breakBy: [] },
+    };
+  };
+
+  /** A chart widget whose dataOptions throw on read: translateWidgetToJSON throws. */
+  const throwingWidget = (): WidgetProps => {
+    const widget: WidgetProps = {
+      widgetType: 'chart',
+      id: 'w-throwing',
+      chartType: 'column',
+      dataOptions: { category: [], value: [], breakBy: [] },
+    };
+    Object.defineProperty(widget, 'dataOptions', {
+      enumerable: true,
+      get: () => {
+        throw new Error('boom');
+      },
+    });
+    return widget;
+  };
+
+  /** Clears the filter's compose code in place; every caller passes a filter it just built. */
+  const clearComposeCode = (filter: Filter): Filter => {
+    filter.composeCode = undefined;
+    return filter;
+  };
+
+  it('returns the same document as translateDashboardToJSON when everything translates', () => {
+    const dashboard = loadDashboard();
+    const partial = translateDashboardToPartialJSON(dashboard);
+
+    expect(partial.untranslatedWidgets).toEqual([]);
+    expect(partial.untranslatedFilters).toEqual([]);
+    expect(partial.data).toEqual(getSuccessData(translateDashboardToJSON(dashboard)));
+  });
+
+  it('keeps the other widgets and names the one it could not translate', () => {
+    const dashboard = loadDashboard();
+    const broken = brokenWidget('w-broken');
+    dashboard.widgets = [dashboard.widgets[0], broken, dashboard.widgets[1]];
+    dashboard.layoutOptions = {
+      widgetsPanel: {
+        columns: [
+          {
+            widthPercentage: 100,
+            rows: [{ cells: [{ widgetId: 'w-broken', widthPercentage: 100 }] }],
+          },
+        ],
+      },
+    };
+
+    const partial = translateDashboardToPartialJSON(dashboard);
+
+    expect(partial.data.widgets.map((widget) => widget.id)).toEqual(['w-col', 'w-pivot']);
+    expect(partial.data.filters).toHaveLength(1);
+    // Kept as given, though it names the left-out widget.
+    expect(partial.data.layoutOptions).toEqual(dashboard.layoutOptions);
+    expect(partial.untranslatedWidgets).toHaveLength(1);
+    expect(partial.untranslatedWidgets[0].index).toBe(1);
+    expect(partial.untranslatedWidgets[0].widget).toBe(broken);
+    expect(partial.untranslatedWidgets[0].errors[0].path).toMatch(/^widgets\[1\]\./);
+  });
+
+  it('reports a widget whose translation throws as untranslated', () => {
+    const dashboard = loadDashboard();
+    const throwing = throwingWidget();
+    dashboard.widgets = [...dashboard.widgets, throwing];
+
+    const partial = translateDashboardToPartialJSON(dashboard);
+
+    expect(partial.data.widgets).toHaveLength(2);
+    expect(partial.untranslatedWidgets).toEqual([
+      {
+        index: 2,
+        widget: throwing,
+        errors: [
+          {
+            path: 'widgets[2]',
+            input: throwing,
+            message: 'Failed to translate the widget: boom',
+          },
+        ],
+      },
+    ]);
+  });
+
+  it('keeps every other field when no widget translates', () => {
+    const dashboard = loadDashboard();
+    dashboard.widgets = [brokenWidget('w-broken'), throwingWidget()];
+    dashboard.widgetsOptions = { 'w-broken': { filtersOptions: { applyMode: 'filter' } } };
+
+    const partial = translateDashboardToPartialJSON(dashboard);
+
+    expect(partial.data.widgets).toEqual([]);
+    expect(partial.data.id).toBe('dash-1');
+    expect(partial.data.title).toBe('ECommerce Overview');
+    expect(partial.data.filters).toHaveLength(1);
+    expect(partial.data.widgetsOptions).toEqual({
+      'w-broken': { filtersOptions: { applyMode: 'filter' } },
+    });
+    expect(partial.untranslatedWidgets.map((widget) => widget.index)).toEqual([0, 1]);
+  });
+
+  it('keeps the other dashboard filters and names the one it could not translate', () => {
+    const dashboard = loadDashboard();
+    const [years] = dashboard.filters as Filter[];
+    const gender = filterFactory.members(
+      createAttribute({ name: 'Gender', type: 'text-attribute', expression: '[Commerce.Gender]' }),
+      ['Female'],
+    );
+    const broken = clearComposeCode(
+      filterFactory.members(
+        createAttribute({ name: 'Age', type: 'text-attribute', expression: '[Commerce.Age]' }),
+        ['65+'],
+      ),
+    );
+    dashboard.filters = [years, broken, gender];
+
+    const partial = translateDashboardToPartialJSON(dashboard);
+
+    expect(partial.data.filters).toHaveLength(2);
+    expect(partial.data.widgets).toHaveLength(2);
+    expect(partial.untranslatedFilters).toHaveLength(1);
+    expect(partial.untranslatedFilters[0].index).toBe(1);
+    expect(partial.untranslatedFilters[0].filter).toBe(broken);
+    expect(partial.untranslatedFilters[0].errors[0].path).toBe('filters[1]');
+  });
+
+  it('writes a saved filter the SDK cannot classify as a custom JAQL filter on its dimension', () => {
+    const dashboard = loadDashboard();
+    // JAQL no filter type matches: read back as a pass-through filter without compose code.
+    const passThrough = createFilterFromJaql({
+      datasource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
+      table: 'Brand',
+      column: 'Brand',
+      dim: '[Brand.Brand]',
+      datatype: 'text',
+      title: 'Brand',
+      filter: { mystery: true },
+    } as unknown as FilterJaql);
+    dashboard.filters = [...(dashboard.filters as Filter[]), passThrough];
+
+    const partial = translateDashboardToPartialJSON(dashboard);
+
+    expect(partial.untranslatedFilters).toEqual([]);
+    // Tagged with its data source, read from its saved JAQL, as its sibling filters are.
+    expect(partial.data.filters).toContainEqual({
+      dataSource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE.title,
+      filter: {
+        function: 'filterFactory.customFilter',
+        args: ['DM.Brand.Brand', { mystery: true }],
+      },
+    });
+  });
+
+  it('leaves out every occurrence of a failing filter object and keeps the rest', () => {
+    const dashboard = loadDashboard();
+    const [years] = dashboard.filters as Filter[];
+    const broken = clearComposeCode(
+      filterFactory.members(
+        createAttribute({ name: 'Age', type: 'text-attribute', expression: '[Commerce.Age]' }),
+        ['65+'],
+      ),
+    );
+    dashboard.filters = [broken, years, broken];
+
+    const partial = translateDashboardToPartialJSON(dashboard);
+
+    expect(partial.data.filters).toHaveLength(1);
+    expect(partial.untranslatedFilters.map(({ index }) => index)).toEqual([0, 2]);
+  });
+
+  it('names a saved filter by its position when its JAQL has neither title nor dim', () => {
+    const dashboard = loadDashboard();
+    const passThrough = createFilterFromJaql({
+      datasource: MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
+      formula: 'SUM([Revenue])',
+      filter: { mystery: true },
+    } as unknown as FilterJaql);
+    dashboard.filters = [...(dashboard.filters as Filter[]), passThrough];
+
+    const partial = translateDashboardToPartialJSON(dashboard);
+
+    expect(partial.untranslatedFilters).toHaveLength(1);
+    const { message } = partial.untranslatedFilters[0].errors[0];
+    expect(message).not.toContain('undefined');
+    expect(message).toMatch(/^Filter at index 1 \(.+\) is missing composeCode$/);
+  });
+
+  it('leaves out a filter-relations tree whole when it cannot be translated', () => {
+    const dashboard = loadDashboard();
+    const [years] = dashboard.filters as Filter[];
+    const gender = filterFactory.members(
+      createAttribute({ name: 'Gender', type: 'text-attribute', expression: '[Commerce.Gender]' }),
+      ['Female'],
+    );
+    const relations = filterFactory.logic.or(years, gender);
+    relations.composeCode = undefined;
+    dashboard.filters = relations;
+
+    const partial = translateDashboardToPartialJSON(dashboard);
+
+    expect(partial.data.filters).toBeUndefined();
+    expect(partial.data.widgets).toHaveLength(2);
+    expect(partial.untranslatedFilters).toHaveLength(1);
+    expect(partial.untranslatedFilters[0].index).toBeUndefined();
+    expect(partial.untranslatedFilters[0].filter).toBe(relations);
+    expect(partial.untranslatedFilters[0].errors[0].message).toMatch(
+      /^FilterRelations is missing composeCode/,
+    );
+  });
+});
+
+describe('translateDashboardToJSON — failures', () => {
+  it('fails with every widget and filter error, in dashboard order', () => {
+    const dashboard = getSuccessData(translateDashboardFromJSON({ data: dashboardJSON, context }));
+    const [years] = dashboard.filters as Filter[];
+    years.composeCode = undefined;
+    const ageRange = createAttribute({
+      name: 'Age Range',
+      type: 'text-attribute',
+      expression: '[Commerce.Age Range]',
+    });
+    ageRange.composeCode = undefined;
+    dashboard.widgets = [
+      ...dashboard.widgets,
+      {
+        widgetType: 'chart',
+        id: 'w-broken',
+        chartType: 'column',
+        dataOptions: { category: [ageRange], value: [], breakBy: [] },
+      },
+    ];
+
+    const result = translateDashboardToJSON(dashboard);
+
+    expect(result.success).toBe(false);
+    const paths = result.success ? [] : result.errors.map((error) => error.path);
+    expect(paths[0]).toMatch(/^widgets\[2\]\./);
+    expect(paths.at(-1)).toBe('filters[0]');
   });
 });

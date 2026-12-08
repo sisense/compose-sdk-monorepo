@@ -6,8 +6,32 @@ import {
 } from '@sisense/sdk-data';
 
 import type { NlqTranslationError, NlqTranslationResult } from '../../../types.js';
+import { toCustomFilterFromSavedJaql } from './pass-through-jaql-filter.js';
 
 const UNKNOWN_ERROR_MESSAGE = 'Unknown error';
+
+/**
+ * Says why a filter has no compose code to translate. A filter read from saved JAQL that the SDK
+ * cannot model is kept as a pass-through filter, which carries the JAQL and no compose code; the
+ * message names it by its JAQL title (or dimension), since the reader (a person or a model) knows
+ * the filter by that, not by its compose code. Without either it falls back to the position.
+ *
+ * @param filter - The filter without compose code.
+ * @param label - What the filter is, as the message names it (`Filter`, `Highlight filter`).
+ * @param index - Its position in the array translated.
+ * @returns The error message.
+ */
+const missingComposeCodeMessage = (filter: Filter, label: string, index: number): string => {
+  // Saved JAQL of a formula- or measure-based filter can lack both, whatever its type says.
+  const savedJaql = filter.config?.originalFilterJaql;
+  const savedName = savedJaql?.title || savedJaql?.dim;
+  if (savedName) {
+    return `${label} "${savedName}" uses a JAQL filter the SDK cannot represent`;
+  }
+  return `${label} at index ${index} (${
+    (filter as { name?: string }).name ?? 'unnamed'
+  }) is missing composeCode`;
+};
 
 /**
  * Translates CSDK Filter array or FilterRelations to NLQ JSON format (FunctionCall array).
@@ -66,14 +90,16 @@ export function translateFiltersToJSON(
 
   // Handle Filter array
   const results: FunctionCall[] = [];
-  filters.forEach((filter, index) => {
+  filters.forEach((savedFilter, index) => {
+    // A filter CSDK could not classify is written as a custom JAQL filter on its dimension.
+    const filter = savedFilter.composeCode
+      ? savedFilter
+      : toCustomFilterFromSavedJaql(savedFilter) ?? savedFilter;
     if (!filter.composeCode) {
       errors.push({
         path: `filters[${index}]`,
         input: filter,
-        message: `Filter at index ${index} (${
-          (filter as { name?: string }).name ?? 'unnamed'
-        }) is missing composeCode`,
+        message: missingComposeCodeMessage(filter, 'Filter', index),
       });
       return;
     }
@@ -115,14 +141,15 @@ export function translateHighlightsToJSON(
   const results: FunctionCall[] = [];
   const errors: NlqTranslationError[] = [];
 
-  highlights.forEach((filter, index) => {
+  highlights.forEach((savedFilter, index) => {
+    const filter = savedFilter.composeCode
+      ? savedFilter
+      : toCustomFilterFromSavedJaql(savedFilter) ?? savedFilter;
     if (!filter.composeCode) {
       errors.push({
         path: `highlights[${index}]`,
         input: filter,
-        message: `Highlight filter at index ${index} (${
-          (filter as { name?: string }).name ?? 'unnamed'
-        }) is missing composeCode`,
+        message: missingComposeCodeMessage(filter, 'Highlight filter', index),
       });
       return;
     }

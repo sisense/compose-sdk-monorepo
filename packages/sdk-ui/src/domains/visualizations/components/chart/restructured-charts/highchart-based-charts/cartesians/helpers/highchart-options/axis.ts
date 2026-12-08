@@ -12,6 +12,15 @@ import {
 import type { BuildContext } from '../../../types.js';
 import type { CartesianChartTypes } from '../../types.js';
 
+/**
+ * Builds the `xAxis` section of a cartesian chart: a datetime axis when the single x column is a
+ * continuous date, otherwise a category axis with its plot bands. Attaches the auto-zoom scroller
+ * handler from the design options, if any.
+ *
+ * @param ctx - The build context.
+ * @param orientation - `vertical` for bar charts, whose x-axis runs down the side.
+ * @returns The x-axis settings, one per x-axis.
+ */
 export const getCartesianXAxis = (
   ctx: BuildContext<CartesianChartTypes>,
   orientation: XAxisOrientation,

@@ -23,6 +23,8 @@ import {
   customWidgetSlotMetadata,
   translateCustomDataOptionsToJSON,
 } from './helpers/translate-custom-data-options.js';
+import { translateDrilldownOptionsToJSON } from './helpers/translate-drilldown-options.js';
+import { translateFilterWidgetToJSON } from './helpers/translate-filter-widget.js';
 
 /**
  * The `dataOptions` of a custom widget as JSON: written by the data slots its widget type declares
@@ -84,6 +86,9 @@ const customDataOptionsToJSON = (
  * Translates CSDK widget props to NLQ WidgetJSON format.
  * Direction: CSDK → JSON.
  *
+ * Drilldown options that cannot be written fail the widget here. Only the dashboard translators
+ * keep such a widget without them (see `translateDashboardToPartialJSON`).
+ *
  * Dispatches to the appropriate sub-translator based on `widgetType`:
  * - `'chart'` → `translateChartToJSON`
  * - `'pivot'` → `translatePivotTableToJSON`
@@ -101,6 +106,9 @@ const customDataOptionsToJSON = (
  *   direction writes what the props hold and validates nothing; the declared slot type, the
  *   cardinality, the required slots and the cross-slot constraints are all checked on read, so
  *   props the slots do not satisfy are written faithfully and rejected when they are read back.
+ * - `'filter'` → the widget's settings: attribute(s) and render options, with `rankBy` written as
+ *   measure JSON and `dimensionFilters` as `filters`. Its selection is not written: it lives in the
+ *   dashboard filter on the same attribute.
  *
  * @param widgetProps - Widget props with widgetType discriminant (id required).
  * @param options - The widget types the props are translated against; without them every custom
@@ -117,7 +125,16 @@ export const translateWidgetToJSON = (
   switch (widgetType) {
     case 'chart': {
       const result = translateChartToJSON(widgetProps);
-      if (!result.success) return result;
+      const drilldownResult = translateDrilldownOptionsToJSON(widgetProps.drilldownOptions);
+      if (!result.success || !drilldownResult.success) {
+        return {
+          success: false,
+          errors: [
+            ...(result.success ? [] : result.errors),
+            ...(drilldownResult.success ? [] : drilldownResult.errors),
+          ],
+        };
+      }
       const chartWidgetJSON: Extract<WidgetJSON, { widgetType: 'chart' }> = {
         ...result.data,
         widgetType: 'chart',
@@ -132,15 +149,29 @@ export const translateWidgetToJSON = (
           highlightSelectionDisabled: widgetProps.highlightSelectionDisabled,
         }),
       };
+      // Drilldown options are added after the delimiters are stripped: their dimension references
+      // are stripped already, and their selection points are values that must stay as they are.
       return {
         success: true,
-        data: stripDelimitersFromJson(chartWidgetJSON),
+        data: {
+          ...stripDelimitersFromJson(chartWidgetJSON),
+          ...(drilldownResult.data !== undefined && { drilldownOptions: drilldownResult.data }),
+        },
       };
     }
 
     case 'pivot': {
       const result = translatePivotTableToJSON(widgetProps);
-      if (!result.success) return result;
+      const drilldownResult = translateDrilldownOptionsToJSON(widgetProps.drilldownOptions);
+      if (!result.success || !drilldownResult.success) {
+        return {
+          success: false,
+          errors: [
+            ...(result.success ? [] : result.errors),
+            ...(drilldownResult.success ? [] : drilldownResult.errors),
+          ],
+        };
+      }
       const pivotTableWidgetJSON: Extract<WidgetJSON, { widgetType: 'pivot' }> = {
         ...result.data,
         widgetType: 'pivot',
@@ -152,9 +183,14 @@ export const translateWidgetToJSON = (
         }),
         ...(widgetProps.config !== undefined && { config: widgetProps.config }),
       };
+      // Drilldown options are added after the delimiters are stripped: their dimension references
+      // are stripped already, and their selection points are values that must stay as they are.
       return {
         success: true,
-        data: stripDelimitersFromJson(pivotTableWidgetJSON),
+        data: {
+          ...stripDelimitersFromJson(pivotTableWidgetJSON),
+          ...(drilldownResult.data !== undefined && { drilldownOptions: drilldownResult.data }),
+        },
       };
     }
 
@@ -242,6 +278,9 @@ export const translateWidgetToJSON = (
 
       return { success: true, data: customJSON };
     }
+
+    case 'filter':
+      return translateFilterWidgetToJSON(widgetProps);
 
     default: {
       return {

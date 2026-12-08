@@ -25,11 +25,11 @@ vi.mock(
 
 describe('useExcelQueryFileLoader', () => {
   let lastAnchor: HTMLAnchorElement | null;
-  let lastAnchorClick: ReturnType<typeof vi.fn>;
+  let lastAnchorClick: ReturnType<typeof vi.fn<() => void>>;
 
   beforeEach(() => {
     lastAnchor = null;
-    lastAnchorClick = vi.fn();
+    lastAnchorClick = vi.fn<() => void>();
     excelQueryState.current = { isSuccess: false, isError: false, data: undefined };
     urlDownloadMocks.createObjectURL.mockClear();
     urlDownloadMocks.revokeObjectURL.mockClear();

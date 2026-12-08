@@ -30,13 +30,17 @@ type WidgetHeaderInfoButtonProps = {
   onRefresh: () => void;
 };
 
-export default function WidgetHeaderInfoButton({
-  title,
-  description,
-  errorMessages = [],
-  styleOptions,
-  onRefresh,
-}: WidgetHeaderInfoButtonProps) {
+/**
+ * The widget header's info ("i") button and the details popover it opens.
+ *
+ * @param props - The dataset name shown as the heading, the widget description, the error
+ *   messages, the header style options that color the icon, and the refresh callback. Warning
+ *   messages are accepted but not shown.
+ * @returns The icon button with a tooltip, and the popover with the details, a refresh button and
+ *   any errors.
+ */
+export default function WidgetHeaderInfoButton(props: WidgetHeaderInfoButtonProps) {
+  const { title, description, errorMessages = [], styleOptions, onRefresh } = props;
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
 
   const { themeSettings } = useThemeContext();

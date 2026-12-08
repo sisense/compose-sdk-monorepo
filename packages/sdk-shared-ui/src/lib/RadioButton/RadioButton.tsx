@@ -4,6 +4,9 @@ import classnames from 'classnames';
 
 import style from './RadioButton.module.scss';
 
+/**
+ * Props of `RadioButton`: a controlled native radio input with a text label.
+ */
 export type RadioButtonProps = {
   checked: boolean;
   value: string;
@@ -20,21 +23,30 @@ export type RadioButtonProps = {
   dataTestId?: string;
 };
 
-const RadioButton = ({
-  checked,
-  text,
-  disabled = false,
-  inline = false,
-  title = '',
-  name = '',
-  value,
-  onChange,
-  preventClick,
-  inputRadioButtonClassName,
-  className,
-  textClassName,
-  dataTestId = undefined,
-}: RadioButtonProps) => {
+/**
+ * Renders the styleguide radio button: a native radio input with a custom indicator and a text
+ * label. With `preventClick`, change events are cancelled and stopped, and `onChange` is not
+ * called; menu items use this to handle the click themselves.
+ *
+ * @param props - The checked state, value, label, change handler and styling options.
+ * @returns The radio button container element.
+ */
+const RadioButton = (props: RadioButtonProps) => {
+  const {
+    checked,
+    text,
+    disabled = false,
+    inline = false,
+    title = '',
+    name = '',
+    value,
+    onChange,
+    preventClick,
+    inputRadioButtonClassName,
+    className,
+    textClassName,
+    dataTestId = undefined,
+  } = props;
   const inputProps = {
     disabled,
     name,

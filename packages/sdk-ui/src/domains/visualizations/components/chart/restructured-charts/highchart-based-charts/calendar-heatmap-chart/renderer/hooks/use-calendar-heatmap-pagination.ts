@@ -22,10 +22,10 @@ type UseCalendarHeatmapPaginationResult = {
  * Provides pagination functionality for calendar views including:
  * - Current month management.
  *
- * @param params - The parameters for the hook.
- * @param params.chartData - The calendar heatmap chart data.
- * @param params.startMonth - Optional start month to display initially.
- * @returns The result of the hook.
+ * @param params - The calendar heatmap chart data, and an optional start month to show first. When
+ *   no start month is given, the hook starts at the month of the first data point, or at the
+ *   current month when there is no data. A later change of the start month moves the view to it.
+ * @returns The month in view, and a setter to move the view to another month.
  */
 export const useCalendarHeatmapPagination = (
   params: UseCalendarHeatmapPaginationParams,

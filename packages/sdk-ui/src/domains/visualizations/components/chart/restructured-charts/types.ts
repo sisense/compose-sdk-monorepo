@@ -59,6 +59,9 @@ import type { SankeyChartData } from './highchart-based-charts/sankey-chart/type
 import type { KpiChartRendererProps } from './kpi-chart/renderer/index';
 import type { KpiChartData } from './kpi-chart/types';
 
+/**
+ * The chart types built with the restructured chart architecture, each with its own `ChartBuilder`.
+ */
 export type SupportedChartType =
   | 'areamap'
   | 'column'
@@ -75,6 +78,9 @@ export type SupportedChartType =
   | 'streamgraph'
   | 'sankey';
 
+/**
+ * The public data options type of a restructured chart type.
+ */
 export type TypedChartDataOptions<CT extends SupportedChartType> = CT extends 'areamap'
   ? AreamapChartDataOptions
   : CT extends 'scattermap'
@@ -91,6 +97,9 @@ export type TypedChartDataOptions<CT extends SupportedChartType> = CT extends 'a
   ? KpiChartDataOptions
   : never;
 
+/**
+ * The internal data options type of a restructured chart type.
+ */
 export type TypedDataOptionsInternal<CT extends SupportedChartType> = CT extends 'areamap'
   ? AreamapChartDataOptionsInternal
   : CT extends 'scattermap'
@@ -107,6 +116,9 @@ export type TypedDataOptionsInternal<CT extends SupportedChartType> = CT extends
   ? KpiChartDataOptionsInternal
   : never;
 
+/**
+ * The style options type of a restructured chart type.
+ */
 export type TypedChartStyleOptions<CT extends SupportedChartType> = CT extends 'areamap'
   ? AreamapStyleOptions
   : CT extends 'scattermap'
@@ -137,8 +149,14 @@ export type TypedChartStyleOptions<CT extends SupportedChartType> = CT extends '
   ? SankeyStyleOptions
   : never;
 
+/**
+ * The design options type of a restructured chart type.
+ */
 export type TypedDesignOptions<CT extends SupportedChartType> = DesignOptions<CT>;
 
+/**
+ * The chart data type of a restructured chart type.
+ */
 export type TypedChartData<CT extends SupportedChartType> = CT extends 'areamap'
   ? AreamapData
   : CT extends 'scattermap'
@@ -155,6 +173,13 @@ export type TypedChartData<CT extends SupportedChartType> = CT extends 'areamap'
   ? KpiChartData
   : never;
 
+/**
+ * Loads a restructured chart's data.
+ *
+ * @param options - The app, the query to run, its execution config and the chart's internal data
+ *   options.
+ * @returns The query result.
+ */
 export type TypedLoadDataFunction<CT extends SupportedChartType> = (options: {
   app: ClientApplication;
   chartDataOptionsInternal: TypedDataOptionsInternal<CT>;
@@ -162,6 +187,9 @@ export type TypedLoadDataFunction<CT extends SupportedChartType> = (options: {
   executionConfig?: QueryExecutionConfig;
 }) => Promise<QueryResultData>;
 
+/**
+ * The renderer props type of a restructured chart type.
+ */
 export type TypedChartRendererProps<CT extends SupportedChartType> = CT extends 'areamap'
   ? AreamapProps
   : CT extends 'scattermap'

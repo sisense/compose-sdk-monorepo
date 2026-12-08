@@ -4,6 +4,15 @@ import { trackProductEvent } from '@sisense/sdk-tracking';
 import packageVersion from '../../version';
 import { DecoratorsModule } from './decorators.module';
 
+/**
+ * Method decorator that reports a usage-tracking event each time the decorated method is called,
+ * then runs the original method.
+ *
+ * @param target - The class prototype that owns the method (unused).
+ * @param propertyKey - Name of the method, reported as the tracked method name.
+ * @param descriptor - Property descriptor of the method; its `value` is replaced in place.
+ * @returns The same descriptor, with its `value` wrapped.
+ */
 export function Trackable(target: unknown, propertyKey: string, descriptor: PropertyDescriptor) {
   const originalMethod = descriptor.value;
 
@@ -26,7 +35,16 @@ type SubType<Base, Condition> = Pick<
 type MethodsOnly<T> = SubType<T, (...args: any[]) => any>;
 type MethodsArray<T> = T extends infer C ? (keyof MethodsOnly<C>)[] : [];
 
-/** @internal */
+/**
+ * Class decorator that reports a usage-tracking event each time one of the listed methods of the
+ * service is called, then runs the original method.
+ *
+ * @param trackableMethods - Names of the service methods to track. Each call is reported as
+ *   `<ServiceClass>.<method>`.
+ * @returns The class decorator. It patches the methods on the class prototype in place and returns
+ *   nothing, so the class itself is kept.
+ * @internal
+ */
 export function TrackableService<T>(trackableMethods: MethodsArray<T>) {
   return function (ServiceClass: ConstructorOf<T>): void | ConstructorOf<T> {
     trackableMethods.forEach((methodName) => {
@@ -40,6 +58,15 @@ export function TrackableService<T>(trackableMethods: MethodsArray<T>) {
   };
 }
 
+/**
+ * Sends a usage-tracking event for an SDK method call, once the Sisense app is loaded. Nothing is
+ * sent if the app has no HTTP client.
+ *
+ * @param action - Type of the tracking event.
+ * @param methodName - Name of the called method, for example `ThemeService.updateThemeSettings`.
+ * @returns A promise that resolves when the event is handed off; it never rejects, as errors are
+ *   logged as a warning.
+ */
 export async function track(action: TrackingEventType, methodName: string) {
   try {
     const app = await DecoratorsModule.sisenseContextService.getApp();

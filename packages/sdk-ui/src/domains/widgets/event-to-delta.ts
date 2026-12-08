@@ -14,6 +14,9 @@ import type { WidgetProps } from './components/widget/types';
 
 /**
  * Type guard: chart drilldown payload is an array of DrilldownSelection.
+ *
+ * @param payload - A `drilldownSelections/changed` event payload.
+ * @returns `true` when every entry has `points` and `nextDimension`; an empty array passes.
  */
 function isChartDrilldownPayload(payload: unknown): payload is DrilldownSelection[] {
   return Array.isArray(payload) && payload.every(isDrilldownSelection);
@@ -25,6 +28,10 @@ function isDrilldownSelection(x: unknown): x is DrilldownSelection {
 
 /**
  * Type guard: pivot drilldown payload has target and selections.
+ *
+ * @param payload - A `drilldownSelections/changed` event payload.
+ * @returns `true` when the payload is an object with a `target` and an array of drilldown
+ *   selections.
  */
 function isPivotDrilldownPayload(
   payload: unknown,

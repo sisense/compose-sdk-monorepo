@@ -54,26 +54,32 @@ type PivotRenderOptions = {
 
 /**
  * A hook that renders the pivot table.
+ *
+ * @param options - The pivot builder, data and style options, theme, container size, HTML,
+ *   paging and image-column settings, and the height-change and data point event handlers; see
+ *   `PivotRenderOptions`. Nothing renders while `size` is `null`.
+ * @returns The pivot element the builder produced, or `null` until it has rendered.
  */
-export function useRenderPivot({
-  pivotBuilder,
-  dataOptions,
-  styleOptions,
-  themeSettings,
-  size,
-  allowHtml,
-  sanitizeHtml,
-  onTotalHeightChange,
-  onDataPointClick,
-  onDataPointContextMenu,
-  pageSize,
-  onPageSizeChange,
-  isFullWidth,
-  imageColumns,
-  alwaysShowResultsPerPage,
-}: PivotRenderOptions): {
+export function useRenderPivot(options: PivotRenderOptions): {
   pivotElement: JSX.Element | null;
 } {
+  const {
+    pivotBuilder,
+    dataOptions,
+    styleOptions,
+    themeSettings,
+    size,
+    allowHtml,
+    sanitizeHtml,
+    onTotalHeightChange,
+    onDataPointClick,
+    onDataPointContextMenu,
+    pageSize,
+    onPageSizeChange,
+    isFullWidth,
+    imageColumns,
+    alwaysShowResultsPerPage,
+  } = options;
   const { t } = useTranslation();
   const [pivotElement, setPivotElement] = useState<React.ReactElement | null>(null);
 

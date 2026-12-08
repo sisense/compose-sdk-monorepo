@@ -29,12 +29,17 @@ export {
 } from '@/domains/dashboarding/reveal-widget/reveal-widget.js';
 
 // Add a dashboard filter to the dashboard as filter widgets — one plan for every host's tile menu.
-export { planFilterConversion } from '@/domains/dashboarding/convert-filter-to-widget';
+// The same mapping gives the type a filter widget dimension takes to show a filter it follows.
+export {
+  planFilterConversion,
+  resolveFollowedFilterType,
+} from '@/domains/dashboarding/convert-filter-to-widget';
 export type {
   ConversionReasonCode,
   ConversionWidgetType,
   FilterConversionOptions,
   FilterToWidgetPlan,
+  FollowedFilterType,
   DashboardFilterJaql,
   PlannedDimensionJaql,
   PlannedWidget,
@@ -42,6 +47,12 @@ export type {
 
 // Tracking Decorators
 export { withTracking } from '@/infra/decorators/component-decorators/with-tracking';
+
+// Tracking of the Assistant's own product events
+export {
+  useTrackAssistantEvent,
+  type TrackAssistantEvent,
+} from '@/shared/hooks/use-track-assistant-event';
 
 // Widget metadata — for hosts that read the built-in widget types (data panels, assistants) from
 // Compose SDK instead of keeping their own copies.

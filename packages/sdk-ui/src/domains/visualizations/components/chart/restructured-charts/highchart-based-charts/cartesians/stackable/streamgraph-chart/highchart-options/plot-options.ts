@@ -10,15 +10,11 @@ import { getLegacyCartesianChartOptions } from '../../../helpers/highchart-optio
  * - Series labels with adaptive sizing.
  * - Accessibility settings.
  * - Streamgraph-specific stacking.
- */
-
-/**
- * Build plot options for streamgraph charts.
  *
- * Configures series-level defaults including:
- * - Series labels with adaptive sizing.
- * - Accessibility settings.
- * - Streamgraph-specific stacking.
+ * @param ctx - Build context; `designOptions.line.width` (default 1) sets the area boundary width
+ *   and `designOptions.seriesTitles` the in-stream series labels.
+ * @returns The `plotOptions` section: the area chart plot options with the `series` entry
+ *   switched to `stream` stacking, full fill opacity and series labels sized from 5 to 15 px.
  */
 export const getPlotOptions = (
   ctx: BuildContext<'streamgraph'>,

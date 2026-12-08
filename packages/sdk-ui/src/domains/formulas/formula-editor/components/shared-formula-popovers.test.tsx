@@ -1,5 +1,5 @@
 import { AbstractTranslatableError, type TFunction } from '@sisense/sdk-common';
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -133,8 +133,8 @@ describe('Used in', () => {
     vi.restoreAllMocks();
   });
 
-  it('puts every reference in one list sorted by kind, an icon naming each kind, with no headings', () => {
-    // The instance's answer, its kinds in another order than the list's.
+  it('groups the references — each dashboard with its widgets, then the alerts, then the formulas — an icon naming each kind, with no headings', () => {
+    // The instance's answer, its kinds and dashboards in another order than the list's.
     const usage = normalizeUsage([
       {
         formulaId: 'f1',
@@ -153,98 +153,307 @@ describe('Used in', () => {
       'Dashboard',
       'Dashboard',
       'Widget',
-      'Shared formula',
       'Alert',
+      'Shared formula',
     ]);
-    expect(container.textContent).toBe('SalesOpsNet revenueMargin %Revenue alert');
-    expect(screen.queryByText('Dashboards')).toBeNull();
-    expect(screen.queryByText('Widgets')).toBeNull();
-    expect(screen.queryByText('2')).toBeNull();
+    expect(container.textContent).toBe('OpsSalesNet revenueRevenue alertMargin %');
+    // Named for a screen reader only: no group has a heading on screen.
+    expect(screen.getAllByRole('group').map((group) => group.getAttribute('aria-label'))).toEqual([
+      'Ops',
+      'Sales',
+      'Alerts',
+      'Shared formulas',
+    ]);
+    expect(screen.queryByText('Alerts')).toBeNull();
+    expect(screen.queryByText('Shared formulas')).toBeNull();
   });
 
-  it('lists the first places up to its limit, then Show all N lists the rest', async () => {
-    const user = userEvent.setup();
+  it('lists each widget under its own dashboard, not indented, so widgets of one name tell apart', () => {
     const usage = normalizeUsage([
       {
         formulaId: 'f1',
         usedByWidgets: [
-          { title: 'Net revenue', dashboardid: 'd1', dashboardTitle: 'Sales' },
-          { title: 'Margin trend', dashboardid: 'd1', dashboardTitle: 'Sales' },
+          { title: 'Revenue', oid: 'w1', dashboardid: 'd2', dashboardTitle: 'Ops' },
+          { title: 'Revenue', oid: 'w2', dashboardid: 'd1', dashboardTitle: 'Sales' },
+          { oid: 'w3', dashboardid: 'd2', dashboardTitle: 'Ops' },
         ],
-        usedByFormulas: ['Margin %'],
         usedByDashboards: [
           { dashboardid: 'd1', dashboardTitle: 'Sales' },
           { dashboardid: 'd2', dashboardTitle: 'Ops' },
         ],
       },
     ]);
-    render(<SharedFormulaUsageList usage={usage} isLoading={false} limit={3} />);
+    const { container } = render(<SharedFormulaUsageList usage={usage} isLoading={false} />);
 
-    // In the kinds' order: the two dashboards and the first widget.
-    expect(screen.getAllByRole('img').map((icon) => icon.getAttribute('aria-label'))).toEqual([
-      'Dashboard',
-      'Dashboard',
-      'Widget',
-    ]);
-    expect(screen.queryByText('Margin trend')).toBeNull();
-
-    await user.click(screen.getByRole('button', { name: 'Show all 5' }));
-
-    expect(screen.getByText('Margin trend')).toBeInTheDocument();
-    expect(screen.getByText('Margin %')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Show all/ })).toBeNull();
+    // Each dashboard's row heads its group, its widgets right under it, by name, untitled last.
+    expect(container.textContent).toBe('OpsRevenue(No title)SalesRevenue');
+    const sales = screen.getByRole('group', { name: 'Sales' });
+    expect(
+      within(sales)
+        .getAllByRole('img')
+        .map((icon) => icon.getAttribute('aria-label')),
+    ).toEqual(['Dashboard', 'Widget']);
+    const ops = screen.getByRole('group', { name: 'Ops' });
+    expect(
+      within(ops)
+        .getAllByText(/Revenue|\(No title\)/)
+        .map((row) => row.textContent),
+    ).toEqual(['Revenue', '(No title)']);
   });
 
-  it('lists every place in a list that scrolls past maxRows rows, in place of a limit', () => {
-    render(<SharedFormulaUsageList usage={used} isLoading={false} limit={1} maxRows={2} />);
+  it("heads a widget whose dashboard has no row of its own with its dashboard's row, and lists one with no dashboard after the dashboards", () => {
+    const usage: FormulaUsage = {
+      total: 4,
+      unknown: false,
+      groups: [
+        { key: 'dashboards', items: [{ name: 'Sales', dashboardOid: 'd1' }] },
+        {
+          key: 'widgets',
+          items: [
+            { name: 'Elsewhere', where: 'Ops', dashboardOid: 'd9' },
+            { name: 'Net revenue', where: 'Sales', dashboardOid: 'd1' },
+            { name: 'Nowhere' },
+          ],
+        },
+        { key: 'alerts', items: [{ name: 'Revenue alert' }] },
+      ],
+    };
+    const { container } = render(
+      <SharedFormulaUsageList
+        usage={usage}
+        isLoading={false}
+        dashboardHref={(oid) => `https://host/dash/${oid}`}
+      />,
+    );
+
+    expect(container.textContent).toBe('OpsElsewhereSalesNet revenueNowhereRevenue alert');
+    expect(
+      within(screen.getByRole('group', { name: 'Ops' })).getAllByRole('link')[0],
+    ).toHaveAttribute('href', 'https://host/dash/d9');
+    // A run of widgets with no dashboard has no name to give a screen reader: it is no group.
+    expect(screen.getAllByRole('group').map((group) => group.getAttribute('aria-label'))).toEqual([
+      'Ops',
+      'Sales',
+      'Alerts',
+    ]);
+  });
+
+  it('heads a widget named like its dashboard with that dashboard, when the answer leaves the dashboard out', () => {
+    const usage = normalizeUsage([
+      {
+        formulaId: 'f1',
+        usedByWidgets: [{ title: 'Sales', oid: 'w1', dashboardid: 'd9', dashboardTitle: 'Sales' }],
+        usedByDashboards: [],
+      },
+    ]);
+    const { container } = render(<SharedFormulaUsageList usage={usage} isLoading={false} />);
+
+    expect(container.textContent).toBe('SalesSales');
+    expect(screen.getByRole('group', { name: 'Sales' })).toBeInTheDocument();
+  });
+
+  it('keeps each row, and the focus on its link, when a place comes in above it', () => {
+    const href = (oid: string) => `https://host/dash/${oid}`;
+    const { rerender } = render(
+      <SharedFormulaUsageList usage={used} isLoading={false} dashboardHref={href} />,
+    );
+    // The dashboard's link, then AOV trend's, then Revenue by brand's.
+    const link = screen.getAllByRole('link', { name: /open q3 review/i })[2];
+    link.focus();
+
+    const more: FormulaUsage = {
+      ...used,
+      groups: used.groups.map((group) =>
+        group.key === 'widgets'
+          ? {
+              ...group,
+              items: [
+                ...group.items,
+                { name: 'Margin trend', where: 'Q3 review', dashboardOid: 'd1' },
+              ],
+            }
+          : group,
+      ),
+    };
+    rerender(<SharedFormulaUsageList usage={more} isLoading={false} dashboardHref={href} />);
+
+    // Margin trend sorts in above Revenue by brand, whose row, link and focus stay.
+    expect(screen.getByText('Margin trend')).toBeInTheDocument();
+    expect(link).toHaveFocus();
+  });
+
+  it('sets each group after the first apart with a line lighter than the panel rules, set in to the icons', () => {
+    const usage: FormulaUsage = {
+      ...used,
+      groups: [...used.groups, { key: 'alerts', items: [{ name: 'Revenue alert' }] }],
+    };
+    render(<SharedFormulaUsageList usage={usage} isLoading={false} />);
+    // The line is each group's ::before, which jsdom cannot match: find its rule by the selector.
+    const lineOf = (group: Element) =>
+      Array.from(document.styleSheets)
+        .flatMap((sheet) => Array.from(sheet.cssRules))
+        .find(
+          (rule): rule is CSSStyleRule =>
+            rule instanceof CSSStyleRule &&
+            rule.selectorText.endsWith('::before') &&
+            group.matches(rule.selectorText.replace(/::before$/, '')),
+        );
+
+    const [first, second] = screen.getAllByRole('group');
+    // No line above the first group.
+    expect(lineOf(first)).toBeUndefined();
+    const line = lineOf(second);
+    expect(line?.style.getPropertyValue('background')).toBe(T.borderSubtle);
+    expect(line?.style.getPropertyValue('height')).toBe('1px');
+    expect([line?.style.getPropertyValue('left'), line?.style.getPropertyValue('right')]).toEqual([
+      '14px',
+      '14px',
+    ]);
+  });
+
+  it('leaves out a kind with nothing in it, and its line with it', () => {
+    const { container } = render(
+      <SharedFormulaUsageList
+        usage={{
+          total: 2,
+          unknown: false,
+          groups: [
+            { key: 'alerts', items: [{ name: 'Revenue alert' }] },
+            { key: 'formulas', items: [{ name: 'Margin %' }] },
+          ],
+        }}
+        isLoading={false}
+      />,
+    );
+
+    expect(container.textContent).toBe('Revenue alertMargin %');
+    expect(screen.getAllByRole('group').map((group) => group.getAttribute('aria-label'))).toEqual([
+      'Alerts',
+      'Shared formulas',
+    ]);
+  });
+
+  it('sorts each group by name as the language in force does, numbers by value, a place with no title last', () => {
+    const usage: FormulaUsage = {
+      total: 4,
+      unknown: false,
+      groups: [
+        {
+          key: 'alerts',
+          items: [{ name: 'Widget 10' }, { name: '' }, { name: 'Widget 2' }, { name: 'alpha' }],
+        },
+      ],
+    };
+    const { container } = render(<SharedFormulaUsageList usage={usage} isLoading={false} />);
+
+    expect(container.textContent).toBe('alphaWidget 2Widget 10(No title)');
+  });
+
+  it('counts the formulas the viewer may not open on a quiet row at the end of the formulas, with nothing to open', () => {
+    const { rerender } = render(
+      <SharedFormulaUsageList
+        usage={{
+          total: 3,
+          unknown: false,
+          hiddenFormulas: 2,
+          groups: [{ key: 'formulas', items: [{ name: 'Margin %' }] }],
+        }}
+        isLoading={false}
+        dashboardHref={(oid) => `https://host/dash/${oid}`}
+      />,
+    );
+
+    const formulas = screen.getByRole('group', { name: 'Shared formulas' });
+    expect(formulas).toHaveTextContent("Margin %2 more you can't open");
+    expect(within(formulas).queryByRole('link')).toBeNull();
+
+    // Only formulas the viewer may not open: the group holds that row alone, and the list is not empty.
+    rerender(
+      <SharedFormulaUsageList
+        usage={{ total: 1, unknown: false, hiddenFormulas: 1, groups: [] }}
+        isLoading={false}
+      />,
+    );
+    expect(screen.getByRole('group', { name: 'Shared formulas' })).toHaveTextContent(
+      "1 more you can't open",
+    );
+    expect(screen.queryByText(/Not used yet/)).toBeNull();
+  });
+
+  it('counts the dashboards the viewer may not open on one quiet row, with no names and nothing to open', () => {
+    render(
+      <SharedFormulaUsageList
+        usage={{
+          total: 4,
+          unknown: false,
+          hiddenWidgets: 3,
+          hiddenDashboards: 2,
+          groups: [
+            { key: 'dashboards', items: [{ name: 'Sales', dashboardOid: 'd1' }] },
+            { key: 'widgets', items: [{ name: 'Revenue', where: 'Sales', dashboardOid: 'd1' }] },
+          ],
+        }}
+        isLoading={false}
+        dashboardHref={(oid) => `https://host/dash/${oid}`}
+      />,
+    );
+
+    const hidden = screen.getByText("2 more dashboards you can't open");
+    expect(hidden.closest('[role="group"]')).toHaveAttribute('aria-label', 'Dashboard');
+    expect(within(hidden.closest('[role="group"]') as HTMLElement).queryByRole('link')).toBeNull();
+    expect(screen.getAllByRole('link')).toHaveLength(2);
+  });
+
+  it('counts the alerts of other owners on a quiet row at the end of the alerts', () => {
+    render(
+      <SharedFormulaUsageList
+        usage={{
+          total: 3,
+          unknown: false,
+          hiddenAlerts: 2,
+          groups: [{ key: 'alerts', items: [{ name: 'Revenue drop' }] }],
+        }}
+        isLoading={false}
+      />,
+    );
+
+    const alerts = screen.getByRole('group', { name: 'Alerts' });
+    expect(alerts).toHaveTextContent('Revenue drop');
+    expect(alerts).toHaveTextContent("2 more alerts you can't open");
+  });
+
+  it('lists a formula used only in alerts of other owners, not as unused', () => {
+    render(
+      <SharedFormulaUsageList
+        usage={{ total: 1, unknown: false, hiddenAlerts: 1, groups: [] }}
+        isLoading={false}
+      />,
+    );
+
+    expect(screen.getByText("1 more alert you can't open")).toBeInTheDocument();
+    expect(screen.queryByText(/Not used yet/)).toBeNull();
+  });
+
+  it('lists a formula used only on dashboards the viewer may not open, not as unused', () => {
+    render(
+      <SharedFormulaUsageList
+        usage={{ total: 1, unknown: false, hiddenWidgets: 1, hiddenDashboards: 1, groups: [] }}
+        isLoading={false}
+      />,
+    );
+
+    expect(screen.getByText("1 more dashboard you can't open")).toBeInTheDocument();
+    expect(screen.queryByText(/Not used yet/)).toBeNull();
+  });
+
+  it('lists every place in a list that scrolls past maxRows rows', () => {
+    render(<SharedFormulaUsageList usage={used} isLoading={false} maxRows={2} />);
 
     const list = screen.getByRole('group', { name: 'Used in' });
-    // Every place, inside the list: none waits behind a Show all.
     ['Q3 review', 'Revenue by brand', 'AOV trend'].forEach((name) =>
       expect(within(list).getByText(name)).toBeInTheDocument(),
     );
     expect(list).toHaveStyle({ maxHeight: '60px', overflowY: 'auto' });
-    expect(screen.queryByRole('button', { name: /Show all/ })).toBeNull();
-  });
-
-  it('shows no Show all when the places fit its limit', () => {
-    render(<SharedFormulaUsageList usage={used} isLoading={false} limit={3} />);
-
-    expect(screen.getByText('AOV trend')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Show all/ })).toBeNull();
-  });
-
-  describe('Show all and the focus', () => {
-    const fourPlaces = normalizeUsage([
-      {
-        formulaId: 'f1',
-        usedByWidgets: [{ title: 'Net revenue', dashboardid: 'd1', dashboardTitle: 'Sales' }],
-        usedByFormulas: ['Margin %'],
-        usedByDashboards: [
-          { dashboardid: 'd1', dashboardTitle: 'Sales' },
-          { dashboardid: 'd2', dashboardTitle: 'Ops' },
-        ],
-      },
-    ]);
-
-    it('moves a focus on Show all to the list it opens, as the button goes', async () => {
-      const user = userEvent.setup();
-      render(<SharedFormulaUsageList usage={fourPlaces} isLoading={false} limit={3} />);
-
-      screen.getByRole('button', { name: 'Show all 4' }).focus();
-      await user.keyboard('{Enter}');
-
-      expect(screen.getByRole('group', { name: 'Used in' })).toHaveFocus();
-    });
-
-    it('takes no focus when the button had none, as after a press in Safari', () => {
-      render(<SharedFormulaUsageList usage={fourPlaces} isLoading={false} limit={3} />);
-
-      fireEvent.click(screen.getByRole('button', { name: 'Show all 4' }));
-
-      expect(screen.getByText('Margin %')).toBeInTheDocument();
-      expect(screen.getByRole('group', { name: 'Used in' })).not.toHaveFocus();
-    });
   });
 
   it('shows a spinner while the references load', () => {
@@ -263,7 +472,7 @@ describe('Used in', () => {
     expect(screen.getByText(/Not used yet/)).toBeInTheDocument();
   });
 
-  it('lists a place the instance names none of as Untitled', () => {
+  it('lists a place the instance names none of as (No title), as Fusion lists it', () => {
     const unnamed: FormulaUsage = {
       total: 1,
       unknown: false,
@@ -271,7 +480,7 @@ describe('Used in', () => {
     };
     render(<SharedFormulaUsageList usage={unnamed} isLoading={false} />);
 
-    expect(screen.getByText('Untitled')).toBeInTheDocument();
+    expect(screen.getByText('(No title)')).toBeInTheDocument();
   });
 });
 

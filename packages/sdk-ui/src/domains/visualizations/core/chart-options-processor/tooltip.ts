@@ -72,6 +72,18 @@ const formatTooltipContent = (
     `);
 };
 
+/**
+ * Builds the Highcharts tooltip settings of a cartesian chart: a white HTML tooltip that shows
+ * the series and point names, the formatted value (with the point's percentage, when it has one)
+ * and the x value.
+ *
+ * @param showDecimals - Whether the percentage shows one decimal. Optional; otherwise it is
+ *   rounded to a whole number.
+ * @param chartDataOptions - The chart's internal data options, for the number formats.
+ * @param defaultNumberFormattingEnabled - Whether values without a number format get the default
+ *   format. Defaults to `true`.
+ * @returns The Highcharts tooltip settings.
+ */
 export const getCategoryTooltipSettings = (
   showDecimals: boolean | undefined,
   chartDataOptions: ChartDataOptionsInternal,

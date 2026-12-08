@@ -15,6 +15,9 @@ import type { StreamgraphChartDesignOptions } from '../types.js';
 
 /**
  * Pure function to convert LineWidth to numeric value.
+ *
+ * @param lineWidth - Legacy line width preset (`thin`, `bold` or `thick`).
+ * @returns The line width in pixels: 1 for `thin`, 3 for `bold`, 5 for `thick`.
  */
 const convertLineWidthToNumber = (lineWidth: LineWidth): number => {
   const widthMap: Record<LineWidth['width'], number> = {
@@ -27,6 +30,10 @@ const convertLineWidthToNumber = (lineWidth: LineWidth): number => {
 
 /**
  * Pure function to convert Markers to internal Marker format.
+ *
+ * @param markers - Public markers style options.
+ * @returns The internal marker settings; a `filled` fill maps to `full`, anything else to
+ *   `hollow`, and any size other than `small` maps to `large`.
  */
 const convertMarkersToInternal = (markers: Markers): Marker => ({
   enabled: markers.enabled,
@@ -36,6 +43,12 @@ const convertMarkersToInternal = (markers: Markers): Marker => ({
 
 /**
  * Gets base cartesian design options.
+ *
+ * @param styleOptions - Streamgraph style options.
+ * @param dataOptionsInternal - Internal data options; they decide whether a right (Y2) axis is
+ *   needed.
+ * @returns The generic cartesian design options (axes, legend, labels and so on) that the
+ *   streamgraph transformers build on.
  */
 const getBasicCartesianDesignOptions = (
   styleOptions: StreamgraphStyleOptions,
@@ -45,6 +58,11 @@ const getBasicCartesianDesignOptions = (
 
 /**
  * Creates transformer to apply streamgraph-specific styles (width and markers).
+ *
+ * @param styleOptions - Streamgraph style options.
+ * @returns A transformer that sets `seriesTitles` (shown by default), `line` (the new `line`
+ *   options win over the legacy `lineWidth`, which defaults to `thin`) and `marker` (disabled by
+ *   default).
  */
 const withStreamgraphSpecificStyles =
   (styleOptions: StreamgraphStyleOptions) =>
@@ -69,6 +87,11 @@ const withStreamgraphSpecificStyles =
 
 /**
  * Creates transformer to apply design per series configuration.
+ *
+ * @param styleOptions - Streamgraph style options.
+ * @param dataOptionsInternal - Internal data options whose value columns may carry their own
+ *   series style.
+ * @returns A transformer that sets `designPerSeries`, computed as for an area chart.
  */
 const withDesignPerSeries =
   (styleOptions: StreamgraphStyleOptions, dataOptionsInternal: CartesianChartDataOptionsInternal) =>
@@ -86,6 +109,10 @@ const withDesignPerSeries =
 
 /**
  * Creates transformer to apply series labels defaults.
+ *
+ * @param styleOptions - Streamgraph style options.
+ * @returns A transformer that sets `seriesLabels`: disabled, unrotated and black by default,
+ *   with `showValue` following `enabled` unless set explicitly.
  */
 const withSeriesLabelsDefaults =
   (styleOptions: StreamgraphStyleOptions) =>
@@ -108,6 +135,10 @@ const withSeriesLabelsDefaults =
 
 /**
  * Translates StreamgraphStyleOptions to StreamgraphChartDesignOptions using functional composition.
+ *
+ * @param styleOptions - Streamgraph style options, already merged with the defaults.
+ * @param dataOptionsInternal - Internal data options of the chart.
+ * @returns The design options the streamgraph highcharts options builder reads.
  */
 export function translateStreamgraphStyleOptionsToDesignOptions(
   styleOptions: StreamgraphStyleOptions,
@@ -124,6 +155,11 @@ export function translateStreamgraphStyleOptionsToDesignOptions(
 
 /**
  * Type guard to check if chart style options are valid for streamgraph charts.
+ *
+ * It does not inspect the options: every style options object is accepted.
+ *
+ * @param styleOptions - Chart style options to check.
+ * @returns Always `true`.
  */
 export function isStreamgraphStyleOptions(
   styleOptions: ChartStyleOptions,
@@ -131,6 +167,12 @@ export function isStreamgraphStyleOptions(
   return true;
 }
 
+/**
+ * Gets the default style options of a streamgraph chart.
+ *
+ * @returns The common chart style defaults overridden by the streamgraph widget defaults; a new
+ *   object on every call.
+ */
 export function getDefaultStreamgraphStyleOptions(): StreamgraphStyleOptions {
   const commonDefaults: StreamgraphStyleOptions =
     getDefaultStyleOptions() as StreamgraphStyleOptions;

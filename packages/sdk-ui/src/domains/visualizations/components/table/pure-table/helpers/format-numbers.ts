@@ -8,6 +8,21 @@ import {
   getCompleteNumberFormatConfig,
 } from '@/domains/visualizations/core/chart-options-processor/translations/number-format-config';
 
+/**
+ * Formats the numeric cells of a table with their column's number format.
+ *
+ * Each numeric cell's display value is replaced by the formatted number, and its compare value is
+ * rebuilt from the original display value so sorting stays numeric. Columns are matched to data
+ * options by position. With default number formatting off, only columns that set a
+ * `numberFormatConfig` are formatted.
+ *
+ * @param table - The table to format; it is not mutated.
+ * @param chartDataOptions - The internal table data options, in the table's column order.
+ * @param defaultNumberFormattingEnabled - Whether columns with no number format of their own still
+ *   get the default number formatting.
+ * @returns A new table with formatted numeric cells, or the same table when it has no numeric
+ *   column.
+ */
 export const formatNumbers = (
   table: DataTable,
   chartDataOptions: TableDataOptionsInternal,

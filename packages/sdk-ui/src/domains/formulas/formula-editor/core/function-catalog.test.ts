@@ -1,21 +1,29 @@
+import { createAttribute } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
-import type { FormulaColumn, FunctionEntry } from '../types';
+import { i18nextInstance } from '@/infra/translation/initialize-i18n';
+
+import type { FormulaColumn, FunctionEntry, FunctionGroup } from '../types';
+import { validateFormula } from './client-validation';
+import { fieldTokens } from './formula-highlight';
 import {
   callArguments,
   callForm,
-  defaultFunctionCatalog as catalog,
   exampleValues,
   filterCatalogForOutputType,
   formatSignature,
   formExample,
   FUNCTION_GROUP_ORDER,
-  parseParams,
   pickForm,
   searchCatalog,
   splitParams,
+  takesBoolean,
 } from './function-catalog';
+import { englishCatalog, functionGroupLabel } from './function-catalog-translation';
 
+const catalog = englishCatalog();
+const groupLabel = (group: FunctionGroup) =>
+  functionGroupLabel(group, i18nextInstance.getFixedT('en'));
 const byGroup = (group: string) => catalog.filter((entry) => entry.group === group);
 const find = (name: string) => {
   const entry = catalog.find((candidate) => candidate.name === name);
@@ -51,52 +59,146 @@ describe('the catalogue', () => {
     const min = find('MIN');
     expect(min.signatures.map((_, form) => formExample(min, form))).toEqual([
       'MIN([Revenue])',
-      'MIN([Date])',
-      'MIN([Brand], SUM([Revenue]))',
+      'MIN([Order Date])',
+      'MIN([Product], SUM([Revenue]))',
     ]);
   });
 
   it('keeps the keyword apart from the name the list reads', () => {
-    expect(find('Avg').displayName).toBe('Average');
-    expect(find('DupCount').displayName).toBe('Count All');
-    expect(find('Sqrt').displayName).toBe('Square root');
+    expect(find('AVG').displayName).toBe('Average');
+    expect(find('DUPCOUNT').displayName).toBe('Count All');
+    expect(find('SQRT').displayName).toBe('Square root');
+  });
+
+  it('writes every keyword in capitals, as the editor draws it and a click inserts it', () => {
+    expect(catalog.filter((entry) => entry.name !== entry.name.toUpperCase())).toEqual([]);
   });
 
   it('keeps the source’s own oddities rather than tidying them', () => {
     // Same shape, same use, two groups — the board flags it, the source says so.
-    expect(find('Sum').group).toBe('math');
-    expect(find('Avg').group).toBe('statistical');
+    expect(find('SUM').group).toBe('math');
+    expect(find('AVG').group).toBe('statistical');
     // And the names say the opposite of what these two do.
-    expect(find('Count').description).toContain('unique');
-    expect(find('DupCount').description).toContain('including duplicates');
+    expect(find('COUNT').description).toContain('unique');
+    expect(find('DUPCOUNT').description).toContain('including duplicates');
   });
 
   it('carries every form a function takes', () => {
     const min = find('MIN');
     expect(min.signatures).toHaveLength(3);
-    expect(min.signatures.map((s) => s.description)).toEqual([
+    // Each form's text as its card reads it: its own, else the function's.
+    expect(min.signatures.map((s) => s.description ?? min.description)).toEqual([
       'Returns the minimum value among the given values.',
       'Returns the earliest date among the given dates.',
-      'Returns the minimal aggregation value from all aggregated group-by members.',
+      'Returns the minimal aggregation value from all aggregated group by field members.',
     ]);
   });
 
   it('marks what Fusion offers on a Live model, and what only with the new translation', () => {
     expect(find('CORREL').live).toBe(false);
     expect(find('MEDIAN').live).toBe('newTranslation');
-    expect(find('Sum').live).toBeUndefined();
+    expect(find('SUM').live).toBeUndefined();
     expect(catalog.filter((entry) => entry.live === false)).toHaveLength(18);
     expect(catalog.filter((entry) => entry.live === 'newTranslation')).toHaveLength(16);
   });
 
   it('marks the functions that mean nothing outside a scope', () => {
     expect(catalog.filter((entry) => entry.scopeOnly).map((entry) => entry.name)).toEqual([
-      'Next',
-      'Now',
-      'Prev',
+      'NEXT',
+      'NOW',
+      'PREV',
+      'ALL',
     ]);
     // The flag replaces the sentence it was read from.
-    expect(find('Prev').description).not.toContain('Scope function only');
+    expect(find('PREV').description).not.toContain('Scope function only');
+  });
+
+  it('writes every form as a call writes it: no angle brackets, square brackets only round a field', () => {
+    const forms = catalog.flatMap((entry) => [
+      ...entry.signatures,
+      ...(entry.calculatedDimensionOverride?.signatures ?? []),
+    ]);
+    // A field's square brackets are the formula's own; any other bracket would be notation.
+    const notation = forms
+      .map((form) => form.params)
+      .filter((params) => /[<>[\]]/.test(params.replace(/\[[^[\],]+\]/g, '')));
+    expect(notation).toEqual([]);
+    // Nor do the texts under them name an argument in it: `<…>`, `[…]` (R's `args[[1]]` is R's own).
+    const texts = catalog.flatMap((entry) => [
+      entry.description,
+      entry.note ?? '',
+      entry.calculatedDimensionOverride?.description ?? '',
+      ...entry.signatures.map((form) => form.description ?? ''),
+    ]);
+    expect(texts.filter((text) => /[<>]|(?<!\[)\[(?!\[)/.test(text))).toEqual([]);
+  });
+
+  it('ends every text with a full stop', () => {
+    const texts = catalog.flatMap((entry) => [
+      entry.description,
+      entry.note,
+      entry.calculatedDimensionOverride?.description,
+      ...entry.signatures.map((form) => form.description),
+    ]);
+    expect(texts.filter((text) => text !== undefined && !text.endsWith('.'))).toEqual([]);
+  });
+
+  it('lets a text function of a calculated dimension take any expression, as Fusion names it', () => {
+    // A text field is one kind of expression: CONCAT([First], ' ', [Last]) joins text values too.
+    const fieldFirst = byGroup('text').filter(
+      (entry) => entry.name !== 'TOSTRING' && !/^\(expression\b/.test(entry.signatures[0].params),
+    );
+    expect(fieldFirst.map((entry) => entry.name)).toEqual([]);
+    expect(find('TODATETIME').signatures[0].params).toBe('(expression)');
+  });
+});
+
+describe('the examples', () => {
+  const modes = ['measure', 'calculatedDimension'] as const;
+  // Each form's, and the function's own, which a form without one of its own shows.
+  const examples = (mode: (typeof modes)[number]) =>
+    filterCatalogForOutputType(catalog, mode).flatMap((entry) =>
+      [...new Set([entry.example, ...entry.signatures.map((_, form) => formExample(entry, form))])]
+        .filter((example) => example !== undefined)
+        .map((example) => ({ entry, example })),
+    );
+
+  it.each(modes)('are formulas the editor reads without a finding, in a %s', (mode) => {
+    const modeCatalog = filterCatalogForOutputType(catalog, mode);
+    // The fields the examples name, each a column: a name written without its brackets elsewhere
+    // is then a finding.
+    const names = examples(mode).flatMap(({ example }) => fieldTokens(example).map((t) => t.name));
+    const columns = [...new Set(names)].map(
+      (name): FormulaColumn => ({
+        name,
+        type: 'numeric',
+        element: createAttribute({
+          name,
+          type: 'numeric-attribute',
+          expression: `[Sample.${name}]`,
+        }),
+      }),
+    );
+    const findings = examples(mode).flatMap(({ example }) =>
+      validateFormula(example, modeCatalog, columns, {
+        allFunctions: catalog,
+        outputType: mode,
+      }).map((finding) => `${example}: ${finding.message}`),
+    );
+    expect(findings).toEqual([]);
+  });
+
+  it.each(modes)('call each function by its keyword as a click inserts it, in a %s', (mode) => {
+    // A call of the keyword as written, not the end of a longer name: `SUM(` in `YTDSUM(` is not one.
+    const calls = (example: string, name: string) =>
+      example
+        .split(`${name}(`)
+        .slice(0, -1)
+        .some((before) => !/\w$/.test(before));
+    const otherwise = examples(mode).filter(({ entry, example }) =>
+      entry.insertAsIs ? !example.startsWith(`${entry.name} `) : !calls(example, entry.name),
+    );
+    expect(otherwise.map(({ example }) => example)).toEqual([]);
   });
 });
 
@@ -105,14 +207,14 @@ describe('filterCatalogForOutputType', () => {
     const measure = filterCatalogForOutputType(catalog, 'measure');
     expect(measure).toHaveLength(91);
     expect(measure.some((entry) => entry.group === 'text')).toBe(false);
-    expect(measure.some((entry) => entry.name === 'CurrentDate')).toBe(false);
-    expect(measure.some((entry) => entry.name === 'AddYears')).toBe(false);
-    expect(measure.some((entry) => entry.name === 'Sum')).toBe(true);
+    expect(measure.some((entry) => entry.name === 'CURRENTDATE')).toBe(false);
+    expect(measure.some((entry) => entry.name === 'ADDYEARS')).toBe(false);
+    expect(measure.some((entry) => entry.name === 'SUM')).toBe(true);
   });
 
-  it('leaves a calculated dimension the 35 Fusion offers there', () => {
+  it('leaves a calculated dimension the 37 Fusion offers there', () => {
     const calcDim = filterCatalogForOutputType(catalog, 'calculatedDimension');
-    expect(calcDim).toHaveLength(35);
+    expect(calcDim).toHaveLength(37);
     expect([...new Set(calcDim.map((entry) => entry.group))].sort()).toEqual([
       'datetime',
       'math',
@@ -139,14 +241,22 @@ describe('filterCatalogForOutputType', () => {
     const inMode = (entries: typeof catalog, name: string) =>
       entries.find((entry) => entry.name === name);
 
-    expect(inMode(calcDim, 'IF')?.signatures[0].params).toBe(
-      '( <condition>, <expression 1>, <expression 2> )',
+    // On each row, ABS, CEILING, FLOOR and ROUND take a field; in a measure, an aggregation.
+    expect(inMode(calcDim, 'ABS')?.signatures[0].params).toBe('([numeric field])');
+    expect(inMode(measure, 'ABS')?.signatures[0].params).toBe('(aggregation)');
+    expect(inMode(calcDim, 'CEILING')?.signatures[0].params).toBe('([numeric field])');
+    expect(inMode(calcDim, 'FLOOR')?.signatures[0].params).toBe('([numeric field])');
+    expect(inMode(calcDim, 'ROUND')?.signatures[0].params).toBe(
+      '([numeric field], decimal places)',
     );
+    expect(inMode(calcDim, 'ABS')?.example).toBe('ABS([Cost])');
+    expect(inMode(calcDim, 'CEILING')?.example).toBe('CEILING([Cost])');
+    expect(inMode(calcDim, 'FLOOR')?.example).toBe('FLOOR([Revenue])');
+    expect(inMode(measure, 'FLOOR')?.example).toBe('FLOOR(SUM([Revenue]))');
     expect(inMode(calcDim, 'IF')?.example).toBe("IF([Revenue] > 1000, 'High', 'Low')");
-    expect(inMode(measure, 'IF')?.signatures[0].params).toBe(
-      '( <condition>, <numeric expression 1>, <numeric expression 2> )',
+    expect(inMode(calcDim, 'IF')?.signatures[0].params).toBe(
+      inMode(measure, 'IF')?.signatures[0].params,
     );
-    expect(inMode(calcDim, 'ABS')?.example).toBe('ABS([Revenue] - [Cost])');
     expect(inMode(calcDim, 'IF')).not.toHaveProperty('calculatedDimensionOverride');
   });
 
@@ -162,10 +272,10 @@ describe('filterCatalogForOutputType', () => {
     expect(inMode(measure, 'CASE')?.signatures[0].params.startsWith(' WHEN')).toBe(true);
     expect(inMode(calcDim, 'CASE')?.signatures[0].params.startsWith(' WHEN')).toBe(true);
     expect(inMode(measure, 'CASE')?.example).toBe(
-      'CASE WHEN SUM([Revenue]) < 1000 THEN 1 WHEN SUM([Revenue]) < 10000 THEN 2 ELSE 3 END',
+      'CASE WHEN SUM([Sales]) < 100 THEN 1 WHEN SUM([Sales]) < 500 THEN 2 ELSE 3 END',
     );
     expect(inMode(calcDim, 'CASE')?.example).toBe(
-      "CASE WHEN [Quantity] < 2 THEN 'Single' WHEN [Quantity] < 5 THEN 'Few' ELSE 'Many' END",
+      "CASE WHEN [Age] < 18 THEN 'Child' WHEN [Age] < 65 THEN 'Adult' ELSE 'Senior' END",
     );
   });
 });
@@ -173,15 +283,12 @@ describe('filterCatalogForOutputType', () => {
 describe('formExample', () => {
   it('finds the call of its own name in an example, not one inside a longer name', () => {
     const entry: FunctionEntry = {
-      ...find('Sum'),
-      signatures: [
-        { params: '( <numeric value> )' },
-        { params: '( <numeric value>, <dimension> )' },
-      ],
-      example: 'YTDSum([Revenue]) + Sum([Cost], [Brand])',
+      ...find('SUM'),
+      signatures: [{ params: '(aggregation)' }, { params: '([group by field], aggregation)' }],
+      example: 'YTDSUM([Revenue]) + SUM([Brand], MAX([Cost]))',
     };
 
-    // The Sum call passes two arguments: the second form's example, not the first's.
+    // The SUM call passes two arguments: the second form's example, not the first's.
     expect(formExample(entry, 1)).toBe(entry.example);
     expect(formExample(entry, 0)).toBeUndefined();
   });
@@ -189,49 +296,64 @@ describe('formExample', () => {
 
 describe('searchCatalog', () => {
   it('finds a row by the keyword its name hides', () => {
-    const hits = searchCatalog(catalog, 'avg');
+    const hits = searchCatalog(catalog, 'avg', groupLabel);
     expect(hits.map((entry) => entry.displayName)).toContain('Average');
   });
 
   it('finds a whole group by its name', () => {
-    expect(searchCatalog(catalog, 'text')).toEqual(byGroup('text'));
+    expect(searchCatalog(catalog, 'text', groupLabel)).toEqual(byGroup('text'));
   });
 
   it('matches the display name too', () => {
-    expect(searchCatalog(catalog, 'square root').map((entry) => entry.name)).toEqual(['Sqrt']);
+    expect(searchCatalog(catalog, 'square root', groupLabel).map((entry) => entry.name)).toEqual([
+      'SQRT',
+    ]);
   });
 
   it('returns everything for an empty query', () => {
-    expect(searchCatalog(catalog, '  ')).toHaveLength(118);
+    expect(searchCatalog(catalog, '  ', groupLabel)).toHaveLength(118);
   });
 });
 
-describe('parseParams', () => {
-  it('reads required and optional arguments off the notation', () => {
-    expect(parseParams('( <aggregation>, [ASC/DESC], [Rank Type] )')).toEqual([
-      { name: 'aggregation', optional: false },
-      { name: 'ASC/DESC', optional: true },
-      { name: 'Rank Type', optional: true },
-    ]);
+describe('formatSignature', () => {
+  it('writes a form as a call', () => {
+    expect(formatSignature(find('CORREL'))).toBe('CORREL([numeric field A], [numeric field B])');
+    expect(formatSignature(find('MIN'), 1)).toBe('MIN([date field])');
+    expect(formatSignature(find('CURRENTDATE'))).toBe('CURRENTDATE()');
   });
 
-  it('reads an optional trailing argument', () => {
-    expect(
-      parseParams('( <Expression>, <numeric value index>, [<numeric value length>] )'),
-    ).toEqual([
-      { name: 'Expression', optional: false },
-      { name: 'numeric value index', optional: false },
-      { name: 'numeric value length', optional: true },
-    ]);
+  it('writes a function that means nothing outside a scope inside one', () => {
+    expect(formatSignature(find('NEXT'))).toBe(
+      '(aggregation, NEXT([date field], number of periods))',
+    );
+    expect(formatSignature(find('ALL'))).toBe('(aggregation, ALL([field]))');
+  });
+});
+
+describe('takesBoolean', () => {
+  it.each([
+    ['EXPONDIST', 2],
+    ['NORMDIST', 3],
+    ['POISSONDIST', 2],
+    ['TDIST', 2],
+    // In the form that starts with <recycle>.
+    ['RDOUBLE', 0],
+    ['RINT', 0],
+    // In the form that takes <continuous>.
+    ['RSUM', 1],
+  ])('knows the argument of %s at %i takes TRUE or FALSE, as its description says', (name, at) => {
+    expect(takesBoolean(find(name), at)).toBe(true);
   });
 
-  it('reads a call with no arguments', () => {
-    expect(parseParams('()')).toEqual([]);
-  });
-
-  it('builds the signature line the hover shows', () => {
-    expect(formatSignature(find('CORREL'))).toBe('CORREL( <numeric field A>, <numeric field B> )');
-    expect(formatSignature(find('MIN'), 1)).toBe('MIN( <date field> )');
+  it.each([
+    ['EXPONDIST', 0],
+    ['EXPONDIST', 1],
+    ['RSUM', 0],
+    ['RDOUBLE', 1],
+    ['ROUND', 1],
+    ['IF', 0],
+  ])('knows the argument of %s at %i takes something else', (name, at) => {
+    expect(takesBoolean(find(name), at)).toBe(false);
   });
 });
 
@@ -241,9 +363,9 @@ describe('the forms of a call', () => {
     displayName: 'Minimum',
     group: 'statistical',
     signatures: [
-      { params: '( <numeric field> )' },
-      { params: '( <date field> )', example: 'MIN([Date])' },
-      { params: '( <group by field>, <aggregation> )' },
+      { params: '([numeric field])' },
+      { params: '([date field])', example: 'MIN([Date])' },
+      { params: '([group by field], aggregation)' },
     ],
     description: 'Returns the minimum.',
     example: 'MIN([Revenue])',
@@ -253,29 +375,41 @@ describe('the forms of a call', () => {
     displayName: 'Percentile',
     group: 'statistical',
     signatures: [
-      { params: '( <numeric field>, <k> )' },
-      { params: '( <group by field>, AGG( <field> ), <k> )' },
+      { params: '([numeric field], k)' },
+      { params: '([group by field], aggregation, k)' },
     ],
     description: 'Returns the k-th percentile.',
     example: 'PERCENTILE([Brand], SUM([Cost]), 0.8)',
   };
 
-  it('splits the notation at the commas between its parts only', () => {
-    expect(splitParams('( <group by field>, AGG( <field> ), <k> )')).toEqual([
-      '<group by field>',
-      'AGG( <field> )',
-      '<k>',
+  it('splits a form at the commas between its parts only', () => {
+    expect(splitParams('([group by field], aggregation, k)')).toEqual([
+      '[group by field]',
+      'aggregation',
+      'k',
     ]);
-    expect(splitParams('( <aggregation>, [<group by field 1>, …] )')).toEqual([
-      '<aggregation>',
-      '[<group by field 1>, …]',
+    expect(splitParams('(MAX([date field]))')).toEqual(['MAX([date field])']);
+    expect(splitParams('(aggregation, "ASC/DESC", "rank type", [group by field 1], …)')).toEqual([
+      'aggregation',
+      '"ASC/DESC"',
+      '"rank type"',
+      '[group by field 1]',
+      '…',
     ]);
+    expect(splitParams('()')).toEqual([]);
   });
 
   it('reads a call’s arguments past tokens, strings and nested calls', () => {
     const text = "IF([Cost, USD] > 1, CONCAT('a,b', [x]), SUM(";
     expect(callArguments(text, 2)).toEqual(['[Cost, USD] > 1', " CONCAT('a,b', [x])", ' SUM(']);
     expect(callArguments('MIN()', 3)).toEqual(['']);
+    // A quote after a backslash ends no string, as the editor reads one.
+    expect(callArguments('RSUM(RDOUBLE("x <- \\"a),b\\"; 1", [Revenue]), t', 4)).toEqual([
+      'RDOUBLE("x <- \\"a),b\\"; 1", [Revenue])',
+      ' t',
+    ]);
+    // A token's own brackets nest: `[Sales [EU]]` is one argument, not a cut at its first `]`.
+    expect(callArguments('IF([Sales [EU], x] > 1, 2)', 2)).toEqual(['[Sales [EU], x] > 1', ' 2']);
   });
 
   it('picks the form by the arguments so far, then by the first one’s type', () => {
@@ -296,6 +430,8 @@ describe('the forms of a call', () => {
     expect(callForm(percentile, at('PERCENTILE([Cost], 0.8)'), [])).toBe(0);
     expect(callForm(min, at('MIN([Date])'), [date])).toBe(1);
     expect(callForm(min, at('MIN([Revenue])'), [date])).toBe(0);
+    const dateEu = { ...date, name: 'Date [EU]' };
+    expect(callForm(min, at('MIN([Date [EU]])'), [dateEu])).toBe(1);
     // `MIN()` passes nothing: the first form, not the one a first argument would pick.
     expect(callForm(min, at('MIN()'), [date])).toBe(0);
   });
@@ -314,7 +450,7 @@ describe('exampleValues', () => {
     name: 'ROUND',
     displayName: 'Round',
     group: 'math' as const,
-    signatures: [{ params: '( <numeric value>, <num digits> )' }],
+    signatures: [{ params: '(aggregation, decimal places)' }],
     description: '',
     example,
   });
@@ -331,7 +467,7 @@ describe('exampleValues', () => {
   it('has none for a form without an example', () => {
     const noExample = {
       ...entry('ROUND(1, 2)'),
-      signatures: [{ params: '( <a> )' }, { params: '( <a>, <b>, <c> )' }],
+      signatures: [{ params: '(a)' }, { params: '(a, b, c)' }],
     };
     // The example passes two arguments: it calls the second form, not the first.
     expect(exampleValues(noExample, 0)).toEqual([]);

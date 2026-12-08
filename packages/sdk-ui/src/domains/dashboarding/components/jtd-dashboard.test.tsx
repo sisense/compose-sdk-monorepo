@@ -13,11 +13,20 @@ let targetEditModeEnabled: boolean | undefined;
 let targetFilterActionsEnabled: boolean | undefined;
 
 // Mock the Dashboard component to capture props
-vi.mock('@/domains/dashboarding/dashboard', () => ({
-  Dashboard: vi.fn(({ config }) => (
-    <div data-testid="mocked-dashboard" data-config={JSON.stringify(config)} />
-  )),
-}));
+vi.mock('@/domains/dashboarding/dashboard', async () => {
+  const { useSelectionAddsFilterWidgets } = await import(
+    '@/domains/dashboarding/selection-adds-filter-widgets'
+  );
+  return {
+    Dashboard: vi.fn(({ config }) => (
+      <div
+        data-testid="mocked-dashboard"
+        data-config={JSON.stringify(config)}
+        data-selection-adds-filter-widgets={String(useSelectionAddsFilterWidgets())}
+      />
+    )),
+  };
+});
 
 // Mock the useDashboardModel hook (used internally by useJtdTargetDashboardProps)
 vi.mock('@/domains/dashboarding/dashboard-model/use-dashboard-model/use-dashboard-model', () => ({
@@ -354,6 +363,31 @@ describe('JtdDashboard', () => {
         expect(readConfig().widgetsPanel?.editMode?.enabled).toBe(true);
       });
     });
+
+    it.each([
+      ['an id', 'test-dashboard-id'],
+      ['props', { title: 'Custom Dashboard', widgets: [], filters: [] }],
+    ])(
+      'keeps selections in a drill-through popup targeted by %s from adding filter widgets',
+      async (_, dashboard) => {
+        // A filter widget a selection adds changes the layout, and the popup discards it on close.
+        render(
+          <JtdDashboard
+            dashboard={dashboard}
+            filters={mockFilters}
+            mergeTargetDashboardFilters={false}
+          />,
+        );
+
+        await waitFor(() => {
+          expect(
+            document
+              .querySelector('[data-testid="mocked-dashboard"]')
+              ?.getAttribute('data-selection-adds-filter-widgets'),
+          ).toBe('false');
+        });
+      },
+    );
 
     it('keeps filter actions off when the user may change filters on the target dashboard', async () => {
       // Adding, editing, deleting or locking a filter inside a drill-through popup produces changes

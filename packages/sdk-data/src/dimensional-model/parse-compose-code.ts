@@ -150,6 +150,8 @@ function findDelimiterAtDepthZero(str: string, delimiter: string): number {
  *
  * @param str - Full source string.
  * @param openParenIndex - Index of the opening `(`.
+ * @returns Index of the matching `)`; -1 when `str[openParenIndex]` is not `(` or the parentheses
+ *   are unbalanced.
  * @internal
  */
 export function findMatchingCloseParen(str: string, openParenIndex: number): number {
@@ -229,9 +231,9 @@ function unescapeQuotes(content: string, quote: string): string {
  * Parses a composeCode string to FunctionCall format.
  *
  * Handles function calls like:
- * - "measureFactory.sum(DM.Commerce.Revenue, 'Total Revenue')"
- * - "filterFactory.members(DM.Commerce.Date.Years, ['2024-01-01T00:00:00'], { excludeMembers: true })"
- * - "filterFactory.logic.and(filterFactory.members(...), filterFactory.members(...))".
+ * - `measureFactory.sum(DM.Commerce.Revenue, 'Total Revenue')`
+ * - `filterFactory.members(DM.Commerce.Date.Years, ['2024-01-01T00:00:00'], { excludeMembers: true })`
+ * - `filterFactory.logic.and(filterFactory.members(...), filterFactory.members(...))`.
  *
  * @param composeCode - The composeCode string to parse.
  * @returns FunctionCall representation.

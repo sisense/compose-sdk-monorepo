@@ -28,8 +28,14 @@ export type KpiConditionalIconProps = {
  * behavior); `built-in` renders the bundled SVG element; `svg-path` renders the caller's path
  * geometry on its declared grid. SVG variants fill with `currentColor`, so
  * `icon.color` (falling back to `color`) drives every variant through the same span mechanism.
+ *
+ * @param props - The icon to render, and the host text color it takes when it has no `color` of
+ * its own.
+ * @returns The icon, hidden from assistive technology, or `null` (with a console warning) for an
+ * unknown built-in icon name or icon type.
  */
-export function KpiConditionalIcon({ icon, color }: KpiConditionalIconProps) {
+export function KpiConditionalIcon(props: KpiConditionalIconProps) {
+  const { icon, color } = props;
   const iconColor = icon.color ?? color;
   if (icon.type === 'text') {
     return (
@@ -88,6 +94,7 @@ export function KpiConditionalIcon({ icon, color }: KpiConditionalIconProps) {
  * its host text's `text-transform` (both sit in the same `ValueText` / `ComparisonPrimaryText`
  * box), so `textTransform` must be applied here too -- otherwise the fit measures the icon's raw
  * value while the browser paints it transformed, under-budgeting the width.
+ *
  * @param icon - The resolved icon to budget into the fit.
  * @param extraGapPx - Extra fixed gap the host layout adds around the icon, in px.
  * @param textTransform - The host text element's resolved case transform, mirrored onto a `text`

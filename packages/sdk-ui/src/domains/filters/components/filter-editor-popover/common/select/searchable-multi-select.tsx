@@ -1,7 +1,7 @@
-import type { CSSProperties } from 'react';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import styled from '@emotion/styled';
 import ClickAwayListener from '@mui/material/ClickAwayListener';
 
 import type { ScrollWrapperOnScrollEvent } from '@/domains/filters/components/filter-editor-popover/common/scroll-wrapper';
@@ -12,8 +12,15 @@ import { useThemeContext } from '@/infra/contexts/theme-provider';
 import { Popper } from '@/shared/components/popper';
 import { DEFAULT_TEXT_COLOR } from '@/shared/const';
 
-import { ArrowDownIcon } from '../../../icons';
-import { SelectField, SelectLabel } from './base';
+import type { Styleable } from '../types';
+import {
+  anchorWidthStyles,
+  SelectAnchor,
+  SelectArrowIcon,
+  SelectField,
+  SelectRoot,
+  SelectValueLabel,
+} from './base';
 import { MultiSelectItem } from './multi-select-item';
 import {
   SearchableSelectContent,
@@ -25,7 +32,20 @@ import {
 import type { SelectItem } from './types';
 import { getSelectedItemsDisplayValue } from './utils';
 
-type SearchableMultiSelectProps<Value> = {
+const AnchoredSearchableSelectContent = styled(SearchableSelectContent, {
+  shouldForwardProp: (prop) => prop !== 'anchorWidth',
+})<{ anchorWidth?: number }>`
+  ${({ anchorWidth }) => anchorWidthStyles(anchorWidth)}
+`;
+
+// Forwards every prop: by default `styled` keeps `theme` from a component, and this one needs it.
+const SelectAllButton = styled(SearchableSelectContentToolbarButtonWithTooltip, {
+  shouldForwardProp: () => true,
+})`
+  margin-right: 8px;
+`;
+
+type SearchableMultiSelectProps<Value> = Styleable & {
   values?: Value[];
   items: SelectItem<Value>[];
   width?: number | string;
@@ -35,10 +55,6 @@ type SearchableMultiSelectProps<Value> = {
   showListLoader?: boolean;
   showSearch?: boolean;
   onSearchUpdate?: (searchValue: string) => void;
-  /** Applies inline styles to the select trigger. */
-  fieldStyle?: CSSProperties;
-  /** Sets the trigger-label color when no values are selected. */
-  placeholderColor?: string;
   /**
    * Whether every item of the underlying list has been loaded. While `false`, `Select All`
    * is disabled, since it could only reach the items paged in so far. Defaults to `true`.
@@ -57,8 +73,7 @@ export function SearchableMultiSelect<Value = unknown>(props: SearchableMultiSel
     showSearch = true,
     onSearchUpdate,
     width,
-    fieldStyle,
-    placeholderColor,
+    className,
     allItemsLoaded = true,
   } = props;
   const { t } = useTranslation();
@@ -117,8 +132,8 @@ export function SearchableMultiSelect<Value = unknown>(props: SearchableMultiSel
 
   return (
     <ClickAwayListener onClickAway={onClose}>
-      <div style={{ width }}>
-        <div style={{ position: 'relative' }}>
+      <SelectRoot width={width} className={className}>
+        <SelectAnchor>
           <SelectField
             ref={selectElementRef}
             focus={open}
@@ -126,28 +141,18 @@ export function SearchableMultiSelect<Value = unknown>(props: SearchableMultiSel
             theme={themeSettings}
             title={triggerTitle}
             aria-label="Searchable multi-select"
-            style={fieldStyle}
           >
-            <SelectLabel
+            <SelectValueLabel
               theme={themeSettings}
-              style={
-                values.length
-                  ? undefined
-                  : placeholderColor
-                  ? { color: placeholderColor }
-                  : { opacity: '50%' }
-              }
+              isPlaceholder={!values.length}
               aria-label="Value"
             >
               {getSelectedItemsDisplayValue(items, values) ?? placeholder}
-            </SelectLabel>
-            <ArrowDownIcon
+            </SelectValueLabel>
+            <SelectArrowIcon
               fill={themeSettings.general.popover.input.textColor || DEFAULT_TEXT_COLOR}
               aria-label="Open icon"
-              style={{
-                minWidth: '24px',
-                transform: `rotate(${open ? 180 : 0}deg)`,
-              }}
+              open={open}
             />
           </SelectField>
           {showSearch && open && (
@@ -161,7 +166,7 @@ export function SearchableMultiSelect<Value = unknown>(props: SearchableMultiSel
               aria-label="Value input"
             />
           )}
-        </div>
+        </SelectAnchor>
         <Popper
           open={open}
           anchorEl={selectElementRef.current}
@@ -169,19 +174,14 @@ export function SearchableMultiSelect<Value = unknown>(props: SearchableMultiSel
           style={{ maxHeight: 300 }}
           preventClickPropagation={true}
         >
-          <SearchableSelectContent
+          <AnchoredSearchableSelectContent
             theme={themeSettings}
-            style={{
-              minWidth: selectElementRef.current?.clientWidth,
-              maxWidth:
-                selectElementRef.current?.clientWidth && selectElementRef.current?.clientWidth * 2,
-            }}
+            anchorWidth={selectElementRef.current?.clientWidth}
             data-testid="csdk-searchable-multi-select-content"
             aria-label="Searchable multi-select content"
           >
             <SearchableSelectContentToolbar>
-              <SearchableSelectContentToolbarButtonWithTooltip
-                style={{ marginRight: '8px' }}
+              <SelectAllButton
                 disabled={isSelectAllDisabled}
                 onClick={handleSelectAll}
                 theme={themeSettings}
@@ -189,7 +189,7 @@ export function SearchableMultiSelect<Value = unknown>(props: SearchableMultiSel
                 disableTooltip={!isSelectAllBlockedByPaging}
               >
                 {t('filterEditor.buttons.selectAll')}
-              </SearchableSelectContentToolbarButtonWithTooltip>
+              </SelectAllButton>
               <SearchableSelectContentToolbarButton
                 disabled={!values.length}
                 onClick={handleClearAll}
@@ -211,9 +211,9 @@ export function SearchableMultiSelect<Value = unknown>(props: SearchableMultiSel
                 {showListLoader && <SmallLoader />}
               </SearchableSelectContentList>
             </ScrollWrapper>
-          </SearchableSelectContent>
+          </AnchoredSearchableSelectContent>
         </Popper>
-      </div>
+      </SelectRoot>
     </ClickAwayListener>
   );
 }

@@ -1,4 +1,11 @@
-import type { AreamapType } from '../../../../types';
+import type {
+  AreamapType,
+  AreaRangeStyleOptions,
+  AreaStyleOptions,
+  LineStyleOptions,
+  PieStyleOptions,
+  PolarStyleOptions,
+} from '../../../../types';
 import type { BoxplotType, IndicatorStyleType, PolarType } from './translations/design-options';
 import type { PieType } from './translations/pie-plot-options';
 import type { LineType, StackType } from './translations/translations-to-highcharts';
@@ -130,15 +137,28 @@ export type IndicatorSubtype = 'indicator/numeric' | 'indicator/gauge';
  */
 export type TreemapSubtype = 'treemap';
 
+/**
+ * Subtype of SunburstChart. It has a single value, `sunburst`.
+ */
 export type SunburstSubtype = 'sunburst';
 
 /** @public */
 export type BoxplotSubtype = 'boxplot/full' | 'boxplot/hollow';
 
+/**
+ * Subtype of ScattermapChart. It has a single value, `scattermap`.
+ */
 export type ScattermapSubtype = 'scattermap';
 
+/**
+ * Subtype of AreamapChart: the map it draws, `areamap/world` (countries) or `areamap/usa`
+ * (US states).
+ */
 export type AreamapSubtype = 'areamap/world' | 'areamap/usa';
 
+/**
+ * Any chart subtype, the union of the per-chart subtype types.
+ */
 export type ChartSubtype =
   | LineSubtype
   | AreaSubtype
@@ -153,6 +173,10 @@ export type ChartSubtype =
   | AreamapSubtype
   | AreaRangeSubtype;
 
+/**
+ * Maps each chart subtype to the design options it implies, such as the line type, stack type,
+ * pie type or map type. A subtype that implies nothing maps to an empty object.
+ */
 export const chartSubtypeToDesignOptions = Object.freeze<
   Record<
     ChartSubtype,

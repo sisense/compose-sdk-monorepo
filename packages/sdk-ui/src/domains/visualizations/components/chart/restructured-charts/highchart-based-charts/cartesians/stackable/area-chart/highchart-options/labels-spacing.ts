@@ -22,6 +22,10 @@ enum AreaTotalLabelVerticalSpacing {
 
 /**
  * Calculate spacing for area chart total labels based on rotation.
+ *
+ * @param chartDesignOptions - The design options; only 100% stacked charts with total labels shown
+ *   get spacing, sized by the label rotation.
+ * @returns The spacing in pixels: `topSpacing` for the total labels, and a `rightSpacing` of 0.
  */
 export function getAreaChartSpacingForTotalLabels(
   chartDesignOptions: StackableChartDesignOptions,

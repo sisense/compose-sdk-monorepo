@@ -2,10 +2,12 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { withBuiltInMenuItem } from '@/domains/widgets/helpers/header-menu-utils.js';
+import type { WidgetContainer } from '@/domains/widgets/shared/widget-container/widget-container.js';
 import type { WidgetHeaderConfig } from '@/domains/widgets/shared/widget-header/types.js';
 import { WidgetHeaderMenuTargets } from '@/domains/widgets/shared/widget-header/widget-header-menu-targets.js';
 import { isMenuSubmenuItem, type MenuItem } from '@/shared/types/menu-item.js';
 
+/** Parameters of {@link useWithCsvDownloadMenuItem}. */
 export type UseWithCsvDownloadMenuParams = {
   /** Base header config. */
   baseHeaderConfig: WidgetHeaderConfig;
@@ -16,21 +18,20 @@ export type UseWithCsvDownloadMenuParams = {
 };
 
 /**
- * Appends a "Download > CSV File" item to the widget header menu when enabled.
+ * Appends a "Download → CSV File" item to the widget header menu when enabled.
  *
  * If a "Download" group already exists in the menu, the "CSV File" item is added to its `items`.
  * Otherwise a new "Download" group containing "CSV File" is added to the built-in block.
  *
- * @param params.baseHeaderConfig - Base header config.
- * @param params.enabled - Whether the "Download CSV" menu item is enabled.
- * @param params.onClick - Click handler for the "CSV File" leaf item.
- * @returns Header config to pass to {@link WidgetContainer}.
+ * @param params - The base header config, whether the item is added, and the click handler of
+ *   the "CSV File" leaf item.
+ * @returns Header config to pass to {@link WidgetContainer}; `baseHeaderConfig` itself when
+ *   disabled.
  */
-export function useWithCsvDownloadMenuItem({
-  baseHeaderConfig,
-  enabled,
-  onClick,
-}: UseWithCsvDownloadMenuParams): WidgetHeaderConfig {
+export function useWithCsvDownloadMenuItem(
+  params: UseWithCsvDownloadMenuParams,
+): WidgetHeaderConfig {
+  const { baseHeaderConfig, enabled, onClick } = params;
   const { t } = useTranslation();
   return useMemo(() => {
     if (!enabled) {

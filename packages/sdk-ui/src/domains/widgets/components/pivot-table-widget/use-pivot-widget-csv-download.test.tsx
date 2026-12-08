@@ -52,6 +52,8 @@ const baseParams: UsePivotWidgetCsvDownloadParams = {
 describe('usePivotWidgetCsvDownload', () => {
   beforeEach(() => {
     mockExecute.mockClear();
+    // Drops the identity translation a test may set, back to the mock's own.
+    vi.mocked(translateColumnToMeasure).mockReset();
     vi.mocked(translatePivotTableDataOptions).mockReturnValue({
       rows: [],
       columns: [],
@@ -65,7 +67,7 @@ describe('usePivotWidgetCsvDownload', () => {
     expect(findCsvOnClick(result.current.headerConfig)).toBeUndefined();
   });
 
-  it('adds CSV menu and runs loader with translated pivot dimensions and measures', async () => {
+  it('adds CSV menu and runs loader with translated pivot dimensions and measures', () => {
     vi.mocked(translatePivotTableDataOptions).mockReturnValue({
       rows: [{ id: 'r1' } as never],
       columns: [{ id: 'c1' } as never],
@@ -74,7 +76,7 @@ describe('usePivotWidgetCsvDownload', () => {
 
     const { result } = renderHook(() => usePivotWidgetCsvDownload(baseParams));
 
-    await act(async () => {
+    act(() => {
       findCsvOnClick(result.current.headerConfig)?.();
     });
 
@@ -90,7 +92,7 @@ describe('usePivotWidgetCsvDownload', () => {
     );
   });
 
-  it('gives a date measure its display format and passes other measures through by identity', async () => {
+  it('gives a date measure its display format and passes other measures through by identity', () => {
     const dateMeasure = measureFactory.max(DM.Commerce.Date.Days, 'Max Date');
     const numeric = measureFactory.sum(DM.Commerce.Revenue, 'Total Revenue');
     vi.mocked(translatePivotTableDataOptions).mockReturnValue({
@@ -103,7 +105,7 @@ describe('usePivotWidgetCsvDownload', () => {
     );
 
     const { result } = renderHook(() => usePivotWidgetCsvDownload(baseParams));
-    await act(async () => {
+    act(() => {
       findCsvOnClick(result.current.headerConfig)?.();
     });
 

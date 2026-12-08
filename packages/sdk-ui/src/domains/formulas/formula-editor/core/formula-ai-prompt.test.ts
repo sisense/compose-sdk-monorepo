@@ -15,18 +15,26 @@ const columns: FormulaColumn[] = [
 ];
 const catalog: FunctionEntry[] = [
   {
-    name: 'Sum',
+    name: 'SUM',
     displayName: 'Sum',
     group: 'math',
-    signatures: [{ params: '( <numeric field> )' }],
+    signatures: [{ params: '([numeric field])' }],
     description: 'Sums values.',
   },
   {
     name: 'RANK',
     displayName: 'Rank',
     group: 'statistical',
-    signatures: [{ params: '( <aggregation> )' }, { params: '( <aggregation>, [ASC/DESC] )' }],
+    signatures: [{ params: '(aggregation)' }, { params: '(aggregation, "ASC/DESC")' }],
     description: 'Ranks values.',
+  },
+  {
+    name: 'NEXT',
+    displayName: 'Next',
+    group: 'datetime',
+    signatures: [{ params: '([date field], N)' }],
+    description: 'Returns the next member.',
+    scopeOnly: true,
   },
 ];
 
@@ -35,9 +43,12 @@ describe('buildFormulaSystemPrompt', () => {
     const prompt = buildFormulaSystemPrompt({ columns, catalog, outputType: 'measure' });
     expect(prompt).toContain('[Revenue] (numeric)');
     expect(prompt).toContain('[Country] (text)');
-    expect(prompt).toContain('Sum( <numeric field> )');
+    // Each form as a formula writes it: a field in its brackets, a text value in quotes.
+    expect(prompt).toContain('SUM([numeric field])');
     // Every form is offered, so the model can reach the ones the short signature hides.
-    expect(prompt).toContain('RANK( <aggregation> )  ·  RANK( <aggregation>, [ASC/DESC] )');
+    expect(prompt).toContain('RANK(aggregation)  ·  RANK(aggregation, "ASC/DESC")');
+    // A function that means nothing outside a scope, inside one.
+    expect(prompt).toContain('(aggregation, NEXT([date field], N)) — Returns the next member.');
   });
 
   it('applies measure vs calculated-dimension rules', () => {

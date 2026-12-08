@@ -7,20 +7,6 @@
   "src/dimensional-model/attributes/attributes.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 13
-    },
-    "jsdoc/no-undefined-types": {
-      "count": 2
-    },
-    "jsdoc/require-param": {
-      "count": 4
-    },
-    "jsdoc/require-returns": {
-      "count": 15
-    }
-  },
-  "src/dimensional-model/attributes/factory.ts": {
-    "tsdoc/syntax": {
-      "count": 1
     }
   },
   "src/dimensional-model/base.ts": {
@@ -29,12 +15,6 @@
     },
     "jsdoc/require-param": {
       "count": 2
-    },
-    "jsdoc/require-returns": {
-      "count": 6
-    },
-    "tsdoc/syntax": {
-      "count": 1
     }
   },
   "src/dimensional-model/compose-code-utils.ts": {
@@ -55,25 +35,10 @@
   "src/dimensional-model/dimensions/dimensions.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 6
-    },
-    "jsdoc/no-undefined-types": {
-      "count": 2
-    },
-    "jsdoc/require-param": {
-      "count": 2
-    },
-    "jsdoc/require-returns": {
-      "count": 10
     }
   },
   "src/dimensional-model/dimensions/utils.ts": {
     "@typescript-eslint/no-use-before-define": {
-      "count": 2
-    },
-    "jsdoc/require-param": {
-      "count": 3
-    },
-    "jsdoc/require-returns": {
       "count": 2
     }
   },
@@ -90,11 +55,6 @@
       "count": 10
     }
   },
-  "src/dimensional-model/filters/filter-config-utils.ts": {
-    "jsdoc/require-returns": {
-      "count": 2
-    }
-  },
   "src/dimensional-model/filters/filter-relations.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
@@ -105,28 +65,13 @@
     "@typescript-eslint/no-use-before-define": {
       "count": 4
     },
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    },
     "jsdoc/require-param": {
-      "count": 31
-    },
-    "jsdoc/require-returns": {
-      "count": 21
-    },
-    "tsdoc/syntax": {
-      "count": 9
+      "count": 1
     }
   },
   "src/dimensional-model/filters/filters.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 25
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 5
-    },
-    "jsdoc/require-returns": {
-      "count": 46
     }
   },
   "src/dimensional-model/filters/formula-filter-helpers.test.ts": {
@@ -135,12 +80,6 @@
     }
   },
   "src/dimensional-model/filters/formula-filter-helpers.ts": {
-    "jsdoc/require-param": {
-      "count": 12
-    },
-    "jsdoc/require-returns": {
-      "count": 8
-    },
     "security/detect-non-literal-regexp": {
       "count": 4
     }
@@ -150,26 +89,8 @@
       "count": 2
     }
   },
-  "src/dimensional-model/filters/utils/attribute-measure-util.ts": {
-    "jsdoc/require-param": {
-      "count": 1
-    }
-  },
-  "src/dimensional-model/filters/utils/condition-filter-util.ts": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/dimensional-model/filters/utils/date-time-filter-util.ts": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
   "src/dimensional-model/filters/utils/filter-from-jaql-util.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    },
-    "jsdoc/require-param": {
       "count": 1
     }
   },
@@ -177,61 +98,21 @@
     "@typescript-eslint/no-non-null-assertion": {
       "count": 3
     },
-    "jsdoc/require-param": {
-      "count": 1
-    },
-    "jsdoc/require-returns": {
-      "count": 1
-    },
     "security/detect-non-literal-regexp": {
       "count": 6
     }
   },
   "src/dimensional-model/filters/utils/filter-types-util.ts": {
-    "jsdoc/require-jsdoc": {
-      "count": 4
-    },
     "jsdoc/require-param": {
       "count": 2
-    },
-    "jsdoc/require-returns": {
-      "count": 2
-    },
-    "tsdoc/syntax": {
-      "count": 1
-    }
-  },
-  "src/dimensional-model/filters/utils/types.ts": {
-    "jsdoc/require-jsdoc": {
-      "count": 28
     }
   },
   "src/dimensional-model/interfaces.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 6
     },
-    "jsdoc/no-undefined-types": {
-      "count": 8
-    },
     "jsdoc/require-description-complete-sentence": {
       "count": 1
-    },
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    },
-    "jsdoc/require-param": {
-      "count": 1
-    },
-    "jsdoc/require-returns": {
-      "count": 4
-    }
-  },
-  "src/dimensional-model/jaql-element.ts": {
-    "jsdoc/require-param": {
-      "count": 1
-    },
-    "jsdoc/require-returns": {
-      "count": 2
     }
   },
   "src/dimensional-model/measures/factory.ts": {
@@ -239,9 +120,6 @@
       "count": 1
     },
     "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    },
-    "tsdoc/syntax": {
       "count": 1
     }
   },
@@ -259,37 +137,11 @@
     },
     "jsdoc/require-description-complete-sentence": {
       "count": 2
-    },
-    "jsdoc/require-param": {
-      "count": 2
-    },
-    "jsdoc/require-returns": {
-      "count": 18
-    },
-    "tsdoc/syntax": {
-      "count": 2
     }
   },
   "src/dimensional-model/parse-compose-code.ts": {
-    "jsdoc/require-returns": {
-      "count": 1
-    },
     "security/detect-unsafe-regex": {
       "count": 1
-    },
-    "tsdoc/syntax": {
-      "count": 2
-    }
-  },
-  "src/dimensional-model/simple-column-types.ts": {
-    "jsdoc/require-param-description": {
-      "count": 7
-    },
-    "jsdoc/require-returns": {
-      "count": 7
-    },
-    "tsdoc/syntax": {
-      "count": 7
     }
   },
   "src/dimensional-model/types.ts": {
@@ -298,44 +150,11 @@
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
-    },
-    "jsdoc/no-undefined-types": {
-      "count": 2
-    },
-    "jsdoc/require-returns": {
-      "count": 3
-    }
-  },
-  "src/index.ts": {
-    "tsdoc/syntax": {
-      "count": 3
     }
   },
   "src/interfaces.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 4
-    },
-    "jsdoc/no-undefined-types": {
-      "count": 6
-    },
-    "jsdoc/require-param-description": {
-      "count": 1
-    },
-    "jsdoc/require-returns": {
-      "count": 1
-    },
-    "tsdoc/syntax": {
-      "count": 6
-    }
-  },
-  "src/translation/initialize-i18n.ts": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
-    }
-  },
-  "src/translation/translatable-error.ts": {
-    "jsdoc/require-jsdoc": {
-      "count": 1
     }
   },
   "src/utils.ts": {
@@ -343,10 +162,7 @@
       "count": 1
     },
     "jsdoc/require-param": {
-      "count": 37
-    },
-    "jsdoc/require-returns": {
-      "count": 10
+      "count": 20
     }
   }
 }

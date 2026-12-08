@@ -1,28 +1,11 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
-
-/* eslint-disable @typescript-eslint/default-param-last */
-import addDays from 'date-fns/addDays';
-import addMonths from 'date-fns/addMonths';
-import addQuarters from 'date-fns/addQuarters';
-import addWeeks from 'date-fns/addWeeks';
-import addYears from 'date-fns/addYears';
 import format from 'date-fns/format';
-import getDay from 'date-fns/getDay';
-import getHours from 'date-fns/getHours';
-import getMonth from 'date-fns/getMonth';
-import getQuarter from 'date-fns/getQuarter';
-import getTime from 'date-fns/getTime';
 import { de, enGB, enUS, es, fr, it, ja, ko, nl, pt, ru, tr, uk, zhCN } from 'date-fns/locale';
 import startOfDay from 'date-fns/startOfDay';
 import startOfMonth from 'date-fns/startOfMonth';
 import startOfQuarter from 'date-fns/startOfQuarter';
 import startOfWeek from 'date-fns/startOfWeek';
 import startOfYear from 'date-fns/startOfYear';
-import subDays from 'date-fns/subDays';
-import subMonths from 'date-fns/subMonths';
-import subQuarters from 'date-fns/subQuarters';
-import subWeeks from 'date-fns/subWeeks';
-import subYears from 'date-fns/subYears';
 import range from 'lodash-es/range';
 
 import { parseISOWithTimezoneCheck } from '@/shared/utils/parseISOWithTimezoneCheck';
@@ -30,6 +13,9 @@ import { parseISOWithTimezoneCheck } from '@/shared/utils/parseISOWithTimezoneCh
 /**
  * Maps language code (BCP 47 or short form) to date-fns Locale.
  * Supports the SDK translation locale code system: de-DE, en-US, es-AR, es-ES, etc.
+ *
+ * @param language - The language code, for example `de` or `de-DE`.
+ * @returns The matching `date-fns` locale, or `enUS` for a missing or unsupported code.
  */
 export const getBaseDateFnsLocale = (language?: string): Locale => {
   switch (language) {
@@ -80,6 +66,7 @@ export const getBaseDateFnsLocale = (language?: string): Locale => {
   }
 };
 
+/** A calendar period that a date can be truncated to. */
 export enum DatePeriod {
   YEAR = 'years',
   QUARTER = 'quarters',
@@ -88,6 +75,7 @@ export enum DatePeriod {
   DATE = 'dates',
 }
 
+/** A date as `date-fns` accepts it: a `Date` object or epoch milliseconds. */
 export type DateFnsDate = Date | number;
 
 type DatePeriodConfig<T> = { [key in DatePeriod]: T };
@@ -99,6 +87,14 @@ const START_OF_PERIOD_FN: DatePeriodConfig<(d: DateFnsDate, locale: Locale) => D
   [DatePeriod.WEEK]: (d, locale) => startOfWeek(d, { locale }),
   [DatePeriod.YEAR]: (d) => startOfYear(d),
 };
+/**
+ * Truncates a date to the start of its calendar period.
+ *
+ * @param period - The period to truncate to.
+ * @param date - The date to truncate.
+ * @param locale - The `date-fns` locale, which decides the first day of a week.
+ * @returns The first moment of the period that contains the date, in local time.
+ */
 export const startOfPeriod = (period: DatePeriod, date: DateFnsDate, locale: Locale) =>
   START_OF_PERIOD_FN[period](date, locale);
 
@@ -109,67 +105,48 @@ const FORMAT_PERIOD_FN: DatePeriodConfig<(d: DateFnsDate, locale: Locale) => str
   [DatePeriod.WEEK]: (d, locale) => format(d, 'w, Y', { locale }),
   [DatePeriod.YEAR]: (d, locale) => format(d, 'y', { locale }),
 };
+/**
+ * Formats a period value as display text, for example `March, 2024` for a month or `Q1, 2024`
+ * for a quarter.
+ *
+ * @param period - The calendar or pseudo period the value belongs to.
+ * @param date - Epoch milliseconds for a calendar period, or the zero-based index for a pseudo
+ *   period (see {@link formatPseudoPeriod}).
+ * @param locale - The `date-fns` locale used for names and number formats.
+ * @returns The localized text of the period.
+ */
 export const formatPeriod = (period: ExtendedDatePeriod, date: number, locale: Locale) =>
   isPseudoDatePeriod(period)
     ? formatPseudoPeriod(period, date, locale)
     : FORMAT_PERIOD_FN[period](date, locale);
 
+/**
+ * Parses a date cell value of a data table.
+ *
+ * @param value - The ISO date text of the cell.
+ * @returns The parsed date; an `Invalid Date` when the text is not a parsable ISO date.
+ */
 export const parseDataTableDateValue = (value: string) => parseISOWithTimezoneCheck(value);
 
-export const toPeriodCompareValue = (period: ExtendedDatePeriod, value: string, locale: Locale) => {
-  return isPseudoDatePeriod(period)
-    ? toPseudoPeriodCompareValue(period, value)
-    : getTime(startOfPeriod(period, parseDataTableDateValue(value), locale));
-};
-
-export const periodCompareValueForSpecificDate = (
-  period: DatePeriod,
-  date: Date | number,
-  locale: Locale,
-) => getTime(startOfPeriod(period, date, locale));
-
-export const periodCompareValueForNow = (period: DatePeriod, locale: Locale) =>
-  periodCompareValueForSpecificDate(period, new Date(), locale);
-
-const SUB_PERIOD_FN: DatePeriodConfig<(d: DateFnsDate, n: number) => Date> = {
-  [DatePeriod.DATE]: (d, n) => subDays(d, n),
-  [DatePeriod.MONTH]: (d, n) => subMonths(d, n),
-  [DatePeriod.QUARTER]: (d, n) => subQuarters(d, n),
-  [DatePeriod.WEEK]: (d, n) => subWeeks(d, n),
-  [DatePeriod.YEAR]: (d, n) => subYears(d, n),
-};
-
-export const periodCompareValueForPastPeriod = (
-  period: DatePeriod,
-  num: number,
-  refDate: number = Date.now(),
-  locale: Locale,
-) => getTime(startOfPeriod(period, SUB_PERIOD_FN[period](refDate, num), locale));
-
-const ADD_PERIOD_FN: DatePeriodConfig<(d: DateFnsDate, n: number) => Date> = {
-  [DatePeriod.DATE]: (d, n) => addDays(d, n),
-  [DatePeriod.MONTH]: (d, n) => addMonths(d, n),
-  [DatePeriod.QUARTER]: (d, n) => addQuarters(d, n),
-  [DatePeriod.WEEK]: (d, n) => addWeeks(d, n),
-  [DatePeriod.YEAR]: (d, n) => addYears(d, n),
-};
-
-export const periodCompareValueForFuturePeriod = (
-  period: DatePeriod,
-  num: number,
-  refDate: number = Date.now(),
-  locale: Locale,
-) => getTime(startOfPeriod(period, ADD_PERIOD_FN[period](refDate, num), locale));
-
-// used in some lists as extended options within
-// same dropdown as DatePeriod
+/**
+ * A recurring part of a date, as opposed to a calendar period: the quarter number, month name,
+ * weekday or hour of day. Used in some lists as extended options within the same dropdown as
+ * {@link DatePeriod}.
+ */
 export enum PseudoDatePeriod {
   QUARTER_NUM = 'quarterNumber',
   MONTH_NAME = 'monthName',
   DAY_OF_WEEK = 'dayOfWeek',
   TIME_OF_DAY = 'timeOfDay',
 }
+/** Either a calendar period or a pseudo period. */
 export type ExtendedDatePeriod = DatePeriod | PseudoDatePeriod;
+/**
+ * Checks whether a period is a calendar period.
+ *
+ * @param period - The period to check.
+ * @returns `true` for a {@link DatePeriod}, `false` for a {@link PseudoDatePeriod}.
+ */
 export const isDatePeriod = (period: ExtendedDatePeriod): period is DatePeriod => {
   return (
     period === DatePeriod.DATE ||
@@ -179,9 +156,20 @@ export const isDatePeriod = (period: ExtendedDatePeriod): period is DatePeriod =
     period === DatePeriod.YEAR
   );
 };
+/**
+ * Checks whether a period is a pseudo period.
+ *
+ * @param period - The period to check.
+ * @returns `true` for a {@link PseudoDatePeriod}, `false` for a {@link DatePeriod}.
+ */
 export const isPseudoDatePeriod = (period: ExtendedDatePeriod): period is PseudoDatePeriod => {
   return !isDatePeriod(period);
 };
+/**
+ * A record with one entry per pseudo period.
+ *
+ * @typeParam T - The type of each entry.
+ */
 export type PseudoDatePeriodConfig<T> = { [key in PseudoDatePeriod]: T };
 
 const quarterByIdx = (idx: number, locale: Locale) => {
@@ -214,9 +202,20 @@ const FORMAT_PSEUDO_PERIOD_FN: PseudoDatePeriodConfig<(d: number, locale: Locale
   [PseudoDatePeriod.TIME_OF_DAY]: (i, locale) => hourOfDayByIdx(i, locale),
 };
 
+/**
+ * Formats a pseudo period index as localized text: a quarter (`Q1`), a month name, a weekday
+ * name or an hour (`13:00:00`).
+ *
+ * @param period - The pseudo period the index belongs to.
+ * @param date - The zero-based index: quarter 0-3, month 0-11, weekday 0-6 starting on Sunday,
+ *   or hour 0-23.
+ * @param locale - The `date-fns` locale used for names.
+ * @returns The localized text of the index.
+ */
 export const formatPseudoPeriod = (period: PseudoDatePeriod, date: number, locale: Locale) =>
   FORMAT_PSEUDO_PERIOD_FN[period](date, locale);
 
+/** Every possible zero-based index of each pseudo period, in order. */
 export const PSEUDO_PERIOD_VALUES: PseudoDatePeriodConfig<number[]> = {
   [PseudoDatePeriod.QUARTER_NUM]: range(4),
   [PseudoDatePeriod.MONTH_NAME]: range(12),
@@ -224,18 +223,9 @@ export const PSEUDO_PERIOD_VALUES: PseudoDatePeriodConfig<number[]> = {
   [PseudoDatePeriod.TIME_OF_DAY]: range(24),
 };
 
-const PSEUDO_PERIOD_FN: PseudoDatePeriodConfig<(date: DateFnsDate) => number> = {
-  [PseudoDatePeriod.QUARTER_NUM]: (date: DateFnsDate) => getQuarter(date) - 1,
-  [PseudoDatePeriod.MONTH_NAME]: getMonth,
-  [PseudoDatePeriod.DAY_OF_WEEK]: getDay,
-  [PseudoDatePeriod.TIME_OF_DAY]: getHours,
-};
-
-export const toPseudoPeriodCompareValue = (period: PseudoDatePeriod, value: string) => {
-  if (value === 'N\\A') {
-    return NaN; // Return NaN for N\A values to maintain consistent sorting
-  }
-  return PSEUDO_PERIOD_FN[period](parseDataTableDateValue(value));
-};
-
+/**
+ * Returns the start of the current day.
+ *
+ * @returns Midnight of today, in local time.
+ */
 export const today = () => startOfDay(Date.now());

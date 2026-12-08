@@ -3,6 +3,7 @@ import { convertJaqlDataSourceForDto } from '@sisense/sdk-data';
 
 import type { DashboardModel } from '@/domains/dashboarding/dashboard-model';
 import { withDashboardWidgetContext } from '@/domains/dashboarding/dashboard-model/translate-dashboard-utils';
+import type { WidgetsPanelLayout } from '@/domains/dashboarding/dashboard-model/types';
 import {
   withDeclaredSlotPanels,
   withDeclaredSlots,
@@ -43,6 +44,20 @@ import { layoutToLayoutDto } from '../../translate-dashboard-dto-utils.js';
 import type { UseDashboardModelInternalAction, WidgetPatch } from './types.js';
 import { UseDashboardModelActionType, UseDashboardModelActionTypeInternal } from './types.js';
 import { parseAddWidgetPayload, translateFiltersAndRelationsToDto } from './utils.js';
+import { withFilterWidgetUpdate } from './with-filter-widget-update.js';
+
+/**
+ * Whether a widget is alone in the first row of the first column — where the server puts a new
+ * filter widget.
+ *
+ * @param layout - The layout.
+ * @param widgetOid - The widget.
+ * @returns Whether the layout has it there.
+ */
+const isAloneInFirstRow = (layout: WidgetsPanelLayout, widgetOid: string): boolean => {
+  const cells = layout.columns[0]?.rows[0]?.cells ?? [];
+  return cells.length === 1 && cells[0].widgetId === widgetOid;
+};
 
 /** Current DTO-derived state needed to build a replace-on-PATCH widget patch. */
 type FusionPatchContext = {
@@ -387,15 +402,18 @@ export async function persistDashboardModelMiddleware(
 
       if (customLayout) {
         const fixedLayout = withReplacedWidgetId(inputWidget.oid, serverWidget.oid)(customLayout);
-        try {
-          await restApi.patchDashboard(
-            dashboardOid,
-            { layout: layoutToLayoutDto(fixedLayout) },
-            sharedMode,
-          );
-        } catch (patchError) {
-          await removeOrphanedWidget(restApi, dashboardOid, serverWidget.oid, sharedMode);
-          throw patchError;
+        // The server places a new filter widget alone in a new first row itself, also for a user who
+        // may not write the layout: when the layout it is added with puts it there too — a
+        // selection, Add to dashboard — there is nothing left to save.
+        const isWhereServerPlacesIt =
+          inputWidget.widgetType === 'filter' && isAloneInFirstRow(fixedLayout, serverWidget.oid);
+        if (!isWhereServerPlacesIt) {
+          await restApi
+            .patchDashboard(dashboardOid, { layout: layoutToLayoutDto(fixedLayout) }, sharedMode)
+            .catch(async (patchError: unknown) => {
+              await removeOrphanedWidget(restApi, dashboardOid, serverWidget.oid, sharedMode);
+              throw patchError;
+            });
         }
         return {
           type: UseDashboardModelActionType.ADD_WIDGET,
@@ -422,6 +440,45 @@ export async function persistDashboardModelMiddleware(
     case UseDashboardModelActionType.UPDATE_WIDGET: {
       const { widgetOid, update } = action.payload;
       const currentWidget = model?.widgets?.find((widget) => widget.oid === widgetOid);
+      // A filter widget's dimensions and settings are saved as its whole dimension panel and style,
+      // through the legacy widget API: it writes to the current user's own copy of the dashboard,
+      // as the dashboard filters do, where the v1 widget PATCH is the owner's only.
+      if (update.filterWidget && currentWidget?.widgetType === 'filter') {
+        const updatedWidget = withFilterWidgetUpdate(update.filterWidget)(currentWidget);
+        // A widget without a data source of its own is written with the dashboard's, as on add.
+        const fallbackDataSource =
+          !updatedWidget.dataSource && dashboardDataSource
+            ? convertJaqlDataSourceForDto(dashboardDataSource)
+            : undefined;
+        const updatedDto = withDashboardWidgetContext({
+          options: model?.widgetsOptions?.[widgetOid],
+        })(
+          widgetModelTranslator.toWidgetDto(
+            updatedWidget,
+            fallbackDataSource,
+            themeSettings,
+            appSettings,
+          ),
+        );
+        // Awaited, so the next write of this widget starts once this one is saved; a failure is
+        // logged and the update still applies locally, as a dashboard filter save does.
+        await restApi
+          .updateWidgetInDashboardLegacy(
+            dashboardOid,
+            widgetOid,
+            { metadata: updatedDto.metadata, style: updatedDto.style },
+            sharedMode,
+          )
+          .catch((error: unknown) => {
+            console.error(
+              'Failed to update filter widget in dashboard:',
+              error instanceof Error ? error.message : error,
+            );
+          });
+        // The host mirrors the widget as written, which the reducer's model cannot rebuild alone.
+        const updated = { ...action, payload: { ...action.payload, widgetDto: updatedDto } };
+        if (update.title === undefined) return updated;
+      }
       const patch = widgetPropsUpdateToFusionPatch(update, {
         currentDtoOptions: model?.widgetsOptions?.[widgetOid]?.partialDtoOptions?.options,
         currentPartialDtoStyle: model?.widgetsOptions?.[widgetOid]?.partialDtoOptions?.style,
@@ -456,6 +513,18 @@ export async function persistDashboardModelMiddleware(
         )
         .catch((error) => {
           console.error('Failed to update layout on dashboard:', error);
+        });
+      break;
+    case UseDashboardModelActionType.UPDATE_ON_EVERY_CHANGE_UPDATE:
+      // The server replaces the settings object, so the dashboard's other settings go along.
+      restApi
+        .patchDashboard(
+          dashboardOid,
+          { settings: { ...model?.settings, autoUpdateOnFiltersChange: action.payload } },
+          sharedMode,
+        )
+        .catch((error) => {
+          console.error('Failed to update the "Update on Every Change" setting:', error);
         });
       break;
     case UseDashboardModelActionType.WIDGETS_DELETE:

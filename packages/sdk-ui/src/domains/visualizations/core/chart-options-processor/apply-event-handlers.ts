@@ -31,6 +31,11 @@ type HighchartsChartWithCustomProperties = Highcharts.Chart & {
   drillUp: () => void;
 };
 
+/**
+ * The Highcharts event settings {@link applyEventHandlersToChart} merges into the chart options:
+ * selection, drilldown and redraw events on the chart, legend clicks and point events on the
+ * series.
+ */
 export type HighchartsEventOptions = {
   chart: {
     zoomType?: string;
@@ -82,19 +87,39 @@ const toggleRelatedSeriesVisibility: SeriesLegendItemClickCallbackFunction = fun
   linkedSeries.forEach((series) => series.setVisible(nextVisible, false));
 };
 
+/**
+ * The data point event handlers a chart can take. Each one is optional.
+ */
+type ChartEventHandlers = {
+  /** Called when a data point is clicked. */
+  onDataPointClick?: SisenseChartDataPointEventHandler;
+  /** Called when a data point is right-clicked. */
+  onDataPointContextMenu?: SisenseChartDataPointEventHandler;
+  /** Called when data points are selected by dragging over the chart. */
+  onDataPointsSelected?: SisenseChartDataPointsEventHandler;
+};
+
+/**
+ * Adds event handling to Highcharts options:
+ * - a legend click on a series also shows or hides its trend and forecast series;
+ * - a pie chart drills up on redraw unless the redraw comes from a drilldown;
+ * - each given handler is wired to the matching Highcharts event, and receives the data point
+ *   built from the Highcharts point and `dataOptions`.
+ *
+ * A selection handler turns on drag-selection along x, or along x and y for scatter and bubble
+ * charts. Heatmaps get no zoom type.
+ *
+ * @param chartOptions - The Highcharts options to extend. Not mutated.
+ * @param dataOptions - The chart's internal data options, used to build data points.
+ * @param handlers - The data point event handlers.
+ * @returns New Highcharts options with the event settings merged in.
+ */
 export const applyEventHandlersToChart = (
   chartOptions: HighchartsOptionsInternal,
   dataOptions: ChartDataOptionsInternal,
-  {
-    onDataPointClick,
-    onDataPointContextMenu,
-    onDataPointsSelected,
-  }: {
-    onDataPointClick?: SisenseChartDataPointEventHandler;
-    onDataPointContextMenu?: SisenseChartDataPointEventHandler;
-    onDataPointsSelected?: SisenseChartDataPointsEventHandler;
-  } = {},
+  handlers: ChartEventHandlers = {},
 ): HighchartsOptionsInternal => {
+  const { onDataPointClick, onDataPointContextMenu, onDataPointsSelected } = handlers;
   const eventOptions: HighchartsEventOptions = {
     chart: {
       events: {
@@ -179,24 +204,14 @@ export const applyEventHandlersToChart = (
  * Returns a function that applies event handlers to the chart options.
  *
  * @param dataOptions - The data options to use.
- * @param onDataPointClick - The event handler for data point click.
- * @param onDataPointContextMenu - The event handler for data point context menu.
- * @param onDataPointsSelected - The event handler for data points selected.
+ * @param handlers - The data point event handlers.
  * @returns A function that applies event handlers to the chart options.
  */
-
 export function withEventHandlers(
   dataOptions: ChartDataOptionsInternal,
-  {
-    onDataPointClick,
-    onDataPointContextMenu,
-    onDataPointsSelected,
-  }: {
-    onDataPointClick?: SisenseChartDataPointEventHandler;
-    onDataPointContextMenu?: SisenseChartDataPointEventHandler;
-    onDataPointsSelected?: SisenseChartDataPointsEventHandler;
-  } = {},
+  handlers: ChartEventHandlers = {},
 ): (chartOptions: HighchartsOptionsInternal) => HighchartsOptionsInternal {
+  const { onDataPointClick, onDataPointContextMenu, onDataPointsSelected } = handlers;
   return (chartOptions) =>
     applyEventHandlersToChart(chartOptions, dataOptions, {
       onDataPointClick,

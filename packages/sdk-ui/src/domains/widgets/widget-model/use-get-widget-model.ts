@@ -227,6 +227,9 @@ export const useGetWidgetModel = withTracking('useGetWidgetModel')(useGetWidgetM
  * {@link useGetWidgetModel} without tracking to be used inside other hooks or components in Compose SDK.
  *
  * @param params - Parameters of the widget to be retrieved.
+ * @returns The load state: status flags, the widget model once loaded (`widget`), or the error.
+ *   While the dashboard or widget OID changes it reports loading, even before the new fetch
+ *   starts.
  */
 export function useGetWidgetModelInternal(params: GetWidgetModelParams): WidgetModelState {
   const isParamsChanged = useHasChanged(params, ['dashboardOid', 'widgetOid']);
@@ -274,6 +277,9 @@ export function useGetWidgetModelInternal(params: GetWidgetModelParams): WidgetM
 
 /**
  * Translates the reducer's data state to the public widget model state.
+ *
+ * @param dataState - The reducer's data state.
+ * @returns The same state with the loaded model under `widget` instead of `data`.
  */
 function translateToWidgetResponse(dataState: DataState<WidgetModel>): WidgetModelState {
   const { data, ...rest } = dataState;

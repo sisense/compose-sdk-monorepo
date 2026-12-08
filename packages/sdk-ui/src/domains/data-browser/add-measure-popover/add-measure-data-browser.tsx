@@ -91,21 +91,15 @@ const FormulaButton = styled.button<Themable>`
   border-radius: 4px;
   background: ${({ theme }) => theme.general.popover.input.backgroundColor};
   color: ${({ theme }) => theme.general.popover.input.textColor};
-  font-size: 15px;
-  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 
   &:hover {
     background: ${({ theme }) =>
       theme.general.popover.content.clickableList.item.hover.backgroundColor};
   }
-`;
-
-/** The button's mark: lighter and larger than the one beside a formula, in the button's colour. */
-const ButtonMark = styled(FormulaMark)`
-  font-size: 15px;
-  font-weight: 400;
-  color: inherit;
 `;
 
 const MoreButton = styled.span<Themable>`
@@ -289,7 +283,8 @@ export const AddMeasureDataBrowser = (props: AddMeasureDataBrowserProps) => {
             aria-label={t('dataBrowser.formula')}
             onClick={onCreateFormula}
           >
-            <ButtonMark />
+            {/* The 24px variant: the size of the search icon beside it. */}
+            <FormulaMark size={24} />
           </FormulaButton>
           <SearchInput onChange={setSearchValue} />
         </SearchRow>

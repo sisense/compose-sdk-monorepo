@@ -104,6 +104,9 @@ export type QueryDefinitionViewModel = (QueryPillItem | ConnectorItem)[];
 
 /**
  * Type guard for connector items.
+ *
+ * @param item - A view-model entry.
+ * @returns `true` when the entry is a connector word between pill groups.
  */
 export function isConnectorItem(item: QueryPillItem | ConnectorItem): item is ConnectorItem {
   return item.type === 'connector';
@@ -111,6 +114,9 @@ export function isConnectorItem(item: QueryPillItem | ConnectorItem): item is Co
 
 /**
  * Type guard for pill items.
+ *
+ * @param item - A view-model entry.
+ * @returns `true` when the entry is a pill.
  */
 export function isPillItem(item: QueryPillItem | ConnectorItem): item is QueryPillItem {
   return item.type === 'pill';

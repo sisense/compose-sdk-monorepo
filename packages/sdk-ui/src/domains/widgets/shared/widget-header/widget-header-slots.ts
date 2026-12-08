@@ -45,7 +45,12 @@ const RESERVED_IDS: ReadonlySet<string> = new Set<string>(
   WIDGET_HEADER_SLOTS.map((slot) => slot.id),
 );
 
-/** An empty slot: it orders like a normal item, but is dropped before rendering. */
+/**
+ * An empty slot: it orders like a normal item, but is dropped before rendering.
+ *
+ * @param id - The slot's reserved id.
+ * @returns A hidden item with that id that renders nothing.
+ */
 const createEmptySlotItem = (id: string): HeaderItem => ({
   id,
   hidden: true,

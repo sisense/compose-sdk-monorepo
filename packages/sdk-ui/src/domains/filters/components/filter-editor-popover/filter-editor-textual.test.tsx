@@ -72,6 +72,41 @@ describe('FilterEditorTextual', () => {
     expect(selectedValue).toBe('19-24, 65+');
   });
 
+  it('should render deactivated members checked with a dimmed label', async () => {
+    const membersFilter = filterFactory.members(DM.Commerce.AgeRange, ['19-24'], {
+      deactivatedMembers: ['65+'],
+    });
+    const { user } = setup(
+      <SisenseContextProvider {...contextProviderProps}>
+        <FilterEditorTextual filter={membersFilter} onChange={filterChangeHandlerMock} />
+      </SisenseContextProvider>,
+    );
+    const membersSection = await screen.findByLabelText('Members section');
+    await user.click(await within(membersSection).findByLabelText('Searchable multi-select'));
+    const content = await screen.findByLabelText('Searchable multi-select content');
+
+    expect(within(content).getByText('65+')).toHaveAttribute('data-inactive', 'true');
+    expect(within(content).getByText('19-24')).not.toHaveAttribute('data-inactive');
+  });
+
+  it('should render deactivated excluded members with a dimmed label', async () => {
+    const excludeFilter = filterFactory.members(DM.Commerce.AgeRange, ['0-18'], {
+      excludeMembers: true,
+      deactivatedMembers: ['65+'],
+    });
+    const { user } = setup(
+      <SisenseContextProvider {...contextProviderProps}>
+        <FilterEditorTextual filter={excludeFilter} onChange={filterChangeHandlerMock} />
+      </SisenseContextProvider>,
+    );
+    const conditionSection = await screen.findByLabelText('Text condition section');
+    await user.click(await within(conditionSection).findByLabelText('Searchable multi-select'));
+    const content = await screen.findByLabelText('Searchable multi-select content');
+
+    expect(within(content).getByText('65+')).toHaveAttribute('data-inactive', 'true');
+    expect(within(content).getByText('0-18')).not.toHaveAttribute('data-inactive');
+  });
+
   it('should display the "is not" initial filter', async () => {
     const excludeFilter = filterFactory.members(DM.Commerce.AgeRange, ['0-18', '19-24'], {
       excludeMembers: true,
@@ -410,6 +445,36 @@ describe('FilterEditorTextual', () => {
     );
     const multiSelectSwitch = screen.queryByText('Allow multiselect for lists');
     expect(multiSelectSwitch).not.toBeInTheDocument();
+  });
+
+  it('should hide multi-select toggle for a filter that is not a list of members', async () => {
+    setup(
+      <SisenseContextProvider {...contextProviderProps}>
+        <FilterEditorTextual
+          filter={filterFactory.contains(DM.Commerce.AgeRange, '18')}
+          onChange={filterChangeHandlerMock}
+        />
+      </SisenseContextProvider>,
+    );
+    await screen.findByLabelText('Text condition section');
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+  });
+
+  it('should keep multi-select toggle state while the condition section is selected', async () => {
+    const { user } = setup(
+      <SisenseContextProvider {...contextProviderProps}>
+        <FilterEditorTextual filter={includeAllFilter} onChange={filterChangeHandlerMock} />
+      </SisenseContextProvider>,
+    );
+    await user.click(await screen.findByRole('switch'));
+
+    const textConditionSection = await screen.findByLabelText('Text condition section');
+    await user.click(within(textConditionSection).getByLabelText('Select button'));
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+
+    const membersSection = await screen.findByLabelText('Members section');
+    await user.click(within(membersSection).getByLabelText('Select button'));
+    expect(await screen.findByRole('switch')).not.toBeChecked();
   });
 
   it('should change filter to "is not" filter with multi-select mode by default', async () => {

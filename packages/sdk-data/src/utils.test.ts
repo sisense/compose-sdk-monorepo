@@ -87,6 +87,10 @@ describe('utils', () => {
       expect(timestamps[0]).toBe(timestamps[1]);
       expect(guids[0]).not.toBe(guids[1]);
     });
+    test('should return uppercase hex with a dash at every fifth index, not an RFC 4122 UUID', () => {
+      expect(guidFast()).toMatch(/^[0-9A-F]{5}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/);
+      expect(guidFast(13)).toMatch(/^[0-9A-F]{5}-[0-9A-F]{4}-[0-9A-F]{2}$/);
+    });
   });
   describe('getFilterListAndRelationsJaql', () => {
     test('should return undefined filters and undefined relations when input is undefined', () => {
@@ -476,6 +480,22 @@ describe('utils', () => {
       expect(measure.name).toBe('Distinct Category');
     });
 
+    test.each([
+      [AggregationTypes.StandardDeviationPop, 'stdevp'],
+      [AggregationTypes.VariancePop, 'varp'],
+      [AggregationTypes.Mode, 'mode'],
+    ])('should keep the %s aggregation type instead of falling back to sum', (agg, jaqlAgg) => {
+      const attribute = createAttributeHelper({
+        expression: '[Commerce.Revenue]',
+        dataType: 'numeric',
+      });
+      const measure = createMeasureByAggType(agg, attribute, 'Revenue', undefined);
+
+      expect(measure.aggregation).toBe(agg);
+      expect(measure.jaql().jaql.agg).toBe(jaqlAgg);
+      expect(measure.composeCode).toContain(`measureFactory.${agg}(`);
+    });
+
     test('should default to sum for unknown aggregation type', () => {
       const attribute = createAttributeHelper({
         expression: '[Commerce.Revenue]',
@@ -577,6 +597,19 @@ describe('utils', () => {
         expect(result).toBeDefined();
       });
     });
+
+    test.each(['stdevp', 'varp', 'mode'])(
+      'should keep the JAQL "%s" aggregation when converting it back to JAQL',
+      (agg) => {
+        const measure = createMeasureHelper({
+          expression: '[Commerce.Revenue]',
+          dataType: 'numeric',
+          agg,
+        });
+
+        expect(measure.jaql().jaql.agg).toBe(agg);
+      },
+    );
   });
 
   describe('createCalculatedMeasureHelper', () => {

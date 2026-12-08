@@ -36,10 +36,10 @@ function getDataColumnIndex(
 /**
  * Processes box whisker data and outliers data to combine them into a single data set.
  *
- * @param {QueryResultData} boxWhiskerData - The data for the box whisker.
- * @param {QueryResultData} outliersData - The data for the outliers.
- * @param {BoxplotChartDataOptionsInternal} [dataOptions] - Optional data options for customizing data processing.
- * @returns {QueryResultData} The combined data with outliers included in the box whisker plot.
+ * @param boxWhiskerData - The data for the box whisker.
+ * @param outliersData - The data for the outliers.
+ * @param dataOptions - Optional data options for customizing data processing.
+ * @returns The combined data with outliers included in the box whisker plot.
  */
 export const boxWhiskerProcessResultInternal = (
   boxWhiskerData: QueryResultData,
@@ -149,8 +149,45 @@ export function boxWhiskerProcessResult(
   return boxWhiskerProcessResultInternal(boxWhiskerData, outliersData, dataOptionsInternal);
 }
 
+/** Input of {@link executeBoxplotQuery}. */
+type ExecuteBoxplotQueryParams = {
+  /** The app to run the queries with. */
+  app: ClientApplication;
+  /**
+   * The chart's internal data options; `category`, `outliers` and `outliersCount` shape the
+   * queries.
+   */
+  chartDataOptions: BoxplotChartDataOptionsInternal;
+  /** The data source to query. */
+  dataSource?: DataSource;
+  /** The category attribute first, then the value attribute the outliers query lists. */
+  attributes: Attribute[];
+  /** The box and whisker measures. */
+  measures: Measure[];
+  /** The chart's filters. */
+  filters?: Filter[];
+  /** Logical relations between the filters. */
+  filterRelations?: FilterRelationsJaql;
+  /** The chart's highlight filters. */
+  highlights?: Filter[];
+};
+
+/**
+ * Runs the boxplot queries: the box and whisker values per category, then, when the chart shows
+ * outliers and there are fewer of them than the limit, the outlier values, merged into the result.
+ *
+ * When the platform doesn't support the outliers query, the chart is drawn without outliers and a
+ * warning is logged.
+ *
+ * @param params - The app, data options, data source, attributes, measures, filters and highlights.
+ * @param executeQuery - The query function to use, cached or not.
+ * @returns The box and whisker result, with outliers when they were loaded.
+ */
 export const executeBoxplotQuery = async (
-  {
+  params: ExecuteBoxplotQueryParams,
+  executeQuery: typeof executeQueryFunction,
+) => {
+  const {
     app,
     chartDataOptions,
     dataSource,
@@ -159,18 +196,7 @@ export const executeBoxplotQuery = async (
     filters,
     filterRelations,
     highlights,
-  }: {
-    app: ClientApplication;
-    chartDataOptions: BoxplotChartDataOptionsInternal;
-    dataSource?: DataSource;
-    attributes: Attribute[];
-    measures: Measure[];
-    filters?: Filter[];
-    filterRelations?: FilterRelationsJaql;
-    highlights?: Filter[];
-  },
-  executeQuery: typeof executeQueryFunction,
-) => {
+  } = params;
   const mainQuery = {
     dataSource,
     dimensions: chartDataOptions.category ? [attributes[0]] : [],

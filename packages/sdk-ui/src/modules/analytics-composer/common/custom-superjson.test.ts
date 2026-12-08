@@ -503,6 +503,28 @@ describe('CustomSuperJSON', () => {
       );
     });
 
+    it('should keep the exclusive bounds of a DateRangeFilter', () => {
+      const exclusiveRange = new DateRangeFilter(
+        levelAttribute,
+        '2020-01-01',
+        '2020-01-31',
+        { guid: 'some-guid' },
+        undefined,
+        'fromNotEqual',
+        'toNotEqual',
+      );
+
+      const parsed = CustomSuperJSON.parse<DateRangeFilter>(
+        CustomSuperJSON.stringify(exclusiveRange),
+      );
+
+      expect(parsed).toStrictEqual(exclusiveRange);
+      expect(parsed.filterJaql()).toMatchObject({
+        fromNotEqual: '2020-01-01',
+        toNotEqual: '2020-01-31',
+      });
+    });
+
     it('should stringify and parse back RelativeDateFilter', () => {
       expect(CustomSuperJSON.parse(CustomSuperJSON.stringify(relativeDateFilter))).toStrictEqual(
         relativeDateFilter,

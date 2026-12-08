@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { fieldParts, fieldTokens, tokenizeFormula } from './formula-highlight';
+import { fieldEnd, fieldParts, fieldTokens, tokenizeFormula } from './formula-highlight';
 
-const runs = (text: string, notation?: boolean) =>
-  tokenizeFormula(text, notation).map(({ kind, text: run }) => [kind, run]);
+const runs = (text: string) => tokenizeFormula(text).map(({ kind, text: run }) => [kind, run]);
 
 describe('tokenizeFormula', () => {
   it('reads a formula the way the editor colours it', () => {
@@ -57,19 +56,6 @@ describe('tokenizeFormula', () => {
       ['number', '1'],
     ]);
   });
-
-  it('reads the catalogue notation: placeholders and optional parts are text, not fields', () => {
-    expect(runs('RANK( <aggregation>, [ASC/DESC] )', true)).toEqual([
-      ['fn', 'RANK'],
-      ['paren', '('],
-      [null, ' <aggregation>'],
-      ['paren', ','],
-      [null, ' [ASC'],
-      ['operator', '/'],
-      [null, 'DESC] '],
-      ['paren', ')'],
-    ]);
-  });
 });
 
 describe('fieldParts', () => {
@@ -104,5 +90,33 @@ describe('fieldTokens', () => {
       { name: 'Cost', from: 19, to: 25, closed: true },
       { name: 'Rev', from: 27, to: 31, closed: false },
     ]);
+  });
+});
+
+describe('square brackets inside a token', () => {
+  it('read as part of its name, as they nest, as Fusion’s own editor reads them', () => {
+    expect(fieldTokens('[Sales [EU]] / [[EU] Cost] + [A [B [C]]]').map((t) => t.name)).toEqual([
+      'Sales [EU]',
+      '[EU] Cost',
+      'A [B [C]]',
+    ]);
+  });
+
+  it('leave a token whose brackets never close open to the end of its line', () => {
+    expect(fieldTokens('[Sales [EU] * 2\n+ 1')).toEqual([
+      { name: 'Sales [EU] * 2', from: 0, to: 15, closed: false },
+    ]);
+  });
+
+  it('read a token its own bracket never closes as open, its name the rest of the line', () => {
+    expect(fieldTokens('[Sales [EU]')).toEqual([
+      { name: 'Sales [EU]', from: 0, to: 11, closed: false },
+    ]);
+    expect(fieldParts('[Sales [EU]')).toEqual({ open: '[', name: 'Sales [EU]', close: '' });
+  });
+
+  it('pair a token’s own brackets', () => {
+    expect(fieldEnd('SUM([Sales [EU]]) * 2', 4)).toBe(16);
+    expect(fieldEnd('[Sales [EU]\n]', 0)).toBe(-1);
   });
 });

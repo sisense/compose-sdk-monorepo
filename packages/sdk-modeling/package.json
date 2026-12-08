@@ -11,7 +11,7 @@
     "Sisense",
     "Compose SDK"
   ],
-  "version": "2.41.0",
+  "version": "2.42.0",
   "author": "Sisense",
   "license": "SEE LICENSE IN LICENSE.md",
   "type": "module",
@@ -45,7 +45,7 @@
   ],
   "devDependencies": {
     "eslint": "^8.40.0",
-    "vitest": "^3.2.4"
+    "vitest": "^4.1.12"
   },
   "volta": {
     "extends": "../../package.json"

@@ -8,12 +8,22 @@ import type {
   TableProps,
 } from '../components';
 import { type TextWidgetProps, type WidgetModel, type WidgetProps } from '../components';
+import type { ChartComponent } from '../components/charts/chart.component';
+import type { PivotTableComponent } from '../components/charts/pivot-table.component';
+import type { TableComponent } from '../components/charts/table.component';
+import type { ChartWidgetComponent } from '../components/widgets/chart-widget.component';
 import * as fromPreactChart from '../helpers/chart-props-preact-translator';
 import * as fromPreactWidget from '../helpers/widget-props-preact-translator';
 import type { ExecutePivotQueryParams, ExecuteQueryParams } from '../services';
+import type { QueryService } from '../services/query.service';
+import type { WidgetService } from '../services/widget.service';
 
 /**
  * Translates a {@link WidgetModel} to the parameters for executing a query for the widget.
+ *
+ * @param widgetModel - The widget model to translate, for example one loaded with
+ *   {@link WidgetService.getWidgetModel}.
+ * @returns The query parameters to pass to {@link QueryService.executeQuery}.
  *
  * @example
  * ```ts
@@ -35,6 +45,10 @@ export const toExecuteQueryParams = (widgetModel: WidgetModel): ExecuteQueryPara
 /**
  * Translates a {@link WidgetModel} to the parameters for executing a query for the pivot widget.
  *
+ * @param widgetModel - The widget model to translate, for example one loaded with
+ *   {@link WidgetService.getWidgetModel}.
+ * @returns The pivot query parameters to pass to {@link QueryService.executePivotQuery}.
+ *
  * @example
  * ```ts
 const widgetModel = await widgetService.getWidgetModel({
@@ -54,6 +68,10 @@ export const toExecutePivotQueryParams = (widgetModel: WidgetModel): ExecutePivo
 
 /**
  * Translates a {@link WidgetModel} to the props for rendering a chart.
+ *
+ * @param widgetModel - The widget model to translate, for example one loaded with
+ *   {@link WidgetService.getWidgetModel}.
+ * @returns The props for the {@link ChartComponent}.
  *
  * @example
  * ```html
@@ -106,6 +124,10 @@ export function toChartProps(widgetModel: WidgetModel): ChartProps {
 /**
  * Translates a {@link WidgetModel} to the props for rendering a table.
  *
+ * @param widgetModel - The widget model to translate, for example one loaded with
+ *   {@link WidgetService.getWidgetModel}.
+ * @returns The props for the {@link TableComponent}.
+ *
  * @example
  * ```html
 <csdk-table
@@ -155,6 +177,10 @@ export function toTableProps(widgetModel: WidgetModel): TableProps {
 
 /**
  * Translates a {@link WidgetModel} to the props for rendering a pivot table.
+ *
+ * @param widgetModel - The widget model to translate, for example one loaded with
+ *   {@link WidgetService.getWidgetModel}.
+ * @returns The props for the {@link PivotTableComponent}.
  *
  * @example
  * ```html
@@ -208,6 +234,10 @@ export function toPivotTableProps(widgetModel: WidgetModel): PivotTableProps {
 /**
  * Translates a {@link WidgetModel} to the props for rendering a chart widget.
  *
+ * @param widgetModel - The widget model to translate, for example one loaded with
+ *   {@link WidgetService.getWidgetModel}.
+ * @returns The props for the {@link ChartWidgetComponent}.
+ *
  * @example
  * ```html
 <csdk-chart-widget
@@ -260,6 +290,10 @@ export function toChartWidgetProps(widgetModel: WidgetModel): ChartWidgetProps {
 /**
  * Translates a {@link WidgetModel} to the props for rendering a pivot table widget.
  *
+ * @param widgetModel - The widget model to translate, for example one loaded with
+ *   {@link WidgetService.getWidgetModel}.
+ * @returns The props for the pivot table widget component.
+ *
  * @example
  * ```html
 <csdk-pivot-table-widget
@@ -311,6 +345,10 @@ export function toPivotTableWidgetProps(widgetModel: WidgetModel): PivotTableWid
 /**
  * Translates a {@link WidgetModel} to the props for rendering a text widget.
  *
+ * @param widgetModel - The widget model to translate, for example one loaded with
+ *   {@link WidgetService.getWidgetModel}.
+ * @returns The props for the text widget component.
+ *
  * @example
  * ```ts
 const widgetModel = await widgetService.getWidgetModel({
@@ -332,6 +370,10 @@ export function toTextWidgetProps(widgetModel: WidgetModel): TextWidgetProps {
 
 /**
  * Translates {@link WidgetModel} to {@link WidgetProps}.
+ *
+ * @param widgetModel - The widget model to translate, for example one loaded with
+ *   {@link WidgetService.getWidgetModel}.
+ * @returns The props for the generic widget component, `csdk-widget`.
  *
  * @example
  * ```html

@@ -15,6 +15,7 @@ import { useDataSourceLabelResolver } from '@/shared/hooks/use-data-source-label
 import type { LabelableDataSource } from '@/shared/utils/data-sources-utils.js';
 
 import { CubeIcon } from '../icons/index.js';
+import { FilterEditorFooterDescription } from './filter-editor-footer-description.js';
 import { FilterEditor } from './filter-editor.js';
 import type { FilterEditorConfig } from './types.js';
 
@@ -178,6 +179,7 @@ export const FilterEditorPopover = ({
               alignItems: 'center',
             }}
           >
+            <FilterEditorFooterDescription filter={editedFilter} />
             <Button
               onClick={() => editedFilter && onChange?.(editedFilter)}
               disabled={!editedFilter}

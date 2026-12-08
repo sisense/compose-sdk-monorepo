@@ -90,6 +90,13 @@ const SearchableSelectContentToolbarTooltip = styled(
   }
 `;
 
+// A disabled button lets the hover through to the tooltip target around it.
+const TooltipToolbarButton = styled(SearchableSelectContentToolbarButton)`
+  &:disabled {
+    pointer-events: none;
+  }
+`;
+
 // To keep both buttons aligned.
 const ToolbarButtonTooltipTarget = styled.span`
   display: flex;
@@ -109,7 +116,6 @@ export const SearchableSelectContentToolbarButtonWithTooltip = ({
   tooltipTitle,
   disableTooltip = false,
   disabled,
-  style,
   theme,
   children,
   ...buttonProps
@@ -120,14 +126,9 @@ export const SearchableSelectContentToolbarButtonWithTooltip = ({
     theme={theme}
   >
     <ToolbarButtonTooltipTarget>
-      <SearchableSelectContentToolbarButton
-        {...buttonProps}
-        disabled={disabled}
-        theme={theme}
-        style={disabled ? { ...style, pointerEvents: 'none' } : style}
-      >
+      <TooltipToolbarButton {...buttonProps} disabled={disabled} theme={theme}>
         {children}
-      </SearchableSelectContentToolbarButton>
+      </TooltipToolbarButton>
     </ToolbarButtonTooltipTarget>
   </SearchableSelectContentToolbarTooltip>
 );
