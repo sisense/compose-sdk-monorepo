@@ -81,3 +81,51 @@ front of the model.
 > >
 >
 >
+
+***
+
+### starterPrompts <Badge type="beta" text="Beta" />
+
+> **starterPrompts**?: `object`
+
+Configuration for the starter prompts: the buttons on the welcome
+screen that start a chat. The Assistant has built-in ones; the host
+adds its own with `custom`. A new list updates an open welcome screen.
+
+#### Type declaration
+
+> ##### `starterPrompts.builtIns`
+>
+> **builtIns**?: `"first"` \| `"last"` \| `"none"`
+>
+> Where the built-in starter prompts go relative to `custom`: after
+> them (`'last'`), before them (`'first'`), or not shown (`'none'`).
+>
+> If not specified, the default value is `'last'`.
+>
+> ##### `starterPrompts.custom`
+>
+> **custom**?: [`StarterPrompt`](interface.StarterPrompt.md)[]
+>
+> The host's own starter prompts, in the order shown. The label and
+> the prompt are shown and sent exactly as passed. A label too long for
+> its button is cut with "…" and shown in full on hover; keep labels to
+> about 40 characters so they fit in a narrow panel. With five custom
+> prompts and the default `maxVisible` and `builtIns`, no built-in
+> prompt is shown.
+>
+> If not specified, the default value is an empty list.
+>
+> ##### `starterPrompts.maxVisible`
+>
+> **maxVisible**?: `number`
+>
+> How many starter prompts are shown on the welcome screen, from 1 to
+> 10; a fraction is rounded down. The starter prompts past it, custom
+> or built-in, are not shown. A finite number above 10 uses `10` and
+> logs a console warning. Any other value (for example `0`, `Infinity`
+> or a string) uses `5` and logs a console warning.
+>
+> If not specified, the default value is `5`.
+>
+>

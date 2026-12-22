@@ -136,6 +136,7 @@ Must be pure and must not throw; a throwing `toPrompt` falls back to
 With [dataModels](interface.AssistantContextItem.md#datamodels): the item to use instead when some of them are
 closed to AI, with everything read from those left out, or `null` to
 withhold it. Without it, any closed data model withholds the whole item.
+The item returned keeps this item's `id`, whatever id it carries.
 Must be pure; a throw withholds the item.
 
 #### Parameters

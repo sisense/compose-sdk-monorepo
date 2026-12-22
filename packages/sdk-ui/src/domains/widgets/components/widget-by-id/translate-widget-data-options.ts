@@ -3,6 +3,7 @@ import {
   getSortType,
   isDateMeasure,
   isSortDirection,
+  JaqlSortDirection,
   MetadataTypes,
   normalizeName,
   Sort,
@@ -37,6 +38,7 @@ import type {
   CartesianChartDataOptions,
   CategoricalChartDataOptions,
   Color,
+  DataColorOptions,
   IndicatorChartDataOptions,
   KpiChartDataOptions,
   MultiColumnValueToColorMap,
@@ -168,12 +170,15 @@ function numberFormatConfigToNumericMask(config: NumberFormatConfig): NumericMas
   };
 }
 
-function sortDirectionToJaqlSort(sortType: SortDirection): 'asc' | 'desc' | undefined {
+/** The translation key of the error a pivot `rows`, `columns` or `values` item in the wrong panel throws. */
+export const UNSUPPORTED_DIMENSIONAL_ELEMENT_ERROR = 'errors.unsupportedDimensionalElement';
+
+function sortDirectionToJaqlSort(sortType: SortDirection): JaqlSortDirection | undefined {
   switch (sortType) {
     case 'sortAsc':
-      return 'asc';
+      return JaqlSortDirection.ASC;
     case 'sortDesc':
-      return 'desc';
+      return JaqlSortDirection.DESC;
     default:
       return undefined;
   }
@@ -247,13 +252,32 @@ const extractDatetimeFormat = (item: PanelItem) =>
   readDatetimeMaskFormat(item.jaql, item.format?.mask);
 
 /**
+ * Keeps a data bars color only when it is one data bars can draw: a string, a uniform color or
+ * conditional colors. Pivot data bars draw nothing for range colors, so a range color is dropped.
+ *
+ * @param color - Color options built from the Fusion `format.colorSecond`.
+ * @returns The data bars color, or `undefined`.
+ */
+function toDataBarsColor(
+  color: DataColorOptions | undefined,
+): StyledMeasureColumn['dataBarsColor'] {
+  if (typeof color === 'object' && color.type === 'range') {
+    return undefined;
+  }
+  return color;
+}
+
+/**
  * Creates a styled data column from a Fusion panel item.
  *
  * @param item - The Fusion panel item.
  * @param customPaletteColors - Optional custom palette colors for column coloring.
  * @returns The styled data column.
  */
-export function createDataColumn(item: PanelItem, customPaletteColors?: Color[]) {
+export function createDataColumn(
+  item: PanelItem,
+  customPaletteColors?: Color[],
+): StyledColumn | StyledMeasureColumn {
   const element = createDimensionalElementFromJaql(
     item.jaql,
     extractDatetimeFormat(item),
@@ -281,13 +305,15 @@ export function createDataColumn(item: PanelItem, customPaletteColors?: Color[])
       : undefined);
 
   if (MetadataTypes.isMeasure(element)) {
-    const dataBarsColor = createValueColorOptions(item.format?.colorSecond, customPaletteColors);
+    const dataBarsColor = toDataBarsColor(
+      createValueColorOptions(item.format?.colorSecond, customPaletteColors),
+    );
     const totalsCalculation = 'subtotalAgg' in item.jaql && item.jaql.subtotalAgg;
     // a date measure is displayed with the mask the widget saved, so it reads the same as a date
     // dimension in that widget, which takes its mask from the same place
     const dateFormat = isDateMeasureItem ? extractDatetimeFormat(item) : undefined;
 
-    const dataOption = {
+    const dataOption: StyledMeasureColumn = {
       column: element,
       ...(dateFormat && { dateFormat }),
       ...(color && { color }),
@@ -300,12 +326,12 @@ export function createDataColumn(item: PanelItem, customPaletteColors?: Color[])
       ...(item.format?.databars && { dataBars: item.format.databars }),
       ...(width && { width }),
       ...(panel && { panel }),
-    } as StyledMeasureColumn;
+    };
 
     return applyStatisticalModels(dataOption, item.statisticalModels);
   }
 
-  return {
+  const dataColumn: StyledColumn = {
     column: element,
     ...(item.isColored && { isColored: true }),
     ...(sortType && { sortType }),
@@ -315,7 +341,22 @@ export function createDataColumn(item: PanelItem, customPaletteColors?: Color[])
     ...(color && { color }),
     ...(panel && { panel }),
     ...(item.format?.continuous && { continuous: item.format.continuous }),
-  } as StyledColumn;
+  };
+
+  return dataColumn;
+}
+
+/**
+ * Checks whether a styled data column made by {@link createDataColumn} holds a measure, using the
+ * same check `createDataColumn` picks its branch with.
+ *
+ * @param dataColumn - The styled data column.
+ * @returns `true` when the column holds a measure.
+ */
+function isStyledMeasureColumn(
+  dataColumn: StyledColumn | StyledMeasureColumn,
+): dataColumn is StyledMeasureColumn {
+  return MetadataTypes.isMeasure(dataColumn.column);
 }
 
 /**
@@ -329,7 +370,7 @@ export function createPanelItem(column: StyledColumn | StyledMeasureColumn): Pan
   const isMeasure = MetadataTypes.isMeasure(element);
   const isAttribute = MetadataTypes.isAttribute(element);
   if (!isMeasure && !isAttribute) {
-    throw new TranslatableError('errors.unsupportedDimensionalElement');
+    throw new TranslatableError(UNSUPPORTED_DIMENSIONAL_ELEMENT_ERROR);
   }
 
   const rawJaql = isMeasure
@@ -339,7 +380,10 @@ export function createPanelItem(column: StyledColumn | StyledMeasureColumn): Pan
 
   if (isSortDirection(column.sortType)) {
     const jaqlSort = sortDirectionToJaqlSort(column.sortType);
-    if (jaqlSort) baseItem.jaql = { ...baseItem.jaql, sort: jaqlSort } as PanelItem['jaql'];
+    if (jaqlSort) {
+      const sortedJaql: PanelItem['jaql'] = { ...baseItem.jaql, sort: jaqlSort };
+      baseItem.jaql = sortedJaql;
+    }
   }
 
   // Format fragments shared by attributes and measures.
@@ -792,6 +836,34 @@ function extractTableChartDataOptions(
 }
 
 /**
+ * Checks that a pivot `rows` or `columns` item is a dimension.
+ *
+ * @param dataColumn - The styled data column made from a `rows` or `columns` panel item.
+ * @returns The data column, as a dimension column.
+ * @throws TranslatableError `errors.unsupportedDimensionalElement` when the item is a measure.
+ */
+function toPivotDimensionColumn(dataColumn: StyledColumn | StyledMeasureColumn): StyledColumn {
+  if (isStyledMeasureColumn(dataColumn)) {
+    throw new TranslatableError(UNSUPPORTED_DIMENSIONAL_ELEMENT_ERROR);
+  }
+  return dataColumn;
+}
+
+/**
+ * Checks that a pivot `values` item is a measure.
+ *
+ * @param dataColumn - The styled data column made from a `values` panel item.
+ * @returns The data column, as a measure column.
+ * @throws TranslatableError `errors.unsupportedDimensionalElement` when the item is not a measure.
+ */
+function toPivotMeasureColumn(dataColumn: StyledColumn | StyledMeasureColumn): StyledMeasureColumn {
+  if (!isStyledMeasureColumn(dataColumn)) {
+    throw new TranslatableError(UNSUPPORTED_DIMENSIONAL_ELEMENT_ERROR);
+  }
+  return dataColumn;
+}
+
+/**
  * Translate JAQL of rows, columns, and values of a pivot table into columns of a regular table.
  * Essentially, columns are treated as rows.
  *
@@ -809,7 +881,9 @@ function extractPivotTableChartDataOptions(
   const valuesFieldIndexesMapping: Record<number, number> = {};
 
   // process columns
-  const columns = createColumnsFromPanelItems(panels, 'columns', paletteColors);
+  const columns = processPanelItems(panels, 'columns', (item) =>
+    toPivotDimensionColumn(createDataColumn(item, paletteColors)),
+  );
 
   // process values
   const values = processPanelItems(panels, 'values', (item, index) => {
@@ -831,7 +905,7 @@ function extractPivotTableChartDataOptions(
       delete item.format.color;
     }
 
-    const dataColumn = createDataColumn(item, paletteColors);
+    const dataColumn = toPivotMeasureColumn(createDataColumn(item, paletteColors));
 
     // By default, we provide defaultColor from palette for conditional coloring, but it's not needed in the case of pivot table
     if (typeof dataColumn.color !== 'string' && dataColumn.color?.type === 'conditional') {
@@ -846,7 +920,7 @@ function extractPivotTableChartDataOptions(
     const isLastRow = index === items.length - 1;
     let { sortDetails } = item?.jaql as PivotJaql;
 
-    const row = createDataColumn(item, paletteColors);
+    const row = toPivotDimensionColumn(createDataColumn(item, paletteColors));
     // remove attribute inner sorting
     if (row.column && MetadataTypes.isAttribute(row.column)) {
       row.column = row.column.sort(Sort.None);
@@ -873,7 +947,7 @@ function extractPivotTableChartDataOptions(
     return row;
   });
 
-  return {
+  const pivotDataOptions: PivotTableDataOptions = {
     rows,
     columns,
     values,
@@ -881,7 +955,9 @@ function extractPivotTableChartDataOptions(
       rows: style.rowsGrandTotal,
       columns: style.columnsGrandTotal,
     },
-  } as PivotTableDataOptions;
+  };
+
+  return pivotDataOptions;
 }
 
 /**

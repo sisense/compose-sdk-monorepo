@@ -34,6 +34,7 @@ package needs a minimum Fusion version:
 | `@sisense/sdk-assistant` | `@sisense/sdk-assistant-internal` | Minimum Fusion |
 | ------------------------ | --------------------------------- | -------------- |
 | `2.42.0`                 | `0.58.3`                          | `2026.4.2`     |
+| `2.43.0`                 | `0.60.0`                          | `2026.4.2`     |
 
 The package checks the Fusion version when it loads the app settings. On an older Fusion version,
 `Assistant` shows that the AI Assistant is not available, with the version it needs and the current

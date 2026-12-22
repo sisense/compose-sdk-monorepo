@@ -1190,8 +1190,9 @@ describe('utils for widget data options translation', () => {
             name: 'values',
             items: [
               {
+                // a pivot value is a measure; a dimension there throws (see below)
                 jaql: {
-                  ...jaqlMock.cost,
+                  ...jaqlMock.costAggregated,
                   sort: undefined,
                 },
               },
@@ -1209,6 +1210,40 @@ describe('utils for widget data options translation', () => {
         verifyColumn(defined(rows, 'rows')[0], panels[0].items[0]);
         verifyColumn(defined(columns, 'columns')[0], panels[1].items[0]);
         verifyColumn(defined(values, 'values')[0], panels[2].items[0]);
+      });
+
+      it('should throw for a pivot table with a measure in columns', () => {
+        const panels: Panel[] = [
+          { name: 'rows', items: [{ jaql: jaqlMock.category }] },
+          { name: 'columns', items: [{ jaql: jaqlMock.costAggregated }] },
+          { name: 'values', items: [{ jaql: jaqlMock.costAggregated }] },
+        ];
+
+        expect(() => extractDataOptions('pivot2', panels, {})).toThrow(
+          'errors.unsupportedDimensionalElement',
+        );
+      });
+
+      it('should throw for a pivot table with a dimension in values', () => {
+        const panels: Panel[] = [
+          { name: 'rows', items: [{ jaql: jaqlMock.category }] },
+          { name: 'values', items: [{ jaql: jaqlMock.cost }] },
+        ];
+
+        expect(() => extractDataOptions('pivot2', panels, {})).toThrow(
+          'errors.unsupportedDimensionalElement',
+        );
+      });
+
+      it('should throw for a pivot table with a measure in rows', () => {
+        const panels: Panel[] = [
+          { name: 'rows', items: [{ jaql: jaqlMock.costAggregated }] },
+          { name: 'values', items: [{ jaql: jaqlMock.costAggregated }] },
+        ];
+
+        expect(() => extractDataOptions('pivot2', panels, {})).toThrow(
+          'errors.unsupportedDimensionalElement',
+        );
       });
     });
   });
@@ -1419,6 +1454,25 @@ describe('utils for widget data options translation', () => {
         abbreviations: { k: true, m: false, b: false, t: false },
         decimals: 'auto',
       });
+    });
+
+    it('keeps uniform and conditional data bars colors and drops a range one', () => {
+      const measureItem = (colorSecond: NonNullable<PanelItem['format']>['colorSecond']) =>
+        createDataColumn({ jaql: jaqlMock.costAggregated, format: { colorSecond } });
+
+      expect(measureItem({ type: 'color', color: '#00ff00' })).toMatchObject({
+        dataBarsColor: { type: 'uniform', color: '#00ff00' },
+      });
+      expect(
+        measureItem({
+          type: 'condition',
+          conditions: [{ color: '#ff0000', expression: '1', operator: '>' }],
+        }),
+      ).toMatchObject({ dataBarsColor: { type: 'conditional' } });
+      // pivot data bars draw nothing for a range color, so it is not kept
+      expect(
+        measureItem({ type: 'range', steps: 3, rangeMode: 'auto', min: '#000000', max: '#ffffff' }),
+      ).not.toHaveProperty('dataBarsColor');
     });
 
     it('does not write sort when sortType is sortNone', () => {

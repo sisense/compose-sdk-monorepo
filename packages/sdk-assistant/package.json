@@ -11,7 +11,7 @@
     "Sisense",
     "Compose SDK"
   ],
-  "version": "2.42.0",
+  "version": "2.43.0",
   "type": "module",
   "exports": {
     ".": {
@@ -41,8 +41,8 @@
     "public-api-check": "node ./scripts/public-api-check.cjs"
   },
   "dependencies": {
-    "@sisense/sdk-assistant-internal": "0.58.3",
-    "zod": "^4.1.8"
+    "@sisense/sdk-assistant-internal": "0.60.0",
+    "zod": "^4.2.0"
   },
   "devDependencies": {
     "@sisense/sdk-common": "workspace:^",

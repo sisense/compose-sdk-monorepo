@@ -150,11 +150,11 @@ function extractCartesianChartAxisOptions(
   widgetStyle: CartesianWidgetStyle,
   panels: Panel[],
 ): AxisStyleOptions {
-  const axisOptions = {
+  const axisOptions: AxisStyleOptions = {
     xAxis: extractAxisStyleOptions(widgetStyle.xAxis),
     yAxis: extractAxisStyleOptions(widgetStyle.yAxis),
     y2Axis: extractAxisStyleOptions(widgetStyle.y2Axis),
-  } as AxisStyleOptions;
+  };
   const widgetTypesWithXAxis: FusionWidgetType[] = ['chart/line', 'chart/area'];
   const xAxesRelatedPanelName = widgetTypesWithXAxis.includes(widgetType) ? 'x-axis' : 'categories';
   const xAxesRelatedPanelItems = getEnabledPanelItems(panels, xAxesRelatedPanelName);
@@ -168,14 +168,14 @@ function extractCartesianChartAxisOptions(
     axisOptions.xAxis = {
       ...axisOptions.xAxis,
       title: {
-        enabled: x2Title?.enabled,
+        enabled: x2Title?.enabled ?? false,
         text: x2Title?.text,
       },
       x2Title: {
-        enabled: title?.enabled,
+        enabled: title?.enabled ?? false,
         text: title?.text,
       },
-    } as AxisLabel;
+    };
   }
 
   const hasXAxisTitleText = isString(axisOptions.xAxis?.title?.text);
@@ -185,9 +185,10 @@ function extractCartesianChartAxisOptions(
       ...axisOptions.xAxis,
       title: {
         ...axisOptions.xAxis?.title,
+        enabled: axisOptions.xAxis?.title?.enabled ?? false,
         text: xAxisRelatedPanelItem.jaql.title,
       },
-    } as AxisLabel;
+    };
   }
 
   const hasX2AxisTitleText = isString(axisOptions.xAxis?.x2Title?.text);
@@ -197,9 +198,10 @@ function extractCartesianChartAxisOptions(
       ...axisOptions.xAxis,
       x2Title: {
         ...axisOptions.xAxis?.x2Title,
+        enabled: axisOptions.xAxis?.x2Title?.enabled ?? false,
         text: x2AxisRelatedPanelItem.jaql.title,
       },
-    } as AxisLabel;
+    };
   }
   const hasYAxisTitleText = isString(axisOptions.yAxis?.title?.text);
   const yAxisRelatedPanelItems = yAxesRelatedPanelItems.filter((item) => !item.y2);
@@ -208,9 +210,10 @@ function extractCartesianChartAxisOptions(
       ...axisOptions.yAxis,
       title: {
         ...axisOptions.yAxis?.title,
+        enabled: axisOptions.yAxis?.title?.enabled ?? false,
         text: yAxisRelatedPanelItems[0].jaql.title,
       },
-    } as AxisLabel;
+    };
   }
 
   const hasY2AxisTitleText = isString(axisOptions.y2Axis?.title?.text);
@@ -220,9 +223,10 @@ function extractCartesianChartAxisOptions(
       ...axisOptions.y2Axis,
       title: {
         ...axisOptions.y2Axis?.title,
+        enabled: axisOptions.y2Axis?.title?.enabled ?? false,
         text: y2AxisRelatedPanelItems[0].jaql.title,
       },
-    } as AxisLabel;
+    };
   }
 
   return axisOptions;
@@ -242,10 +246,10 @@ function extractPolarChartAxisOptions(
   widgetStyle: PolarWidgetStyle,
   panels: Panel[],
 ): AxisStyleOptions {
-  const axisOptions = {
+  const axisOptions: AxisStyleOptions = {
     xAxis: extractAxisStyleOptions(widgetStyle.categories),
     yAxis: extractAxisStyleOptions(widgetStyle.axis),
-  } as AxisStyleOptions;
+  };
   const xAxisRelatedPanelItem = getEnabledPanelItems(panels, 'categories')[0];
 
   const hasXAxisTitleText = isString(axisOptions.xAxis?.title?.text);
@@ -254,9 +258,10 @@ function extractPolarChartAxisOptions(
       ...axisOptions.xAxis,
       title: {
         ...axisOptions.xAxis?.title,
+        enabled: axisOptions.xAxis?.title?.enabled ?? false,
         text: xAxisRelatedPanelItem.jaql.title,
       },
-    } as AxisLabel;
+    };
   }
 
   axisOptions.yAxis = {
@@ -273,10 +278,10 @@ function extractScatterChartAxisOptions(
   widgetStyle: ScatterWidgetStyle,
   panels: Panel[],
 ): AxisStyleOptions {
-  const axisOptions = {
+  const axisOptions: AxisStyleOptions = {
     xAxis: extractAxisStyleOptions(widgetStyle.xAxis),
     yAxis: extractAxisStyleOptions(widgetStyle.yAxis),
-  } as AxisStyleOptions;
+  };
   const xAxisRelatedPanelItem = getEnabledPanelItems(panels, 'x-axis')[0];
   const yAxisRelatedPanelItems = getEnabledPanelItems(panels, 'y-axis')[0];
 
@@ -286,9 +291,10 @@ function extractScatterChartAxisOptions(
       ...axisOptions.xAxis,
       title: {
         ...axisOptions.xAxis?.title,
+        enabled: axisOptions.xAxis?.title?.enabled ?? false,
         text: xAxisRelatedPanelItem.jaql.title,
       },
-    } as AxisLabel;
+    };
   }
 
   const hasYAxisTitleText = isString(axisOptions.yAxis?.title?.text);
@@ -297,9 +303,10 @@ function extractScatterChartAxisOptions(
       ...axisOptions.yAxis,
       title: {
         ...axisOptions.yAxis?.title,
+        enabled: axisOptions.yAxis?.title?.enabled ?? false,
         text: yAxisRelatedPanelItems.jaql.title,
       },
-    } as AxisLabel;
+    };
   }
 
   return axisOptions;
@@ -319,10 +326,10 @@ function extractBoxplotChartAxisOptions(
   widgetStyle: BoxplotWidgetStyle,
   panels: Panel[],
 ): AxisStyleOptions {
-  const axisOptions = {
+  const axisOptions: AxisStyleOptions = {
     xAxis: extractAxisStyleOptions(widgetStyle.xAxis),
     yAxis: extractAxisStyleOptions(widgetStyle.yAxis),
-  } as AxisStyleOptions;
+  };
   const xAxisRelatedPanelItem = getEnabledPanelItems(panels, 'category')[0];
   const yAxisRelatedPanelItem = getEnabledPanelItems(panels, 'value')[0];
 
@@ -332,9 +339,10 @@ function extractBoxplotChartAxisOptions(
       ...axisOptions.xAxis,
       title: {
         ...axisOptions.xAxis?.title,
+        enabled: axisOptions.xAxis?.title?.enabled ?? false,
         text: xAxisRelatedPanelItem.jaql.title,
       },
-    } as AxisLabel;
+    };
   }
 
   const hasYAxisTitleText = isString(axisOptions.yAxis?.title?.text);
@@ -343,9 +351,10 @@ function extractBoxplotChartAxisOptions(
       ...axisOptions.yAxis,
       title: {
         ...axisOptions.yAxis?.title,
+        enabled: axisOptions.yAxis?.title?.enabled ?? false,
         text: yAxisRelatedPanelItem.jaql.title,
       },
-    } as AxisLabel;
+    };
   }
 
   return axisOptions;
@@ -510,19 +519,31 @@ function extractDataLimitsOptions(
   return {};
 }
 
+const LINE_WIDTH_PRESETS: readonly string[] = [
+  'thin',
+  'bold',
+  'thick',
+] satisfies LineWidth['width'][];
+
+function isLineWidthPreset(value: string): value is LineWidth['width'] {
+  return LINE_WIDTH_PRESETS.includes(value);
+}
+
 /**
  * Helper function to extract line width options from WidgetDto.
  *
  * @param widgetStyle - Fusion cartesian widget style.
- * @returns `lineWidth` with the Fusion width preset, or an empty object when the style has no
- * `lineWidth`.
+ * @returns `lineWidth` with the Fusion width preset (`'thin'` when the Fusion width is not one of
+ * the presets), or an empty object when the style has no `lineWidth`.
  */
 function extractLineWidthOptions(
   widgetStyle: CartesianWidgetStyle,
 ): Pick<LineStyleOptions, 'lineWidth'> {
   if (widgetStyle.lineWidth) {
     const { width } = widgetStyle.lineWidth;
-    return { lineWidth: { width } as LineWidth };
+    // Intentionally normalize an unknown width to 'thin' (1px). Passed through as is, line and area
+    // charts would draw it at the Highcharts default (2px).
+    return { lineWidth: { width: isLineWidthPreset(width) ? width : 'thin' } };
   }
 
   return {};
@@ -613,12 +634,44 @@ function extractLineDashOptions(widgetStyle: CartesianWidgetStyle): Pick<LineSty
   return {};
 }
 
+function isMarkerSize(value: number | string): value is NonNullable<Markers['size']> {
+  return value === 'small' || value === 'large';
+}
+
+function isMarkerFill(value: string): value is NonNullable<Markers['fill']> {
+  return value === 'filled' || value === 'hollow';
+}
+
+/**
+ * Maps a Fusion marker size to the CSDK preset. The renderer draws any size other than `'small'`
+ * as large, so an unknown defined size becomes `'large'`; an undefined size stays undefined.
+ *
+ * @param size - Fusion `markers.size`, if any.
+ * @returns The CSDK marker size, or `undefined` when the Fusion style has none.
+ */
+function toMarkerSize(size: number | string | undefined): Markers['size'] {
+  if (size === undefined) return undefined;
+  return isMarkerSize(size) ? size : 'large';
+}
+
+/**
+ * Maps a Fusion marker fill to the CSDK preset. The renderer draws any fill other than `'filled'`
+ * as hollow, so an unknown defined fill becomes `'hollow'`; an undefined fill stays undefined.
+ *
+ * @param fill - Fusion `markers.fill`, if any.
+ * @returns The CSDK marker fill, or `undefined` when the Fusion style has none.
+ */
+function toMarkerFill(fill: string | undefined): Markers['fill'] {
+  if (fill === undefined) return undefined;
+  return isMarkerFill(fill) ? fill : 'hollow';
+}
+
 /**
  * Helper function to extract markers options from WidgetDto.
  *
  * @param widgetStyle - Fusion cartesian widget style.
- * @returns `markers` with `enabled`, `size` and `fill`, or an empty object when the style has no
- * markers.
+ * @returns `markers` with `enabled`, `size` and `fill` (an unknown size becomes `'large'`, an
+ * unknown fill `'hollow'`), or an empty object when the style has no markers.
  */
 function extractMarkersOptions(
   widgetStyle: CartesianWidgetStyle,
@@ -628,9 +681,9 @@ function extractMarkersOptions(
     return {
       markers: {
         enabled,
-        size,
-        fill,
-      } as Markers,
+        size: toMarkerSize(size),
+        fill: toMarkerFill(fill),
+      },
     };
   }
 
@@ -944,8 +997,11 @@ function extractPieChartStyleOptions(
 /**
  * Builds the subtype-specific part of indicator style options from a Fusion indicator widget.
  *
- * A gauge gets the Fusion skin as a number. Any other indicator becomes numeric: `numericBar`
- * when the Fusion style subtype is `bar`, else `numericSimple` with the Fusion skin.
+ * A gauge gets skin `2` when the Fusion skin is `2`, else skin `1`. Any other indicator becomes
+ * `indicator/numeric`: `numericBar` when the Fusion style subtype is `bar`, else `numericSimple`
+ * with skin `'vertical'` when the Fusion skin is `'vertical'` or missing, else `'horizontal'` (Fusion's
+ * `'1'` / `'2'` keep the value and the title on one row, but the horizontal layout fits the title
+ * beside the value, which the old path did not).
  *
  * @param widgetSubtype - Fusion widget subtype, mapped to the CSDK indicator subtype.
  * @param widgetStyle - Fusion indicator widget style.
@@ -954,26 +1010,34 @@ function extractPieChartStyleOptions(
 export const getIndicatorTypeSpecificOptions = (
   widgetSubtype: WidgetSubtype,
   widgetStyle: IndicatorWidgetStyle,
-) => {
+):
+  | GaugeIndicatorStyleOptions
+  | NumericBarIndicatorStyleOptions
+  | NumericSimpleIndicatorStyleOptions => {
   const chartSubtype = getChartSubtype(widgetSubtype);
 
   if (chartSubtype === 'indicator/gauge') {
     return {
       subtype: chartSubtype,
-      skin: +widgetStyle.skin,
-    } as GaugeIndicatorStyleOptions;
+      // gauge rendering only distinguishes skin 2 from every other skin
+      skin: +widgetStyle.skin === 2 ? 2 : 1,
+    };
   } else {
     if (widgetStyle.subtype === 'bar') {
       return {
-        subtype: chartSubtype,
+        subtype: 'indicator/numeric',
         numericSubtype: 'numericBar',
-      } as NumericBarIndicatorStyleOptions;
+      };
     } else {
       return {
-        subtype: chartSubtype,
+        subtype: 'indicator/numeric',
         numericSubtype: 'numericSimple',
-        skin: widgetStyle.skin,
-      } as NumericSimpleIndicatorStyleOptions;
+        // Fusion numeric skins '1' / '2' have no CSDK equivalent, so they become 'horizontal': the value and
+        // the title stay on one row, but the renderer's horizontal path differs slightly (the title width is
+        // reduced by the value width, and the title is skipped when the value is truncated).
+        // A missing skin falls back to 'vertical' as before.
+        skin: !widgetStyle.skin || widgetStyle.skin === 'vertical' ? 'vertical' : 'horizontal',
+      };
     }
   }
 };

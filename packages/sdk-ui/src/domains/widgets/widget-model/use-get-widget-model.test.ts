@@ -99,6 +99,48 @@ describe('useGetWidgetModel', () => {
     });
   });
 
+  it('should return the full loading, success and error state shapes, with the widget key', async () => {
+    const widgetModel = widgetModelTranslator.fromWidgetDto(widgetDtoMock);
+    getWidgetModelMock.mockResolvedValueOnce(widgetModel);
+    const params = { dashboardOid: dashboardMock.oid, widgetOid: widgetDtoMock.oid };
+
+    const { result } = renderHook(() => useGetWidgetModel(params));
+
+    expect(result.current).toStrictEqual({
+      isLoading: true,
+      isError: false,
+      isSuccess: false,
+      error: undefined,
+      status: 'loading',
+      widget: undefined,
+    });
+    await waitFor(() => {
+      expect(result.current).toStrictEqual({
+        isLoading: false,
+        isError: false,
+        isSuccess: true,
+        error: undefined,
+        status: 'success',
+        widget: widgetModel,
+      });
+    });
+
+    const mockError = new Error('Widget fetch error');
+    getWidgetModelMock.mockRejectedValueOnce(mockError);
+    const { result: errorResult } = renderHook(() => useGetWidgetModel({ ...params }));
+
+    await waitFor(() => {
+      expect(errorResult.current).toStrictEqual({
+        isLoading: false,
+        isError: true,
+        isSuccess: false,
+        error: mockError,
+        status: 'error',
+        widget: undefined,
+      });
+    });
+  });
+
   it('should send tracking for the first execution', async () => {
     const widgetModel = widgetModelTranslator.fromWidgetDto(widgetDtoMock);
     getWidgetModelMock.mockResolvedValue(widgetModel);

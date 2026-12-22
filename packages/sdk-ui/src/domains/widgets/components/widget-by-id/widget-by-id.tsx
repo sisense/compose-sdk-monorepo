@@ -32,26 +32,28 @@ import { useScrollerLocationSave } from './use-scroller-location-save';
 function withNavigatorScrollSave(
   onScrollerChange: (min: number, max: number) => void,
 ): (widgetProps: WidgetProps) => WidgetProps {
-  return (widgetProps: WidgetProps) => {
-    if (!('styleOptions' in widgetProps) || !widgetProps.styleOptions) {
+  // Generic so the merged props keep the variant they came in as. It does not check that the
+  // styleOptions fit that variant; the loaded widget decides which variant it is.
+  return <P extends WidgetProps>(widgetProps: P): P => {
+    const props: WidgetProps = widgetProps;
+    if (!('styleOptions' in props) || !props.styleOptions) {
       return widgetProps;
     }
-    const { styleOptions } = widgetProps as {
-      styleOptions: { navigator?: { enabled?: boolean } } & WidgetProps['styleOptions'];
-    };
+    const styleOptions: { navigator?: { enabled?: boolean } } & WidgetProps['styleOptions'] =
+      props.styleOptions;
     if (!styleOptions.navigator) {
       return widgetProps;
     }
     return {
       ...widgetProps,
       styleOptions: {
-        ...widgetProps.styleOptions,
+        ...styleOptions,
         navigator: {
           ...styleOptions.navigator,
           onScrollerChange,
         },
       },
-    } as WidgetProps;
+    };
   };
 }
 
@@ -315,17 +317,20 @@ function withHighlightsFromProps(
 function withDrilldownOptionsFromProps(
   drilldownOptions?: DrilldownOptions | PivotTableDrilldownOptions,
 ): WidgetPropsTransformer {
-  return (widgetProps: WidgetProps) => {
-    if (!drilldownOptions || !('drilldownOptions' in widgetProps)) {
+  // Generic so the merged props keep the variant they came in as. It does not check that the
+  // drilldown options fit that variant (pivot vs. chart); the loaded widget decides which it is.
+  return <P extends WidgetProps>(widgetProps: P): P => {
+    const props: WidgetProps = widgetProps;
+    if (!drilldownOptions || !('drilldownOptions' in props)) {
       return widgetProps;
     }
     return {
       ...widgetProps,
       drilldownOptions: {
-        ...widgetProps.drilldownOptions,
+        ...props.drilldownOptions,
         ...drilldownOptions,
       },
-    } as WidgetProps;
+    };
   };
 }
 
@@ -338,17 +343,20 @@ function withDrilldownOptionsFromProps(
 function withStyleOptionsFromProps(
   styleOptions?: WidgetProps['styleOptions'],
 ): WidgetPropsTransformer {
-  return (widgetProps: WidgetProps) => {
-    if (!styleOptions || !('styleOptions' in widgetProps)) {
+  // Generic so the merged props keep the variant they came in as. It does not check that the
+  // style options fit that variant; the loaded widget decides which variant it is.
+  return <P extends WidgetProps>(widgetProps: P): P => {
+    const props: WidgetProps = widgetProps;
+    if (!styleOptions || !('styleOptions' in props)) {
       return widgetProps;
     }
     return {
       ...widgetProps,
       styleOptions: {
-        ...widgetProps.styleOptions,
+        ...props.styleOptions,
         ...styleOptions,
       },
-    } as WidgetProps;
+    };
   };
 }
 

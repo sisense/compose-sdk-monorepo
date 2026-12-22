@@ -116,6 +116,31 @@ export function getDashboardFilters(
     });
 }
 
+const JAQL_LEVELS: ReadonlyArray<string | undefined> = [
+  'years',
+  'quarters',
+  'months',
+  'weeks',
+  'minutes',
+  'days',
+] satisfies BaseJaql['level'][];
+
+function isJaqlLevel(level: string | undefined): level is BaseJaql['level'] {
+  return JAQL_LEVELS.includes(level);
+}
+
+/**
+ * Reads the `level` of a background filter as a JAQL `level`. Every JAQL `level` value passes
+ * through; a value that is not one (JAQL keeps finer granularities in `dateTimeLevel`) is
+ * dropped, the same as a background filter without a level.
+ *
+ * @param level - The background filter's `level`, if any.
+ * @returns The JAQL level, or `undefined`.
+ */
+function toJaqlLevel(level: string | undefined): BaseJaql['level'] {
+  return isJaqlLevel(level) ? level : undefined;
+}
+
 /**
  * Retrieves the dashboard background filters.
  *
@@ -130,7 +155,7 @@ export function getDashboardBackgroundFilters(
   splitCascadingDashboardFilters(dashboardFilters).forEach(({ jaql, instanceid }) => {
     const { backgroundFilter } = extractFilterModelFromJaql(jaql);
     if (backgroundFilter) {
-      dashboardBackgroundFilters.push({
+      const backgroundFilterDto: FilterDto = {
         /* Its parent's identity, so a consumer that drops a particular filter drops the
            background hanging off it too. A FilterWidget excludes its own linked filter from its
            member query — self-filtering would pin the dropdown to the selection it just made —
@@ -140,10 +165,11 @@ export function getDashboardBackgroundFilters(
           ...jaql,
           filter: backgroundFilter,
           ...(jaql.datatype === 'datetime' && {
-            level: (backgroundFilter as BackgroundFilterJaql).level,
+            level: toJaqlLevel((backgroundFilter as BackgroundFilterJaql).level),
           }),
         },
-      } as FilterDto);
+      };
+      dashboardBackgroundFilters.push(backgroundFilterDto);
     }
   });
 

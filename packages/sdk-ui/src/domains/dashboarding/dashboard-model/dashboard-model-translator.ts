@@ -3,9 +3,13 @@ import { convertDataSource } from '@sisense/sdk-data';
 
 import type { DashboardProps } from '@/domains/dashboarding/index.js';
 import { withNarrativeDashboardId } from '@/domains/narrative/core/with-narrative-dashboard-id.js';
+import { UNSUPPORTED_DIMENSIONAL_ELEMENT_ERROR } from '@/domains/widgets/components/widget-by-id/translate-widget-data-options.js';
+import type { WidgetDto } from '@/domains/widgets/components/widget-by-id/types.js';
+import type { WidgetModel } from '@/domains/widgets/widget-model';
 import { widgetModelTranslator } from '@/domains/widgets/widget-model';
 import type { DashboardDto } from '@/infra/api/types/dashboard-dto.js';
 import type { AppSettings } from '@/infra/app/settings/settings.js';
+import { TranslatableError } from '@/infra/translation/translatable-error.js';
 import type { CompleteThemeSettingsInternal } from '@/types.js';
 
 import { asPermissionDerivedConfig } from './as-permission-derived-config.js';
@@ -72,6 +76,35 @@ export function toDashboardProps(dashboardModel: DashboardModel): DashboardProps
 }
 
 /**
+ * Translates one widget of a dashboard. A pivot with an item in the wrong panel (a measure in
+ * `rows` or `columns`, a non-measure in `values`) is left out with a console warning, so it fails
+ * only its own cell and not the whole dashboard. Any other error still fails the dashboard.
+ *
+ * @param widgetDto - The widget DTO to translate.
+ * @param themeSettings - Optional theme settings.
+ * @param appSettings - Optional application settings.
+ * @returns The widget model, or no widget when the pivot cannot be translated.
+ */
+function fromWidgetDtoOrSkip(
+  widgetDto: WidgetDto,
+  themeSettings?: CompleteThemeSettingsInternal,
+  appSettings?: AppSettings,
+): WidgetModel[] {
+  try {
+    return [widgetModelTranslator.fromWidgetDto(widgetDto, themeSettings, appSettings)];
+  } catch (error) {
+    if (
+      !(error instanceof TranslatableError) ||
+      error.key !== UNSUPPORTED_DIMENSIONAL_ELEMENT_ERROR
+    ) {
+      throw error;
+    }
+    console.warn(`Widget "${widgetDto.oid}" is left out of the dashboard: ${error.message}`);
+    return [];
+  }
+}
+
+/**
  * Creates a new dashboard model from a dashboard DTO.
  *
  * @param dashboardDto - The dashboard DTO to be converted to a dashboard model.
@@ -112,8 +145,8 @@ export function fromDashboardDto(
       }
     : themeSettings;
   const widgets =
-    widgetDtoList?.map((widgetDto) =>
-      widgetModelTranslator.fromWidgetDto(widgetDto, mergedThemeSettings, appSettings),
+    widgetDtoList?.flatMap((widgetDto) =>
+      fromWidgetDtoOrSkip(widgetDto, mergedThemeSettings, appSettings),
     ) || [];
   const widgetsPanelLayout = layoutDto ? translateLayout(layoutDto) : { columns: [] };
   const filters = extractDashboardFilters(filterDtoList || [], filterRelationsDtoOptions);

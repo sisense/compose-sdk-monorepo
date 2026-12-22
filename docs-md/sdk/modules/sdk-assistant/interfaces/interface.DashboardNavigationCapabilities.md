@@ -18,6 +18,23 @@ clicks runs at once, or, during a reply, once the reply has ended.
 
 ## Properties
 
+### openAnalyticsHome
+
+> **openAnalyticsHome**?: () => `Promise`\< [`NavigationResult`](interface.NavigationResult.md) \>
+
+Show the Analytics home page in the host: the page listing the user's
+dashboards. The host decides on routing, unsaved changes and policy; it
+may refuse with `accepted: false`. Reject to report a failure.
+
+Provide it on the same pages as `openDashboardById`: whenever the page
+can show the Analytics home, including pages that show no dashboard.
+
+#### Returns
+
+`Promise`\< [`NavigationResult`](interface.NavigationResult.md) \>
+
+***
+
 ### openDashboardById
 
 > **openDashboardById**?: (`target`) => `Promise`\< [`NavigationResult`](interface.NavigationResult.md) \>

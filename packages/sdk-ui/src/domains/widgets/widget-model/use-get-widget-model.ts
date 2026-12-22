@@ -282,9 +282,33 @@ export function useGetWidgetModelInternal(params: GetWidgetModelParams): WidgetM
  * @returns The same state with the loaded model under `widget` instead of `data`.
  */
 function translateToWidgetResponse(dataState: DataState<WidgetModel>): WidgetModelState {
-  const { data, ...rest } = dataState;
-  return {
-    ...rest,
-    widget: data,
-  } as WidgetModelState;
+  switch (dataState.status) {
+    case 'loading':
+      return {
+        isLoading: true,
+        isError: false,
+        isSuccess: false,
+        error: undefined,
+        status: 'loading',
+        widget: dataState.data,
+      };
+    case 'error':
+      return {
+        isLoading: false,
+        isError: true,
+        isSuccess: false,
+        error: dataState.error,
+        status: 'error',
+        widget: undefined,
+      };
+    case 'success':
+      return {
+        isLoading: false,
+        isError: false,
+        isSuccess: true,
+        error: undefined,
+        status: 'success',
+        widget: dataState.data,
+      };
+  }
 }

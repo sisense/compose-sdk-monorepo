@@ -9651,9 +9651,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@sisense/sdk-ai-core@npm:^0.99.0":
-  version: 0.99.0
-  resolution: "@sisense/sdk-ai-core@npm:0.99.0"
+"@sisense/sdk-ai-core@npm:^0.125.0":
+  version: 0.125.0
+  resolution: "@sisense/sdk-ai-core@npm:0.125.0"
   dependencies:
     "@ai-sdk/openai": ^4.0.78
     "@faker-js/faker": ^10.6.0
@@ -9667,23 +9667,32 @@ __metadata:
     tslib: ^2.8.1
     yaml: ^2.9.0
   peerDependencies:
-    "@sisense/sdk-data": ^2.42.0
-    "@sisense/sdk-query-client": ^2.42.0
-    "@sisense/sdk-rest-client": ^2.42.0
-    "@sisense/sdk-ui": ^2.42.0
-    zod: ^4.0.0
+    "@ai-sdk/amazon-bedrock": ^5.0.155
+    "@sisense/sdk-data": ^2.43.0
+    "@sisense/sdk-query-client": ^2.43.0
+    "@sisense/sdk-rest-client": ^2.43.0
+    "@sisense/sdk-ui": ^2.43.0
+    msw: ^2.14.0
+    vitest: ">=4.1.0"
+    zod: ^4.2.0
   peerDependenciesMeta:
+    "@ai-sdk/amazon-bedrock":
+      optional: true
     "@sisense/sdk-ui":
       optional: false
+    msw:
+      optional: true
+    vitest:
+      optional: true
     zod:
       optional: false
-  checksum: a59a3733bf71220526556039213642146aac75c0f61238611f5ab8f63967063c2dd9db28fcdacbaa2a4b95e74beb53fc4e9d369fdbec666f9c861d1bfeb605b1
+  checksum: 973b74f5305974092948ea8579e43aa3953eed745a3a2492394dc52ede5e4e03362b31f3ad7d978d4e78ff5d169dde92b69b1ab597d86a8dd8551657c5c16d0d
   languageName: node
   linkType: hard
 
-"@sisense/sdk-assistant-internal@npm:0.58.3":
-  version: 0.58.3
-  resolution: "@sisense/sdk-assistant-internal@npm:0.58.3"
+"@sisense/sdk-assistant-internal@npm:0.60.0":
+  version: 0.60.0
+  resolution: "@sisense/sdk-assistant-internal@npm:0.60.0"
   dependencies:
     "@ai-sdk/react": ^4.0.119
     "@dagrejs/dagre": ^3.0.0
@@ -9704,7 +9713,7 @@ __metadata:
     "@radix-ui/react-tabs": ^1.1.13
     "@radix-ui/react-toggle": ^1.1.10
     "@radix-ui/react-tooltip": ^1.2.8
-    "@sisense/sdk-ai-core": ^0.99.0
+    "@sisense/sdk-ai-core": ^0.125.0
     "@tanstack/react-query": ^5.100.14
     "@tanstack/react-router": 1.170.38
     "@tanstack/react-router-devtools": 1.167.2
@@ -9737,16 +9746,16 @@ __metadata:
     vite-plugin-css-injected-by-js: ^3.5.2
     zustand: ^5.0.14
   peerDependencies:
-    "@sisense/sdk-data": ^2.42.0
-    "@sisense/sdk-rest-client": ^2.42.0
-    "@sisense/sdk-ui": ^2.42.0
+    "@sisense/sdk-data": ^2.43.0
+    "@sisense/sdk-rest-client": ^2.43.0
+    "@sisense/sdk-ui": ^2.43.0
     react: ^18.0.0 || ^19.0.0
     react-dom: ^18.0.0 || ^19.0.0
     zod: ^4.0.0
   peerDependenciesMeta:
     "@sisense/sdk-ui":
       optional: true
-  checksum: e331e776dbc8e76abf40815db5e7906681e0c342d800d9c54fd16575ed94ee08c627d3f22d18d326eec060dd68695a5bb0d2298ed5817ca229c4fd129e853488
+  checksum: 447a601ddba4965efc111a406f455d5f459058c557413f8c7094ba55d013512e413b30b6bdfe00045ebc3d084324aacd6791fc34137a173d47d5e33501e99784
   languageName: node
   linkType: hard
 
@@ -9754,7 +9763,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@sisense/sdk-assistant@workspace:packages/sdk-assistant"
   dependencies:
-    "@sisense/sdk-assistant-internal": 0.58.3
+    "@sisense/sdk-assistant-internal": 0.60.0
     "@sisense/sdk-common": "workspace:^"
     "@sisense/sdk-data": "workspace:^"
     "@sisense/sdk-rest-client": "workspace:^"
@@ -9771,7 +9780,7 @@ __metadata:
     vite: ^5
     vite-plugin-dts: ^5
     vitest: ^4.1.12
-    zod: ^4.1.8
+    zod: ^4.2.0
   peerDependencies:
     "@sisense/sdk-common": "workspace:^"
     "@sisense/sdk-data": "workspace:^"
@@ -36053,7 +36062,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"zod@npm:^4.1.8":
+"zod@npm:^4.2.0":
   version: 4.6.7
   resolution: "zod@npm:4.6.7"
   checksum: 6801f5067dd43204d5ed2b4f2f0d09f891365ecfdd385877901e42f6f6ebf67e8943b385c71eaba53081029dd21f4740f16c91497a06f95195e209bffef92056

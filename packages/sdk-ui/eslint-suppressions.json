@@ -89,36 +89,6 @@
       "count": 1
     }
   },
-  "src/domains/widgets/components/widget-by-id/__mocks__/jaql-mock.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 11
-    }
-  },
-  "src/domains/widgets/components/widget-by-id/translate-dashboard-filters.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "src/domains/widgets/components/widget-by-id/translate-widget-data-options.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
-    }
-  },
-  "src/domains/widgets/components/widget-by-id/translate-widget-style-options/translate-widget-style-options.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 19
-    }
-  },
-  "src/domains/widgets/components/widget-by-id/widget-by-id.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
-    }
-  },
-  "src/domains/widgets/widget-model/use-get-widget-model.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "src/infra/app/settings/settings.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1

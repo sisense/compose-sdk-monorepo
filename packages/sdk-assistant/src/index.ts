@@ -20,6 +20,8 @@ export type {
   AssistantProps,
   AssistantConfig,
   ChartArtifactConfig,
+  StarterPrompt,
+  StarterPromptIcon,
   // Host capabilities
   HostCapabilities,
   DashboardHostCapabilities,

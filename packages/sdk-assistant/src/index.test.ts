@@ -29,6 +29,8 @@ const TYPE_EXPORTS = [
   'OpenWidgetByIdTarget',
   'PulseChange',
   'PulseHostCapabilities',
+  'StarterPrompt',
+  'StarterPromptIcon',
   'WidgetAddedEvent',
   'WidgetHostCapabilities',
 ];

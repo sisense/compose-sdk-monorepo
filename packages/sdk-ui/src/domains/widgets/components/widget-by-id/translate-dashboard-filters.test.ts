@@ -1,4 +1,4 @@
-import type { FilterJaql } from '@sisense/sdk-data';
+import type { BackgroundFilterJaql, FilterJaql } from '@sisense/sdk-data';
 
 import { defined } from '@/__test-helpers__/defined';
 import { sampleHealthcareDashboard } from '@/domains/dashboarding/dashboard-model/__mocks__/sample-healthcare-dashboard.js';
@@ -11,6 +11,7 @@ import type {
 import {
   extractCombinedFilters,
   extractDashboardFiltersForWidget,
+  getDashboardBackgroundFilters,
 } from './translate-dashboard-filters.js';
 import type { Panel, PanelItem, WidgetDto } from './types.js';
 import { WidgetDashboardFilterMode } from './types.js';
@@ -703,6 +704,52 @@ describe('extractDashboardFiltersForWidget', () => {
       expect(filters[0].jaql().jaql.filter).toEqual(dashboardFiltersSplited[0].backgroundFilter);
       expect(filters[1].jaql().jaql.dim).toEqual(dashboardFilter(1).jaql.dim);
       expect(filters[1].jaql().jaql.filter).toEqual(dashboardFiltersSplited[1].backgroundFilter);
+    });
+
+    describe('datetime background filter level', () => {
+      const datetimeFilterWithBackgroundLevel = (level: string | undefined): FilterDto => ({
+        instanceid: 'date-filter',
+        jaql: {
+          dim: '[Commerce.Date (Calendar)]',
+          table: 'Commerce',
+          column: 'Date',
+          datatype: 'datetime',
+          title: 'Date',
+          level: 'years',
+          filter: {
+            members: ['2013-01-01T00:00:00'],
+            // sdk-data types the background `level` as the literal 'string'; Fusion stores a level
+            filter: {
+              members: ['2013-01-01T00:00:00', '2014-01-01T00:00:00'],
+              level,
+            } as BackgroundFilterJaql,
+          },
+        },
+      });
+
+      it.each(['years', 'quarters', 'months', 'weeks', 'days', 'minutes'])(
+        'should take JAQL level "%s" from the background filter',
+        (level) => {
+          const [background] = getDashboardBackgroundFilters([
+            datetimeFilterWithBackgroundLevel(level),
+          ]);
+
+          expect(background.instanceid).toBe('date-filter');
+          expect(background.jaql.level).toBe(level);
+        },
+      );
+
+      it('should drop a background level that is not a JAQL level, as it does an absent one', () => {
+        const [unknownLevel] = getDashboardBackgroundFilters([
+          datetimeFilterWithBackgroundLevel('hours'),
+        ]);
+        const [absentLevel] = getDashboardBackgroundFilters([
+          datetimeFilterWithBackgroundLevel(undefined),
+        ]);
+
+        expect(unknownLevel.jaql).toHaveProperty('level', undefined);
+        expect(absentLevel.jaql).toHaveProperty('level', undefined);
+      });
     });
   });
 });

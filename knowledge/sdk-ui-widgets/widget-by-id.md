@@ -78,6 +78,38 @@ errors.widgetEmptyResponse           'Empty response for widget with oid {{widge
 
 `widget-model-translator.ts` is `packages/sdk-ui/src/domains/widgets/widget-model/widget-model-translator/widget-model-translator.ts`; it owns the orchestration, see [WidgetModel](./widget-model.md).
 
+### DTO values outside the public types
+
+Some Fusion DTO values are looser than the CSDK types they become. The translators map each one to
+the value the renderer already draws it as, with four exceptions: numeric-simple skins `'1'` / `'2'`
+become `horizontal`, which fits the title slightly differently, a pivot with misplaced elements
+throws instead of rendering (a dashboard leaves out only that widget), a cartesian, polar or
+scatter axis title without `enabled` is now hidden, and an unknown `lineWidth.width` is now drawn
+at 1px:
+
+- Axis titles: a title the DTO leaves without `enabled`, including after the two-x-axis swap and
+  the panel-title fallback, gets `enabled: false` (`translate-widget-style-options/translate-widget-style-options.ts#extractCartesianChartAxisOptions`). The cartesian, polar and
+  scatter renderers drew such a title before (Highcharts hides it only on `enabled: false`), so it is now hidden.
+- `lineWidth.width` that is not `thin` / `bold` / `thick` becomes `thin` (`translate-widget-style-options/translate-widget-style-options.ts#extractLineWidthOptions`). This is a render change: the line chart's `convertLineWidthToNumber` returned `undefined` for an unknown preset, so the series fell back to the Highcharts default width, and it is now 1px. A defined
+  `markers.size` other than `small` / `large` becomes `large`, and a defined `markers.fill` other than
+  `filled` / `hollow` becomes `hollow` (`translate-widget-style-options/translate-widget-style-options.ts#extractMarkersOptions`). An undefined size or fill stays undefined, so the save
+  path still writes `small` / `filled`.
+- Indicators (`translate-widget-style-options/translate-widget-style-options.ts#getIndicatorTypeSpecificOptions`): a gauge gets skin `2` when the DTO skin is `2` or `'2'`, else `1`. Every other
+  indicator is `indicator/numeric`; a numeric-simple skin is `vertical` when the DTO skin is
+  `vertical` or missing, else `horizontal`: Fusion also stores `'1'` / `'2'`, which the renderer drew with the
+  value and the title on one row; `horizontal` keeps that row but reduces the title width by the
+  value width and skips the title when the value is truncated.
+- A data bars colour (`format.colorSecond`) that is a range is dropped (`widget-by-id/translate-widget-data-options.ts#toDataBarsColor`); pivot data bars draw only uniform and conditional colours.
+- A pivot with a measure in `rows` or `columns`, or a non-measure in `values`, throws
+  `errors.unsupportedDimensionalElement` (`widget-by-id/translate-widget-data-options.ts#toPivotDimensionColumn`,
+  `widget-by-id/translate-widget-data-options.ts#toPivotMeasureColumn`), as `createPanelItem` does for an element that is neither.
+  A dashboard catches that one error per widget: it leaves the pivot out with a console warning
+  naming the widget, so its cell stays empty and the other widgets load
+  (`dashboard-model/dashboard-model-translator.ts#fromWidgetDtoOrSkip`). `WidgetById` still throws.
+- A datetime background filter's `level` is kept only when it is a JAQL `level` (years, quarters,
+  months, weeks, days, minutes; finer granularities live in `dateTimeLevel`), else it is left out as
+  if absent (`translate-dashboard-filters.ts#toJaqlLevel`).
+
 ### Date mask keys (`translate-widget-data-options.ts`)
 
 A date item's format lives in `format.mask`, keyed by level. Every sdk-ui widget reader goes

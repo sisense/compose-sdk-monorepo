@@ -152,6 +152,39 @@ To react when the Assistant adds a widget to the dashboard, or when its action o
 
 To change how the Assistant behaves, pass `config`. For example, `config: { contextItems: { separators: { enabled: false } } }` hides the labelled line the Assistant draws above a message that refers to other dashboards or widgets than the previous one. See [`AssistantConfig`](../../modules/sdk-assistant/interfaces/interface.AssistantConfig.md).
 
+#### Starter Prompts
+
+Starter prompts are the buttons on the Assistant's welcome screen that start a chat. To add your own, pass `config.starterPrompts`:
+
+```ts
+import type { AssistantConfig } from '@sisense/sdk-assistant';
+
+const config: AssistantConfig = {
+  starterPrompts: {
+    custom: [
+      {
+        label: 'Admissions by division',
+        prompt: 'Show admissions by division as a bar chart',
+        icon: 'chart',
+      },
+      { label: 'Summarize this dashboard', prompt: 'Summarize the main insights of this dashboard' },
+    ],
+    builtIns: 'last',
+    maxVisible: 4,
+  },
+};
+
+// ...
+
+<Assistant config={config} />;
+```
+
+- `custom`: your prompts, in the order shown. `label` is the text of the button and `prompt` is the text sent to the Assistant. `icon` is optional.
+- `builtIns`: where the built-in prompts go: after yours (`'last'`, the default), before yours (`'first'`), or not shown (`'none'`).
+- `maxVisible`: how many prompts are shown, custom and built-in together, from 1 to 10. The default is 5.
+
+See [`StarterPrompt`](../../modules/sdk-assistant/interfaces/interface.StarterPrompt.md) and [`StarterPromptIcon`](../../modules/sdk-assistant/type-aliases/type-alias.StarterPromptIcon.md).
+
 ## Next Steps
 
 To learn more about the Assistant, see the API reference:

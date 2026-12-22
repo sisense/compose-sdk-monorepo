@@ -22,5 +22,6 @@ title: Interfaces
 - [OpenWidgetByIdTarget](interface.OpenWidgetByIdTarget.md) <Badge type="beta" text="Beta" />
 - [PulseChange](interface.PulseChange.md) <Badge type="beta" text="Beta" />
 - [PulseHostCapabilities](interface.PulseHostCapabilities.md) <Badge type="beta" text="Beta" />
+- [StarterPrompt](interface.StarterPrompt.md) <Badge type="beta" text="Beta" />
 - [WidgetAddedEvent](interface.WidgetAddedEvent.md) <Badge type="beta" text="Beta" />
 - [WidgetHostCapabilities](interface.WidgetHostCapabilities.md) <Badge type="beta" text="Beta" />

@@ -35,6 +35,31 @@ describe('Assistant', () => {
     expect(screen.queryByTestId('sdk-assistant-fusion-unavailable')).not.toBeInTheDocument();
   });
 
+  it("shows the host's starter prompts on the welcome screen", async () => {
+    stubSisenseServer('L2026.4.2.100');
+    render(
+      <SisenseContextProvider url="https://example.com" token="test-token">
+        <Assistant
+          config={{
+            starterPrompts: {
+              custom: [
+                { label: 'Revenue', prompt: 'Show revenue by month', icon: 'chart' },
+                { label: 'Summary', prompt: 'Summarize this dashboard' },
+                { label: 'Hidden', prompt: 'Past maxVisible' },
+              ],
+              builtIns: 'none',
+              maxVisible: 2,
+            },
+          }}
+        />
+      </SisenseContextProvider>,
+    );
+
+    expect(await screen.findByRole('button', { name: 'Revenue' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Summary' })).toBeInTheDocument();
+    expect(screen.queryByText('Hidden')).not.toBeInTheDocument();
+  });
+
   it('shows the unavailable state, and does not mount the Assistant, on a Fusion that is too old', async () => {
     const fetchStub = stubSisenseServer('L2026.3.1.100');
     const { container } = render(

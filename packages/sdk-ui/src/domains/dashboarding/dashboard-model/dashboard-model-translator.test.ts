@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
+import { jaqlMock } from '@/domains/widgets/components/widget-by-id/__mocks__/jaql-mock.js';
 import { narrativeWidgetDto } from '@/domains/widgets/components/widget-by-id/__mocks__/narrative-widget-dto.js';
+import { textWidgetDTO } from '@/domains/widgets/components/widget-by-id/__mocks__/text-widget-dto.js';
+import type { WidgetDto } from '@/domains/widgets/components/widget-by-id/types.js';
+import { widgetModelTranslator } from '@/domains/widgets/widget-model';
 import type { DashboardUserAuth } from '@/infra/app/settings/types/role-manifest.js';
 
 import { fromDashboardDto, toDashboardProps } from './dashboard-model-translator.js';
@@ -116,5 +120,55 @@ describe('toDashboardProps', () => {
         actions: { toggleUpdateOnEveryChange: { enabled: true }, addFilter: { enabled: true } },
       });
     });
+  });
+});
+
+describe('fromDashboardDto with a pivot that holds a misplaced element', () => {
+  const dashboard = {
+    oid: 'dashboard-oid-123',
+    title: 'My Dashboard',
+    datasource: textWidgetDTO.datasource,
+  };
+  // A measure in `rows`: the pivot translator throws errors.unsupportedDimensionalElement for it.
+  const misplacedPivot: WidgetDto = {
+    ...textWidgetDTO,
+    oid: 'misplaced-pivot',
+    type: 'pivot2',
+    subtype: 'pivot2',
+    style: {},
+    metadata: {
+      ...textWidgetDTO.metadata,
+      panels: [
+        { name: 'rows', items: [{ jaql: jaqlMock.costAggregated }] },
+        { name: 'values', items: [{ jaql: jaqlMock.costAggregated }] },
+      ],
+    },
+  };
+
+  it('fails only that widget: the dashboard loads with its other widgets, and the console names the one left out', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const model = fromDashboardDto({ ...dashboard, widgets: [misplacedPivot, textWidgetDTO] });
+
+      expect(model.widgets.map((widget) => widget.oid)).toEqual([textWidgetDTO.oid]);
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('misplaced-pivot'));
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it('still throws any other error a widget raises', () => {
+    const fromWidgetDto = vi
+      .spyOn(widgetModelTranslator, 'fromWidgetDto')
+      .mockImplementation(() => {
+        throw new Error('something else');
+      });
+    try {
+      expect(() => fromDashboardDto({ ...dashboard, widgets: [textWidgetDTO] })).toThrow(
+        'something else',
+      );
+    } finally {
+      fromWidgetDto.mockRestore();
+    }
   });
 });

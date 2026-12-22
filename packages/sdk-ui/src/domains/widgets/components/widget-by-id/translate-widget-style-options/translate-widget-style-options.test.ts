@@ -132,6 +132,56 @@ describe('translate widget style options', () => {
       expect(styleOptions.y2Axis).toEqual(widgetStyle.y2Axis);
     });
 
+    it('should disable axis titles that have no enabled flag in the source', () => {
+      const widgetStyle = {
+        xAxis: { ...generateWidgetAxisOptions(), title: undefined, x2Title: { text: 'Top' } },
+        yAxis: { ...generateWidgetAxisOptions(), title: undefined },
+        y2Axis: { ...generateWidgetAxisOptions(), title: undefined },
+      } as CartesianWidgetStyle;
+
+      const styleOptions = extractStyleOptions(
+        'chart/column',
+        mockWidgetDto('', widgetStyle, widgetPanels),
+      ) as BaseStyleOptionsWithAxes;
+
+      // two x-axis items: 'x2Title' becomes the bottom title and 'title' the top one
+      expect(styleOptions.xAxis?.title).toEqual({ enabled: false, text: 'Top' });
+      expect(styleOptions.xAxis?.x2Title).toEqual({
+        enabled: false,
+        text: widgetPanels[0].items[0].jaql.title,
+      });
+      expect(styleOptions.yAxis?.title).toEqual({
+        enabled: false,
+        text: widgetPanels[1].items[0].jaql.title,
+      });
+      expect(styleOptions.y2Axis?.title).toEqual({
+        enabled: false,
+        text: widgetPanels[1].items[1].jaql.title,
+      });
+    });
+
+    it('should disable the panel-fallback x axis title when the source has no enabled flag and no text', () => {
+      const singleXPanels = [
+        { name: 'categories', items: [{ jaql: jaqlMock.category }] },
+        { name: 'values', items: [{ jaql: jaqlMock.costAggregated }] },
+      ];
+      const widgetStyle = {
+        xAxis: { ...generateWidgetAxisOptions(), title: {} },
+        yAxis: generateWidgetAxisOptions(),
+        y2Axis: generateWidgetAxisOptions(),
+      } as CartesianWidgetStyle;
+
+      const styleOptions = extractStyleOptions(
+        'chart/column',
+        mockWidgetDto('', widgetStyle, singleXPanels),
+      ) as BaseStyleOptionsWithAxes;
+
+      expect(styleOptions.xAxis?.title).toEqual({
+        enabled: false,
+        text: singleXPanels[0].items[0].jaql.title,
+      });
+    });
+
     it('should prepare axes options with default titles taken from panels', () => {
       const widgetStyle = {
         xAxis: generateWidgetAxisOptions(),
@@ -160,7 +210,38 @@ describe('translate widget style options', () => {
         mockWidgetDto('', widgetStyle, []),
       ) as AreaStyleOptions;
 
-      expect(styleOptions.markers).toEqual(widgetStyle.markers);
+      // the renderer draws any size other than 'small' as large and any fill other than 'filled'
+      // as hollow, so unknown values map to those presets
+      expect(styleOptions.markers).toEqual({ enabled: true, size: 'large', fill: 'hollow' });
+    });
+
+    it.each([
+      [
+        { enabled: true, size: 'small', fill: 'filled' },
+        { size: 'small', fill: 'filled' },
+      ],
+      [
+        { enabled: true, size: 'large', fill: 'hollow' },
+        { size: 'large', fill: 'hollow' },
+      ],
+      [
+        { enabled: true, size: 10, fill: 'filled' },
+        { size: 'large', fill: 'filled' },
+      ],
+      [
+        { enabled: true, size: 'small', fill: 'red' },
+        { size: 'small', fill: 'hollow' },
+      ],
+      [{ enabled: false }, { size: undefined, fill: undefined }],
+    ])('should map markers %j to %j', (markers, expected) => {
+      const widgetStyle = { markers } as CartesianWidgetStyle;
+
+      const styleOptions = extractStyleOptions(
+        'chart/line',
+        mockWidgetDto('', widgetStyle, []),
+      ) as LineStyleOptions;
+
+      expect(styleOptions.markers).toStrictEqual({ enabled: markers.enabled, ...expected });
     });
 
     it('should prepare correct lineWidth options', () => {
@@ -173,7 +254,19 @@ describe('translate widget style options', () => {
         mockWidgetDto('', widgetStyle, []),
       ) as AreaStyleOptions;
 
-      expect(styleOptions.lineWidth).toEqual(widgetStyle.lineWidth);
+      // intentional normalization: an unknown width becomes 'thin' (1px), not the Highcharts 2px
+      expect(styleOptions.lineWidth).toEqual({ width: 'thin' });
+    });
+
+    it.each(['thin', 'bold', 'thick'])('should pass lineWidth preset "%s" through', (width) => {
+      const widgetStyle = { lineWidth: { width } } as CartesianWidgetStyle;
+
+      const styleOptions = extractStyleOptions(
+        'chart/line',
+        mockWidgetDto('', widgetStyle, []),
+      ) as LineStyleOptions;
+
+      expect(styleOptions.lineWidth).toEqual({ width });
     });
 
     it('should map Fusion lineWidth.customWidth to styleOptions.line.width', () => {
@@ -606,6 +699,23 @@ describe('translate widget style options', () => {
       });
     });
 
+    it('should disable the panel-fallback x axis title when the source has no enabled flag and no text', () => {
+      const widgetStyle = {
+        categories: { ...generateWidgetAxisOptions(), title: {} },
+        axis: generateWidgetAxisOptions(),
+      } as PolarWidgetStyle;
+
+      const styleOptions = extractStyleOptions(
+        'chart/polar',
+        mockWidgetDto('', widgetStyle, widgetPanels),
+      ) as BaseStyleOptionsWithAxes;
+
+      expect(styleOptions.xAxis?.title).toEqual({
+        enabled: false,
+        text: widgetPanels[0].items[0].jaql.title,
+      });
+    });
+
     it('should prepare axes options with default titles taken from panels', () => {
       const widgetStyle = {
         categories: generateWidgetAxisOptions(),
@@ -654,6 +764,27 @@ describe('translate widget style options', () => {
 
       expect(styleOptions.xAxis).toEqual(widgetStyle.xAxis);
       expect(styleOptions.yAxis).toEqual(widgetStyle.yAxis);
+    });
+
+    it('should disable the panel-fallback x and y axis titles when the source has no enabled flag and no text', () => {
+      const widgetStyle = {
+        xAxis: { ...generateWidgetAxisOptions(), title: {} },
+        yAxis: { ...generateWidgetAxisOptions(), title: {} },
+      } as ScatterWidgetStyle;
+
+      const styleOptions = extractStyleOptions(
+        'chart/scatter',
+        mockWidgetDto('', widgetStyle, widgetPanels),
+      ) as BaseStyleOptionsWithAxes;
+
+      expect(styleOptions.xAxis?.title).toEqual({
+        enabled: false,
+        text: widgetPanels[0].items[0].jaql.title,
+      });
+      expect(styleOptions.yAxis?.title).toEqual({
+        enabled: false,
+        text: widgetPanels[1].items[0].jaql.title,
+      });
     });
 
     it('should prepare axes options with default titles taken from panels', () => {
@@ -1235,6 +1366,59 @@ describe('translate widget style options', () => {
       expect(
         getIndicatorTypeSpecificOptions(widgetSubtype, widgetStyle as IndicatorWidgetStyle),
       ).toStrictEqual(expectedResult);
+    });
+
+    it('should map a non-gauge, non-numeric indicator subtype to indicator/numeric', () => {
+      // Fusion also stores indicator subtypes CSDK does not map, such as the pictogram one
+      const widgetSubtype = 'indicator/pictogram' as WidgetSubtype;
+      const widgetStyle = { subtype: 'simple', skin: 'horizontal' };
+
+      expect(
+        getIndicatorTypeSpecificOptions(widgetSubtype, widgetStyle as IndicatorWidgetStyle),
+      ).toStrictEqual({
+        subtype: 'indicator/numeric',
+        numericSubtype: 'numericSimple',
+        skin: 'horizontal',
+      });
+      expect(
+        getIndicatorTypeSpecificOptions(widgetSubtype, {
+          subtype: 'bar',
+        } as IndicatorWidgetStyle),
+      ).toStrictEqual({ subtype: 'indicator/numeric', numericSubtype: 'numericBar' });
+    });
+
+    it.each([
+      ['1', 'horizontal'],
+      ['2', 'horizontal'],
+      ['vertical', 'vertical'],
+      ['horizontal', 'horizontal'],
+      [undefined, 'vertical'],
+      ['', 'vertical'],
+    ])('should map numeric simple skin "%s" to "%s"', (skin, expectedSkin) => {
+      const widgetStyle = { subtype: 'simple', skin };
+
+      expect(
+        getIndicatorTypeSpecificOptions('indicator/numeric', widgetStyle as IndicatorWidgetStyle),
+      ).toStrictEqual({
+        subtype: 'indicator/numeric',
+        numericSubtype: 'numericSimple',
+        skin: expectedSkin,
+      });
+    });
+
+    it.each([
+      ['2', 2],
+      [2, 2],
+      ['1', 1],
+      [1, 1],
+      ['vertical', 1],
+      [undefined, 1],
+    ])('should map gauge skin %j to %j', (skin, expectedSkin) => {
+      const widgetStyle = { skin };
+
+      expect(
+        getIndicatorTypeSpecificOptions('indicator/gauge', widgetStyle as IndicatorWidgetStyle),
+      ).toStrictEqual({ subtype: 'indicator/gauge', skin: expectedSkin });
     });
 
     it('should prepare correct indicator type specific options - case 3', () => {
